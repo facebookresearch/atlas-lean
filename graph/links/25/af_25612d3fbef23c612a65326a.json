@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/matroid-greedy-indep.md"}], "id": "af_25612d3fbef23c612a65326a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.matroidGreedy_indep"}}]}

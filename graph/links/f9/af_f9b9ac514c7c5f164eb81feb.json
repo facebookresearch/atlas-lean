@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/origin-indicator.md"}], "id": "af_f9b9ac514c7c5f164eb81feb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCMultiReadAllocation.originIndicator"}}]}

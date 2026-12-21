@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/cutwidth-and-impedance-of-vertex-orderings/width-crusade-of-order-le.md"}], "id": "af_458f5ad203bac252eb519a68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.Impedance.width_crusadeOf_order_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/measure-return-eq-one.md"}], "id": "af_ea0dc5fc45c5622a8cf7a22a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNRegeneration.measure_return_eq_one"}}]}

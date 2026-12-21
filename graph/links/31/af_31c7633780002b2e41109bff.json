@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/add-val-z-at-infinity.md"}], "id": "af_31c7633780002b2e41109bff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.addVal_zAtInfinity"}}]}

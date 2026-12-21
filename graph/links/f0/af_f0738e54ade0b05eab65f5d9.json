@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-encoding-laws/of-bits-be-cons.md"}], "id": "af_f0738e54ade0b05eab65f5d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.ofBitsBE_cons"}}]}

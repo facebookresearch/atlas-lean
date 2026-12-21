@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/continued-fractions-of-laurent-series/denominator-step.md"}], "id": "af_1438348b6ec7c0efc3f28b99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LaurentConvergent.denominator_step"}}]}

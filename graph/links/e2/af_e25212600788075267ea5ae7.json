@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-and-interpolation/hermite-cubic/hermite-unique.md"}], "id": "af_e25212600788075267ea5ae7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HermiteCubic.hermite_unique"}}]}

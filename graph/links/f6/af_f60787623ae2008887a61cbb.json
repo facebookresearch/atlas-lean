@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sliding-window-rna-folding/traceback-spec.md"}], "id": "af_f60787623ae2008887a61cbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.ConsecutiveWindows.traceback_spec"}}]}

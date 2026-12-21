@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/the-language-of-pairs-of-models/relativize-pred-falsum.md"}], "id": "af_11505de1f66af8eb2c948152", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.BoundedFormula.relativizePred_falsum"}}]}

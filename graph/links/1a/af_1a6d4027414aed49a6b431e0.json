@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/integer-line-cohomology/finite-edge-support-iff.md"}], "id": "af_1a6d4027414aed49a6b431e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.IntegerLine.finite_edgeSupport_iff"}}]}

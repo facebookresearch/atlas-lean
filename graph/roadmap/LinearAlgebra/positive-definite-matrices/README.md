@@ -24,7 +24,9 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Minimum rank for a positive semidefinite completion of two overlapping blocks](is-least-rank-pos-semidef-two-cliques.md)
 - [Saddle Point Quadratic Form](saddle-quadratic-form-neg.md)
 - [Projection Trace Support](trace-mul-eq-one-iff.md)
+- [Gram matrices](gram-matrices/README.md)
+- [The Löwner order on matrices](the-l-wner-order-on-matrices/README.md)
 
 ## Related topics
 
-- [Graph Laplacians and Cheeger's inequality](../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md): graph Laplacians are positive semidefinite, and Loewner-order comparisons of Laplacians compare graphs.
+- [Graph Laplacians and Cheeger's inequality](../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/README.md): graph Laplacians are positive semidefinite, and Loewner-order comparisons of Laplacians compare graphs.

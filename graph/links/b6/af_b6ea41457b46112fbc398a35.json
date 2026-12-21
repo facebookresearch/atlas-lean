@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/integer-coefficients/integer-bernstein-eq-sum-bernstein.md"}], "id": "af_b6ea41457b46112fbc398a35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.integerBernstein_eq_sum_bernstein"}}]}

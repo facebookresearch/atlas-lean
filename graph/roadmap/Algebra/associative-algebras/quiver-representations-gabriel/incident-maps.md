@@ -7,7 +7,7 @@ Let $V$ be a finite-dimensional indecomposable representation of a finite quiver
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [Representations of a finite quiver](representation.md)
 - [Representations](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/representations.md)
 - [Indecomposable quiver representations](indecomposable.md)

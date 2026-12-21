@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/integral-gene-drop-measure.md"}], "id": "af_dc387e6f7df20be5f81293db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Kinship.Pedigree.integral_geneDropMeasure"}}]}

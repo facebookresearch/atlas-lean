@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-to-subcomplex/relative-to-skeleton-lt.md"}], "id": "af_51c1e74b2256147507f46e2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.RelCWComplex.Subcomplex.relativeTo_skeletonLT"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/left-derived-minus-dual/counit-is-iso-of-projective.md"}], "id": "af_a049694ebe89f9f5432ba39b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DerivedCategory.BoundedAboveDual.counit_isIso_of_projective"}}]}

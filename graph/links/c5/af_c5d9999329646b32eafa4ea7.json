@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/block-elimination-by-schur-complements/elim-iff.md"}], "id": "af_c5d9999329646b32eafa4ea7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.BlockSolutionEquiv.elim_iff"}}]}

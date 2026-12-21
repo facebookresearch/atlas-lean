@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/connection/left-wedge-coe.md"}], "id": "af_1aaa40c2cc8c0bc61a25d5d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.Crystalline.leftWedge_coe"}}]}

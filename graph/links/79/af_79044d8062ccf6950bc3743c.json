@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/igusa-scheme/chart-inf-open.md"}], "id": "af_79044d8062ccf6950bc3743c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.IgusaScheme.chartInfOpen"}}]}

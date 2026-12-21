@@ -8,16 +8,16 @@ The supremum is over the full forward orbit, not just a bounded time interval. T
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [The unitary exponential of a self-adjoint operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
+- [Projection-valued measures on a Hilbert space](../../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on
 
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md): strong convergence gives a uniform bound on the norms of the localizers. Thus the error from a truncated eigenvector expansion is uniformly bounded by a fixed multiple of its norm tail.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): on each eigenvector the evolution multiplies by a scalar of modulus one. A fixed finite sum is therefore localized uniformly in time by strong convergence on its finitely many eigenvectors.
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md): strong convergence gives a uniform bound on the norms of the localizers. Thus the error from a truncated eigenvector expansion is uniformly bounded by a fixed multiple of its norm tail.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): on each eigenvector the evolution multiplies by a scalar of modulus one. A fixed finite sum is therefore localized uniformly in time by strong convergence on its finitely many eigenvectors.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): for each fixed $n$, the average of $\|K_nU(t)c\|$ for continuous $c$ is bounded by the square root of its mean square. Thus $\sup_{t\ge0}\|(I-K_n)U(t)c\|\ge\|c\|$. Subtract the uniformly localized pure point part to get the converse.
 
 ## Expansion

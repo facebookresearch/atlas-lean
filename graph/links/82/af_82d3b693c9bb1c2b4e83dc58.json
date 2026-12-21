@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/single.md"}], "id": "af_82d3b693c9bb1c2b4e83dc58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.PairedSample.Experiment.single"}}]}

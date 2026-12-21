@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/consensus-and-agreement/failure-detector-classes.md"}], "id": "af_fb1c962323cda93f6cd211e5", "object": [{"location": {"declaration": "Cslib.Distributed.FailureDetector.DetectorClass.detectors"}}]}

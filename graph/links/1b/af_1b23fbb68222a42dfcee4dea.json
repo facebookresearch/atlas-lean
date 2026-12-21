@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/comparative-age-period-cohort-analysis/is-phl.md"}], "id": "af_1b23fbb68222a42dfcee4dea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.CrossHazardProportionality.IsPHL"}}]}

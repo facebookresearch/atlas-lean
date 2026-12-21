@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/drift-and-hitting-bounds-for-iterated-random-map/run-stopped-eq-run.md"}], "id": "af_d4ae51c4ad20fdff496b4227", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IteratedRandomMap.run_stopped_eq_run"}}]}

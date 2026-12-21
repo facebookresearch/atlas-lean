@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/closure-conversion/closure-convert-flat-scoped.md"}], "id": "af_56775d3d83e40afb800a5366", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ClosureConversion.closureConvertFlat_scoped"}}]}

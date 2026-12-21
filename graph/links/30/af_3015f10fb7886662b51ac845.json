@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/stochastic-shortest-path-problems/policy-bellman-ssp-value.md"}], "id": "af_3015f10fb7886662b51ac845", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.policyBellman_sspValue"}}]}

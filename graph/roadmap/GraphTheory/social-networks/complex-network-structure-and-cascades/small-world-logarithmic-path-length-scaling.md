@@ -38,7 +38,7 @@ None.
 
 ## Related topics
 
-- [Watts–Strogatz graph law](watts-strogatz-small-world-model.md) and [Newman–Watts shortcut graph law](../../not-yet-classified/watts-strogatz-rewiring/newman-watts.md): related shortcut models on a ring, which the statement above does not use.
+- [Watts–Strogatz graph law](watts-strogatz-small-world-model.md) and [Newman–Watts shortcut graph law](../watts-strogatz-rewiring/newman-watts.md): related shortcut models on a ring, which the statement above does not use.
 
 ## Sources
 

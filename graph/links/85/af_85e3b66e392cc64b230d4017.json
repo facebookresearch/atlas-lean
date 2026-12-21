@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/slutsky-s-theorem-and-the-delta-method/delta-method-real.md"}], "id": "af_85e3b66e392cc64b230d4017", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.TendstoInDistribution.delta_method_real"}}]}

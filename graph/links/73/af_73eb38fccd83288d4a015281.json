@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/weak-equivalence-hom-equiv-iff.md"}], "id": "af_73eb38fccd83288d4a015281", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.IsQuillenEquivalence.weakEquivalence_homEquiv_iff"}}]}

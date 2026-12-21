@@ -12,12 +12,12 @@ with $K_{\mathrm{sine}}(u, u) = 1$.
 
 ## Depends on
 
-- [Semicircle distribution defined by its density](../../high-dimensional-probability/wigner-s-semicircle-law/semicircle-real.md)
+- [Semicircle distribution defined by its density](../../high-dimensional-probability/random-matrices/wigner-s-semicircle-law/semicircle-real.md)
 - [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
 
 ## Proof depends on
 
-- [Semicircle distribution defined by its density](../../high-dimensional-probability/wigner-s-semicircle-law/semicircle-real.md)
+- [Semicircle distribution defined by its density](../../high-dimensional-probability/random-matrices/wigner-s-semicircle-law/semicircle-real.md)
 - [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](fredholm-determinant-gap-probability.md)
 

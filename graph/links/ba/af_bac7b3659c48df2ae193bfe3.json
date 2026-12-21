@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/divisor-dynamics/ndiv.md"}], "id": "af_bac7b3659c48df2ae193bfe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorDynamics.NDiv"}}]}

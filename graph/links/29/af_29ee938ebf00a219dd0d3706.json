@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/mertens-function-and-explicit-bounds/rho.md"}], "id": "af_29ee938ebf00a219dd0d3706", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ElMarraki.rho"}}]}

@@ -19,3 +19,4 @@ Linear-algebraic and signature-based Gröbner-basis algorithms (Macaulay matrice
 - [Asymptotic degree of regularity of semi-regular quadratic sequences](asymptotic-degree-of-regularity-semi-regular.md)
 - [Gröbner-basis solving-degree complexity over finite fields](groebner-solving-degree-complexity.md)
 - [FGLM basis-conversion algorithm and complexity](fglm-basis-conversion-complexity.md)
+- [Value of the limiting Boolean saddle function at its first critical point](boolean-limiting-saddle-value.md)

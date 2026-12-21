@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/parabolic-cylinder-function-u-a-z/parabolic-cylinder-u-neg-three-halves.md"}], "id": "af_fc6fcd553bc34f5aeadf0833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.parabolicCylinderU_neg_three_halves"}}]}

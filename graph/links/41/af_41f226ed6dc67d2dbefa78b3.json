@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/first-order-decay-kinetics/consumption-in-a-first-order-batch-reaction/consumed-amount-mem-icc.md"}], "id": "af_41f226ed6dc67d2dbefa78b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.BatchReactor.consumed_amount_mem_Icc"}}]}

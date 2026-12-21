@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/dual-hochschild-forms/differential-wedge.md"}], "id": "af_2fa1ac52b52dc1ee04fd02c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DualHochschildForms.differentialWedge"}}]}

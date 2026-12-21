@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-support-auction-revenue/exists-optimal-menu-of-ae-mem.md"}], "id": "af_86dc1719698ca33f7e5a5d93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.exists_optimal_menu_of_ae_mem"}}]}

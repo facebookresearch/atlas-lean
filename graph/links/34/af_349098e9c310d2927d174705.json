@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/reduced-member-force-indep-of-diagonal.md"}], "id": "af_349098e9c310d2927d174705", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.reduced_memberForce_indep_of_diagonal"}}]}

@@ -11,7 +11,7 @@ Let $R$ be a commutative ring with identity and let $f,g\in R[X_1,\ldots,X_r]$. 
 ## Proof depends on
 
 - [Testing the coefficient ideal by reduction modulo maximal ideals](unit-content-modulo-maximal-ideals.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/maximal-ideal-field.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 - [Products of nonzero multivariate polynomials over a semiring without zero divisors](no-zero-divisors-in-polynomial-rings.md)
 
 ## Sources

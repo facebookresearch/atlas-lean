@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/exists-controlled-phase-oracle-of-bit-or.md"}], "id": "af_6949fc032eeadeb2fcbe69f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.exists_controlledPhaseOracle_of_bitOracle"}}]}

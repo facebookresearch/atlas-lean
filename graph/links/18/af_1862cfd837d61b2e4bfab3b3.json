@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/invariant-metrics-on-lie-groups/left-invariant.md"}], "id": "af_1862cfd837d61b2e4bfab3b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Bundle.ContMDiffRiemannianMetric.leftInvariant"}}]}

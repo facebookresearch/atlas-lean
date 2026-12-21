@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/composite-selection-scores/posterior-odds.md"}], "id": "af_1b1131306bb03b93bf7f1e1f", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.SelectionScan.CompositeModel.posterior_odds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/right/norm-map-of-map-right-inner.md"}], "id": "af_e2af1f91e051b905923c2721", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.norm_map_of_map_rightInner"}}]}

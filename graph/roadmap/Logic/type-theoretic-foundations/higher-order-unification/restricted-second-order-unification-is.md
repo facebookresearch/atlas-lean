@@ -23,7 +23,7 @@ Case (a) of Corollary 16, with a single second-order variable and first-order va
 
 
 - Levy and Veanes, Theorem 14 and Corollary 15: a machine-acceptance encoding followed by a fixed universal-machine instance. Section 4 supplies the prescribed variable and occurrence transformations. A bare undecidable machine predicate does not give this bounded equation family.
-- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
 - [List form of unifiers of the reachability equation](rewrite-equation-unifier-normal-form.md)
 - [One second-order equation for a rigid reachability constraint](second-order-equation-encoding-a-rigid-constraint.md)
 - [Term encoding of a sequence of machine moves](machine-move-train-encoding.md)

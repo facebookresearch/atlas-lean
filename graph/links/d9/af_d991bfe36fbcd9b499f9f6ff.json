@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/hopfield/stable-iff-is-pure-nash.md"}], "id": "af_d991bfe36fbcd9b499f9f6ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hopfield.stable_iff_isPureNash"}}]}
