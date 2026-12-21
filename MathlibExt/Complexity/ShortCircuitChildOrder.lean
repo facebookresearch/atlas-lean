@@ -66,9 +66,8 @@ inductive Cost : Expr → Nat → Prop
   | rl {c l r x y} : Cost l x → Cost r y → Cost (.gate c l r) (before c (counts r) (counts l) y x)
 
 /-- **At each gate choose the cheaper of the two feasible orders.**
-This dynamic program does not enumerate orientations. It computes the minimum total
-number of queried leaves over the independent input samples, without dividing by their
-number. Empty sample spaces need no exceptional probability convention.
+At each gate, take the smaller of the two `before` values, using the children's `best` values
+as their costs. Nothing is divided by the number of inputs, so empty lists need no convention.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
