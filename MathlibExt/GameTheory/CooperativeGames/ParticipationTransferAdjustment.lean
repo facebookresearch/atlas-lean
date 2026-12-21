@@ -23,9 +23,8 @@ $z$ after $x$ costs $|z-x|$. The list records the most recent agreement first;
 `history s dates z c` says that an actual sequence can end at $z$ at total cost $c$.
 There is no discount and the interval endpoints may be negative.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, concerns alternatives
-available to an agent. The participation intervals and adjustment costs are specified here. -/
+Source: specified here; the participation intervals and adjustment costs are not taken from a
+source. -/
 inductive history (s : ℝ) : List (ℝ × ℝ) → ℝ → ℝ → Prop
   | initial : history s [] s 0
   | settle {L x c l u z} : history s L x c → l≤z → z≤u → history s ((l, u)::L) z (c+|z - x|)
@@ -39,9 +38,7 @@ is attained for every allowed terminal transfer, not just the online choice. Thu
 $v$ is the unique least-cost endpoint, even against schemes that know all later
 intervals in advance. The empty history leaves the starting position unchanged.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares available
-choices. The online transfer policy and the terminal cost frontier are proved here. -/
+Source: proved here, the online transfer policy and the terminal cost frontier. -/
 theorem frontier (s : ℝ) :
     let applyDate := fun (I v : ℝ × ℝ) =>
       let z := max I.1 (min v.1 I.2); (z, v.2+|z - v.1|)
