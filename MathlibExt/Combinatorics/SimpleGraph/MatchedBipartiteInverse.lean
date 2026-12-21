@@ -361,8 +361,7 @@ private lemma const_prod (c : R) : ∀ (p : List V), lgvPathWeight (fun _ _ => c
 
 /-- **Parity imbalance of alternating paths.** For unit edge weights and a unique perfect
 matching, each integral inverse biadjacency entry is the number of contracted paths with
-an even number of arcs minus the number with an odd number. A zero entry can therefore
-mean cancellation, not just absence of a path.
+an even number of arcs minus the number with an odd number.
 
 Sources:
 - McLeman and McNicholas, [§2, Theorem 2.1, p. 3](https://arxiv.org/pdf/1108.3588v1#page=3) and
