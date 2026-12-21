@@ -17,6 +17,16 @@ For real harmonic polynomials of degree at most $n\ge1$ with the same noncritica
 - [Identity theorem for agreement on a sequence](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): each moment curve is determined by its values at radii with an accumulation point.
 - [Lagrange interpolant](../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md): polynomial moment curves are recovered from finitely many radii.
 
+## Expansion
+
+- A holomorphic lift on the disc normalized at the origin.
+- Parseval’s identity for the angular values on an interior circle.
+- Cauchy bounds for extracting the Taylor coefficients of the exponential means.
+- Uniqueness of the analytic moment curves from radii with an accumulation point.
+- Interpolation of polynomial moment curves at distinct squared radii.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=236), University of Toronto APM346, PDF build dated 28 January 2026 (title page © 2026; read 11 December 2026), §6.4.1, (6.4.1), (6.4.3)–(6.4.10), printed pp. 226–227, for the polar harmonic equation, separated angular modes and regular disc expansion; §1.4.3, Example 1.4.7, (1.4.14)–(1.4.15), printed p. 19, for Cauchy–Riemann and harmonicity of the components. The identification from unlabeled values, coefficient recursion, sharp moment order and finite radius count are deductions here.
+
+The main result is derived here.
