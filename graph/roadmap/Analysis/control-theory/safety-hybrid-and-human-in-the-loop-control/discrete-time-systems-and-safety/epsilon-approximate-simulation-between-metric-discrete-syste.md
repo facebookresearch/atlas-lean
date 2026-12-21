@@ -20,7 +20,14 @@ A sound expansion has separate pages for:
 ## Depends on
 
 - [Discrete-time dynamical system (input-driven state-update map)](discrete-time-dynamical-system.md)
+- [Binary relation as a set of ordered pairs](../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md)
+- [Metric space](../../../../Topology/metric-spaces/metric-spaces/separation-by-a-finite-real-distance.md)
+- [Trajectory under an input stream](trajectory.md)
 - [Reachable sets, forward invariants and safety for discrete dynamics](reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
+
+## Proof depends on
+
+- [Successor equation for a trajectory](trajectory-succ.md)
 
 ## Sources
 
