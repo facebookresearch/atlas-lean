@@ -50,8 +50,7 @@ sum identities extend to signed normalized weights, but probabilities require no
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
 These passages cover estimating a mean from a random sample and expanding the square of a sum
-into pairwise terms. The omission probabilities $(1-p_i)^n$ and $(1-p_i-p_j)^n$ and both
-identities are derived here. -/
+into pairwise terms. Both identities are derived here. -/
 theorem moments (p d : I → ℝ) (norm : ∑ i, p i = 1) (n : ℕ) :
     let mass := fun x : Fin n → I ↦ ∏ k,p (x k)
     let miss := fun i j ↦ if i=j then (1-p i)^n else (1-p i-p j)^n
