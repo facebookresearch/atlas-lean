@@ -34,8 +34,10 @@ variable {ι α A : Type*} [DecidableEq ι] [DecidableEq α] [AddCommMonoid A]
 whose set contains the element and the total duration through that set. With unit durations
 this is its one-based position. An uncovered element returns `none`.
 
-Source: Happach and Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2), for the
-first-cover time and its variant with set costs and element weights. -/
+Source: F. Happach and A. S. Schulz, *Approximation Algorithms and LP Relaxations for Scheduling
+Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1 (2020), [§1, p.
+2](https://arxiv.org/pdf/2001.07011v1#page=2), for the first-cover time and its variant with set
+costs and element weights. -/
 def firstHit (F : ι → Finset α) (d : ι → ℕ) (x : α) : List ι → Option (ι × ℕ)
   | [] => none
   | j::l => if x ∈ F j then some (j,d j) else (firstHit F d x l).map (fun (i,t) => (i,d j+t))
@@ -45,8 +47,10 @@ omit [DecidableEq ι] in
 of sets missing the element, and its durations plus that of the reported set give its
 exact completion time. This also specifies the ID when several sets finish simultaneously.
 
-Source: the first-incidence objective of Happach and Schulz,
-[§1](https://arxiv.org/pdf/2001.07011v1#page=2); the indexed certificate is verified here. -/
+Source: the first-incidence objective of F. Happach and A. S. Schulz, *Approximation Algorithms
+and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1
+(2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2); the indexed certificate is verified
+here. -/
 theorem firstHit_iff (F : ι → Finset α) (d : ι → ℕ) (x : α) (l : List ι) (j : ι) (t : ℕ) :
     firstHit F d x l = some (j,t) ↔ ∃ pre post, l = pre ++ j::post ∧ x ∈ F j ∧
       (∀ i ∈ pre, x ∉ F i) ∧ (pre.map d).sum + d j = t := by
@@ -74,8 +78,9 @@ theorem firstHit_iff (F : ι → Finset α) (d : ι → ℕ) (x : α) (l : List 
 /-- **Time paid by one element during a prefix.** On a miss this is the duration of the
 entire prefix; on a hit it is the time through the first set containing the element.
 
-Source: derived here from the first-cover objective of Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: derived here from the first-cover objective of F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 def elapsed (F : ι → Finset α) (d : ι → ℕ) (x : α) : List ι → ℕ
   | [] => 0
   | j::l => d j + if x ∈ F j then 0 else elapsed F d x l
@@ -84,8 +89,9 @@ omit [DecidableEq ι] in
 /-- **The prefix clock agrees with the literal first hit.** On full cover orders every
 required element uses the `some` branch; the fallback is useful only for prefix accounting.
 
-Source: verified here for the covering time of Happach and Schulz,
-[§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: verified here for the covering time of F. Happach and A. S. Schulz, *Approximation
+Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*,
+arXiv:2001.07011v1 (2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem elapsed_eq (F : ι → Finset α) (d : ι → ℕ) (x : α) (l : List ι) :
     elapsed F d x l = ((firstHit F d x l).map Prod.snd).getD ((l.map d).sum) := by
   induction l with
@@ -99,7 +105,8 @@ theorem elapsed_eq (F : ι → Finset α) (d : ι → ℕ) (x : α) (l : List ι
 universe that still belong to none of the selected sets. This depends only on the subset,
 not on the order by which it was reached.
 
-Source: weighted first-cover model of Happach and Schulz,
+Source: weighted first-cover model of F. Happach and A. S. Schulz, *Approximation Algorithms and
+LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1 (2020),
 [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); the residual accounting is proved here. -/
 def residual (F : ι → Finset α) (U : Finset α) (w : α → A) (S : Finset ι) : A :=
   ∑ x ∈ U.filter (fun x => ∀ i ∈ S, x ∉ F i), w x
@@ -107,8 +114,9 @@ def residual (F : ι → Finset α) (U : Finset α) (w : α → A) (S : Finset �
 /-- **Sum of weighted prefix clocks.** This auxiliary cost agrees with the actual
 first-cover objective on feasible permutations and is defined for every partial list.
 
-Source: based on the weighted covering-cost objective in Happach and Schulz,
-[§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: based on the weighted covering-cost objective in F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 def prefixCost (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (l : List ι) : A :=
   ∑ x ∈ U, elapsed F d x l • w x
 
@@ -123,8 +131,9 @@ private theorem elapsed_snoc (F : ι → Finset α) (d : ι → ℕ) (x : α) (l
 set charges every currently waiting element, including those it covers at the end of
 this very step. With unit processing times each such weight is charged exactly once.
 
-Source: identity proved here for the pipelined covering cost of Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: identity proved here for the pipelined covering cost of F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem prefix_snoc (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (l : List ι) (j : ι) :
     prefixCost F U w d (l ++ [j]) = prefixCost F U w d l + d j • residual F U w l.toFinset := by
   simp only [prefixCost,elapsed_snoc,add_nsmul,Finset.sum_add_distrib,residual,Finset.sum_filter,
@@ -137,8 +146,9 @@ omit [DecidableEq ι] in
 one means that the first selected set covered the element, not that it waited a full
 step after that set. Ties in set contents do not change which ID was encountered first.
 
-Source: the static cover-position definition in Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: the static cover-position definition in F. Happach and A. S. Schulz, *Approximation
+Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*,
+arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem unit_hit_time (F : ι → Finset α) (x : α) {l : List ι} {j t}
     (h : firstHit F (fun _ => 1) x l = some (j, t)) :
     t = l.findIdx (fun i => decide (x ∈ F i)) + 1 := by

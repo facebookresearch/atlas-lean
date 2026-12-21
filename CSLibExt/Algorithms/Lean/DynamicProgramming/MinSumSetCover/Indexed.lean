@@ -31,8 +31,9 @@ variable {ι α A : Type*} [DecidableEq ι] [DecidableEq α] [AddCommMonoid A]
 charge its duration times the remaining uncovered weight. The state records the used
 set IDs, not just the number of them.
 
-Source: accounting form proved here for the weighted first-cover model of Happach and
-Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: accounting form proved here for the weighted first-cover model of F. Happach and A. S.
+Schulz, *Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum
+Set Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 @[expose] def charges (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) :
     Finset ι → List ι → List A
   | _,[] => []
@@ -42,8 +43,9 @@ Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 unit time steps the weighted sum of first positions is the sum of the weights still
 waiting before each successive set. No subtraction or cancellation of weights is needed.
 
-Source: derived here for the objective described by Happach and Schulz,
-[§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: derived here for the objective described by F. Happach and A. S. Schulz, *Approximation
+Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*,
+arXiv:2001.07011v1 (2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem charge_identity (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ)
     (L R : List ι) : prefixCost F U w d (L ++ R) = prefixCost F U w d L +
       (charges F U w d L.toFinset R).sum := by
@@ -58,8 +60,9 @@ two step charges. The common suffix contributes identically since the set of com
 IDs is the same. This formula does not assert that adjacent local improvements alone
 find an optimum.
 
-Source: exchange identity derived here for the objective of Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: exchange identity derived here for the objective of F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem exchange (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ)
     (L R : List ι) (a b : ι) :
     let r := residual F U w; let S := L.toFinset
@@ -74,8 +77,10 @@ arbitrary suffix adds no cost to a covering prefix. To extend that prefix to a p
 of an input family, its IDs must also be distinct and drawn from that family, as in
 `early_stop_spec`. Coverage alone does not rule out repeated or foreign IDs.
 
-Source: consequence of the first-hit objective of Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); the stopping equivalence is proved here. -/
+Source: consequence of the first-hit objective of F. Happach and A. S. Schulz, *Approximation
+Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*,
+arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); the stopping
+equivalence is proved here. -/
 theorem after_cover (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ)
     (q r : List ι) (cover : Covered F U w q) :
     prefixCost F U w d (q ++ r) = prefixCost F U w d q := by
@@ -95,8 +100,9 @@ IDs that has already covered the required weight can stop. Its literal cost stil
 beat the minimum over full permutations. Conversely the solver itself gives such a
 sequence; allowing early stopping does not improve the minimum.
 
-Source: consequence proved here for the (weighted) first-cover objective in Happach and
-Schulz, [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: consequence proved here for the (weighted) first-cover objective in F. Happach and A. S.
+Schulz, *Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum
+Set Cover*, arXiv:2001.07011v1 (2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem early_stop_spec [LinearOrder A] [IsOrderedAddMonoid A] (F : ι → Finset α) (U : Finset α)
     (w : α → A) (d : ι → ℕ) (ids : List ι) {z} (ret : solve F U w d ids = some z) :
     IsLeast {c | ∃ l : List ι, l.Nodup ∧ l ⊆ ids ∧ objective F U w d l = some c} z.1 := by
@@ -127,8 +133,9 @@ variable [LinearOrder A] [IsOrderedAddMonoid A]
 order of `Fin sets.length`, not an order of distinct subset values. Thus identical sets
 at different positions remain distinguishable in the certificate.
 
-Source: static minimum-sum set cover in Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2), with indexed sets as actions. -/
+Source: static minimum-sum set cover in F. Happach and A. S. Schulz, *Approximation Algorithms
+and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1
+(2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2), with indexed sets as actions. -/
 @[expose] def indexed (sets : List (Finset α)) (U : Finset α) (w : α → A) :=
   minimumSum (fun i : Fin sets.length => sets[i.val]) U w (List.finRange sets.length)
 
@@ -137,8 +144,9 @@ returns a value within the given budget exactly when some original index permuta
 has a defined literal first-position objective within that budget. The equivalence also
 applies to empty universes, duplicate sets and noncoverable inputs.
 
-Source: verified here for the minimum-sum objective of Happach and Schulz,
-[§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: verified here for the minimum-sum objective of F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem indexed_threshold (sets : List (Finset α)) (U : Finset α) (w : α → A) (bound : A) :
     let F := fun i : Fin sets.length => sets[i.val]; let ids := List.finRange sets.length
     (∃ z, indexed sets U w = some z ∧ z.1 ≤ bound) ↔

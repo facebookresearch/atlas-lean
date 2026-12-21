@@ -30,7 +30,8 @@ open MetaMathlibExt.Complexity.NPComplete.SetCover
 later than `k` exactly when some set in the length-`k` prefix contains it. The predicate
 remains false on an absent hit; a late or absent hit is not treated as time zero.
 
-Source: the first-cover position in Happach and Schulz,
+Source: the first-cover position in F. Happach and A. S. Schulz, *Approximation Algorithms and
+LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1 (2020),
 [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); the prefix equivalence is proved here. -/
 theorem hit_by_iff {α ι : Type*} [DecidableEq α] (F : ι → Finset α) (x : α) (q : List ι) (k) :
     (∃ j t, firstHit F (fun _ => 1) x q = some (j,t) ∧ t ≤ k) ↔ ∃ j ∈ q.take k, x ∈ F j := by
@@ -55,8 +56,10 @@ covering every universe element by position `K`. In the forward direction extend
 selected sublist to a full permutation. In the reverse direction extract the prefix and
 put its chosen entries back into input order to obtain the required sublist witness.
 
-Source: first-position interpretation in Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); the existing decision bridge is proved here. -/
+Source: first-position interpretation in F. Happach and A. S. Schulz, *Approximation Algorithms
+and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1
+(2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); the existing decision bridge is
+proved here. -/
 theorem ordinary_iff (i : SetCoverInstance) :
     let ids := List.finRange i.2.1.length
     let F := fun j : Fin i.2.1.length => i.2.1[j.val].toFinset

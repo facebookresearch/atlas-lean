@@ -32,8 +32,10 @@ universe must occur in a set indexed by `l`. With strictly positive weights this
 ordinary coverage of the whole universe. For signed weights, each negative-weight element
 is required too: cancellation in the total residual weight is not a coverage test.
 
-Source: the nonnegative weighted first-cover formulation in Happach and Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2).
-The handling of zero-weight and infeasible inputs is explicit here. -/
+Source: the nonnegative weighted first-cover formulation in F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). The
+handling of zero-weight and infeasible inputs is explicit here. -/
 @[expose] def Covered (F : ι → Finset α) (U : Finset α) (w : α → A) (l : List ι) : Prop :=
   ∀ x ∈ U, w x ≠ 0 → ∃ j ∈ l, x ∈ F j
 
@@ -49,8 +51,10 @@ private theorem transfer {F : ι → Finset α} {U : Finset α} {w : α → A} {
 once per time unit up to and including the completion of its earliest covering set. A
 missing nonzero-weight element yields `none`, never a spurious numeric minimum.
 
-Source: Happach and Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2), for first
-covering costs and element weights; the option distinguishes failure from a valid zero. -/
+Source: F. Happach and A. S. Schulz, *Approximation Algorithms and LP Relaxations for Scheduling
+Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1 (2020), [§1, p.
+2](https://arxiv.org/pdf/2001.07011v1#page=2), for first covering costs and element weights; the
+option distinguishes failure from a valid zero. -/
 def objective (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (l : List ι) : Option A :=
   if Covered F U w l then some (∑ x ∈ U, ((firstHit F d x l).map Prod.snd).getD 0 • w x) else none
 
@@ -66,8 +70,9 @@ omit [DecidableEq ι] in
 fallback for an unhit element makes no contribution: such an element must have weight
 zero. This relates the quantity optimized by the table to actual first hits.
 
-Source: verified here for the weighted cover times in Happach and Schulz,
-[§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: verified here for the weighted cover times in F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem objective_eq (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (l : List ι)
     (cov : Covered F U w l) : objective F U w d l = some (prefixCost F U w d l) := by
   rw [objective,ite_eq_left cov]; congr 1; apply sum_congr rfl; intro x hx; rw [elapsed_eq]
@@ -80,8 +85,9 @@ omit [DecidableEq ι] in
 /-- **When an order has a defined objective.** Failure means exactly that a required
 nonzero-weight element has no covering ID in the order.
 
-Source: explicit feasibility convention here for the first-cover model of Happach and
-Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: explicit feasibility convention here for the first-cover model of F. Happach and A. S.
+Schulz, *Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum
+Set Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem objective_defined (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (l : List ι) :
     (objective F U w d l).isSome ↔ Covered F U w l := by
   unfold objective; split
@@ -92,8 +98,10 @@ theorem objective_defined (F : ι → Finset α) (U : Finset α) (w : α → A) 
 IDs appear once, even for duplicate sets and sets that add nothing after coverage. Reject
 repeated IDs or uncovered nonzero weight. Distinct IDs with identical contents are valid.
 
-Source: exact solver given here for the objective of Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); no approximation ratio is used. -/
+Source: exact solver given here for the objective of F. Happach and A. S. Schulz, *Approximation
+Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*,
+arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2); no
+approximation ratio is used. -/
 def solve (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (ids : List ι) :
     Option (A × List ι) :=
   if ids.Nodup ∧ Covered F U w ids then
@@ -107,8 +115,9 @@ a permutation, its literal weighted first-hit score equals the reported cost, an
 cost is least over *every* permutation of the supplied IDs. Failure occurs exactly on
 invalid input or uncovered required weight.
 
-Source: proved here for the weighted first-cover problem in Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: proved here for the weighted first-cover problem in F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem solve_spec (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (ids : List ι) :
     ((solve F U w d ids).isSome ↔ ids.Nodup ∧ Covered F U w ids) ∧
     ∀ z, solve F U w d ids = some z → z.2.Perm ids ∧ objective F U w d z.2 = some z.1 ∧
@@ -143,8 +152,11 @@ theorem solve_spec (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι
 times the one-based position of its earliest covering ID. This is not the number or price
 of sets chosen to form an ordinary cover.
 
-Source: the static MSSC objective in Happach and Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2),
-crediting Feige, Lovász and Tetali; this interface allows element weights. -/
+Source: the static MSSC objective in F. Happach and A. S. Schulz, *Approximation Algorithms and
+LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1 (2020),
+[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2), crediting U. Feige, L. Lovász and P.
+Tetali, *Approximating min sum set cover*, Algorithmica 40(4) (2004), 219–234 (not read;
+unverified); this interface allows element weights. -/
 @[expose] def minimumSum (F : ι → Finset α) (U : Finset α) (w : α → A) (ids : List ι) :=
   solve F U w (fun _ => 1) ids
 
@@ -154,8 +166,10 @@ a permutation whose literal weighted sum of first indices plus one is the report
 cost. Every required element has a genuine covering set at the stated time. An unhit
 zero-weight element contributes nothing, independently of the default for a missing index.
 
-Source: the static min-sum set-cover objective in Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2), with element weights. -/
+Source: the static min-sum set-cover objective in F. Happach and A. S. Schulz, *Approximation
+Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*,
+arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2), with element
+weights. -/
 theorem minimumSum_spec (F : ι → Finset α) (U : Finset α) (w : α → A) {ids : List ι} {z}
     (ret : minimumSum F U w ids = some z) :
     let score := fun l : List ι => ∑ x ∈ U, (l.findIdx (fun j => decide (x ∈ F j)) + 1) • w x

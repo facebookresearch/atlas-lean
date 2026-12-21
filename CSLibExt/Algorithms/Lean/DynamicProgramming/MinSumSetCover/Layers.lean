@@ -32,24 +32,33 @@ variable {ι α A : Type*} [DecidableEq ι] [DecidableEq α] [AddCommMonoid A] [
 /-- **One saved subset entry.** The set of IDs is the lookup key. The waiting weight is
 shared by all extensions of this entry, independently of its chosen minimizing witness.
 
-Source: table interface given here for the first-cover objective of Happach and Schulz,
-[§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: table interface given here for the first-cover objective of F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 structure Row (ι A : Type*) where
   /-- **IDs of the completed sets.** Equal incidence sets may have different IDs.
 
-Source: indexed ordering for Happach and Schulz, [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: indexed ordering for F. Happach and A. S. Schulz, *Approximation Algorithms and LP
+Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1 (2020),
+[§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
   used : Finset ι
   /-- **Weight waiting after the prefix.** The next action charges this amount per time unit.
 
-Source: charge interpretation here for Happach and Schulz, [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: charge interpretation here for F. Happach and A. S. Schulz, *Approximation Algorithms
+and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1
+(2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
   waiting : A
   /-- **Attained prefix cost.** Each waiting element pays for every step it waits through.
 
-Source: charge interpretation here for Happach and Schulz, [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: charge interpretation here for F. Happach and A. S. Schulz, *Approximation Algorithms
+and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1
+(2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
   cost : A
   /-- **Attaining order of the original IDs.** The list has no repetition on a valid input.
 
-Source: witness representation here for Happach and Schulz, [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: witness representation here for F. Happach and A. S. Schulz, *Approximation Algorithms
+and LP Relaxations for Scheduling Problems Related to Min-Sum Set Cover*, arXiv:2001.07011v1
+(2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
   order : List ι
 
 private def fetch (L : List (Row ι A)) (S : Finset ι) : Row ι A :=
@@ -64,8 +73,10 @@ of the input IDs. For distinct IDs these subsequences represent all size-`k` sub
 canonical input order. Each predecessor layer is constructed once; the rows use lists
 for lookup, without a constant-time access claim.
 
-Source: exact recurrence given here for the pipelined objective described by Happach and
-Schulz, [§1, p. 2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: exact recurrence given here for the pipelined objective described by F. Happach and A.
+S. Schulz, *Approximation Algorithms and LP Relaxations for Scheduling Problems Related to
+Min-Sum Set Cover*, arXiv:2001.07011v1 (2020), [§1, p.
+2](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 def layer (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (ids : List ι) :
     ℕ → List (Row ι A)
   | 0 => [⟨∅,residual F U w ∅,0,[]⟩]
@@ -81,8 +92,10 @@ def layer (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ)
 exactly `ids.length.choose k` entries. This counts entries, not the time for list lookups
 or for computing their residual weights.
 
-Source: storage count proved here for the subset program for Happach and Schulz's
-first-cover objective, [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: storage count proved here for the subset program for Happach and Schulz's first-cover
+objective, [§1](https://arxiv.org/pdf/2001.07011v1#page=2). Reference: F. Happach and A. S.
+Schulz, *Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum
+Set Cover*, arXiv:2001.07011v1 (2020). -/
 theorem length_layer (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ) (ids : List ι) (k) :
     (layer F U w d ids k).length = ids.length.choose k := by
   cases k with
@@ -177,8 +190,9 @@ with exactly these IDs, an attaining order, its residual weight, and a lower bou
 all orders of precisely the same subset. The prefix cost includes the elapsed waiting
 of elements not yet covered, so differently ordered prefixes can safely share a state.
 
-Source: exact subset optimality proved here for the objective of Happach and Schulz,
-[§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
+Source: exact subset optimality proved here for the objective of F. Happach and A. S. Schulz,
+*Approximation Algorithms and LP Relaxations for Scheduling Problems Related to Min-Sum Set
+Cover*, arXiv:2001.07011v1 (2020), [§1](https://arxiv.org/pdf/2001.07011v1#page=2). -/
 theorem layer_spec (F : ι → Finset α) (U : Finset α) (w : α → A) (d : ι → ℕ)
     {ids : List ι} (nd : ids.Nodup) (S : Finset ι) (sub : S ⊆ ids.toFinset) :
     ∃ z ∈ layer F U w d ids S.card, z.used = S ∧ z.order.Nodup ∧ z.order.toFinset = S ∧
