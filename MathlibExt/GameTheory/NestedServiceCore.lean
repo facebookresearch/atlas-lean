@@ -36,9 +36,7 @@ def excess {I : Type*} (d : I → ℕ) (x : I → ℝ) (S : Finset I) :=
 positive proposed charges of all users requiring at most $t$, then subtract $t$. The largest
 excess charge of any coalition is the largest of these scores over zero and all observed
 requirements. Some coalition of positive-charge users below one such threshold attains it.
-In particular, an efficient charge vector is in the cost core precisely when none of these
-scores exceeds zero; with tolerance $e$, replace zero by $e$. Negative charges need no
-special treatment, and the population may be empty.
+Negative charges need no special treatment, and the population may be empty.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §12.2, p. 205, gives the all-coalitions stability
