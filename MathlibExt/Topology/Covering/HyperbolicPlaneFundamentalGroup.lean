@@ -47,7 +47,7 @@ private def traceHomotopy : projection.Homotopy projection where
 
 /-- **One dilation period as a based loop in the orbit space.**
 At a point represented by $z$, the time interval from zero to one of the real dilation
-flow projects to a loop. Its lift starting at $z$ ends at the next integer translate of $z$.
+flow projects to a loop.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.3, Exercise 25, p. 81, for the discrete action. The specified
@@ -70,6 +70,10 @@ abbrev displacement (z : Plane) : FundamentalGroup Space (project z) →* Multip
   MulOpposite.opMulEquiv.symm.toMonoidHom.comp (quotientCovering.fundamentalGroupToMulOpposite
     (⟨z, rfl⟩ : project ⁻¹' {project z}))
 
+/-- **The period loop has displacement one.** The lift of `periodLoop z` starting at $z$ ends
+at the next integer translate of $z$, so `displacement z` sends its class to $1$.
+
+Source: derived here. -/
 lemma displacement_period (z : Plane) :
     displacement z (periodClass z) = Multiplicative.ofAdd 1 := by
   let path : C(I, Plane) := ⟨fun t => move t z, continuous_move.comp
@@ -195,9 +199,12 @@ private def splitIso (z : Plane) :
 
 /-- **Two integer coordinates for the fundamental group of the dilation quotient.**
 At every orbit represented by $z$ in the punctured plane, the fundamental group is the
-direct product of two infinite cyclic groups. The first coordinate comes from winding in
-the punctured plane. The second records the integer displacement of the endpoint of a
-lift and sends one positive time period of the dilation flow to one.
+direct product of two infinite cyclic groups. The isomorphism is built from the splitting of
+the lift-displacement homomorphism by the period loop, with the factor coming from the
+punctured plane identified with the integers by winding about the origin. The second
+coordinate is computed in `fundamentalGroupIso_displacement`; the values of the isomorphism on
+the period loop and on a projected rotation are in `fundamentalGroupIso_period` and
+`fundamentalGroupIso_rotation`.
 
 Source: Computing this fundamental group is posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
