@@ -11,7 +11,7 @@ Here the supremum of moduli is taken in $[0,+\infty]$. In particular $\sup\varno
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md): openness is in the Euclidean topology.
-- [Least upper bound of a subset](../../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Sources
 
