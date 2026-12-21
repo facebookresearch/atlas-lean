@@ -16,18 +16,20 @@ import Mathlib.Tactic
 @[expose] public section
 namespace PatternStake
 
-/-- **Pay a dyadic score if a reversed pattern matches the most recent bits.**
-Store the history newest first and the target in reverse reading order. A prefix match in
-these lists means a suffix match in ordinary reading order. The empty match scores one.
+/-- **A word of length $j$ pays $2^j$ if it prefixes the newest-first history.**
+Store the history newest first and the target in reverse reading order. A word of length
+$j$ pays $2^j$ if it is a prefix of the history and zero otherwise; the empty word pays
+$1$. A prefix match in these lists means a suffix match in ordinary reading order.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 This specializes a directed reachability experiment to the binary word-search walk. -/
 def reward (p h : List Bool) := if p <+: h then 2^p.length else 0
 
-/-- **Sum the scores of all nonempty live prefixes of the chronological target.**
-Because the target is stored backwards, each of its tails is such a prefix in reading
-order. Dropping its newest letter removes only the full-target contribution.
+/-- **Sum the scores of the nonempty tails of the stored target.**
+The bank sums, over the nonempty tails of the stored target, the score of the tail: a tail
+of length $j$ pays $2^j$ if it prefixes the newest-first history and zero otherwise.
+Dropping the first letter of the stored target removes only the full-target contribution.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -35,9 +37,10 @@ This finite potential counts progress toward hitting the designated pattern. -/
 def bank : List Bool → List Bool → Nat
   | [],_ => 0 | b::s,h => bank s h+reward (b::s) h
 
-/-- **At the target, the potential is the sum of powers of two over its nonempty borders.**
-In reverse reading order a live word must be both a tail of the stored target and a prefix
-of the current history. The full target itself contributes, unless it is empty.
+/-- **At the target, the bank is the sum of $2^j$ over its nonempty borders.**
+Evaluated against the stored target itself, the bank counts the nonempty tails of the
+stored target that are also prefixes of it. Each such border of length $j$, including the
+full word when it is nonempty, contributes $2^j$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
