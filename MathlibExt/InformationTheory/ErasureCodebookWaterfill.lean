@@ -28,10 +28,11 @@ as the expected decoding success for two equiprobable messages with iid codeword
 where symbol $i$ survives with probability $s_i$ and an erasure counts as failure; the
 theorem optimizes the sampling law, not a separately quantified decoder.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §18.2, pp. 353–354 (iid random codebooks).
-Proved here: the sampling optimum and exact gap.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+The cited passage is credited only for the iid sampling of the codewords; the erasure score
+calculation, the optimum and the gap are derived here.
+
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(§18.2, proof of Theorem 18.5, p. 355)][polyanskiy2024itbook]. -/
 public theorem erasure_codebook_waterfill {X : Type*} [Fintype X] [DecidableEq X]
     (s : X → ℝ) (hs : ∀ i, 0 < s i) (t : ℝ)
     (norm : (∑ i, max 0 (1 - t / s i)) = 1) :
