@@ -61,15 +61,6 @@ public theorem_wanted exists_prime_dvd_prod_consecutive_gt_three_halves_iff (n m
     (∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 3 * m < 2 * p) ↔
       (n, m) ≠ (3, 2) ∧ (n, m) ≠ (8, 2) ∧ (n, m) ≠ (6, 5)
 
-/-- **Central binomial products with $a \ge b \ge 3$.** Let $x$, $a$, $b$ be natural numbers with
-$x \ge 1$ and $3 \le b \le a$. Then $\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{x+2b}{b}$.
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 7 (`integers-2026-A26-lem-7`). -/
-public theorem_wanted centralBinom_add_ne_of_half_le_of_three_le (x a b : ℕ) (hx : 0 < x)
-    (hab : a + b ≤ 2 * a) (hb : 3 ≤ b) :
-    (a + b).centralBinom ≠ a.centralBinom * (x + 2 * b).choose b
-
 /-- **A prime factor above $9m/5$ in a product of consecutive integers.** Let $m$ and $n$ be
 natural numbers with $2 < m < n$ and $n + m \ge 150$. Then the product $n(n+1)\cdots(n+m-1)$ has
 a prime divisor $p$ with $p > 9m/5$.
