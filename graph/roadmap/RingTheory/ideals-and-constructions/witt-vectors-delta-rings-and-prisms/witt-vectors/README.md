@@ -12,3 +12,4 @@
 ## Big Witt vectors and binomial rings
 
 - [Binomial rings, integer-valued polynomials and big Witt vectors](binomial-rings-and-integer-valued-polynomials/README.md)
+- [Inverting the ghost coordinates of a Witt vector](inverting-witt-ghost-coordinates/README.md)
