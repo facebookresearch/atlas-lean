@@ -16,30 +16,24 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.SplitBallotRetention
 
-/-- **Winner probability and further hearings after a split pair.** Require two
-matching ballots. Each new ballot independently favors the first side with rate
-$p$. Whenever there is a split, keep the first side with probability $a$, the
-second with probability $b$, or discard both otherwise. A retained ballot needs
-one new partner; a discarded pair needs two fresh ballots. Divide the probability
-of an affirmative agreement and the number of fresh ballots per attempt by the
-agreement probability: after another split the same rule starts again.
+/-- **The two readings of a retention rule.** For a rate $p$ and weights $a,b$, put
+$q=1-p$, $d=1-a-b$, $y=ap+dp^2$ and $m=bq+dq^2$. The first reading is $y/(y+m)$ and the
+second is $(1+d)/(y+m)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, gives independent
-randomization. The hearing and retention procedures are specified here. -/
+randomization, which motivates the model. These readings are defined here. -/
 def readings (p a b : ℝ) :=
   let q := 1 - p; let d := 1 - a - b; let yes := a * p + d * p ^ 2; let no := b * q + d * q ^ 2
   (yes / (yes + no), (1 + d) / (yes + no))
 
-/-- **The winner rate and expected hearing bill identify the whole retention lottery.**
-For known $0<p<1$, observe these quantities conditional on an initial split. The
-winner rate alone fixes the per-attempt agreement rate; adding the hearing bill
-determines both retention probabilities. The all-fresh winner law is preserved
-exactly when $a(1-p)=bp$. Among rules preserving it the unique fastest keeps a
-ballot every time, favoring the affirmative ballot with probability $p$, and needs
-half as many additional hearings as repeatedly drawing fresh pairs. A rule with
-fixed coefficients preserving fresh-pair winners at two different underlying
-rates must discard both ballots after every split.
+/-- **The two readings identify the retention weights.** Let $0<p<1$, $q=1-p$, and call
+$(a,b)$ admissible when $a,b\ge0$ and $a+b\le1$; write $W$ and $L$ for the two readings.
+For admissible weights, $W$ and $L$ determine $1-a-b$, $a$ and $b$ by explicit formulas in
+$s=1/(W/p+(1-W)/q)$. $W(a,b)=W(0,0)$ exactly when $aq=bp$; for such weights
+$L(a,b)\ge1/(p^2+q^2)$, with equality exactly when $(a,b)=(p,q)$. The weights $(p,q)$ are
+admissible, keep $W(0,0)$ and satisfy $2L(p,q)=L(0,0)$. If admissible weights satisfy
+$aq=bp$ and also $a(1-t)=bt$ for some $t\ne p$, then $a=b=0$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies the draw
