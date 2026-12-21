@@ -26,10 +26,7 @@ the polynomial $\sum_k c_k p^{d_k}$.
 Source: Karlin and Peres,
 [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' 13
 December 2016 edition, Example 12.3.1, p. 206, and Theorem 12.3.5, p. 208, give veto games and
-random-arrival credit. The polynomial is the derivative along the diagonal in Owen's
-multilinear-extension formula for the Shapley value: G. Owen, *Multilinear extensions of games*,
-Management Science 18, no. 5, part 2 (January 1972), pp. 64–79, DOI 10.1287/mnsc.18.5.64
-(not read; unverified). -/
+random-arrival credit. -/
 def credit {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) (p : ℝ) := ∑ k, c k * p ^ (d k)
 
 private theorem moment {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) :
