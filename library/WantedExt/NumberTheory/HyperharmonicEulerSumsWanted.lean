@@ -147,31 +147,6 @@ public theorem_wanted hyperharmonicEulerSum_quarter_mul_mem_pi_mul (k₁ k₂ : 
         hyperharmonicEulerSum k₁ (c₁ + 1 / 2) p₁ (d + 1 / 4) *
           hyperharmonicEulerSum k₂ (c₂ + 1 / 2) p₂ (e + 3 / 4) = π * x
 
-/-- **Products of quarter-shift central binomial odd harmonic sums.** Let $O_n(k)$ denote the
-depth-$k$ odd harmonic number, let $\beta(s) = \sum_{n \ge 0} (-1)^n / (2n+1)^s$ be the Dirichlet
-beta function, and let
-$B = \mathbb{Q}[\log 2, \pi, \zeta(3), \zeta(5), \ldots, \beta(2), \beta(4), \ldots] \subseteq
-\mathbb{C}$. For integers $k_1, k_2 \ge 0$ and $p_1, p_2 \ge 1$, the series
-$$S_1 = \sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k_1)}{4^n (n + 1/4)^{p_1}}, \qquad
-S_2 = \sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k_2)}{4^n (n + 3/4)^{p_2}}$$
-both converge, and $S_1 S_2 = \pi x$ for some $x \in B$.
-
-The terms with $n < k_i$ vanish, since $O_n(k_i) = 0$ for $n < k_i$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 11, second part (`integers-2026-A81-cor-11`). -/
-public theorem_wanted centralBinom_oddMultipleHarmonic_quarter_mul_mem_pi_mul
-    (k₁ k₂ p₁ p₂ : ℕ) (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) :
-    Summable (fun n : ℕ => ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₁ n /
-        (4 ^ n * ((n : ℝ) + 1 / 4) ^ p₁)) ∧
-      Summable (fun n : ℕ => ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₂ n /
-        (4 ^ n * ((n : ℝ) + 3 / 4) ^ p₂)) ∧
-      ∃ x ∈ eulerSumBetaPeriodAlgebra,
-        ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₁ n /
-            (4 ^ n * ((n : ℝ) + 1 / 4) ^ p₁) : ℝ) : ℂ) *
-          ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k₂ n /
-            (4 ^ n * ((n : ℝ) + 3 / 4) ^ p₂) : ℝ) : ℂ) = π * x
-
 /-- **Odd harmonic central binomial sums with weight $\binom{n}{m}$ at shift $1/4$.** Let
 $k, m \ge 0$ and $p > m$ be integers, let $O_n(k)$ denote the depth-$k$ odd harmonic number, let
 $\beta$ be the Dirichlet beta function, and let
