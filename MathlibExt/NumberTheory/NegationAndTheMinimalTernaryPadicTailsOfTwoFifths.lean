@@ -132,7 +132,9 @@ In increasing place order the negative fraction repeats 2101, while the positive
 starts with 1 and then repeats 1210.
 
 Source: K. Conrad, [*The p-adic expansion of rational numbers*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/rationalsinQp.pdf),
-Examples 1.1 and 2.4 and (2.2), pp. 1, 3. The exact preperiod and period tests are derived here. -/
+Example 1.1 (p. 1), (2.2) and Example 2.4 (p. 3), which give the negation rule, both expansions,
+and that $-2/5$ is purely periodic while $2/5$ is eventually periodic rather than purely
+periodic. That 4 is the least period of each tail is derived here. -/
 public theorem negation_and_the_minimal_ternary_padic_tails_of_two_fifths :
     (∀ (p : ℕ) [Fact p.Prime] (a : ℤ_[p]) (d : ℕ), a.padicDigit d≠0 →
       (∀ n<d, a.padicDigit n=0) → ∀ n, (-a).padicDigit n=
