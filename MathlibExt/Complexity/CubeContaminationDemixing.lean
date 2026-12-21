@@ -29,8 +29,7 @@ asymmetric label noise: consistency and maximal denoising*,
 $P_0=u$, $P_1=v$, $\pi_0=a$, $\pi_1=1-b$; Lemma 2 and Proposition 8, equation (12), for the
 two least ratios; the remark after Proposition 8 for exclusive atoms; and Theorem 12 with
 equation (14) for the unique recovery of both fractions and both laws. The explicit inverse
-formulas for $u$ and $v$ solve the two mixture equations, as the proof of Theorem 12 does by
-subtracting them; no novelty is claimed for them. -/
+formulas for $u$ and $v$ solve the two mixture equations; no novelty is claimed for them. -/
 theorem cube_contamination_demixing {n : ℕ} (u v : BoolCube n → ℝ)
     (hu : ∀ x, 0 ≤ u x) (hv : ∀ x, 0 ≤ v x) (U : (∑ x, u x) = 1) (V : (∑ x, v x) = 1)
     (pureU : ∃ x, 0 < u x ∧ v x = 0) (pureV : ∃ x, u x = 0 ∧ 0 < v x)
