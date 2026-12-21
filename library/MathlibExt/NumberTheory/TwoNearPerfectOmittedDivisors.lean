@@ -21,19 +21,17 @@ namespace MetaMathlibExt
 
 open ArithmeticFunction
 
--- Divisibility and distinctness specify an omitted pair in the source statement.
-set_option linter.unusedVariables false in
 /-- **Sum and parity of the omitted divisors of a $2$-near perfect $2^k p^2$.** Let $p$ be an odd
-prime, let $k$ be a natural number, and let $d_1 \ne d_2$ be divisors of $n = 2^k p^2$ with
-$\sigma(n) = 2n + d_1 + d_2$, where $\sigma$ denotes the sum of divisors. Then
+prime, let $k$ be a natural number, and let $d_1, d_2 \in \mathbb{N}$ satisfy
+$\sigma(n) = 2n + d_1 + d_2$ for $n = 2^k p^2$, where $\sigma$ denotes the sum of divisors. Then
 $d_1 + d_2 = -p^2 + (2^{k+1} - 1) p + (2^{k+1} - 1)$, and $d_1$ and $d_2$ have opposite parity.
 
 Source: Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery and Joshua Zelinsky,
 *On 2-Near Perfect Numbers*, INTEGERS 24 (2024), Article A61, Lemma 5
-(`integers-2024-A61-lem-5`). -/
+(`integers-2024-A61-lem-5`), stated there for distinct divisors $d_1, d_2$ of $n$; the general
+case is derived here. -/
 public theorem omitted_divisors_sum_two_pow_mul_prime_sq {k p d₁ d₂ : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hd₁ : d₁ ∣ 2 ^ k * p ^ 2) (hd₂ : d₂ ∣ 2 ^ k * p ^ 2)
-    (hne : d₁ ≠ d₂)
+    (hp : p.Prime) (hp2 : p ≠ 2)
     (hσ : ArithmeticFunction.sigma 1 (2 ^ k * p ^ 2) = 2 * (2 ^ k * p ^ 2) + d₁ + d₂) :
     ((d₁ + d₂ : ℕ) : ℤ) = -(p : ℤ) ^ 2 + (2 ^ (k + 1) - 1) * p + (2 ^ (k + 1) - 1) ∧
       d₁ % 2 ≠ d₂ % 2 := by
