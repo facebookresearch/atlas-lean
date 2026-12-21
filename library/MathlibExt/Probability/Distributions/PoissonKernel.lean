@@ -118,10 +118,12 @@ theorem poissonMeasure_zero : poissonMeasure 0 = Measure.dirac 0 := by
 /-- **Finite Poisson additivity**: a finite sum of independent Poisson counts with means `r i`
 is Poisson with mean `∑ r i`. -/
 theorem iIndepFun.hasLaw_sum_poissonMeasure {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {P : Measure Ω} [IsProbabilityMeasure P] {X : ι → Ω → ℕ} {r : ι → ℝ≥0}
+    {P : Measure Ω} {X : ι → Ω → ℕ} {r : ι → ℝ≥0}
     (hind : iIndepFun X P) (hX : ∀ i, HasLaw (X i) (poissonMeasure (r i)) P) (s : Finset ι) :
     HasLaw (∑ i ∈ s, X i) (poissonMeasure (∑ i ∈ s, r i)) P := by
   classical
+  -- Independence makes `P` a probability measure.
+  have : IsProbabilityMeasure P := hind.isProbabilityMeasure
   induction s using Finset.induction_on with
   | empty =>
     rw [Finset.sum_empty, Finset.sum_empty, poissonMeasure_zero]
