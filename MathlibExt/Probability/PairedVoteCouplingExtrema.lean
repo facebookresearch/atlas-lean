@@ -106,10 +106,10 @@ theorem ends_iff_masses (a b c : ℝ) :
 many independent pairs with Bernoulli marginals in the unit interval, fix a terminal
 real score and an initial vote count. There is a single all-endpoint choice minimizing
 the score over every feasible coupling and another maximizing it. An endpoint sets the
-within-pair joint mass to either $\max(0,a+b-1)$ or $\min(a,b)$. Changing a single
-pair's joint mass changes the score by that increment times the second count difference
-of the remaining score. This covers quorum probabilities without requiring monotonicity
-or convexity of the terminal score.
+within-pair joint mass to either $\max(0,a+b-1)$ or $\min(a,b)$. Changing the joint mass
+of the first pair in the list changes the score by that increment times the second count
+difference of the score of the remaining pairs. This covers quorum probabilities without
+requiring monotonicity or convexity of the terminal score.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3, pp. 288–289; §2.2.3, Proposition 2.22, pp. 22–23. Vadhan takes a supremum
