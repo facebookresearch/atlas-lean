@@ -2,6 +2,11 @@
 
 Weierstrass equations, changes of variables and normal forms, models with a given j-invariant, Legendre and Deuring forms, affine, projective, Jacobian and Edwards coordinates with the group law, the invariant differential, and points as divisor classes. Torsion has its own subfield.
 
+- [Negation of an affine Weierstrass point](negation-of-an-affine-weierstrass-point/README.md)
+- [The quadratic coordinates of the addition-subtraction map](the-quadratic-coordinates-of-the-addition-subtra/README.md)
+- [Weighted Jacobian coordinate classes](weighted-jacobian-coordinate-classes/README.md)
+- [A Weierstrass model with prescribed j-invariant](a-weierstrass-model-with-prescribed-j-invariant/README.md)
+- [Weierstrass equations without mixed or linear y terms](weierstrass-equations-without-mixed-or-linear-y/README.md)
 - [Elliptic curves in projective coordinates](elliptic-curves-in-projective-coordinates/README.md)
 - [Edwards curves and complete addition laws](edwards-curves-and-complete-addition-laws/README.md)
 - [Genus-one place gate and the point class equivalence](genus-one-place-gate-and-the-point-class-equival/README.md)

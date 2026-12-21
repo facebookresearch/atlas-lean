@@ -25,6 +25,7 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [Monoid actions and restrictions](monoid-actions-and-restrictions/README.md)
 
 - [Orbits, stabilizers and blocks](orbits-stabilizers-and-blocks/README.md)
+- [Actions on products and subsets](actions-on-products-and-subsets/README.md)
 
 ## In Mathlib
 
