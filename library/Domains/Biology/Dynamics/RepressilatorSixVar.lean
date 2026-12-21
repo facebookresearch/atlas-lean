@@ -341,9 +341,6 @@ theorem charpoly_jacobian (a β : ℝ) :
   · rw [Matrix.det_smul, Matrix.det_one, mul_one]
     exact pow_ne_zero _ (X_add_C_ne_zero β)
 
-lemma rootSix_add_conj : rootSix + rootSixConj = 1 := by
-  apply Complex.ext <;> norm_num [rootSix, rootSixConj]
-
 lemma rootSix_mul_conj : rootSix * rootSixConj = 1 := by
   have h3 : √3 * √3 = 3 := Real.mul_self_sqrt (by norm_num)
   apply Complex.ext
@@ -361,7 +358,10 @@ theorem charpoly_map_jacobian (a β : ℝ) :
       (quad β + C ((a * β : ℝ) : ℂ)) * (quad β - C ((a * β : ℝ) * rootSix)) *
         (quad β - C ((a * β : ℝ) * rootSixConj)) := by
   rw [charpoly_jacobian]
-  have h1 : C rootSix + C rootSixConj = (1 : ℂ[X]) := by rw [← C_add, rootSix_add_conj, C_1]
+  have h1 : C rootSix + C rootSixConj = (1 : ℂ[X]) := by
+    rw [← C_add, ← C_1]
+    congr 1
+    apply Complex.ext <;> norm_num [rootSix, rootSixConj]
   have h2 : C rootSix * C rootSixConj = (1 : ℂ[X]) := by rw [← C_mul, rootSix_mul_conj, C_1]
   simp only [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_mul, Polynomial.map_X,
     Polynomial.map_one, Polynomial.map_C, Complex.ofRealHom_eq_coe, quad, C_mul]
