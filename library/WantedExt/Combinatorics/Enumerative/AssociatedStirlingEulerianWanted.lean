@@ -778,35 +778,6 @@ public theorem_wanted fixedPointsPermEGF_iterate_derivative {R : Type*} [CommRin
         permExcedanceCycleEGF (fun _ _ => True) x 1 *
         PowerSeries.subst (-PowerSeries.X) (PowerSeries.exp R)
 
-/-- **Excedance generating function of s-fixed-points permutations with k cycles.** Let $R$ be a
-commutative $\mathbb{Q}$-algebra, $x \in R$, and $s \le k$ natural numbers. Call a permutation
-$\sigma$ of $\{0, \dots, n-1\}$ an $s$-fixed-points permutation if every fixed point of $\sigma$
-is less than $s$ and any two points less than $s$ in the same cycle of $\sigma$ are equal. Write
-$e(\sigma)$ for the number of $i$ with $\sigma(i) > i$ and $c(\sigma)$ for the number of cycles
-of $\sigma$, fixed points included. Let $A(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)}
-u^n/n!$ over all permutations $\sigma$ of $\{0, \dots, n-1\}$, and let $F_k(x,u)$ be the same
-series restricted to the $s$-fixed-points permutations with $c(\sigma) = k$. Then for every
-formal power series $L$ in $u$ over $R$ with zero constant term and $\exp(L) = A(x,u)$,
-$$\frac{d^s}{du^s} F_k(x,u) = \left(A(x,u) \exp((x-1)u)\right)^s \frac{(L - u)^{k-s}}{(k-s)!}.$$
-
-Here $L - u$ is the paper's $\ln(A(x,u) \exp(-u))$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 58 (`jis-2025-25.5.7-thm-58`). -/
-public theorem_wanted fixedPointsPermEGF_cycleCount_iterate_derivative {R : Type*}
-    [CommRing R] [Algebra ℚ R] (x : R) (s k : ℕ) (hk : s ≤ k) (L : PowerSeries R)
-    (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF
-          (fun n σ => ((∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧
-            FirstPointsInDistinctCycles s n σ) ∧ cycleQuotientCount σ = k) x 1) =
-      (permExcedanceCycleEGF (fun _ _ => True) x 1 *
-          PowerSeries.subst (PowerSeries.C (x - 1) * PowerSeries.X) (PowerSeries.exp R)) ^ s *
-        ((((k - s).factorial : ℚ)⁻¹) • (L - PowerSeries.X) ^ (k - s))
-
 /-- **Signed excedance–cycle sum over s-fixed-points permutations, cycle weight -s.** Let $R$ be a
 commutative ring, $x \in R$, and $s \le n$ natural numbers. Call a permutation $\sigma$ of
 $\{0, \dots, n-1\}$ an $s$-fixed-points permutation if every fixed point of $\sigma$ is less than
