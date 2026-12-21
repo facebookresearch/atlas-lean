@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/compact/left-mul-mem-compact.md"}], "id": "af_56c56a1089cd972c043ce3ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.leftMul_mem_compact"}}]}

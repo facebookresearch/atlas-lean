@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/int-quotient-map-span-nat-injective.md"}], "id": "af_b743758e232ae8e4e694db60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.intQuotientMapSpanNat_injective"}}]}

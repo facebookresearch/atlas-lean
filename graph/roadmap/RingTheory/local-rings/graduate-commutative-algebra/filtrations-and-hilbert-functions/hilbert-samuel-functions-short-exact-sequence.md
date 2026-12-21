@@ -34,7 +34,7 @@ $$
 
 ## Proof depends on
 
-- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
+- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../adic-and-derived-completion/artin-rees-lemma.md)
 - [Length of a module](module-length.md)
 
 ## Sources

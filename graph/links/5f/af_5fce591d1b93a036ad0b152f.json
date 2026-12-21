@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/benchmark-smooth-welfare/pure-welfare.md"}], "id": "af_5fce591d1b93a036ad0b152f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BenchmarkWelfare.pure_welfare"}}]}

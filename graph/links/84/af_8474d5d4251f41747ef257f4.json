@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/de-rham/de-rham-algebra-map-smul.md"}], "id": "af_8474d5d4251f41747ef257f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.deRham_algebraMap_smul"}}]}

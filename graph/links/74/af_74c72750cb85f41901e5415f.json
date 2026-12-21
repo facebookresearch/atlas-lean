@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/adjacent-nim-cycle-outcomes/wins-of-odd.md"}], "id": "af_74c72750cb85f41901e5415f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AdjacentNim.wins_of_odd"}}]}

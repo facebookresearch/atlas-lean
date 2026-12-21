@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/samuelson-condition-for-public-goods/closed-effort-eq-sum-ite.md"}], "id": "af_2e67dc9fd03f1c65728dd848", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NetworkPublicGoods.closedEffort_eq_sum_ite"}}]}

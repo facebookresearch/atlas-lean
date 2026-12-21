@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoids-and-boolean-operations/inter.md"}], "id": "af_fdf4a07c0e8ae8382e4824a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.Recognizes.inter"}}]}

@@ -4,7 +4,7 @@ Suppose the density $p(x,t)$ on the line is twice continuously differentiable in
 
 ## Depends on
 
-- [Is Probability Density](../../../not-yet-classified/part-17/dimension-independent-klsbound/is-probability-density.md): at each time the continuum profile is a density with respect to Lebesgue measure on the line.
+- [Is Probability Density](../../../high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/dimension-independent-klsbound/is-probability-density.md): at each time the continuum profile is a density with respect to Lebesgue measure on the line.
 - [Partial derivative on Euclidean coordinate space](../../../stochastic-calculus/fokker-planck-equation/pderiv.md)
 
 ## Proof depends on

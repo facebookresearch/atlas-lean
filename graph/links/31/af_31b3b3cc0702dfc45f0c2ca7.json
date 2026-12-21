@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-visits-rows/amo-has-monotone-arc-false.md"}], "id": "af_31b3b3cc0702dfc45f0c2ca7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.amo_hasMonotoneArc_false"}}]}

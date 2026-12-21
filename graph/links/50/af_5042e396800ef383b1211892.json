@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/many-one-reducible-halting-eq.md"}], "id": "af_5042e396800ef383b1211892", "object": [{"location": {"declaration": "Cslib.Decidability.manyOneReducible_halting_eq"}}]}

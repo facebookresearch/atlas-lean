@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/domino-strip/eleven-winning-iff.md"}], "id": "af_81f580262d55e551fc9d7411", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DominoStrip.eleven_winning_iff"}}]}

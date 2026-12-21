@@ -66,51 +66,7 @@ end
 
 namespace IsArithmeticalStructure.coconutSmoothPath
 
-private def level (p s k : ℕ) : Set (Fin p ⊕ Fin s) :=
-  {v | Sum.elim (fun j : Fin p => j.val + 1) (fun _ : Fin s => p + 1) v = k}
-
-private noncomputable def levelSum {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (k : ℕ) : ℕ :=
-  ∑ᶠ w ∈ level p s k, r w
-
-private theorem levelSum_zero {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) :
-    levelSum r 0 = 0 := by
-  have h : level p s 0 = ∅ := by
-    ext (j | j) <;> simp [level]
-  rw [levelSum, h, finsum_mem_empty]
-
-private theorem levelSum_path {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (j : Fin p) :
-    levelSum r (j.val + 1) = r (.inl j) := by
-  have h : level p s (j.val + 1) = {Sum.inl j} := by
-    ext (k | k)
-    · simp [level, Fin.ext_iff]
-    · simp [level, Nat.ne_of_gt j.isLt]
-  rw [levelSum, h, finsum_mem_singleton]
-
-private theorem levelSum_leaves {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) :
-    levelSum r (p + 1) = ∑ l, r (.inr l) := by
-  have h : level p s (p + 1) = Set.range Sum.inr := by
-    ext (j | j)
-    · simp [level, Nat.ne_of_lt j.isLt]
-    · simp [level]
-  rw [levelSum, h, finsum_mem_range Sum.inr_injective, finsum_eq_sum_of_fintype]
-
-private theorem path_neighborSum {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (j : Fin p) :
-    (∑ᶠ w ∈ {w | (coconutTree p s).Adj (.inl j) w}, r w) =
-      levelSum r j.val + levelSum r (j.val + 2) := by
-  have h : {w | (coconutTree p s).Adj (.inl j) w} =
-      level p s j.val ∪ level p s (j.val + 2) := by
-    ext (k | k)
-    · simp [level, coconutTree_adj_inl_inl]
-      omega
-    · simp [level, coconutTree_adj_inl_inr]
-      omega
-  have hdisj : Disjoint (level p s j.val) (level p s (j.val + 2)) := by
-    rw [Set.disjoint_left]
-    intro w hw hw'
-    simp only [level, Set.mem_ofPred_eq] at hw hw'
-    omega
-  rw [h, levelSum, levelSum]
-  exact finsum_mem_union hdisj (Set.toFinite _) (Set.toFinite _)
+open coconutTree
 
 private theorem leaf_neighborSum {p s : ℕ} (hp : 0 < p) (r : Fin p ⊕ Fin s → ℕ)
     (l : Fin s) :
@@ -200,7 +156,7 @@ private theorem levelSum_leaves_pos {p s : ℕ} (hs : 1 ≤ s) {r : Fin p ⊕ Fi
 private theorem old_path_eq {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)}
     (hx : IsArithmeticalStructure (coconutTree (p + 1) s) x.1 x.2) (j : Fin (p + 1)) :
     x.1 (.inl j) * x.2 (.inl j) = levelSum x.2 j.val + levelSum x.2 (j.val + 2) :=
-  (hx.2.2.1 (.inl j)).trans (path_neighborSum x.2 j)
+  (hx.2.2.1 (.inl j)).trans (finsum_adj_inl x.2 j)
 
 private theorem smooth_center_eq {p s : ℕ}
     {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)}
@@ -276,7 +232,7 @@ private theorem r_at_i {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin 
 
 end IsArithmeticalStructure.coconutSmoothPath
 
-open IsArithmeticalStructure.coconutSmoothPath in
+open IsArithmeticalStructure.coconutSmoothPath coconutTree in
 /-- **Path smoothing preserves arithmetical structures on coconut trees.** Let $s \ge 1$ and let
 $(d, r)$ be an arithmetical structure on the coconut tree $CT(p + 1, s)$, whose path vertices are
 $v_1, \dots, v_{p+1}$ with central vertex $v_{p+1}$. If $d(v_k) = 1$ for some non-central path
@@ -318,7 +274,7 @@ public theorem IsArithmeticalStructure.coconutSmoothPath {p s : ℕ} (hs : 1 ≤
     · rw [r_smooth_leaf]
       exact hx.2.1 _
   · rintro (j | l)
-    · rw [path_neighborSum]
+    · rw [finsum_adj_inl]
       by_cases hpre : j.val + 1 = i.val
       · have hlt : j.val < i.val := by omega
         have hkv_val : (i.succAbove j).val = j.val := succAbove_val_lt hlt

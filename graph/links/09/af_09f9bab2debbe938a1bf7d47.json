@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-01/edge-bits-cons.md"}], "id": "af_09f9bab2debbe938a1bf7d47", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.edgeBits_cons"}}]}

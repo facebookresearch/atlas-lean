@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/decrypt-encrypt-nat.md"}], "id": "af_7a935af07f141805ec3400b9", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Key.decrypt_encrypt_nat"}}]}

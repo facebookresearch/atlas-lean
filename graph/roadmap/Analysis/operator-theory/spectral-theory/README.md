@@ -2,6 +2,8 @@
 
 Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spectral theorems, approximate and essential spectrum, numerical range and radius, Cayley transform, spectra of finite-rank and rank-one operators, almost Mathieu operator.
 
+- [Rayleigh quotient](rayleigh-quotient/README.md)
+- [Simultaneous eigenspaces of commuting symmetric operators](simultaneous-eigenspaces-of-commuting-symmetric/README.md)
 - [Almost Mathieu operator](almost-mathieu-operator/README.md)
 - [Approximate point spectrum](approximate-point-spectrum/README.md)
 - [Cayley transform](cayley-transform/README.md)

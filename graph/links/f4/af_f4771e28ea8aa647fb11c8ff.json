@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/schauder-basis-of-p/lp-unconditional-schauder-basis-proj-app.md"}], "id": "af_f4771e28ea8aa647fb11c8ff", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.SchauderBasis.lpUnconditionalSchauderBasis_proj_apply"}}]}

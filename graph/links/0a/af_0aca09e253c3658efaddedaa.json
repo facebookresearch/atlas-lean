@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/logistic-branching-processes/hold-rate-mul-jump-pmf.md"}], "id": "af_0aca09e253c3658efaddedaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogisticBranching.holdRate_mul_jumpPMF"}}]}

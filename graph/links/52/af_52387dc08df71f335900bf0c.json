@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coefficient-change/coefficient-change-spectral-object-emap.md"}], "id": "af_52387dc08df71f335900bf0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.coefficientChangeSpectralObject_EMap"}}]}

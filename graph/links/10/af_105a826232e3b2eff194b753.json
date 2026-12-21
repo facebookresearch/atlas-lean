@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/biconnectivity-augmentation/well-formed.md"}], "id": "af_105a826232e3b2eff194b753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BiconnectivityAugmentation.WellFormed"}}]}

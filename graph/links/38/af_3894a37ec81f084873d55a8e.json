@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-quantile-gumbel-cdf.md"}], "id": "af_3894a37ec81f084873d55a8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gumbelQuantile_gumbelCDF"}}]}

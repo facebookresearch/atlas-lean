@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/compactness-in-p/tendsto-lp-trunc.md"}], "id": "af_f9d15432061dfd58f55d17d3", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.Compactness.tendsto_lpTrunc"}}]}

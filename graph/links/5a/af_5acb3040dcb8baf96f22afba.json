@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-responses-and-awareness/susceptible-at-threshold.md"}], "id": "af_5acb3040dcb8baf96f22afba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BehavioralFeedbackSIR.susceptibleAtThreshold"}}]}
