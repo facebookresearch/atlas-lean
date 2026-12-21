@@ -21,6 +21,9 @@ namespace TetrahedronPairs
 local notation "I" => unitInterval
 local notation "Square" => unitInterval × unitInterval
 local notation "Tetra" => Convexity.StdSimplex ℝ (Fin 4)
+/-- **The four ordered edge pairings of the tetrahedron.** Each names a pair of edge
+identifications of the standard tetrahedron on the vertices `0, 1, 2, 3`, by the surface
+it produces: the Klein bottle, the torus, the sphere and the real projective plane. -/
 inductive Pattern
   | klein
   | torus
@@ -29,6 +32,9 @@ inductive Pattern
   deriving DecidableEq
 
 namespace Pattern
+/-- **The vertex relabelling of a pattern.** It is the transposition of `2` and `3` for the
+Klein and torus pairings, and of `1` and `2` for the sphere and plane pairings. The
+relabelled weight of index `i` is the barycentric weight at vertex `cycleOrder i`. -/
 @[expose]
 def cycleOrder : Pattern → Equiv.Perm (Fin 4)
   | .klein | .torus => Equiv.swap 2 3
@@ -69,6 +75,8 @@ private lemma cc {Z : Type} [TopologicalSpace Z] (K : Pattern) (f : Z → Tetra)
   apply continuous_pi; intro i; obtain ⟨i, rfl⟩ := K.cycleOrder.surjective i
   exact h i
 
+/-- **Flattening the tetrahedron onto the unit square.** With relabelled barycentric weights
+$w_0, w_1, w_2, w_3$, it sends a point to $(w_1 + w_2, w_2 + w_3)$. -/
 def flatten (K : Pattern) : C(Tetra, Square) := by
   let f (x : Tetra) : Square :=
     (⟨coord K x 1 + coord K x 2, add_nonneg (pos ..) (pos ..), by
@@ -99,6 +107,10 @@ private lemma sums (q : Square) : ∑ i, params q i = 1 := by
   rw [Fin.sum_univ_four]
   simp [params]; ring
 
+/-- **The two faces as a section of `flatten`.** It sends $(s, t)$ to the point with relabelled
+weights $(1 - s - t + c, s - c, c, t - c)$, where $c = \max(0, s + t - 1)$. This point lies
+on the face opposite relabelled vertex `2` when $s + t \le 1$, and on the face opposite
+relabelled vertex `0` otherwise. -/
 def facePoint (K : Pattern) : C(Square, Tetra) :=
   ⟨fun q ↦ mk K (params q) (bounds q) (sums q), by
     apply cc K; intro i
@@ -127,6 +139,10 @@ private lemma flat_skin (K : Pattern) (q : Square) : K.flatten (facePoint K q) =
   · change coord K (facePoint K q) 2 + coord K (facePoint K q) 3 = q.2.val
     rw [skin_coord, skin_coord]; simp [params]
 
+/-- **The barycentric slide onto the two faces.** At time $t$ it sends $x$ to the point whose
+barycentric weights are $(1 - t)$ times those of $x$ plus $t$ times those of
+`facePoint K (flatten K x)`: the straight-line homotopy from the identity to
+`facePoint K ∘ flatten K`. -/
 def slide (K : Pattern) : C(I × Tetra, Tetra) := by
   let f (p : I × Tetra) (i : Fin 4) : ℝ :=
     (1 - p.1.val) * coord K p.2 i + p.1.val * coord K (facePoint K (K.flatten p.2)) i
@@ -203,6 +219,8 @@ lemma slide_delta (K : Pattern) (t : I) (x : Tetra) :
   linear_combination -t.val * sum
 
 -- The ordered edge labels below refer to the original vertices 0, 1, 2, 3.
+/-- **The first edge of each identification.** For `b`, `leftPair K b` is the ordered edge,
+named by its two original vertices, that pattern `K` glues to `rightPair K b`. -/
 @[expose]
 def leftPair : Pattern → Bool → Fin 4 × Fin 4
   | .klein, false | .torus, false => (0, 1)
@@ -210,6 +228,8 @@ def leftPair : Pattern → Bool → Fin 4 × Fin 4
   | .sphere, false | .plane, false => (0, 2)
   | .sphere, true | .plane, true => (0, 3)
 
+/-- **The second edge of each identification.** For `b`, `rightPair K b` is the ordered edge
+that pattern `K` glues to `leftPair K b`, matching parameters in increasing order. -/
 @[expose]
 def rightPair : Pattern → Bool → Fin 4 × Fin 4
   | .klein, false => (1, 3)
@@ -221,6 +241,8 @@ def rightPair : Pattern → Bool → Fin 4 × Fin 4
   | .plane, false => (1, 3)
   | .plane, true => (1, 2)
 
+/-- **The point at parameter `t` on the edge from `a` to `b`.** Its barycentric weights are
+$1 - t$ at `a` and $t$ at `b` (adding up when `a = b`). -/
 def edge (a b : Fin 4) (t : I) : Tetra where
   weights := Finsupp.single a (1 - t.val) + Finsupp.single b t.val
   nonneg := by
@@ -236,10 +258,16 @@ lemma edge_weights (a b j : Fin 4) (t : I) :
   change (Finsupp.single a (1 - t.val) + Finsupp.single b t.val) j = _
   simp only [Finsupp.add_apply, Finsupp.single_apply]; split_ifs <;> grind
 
+/-- **A point of the left or bottom side of the square:** $(0, t)$ for `true` and $(t, 0)$ for
+`false`. -/
 @[expose]
 def fromSide (b : Bool) (t : I) : Square :=
   if b then (0, t) else (t, 0)
 
+/-- **The point of the opposite side glued to `fromSide b t`.** For the Klein bottle it is
+$(1, t)$ or $(t, 1)$, for the torus $(t, 1)$ or $(1, t)$, for the sphere $(1, 1 - t)$ or
+$(1 - t, 1)$, and for the projective plane $(1 - t, 1)$ or $(1, 1 - t)$, for `b = false` and
+`b = true` respectively. -/
 @[expose]
 def toSide : Pattern → Bool → I → Square
   | .klein, false, t | .torus, true, t => (1, t)
@@ -265,24 +293,34 @@ private lemma skin_to (K : Pattern) (b : Bool) (t : I) :
         unitInterval.symm] <;>
     grind
 
+/-- **The edge identifications of a pattern on the tetrahedron.** For each `b` and `t`, the
+point at parameter `t` on the edge `leftPair K b` is related to the point at parameter `t` on
+the edge `rightPair K b`. -/
 inductive BodyRel (K : Pattern) : Tetra → Tetra → Prop
   |
   seam (b : Bool) (t : I) :
     BodyRel K (edge (K.leftPair b).1 (K.leftPair b).2 t)
       (edge (K.rightPair b).1 (K.rightPair b).2 t)
 
+/-- **The matching side identifications on the square:** `fromSide b t` is related to
+`K.toSide b t`. -/
 inductive SideRel (K : Pattern) : Square → Square → Prop
   | seam (b : Bool) (t : I) : SideRel K (fromSide b t) (K.toSide b t)
 
+/-- **The tetrahedron with the two edge identifications of `K`**, as the quotient by
+`BodyRel K`. -/
 abbrev Body (K : Pattern) :=
   Quot (BodyRel K)
 
+/-- **The square with the side identifications of `K`**, as the quotient by `SideRel K`. -/
 abbrev Surface (K : Pattern) :=
   Quot (SideRel K)
 
+/-- **The quotient map from the tetrahedron to `K.Body`.** -/
 def bodyPt (K : Pattern) : C(Tetra, K.Body) :=
   ⟨Quot.mk _, continuous_quot_mk⟩
 
+/-- **The quotient map from the square to `K.Surface`.** -/
 def surfacePt (K : Pattern) : C(Square, K.Surface) :=
   ⟨Quot.mk _, continuous_quot_mk⟩
 
@@ -325,12 +363,14 @@ private def readBody {Z : Type} [TopologicalSpace Z] (K : Pattern) (f : C(Tetra,
         | seam b t => exact h b t),
     continuous_quot_lift _ f.continuous⟩
 
+/-- **The map from `K.Body` to `K.Surface` induced by `flatten`.** -/
 def retract (K : Pattern) : C(K.Body, K.Surface) :=
   readBody K (K.surfacePt.comp K.flatten)
     (by
       intro b t; change K.surfacePt (K.flatten _) = K.surfacePt (K.flatten _)
       rw [← skin_from, ← skin_to, flat_skin, flat_skin]; exact K.glue b t)
 
+/-- **The map from `K.Surface` to `K.Body` induced by `facePoint`.** -/
 def includeSurface (K : Pattern) : C(K.Surface, K.Body) :=
   K.readSquare (K.bodyPt.comp (facePoint K))
     (by

@@ -78,6 +78,8 @@ private lemma torus_wrap (q : Square) :
   · subst y; simpa [hx] using per_y x
   · simp [hx, hy]
 
+/-- **The torus pairing as a product of two circles.** The homeomorphism sends the class of
+$(s, t)$ to $(s, t)$ modulo `1` in each coordinate (`torus_point`). -/
 def torusModel : torus.Surface ≃ₜ T × T :=
   torus.identify torusMap torus_seams
     (fun ⟨x, y⟩ ↦ by
@@ -102,14 +104,17 @@ lemma torus_point (q : Square) :
   unfold torusModel; exact identify_point ..
 
 end Pattern
--- This is the rectangle with periodic fiber and orientation-reversing time seam.
+/-- **The side identifications of the square model of the Klein bottle:** $(s, 0)$ is related
+to $(s, 1)$, and $(1, s)$ to $(0, 1 - s)$. -/
 inductive KleinSeam : Square → Square → Prop
   | fiber (s : I) : KleinSeam (s, 0) (s, 1)
   | twist (s : I) : KleinSeam (1, s) (0, unitInterval.symm s)
 
+/-- **The Klein bottle**, as the quotient of the square by `KleinSeam`. -/
 abbrev Klein :=
   Quot KleinSeam
 
+/-- **The quotient map from the square to `Klein`.** -/
 def kleinPt : C(Square, Klein) :=
   ⟨Quot.mk _, continuous_quot_mk⟩
 

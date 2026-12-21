@@ -21,6 +21,9 @@ local notation "Square" => unitInterval × unitInterval
 local notation "Tetra" => Convexity.StdSimplex ℝ (Fin 4)
 local notation "S2" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
 local notation "RP2" => Projectivization ℝ (EuclideanSpace ℝ (Fin 3))
+/-- **The standard model of each surface:** `Klein` for the Klein bottle, the product of two
+copies of `AddCircle 1` for the torus, the unit sphere of `EuclideanSpace ℝ (Fin 3)` for the
+sphere, and the projectivization of that space for the projective plane. -/
 @[expose]
 def Model : Pattern → Type
   | .klein => Klein
@@ -35,6 +38,8 @@ instance modelTopology (K : Pattern) : TopologicalSpace K.Model := by
   · exact inferInstanceAs (TopologicalSpace S2)
   · exact inferInstanceAs (TopologicalSpace RP2)
 
+/-- **The homeomorphism from `K.Surface` to its model**, given by `kleinModel`, `torusModel`,
+`sphereModel` or `planeModel`. -/
 @[expose]
 def modelHomeo (K : Pattern) : K.Surface ≃ₜ K.Model := by
   cases K
@@ -43,9 +48,13 @@ def modelHomeo (K : Pattern) : K.Surface ≃ₜ K.Model := by
   · exact sphereModel
   · exact planeModel
 
+/-- **The model surface inside `K.Body`:** the inverse of `modelHomeo` followed by
+`includeSurface`, so a point of the model goes to its point on the two retained faces. -/
 def inclusion (K : Pattern) : C(K.Model, K.Body) :=
   K.includeSurface.comp ⟨K.modelHomeo.symm, K.modelHomeo.symm.continuous⟩
 
+/-- **The projection from `K.Body` to the model surface:** `retract` followed by `modelHomeo`,
+so the class of a point $x$ goes to the model point of the class of `flatten K x`. -/
 def projection (K : Pattern) : C(K.Body, K.Model) :=
   (⟨K.modelHomeo, K.modelHomeo.continuous⟩ : C(K.Surface, K.Model)).comp K.retract
 
