@@ -15,13 +15,29 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic
 
+/-!
+# Two cycles of ninety-seven reduced quadratic forms
+
+At the discriminants $-5519$ and $-1842523$ the module lists the 97 primitive reduced positive
+binary quadratic forms, and the forms $[p^k,B_k,\dots]$ for $p=3$ and $p=37$ with the
+transformation matrices that carry them to those representatives. The tables `mid`, `rep` and
+`witness` are checked by the kernel when the module builds; the main theorem is stated at the end.
+-/
+
 namespace MetaMathlibExt
 namespace PersiflageForms
+/-- A binary quadratic form $[a,b,c]=ax^2+bxy+cy^2$ with integer coefficients. -/
 public abbrev Q := ℤ × ℤ × ℤ
+/-- The two discriminants: $-5519$ (`false`) and $-1842523$ (`true`). -/
 public def D (s : Bool) : ℤ := if s then -1842523 else -5519
+/-- The two primes: $3$ (`false`) and $37$ (`true`). -/
 public def p (s : Bool) : ℤ := if s then 37 else 3
+/-- The starting middle coefficients $B_1$: $1$ (`false`) and $15$ (`true`). -/
 public def seed (s : Bool) : ℤ := if s then 15 else 1
+/-- The discriminant $b^2-4ac$ of the form $[a,b,c]$. -/
 public def disc (q : Q) := q.2.1^2-4*q.1*q.2.2
+/-- The form $[a,b,c]$ is a primitive reduced positive form of discriminant `D s`: $0<a$,
+$-a\le b\le a\le c$, $b\ge0$ when $b=-a$ or $a=c$, and $\gcd(a,b,c)=1$. -/
 public abbrev reduced (s : Bool) (q : Q) := 0<q.1 ∧ -q.1≤q.2.1 ∧ q.2.1≤q.1 ∧
     q.1≤q.2.2 ∧ ((q.2.1= -q.1 ∨ q.1=q.2.2) → 0≤q.2.1) ∧
     Int.gcd (Int.gcd q.1 q.2.1) q.2.2=1 ∧ disc q=D s
@@ -30,6 +46,8 @@ private def changeVarsT (q : Q) (g : M) : Q := let (a,b,c):=q; let (u,v,w,z):=g
   (a*u^2+b*u*w+c*w^2,2*a*u*v+b*(u*z+v*w)+2*c*w*z,a*v^2+b*v*z+c*z^2)
 private def detT (g : M) := g.1*g.2.2.2-g.2.1*g.2.2.1
 private def toMat (g : M) : Matrix (Fin 2) (Fin 2) ℤ := !![g.1, g.2.1; g.2.2.1, g.2.2.2]
+/-- The form obtained from $[a,b,c]$ by the substitution $(x,y)\mapsto(ux+vy,\,wx+zy)$, where
+$g=\begin{pmatrix}u&v\\w&z\end{pmatrix}$. -/
 public def changeVars (q : Q) (g : Matrix (Fin 2) (Fin 2) ℤ) : Q :=
   (q.1*(g 0 0)^2+q.2.1*(g 0 0)*(g 1 0)+q.2.2*(g 1 0)^2,
     2*q.1*(g 0 0)*(g 0 1)+q.2.1*((g 0 0)*(g 1 1)+(g 0 1)*(g 1 0))+2*q.2.2*(g 1 0)*(g 1 1),
@@ -900,13 +918,19 @@ private def trans1 (k : Fin 97) := ((#[trans1at0,trans1at8,trans1at16,trans1at24
     trans1at40,trans1at48,trans1at56,
     trans1at64,trans1at72,trans1at80,trans1at88,trans1at96]:Array (Array M))[k.val/8]!).getD
       (k.val%8) (0,0,0,0)
+/-- The tabulated middle coefficients: index `k` holds $B_{k+1}$, for $0\le k\le96$. -/
 public def mid (s : Bool) := if s then mid1 else mid0
+/-- The tabulated reduced representatives, indexed like `mid`. -/
 public def rep (s : Bool) := if s then reps1 else reps0
 private def witnessT (s : Bool) := if s then trans1 else trans0
+/-- The tabulated transformation matrices, indexed like `mid`. -/
 public def witness (s : Bool) (k : Fin 97) : Matrix (Fin 2) (Fin 2) ℤ := toMat (witnessT s k)
+/-- The leading coefficient $p^{k+1}$ at index `k`. -/
 public def level (s : Bool) (k : Fin 97) := (p s)^(k.val+1)
+/-- The form $[p^{k+1},B_{k+1},(B_{k+1}^2-D)/(4p^{k+1})]$ at index `k`. -/
 public def source (s : Bool) (k : Fin 97) : Q :=
   (level s k,mid s k,((mid s k)^2-D s)/(4*level s k))
+/-- The conditions $0\le b<2p^{k+1}$, $b\equiv B_1\pmod{2p}$ and $b^2\equiv D\pmod{4p^{k+1}}$. -/
 public abbrev rootCond (s : Bool) (k : Fin 97) (b : ℤ) :=
   0≤b ∧ b<2*level s k ∧ b ≡ seed s [ZMOD 2*p s] ∧ b^2 ≡ D s [ZMOD 4*level s k]
 private lemma data (s : Bool) (k : Fin 97) : reduced s (rep s k) ∧ rootCond s k (mid s k) ∧
