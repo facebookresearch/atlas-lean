@@ -338,7 +338,8 @@ Integrating these two cases gives the exact probability of unequal transcript pa
 
 Source: Bun et al., [*Stability is Stable*, §1.4, item 3, p. 12](https://arxiv.org/pdf/2303.12921v2#page=12),
 for adaptive composition. The exact first-disagreement identity in the Markov-kernel model is
-derived here; the source states an order bound for the uniform-parameter case. -/
+derived here. Bun et al. combine two adaptively composed $\rho/2$-replicable stages into a
+$\rho$-replicable algorithm (proof of Theorem 5.14, p. 65; §6.4.2, p. 81). -/
 theorem adaptiveCompPair_disagreement (F : SeededSampleAlgorithm X U A m)
     (K : Kernel (A × (V × (Fin n → X))) B) [IsMarkovKernel K]
     (π : ProbabilityMeasure V) (D : ProbabilityMeasure X) [DecidableEq A] :
@@ -390,8 +391,9 @@ every input law in the specified family. The transcript pair then disagrees with
 at most $r+s$. Both runs share each stage's seed but not its samples or private randomness.
 
 Source: Bun et al., [*Stability is Stable*, §1.4, item 3, p. 12](https://arxiv.org/pdf/2303.12921v2#page=12),
-for adaptive composition with an order bound. The explicit two-parameter sum and the version
-with private output kernels follow here from the first-disagreement identity. -/
+for adaptive composition, and the proof of Theorem 5.14, p. 65, and §6.4.2, p. 81, where two
+adaptively composed $\rho/2$-replicable stages give a $\rho$-replicable algorithm, for the sum
+$r+s$. The proof here goes through the first-disagreement identity. -/
 theorem isReplicable_adaptiveCompPair (𝒟 : Set (ProbabilityMeasure X)) {r s : ℝ≥0∞}
     (hF : F.IsReplicable 𝒟 r) (hK : ∀ a, (secondStage K π a).IsReplicable 𝒟 s) :
     (adaptiveCompPair F K π).IsReplicable 𝒟 (r + s) := by
@@ -454,7 +456,11 @@ between runs, suppose each stage at each possible earlier transcript has disagre
 $\rho$ on the given family of laws. Full-transcript disagreement is at most $k\rho$.
 
 Source: Bun et al., [*Stability is Stable*, §1.4, item 3, p. 12](https://arxiv.org/pdf/2303.12921v2#page=12),
-for the $O(k\rho)$ order bound. The coefficient one in this kernel formulation is derived here. -/
+for the $O(k\rho)$ order bound. The additive bound with coefficient one is used in the proof of
+Theorem 5.14, p. 65, and in §6.4.2, p. 81, of the same paper, and the hybrid argument in the
+proof of Lemma A.7 of Impagliazzo et al.,
+[*Reproducibility in Learning*, v1, p. 34](https://arxiv.org/pdf/2201.08430v1#page=35), bounds
+each hybrid step by $\rho$. -/
 theorem isReplicable_adaptiveComp_uniform
     {X : Type*} [MeasurableSpace X]
     {Y : ℕ → Type uY} [∀ n, MeasurableSpace (Y n)] [∀ n, MeasurableEq (Y n)]
