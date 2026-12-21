@@ -58,9 +58,11 @@ blocks to be pairwise disjoint.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §11.4, Definition 11.19 and proof of Theorem 11.21, p. 217,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source argues that disjoint
-sensitive blocks cannot avoid a certificate. The full transversal and private-hit
-characterizations are obtained here. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. That proof shows that a set which is
+not a certificate misses some sensitive block. The converse, that a certificate meets every
+sensitive block, follows from the definitions of certificates and block flips (§11.1,
+Definition 11.7, p. 213 (not read; unverified), and §11.4, Definition 11.19). The
+minimal-block and private-hit refinements are derived here. -/
 theorem privateHits {I : Type*} [Finite I] [DecidableEq I] (f : (I → Bool) → Bool) (x : I → Bool)
     (C : Finset I) :
     (Cert f x C ↔ ∀ B, MinBlock f x B → (C ∩ B).Nonempty) ∧
