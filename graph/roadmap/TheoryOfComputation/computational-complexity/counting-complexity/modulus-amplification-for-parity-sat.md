@@ -11,7 +11,7 @@ Combined with the [randomized reduction from the polynomial hierarchy to parity 
 
 ## Depends on
 
-- [The counting class $\#P$](../complexity-classes/time-and-space-complexity-classes/sharp-p.md)
+- [The counting class $\#P$](../../complexity-classes/time-and-space-complexity-classes/sharp-p.md)
 
 ## Sources
 

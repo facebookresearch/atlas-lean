@@ -19,7 +19,7 @@ Hardness (Lemma 4.4, for non-increasing $\delta(n)>2^{-o(n^{1/4})}$) is shown by
 ## Proof depends on
 
 - [Goldreich–Sahai–Vadhan: Statistical Difference from Uniform and Entropy Approximation are NISZK-complete](sdu-and-ea-niszk-complete.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../computational-complexity/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 
