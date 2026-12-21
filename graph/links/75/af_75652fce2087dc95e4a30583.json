@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/expectation-sample-var-unbiased.md"}], "id": "af_75652fce2087dc95e4a30583", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.expectation_sampleVarUnbiased"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/dna-origami-scaffold-routing/line-weight-inl-inr.md"}], "id": "af_6f9fcd029de642b4f0138caf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.lineWeight_inl_inr"}}]}

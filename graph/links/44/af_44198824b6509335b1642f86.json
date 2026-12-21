@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-10/cout-eq.md"}], "id": "af_44198824b6509335b1642f86", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.cout_eq"}}]}

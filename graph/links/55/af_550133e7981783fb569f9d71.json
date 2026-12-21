@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/eq-of-join.md"}], "id": "af_550133e7981783fb569f9d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.Rewriting.NormalForm.eq_of_join"}}]}

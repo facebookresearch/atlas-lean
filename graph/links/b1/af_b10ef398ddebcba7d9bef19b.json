@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/integral-plate-sum.md"}], "id": "af_b10ef398ddebcba7d9bef19b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PlateEffects.IsPlateEffectModel.integral_plateSum"}}]}

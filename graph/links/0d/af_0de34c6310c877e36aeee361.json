@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/resistance-dim-mul-capacitance-dim-ne-in.md"}], "id": "af_0de34c6310c877e36aeee361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.resistanceDim_mul_capacitanceDim_ne_inv_time"}}]}

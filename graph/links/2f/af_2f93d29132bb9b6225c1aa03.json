@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/b-succ-naturality.md"}], "id": "af_2f93d29132bb9b6225c1aa03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.b_succ_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-ratios-and-guarantees/is-randomized-max-approximation.md"}], "id": "af_d65a747c6f2878d26a52275b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.IsRandomizedMaxApproximation"}}]}

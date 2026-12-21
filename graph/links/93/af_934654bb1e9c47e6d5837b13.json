@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/singleton-menu-rule-is-maximal-in-menu.md"}], "id": "af_934654bb1e9c47e6d5837b13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInRange.singletonMenuRule_isMaximalInMenu"}}]}

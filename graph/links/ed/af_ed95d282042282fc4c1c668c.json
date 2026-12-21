@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/halts-on-of-tm0-iff.md"}], "id": "af_ed95d282042282fc4c1c668c", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.haltsOn_ofTM0_iff"}}]}

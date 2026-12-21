@@ -61,11 +61,6 @@ and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- **GRAPH MINOR TESTING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted graphMinorTesting_mem_NP :
-    graphMinorTestingDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to GRAPH MINOR TESTING.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/certainty-equivalents/unique.md"}], "id": "af_ec9ebe88e109a6a9e0744b21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.IsCertaintyEquivalent.unique"}}]}

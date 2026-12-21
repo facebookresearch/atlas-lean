@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/coverages-pretopologies-and-generated-topologies/map-of-comp.md"}], "id": "af_02836fc5a68c2331713b6d2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presieve.IsSheafFor.map_of_comp"}}]}

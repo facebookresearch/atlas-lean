@@ -13,13 +13,13 @@ public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.Algebra.Polynomial.Reverse
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.MeasureTheory.Integral.CircleIntegral
 public import Mathlib.NumberTheory.MulChar.Basic
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Moebius
 public import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 public import MathlibExt.NumberTheory.FunctionField.KappaPowMoebius
 public import MathlibExt.NumberTheory.FunctionField.MonicConvolution
 public import MathlibExt.NumberTheory.FunctionField.MonicCount
+public import MathlibExt.NumberTheory.FunctionField.MonicPerron
 public import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO
 
 /-!
@@ -31,6 +31,8 @@ Perron's formula (Lemma 1), the convolution identities of Lemmas 2-5 and Theorem
 sums of Lemmas 6 and 7, the bounds of Lemma 8, the Euler-product asymptotics of Propositions 1-3,
 the character-sum bound of Proposition 5, the `m = 1` exact sums of Proposition 4, and the
 `B_κ`-free divisor-sum asymptotics of Theorems 1-5 (Theorems 2 and 4 for `h ≤ 2`).
+`monic_perron_formula` is proved in
+`MathlibExt.NumberTheory.FunctionField.MonicPerron`.
 `bFreeDivisorSum_one_isBigO` is proved in
 `MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO`, which also
 defines `fqNorm`, `monicDivisorCount` and `bFreeDivisorSum`.
@@ -45,28 +47,6 @@ open Polynomial UniqueFactorizationMonoid Filter Asymptotics
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Perron's formula for monic polynomials over a finite field.** Let $F$ be a finite field, let
-$a$ be a complex-valued function on $F[T]$, and let $\rho$ be a real number with $0 < \rho < 1$ such
-that the series $\sum_f |a(f)| \rho^{\deg f}$ over all monic $f \in F[T]$ converges. Put
-$A(u) = \sum_f a(f) u^{\deg f}$, the sum again over all monic $f$. Then for every natural number
-$n$, with the circle $|u| = \rho$ traversed counterclockwise,
-
-$$\sum_{f \text{ monic},\ \deg f \le n} a(f) = \frac{1}{2 \pi i} \oint_{|u| = \rho}
-\frac{A(u)}{u^n (1 - u)} \, \frac{du}{u}.$$
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 1 (Perron's Formula)
-(`integers-2026-A80-lem-1`). -/
-public theorem_wanted monic_perron_formula {F : Type*} [Field F] [Finite F]
-    (a : F[X] → ℂ) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
-    (habs : Summable fun f : {f : F[X] // f.Monic} => ‖a f‖ * ρ ^ (f : F[X]).natDegree)
-    (n : ℕ) :
-    ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ n}, a f =
-      (2 * Real.pi * Complex.I)⁻¹ •
-        ∮ u in C(0, ρ),
-          (∑' f : {f : F[X] // f.Monic}, a f * u ^ (f : F[X]).natDegree) /
-            (u ^ n * (1 - u)) * u⁻¹
 
 /-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
 field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the

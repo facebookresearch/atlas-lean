@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/yield-optimization-in-constraint-based-models/transformed-fluxes.md"}], "id": "af_4b6de70be25b02c513104a7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.YieldOptimizationWanted.transformedFluxes"}}]}

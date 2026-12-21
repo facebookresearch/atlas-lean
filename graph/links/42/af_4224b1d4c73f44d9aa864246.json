@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/supported-box-upper-attained.md"}], "id": "af_4224b1d4c73f44d9aa864246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.LoadEnvelope.supported_boxUpper_attained"}}]}

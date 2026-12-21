@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/normal-form-game-adapters/is-nash-of-forall-is-weakly-dominant.md"}], "id": "af_416f0c336d39a695f35fc8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isNash_of_forall_isWeaklyDominant"}}]}

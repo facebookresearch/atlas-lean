@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-remainder-bounds/is-big-o-inv-sub-sub-sq.md"}], "id": "af_a92432cde3591fd99e475513", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Asymptotics.isBigO_inv_sub_sub_sq"}}]}

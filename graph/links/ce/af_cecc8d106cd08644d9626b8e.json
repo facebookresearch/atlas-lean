@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/consistency-of-the-gtr-maximum-likelihood-estima/is-mle-mle.md"}], "id": "af_cecc8d106cd08644d9626b8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRMLE.isMLE_mle"}}]}

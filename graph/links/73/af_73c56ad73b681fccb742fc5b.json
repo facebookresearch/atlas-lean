@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/restriction-of-lie-module-representations/restrict-obj-carrier.md"}], "id": "af_73c56ad73b681fccb742fc5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieModuleCat.restrictObj_carrier"}}]}

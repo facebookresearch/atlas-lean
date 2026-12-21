@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-resolution-source-coherence/source-comp-compatibility-hom-app.md"}], "id": "af_7872a33fce90e7c74dc9f709", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.FiniteResolution.sourceCompCompatibility_hom_app"}}]}

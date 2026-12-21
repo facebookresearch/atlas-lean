@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/closed-dual-walks-bound-regions/dual-walk-left-region-match.md"}], "id": "af_481219d2acb4b11be2140a06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.DualWalkLeftRegionMatch"}}]}

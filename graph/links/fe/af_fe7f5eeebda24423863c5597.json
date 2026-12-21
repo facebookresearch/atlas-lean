@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/arc-eq.md"}], "id": "af_fe7f5eeebda24423863c5597", "object": [{"location": {"declaration": "Cslib.Complexity.Path.Machine.arc_eq"}}]}

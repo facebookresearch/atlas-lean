@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/denotational-semantics-of-the-simply-typed-lambd/sem-eq-2.md"}], "id": "af_b1def9f2161bc04d556bee0a", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.SemEq"}}]}

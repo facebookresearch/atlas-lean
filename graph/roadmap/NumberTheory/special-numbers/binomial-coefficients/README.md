@@ -23,3 +23,7 @@ Divisibility and valuations of binomial coefficients, Lucas-type theorems, facto
 - [Large common prime divisors of two binomial coefficients (Erdős Problem 699)](erdos-problem699/README.md)
 - [Comparing prime-power parts of factorials](factorial-prime-power-comparison/README.md)
 - [Periodicity of binomial coefficients modulo m](periodic-mod/README.md)
+
+- [A consecutive-factor test for binomial divisibility](a-consecutive-factor-test-for-binomial-divisibil/README.md)
+- [Prime valuations of binomial coefficients in prime-power rows](prime-valuations-of-binomial-coefficients-in-pri/README.md)
+- [Lucas’s theorem for binomial coefficients](lucas-s-theorem-for-binomial-coefficients/README.md)

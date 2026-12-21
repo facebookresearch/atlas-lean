@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/matrix-multiplication-algorithms/rectangular-matrix-accumulate-zero-inner.md"}], "id": "af_9949e58d1bc11c3b44abaf79", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.rectangularMatrixAccumulate_zero_inner"}}]}

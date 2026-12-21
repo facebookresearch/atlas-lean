@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/hedge-the-hoeffding-regret-bound/alg-gain.md"}], "id": "af_5bbc842f15b7e55ec1a42794", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hedge.algGain"}}]}
