@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Ordered subsequences forced by four-read directionality
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations along a walk. The deterministic subsequence constraint for a cyclic bit tape is local. -/
+The deterministic subsequence constraint for a cyclic bit tape is proved here. -/
 
 namespace FourBitCurrentSubsequenceCoreTest
 open MathlibExt.Combinatorics.FourBitCurrentSubsequenceCore

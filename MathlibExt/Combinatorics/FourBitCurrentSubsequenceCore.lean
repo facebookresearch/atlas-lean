@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Ordered subsequences forced by four-read directionality
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations along a walk. The deterministic
-subsequence constraint for a cyclic bit tape is local.
+The deterministic subsequence constraint for a cyclic bit tape is proved here.
 -/
 
 @[expose] public section
@@ -34,9 +32,7 @@ bit first. Each incoming bit completes one four-bit window. Add one for 0010 and
 subtract one for 0100. Return the updated history together with the signed sum.
 Equal initial and final histories implement the circular boundary convention.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies observations in time order on a walk. This
-deterministic window count is defined here. -/
+This deterministic window count is defined here. -/
 def scan (s : Fin 8) : List Bool → Fin 8 × ℤ
   | [] => (s,0)
   | b :: w =>
@@ -55,9 +51,7 @@ Start at phase $j$ in the six-letter period, numbering from zero. Return the nex
 letters, increasing the phase modulo six after each letter. Length zero gives the
 empty word at every phase.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan considers repeated graph-based sampling. The six-phase target
-is defined here. -/
+The six-phase target is defined here. -/
 def pattern (j : Fin 6) : ℕ → List Bool
   | 0 => []
   | n+1 => decide (j = 2 ∨ j = 4 ∨ j = 5) :: pattern (j+1) n
@@ -111,9 +105,7 @@ windows minus its number of 0100 windows. Suppose $d≥2$. By deleting sites wit
 reordering, one can leave $6d$ letters of periodic 001011, beginning at a single phase. The
 kept letters need not be consecutive.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan analyzes observations along walks. This subsequence implication
-from a directional count is proved here. -/
+This subsequence implication from a directional count is proved here. -/
 theorem extract (w : List Bool) (s : Fin 8) (closed : (scan s w).1 = s)
     (twice : 2 ≤ (scan s w).2) :
     ∃ j : Fin 6, (pattern j (6 * (scan s w).2.toNat)).Sublist w := by
