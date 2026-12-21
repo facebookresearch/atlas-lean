@@ -464,8 +464,8 @@ the slopes at each first degree. This is a finite coefficient moment rather than
 about the logarithmic Mahler measure.
 
 Source: Andrew Granville, [Computation at the Heart of Mathematics: Celebrating the Work of David Boyd](https://dms.umontreal.ca/~andrew/PDF/boyd.pdf#page=2),
-pp. 1–2, for the specialization $1+x+y$ to $1+x+x^k$. The finite cyclic comparisons are
-derived here. -/
+PIMS Magazine 9(1) (Summer 2005), pp. 1–2 of the author's copy, for the specialization $1+x+y$
+to $1+x+x^k$. The finite cyclic comparisons are derived here. -/
 public theorem first_moment_collisions_for_three_finite_specializations_of_one_plus_x_plus_y :
     let n : Fin 3 → ℕ := ![31, 73, 127]
     let tri (d : ℕ) : Finset (ℕ × ℕ) :=
