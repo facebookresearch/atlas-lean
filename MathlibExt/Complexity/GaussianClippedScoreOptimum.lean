@@ -17,7 +17,8 @@ namespace MathlibExt.Probability
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped ENNReal
 
-/-- **Clipped linear scores uniquely minimize Gaussian variance at their location calibration.**
+/-- **Among scores bounded by the same cap, clipped linear scores uniquely minimize Gaussian
+variance at their location calibration.**
 For a standard Gaussian observation $X$, let $g(X)$ be $aX$ clipped to $[-M,M]$, with both
 $a,M>0$. Among measurable scores bounded by $M$, centered at the null, and with calibration
 $E[Xh(X)]=E[Xg(X)]$, $g$ has the least variance. Its advantage is the squared distance plus
