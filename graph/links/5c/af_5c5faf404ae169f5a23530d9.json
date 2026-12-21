@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/is-onsrun-ons-iter.md"}], "id": "af_5c5faf404ae169f5a23530d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.OnlineNewtonToBatch.isONSRun_onsIter"}}]}

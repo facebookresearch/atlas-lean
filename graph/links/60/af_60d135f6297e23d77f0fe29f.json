@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/low-rank-matrix-recovery/rank-le-rank-add-rank-sub.md"}], "id": "af_60d135f6297e23d77f0fe29f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.rank_le_rank_add_rank_sub"}}]}

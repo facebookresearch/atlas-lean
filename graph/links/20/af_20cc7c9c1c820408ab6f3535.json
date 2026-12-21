@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/bisimulation-preserves-ctl-and-simulation.md"}], "id": "af_20cc7c9c1c820408ab6f3535", "object": [{"location": {"declaration": "Cslib.CTLStar.stateSat_bisimulation_and_actlStar_simulation"}}]}

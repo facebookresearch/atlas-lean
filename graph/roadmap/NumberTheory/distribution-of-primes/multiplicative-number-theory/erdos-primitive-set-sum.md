@@ -2,7 +2,7 @@
 
 For a primitive set $A \subseteq \mathbb{Z}_{\ge 2}$, the Erdős sum is $f(A) = \sum_{a \in A} \frac{1}{a \log a}$; its slices $A_p$ by least prime factor define Erdős-strong primes via $f(A_p) \le \frac{1}{p \log p}$.
 
-Let $A \subseteq \mathbb{Z}_{\ge 2}$ be a [primitive set](../../additive-number-theory/primitive-sets/is-primitive.md) of integers (so no element of $A$ divides any other element of $A$). Define the Erdős reciprocal-logarithmic sum of $A$ by
+Let $A \subseteq \mathbb{Z}_{\ge 2}$ be a [primitive set](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md) of integers (so no element of $A$ divides any other element of $A$). Define the Erdős reciprocal-logarithmic sum of $A$ by
 
 $$
 f(A) := \sum_{a \in A} \frac{1}{a \log a} \in [0, \infty],
@@ -17,14 +17,6 @@ A_p := \{a \in A : p(a) = p\}.
 $$
 
 A prime $p$ is called **Erdős strong** if $f(A_p) \le f(\{p\}) = \frac{1}{p \log p}$ holds for every primitive set $A \subseteq \mathbb{Z}_{\ge 2}$.
-
-## Depends on
-
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

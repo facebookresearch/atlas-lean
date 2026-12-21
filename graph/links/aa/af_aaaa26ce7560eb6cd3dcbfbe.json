@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/sampled-registers-and-polling-drivers/overwrite-register-reads-return-increasing-publications.md"}], "id": "af_aaaa26ce7560eb6cd3dcbfbe", "object": [{"location": {"declaration": "Cslib.Distributed.OverwriteNewestRegister.trace_correct"}}]}

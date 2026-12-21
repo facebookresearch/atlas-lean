@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/natural-policy-gradient/softmax-prob.md"}], "id": "af_070cdee7eda4a1cdd78de343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.StochasticPolicy.softmax_prob"}}]}

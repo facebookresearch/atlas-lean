@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/conformal-invariance-of-percolation/is-jordan-quad.md"}], "id": "af_e7d7f3c9795b30dfb981ce6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CardyConformalCrossingWanted.IsJordanQuad"}}]}

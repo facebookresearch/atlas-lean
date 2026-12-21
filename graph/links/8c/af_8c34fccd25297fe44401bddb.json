@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/value-at-risk/value-at-risk.md"}], "id": "af_8c34fccd25297fe44401bddb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ValueAtRisk.valueAtRisk"}}]}

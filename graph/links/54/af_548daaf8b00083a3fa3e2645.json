@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/stochastic-value-iteration/stationary-security.md"}], "id": "af_548daaf8b00083a3fa3e2645", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StochasticValue.stationary_security"}}]}

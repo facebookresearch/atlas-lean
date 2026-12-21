@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/extension-into-coextended-modules/extend-of-restricted-split-mono.md"}], "id": "af_0e5611cc8a56cf66e96683f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.CoextendScalars.extendOfRestrictedSplitMono"}}]}

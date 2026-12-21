@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/is-run-iff.md"}], "id": "af_42ab9fe96bafd568097debb1", "object": [{"location": {"declaration": "Cslib.LTL.ModelChecking.isRun_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/block-elimination-by-schur-complements/biot-schur.md"}], "id": "af_c49631ba65c60e7009d2a039", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["BiotSchur.biot_rate_equation"]}}, "object": [{"location": {"declaration": "BiotSchur.biot_schur"}}]}

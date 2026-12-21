@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-coordinate-exactness/comparison-injective.md"}], "id": "af_859ac08c283ce2bdc188a1e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.SplitCoordinateExactness.comparison_injective"}}]}

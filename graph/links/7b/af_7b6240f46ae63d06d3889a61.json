@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/compact-support/dense-range-compact-support-inclusion.md"}], "id": "af_7b6240f46ae63d06d3889a61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.HaarL2.denseRange_compactSupportInclusion"}}]}

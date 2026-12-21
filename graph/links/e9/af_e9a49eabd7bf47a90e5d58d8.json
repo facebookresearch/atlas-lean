@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/conditional-gvgenerator/columns-correct.md"}], "id": "af_e9a49eabd7bf47a90e5d58d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ConditionalGV.columns_correct"}}]}

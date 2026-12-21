@@ -1,11 +1,12 @@
 # Slot-specific branch choice is bilaterally substitutable and ignores rejected contracts
 
-In [matching with slot-specific priorities](matching-with-slot-specific-priorities.md), every branch choice function $C_b$ satisfies irrelevance of rejected contracts and is bilaterally substitutable, in the sense of [the conditions on branch choice functions](conditions-on-branch-choice-functions-in-matching-with-contracts.md).
+In [matching with slot-specific priorities](matching-with-slot-specific-priorities.md), every branch choice function $C_b$ satisfies [irrelevance of rejected contracts](branch-irrelevance.md) and is [bilaterally substitutable](bilateral-substitutability.md).
 
 ## Depends on
 
 - [Matching with slot-specific priorities](matching-with-slot-specific-priorities.md)
-- [Conditions on branch choice functions in matching with contracts](conditions-on-branch-choice-functions-in-matching-with-contracts.md)
+- [Bilateral substitutability of a branch choice function](bilateral-substitutability.md)
+- [Irrelevance of rejected contracts for a branch choice function](branch-irrelevance.md)
 
 ## Proof depends on
 

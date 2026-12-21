@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/reachable-iff.md"}], "id": "af_967194374456662826370ca4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.SemanticallyEquivalent.reachable_iff"}}]}

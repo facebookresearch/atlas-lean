@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/coalescence-and-consensus-limit-laws/consensus-limit.md"}], "id": "af_f0a4edbf68d3efeb72e7fd1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.consensusLimit"}}]}

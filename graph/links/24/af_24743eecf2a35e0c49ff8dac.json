@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/lasserre-hierarchy/sos-value-le-sos-value-of-le.md"}], "id": "af_24743eecf2a35e0c49ff8dac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreHierarchy.sosValue_le_sosValue_of_le"}}]}

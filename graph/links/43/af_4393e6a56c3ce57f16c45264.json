@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/include-right-mem-ker-product-map-pow-if.md"}], "id": "af_4393e6a56c3ce57f16c45264", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.includeRight_mem_ker_productMap_pow_iff"}}]}
