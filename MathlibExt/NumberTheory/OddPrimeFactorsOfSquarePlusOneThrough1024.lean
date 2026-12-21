@@ -14,8 +14,11 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace SquarePlusOne
+/-- **Indices** $0\le i<1024$, standing for $n=i+1$. -/
 public abbrev I := Fin 1024
+/-- **The integer $n$** for the index $i$: $n=i+1$, so $1\le n\le1024$. -/
 public def arg (i : I) := i.val+1
+/-- **The value $n^2+1$** at the index $i$. -/
 public def value (i : I) := (arg i)^2+1
 private def flPart0 : Array (List ℕ) := #[[2],[5],[2,5],[17],[2,13],[37],[2,5,5],[5,13],[2,
     41],[101],[2,61],[5,29],[2,5,17],
@@ -308,12 +311,24 @@ private def bn (n : ℕ) : ℕ := ((#[bnPart0,bnPart1,bnPart2,bnPart3,bnPart4,bn
     bnPart10,bnPart11,bnPart12,bnPart13,bnPart14,bnPart15,bnPart16,bnPart17,bnPart18,
     bnPart19,bnPart20,bnPart21,bnPart22,bnPart23,bnPart24,bnPart25,bnPart26,bnPart27,
     bnPart28,bnPart29,bnPart30,bnPart31] : Array (Array ℕ))[n/32]!).getD (n%32) 0
+/-- **Stored prime factorization of $n^2+1$**, as a list read from a table; the theorem proves
+that it is a permutation of Mathlib's `Nat.primeFactorsList` of `value i`. -/
 public def factors (i : I) : List ℕ := fl i.val
+/-- **Stored obstruction**: the least prime $p\equiv1\pmod 8$ dividing $n^2+1$, or $0$ when there
+is none, read from a table; the theorem proves this description. -/
 public def obstruction (i : I) : ℕ := bn i.val
+/-- **Fine condition**: the stored obstruction is $0$. The theorem proves that this holds exactly
+when every odd prime divisor of $n^2+1$ is congruent to $5$ modulo $8$. -/
 public abbrev fine (i : I) := obstruction i=0
+/-- **Coarse condition**: the stored obstruction is $0$ or exceeds $1024$, that is, no prime
+$p\le1024$ with $p\equiv1\pmod8$ divides $n^2+1$ (proved in the theorem). -/
 public abbrev coarse (i : I) := obstruction i=0 ∨ 1024<obstruction i
+/-- **Number of odd prime factors** of $n^2+1$ counted with multiplicity, read from `factors`. -/
 public def omegaOdd (i : I) := ((factors i).filter (fun p => p%2=1)).length
+/-- **Counts by residue**: entry $r$ is the number of fine $n$ with $n\equiv r\pmod 8$. -/
 public def residues : Fin 8 → ℕ := ![42,49,54,53,48,52,39,43]
+/-- **Counts by number of odd prime factors**: entry $k$ is the number of fine $n$ for which
+$n^2+1$ has $k$ odd prime factors with multiplicity. -/
 public def multiplicities : Fin 6 → ℕ := ![1,119,161,73,20,6]
 private def primeTest (q : ℕ) : Bool := let t:=q.sqrt
   decide (2≤q ∧ t≤1024) && ((List.range (t/32+1)).all fun i =>
