@@ -36,12 +36,14 @@ These definitions supply the two component formulas. The block-tail identity is 
 without a continuity assumption and for every $y\ge0$, including at or beyond a finite right
 endpoint. -/
 theorem measureReal_maximum_gt_eq_of_threshold_excess {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} {ν : Measure ℝ} [IsProbabilityMeasure ν] {n : ℕ+} {X : Fin (n : ℕ) → Ω → ℝ}
+    {μ : Measure Ω} {ν : Measure ℝ} {n : ℕ+} {X : Fin (n : ℕ) → Ω → ℝ}
     (hind : iIndepFun X μ) (hX : ∀ i, HasLaw (X i) ν μ) {u y : ℝ} (hu : 0 < 1 - cdf ν u)
     (hy : 0 ≤ y) :
     μ.real {ω | u + y < ⨆ i, X i ω} =
       1 - (1 - (1 - cdf ν u) * (1 - (cond ν (Ioi u)).real {z | z - u ≤ y})) ^ (n : ℕ) := by
-  have := (hX ⟨0, n.pos⟩).isProbabilityMeasure
+  -- Independence makes `μ` a probability measure, and `ν` is the law of `X 0` under `μ`.
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
+  have : IsProbabilityMeasure ν := (hX ⟨0, n.pos⟩).isProbabilityMeasure_iff.1 inferInstance
   have hF : IsDistributionFunction (cdf ν) := ⟨tendsto_cdf_atBot _, tendsto_cdf_atTop _⟩
   have he := thresholdExcessCdf (cdf ν) hF u (sub_pos.mp hu) y
   rw [measure_cdf, ite_eq_right (not_lt.mpr hy)] at he
