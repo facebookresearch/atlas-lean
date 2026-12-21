@@ -42,8 +42,8 @@ def expand {A : Type*} (old : List (List A)) (r : Rule A) : List (List A) :=
 
 /-- **Compute length, total target count and a prefix-rank query for the new register.**
 At a concatenation, descend left if the requested prefix ends there. Otherwise add the
-entire left count and query only the right remainder. Queries beyond the expansion length
-saturate at the full count.
+entire left count and query only the right remainder. When `env` holds the summaries of the
+earlier words, as in `rankSpec`, queries beyond the expansion length return the full count.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 17, recursive word duplication, p. 12,
