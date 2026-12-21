@@ -16,11 +16,21 @@ The source proves (Theorem 3.1) that, for a prime $p$, submonoid membership is d
 ## Proof depends on
 
 - [A fixed rational subset of the two-dimensional lamplighter group with undecidable membership](rational-subset-membership-lamplighter-z-squared.md)
+- [Finitely generated group](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Abelian group](../../../group-basics/abelian-group.md)
+- [Subgroup](../../../group-basics/subgroup.md)
+- [Index of a subgroup](../../../group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 
 ## Expansion
 
-Lohrey and Steinberg give a fixed rational subset $S$ of $L$ with undecidable membership (Theorem 10 of their paper on tilings and submonoids of metabelian groups, the [linked page](rational-subset-membership-lamplighter-z-squared.md)). Shafrir reduces membership in a fixed rational subset of a group $L$ to membership in a fixed finitely generated submonoid of $L \times H$ with $H$ an explicitly constructed finitely generated virtually abelian group (Theorem 8.1 of his paper, as the source recalls), so $G$ has undecidable submonoid membership. A good expansion adds and links a page for Shafrir's reduction and for Theorem 3.1 of the source. On the other side, the source deduces decidability in $L \times \mathbb{Z}^d$ from its decidability theorem for groups $\mathcal{Y} \rtimes \mathbb{Z}^n$.
+- Prove Shafrir's reduction: for every group $L$ and every fixed rational subset $S$ of $L$ there are a [finitely generated](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) group $H$ with an [abelian](../../../group-basics/abelian-group.md) subgroup of finite index and a fixed finitely generated submonoid of $L \times H$ such that membership in $S$ reduces to membership in that submonoid (used without proof in Dong, 2025, arXiv:2409.07077v4, before Corollary 3.2, citing Shafrir, Theorem 8.1).
+- Prove that a finitely generated group $H$ with an abelian subgroup of finite index has a [subgroup](../../../group-basics/subgroup.md) of finite [index](../../../group-basics/cosets-index-and-normality/subgroup-index.md) isomorphic to $\mathbb Z^d$ for some $d \ge 0$ (stated without proof in Dong, 2025, arXiv:2409.07077v4, proof of Corollary 3.2).
+- Prove that $L \times \mathbb Z^d$ is isomorphic to the [semidirect product](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) $\mathcal Y \rtimes \mathbb Z^{d+2}$, where $\mathcal Y = \mathbb F_2[X_1^{\pm}, \dots, X_{d+2}^{\pm}] / \sum_{i=3}^{d+2} \mathbb F_2[X_1^{\pm}, \dots, X_{d+2}^{\pm}] (X_i - 1)$ and the $i$-th generator of $\mathbb Z^{d+2}$ acts as multiplication by $X_i$ (Dong, 2025, arXiv:2409.07077v4, proof of Corollary 3.2).
+- Prove that for a [prime](../../../../NumberTheory/primes-primality/prime-number.md) $p$ and a finitely presented module $\mathcal Y$ over $\mathbb F_p[X_1^{\pm}, \dots, X_n^{\pm}]$, on which the $i$-th generator of $\mathbb Z^n$ acts as multiplication by $X_i$, the submonoid membership problem of $\mathcal Y \rtimes \mathbb Z^n$ is decidable (Dong, 2025, arXiv:2409.07077v4, Theorem 3.1).
 
 ## Sources
 
 - R. Dong, "Submonoid membership in n-dimensional lamplighter groups and S-unit equations", in 52nd International Colloquium on Automata, Languages, and Programming (ICALP 2025), Leibniz International Proceedings in Informatics 334 (2025), article 154, https://doi.org/10.4230/LIPIcs.ICALP.2025.154; read in arXiv:2409.07077v4, whose numbering is used here (Theorem 3.1 and Corollary 3.2 of arXiv:2409.07077v4).
+- arXiv:2409.07077v4 (2025), read; published as R. Dong, *Submonoid membership in n-dimensional lamplighter groups and S-unit equations*, ICALP 2025, LIPIcs 334 (2025). The step locators follow the arXiv version.
