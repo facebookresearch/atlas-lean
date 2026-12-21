@@ -20,7 +20,7 @@ open Finset MathlibExt.GameTheory.ShapleyValue
 
 /-- **Dividend game after deletions.** A finite family of nonempty required teams $T_k$
 earns real dividends $c_k$ when all team members are present. A deleted set $D$ is kept in
-the population as dummy players: every dividend requiring a member of $D$ becomes unavailable.
+the population: every dividend requiring a member of $D$ becomes unavailable.
 This convention compares allocations on the same set of player labels before and after a
 deletion. It is not a merger of player identities.
 
