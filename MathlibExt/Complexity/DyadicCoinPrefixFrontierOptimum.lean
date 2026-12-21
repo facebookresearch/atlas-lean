@@ -93,12 +93,11 @@ theorem optimum (B n m : Nat) (positive : 0 < B) (room : m ≤ n * B) :
   · by_contra! bad; have zero : mixed B ys=0 := by omega
     have := need ys valid zero; grind
 
-/-- **The threshold table minimizes the total unresolved tape mass over all proper prefixes.**
-A depth-$d$ prefix corresponds to $2^{n-d}$ consecutive tickets in a table of size $2^n$.
-Ticket numbers less than $m$ are successes. At every depth the block counts in this same
-table are those specified by `fill`. Multiplying mixed counts by block sizes gives the
-number of still unresolved full tapes; its sum over depths bounds the total bit cost
-from below for every table with that success mass.
+/-- **The threshold occupancies minimize the depth-weighted number of mixed blocks.**
+For $m \le 2^n$: in a block of $B$ consecutive indices starting at $iB$, exactly
+$\min(B, m - iB)$ indices are below $m$. If, for each $d < n$, `ys d` has length $2^d$, sum
+$m$ and entries at most $2^{n-d}$, then $\sum_{d<n} 2^{n-d}$ times the number of mixed entries
+of `fill (2^(n-d)) (2^d) m` is at most the same sum for `ys`.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.3, Lemma 7.14, pp. 124–125, <https://theory.cs.princeton.edu/complexity/book.pdf>.
