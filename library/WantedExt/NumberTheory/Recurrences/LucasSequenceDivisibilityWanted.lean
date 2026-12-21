@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceModThree
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceModTwo
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation
 public import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPair
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityExistsIsPrimitivePrimeDivisorLucasUOfDiscrPos
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityGcdLucasUTwoMulDivPEqOne
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
@@ -50,7 +51,8 @@ with `D > 0` is nondegenerate exactly when `P ≠ 0` and `Q ≠ 0`, so "nondegen
 `D > 0`" is the hypothesis pair `L.p ≠ 0`, `0 < L.p ^ 2 - 4 * L.q`. The source's
 `U_{2m}/P` is the integer quotient `lucasU L (2 * m) / L.p`, exact by `P ∣ U_{2m}`.
 
-The later statements use the source's rank of appearance (`lucasRankOfAppearance`), its
+The positive-discriminant primitive divisor theorem is imported from `MathlibExt`. The
+remaining requests use the source's rank of appearance (`lucasRankOfAppearance`), its
 nondegeneracy (the canonical `IsNondegenerateLucasPair L.p L.q`), and its Section 3 pseudoprime
 notions
 (Lucas, second-kind, Dickson, Frobenius, Euler, Euler–Lucas, strong, and super pseudoprimes).
@@ -141,18 +143,6 @@ public theorem isSuperPseudoprime_one_five_nine :
     | (exfalso; revert hd; norm_num)
 
 /-! ### Statements -/
-
-/-- **Carmichael's primitive divisor theorem.** Let $P$ and $Q$ be coprime integers forming a
-nondegenerate Lucas pair with discriminant $D = P^2 - 4Q > 0$, and let $(U_n)$ be the Lucas
-sequence $U(P, Q)$. Then for every $n \ge 1$ with $n \notin \{1, 2, 6, 12\}$, the term $U_n$ has
-a primitive prime divisor: a prime $p$ that divides $U_n$ but divides no $U_s$ with $1 \le s < n$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 4.1 (`integers-2025-A107-thm-4-1`). -/
-public theorem_wanted exists_isPrimitivePrimeDivisor_lucasU_of_discr_pos
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1)
-    (hD : 0 < L.p ^ 2 - 4 * L.q) (n : ℕ) (hn : 1 ≤ n) (hn' : n ∉ ({1, 2, 6, 12} : Finset ℕ)) :
-    ∃ p : ℕ, IntegerSequence.IsPrimitivePrimeDivisor (lucasU L) n p
 
 /-- **Bilu–Hanrot–Voutier theorem for Lucas sequences.** Let $P$ and $Q$ be coprime integers
 forming a nondegenerate Lucas pair, and let $(U_n)$ be the Lucas sequence $U(P, Q)$. Then for
