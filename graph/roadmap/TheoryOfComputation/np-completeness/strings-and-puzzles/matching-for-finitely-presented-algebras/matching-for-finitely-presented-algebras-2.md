@@ -19,4 +19,4 @@ The proof has two independent parts: [MATCHING FOR FINITELY PRESENTED ALGEBRAS b
 - [MATCHING FOR FINITELY PRESENTED ALGEBRAS belongs to NP](matching-for-finitely-presented-algebras-2-2.md)
 - [SAT reduces to MATCHING FOR FINITELY PRESENTED ALGEBRAS](sat-dec-poly-many-one-red-matching-for-f.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

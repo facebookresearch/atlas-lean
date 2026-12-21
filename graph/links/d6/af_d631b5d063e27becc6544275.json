@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/perron-numbers/is-salem-number-iff.md"}], "id": "af_d631b5d063e27becc6544275", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSalemNumber_iff"}}]}

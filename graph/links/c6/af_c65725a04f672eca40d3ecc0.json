@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/counted-executions-erase-to-big-step-executions.md"}], "id": "af_c65725a04f672eca40d3ecc0", "object": [{"location": {"declaration": "Cslib.IMP.bigStepCost_erase"}}]}

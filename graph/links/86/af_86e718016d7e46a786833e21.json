@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/dynamic-optimality/a-static-upper-bound-for-the-optimal-bst-cost.md"}], "id": "af_86e718016d7e46a786833e21", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.isOfflineMinimum_static_bounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/six-variable-repressilator/charpoly-map-jacobian.md"}], "id": "af_4db5d26da969b5e476259ac1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RepressilatorSixVar.charpoly_map_jacobian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/per-unit-system-for-three-phase-quantities/balanced-power-per-unit.md"}], "id": "af_c9bc013f4568a880b95483a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.PerUnitBases.balancedPower_perUnit"}}]}

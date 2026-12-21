@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/weighted-diameter-and-radius/well-formed-3.md"}], "id": "af_f24d5bf1654aec21652b8770", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.WeightedDiameterZeroOne.WellFormed"}}]}

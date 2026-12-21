@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/read-eq-carried-value.md"}], "id": "af_90fb9d2dabefba8da86ab79a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.Epoch.read_eq_carriedValue"}}]}

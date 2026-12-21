@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings/uniconnected-subgraph/is-directed-path.md"}], "id": "af_447c5dd28dc6f0655d8b6fdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UniconnectedSubgraph.IsDirectedPath"}}]}

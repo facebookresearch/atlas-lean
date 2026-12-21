@@ -16,15 +16,15 @@ Let $S$ be a scheme contained in $\mathrm{Sch}_{\mathrm{fppf}}$, and let $p \col
 
 - [The 2-Yoneda lemma for fibered categories](../fibered-categories-and-stacks/two-yoneda-lemma-for-fibered-categories.md)
 - [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)
-- [Has Representable Diagonal](../../not-yet-classified/general-stack-geometry/has-representable-diagonal.md)
-- [Isom Presheaf](../../not-yet-classified/general-stack-geometry/isom-presheaf.md)
+- [Has Representable Diagonal](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/has-representable-diagonal.md)
+- [Isom Presheaf](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/isom-presheaf.md)
 
 ## Proof depends on
 
 - [The 2-Yoneda lemma for fibered categories](../fibered-categories-and-stacks/two-yoneda-lemma-for-fibered-categories.md)
 - [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md)
 - [Characterizations of representable diagonals for sheaves on schemes](../algebraic-spaces/representable-diagonal-equivalences-for-sheaves.md)
-- [Has Representable Diagonal](../../not-yet-classified/general-stack-geometry/has-representable-diagonal.md)
+- [Has Representable Diagonal](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/has-representable-diagonal.md)
 
 ## Sources
 

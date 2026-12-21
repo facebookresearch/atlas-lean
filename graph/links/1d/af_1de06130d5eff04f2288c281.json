@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/length-to-bits-be.md"}], "id": "af_1de06130d5eff04f2288c281", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UInt8.length_toBitsBE"}}]}

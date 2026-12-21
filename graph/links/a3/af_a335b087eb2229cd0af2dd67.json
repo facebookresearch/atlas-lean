@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/acoustic-mode-energy-eq-of-conserved.md"}], "id": "af_a335b087eb2229cd0af2dd67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.acousticModeEnergy_eq_of_conserved"}}]}

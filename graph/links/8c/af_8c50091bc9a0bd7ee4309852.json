@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/green-hackenbush-tree-value/value-mex.md"}], "id": "af_8c50091bc9a0bd7ee4309852", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GreenHackenbush.Forest.value_mex"}}]}

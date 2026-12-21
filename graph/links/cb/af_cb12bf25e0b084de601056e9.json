@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/list-sort-safety/listsort-safe-keyed.md"}], "id": "af_cb12bf25e0b084de601056e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listsort_safe_keyed"}}]}

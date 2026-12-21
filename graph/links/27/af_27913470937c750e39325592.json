@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-of-binary-mean-le.md"}], "id": "af_27913470937c750e39325592", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.extinctionProb_eq_one_of_binaryMean_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/policy-iteration/le-policy-value-of-le-policy-bellman.md"}], "id": "af_ef9db15486d9b852b11dd6a6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.le_policyValue_of_le_policyBellman"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/bounded-exhaustive-checking/all-iff-forall-le.md"}], "id": "af_6404bba5900c8a5f0e305fbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Testing.BoundedExhaustive.all_iff_forall_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/soundness-of-gram-matrix-sum-of-squares-certific/monomial-vec-deg-le1.md"}], "id": "af_f2e6263ef8a31dcc55a95011", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SOSCertificate.monomialVecDegLE1"}}]}

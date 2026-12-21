@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/potential-outcomes-and-causal-identification/rand-var-le-rand-exp-neyman-var.md"}], "id": "af_72b4c8d430a53ddcbee68ef2", "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.randVar_le_randExp_neymanVar"}}]}

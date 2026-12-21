@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/regex-at.md"}], "id": "af_f9469c5f0c529d0a11af7efc", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.regexAt"}}]}
