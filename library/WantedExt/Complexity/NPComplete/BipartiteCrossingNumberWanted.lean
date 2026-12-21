@@ -23,15 +23,12 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.OneSidedCrossingMinimizationWanted
+public import CSLibExt.Complexity.NPComplete.BipartiteCrossingNumberDefs
+public import CSLibExt.Complexity.NPComplete.BipartiteCrossingNumberMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BipartiteCrossingNumber
-
-open OneSidedCrossingMinimization (crossings)
 
 /-!
 # BIPARTITE CROSSING NUMBER is NP-complete
@@ -64,39 +61,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, this module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). The membership theorem `bipartiteCrossingNumber_mem_NP` is in
+`CSLibExt.Complexity.NPComplete.BipartiteCrossingNumberMemNP`.
 -/
-
-/-- An instance: the vertices of `V₁`, the vertices of `V₂`, the edges `(u, w)` (repetitions
-allowed), and the bound `K`. -/
-abbrev BipartiteCrossingNumberInstance := List ℕ × List ℕ × List (ℕ × ℕ) × ℕ
-
-/-- Well-formedness of an instance: `V₁` and `V₂` are listed without repetition, and every edge
-joins a vertex of `V₁` to a vertex of `V₂`. -/
-def WellFormed (i : BipartiteCrossingNumberInstance) : Prop :=
-  i.1.Nodup ∧ i.2.1.Nodup ∧ ∀ e ∈ i.2.2.1, e.1 ∈ i.1 ∧ e.2 ∈ i.2.1
-
-/-- Some order of `V₁` and some order of `V₂` give a two-sided drawing with at most `K`
-crossings. -/
-def BipartiteCrossingNumberFeasible (i : BipartiteCrossingNumberInstance) : Prop :=
-  ∃ order₁ order₂ : List ℕ, order₁.Perm i.1 ∧ order₂.Perm i.2.1 ∧
-    crossings order₁ order₂ i.2.2.1 ≤ i.2.2.2
-
-open Classical in
-/-- BIPARTITE CROSSING NUMBER as a decision problem over bitstrings. -/
-noncomputable def bipartiteCrossingNumberDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BipartiteCrossingNumberInstance) x with
-  | some i => decide (WellFormed i ∧ BipartiteCrossingNumberFeasible i)
-  | none => false
-
-/-- **BIPARTITE CROSSING NUMBER belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted bipartiteCrossingNumber_mem_NP :
-    bipartiteCrossingNumberDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to BIPARTITE CROSSING NUMBER.** The reduction is polynomial-time and preserves
 the decision on every bit string.
