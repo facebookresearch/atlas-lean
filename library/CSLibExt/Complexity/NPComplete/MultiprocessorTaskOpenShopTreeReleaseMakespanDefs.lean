@@ -16,9 +16,8 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenc
 /-!
 # MPT OPEN SHOP, TREE PRECEDENCE, RELEASE DATES (OMPT|tree; r_i; p_ij = 1|C_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTreeReleaseMakespanWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the NP-membership and SAT-hardness modules for this problem in
+`CSLibExt.Complexity.NPComplete` use.
 
 INSTANCE: machines `M_1, …, M_m`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1`
 stages and machine sets `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `1, …, n`, each
