@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/quiver-paths-and-coverings/path-cuts/vertex-eq.md"}], "id": "af_0f426c46cd0b48c655c3ab3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.Path.Cut.vertex_eq"}}]}

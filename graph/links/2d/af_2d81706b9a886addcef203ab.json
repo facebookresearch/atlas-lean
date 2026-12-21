@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/enriched-opposite-functor/op.md"}], "id": "af_2d81706b9a886addcef203ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.op"}}]}

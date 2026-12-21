@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/weighted-coend/map-diagram.md"}], "id": "af_ca1321b9c46661c70ddf1aea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.weightedCoend.mapDiagram"}}]}

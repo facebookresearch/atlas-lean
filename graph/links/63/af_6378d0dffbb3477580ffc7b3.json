@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/hedge-the-hoeffding-regret-bound/loss.md"}], "id": "af_6378d0dffbb3477580ffc7b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hedge.TwoRounds.loss"}}]}

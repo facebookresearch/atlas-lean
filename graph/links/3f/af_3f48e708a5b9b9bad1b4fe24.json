@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/double-ended-queue/push-back.md"}], "id": "af_3f48e708a5b9b9bad1b4fe24", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Deque.pushBack"}}]}

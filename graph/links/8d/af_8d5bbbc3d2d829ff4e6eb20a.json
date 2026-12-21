@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/relabelling-prefix-weakly-bisimilar.md"}], "id": "af_8d5bbbc3d2d829ff4e6eb20a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.relabelling_prefix_weaklyBisimilar"}}]}

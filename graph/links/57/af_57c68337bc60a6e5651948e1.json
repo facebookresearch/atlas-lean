@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/harmonic-and-logarithmic-expected-quicksort-comp/quick-sort-expected-time-is-big-o.md"}], "id": "af_57c68337bc60a6e5651948e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.quickSort_expectedTime_isBigO"}}]}

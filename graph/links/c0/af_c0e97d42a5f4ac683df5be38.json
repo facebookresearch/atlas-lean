@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/propositional-dynamic-logic-with-parallel-compos/prspdl-specification.md"}], "id": "af_c0e97d42a5f4ac683df5be38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PDL.Parallel.prspdl_specification"}}]}

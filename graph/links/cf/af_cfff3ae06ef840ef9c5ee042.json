@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/merkle-signature-scheme/win-prob-key-mismatch-game-eq-zero.md"}], "id": "af_cfff3ae06ef840ef9c5ee042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MerkleSig.winProb_keyMismatchGame_eq_zero"}}]}

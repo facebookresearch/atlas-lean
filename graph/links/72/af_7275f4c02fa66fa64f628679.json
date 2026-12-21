@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/coaugmented-functors-and-replacements/factorization-through-a-natural-unit/factor-precomp.md"}], "id": "af_7275f4c02fa66fa64f628679", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.PointedEndofunctor.factor_precomp"}}]}

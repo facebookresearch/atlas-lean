@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/finite-instrumental-variable-models/defier-law.md"}], "id": "af_844bf9fa0baf8c29f54dedc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.MendelianRandomization.PotentialOutcomes.defierLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/tendsto-in-distribution-score.md"}], "id": "af_492041d06078a0f160e163b8", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MLEAsymptoticNormality.tendstoInDistribution_score"}}]}

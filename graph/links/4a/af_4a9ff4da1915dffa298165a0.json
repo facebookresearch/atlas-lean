@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/tendsto-integer-ratio.md"}], "id": "af_4a9ff4da1915dffa298165a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Asymptotics.FloorRescaling.tendsto_integer_ratio"}}]}

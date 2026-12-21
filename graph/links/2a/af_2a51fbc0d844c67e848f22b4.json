@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/trap-strategy-stays.md"}], "id": "af_2a51fbc0d844c67e848f22b4", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.IsTrap.trapStrategy_stays"}}]}

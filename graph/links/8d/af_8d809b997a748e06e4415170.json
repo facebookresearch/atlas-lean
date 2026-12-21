@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/completeness-of-simulation-methods/move-and-finite-traces-iff-fragment.md"}], "id": "af_8d809b997a748e06e4415170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.UntimedAutomaton.move_and_finiteTraces_iff_fragment"}}]}

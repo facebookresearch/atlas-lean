@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/routing-and-shortest-paths/two-layer-routing/in-channel.md"}], "id": "af_9c9c8922d7814b62a5d3854e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoLayerChannelRouting.InChannel"}}]}

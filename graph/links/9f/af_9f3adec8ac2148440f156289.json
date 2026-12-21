@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/stability-of-evolutionarily-stable-states/is-solution.md"}], "id": "af_9f3adec8ac2148440f156289", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.CommunityMigrationReplicator.IsSolution"}}]}

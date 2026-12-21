@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/perron-numbers/trinomial-strictly-perron.md"}], "id": "af_a7d31c1445e0fcec83966339", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.trinomial_strictlyPerron"}}]}

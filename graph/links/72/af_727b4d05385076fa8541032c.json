@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/orientation/exists-unique-orientation-iff.md"}], "id": "af_727b4d05385076fa8541032c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.HomologicalOrientation.existsUnique_orientation_iff"}}]}

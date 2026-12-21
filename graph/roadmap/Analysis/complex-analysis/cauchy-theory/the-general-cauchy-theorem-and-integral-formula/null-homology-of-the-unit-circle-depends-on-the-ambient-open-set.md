@@ -12,9 +12,9 @@ Here a cycle in an open set $U$ is a chain equivalent to a finite integer combin
 
 ## Proof depends on
 
-- [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md): there are no exterior points to test for $U=\mathbb C$. For the punctured plane there is exactly one: at $0$ the integral on $z=e^{it}$ is $\int_0^{2\pi} i\,dt=2\pi i$, giving winding number $1$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the circle parametrization has velocity $ie^{it}$. As an independent check of the distinction, the globally continuous test $z\mapsto\bar z$ agrees with $1/z$ on this circle, so its integral is also $2\pi i$, not zero.
+- [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md): express the integral defining the winding number about the origin as a circle integral.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): find the velocity of the counterclockwise unit-circle parametrization.
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=96), v1.10 (November 5, 2026), §4.2, Definition 4.2.1 and the paragraph following it, printed p. 96 (ambient-set comparison and distinction from chain equivalence); [§4.1.2, Definition 4.1.1 and the unit-circle calculation, p. 94](https://www.jirka.org/ca/ca.pdf#page=94). For the continuous-test convention see [§3.1, Definition 3.1.9, pp. 58–59](https://www.jirka.org/ca/ca.pdf#page=58) and for cycles §3.2, Definition 3.2.5.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=96), v1.10 (November 5, 2026), §4.2, Definition 4.2.1 and the paragraph following it, printed p. 96 (ambient-set comparison and distinction from chain equivalence); [§4.1.2, Definition 4.1.1 and the unit-circle calculation, p. 94](https://www.jirka.org/ca/ca.pdf#page=94). For the continuous-test convention see [§3.1, Definition 3.1.9, pp. 58–59](https://www.jirka.org/ca/ca.pdf#page=58) and for cycles §3.2, Definition 3.2.5.

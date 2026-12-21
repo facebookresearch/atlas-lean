@@ -16,7 +16,7 @@ The proof has two independent parts: [CONSECUTIVE ONES MATRIX PARTITION belongs 
 - [CONSECUTIVE ONES MATRIX PARTITION belongs to NP](consecutive-ones-matrix-partition-mem-np.md)
 - [SAT reduces to CONSECUTIVE ONES MATRIX PARTITION](sat-dec-poly-many-one-red-consecutive-on.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

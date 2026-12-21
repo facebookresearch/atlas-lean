@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/graph-balancing-with-makespan-2/load.md"}], "id": "af_85a5156994506ac660bc6653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.GraphBalancingMakespanTwo.load"}}]}

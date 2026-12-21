@@ -12,6 +12,7 @@ So the [backlog bound](../the-backlog-bound.md) need only consider intervals sho
 
 - [Strict service curves](strict-service-curves.md)
 - [Arrival curves](../arrival-curves.md)
+- [Cumulative flows, backlog and virtual delay](../cumulative-flows-backlog-and-virtual-delay.md)
 
 ## Sources
 

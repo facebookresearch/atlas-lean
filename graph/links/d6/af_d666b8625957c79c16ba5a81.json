@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/leontief-input-output-model/is-gross-output-iff.md"}], "id": "af_d666b8625957c79c16ba5a81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.InputOutput.isGrossOutput_iff"}}]}

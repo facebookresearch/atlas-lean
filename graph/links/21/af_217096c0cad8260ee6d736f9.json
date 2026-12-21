@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/impacts-restitution-and-the-bouncing-ball/wall-impulse-pos.md"}], "id": "af_217096c0cad8260ee6d736f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ImpactAndDeployment.wallImpulse_pos"}}]}

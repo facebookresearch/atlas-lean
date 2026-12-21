@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/competitive-exclusion-of-viral-variants/reproduction-number.md"}], "id": "af_05feb66308911262ce3026d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SIRSCompetitiveExclusionWanted.reproductionNumber"}}]}

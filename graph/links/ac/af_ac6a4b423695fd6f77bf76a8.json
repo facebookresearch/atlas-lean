@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/not-exists-is-core-allocation-of-zero-su.md"}], "id": "af_ac6a4b423695fd6f77bf76a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BondarevaShapleyWanted.not_exists_isCoreAllocation_of_zeroSum"}}]}

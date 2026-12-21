@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/coalgebra-projector-nat-trans.md"}], "id": "af_7bee6e8c2eec3e318426dfa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.Coseparable.coalgebraProjectorNatTrans"}}]}

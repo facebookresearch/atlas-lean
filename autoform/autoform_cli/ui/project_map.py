@@ -24,6 +24,11 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
+# No level holds more parts than GROUP_LIMIT: a wider part's children are nested in generated groups, so no level is a
+# field of tiles. The limit, and the navigations by which a folder lends its parts to the part above it, are
+# autoform_cli.map_levels', which audit reads too.
+from ..map_levels import FLATTENED as _FLATTENED
+from ..map_levels import GROUP_LIMIT
 from . import site_index
 
 SCHEMA = "autoform-project-map/v1"
@@ -34,21 +39,17 @@ TOP_EXPORTS = 8
 TOP_LINKS = 8
 # A part whose subtree holds at most this many results ships them in its own file.
 LEAF_RESULTS = 400
-# No level holds more parts than this: a wider part's children are nested in generated groups, so no level is a field
-# of tiles.
-GROUP_LIMIT = 30
 # Parts share 256 files by the first byte of their id's hash, so the files a site gets are known before the map is
 # built, and render can guard each one.
 SHARDS = 256
-_FLATTENED = frozenset({"collection", "transparent"})
 _REGION = "region:"
 _ROOT = "~roadmap"
 
 Relation = tuple[str, str, int, int]
 # (user, used): an ``## Informally uses`` link, which status does not count.
 InformalLink = tuple[str, str]
-# A part, or a group still to be made: its title and what it holds.
-_Tree = str | tuple[str, list["_Tree"]]
+# A part, or a group still to be made: what it holds.
+_Tree = str | list["_Tree"]
 
 
 def part_file(part_id: str) -> str:
@@ -64,7 +65,8 @@ def map_paths() -> tuple[str, ...]:
 
 def build_project_map(
     records: Sequence[Mapping[str, object]], relations: Iterable[Relation], *, tracks_lean: bool = True,
-    informal: Iterable[InformalLink] = (),
+    informal: Iterable[InformalLink] = (), old_addresses: Mapping[str, Mapping[str, str]] | None = None,
+    overwide_out: list[tuple[str, str, int]] | None = None,
 ) -> dict[str, object]:
     """Return ``{relative path: payload}`` for the map of one project.
 
@@ -82,6 +84,13 @@ def build_project_map(
     ``informal`` are ``(user, used)`` informal links between record ids. They add no weight to any part, link or
     export: a result's part lists them as ``informal_edges``, and ``relations.json`` as ``informal``, only when there
     are any.
+    ``old_addresses`` is where old addresses lead now (autoform_cli.moved.map_table): ``{"folders": {old: new},
+    "pages": {old: new}}``, an old folder's id with the live folder it leads to and an old page's id with the live page
+    or folder it leads to. ``search.json`` keeps it, each map sorted, as its ``"moved"``, which the map follows for an
+    id it does not know (project-map-layout.js, movedId); without a moved address it has no such key.
+    A part with more parts directly below it than GROUP_LIMIT shows them in generated groups (``"grouped": true``),
+    each titled by its parent and its place among them, ``"<parent>, k of n"``: pages of the level, not a
+    classification. ``overwide_out``, when given, receives each such part's id, title and number of parts below it.
     """
     by_id = {str(record["id"]): record for record in records}
     order = {key: index for index, key in enumerate(by_id)}
@@ -266,8 +275,11 @@ def build_project_map(
         return first
 
     synthetic: set[str] = set()
-    if _group_wide_parts(part_parent, title, inside, pair, synthetic, first_positions(), fresh):
+    wide = _group_wide_parts(part_parent, title, inside, pair, synthetic, first_positions(), fresh)
+    if wide:
         chains, inside, exports, imports, pair, internal, boundary, uses, used_by = aggregate()
+    if overwide_out is not None:
+        overwide_out.extend((part, title[part], count) for part, count in wide)
     first = first_positions()
     status = {part: Counter(str(by_id[result].get("status")) for result in results) for part, results in inside.items()}
     # Only the publisher says whether a result is fully proved (records_from_view); records that do not, such as
@@ -282,6 +294,17 @@ def build_project_map(
         kids[parent].append(part)
     for parent in kids:
         kids[parent].sort(key=lambda part: (first[part], title[part], part))
+
+    # A generated group has no name of its own: it takes its parent's, with its place among the groups the map shows
+    # there, so that its title says what it is, one page of a level too wide to show at once.
+    def paginate(parent: str) -> None:
+        groups = [part for part in kids.get(parent, ()) if part in synthetic]
+        for number, group in enumerate(groups, start=1):
+            title[group] = f"{title[parent]}, {number} of {len(groups)}"
+        for part in kids.get(parent, ()):
+            paginate(part)
+
+    paginate(root)
 
     def summary(part: str) -> dict[str, object]:
         exported = exports.get(part, Counter())
@@ -377,6 +400,11 @@ def build_project_map(
             for result, at in sorted(home.items())
         ],
     }
+    if old_addresses and (old_addresses.get("folders") or old_addresses.get("pages")):
+        files["search.json"]["moved"] = {
+            kind: {str(old): str(new) for old, new in sorted((old_addresses.get(kind) or {}).items())}
+            for kind in ("folders", "pages")
+        }
     # A result's local graph reads its whole ancestry, so every relation ships in one file: each result is its row in
     # search.json, and each status a code, so the file costs a few bytes a relation.
     row_of = {result: index for index, result in enumerate(sorted(home))}
@@ -411,16 +439,17 @@ def build_project_map(
 
 def _group_wide_parts(part_parent: dict[str, str], title: dict[str, str], inside: Mapping[str, Sequence[str]],
                       pair: Mapping[tuple[str, str], Sequence[int]], synthetic: set[str], first: Mapping[str, int],
-                      fresh: Callable[[str], str]) -> bool:
-    """Nest the children of any part wider than GROUP_LIMIT in generated groups, in place, so no level is wider.
+                      fresh: Callable[[str], str]) -> list[tuple[str, int]]:
+    """Nest the children of any part wider than GROUP_LIMIT in generated groups, in place, so no level is wider, and
+    return each such part with how many children it had.
 
-    Children that link to each other form one community (a weak component of the sibling links), titled by its largest
-    member. Children that link to no sibling share one "Standalone sections" group. A level with more communities than
-    fit keeps the largest and nests the rest under "Smaller linked groups". A group with more members than fit splits
-    into runs: a community's breadth first along its links, which keeps linked topics together, and the standalone
-    ones in reading order (``first`` is each part's reading position); each run is titled by its largest member too.
-    Each level's groups are numbered in order, so each gets a stable id under its parent; ``fresh`` reserves it.
-    Returns whether anything was grouped.
+    Children that link to each other form one community (a weak component of the sibling links). Children that link to
+    no sibling share one group. A level with more communities than fit keeps the largest and nests the rest in one
+    more group. A group with more members than fit splits into runs: a community's breadth first along its links,
+    which keeps linked topics together, and the standalone ones in reading order (``first`` is each part's reading
+    position). A group has no name of its own: build_project_map titles each by its parent and its place among the
+    groups there. Each level's groups are numbered in order, so each gets a stable id under its parent; ``fresh``
+    reserves it.
     """
     kids: dict[str, list[str]] = defaultdict(list)
     for part, parent in part_parent.items():
@@ -435,25 +464,17 @@ def _group_wide_parts(part_parent: dict[str, str], title: dict[str, str], inside
         return first[part], part
 
     def members(tree: _Tree) -> list[str]:
-        return [tree] if isinstance(tree, str) else [part for inner in tree[1] for part in members(inner)]
+        return [tree] if isinstance(tree, str) else [part for inner in tree for part in members(inner)]
 
     def weight(tree: _Tree) -> int:
         return sum(len(inside.get(part, ())) for part in members(tree))
 
-    def named(trees: Sequence[_Tree], kind: str = "linked") -> str:
-        group = sorted((part for tree in trees for part in members(tree)), key=lambda m: (-weight(m), title[m], m))
-        names = [title[m] for m in group[:2]]
-        if len(group) > 2:
-            return f"{names[0]} and {len(group) - 1} {kind} sections"
-        return f"{names[0]} (2 sections)" if names[0] == names[1] else " and ".join(names)
-
-    def fit(trees: Sequence[_Tree], kind: str) -> list[_Tree]:
+    def fit(trees: Sequence[_Tree]) -> list[_Tree]:
         # Consecutive runs of nearly equal length, as few as fit, nested again while they are still too many.
         out = list(trees)
         while len(out) > GROUP_LIMIT:
             count = -(-len(out) // GROUP_LIMIT)
-            runs = [out[len(out) * k // count:len(out) * (k + 1) // count] for k in range(count)]
-            out = [(named(run, kind), run) for run in runs]
+            out = [out[len(out) * k // count:len(out) * (k + 1) // count] for k in range(count)]
         return out
 
     def crowd(communities: list[_Tree], room: int) -> list[_Tree]:
@@ -462,7 +483,7 @@ def _group_wide_parts(part_parent: dict[str, str], title: dict[str, str], inside
             return communities
         stay = set(sorted(range(len(communities)), key=lambda i: (-weight(communities[i]), i))[:room - 1])
         rest = [tree for i, tree in enumerate(communities) if i not in stay]
-        return [tree for i, tree in enumerate(communities) if i in stay] + [("Smaller linked groups", crowd(rest, GROUP_LIMIT))]
+        return [tree for i, tree in enumerate(communities) if i in stay] + [crowd(rest, GROUP_LIMIT)]
 
     def attach(parent: str, trees: Sequence[_Tree]) -> None:
         for number, tree in enumerate(trees, start=1):
@@ -470,11 +491,11 @@ def _group_wide_parts(part_parent: dict[str, str], title: dict[str, str], inside
                 part_parent[tree] = parent
                 continue
             group_id = fresh(f"{parent}/~{number}")
-            title[group_id], part_parent[group_id] = tree[0], parent
+            title[group_id], part_parent[group_id] = title[parent], parent
             synthetic.add(group_id)
-            attach(group_id, tree[1])
+            attach(group_id, tree)
 
-    changed = False
+    wide: list[tuple[str, int]] = []
     for parent, children in sorted(kids.items()):
         if len(children) <= GROUP_LIMIT:
             continue
@@ -492,19 +513,19 @@ def _group_wide_parts(part_parent: dict[str, str], title: dict[str, str], inside
                         seen.add(other)
                         component.append(other)
             if len(component) > 1:
-                communities.append((named(component), fit(component, "linked")))
+                communities.append(fit(component))
             else:
                 loners.append(start)
         level = crowd(communities, GROUP_LIMIT - (1 if loners else 0))
         # Topics that link to no sibling stay together, in reading order: grouping them by size would invent a structure.
         if loners:
-            level.append(("Standalone sections", fit(loners, "other")))
+            level.append(fit(loners))
         only = level[0]
         if len(level) == 1 and not isinstance(only, str):
-            level = only[1]  # a single group would only repeat its parent, so what it holds takes its place
+            level = only  # a single group would only repeat its parent, so what it holds takes its place
         attach(parent, level)
-        changed = True
-    return changed
+        wide.append((parent, len(children)))
+    return wide
 
 
 def write_project_map(directory: Path, files: Mapping[str, object]) -> tuple[Path, ...]:

@@ -10,7 +10,7 @@ so that $\mathrm{str}_e \ge 1$, with $\mathrm{str}_e = 2$ for tree edges. For we
 
 ## Depends on
 
-- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 
 ## Sources
 

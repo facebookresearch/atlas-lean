@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/slice-sites-and-their-categories-of-sheaves/pullback-fiber-equiv.md"}], "id": "af_e6a86e77ae5c43f0943ea20a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.pullbackFiberEquiv"}}]}

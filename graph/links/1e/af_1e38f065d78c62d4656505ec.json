@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/peak-eliminating-code/injective-length.md"}], "id": "af_1e38f065d78c62d4656505ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.PeakElimination.injective_length"}}]}

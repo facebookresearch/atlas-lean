@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-cotensor/cotensor-restriction-iso-naturality.md"}], "id": "af_2e22094dddaa3e2fbba67b4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.cotensorRestrictionIso_naturality"}}]}

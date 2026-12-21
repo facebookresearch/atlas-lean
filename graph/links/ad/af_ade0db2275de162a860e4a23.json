@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/measure-le-convex-distance-le.md"}], "id": "af_ade0db2275de162a860e4a23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistanceWanted.measure_le_convexDistance_le"}}]}

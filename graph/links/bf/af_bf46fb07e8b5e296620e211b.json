@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/urm-computable-to-tm2.md"}], "id": "af_bf46fb07e8b5e296620e211b", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.Decidability.urmComputable_to_tm2"]}}, "object": [{"location": {"declaration": "Cslib.URM.Computable.tm2Computable"}}]}

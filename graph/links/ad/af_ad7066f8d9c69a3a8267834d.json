@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/insertion-sort/insertion-sort.md"}], "id": "af_ad7066f8d9c69a3a8267834d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.insertionSort"}}]}

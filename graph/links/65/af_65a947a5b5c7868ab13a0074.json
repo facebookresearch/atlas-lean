@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/cochran-armitage-trend-test/score.md"}], "id": "af_65a947a5b5c7868ab13a0074", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.CochranArmitage.score"}}]}

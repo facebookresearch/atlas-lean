@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/not-pos-semidef-iff-exists-unit-euclidea.md"}], "id": "af_61b6b505e97e93e3ba410f98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.not_posSemidef_iff_exists_unitEuclideanSphere_neg"}}]}

@@ -9,12 +9,12 @@ $$
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md).
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): triangle-freeness excludes cycle subgraphs of length three.
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md): triangle-freeness excludes cycle subgraphs of length three.
 
 ## Proof depends on
 
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md).
-- [Generalized thrackles and parity embeddings](../thrackle-parity-embeddings/fulek-pach-equivalence.md): Corollary 1 supplies a plane embedding when $G$ is bipartite and a projective-plane parity embedding otherwise (p. 162).
+- [Generalized thrackles and parity embeddings](../thrackle-parity-embeddings/fulek-pach-equivalence.md): Corollary 1 supplies a plane embedding when $G$ is bipartite and a projective-plane parity embedding otherwise (p. 162) (not read; unverified).
 - [Final face charges in the thrackle edge bound](final-face-charge.md): the lower bound on each final face charge and total charge $2m$.
 - [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md).
 

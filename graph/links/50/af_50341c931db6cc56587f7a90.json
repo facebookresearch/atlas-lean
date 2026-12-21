@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/lebesgue-measurability/exists-is-open-measure-sdiff-le.md"}], "id": "af_50341c931db6cc56587f7a90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.NullMeasurableSet.exists_isOpen_measure_sdiff_le"}}]}

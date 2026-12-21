@@ -16,7 +16,7 @@ The second clause links ramified worlds to their strict descendants in the tree.
 
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 - [Degree-guarded transitivity and grid clauses](degree-guarded-frame-clauses.md)
-- [Rooted tree in a digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-rooted-tree.md)
+- [Rooted tree in a digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/is-rooted-tree.md)
 
 ## Proof depends on
 
