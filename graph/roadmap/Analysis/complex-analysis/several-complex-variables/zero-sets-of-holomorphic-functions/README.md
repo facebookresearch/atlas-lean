@@ -24,7 +24,10 @@
 
 ## Number of local defining equations
 
-- [The two-by-three rank-at-most-one cone needs three local holomorphic equations at zero](the-two-by-three-rank-one-cone-needs-three-local-equations.md)
+- [Minor equations and holomorphic charts for the two-by-three cone](two-by-three-cone-charts.md)
+- [Pure dimension and singular locus of the two-by-three cone](two-by-three-cone-singular-locus.md)
+- [Nonmembership for powers of the three maximal minors](two-by-three-minor-powers.md)
+- [Three local equations are necessary and sufficient for the two-by-three cone at zero](three-equations-for-the-two-by-three-cone.md)
 
 ## Ambient open sets
 
