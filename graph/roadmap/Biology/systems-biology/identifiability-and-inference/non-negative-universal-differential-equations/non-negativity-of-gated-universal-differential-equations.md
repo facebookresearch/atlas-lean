@@ -1,16 +1,24 @@
 # Non-negativity of gated universal differential equations
 
-**Setting.** A universal differential equation (UDE) augments a mechanistic ODE with a trainable universal approximator: $\dot x=f(x,t,\theta_M)+U(\cdot,\theta_U)$ on $\mathbb{R}^{n}$, where $f$ encodes known mechanisms and $U$ (for example a feed-forward neural network) models unknown processes. A plain UDE need not keep concentrations or population sizes non-negative even when $f$ does. A *non-negative UDE* (nUDE) gates the learned term state-wise:
+**Setting.** A universal differential equation (UDE) augments a mechanistic ordinary differential equation with a trainable universal approximator. The field $f(t,y)$ describes the known dynamics at time $t$ and state $y$, and the learned map $U(y)$ describes unknown processes, possibly using features of $y$. Both maps are taken at fixed parameter values. A plain UDE need not keep quantities such as concentrations non-negative even when the mechanistic equation does. A non-negative UDE gates the learned term using a state-dependent map $N$:
 
-$$\dot x=f(x,t,\theta_M)+N(x)\odot U(\cdot,\theta_U),$$
+$$\dot x(t)=f(t,x(t))+N(x(t))\odot U(x(t)),$$
 
-where $\odot$ is the entrywise product, $U$ and $N:\mathbb{R}^n\to\mathbb{R}^n$ are Lipschitz continuous, and $N_i(x)\to0$ as $x_i\to0$ for each $i$ (for instance $N(x)=x$).
+where $\odot$ is coordinatewise multiplication.
 
-**Theorem.** Let $f$ be Lipschitz continuous and leave the non-negative orthant invariant in the sense that $f_i(x,t)\ge0$ whenever $x\ge0$ and $x_i=0$, for every $i$. Then for every non-negative initial condition $x(t_0)\ge0$ the nUDE solution with the same $f$ satisfies $x_i(t)\ge0$ for all $t\ge t_0$ in its interval of existence, for every choice of network parameters $\theta_U$.
+**Theorem.** Let $J$ be a finite set of coordinates and $I\subseteq\mathbb R$ be order-connected: if $s,u\in I$ and $s\le u$, then $[s,u]\subseteq I$. Take $f:\mathbb R\times\mathbb R^J\to\mathbb R^J$ and $N,U:\mathbb R^J\to\mathbb R^J$. Use the sup norm on $\mathbb R^J$, and write $y\ge0$ for coordinatewise non-negativity. Assume:
 
-## Expansion
+- For each closed interval $[s,u]$ with $s,u\in I$ and $s\le u$, there is a single $L\ge0$ such that $f(t,\cdot)$ is $L$-Lipschitz on $\mathbb R^J$ for every $t\in[s,u]$. No continuity in time is assumed.
+- For every $t\in I$, $y\ge0$ and $i\in J$, if $y_i=0$, then $f_i(t,y)\ge0$.
+- The maps $N$ and $U$ are globally Lipschitz. For each $y\in\mathbb R^J$ and $i\in J$, let $y^{(i,r)}$ be $y$ with its $i$-th coordinate replaced by $r\in\mathbb R$. Then $N_i(y^{(i,r)})\to0$ as $r\to0$ through nonzero values.
 
-The nUDE vector field $g=f+N\odot U$ is Lipschitz, so solutions exist and are unique (Picard-Lindelöf). On the face $\{x\ge0,\ x_i=0\}$ the gate vanishes, $N_i(x)=0$, so $g_i=f_i\ge0$ there: $g$ inherits the quasi-positivity of $f$ on the boundary of the orthant. A Lipschitz field that points into or along the orthant on every boundary face leaves the closed orthant forward invariant (the Nagumo tangency condition). The source argues by contradiction at a first zero crossing of a coordinate, using boundedness of $U$ on the compact time interval to see that $N_iU_i=0$ there. The constraint is an inductive bias built into the model class rather than a penalty, so it holds exactly at every optimizer iterate. In benchmarks on a Lotka-Volterra system and a STAT5 dimerization model, nUDEs removed the negative trajectories that unconstrained UDEs produced, and output regularization of $\int\|N\odot U\|_2\,dt$ reduced absorption of the mechanistic terms by the network.
+Let $x:\mathbb R\to\mathbb R^J$ have the derivative given by the gated equation above at every $t\in I$, with derivatives taken within $I$. If $a\in I$ and $x(a)\ge0$, then $x_i(b)\ge0$ for every $b\in I$ with $b\ge a$ and every $i\in J$. This applies to every learned map $U$ satisfying the hypotheses, and the coordinatewise conclusion is vacuous if $J$ is empty.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Philipps et al. describe the gate as a constraint built into the model rather than a penalty in the fitting objective (Section 3.3) (not read; unverified).
 
 ## Sources
 
