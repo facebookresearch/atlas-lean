@@ -17,8 +17,8 @@ Each sum ranges over the distinct zeros of $Q$ in that half-plane, each taken on
 ## Proof depends on
 
 - [Residue theorem for a simple closed curve](two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): follow the real diameter from left to right. Closing below gives a clockwise contour; closing above gives a counterclockwise contour.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on the appropriate semicircle of radius $R$, the angular integrand is bounded in modulus by $C e^{-|k|R\sin\theta}$ for $0\le\theta\le\pi$, since $R|r(z)|$ is bounded for large $R$. This bound tends to zero off the endpoints and is dominated by a constant.
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the derivative of $e^{-ikx}r(x)$ on each finite tail interval. The boundary term at infinity vanishes, and $\frac{dr}{dx}=O(|x|^{-2})$ is absolutely integrable on either tail. Thus each improper half-line integral exists separately.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on the appropriate semicircle of radius $R$, the angular integrand is bounded in modulus by $C e^{-|k|R\sin\theta}$ for $0\le\theta\le\pi$, since $R|r(z)|$ is bounded for large $R$. This bound tends to zero off the endpoints and is dominated by a constant.
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the derivative of $e^{-ikx}r(x)$ on each finite tail interval. The boundary term at infinity vanishes, and $\frac{dr}{dx}=O(|x|^{-2})$ is absolutely integrable on either tail. Thus each improper half-line integral exists separately.
 
 ## Sources
 
