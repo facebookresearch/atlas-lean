@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/eval-iso.md"}], "id": "af_c90df372671296787e81580f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat.evalIso"}}]}

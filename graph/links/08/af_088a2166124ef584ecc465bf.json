@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/functor-category/ordinary-nat-trans-app.md"}], "id": "af_088a2166124ef584ecc465bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.ordinaryNatTrans_app"}}]}

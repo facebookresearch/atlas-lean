@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/shuffle-factorization-by-ordered-value-blocks/block-permutation-hom.md"}], "id": "af_5808419acfa990cba2104497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.blockPermutationHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/created-limit-functor/comparison-inv-app.md"}], "id": "af_2ea5aaa66d99fb7d2b741f46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.CreatedLimitFunctor.comparison_inv_app"}}]}

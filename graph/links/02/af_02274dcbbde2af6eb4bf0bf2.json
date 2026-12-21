@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/posterior-viterbi-topology-decoding/type-posterior.md"}], "id": "af_02274dcbbde2af6eb4bf0bf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PosteriorViterbi.typePosterior"}}]}

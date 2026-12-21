@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map-homology-left-exact/left-exact-cycles-comparison.md"}], "id": "af_da3d8c4407b2572340c9c4fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.leftExactCyclesComparison"}}]}

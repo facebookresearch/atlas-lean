@@ -26,13 +26,13 @@ This is an umbrella theorem proved by a variational perturbation argument using 
 
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
-- [Geometric degrees as integrals of first Chern forms](../../../arakelov-geometry/geometric-degrees-as-integrals-of-chern-forms.md)
+- [Geometric degrees as integrals of first Chern forms](../../../arakelov-geometry/arithmetic-intersection-theory/geometric-degrees-as-integrals-of-chern-forms.md)
 
 ## Proof depends on
 
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
-- [Geometric degrees as integrals of first Chern forms](../../../arakelov-geometry/geometric-degrees-as-integrals-of-chern-forms.md)
+- [Geometric degrees as integrals of first Chern forms](../../../arakelov-geometry/arithmetic-intersection-theory/geometric-degrees-as-integrals-of-chern-forms.md)
 
 ## Sources
 

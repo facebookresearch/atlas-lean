@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-path-fibration/is-pullback-mapping-path-projection.md"}], "id": "af_de962e1759f5bb4cd2127a24", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.isPullback_mappingPathProjection"}}]}

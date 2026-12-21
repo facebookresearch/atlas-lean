@@ -17,7 +17,8 @@ Rasmussen deduces this crossing-change inequality from Theorems 1 and 2 via Livi
 ## Proof depends on
 
 - [Cobordism inequality for Rasmussen's s-invariant](rasmussen-s-invariant-cobordism-inequality.md)
-- [Cobordism-induced maps on Lee homology and canonical generators](lee-homology-cobordism-map-on-canonical-generators.md)
+- [Filtration shift of a Lee movie](filtration-shift-of-a-lee-movie.md)
+- [Lee isomorphism for a connected knot cobordism](lee-isomorphism-for-a-connected-knot-cobordism.md)
 
 ## Sources
 

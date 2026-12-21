@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/second-page/signed-vertical-homology-complex-iso-nat.md"}], "id": "af_02a981c53c9353d2d42b2a7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.signedVerticalHomologyComplexIso_naturality"}}]}

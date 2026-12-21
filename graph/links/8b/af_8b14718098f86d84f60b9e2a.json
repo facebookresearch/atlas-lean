@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/connected-components/is-colimit-cofan.md"}], "id": "af_8b14718098f86d84f60b9e2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.π₀.isColimitCofan"}}]}

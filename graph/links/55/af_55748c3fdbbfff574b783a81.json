@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/equalizers-compat/of-epi.md"}], "id": "af_55748c3fdbbfff574b783a81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Cofork.IsColimit.ofEpi"}}]}

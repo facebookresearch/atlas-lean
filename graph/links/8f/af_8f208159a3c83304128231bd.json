@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/bits-poly-time.md"}], "id": "af_8f208159a3c83304128231bd", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Diag.Readout.bitsPolyTime"}}]}

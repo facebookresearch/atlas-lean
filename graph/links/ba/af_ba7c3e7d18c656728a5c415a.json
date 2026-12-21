@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-colimit-action/action-cocone.md"}], "id": "af_ba7c3e7d18c656728a5c415a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedColimit.actionCocone"}}]}

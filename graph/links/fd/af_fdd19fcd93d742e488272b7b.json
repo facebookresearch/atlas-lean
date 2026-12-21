@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/dense-reflective-presentation/presentation-cocone.md"}], "id": "af_fdd19fcd93d742e488272b7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DenseReflectivePresentation.presentationCocone"}}]}

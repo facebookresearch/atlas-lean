@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/cell-tree-predecessor-map.md"}], "id": "af_851fd3f98b77fb8710302010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.cellTreePredecessorMap"}}]}

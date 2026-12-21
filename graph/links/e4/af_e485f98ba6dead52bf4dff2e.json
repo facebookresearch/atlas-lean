@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/metrized-line-operation-models/map-point.md"}], "id": "af_e485f98ba6dead52bf4dff2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels.mapPoint"}}]}

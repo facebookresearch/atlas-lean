@@ -10,13 +10,13 @@ $$
 
 ## Depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Yamada–Watanabe pathwise uniqueness for Hölder-type diffusion coefficients](../../stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
 - [Trotter's theorem on joint continuity of Brownian local time](trotter-jointly-continuous-brownian-local-time.md)
 
 ## Proof depends on
 
-- [Strong Markov property of Brownian motion](../../strong-markov-property-and-reflection-principle/strong-markov.md)
+- [Strong Markov property of Brownian motion](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md)
 - [Yamada–Watanabe pathwise uniqueness for Hölder-type diffusion coefficients](../../stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
 - [Trotter's theorem on joint continuity of Brownian local time](trotter-jointly-continuous-brownian-local-time.md)
 - [Occupation-times density formula for Brownian motion](occupation-times-density-formula.md)

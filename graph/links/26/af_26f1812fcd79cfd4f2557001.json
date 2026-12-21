@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-column-arc/jcb-vs-fix-arc-sides-of-v-crossing.md"}], "id": "af_26f1812fcd79cfd4f2557001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jcb_vsFix_arc_sides_of_vCrossing"}}]}

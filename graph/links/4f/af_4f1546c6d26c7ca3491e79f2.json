@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/derives-append.md"}], "id": "af_4f1546c6d26c7ca3491e79f2", "object": [{"location": {"declaration": "Cslib.Language.derives_append"}}]}
