@@ -20,19 +20,18 @@ open Finset
 /-- **A balanced ledger gives any two equal-length factors counts differing by at most one.**
 The ledger is extended over successive turns rather than cutting off wrapped factors.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, indexed factors, pp. 6–7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies indexed factors and positions. The circular balance test is local. Defined here. -/
+The lecture supplies indexed factors and positions; this circular balance test is defined
+here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 1, §1.5, pp. 6–7)][erickson2018models]. -/
 def Balanced (S : Nat → Int) := ∀ i j k,S (i+k)-S i ≤ S (j+k)-S j+1
 
 /-- **A mechanical phase recovers every prefix by one integer division.**
 The population increment after one turn is $h$ and the period is $n$.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, indexed factors, pp. 6–7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source supplies
-indexed positions. The mechanical ledger is local. Defined here. -/
+The source supplies indexed positions; this mechanical ledger is defined here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 1, §1.5, pp. 6–7)][erickson2018models]. -/
 def Phase (S : Nat → Int) (n : Nat) (h a : Int) :=
   0 ≤ a ∧ a < n ∧ ∀ i,S i=((i : Int)*h+a)/(n : Int)
 
@@ -44,10 +43,9 @@ particular ledger, not ledgers modulo rotation. This interval is nonempty if and
 ledger is balanced. The statement applies to integer ledgers, not only to prefix counts of
 binary words.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, indexed factors, pp. 6–7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture defines
-indexed factors. The exact phase inverse is local. Proved here. -/
+The lecture defines indexed factors; the circular balance and phase formulas are proved here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 1, §1.5, pp. 6–7)][erickson2018models]. -/
 theorem interval (S : Nat → Int) (n : Nat) (h : Int) (pos : 0 < n) (zero : S 0 = 0)
     (turn : ∀ i, S (i + n) = S i + h) :
     let D := fun i : Nat => (n : Int)*S i-(i : Int)*h
