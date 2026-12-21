@@ -118,8 +118,9 @@ points $[2^n]P=(x,y)$ and $[2^n]Q=(4x,8y)$ have $2$-adic valuation pairs $(-2(n+
 and $(-2n,-3n)$ respectively. In particular the abscissa $4x$ of $[2^n]Q$ is an integer
 exactly when $n=0$.
 
-Source: K. Conrad, [*Examples of Mordell’s equation*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/mordelleqn1.pdf),
-Remark 2.9, p. 5, and §4, pp. 10, 12, for these points. The doubling orbit is derived here. -/
+Source: Keith Conrad, [*Examples of Mordell’s Equation*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/mordelleqn1.pdf),
+UConn expository notes, Remark 2.9, p. 5, and §4, pp. 10, 12, for these points, the scaling and
+the infinitude of rational points. The doubling orbit is derived here. -/
 public theorem the_dyadic_denominators_of_a_doubling_orbit_on_the_mordell_curve_of_constant_eleven :
     let E : WeierstrassCurve.Affine ℚ := ⟨0,0,0,0,11⟩
     let F : WeierstrassCurve.Affine ℚ := ⟨0,0,0,0,704⟩
