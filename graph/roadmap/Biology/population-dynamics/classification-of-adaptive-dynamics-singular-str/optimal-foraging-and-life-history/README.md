@@ -2,5 +2,24 @@
 
 - [Charnov's marginal value theorem](charnovs-marginal-value-theorem.md)
 - [Smith–Fretwell optimal offspring size](smith-fretwell-optimal-offspring-size-f-s-f-s-s.md)
-- [The ideal free distribution is an evolutionarily stable state](ideal-free-distribution-equal-payoffs-and-evolutionary-stability-cress.md)
 - [Cohen's bet-hedging germination fraction](cohens-bet-hedging-germination-dormancy-favored-iff-s-e-1-y-1.md)
+
+## Ideal free distribution
+
+For a single species of total density $M>0$, let $p_i$ be the share of the population
+in patch $i$ among $H\ge 1$ patches. Its payoff $V_i(Mp_i)$ is a strictly decreasing
+function of local density $Mp_i\ge 0$. In the
+[ideal free distribution](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/ideal-free-distribution/is-ifd.md)
+(IFD), every occupied patch pays the same amount $V^*$, and no empty patch pays more.
+In the carrying-capacity model each $V_i$ has a zero $K_i$,
+and the empty-patch payoffs $r_i=V_i(0)$ are ordered $r_1>\cdots>r_H$.
+The following two results assume continuity of each $V_i$, allow ties among the $r_i$
+and do not require a zero.
+
+- [Existence and uniqueness of the ideal free distribution](existence-and-uniqueness-of-the-ideal-free-distribution.md)
+- [Convergence of pairwise migration to the ideal free distribution](convergence-of-pairwise-migration-to-the-ideal-free-distribution.md)
+
+For an IFD occupying the first $k$ patches, the [evolutionary stability inequality](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/ideal-free-distribution/ifd-is-ess.md)
+favours the IFD strictly over any different distribution when both are evaluated
+at that other distribution's payoffs. It covers both $k=H$ and $k<H$, including
+$V^*=r_{k+1}$ in the latter case.
