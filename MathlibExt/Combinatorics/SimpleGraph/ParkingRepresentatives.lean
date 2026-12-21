@@ -239,7 +239,7 @@ public theorem existsUnique_parking_script (conn : M.underlying.Connected) (b : 
 
 /-- **Parking configurations parametrize the integer firing quotient.** For a finite connected
 loopless multigraph the ordinary quotient map restricted to the positive graphical parking
-functions is bijective. These representatives are a set, not an additive subgroup.
+functions is bijective.
 
 Source: Baker and Norine,
 [§3.1, Proposition 3.1, p. 12](https://arxiv.org/pdf/math/0608360v3#page=12), and Baker and
@@ -299,8 +299,7 @@ public theorem parking_recurrent_card (conn : M.underlying.Connected) :
 
 /-- **Each integer firing class has one recurrent representative.** For the stable,
 no-forbidden-subconfiguration definition of recurrence, the quotient projection restricted
-to recurrent configurations is bijective on a connected loopless multigraph. Degree
-complement acts on classes by negation followed by translation, not by the identity.
+to recurrent configurations is bijective on a connected loopless multigraph.
 
 Sources:
 - Baker and Norine, [§3.1, Proposition 3.1, p. 12](https://arxiv.org/pdf/math/0608360v3#page=12),
@@ -378,10 +377,9 @@ public theorem parking_reduction_terminates (conn : M.underlying.Connected) :
       apply no; refine ⟨p - F M s (mark s S), hp, ?_, S, non, rfl⟩
       exact positive_after_set M s hp S bad
 
-/-- **All maximal legal reductions have the same parking endpoint.** From any strictly
-positive starting labels, some finite sequence of positive-preserving set firings ends at
-a parking configuration. There is precisely one reachable parking endpoint. Together with
-well-foundedness this holds for any choice of fireable sets, not just a fixed burning order.
+/-- **Unique reachable parking configuration.** From any strictly positive starting labels,
+some finite sequence of positive-preserving set firings ends at a parking configuration.
+There is precisely one reachable parking endpoint.
 
 Sources:
 - Baker and Norine, [§3.1, Proposition 3.1, p. 12](https://arxiv.org/pdf/math/0608360v3#page=12),
@@ -497,8 +495,8 @@ public theorem parking_card_spanning_trees (conn : M.underlying.Connected) :
   apply sum_congr rfl; intro T _; rw [Nat.card_pi]; simp_rw [fiber]
 
 /-- **Changing the sink preserves both parking and recurrent counts.** The labels and the
-allowed firings depend on the sink, but their numbers do not: both count the same indexed
-spanning trees of the connected multigraph.
+allowed firings depend on the sink, but their numbers do not. The equality is proved through
+the spanning-tree count.
 
 Sources:
 - Postnikov and Shapiro,
