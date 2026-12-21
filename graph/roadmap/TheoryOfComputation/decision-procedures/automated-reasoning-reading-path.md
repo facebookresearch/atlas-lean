@@ -51,6 +51,8 @@ Thus $aa$ is a shortest distinguishing word. Change just B's last transition to 
 
 Contrast [acceptance for arbitrary Turing machines](../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md). Simulating a machine on its input recognizes acceptance: a finite accepting run is a yes witness, but a nonaccepting run may continue forever. The tape is unbounded, so a simulated run can keep visiting new configurations. This is a **semidecision**. The undecidability theorem rules out *any* algorithm deciding acceptance on all such inputs, not just this simulation. A timeout is neither a no certificate nor a proof of undecidability.
 
+To go from comparing machines to checking their behavior, follow [temporal logic and model checking](../../Logic/temporal-logic/README.md). There the question is whether a transition system satisfies a property of its executions over time. To prove that code meets a specification, follow [program logics and verification](../../ComputerScience/program-logics-and-verification/README.md), where a precondition specifies the allowed starting states and a postcondition specifies what must hold when the program returns.
+
 ### Readings for the comparison
 
 - **Course scope:** [Stanford CS156, *The Calculus of Computation*, slides 5–6](https://theory.stanford.edu/~zm/cs156/slides/lecture1-2x2.pdf#page=2) places propositional logic before equality and arithmetic procedures; [CMU 15-414, *Satisfiability Modulo Theories*, §§1–2](https://www.cs.cmu.edu/~15414/s23/s22/s21/s20/lectures/14-smt.pdf) distinguishes validity from satisfiability in a theory. The rows above keep the theories separate.
