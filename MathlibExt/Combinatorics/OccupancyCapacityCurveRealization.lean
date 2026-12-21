@@ -35,9 +35,7 @@ def retained {I : Type*} [Fintype I] (w : I → ℕ) (k : ℕ) := ∑ i,min (w i
 /-- **Exact realizability of bounded-load capacity curves.** Specify $B$ labeled
 buckets and loads at most $K$. A proposed curve from zero to capacity $K$ occurs exactly
 when it starts at zero and has integer increments between zero and $B$, nonincreasing
-with capacity. More precisely, the count of buckets above $j$ is the increment at $j$.
-Thus the curve gives the number at each positive load by adjacent differences, using
-zero as the tail beyond $K$; the number of empty buckets is $B$ minus the first tail.
+with capacity.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, dictionary hash tables, pp. 66–67. Vadhan discusses collisions and finite storage for
