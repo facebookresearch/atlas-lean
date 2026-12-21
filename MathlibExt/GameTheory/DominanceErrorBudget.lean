@@ -20,7 +20,8 @@ namespace MathlibExt.GameTheory.DominanceErrorBudget
 open Finset
 
 /-- **A lottery replacement with row-specific deficits.** For each old row $i$, the numbers
-$K_{ij}$ form a probability law on the new rows. Against every pure column the replacement's
+$K_{ij}$ form a probability law on the finite set $J$ of new rows. The deficits $e_i$ are real
+and need not be nonnegative. Against every pure column the replacement's
 expected payoff is at least the old payoff minus $e_i$. The column set is common to the two
 games and need not be finite. This is a payoff guarantee, not a claim of strict dominance.
 
@@ -32,11 +33,11 @@ def Replaces {I J C : Type*} [Fintype J] (A : I → C → ℝ) (B : J → C → 
   ∀ i, (∀ j, 0 ≤ K i j) ∧ (∑ j, K i j) = 1 ∧ ∀ c, A i c ≤ (∑ j, K i j * B j c) + e i
 
 /-- **Successive eliminations average later errors rather than maximizing them.** Compose a
-replacement from the original rows to intermediate rows with another from those rows to the
-final rows. The composed row probabilities are the usual products summed over intermediate
-rows. The guaranteed deficit for an original row is its own first-stage error plus the
-average of the second-stage errors under its replacement. The same lottery works against
-all columns; an intermediate row assigned probability zero contributes no error.
+replacement from the original rows to a finite set $J$ of intermediate rows with another from those
+rows to a finite set $H$ of final rows. The composed row probabilities are the usual products summed
+over intermediate rows. The guaranteed deficit for an original row is its own first-stage error plus
+the average of the second-stage errors under its replacement. The same lottery works against all
+columns; an intermediate row assigned probability zero contributes no error.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, equation (2.9), p. 41, is a single exact comparison.
@@ -54,12 +55,14 @@ theorem compose {I J H C : Type*} [Fintype J] [Fintype H] (A : I → C → ℝ) 
     simp_rw [mul_add, mul_sum] at le; rw [sum_add_distrib, sum_comm] at le
     simp_rw [sum_mul, mul_assoc]; linarith [(first i).2.2 c]
 
-/-- **Security transfer and sharpness.** Given a mixed old strategy, the expected payoff
-against any column falls by at most the average of its row-specific replacement errors.
-Consequently a security floor $v$ transfers to a floor $v-\sum_i p_i e_i$. The constant
-is attainable: for any normalized replacement rows and any chosen row errors, a single
-column with zero replacement payoffs and original payoffs equal to those errors attains
-exact equality for every initial distribution.
+/-- **Security transfer and sharpness.** Let $I$ and $J$ be finite sets of old and new rows, and
+let $p$ be nonnegative weights on $I$. With $q_j=\sum_i p_iK_{ij}$ and error $\sum_i p_ie_i$,
+against every column the $p$-weighted old payoff minus that error is at most the $q$-weighted
+new payoff. The constant is attainable: for any normalized replacement rows and any chosen row
+errors, a single column with zero replacement payoffs and original payoffs equal to those
+errors attains exact equality. In the unit-mass case $\sum_ip_i=1$, $q$ is a nonnegative mixed
+strategy with $\sum_jq_j=\sum_ip_i=1$, the error is the average of the row errors, and a
+security floor $v$ transfers to a floor $v-\sum_ip_ie_i$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 2.c, p. 41, asks about ignoring an exactly
