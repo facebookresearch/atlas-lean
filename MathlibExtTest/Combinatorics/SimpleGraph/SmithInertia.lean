@@ -26,7 +26,7 @@ private def tripartite : SimpleGraph (Fin 8) where
   Adj u v := (part u).isSome ∧ (part v).isSome ∧ part u ≠ part v
   symm := ⟨fun _ _ h => ⟨h.2.1, h.1, h.2.2.symm⟩⟩
   loopless := ⟨fun _ h => h.2.2 rfl⟩
-private instance : DecidableRel tripartite.Adj := fun _ _ =>
+private instance instDecTripartite : DecidableRel tripartite.Adj := fun _ _ =>
   inferInstanceAs (Decidable (_ ∧ _ ∧ _ ≠ _))
 example : (rows tripartite).card = 3 := by decide +kernel
 example : inertia tripartite = (1, 2, 5) := readResult _ (by decide +kernel)
@@ -34,7 +34,8 @@ example : inertia tripartite = (1, 2, 5) := readResult _ (by decide +kernel)
 -- K₂ plus an isolate has exactly one positive eigenvalue but is not complete multipartite
 -- on the full label set. The isolated vertex breaks transitivity of nonadjacency.
 private def oneEdge : SimpleGraph (Fin 3) := fromRel (fun u v => u = 0 ∧ v = 1)
-private instance : DecidableRel oneEdge.Adj := fun _ _ => inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
+private instance instDecOneEdge : DecidableRel oneEdge.Adj := fun _ _ =>
+  inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
 example : inertia oneEdge = (1, 1, 1) := readResult _ (by decide +kernel)
 example : ¬ oneEdge.IsCompleteMultipartite := by
   intro h
@@ -44,7 +45,7 @@ example : inertia (⊥ : SimpleGraph (Fin 0)) = (0, 0, 0) := readResult _ (by de
 
 -- Zero, one, or two optional edges give 2K₂, P₄, and the paw. The witness search identifies
 -- a concrete four-tuple, while the spectral theorem distinguishes the full (2,2,0) inertia.
-private instance (p q : Bool) : DecidableRel (pattern p q).Adj := fun _ _ =>
+private instance instDecPattern (p q : Bool) : DecidableRel (pattern p q).Adj := fun _ _ =>
   inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
 example (p q : Bool) : inertia (pattern p q) = (2, 2, 0) := inertia_pattern p q
 example : (0, 1, 2, 3) ∈ witnesses (pattern true false) := by decide +kernel
