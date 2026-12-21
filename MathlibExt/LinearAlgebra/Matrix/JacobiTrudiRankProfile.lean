@@ -31,9 +31,8 @@ entry $(i,j)$ is zero if $k=\lambda_i+j-i<0$, and otherwise is the rising produc
 $X(X+1)\cdots(X+k-1)/k!$. In particular the entry for $k=0$ is one.
 
 Source: R. P. Stanley, *The Smith normal form of a specialized Jacobi-Trudi matrix*,
-European Journal of Combinatorics 62 (2017), 178–182,
-[DOI](https://doi.org/10.1016/j.ejc.2016.12.008), read in
-[arXiv:1508.04746v2](https://arxiv.org/pdf/1508.04746v2), pp. 1–2, (1.1). -/
+[arXiv:1508.04746v2](https://arxiv.org/pdf/1508.04746v2) (2015), pp. 1–2, (1.1); published in
+Europ. J. Combin. 62 (2017) 178–182 ([DOI](https://doi.org/10.1016/j.ejc.2016.12.008)). -/
 @[expose] def specialization {n : ℕ} (lam : Fin n → ℕ) : Matrix (Fin n) (Fin n) ℚ[X] :=
   of fun i j ↦ if i.val ≤ lam i + j.val then
     let k := lam i + j.val - i.val
@@ -353,11 +352,11 @@ $\det J(X)$ both equal the number of boxes $(i,j)$ with $j-i=-t$. The indices st
 zero, and rows of length zero may be included. A missing content gives a nonsingular matrix.
 
 Source: R. P. Stanley, *The Smith normal form of a specialized Jacobi-Trudi matrix*,
-European Journal of Combinatorics 62 (2017), 178–182,
-[DOI](https://doi.org/10.1016/j.ejc.2016.12.008), read in
-[arXiv:1508.04746v2](https://arxiv.org/pdf/1508.04746v2), p. 2, (1.1)–(1.2), Theorem 1.1
-and Example 1.2. The rank profile is derived here as a consequence of the diagonal-hook factors
-in the theorem. The size-zero case is proved here with the empty determinant convention. -/
+[arXiv:1508.04746v2](https://arxiv.org/pdf/1508.04746v2) (2015), p. 2, (1.1)–(1.2), Theorem 1.1,
+Example 1.2; published in Europ. J. Combin. 62 (2017) 178–182
+([DOI](https://doi.org/10.1016/j.ejc.2016.12.008)). The rank profile is derived here as a
+consequence of the diagonal-hook factors in the theorem. The size-zero case is proved here with
+the empty determinant convention. -/
 theorem nullity_and_multiplicity {n} (lam : Fin n → ℕ) (anti : Antitone lam) (t : ℚ) :
     let J := specialization lam
     let b := Fintype.card {u : (i : Fin n) × Fin (lam i) // (u.1.val : ℚ) - u.2.val = t}
