@@ -64,11 +64,7 @@ If the image of unit translation has nonzero translation weight, the endomorphis
 continuous group isomorphism with continuous inverse. Conversely every such isomorphism has
 nonzero translation weight; preserving log-slope alone is insufficient.
 
-Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
--/
+Source: derived here. -/
 theorem automorphism_iff (f : Endo) :
     (∃ e : Aff ≃ₜ* Aff, ∀ g, e g = f g) ↔ weight f ≠ 0 := by
   constructor
@@ -80,11 +76,7 @@ theorem automorphism_iff (f : Endo) :
 There is exactly one pair $(k,d)$, with $k$ a nonzero real and $d$ real, for which the
 automorphism on translation/log-slope coordinates is $(b,t)\mapsto(kb+d(1-e^t),t)$.
 
-Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
--/
+Source: derived here. -/
 theorem unique_frame (e : Aff ≃ₜ* Aff) : ∃! p : ℝˣ × ℝ, frame p.1 p.2 = e := by
   let f : Endo := ContinuousMonoidHom.toContinuousMonoidHom e
   obtain ⟨p,h,k⟩ := weight_nonzero_form f (weight_of_injective f e.injective)

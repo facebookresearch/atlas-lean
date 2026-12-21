@@ -53,11 +53,7 @@ The element with translation $b$ and log-slope $t$ acts by $x\mapsto b+e^t x$. T
 faithful group homomorphism whose image consists of all strictly increasing real affine
 bijections. In particular the parameters refer to transformations of the actual real line.
 
-Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
--/
+Source: derived here. -/
 theorem positive_image : Injective realize ∧ ∀ e : ℝ ≃ᵃ[ℝ] ℝ, e ∈ realize.range ↔ StrictMono e := by
   constructor
   · intro g h eq; obtain ⟨b,t⟩ := g; obtain ⟨c,u⟩ := h

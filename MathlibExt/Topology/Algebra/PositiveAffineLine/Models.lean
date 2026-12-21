@@ -58,11 +58,7 @@ Conjugation by $x\mapsto kx+d$ for $k\ne0$ sends the translation/log-slope pair 
 $(kb+d(1-e^t),t)$. Equivalently, acting before or after that change of frame gives the same
 map of the actual real line when the group element is changed by this formula.
 
-Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
--/
+Source: derived here. -/
 theorem intertwines (k : ℝˣ) (d : ℝ) (g : Aff) :
     realize (changeFrame k d g) * lineMap k d = lineMap k d * realize g := by
   obtain ⟨b,t⟩ := g; ext x

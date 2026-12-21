@@ -51,11 +51,7 @@ For a continuous endomorphism of the positive affine group, suppose its log-slop
 $r\ne0$. There is a unique $d$ for which the image of each log-dilation $t$ has translation
 $d(1-e^{rt})$. Thus the dilation images fix $d$, including those for negative parameters.
 
-Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
--/
+Source: derived here. -/
 theorem unique_pivot (f : Endo) (h : rate f ≠ 0) :
     ∃! d : ℝ, ∀ t, drift f t = d*(1-exp (rate f*t)) := by
   refine ⟨_,drift_pivot f h,?_⟩; intro d hd

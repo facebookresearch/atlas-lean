@@ -59,11 +59,7 @@ In translation and log-slope coordinates its value at $(b,t)$ is $(k b+u(t),rt)$
 Here $k$ is the translation coordinate of the image of unit translation, $r$ is the log-slope
 of the image of log-slope one dilation, and $u(t)$ is the translation of the image of dilation $t$.
 
-Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
--/
+Source: derived here. -/
 theorem image_read (f : Endo) (b t : ℝ) :
     f (pair b t) = pair (weight f*b+drift f t) (rate f*t) := by
   rw [decompose,map_mul,translation_read,dilation_read,mul_pair]; simp

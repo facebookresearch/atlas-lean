@@ -56,11 +56,7 @@ lemma time_comm (a b : Aff) : time ⁅a,b⁆ = 0 := by
 The commutator subgroup equals the kernel of the log-slope projection. Every translation is
 already a single commutator with the fixed dilation of slope two.
 
-Source: Derived here for the connected-group example requested in the problem posed as an exercise
-in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
--/
+Source: derived here. -/
 theorem translation_kernel : commutator Aff = (SemidirectProduct.rightHom : Aff →* _).ker ∧
     ∀ b : ℝ, ⁅dl (log 2),tr b⁆ = tr b := by
   refine ⟨le_antisymm ?_ ?_,doubling_commutator⟩

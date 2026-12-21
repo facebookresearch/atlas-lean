@@ -77,11 +77,7 @@ In translation/log-slope coordinates they are $(kb+d(1-e^t),t)$ with $k\ne0$,
 $(d(1-e^{rt}),rt)$ with $r\ne0$, and $(ct,0)$. Each parameter tuple occurs exactly once,
 and $c=0$ gives the trivial homomorphism.
 
-Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
-The exercise does not ask for an endomorphism classification. -/
+Source: derived here. -/
 def normal_forms : Parameters ≃ Endo where
   toFun := model
   invFun := readback
