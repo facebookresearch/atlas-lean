@@ -12,11 +12,15 @@ Let $p_\ell=e^{-\gamma\ell}(\gamma\ell)^{\ell-1}/\ell!$ be the asymptotic fracti
 
 $$\frac db\approx\frac{1-\sum_{\ell\ge1}\frac{e^{-\gamma\ell}(\gamma\ell)^{\ell-1}}{\ell\cdot\ell!}}{1-e^{-\gamma}},$$
 
-an increasing function of $\gamma$ taking each value in $[1/2,1)$ once. Solving it for $\gamma$ (e.g. by bisection) from the observed $d/b$ gives $\hat n=b/(1-e^{-\hat\gamma})$ and $\hat k=\hat\gamma\hat n/2$. The value $\gamma=1$ corresponds to $d/b\approx0.79$: below it the process is in the parsimony phase and $\hat k\approx d$. An alternative uses short cycles only: $b/\sum_{\ell=2}^{m}\ell c_\ell$ estimates $f_m(\gamma)=(1-e^{-\gamma})/\sum_{\ell=2}^{m}p_\ell$, which is also increasing in $\gamma$.
+an increasing function of $\gamma$ taking each value in $[1/2,1)$ once. Solving it for $\gamma$ (e.g. by bisection) from the observed $d/b$ gives $\hat n=b/(1-e^{-\hat\gamma})$ and $\hat k=\hat\gamma\hat n/2$. An alternative uses short cycles only: $b/\sum_{\ell=2}^{m}\ell c_\ell$ estimates $f_m(\gamma)=(1-e^{-\gamma})/\sum_{\ell=2}^{m}p_\ell$, which is also increasing in $\gamma$.
 
-## Expansion
+## Remarks
 
-Corollary 1 follows from $b=n-c_1$ and $c_1/n\to p_1=e^{-\gamma}$, the probability that an adjacency is never touched by any of the $k$ DCJs. Corollary 2 follows from $d=n-\sum_{\ell\ge1}c_\ell$: the finitely many short-cycle terms are controlled by Theorem 1, and the contribution of cycles longer than $M$ is at most $n/M$, which is made small before letting $n\to\infty$. The ratio $d/b$ eliminates the unknown $n$, which is why it is the statistic to invert; simulations with $n=1000$ show the $d/b$ estimator is reliable for $\gamma<2$, and the short-cycle variant with $m=6$ stays within 10% relative error in 95% of runs for $\gamma<2.5$. Beyond that, the ratio flattens and small fluctuations move $\hat\gamma$ a lot.
+The source's claims beyond the statement above.
+
+- "In particular, $\gamma=1$ corresponds to $\frac{d}{b} \approx 0.79$. That is, if $\frac{d}{b}<0.79$, then the process is in the parsimony phase and the true distance $k$ is accurately approximated by the DCJ distance $d$." (Alexeev and Alekseyev 2017, section "Estimation algorithm", on the ratio $d/b$.)
+- "Our simulations demonstrate that this estimation method is robust for $\gamma<2$. For larger values of $\gamma$, the estimator is too sensitive to small random deviations." (Alexeev and Alekseyev 2017, section "Estimation algorithm", on the ratio $d/b$.)
+- "In our simulations with $n=1000$ (see *Discussion*), the estimator is very precise for values $\gamma<2.5$ with the relative error below 10% in 95% of observations." (Alexeev and Alekseyev 2017, section "Estimation algorithm", on the short-cycle estimator $f_m$.)
 
 ## Depends on
 
