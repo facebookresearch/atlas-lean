@@ -2,6 +2,8 @@
 
 Arithmetic circuits over a field and the complexity of algebraic problems: matrix multiplication exponents (square, rectangular, dual) and their bounds, tensor rank, and the bit complexity of integer multiplication.
 
+An [arithmetic circuit](arithmetic-circuits/README.md) can represent a polynomial without expanding it into monomials. [Deterministic polynomial identity testing](../randomized-and-quantum-complexity/deterministic-polynomial-identity-testing.md) asks whether a deterministic polynomial-time algorithm can decide if a general arithmetic circuit in commuting variables computes the zero formal polynomial. The [rational identity testing](rational-identity-testing/README.md) results below concern formulas in noncommuting variables. The hitting-list result allows inverses; the explicit matrix tuple result uses only addition and ordered multiplication.
+
 - [Arithmetic circuits](arithmetic-circuits/README.md)
 - [Integer multiplication in time O(n log n)](integer-multiplication-in-time-o-n-log-n/README.md)
 - [Kronecker coefficients of the symmetric group](kronecker-coefficients-of-the-symmetric-group/README.md)
