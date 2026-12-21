@@ -16,18 +16,19 @@ namespace MathlibExt.Probability
 open Finset
 
 /-- **Protecting every inspection tail when shortening service gaps requires treating long gaps.**
-A repeating service process has positive integer gaps in a finite menu. At a completion,
-independently choose the next gap according to its event weights. Conditional on its length,
-a local policy removes one slot with chance $h$; a gap of length one must be left alone.
-An observer arrives at a uniformly sampled slot, not at a completion. At examination depth
-$k$, count the slots with more than $k$ slots remaining, including the inspected slot.
-Their probability is the expected positive part of the gap minus $k$, divided by mean
-gap length. A shortening removes one unit from the numerator exactly when the gap exceeds
-$k$. The policy never
-raises this inspection probability for any event mix or depth exactly when, for each two
-lengths $a<b$, $a h(b)\ge (b-a)h(a)$. A violation is visible with just those two lengths
-and arbitrarily little long-gap mass, even though mean gap length falls. On an unbounded
-menu containing every positive integer only the policy that shortens nothing can pass.
+Take a finite menu of positive integer gap lengths $d$, shortening chances $h\in[0,1]$ with
+$h=0$ on gaps of length one, and nonnegative event weights $w$. Call the policy safe when, for
+all weights and every depth $k$,
+$\bigl(\sum w h\bigr)\bigl(\sum w\,(d-k)^+\bigr)\le\bigl(\sum w d\bigr)\bigl(\sum_{d>k} w h\bigr)$.
+The policy is safe exactly when, for each two lengths $a<b$, $a h(b)\ge (b-a)h(a)$. A violation
+is visible with just those two lengths and arbitrarily little long-gap mass, even though
+$\sum w d-\sum w h$ stays positive. On an unbounded menu containing every positive integer only
+the policy that shortens nothing passes the pairwise test.
+
+Read as a renewal model, with gaps drawn independently by their weights, one slot removed with
+chance $h$, and an observer arriving at a uniformly sampled slot, the safety inequality says that
+the policy never raises the chance of more than $k$ slots remaining; the theorem proves the
+algebraic statement, not this link to the sampled slot.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, provides independent finite choices for the gap
