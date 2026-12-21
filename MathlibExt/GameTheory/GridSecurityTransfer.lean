@@ -72,11 +72,11 @@ theorem lottery_bounds {X Y K H : Type*} [Fintype K] [Fintype H]
   rw [← sum_mul, Q, one_mul] at a; rw [← sum_mul, P, one_mul] at b
   exact ⟨a, b, fun z => by linarith⟩
 
-/-- **Both one-sided losses can be sharp in one game.** For any two nonnegative allowances
+/-- **A matrix attaining both one-sided bounds.** For any two nonnegative allowances
 $a,b$, there is a three-by-three matrix whose restriction to row and column zero has payoff
 zero. On this restriction, the row-response cap is attained at $a$ by switching rows and the
 column-response floor at $-b$ by switching columns. All other pure responses satisfy the same
-bounds, so the sum $a+b$ cannot be improved for general restricted strategies.
+bounds.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 2.7.1, p. 48, proves minimax using grid
