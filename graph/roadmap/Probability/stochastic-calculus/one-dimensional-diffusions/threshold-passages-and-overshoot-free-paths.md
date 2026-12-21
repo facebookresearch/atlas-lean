@@ -14,15 +14,20 @@ and division by $h(p)$ gives the moments of the arrival time conditioned on reac
 - [Mean age of an allele at a given frequency](../../../Biology/population-genetics/diffusion-theory/allele-age-and-the-maruyama-effect/mean-age.md)
 - [Scale function of a one-dimensional diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/scale-function.md)
 
+## Proof depends on
+
+- [First exit of a continuous real path from an open interval](first-exit-of-a-continuous-real-path.md)
+
 ## Expansion
 
-1. Hitting probabilities of interior thresholds from the scale function.
-2. The diffusion stopped at $0$ and $y$ and its Green's function $G_{0,y}$, as in Karlin and Taylor (1981, Chapter 15) on $(0, y)$, obtained from the $[0, 1]$ form by restricting the diffusion to the subinterval and not the $[0, 1]$ formula itself; and the Doob conditioning on reaching $y$.
-3. The conditioned moments of the first-arrival time as the case $g = 1$ of the exit-weighted functionals.
-4. The comparison with the retrospective mean age of an allele observed at frequency $y$.
+- Almost sure finiteness of the exit time from $(0,y)$ under the endpoint hypotheses.
+- The scale ratio for exit at $y$ and the Green function on $(0,y)$.
+- Exit-weighted and conditional moments of the first arrival time at $y$.
+- The drift of the diffusion conditioned on exit at $y$.
+- The distinction between forward arrival times and retrospective allele ages.
 
 ## Sources
 
-- S. Karlin and H. M. Taylor, *A Second Course in Stochastic Processes*, Academic Press, New York (1981), Chapter 15 (exit probabilities from the scale function and the Green's function of the diffusion stopped on leaving an interval).
-- S. Zhao, M. Lascoux, A. D. J. Overall and D. Waxman, The characteristic trajectory of a fixing allele: a consequence of fictitious selection that arises from conditioning, Genetics 195 (2013), 993–1006, Appendix A. <https://doi.org/10.1534/genetics.113.156059>
-- R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer, New York (2008), Chapter 7, Sections 7.3–7.7 (the diffusion facts cited above from Karlin and Taylor, Chapter 15). <https://doi.org/10.1007/978-0-387-78168-6>
+- S. Karlin and H. M. Taylor, *A Second Course in Stochastic Processes*, Academic Press, New York (1981), Chapter 15 (exit probabilities from the scale function and the Green's function of the diffusion stopped on leaving an interval) (not read; unverified).
+- S. Zhao, M. Lascoux, A. D. J. Overall and D. Waxman, The characteristic trajectory of a fixing allele: a consequence of fictitious selection that arises from conditioning, Genetics 195 (2013), 993–1006, Appendix A, doi:10.1534/genetics.113.156059 (not read; unverified).
+- R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer, New York (2008), Chapter 7, Sections 7.3–7.7 (the diffusion facts cited above from Karlin and Taylor, Chapter 15), doi:10.1007/978-0-387-78168-6 (not read; unverified).
