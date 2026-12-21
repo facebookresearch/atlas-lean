@@ -32,8 +32,11 @@ A good expansion links:
 - The exact error identity $I(f)-Q(f)=\int_0^Lv'f'$ of the nonuniform periodic trapezoid rule, with the piecewise quadratic kernel $v(x_j+z)=z(h_j-z)/2$ (no page yet), extending [Composite trapezoidal rule](trapezoidal-integral.md).
 - The lower bound for adaptive and nonlinear algorithms from a pair of opposite functions that vanish at every node the algorithm takes on zero data (no page yet).
 - The power-mean inequality $\frac1m\sum_jh_j^3\ge\bigl(\frac1m\sum_jh_j\bigr)^3$, with equality only for equal $h_j$ (no page yet).
-- [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md) and [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md).
+- [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md).
 
 ## Sources
 
-- The main result is derived here.
+The assertions for the periodic squared-derivative budget are the fixed-mesh error and its trapezoid rule, the optimum over deterministic algorithms using at most $N$ samples, and the equal-gap characterization among fixed meshes.
+
+The main result is derived here.
