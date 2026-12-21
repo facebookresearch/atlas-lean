@@ -20,6 +20,14 @@ When $k_1=k_2=k$, the bound is $k-\min\{\mathrm{gap}(U),\mathrm{gap}(V)\}$, stil
 
 ## Proof depends on
 
+- [Linearized form over a finite base field](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial-linearized.md)
+- [Exact roots of the subspace product](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial-eval-zero.md)
+- [Taking a Frobenius power term by term in a finite sum](../../rings-and-fields/frobenius-endomorphism-basics/finite-sums.md), using the characteristic prime and its iterates.
+- [The Euclidean algorithm for a pair of elements](../../../RingTheory/factorization-domains/euclidean-domains/euclidean-algorithm.md)
+- [Roots of the Euclidean gcd of two polynomials](common-roots-of-the-euclidean-gcd.md)
+- [Squarefree divisors of positive powers](squarefree-divisors-of-powers.md)
+- [Uniform degree bound for a finite sum of polynomials](natural-degree-of-a-finite-sum.md)
+- [Degree bound for a difference of polynomials](natural-degree-of-a-difference.md)
 - [The monic polynomial attached to a finite-field subspace](root-product.md)
 - [Splitting with simple roots characterizes subspace polynomials](simple-splitting.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
@@ -28,7 +36,12 @@ When $k_1=k_2=k$, the bound is $k-\min\{\mathrm{gap}(U),\mathrm{gap}(V)\}$, stil
 
 ## Expansion
 
-The proof compares the simple common roots using a polynomial gcd. Subtracting the appropriate ordinary Frobenius power cancels the leading term. Converting the remaining degree bound into a dimension bound uses the cardinality of a finite vector space.
+Separate the steps in §II, Lemma 4, p. 4 of the preprint:
+
+- Align the leading terms using the ordinary power $P_V^{q^{k_2-k_1}}$, distinguishing this operation from a shift of the root subspace.
+- Compare the monic greatest common divisors before and after taking that power. Track simplicity of the roots of $P_U$ and identify the common roots.
+- Form the difference with $P_U$. Use distinctness to address nonvanishing, then bound the remaining degree after leading-term cancellation.
+- Convert a count of distinct roots to a dimension bound, including the case of a zero-dimensional intersection. Treat the gap expression in Corollary 1 as the equal-dimension case for distinct subspaces.
 
 ## Related results
 
@@ -37,4 +50,5 @@ The proof compares the simple common roots using a polynomial gcd. Subtracting t
 
 ## Sources
 
-- E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, [*Subspace Polynomials and Cyclic Subspace Codes*](https://arxiv.org/pdf/1404.7739v3), IEEE Trans. Inform. Theory 62 (2016), 1157–1165; arXiv:1404.7739v3, §II, Lemma 4, its proof and its equal-dimension specialization in Corollary 1, p. 4; the distinctness hypothesis is inherited from the lemma.
+- E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, [*Subspace Polynomials and Cyclic Subspace Codes*](https://arxiv.org/pdf/1404.7739v3), arXiv:1404.7739v3, §II, standing convention, p. 2; Definition 3, Lemma 4 and its proof, and Corollary 1 as the equal-dimension case, p. 4.
+- Journal edition: [*IEEE Transactions on Information Theory* **62** (2016), no. 3, 1157–1165](https://doi.org/10.1109/TIT.2016.2520479) (not read; unverified).
