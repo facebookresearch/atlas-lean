@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-cartier-tower-models/division-between.md"}], "id": "af_3cdf2a2585dc45b7b99a6ed3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisibleCartierTowerModels.divisionBetween"}}]}

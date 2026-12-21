@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/group-actions/torsors-under-group-actions/exists-unique-smul-eq-smul.md"}], "id": "af_fcf4d9d178559e515186e40d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.existsUnique_smul_eq_smul"}}]}

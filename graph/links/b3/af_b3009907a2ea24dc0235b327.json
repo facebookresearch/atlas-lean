@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-top-kernels/top-kernel-lift.md"}], "id": "af_b3009907a2ea24dc0235b327", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.topKernelLift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/mem-update-visits-iff.md"}], "id": "af_38d1ede09c285337b4b411ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.mem_updateVisits_iff"}}]}

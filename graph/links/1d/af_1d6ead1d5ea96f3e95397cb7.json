@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/interval-gluing/constant-hom.md"}], "id": "af_1d6ead1d5ea96f3e95397cb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.IntervalGluing.constantHom"}}]}

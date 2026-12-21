@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/abs-sub-steady-eq.md"}], "id": "af_9bf4be7772c68ac011c2c9f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.CSTR.abs_sub_steady_eq"}}]}

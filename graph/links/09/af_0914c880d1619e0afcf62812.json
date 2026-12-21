@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/bayesian-rare-variant-detection/allele-count.md"}], "id": "af_0914c880d1619e0afcf62812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PolygenicTransmission.alleleCount"}}]}

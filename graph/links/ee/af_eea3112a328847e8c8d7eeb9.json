@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/is-internal-ordinal.md"}], "id": "af_eea3112a328847e8c8d7eeb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.MembershipStructure.IsInternalOrdinal"}}]}

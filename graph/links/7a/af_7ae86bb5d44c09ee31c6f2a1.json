@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/is-lorentz-map-lorentz-reflection.md"}], "id": "af_7ae86bb5d44c09ee31c6f2a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.isLorentzMap_lorentzReflection"}}]}

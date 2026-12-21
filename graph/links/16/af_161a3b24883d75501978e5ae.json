@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/le-zero-of-le-average-of-drift.md"}], "id": "af_161a3b24883d75501978e5ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.le_zero_of_le_average_of_drift"}}]}

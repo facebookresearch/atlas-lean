@@ -7,7 +7,7 @@ There is no tuple of nonzero integers $a,b,c$ and prime $p\ge5$ with $a^p+b^p=c^
 - [Frey irreducibility](../torsion-and-irreducibility/irreducibility-of-frey-torsion.md)
 - [Frey modularity](../trace-modularity-and-lifting/trace-matching-modularity-of-frey-curves.md)
 - [Level lowering to a nonzero form](nonzero-level-two-cusp-form-from-frey-representation.md)
-- [Vanishing at level two](../../../../NumberTheory/modular-forms-q-series/modular-forms/weight-two-cusp-forms-on-2/s2-gamma0-2-eq-zero.md)
+- [Vanishing at level two](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/weight-two-cusp-forms-on-2/s2-gamma0-2-eq-zero.md)
 
 ## Expansion
 

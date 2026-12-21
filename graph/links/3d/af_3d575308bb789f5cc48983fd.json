@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-derived-spectrum-models/is-stable-weak.md"}], "id": "af_3d575308bb789f5cc48983fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeDerivedSpectrumModels.IsStableWeak"}}]}

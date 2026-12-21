@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/joint-law-null-prod.md"}], "id": "af_e7dfadf9a90ade3a23cd3481", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel.jointLaw_null_prod"}}]}

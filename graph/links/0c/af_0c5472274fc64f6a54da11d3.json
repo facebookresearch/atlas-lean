@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/secure-ml-trunc-neg.md"}], "id": "af_0c5472274fc64f6a54da11d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.FixedPointRingEncoding.secureML_trunc_neg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/ordered-algebraic-structures/archimedean-and-floor/floor-div-lt-floor-div-of-add-le.md"}], "id": "af_3bc3e912120a76123d1f7a2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.floor_div_lt_floor_div_of_add_le"}}]}

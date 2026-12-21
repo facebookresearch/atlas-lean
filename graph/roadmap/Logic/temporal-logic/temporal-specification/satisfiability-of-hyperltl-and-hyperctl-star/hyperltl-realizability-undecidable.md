@@ -18,11 +18,16 @@ Both results are in Section 3 of the source. By contrast, realizability is PSPAC
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The HyperLTL trace-dependence predicate](hyperltl-trace-dependence.md)
+- [Encoding split-input LTL synthesis in universal HyperLTL](split-input-synthesis-to-hyperltl.md)
 
 ## Expansion
 
-For the universal fragment, universal trace quantifiers express that one output may depend only on certain inputs, which encodes a distributed architecture with two processes receiving different inputs; LTL synthesis for that architecture is undecidable (Finkbeiner and Schewe, LICS 2005, as cited by the source). For $\forall^1\exists^1$, the source states that the proof is a reduction from the Post correspondence problem whose basic idea follows Finkbeiner and Hahn's undecidability proof for HyperLTL satisfiability, where the existential trace checks the next step of a candidate solution; the version read gives no further detail. A complete expansion of the universal case links the undecidability of LTL synthesis for distributed architectures with information forks.
+For the universal fragment, the trace-dependence predicate restricts each output to its designated input history. The split-input reduction encodes LTL synthesis for two processes, one observing only $a$ and producing $c$, the other observing only $b$ and producing $d$. The remaining prerequisite is the undecidability of distributed LTL synthesis for architectures with information forks (Finkbeiner and Schewe, LICS 2005), together with its application to this split-input architecture.
+
+For $\forall^1\exists^1$ realizability, the Post correspondence problem supplies the undecidable starting problem. Theorem 5 of the CAV 2018 paper points to the [HyperLTL satisfiability construction](satisfiability-of-forall-exists-hyperltl.md) for the idea that the existential trace checks the next step of a candidate solution. The missing step is the effective construction of a $\forall^1\exists^1$ formula from a PCP instance and the proof that a strategy realizes it exactly when that instance has a solution. The CAV 2020 proof of Theorem 4 recalls the HyperLTL result but gives its PCP reduction for a different HyperQPTL prefix.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/exists-galois-semilinear-equiv-of-charpo.md"}], "id": "af_275daf5c567f12ce0506ed40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSemisimpleModule.exists_galoisSemilinearEquiv_of_charpoly_mem"}}]}

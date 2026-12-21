@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/safe-backward-rules-for-heap-imp/assign-iff.md"}], "id": "af_b976b3566ea724b0ad031527", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.safePre.assign_iff"}}]}

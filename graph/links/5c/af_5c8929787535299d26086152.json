@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/expected-births-eq-mul-one-sub.md"}], "id": "af_5c8929787535299d26086152", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.expectedBirths_eq_mul_one_sub"}}]}

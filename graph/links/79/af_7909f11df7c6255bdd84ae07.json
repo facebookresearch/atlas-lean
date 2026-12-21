@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/exists-nw-score-eq-suffix-max.md"}], "id": "af_7909f11df7c6255bdd84ae07", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.exists_nwScore_eq_suffixMax"}}]}

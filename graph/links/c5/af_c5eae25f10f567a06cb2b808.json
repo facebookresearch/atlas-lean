@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/formula-probability.md"}], "id": "af_c5eae25f10f567a06cb2b808", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ProperClauseSatisfiabilityProbabilityWanted.formulaProbability"}}]}

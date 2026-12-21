@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/pending-stack-power-invariants/fabricated-two-run-stack-not-powered.md"}], "id": "af_4b62b394768ba1b488a5e1d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.fabricatedTwoRunStack_not_powered"}}]}

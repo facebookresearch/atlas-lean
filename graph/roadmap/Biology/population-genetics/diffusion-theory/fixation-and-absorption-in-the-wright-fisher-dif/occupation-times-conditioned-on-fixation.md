@@ -4,7 +4,7 @@ Let $\alpha$ be real, $(\mathcal{F}_t)_{t \ge 0}$ a filtration, $\mu$ a probabil
 
 $$\mathbb{E}_\mu\Bigl[\int_0^\tau g(X_t)\, dt \Bigm| F\Bigr] = \int_0^1 \Psi_\alpha(p, x)\, \frac{u_\alpha(x)}{u_\alpha(p)}\, g(x)\, dx,$$
 
-where $\Psi_\alpha$ is the [sojourn density of the Wright–Fisher diffusion with selection](../allele-age-and-the-maruyama-effect/selection-green.md), $u_\alpha$ is [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md) as a function, and time is in units of $2N$ generations. So $\Psi_\alpha(p, x)\, u_\alpha(x)/u_\alpha(p)$ is the Lebesgue density of the expected occupation measure of $X$ before absorption under the law conditioned on fixation. In particular, with $g = 1$, the mean absorption time conditioned on fixation is
+where $\Psi_\alpha$ is the [sojourn density of the Wright–Fisher diffusion with selection](../allele-age-and-the-maruyama-effect/selection-green.md), $u_\alpha$ is [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md) as a function, and time is in units of $2N$ generations. So $\Psi_\alpha(p, x)\, u_\alpha(x)/u_\alpha(p)$ is the Lebesgue density of the expected occupation measure of $X$ before absorption under the law conditioned on fixation. In particular, with $g = 1$, the mean absorption time conditioned on fixation is
 
 $$\mathbb{E}_\mu[\tau \mid F] = \int_0^1 \Psi_\alpha(p, x)\, \frac{u_\alpha(x)}{u_\alpha(p)}\, dx,$$
 
@@ -15,7 +15,7 @@ and in the neutral case $\alpha = 0$ it is the [neutral conditional fixation tim
 - [Martingale problem for the Wright–Fisher diffusion](is-wright-fisher-solution.md)
 - [Absorption time of a frequency path](absorption-time.md)
 - [Kimura's fixation probability, process form](measure-real-fixation.md)
-- [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md)
+- [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 - [Sojourn density of the Wright–Fisher diffusion with selection](../allele-age-and-the-maruyama-effect/selection-green.md)
 - [Neutral conditional mean time to fixation](../selection-duality-and-general-one-dimensional-di/neutral-fixation-time.md)
 
@@ -23,13 +23,13 @@ and in the neutral case $\alpha = 0$ it is the [neutral conditional fixation tim
 
 - [Occupation-time formula for the Wright–Fisher diffusion with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-under-selection.md)
 - [Kimura's fixation probability is twice continuously differentiable](cont-diff-kimura-fixation.md)
-- [Kimura's fixation probability solves the backward equation](../wright-fisher-diffusion/generator-kimura-fixation.md)
+- [Kimura's fixation probability solves the backward equation](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-kimura-fixation.md)
 - [Strict monotonicity of Kimura's fixation probability](strict-mono-kimura-fixation.md)
-- [Kimura's fixation probability vanishes at frequency zero](../wright-fisher-diffusion/kimura-fixation-zero-right.md)
-- [Kimura's fixation probability equals one at frequency one](../wright-fisher-diffusion/kimura-fixation-one-right.md)
+- [Kimura's fixation probability vanishes at frequency zero](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-zero-right.md)
+- [Kimura's fixation probability equals one at frequency one](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-one-right.md)
 - [Absorption in finite time](ae-exists-absorbed.md)
 - [Hitting times of closed sets by continuous adapted processes are stopping times (continuous time)](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
-- [Neutral fixation probability equals the initial frequency](../wright-fisher-diffusion/kimura-fixation-neutral.md)
+- [Neutral fixation probability equals the initial frequency](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md)
 - [Neutral case of the sojourn density](../allele-age-and-the-maruyama-effect/selection-green-zero.md)
 - [Neutral conditional fixation time as a sojourn integral](../selection-duality-and-general-one-dimensional-di/integral-neutral-green-mul-div.md)
 

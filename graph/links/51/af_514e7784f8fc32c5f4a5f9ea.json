@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-colimits/of-colim-preserves-homology.md"}], "id": "af_514e7784f8fc32c5f4a5f9ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HasExactColimitsOfShape.of_colim_preservesHomology"}}]}

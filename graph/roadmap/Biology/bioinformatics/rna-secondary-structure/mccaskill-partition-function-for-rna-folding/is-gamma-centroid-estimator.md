@@ -13,6 +13,14 @@ The source's version: Hamada et al. define the γ-centroid estimator for a fixed
 probability distribution `p(θ | D)` on `𝒴` (Definition 7); the case `γ = 1` is the centroid
 estimator (Definition 5).
 
+## Remarks
+
+For the [maximum expected gain criterion](is-maximum-expected-gain-estimator.md), the gain
+assigns weight $\gamma$ to each true positive and weight $1$ to each true negative.
+See the [characterization of γ-centroid estimators](gamma-centroid-characterization.md) for
+linear combinations of all four confusion counts, the marginal form of the expected gain,
+and the conditions under which thresholding gives a unique optimum.
+
 ## Sources
 
 - M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6 (2011), e16450, Definitions 4, 5 and 7.

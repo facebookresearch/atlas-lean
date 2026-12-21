@@ -27,13 +27,13 @@ The *symmetric (Type-I) specialization* sets $\mathbb{G}_1 = \mathbb{G}_2 = \mat
 
 - [Quadratic arithmetic programs (QAP)](quadratic-arithmetic-program.md)
 - [Bilinear groups](../../../public-key/advanced-encryption-and-pairings/bilinear-groups.md)
-- [Succinct arguments and SNARKs](../../zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
+- [Succinct arguments and SNARKs](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
 
 ## Proof depends on
 
 - [Quadratic arithmetic programs (QAP)](quadratic-arithmetic-program.md)
 - [Bilinear groups](../../../public-key/advanced-encryption-and-pairings/bilinear-groups.md)
-- [Succinct arguments and SNARKs](../../zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
+- [Succinct arguments and SNARKs](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
 
 ## Sources
 

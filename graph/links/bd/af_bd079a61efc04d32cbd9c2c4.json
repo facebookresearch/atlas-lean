@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/greedy-policies-of-approximate-values/transition-concentration-coefficient.md"}], "id": "af_bd079a61efc04d32cbd9c2c4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.transitionConcentrationCoefficient"}}]}

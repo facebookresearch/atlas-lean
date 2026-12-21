@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/manifold-graph-connectivity/cycle-two-step-avoid.md"}], "id": "af_4327ae7a5d68509e4ea636d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.IsNormalPseudomanifold.cycle_two_step_avoid"}}]}
