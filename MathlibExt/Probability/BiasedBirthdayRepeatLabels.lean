@@ -27,10 +27,12 @@ namespace MathlibExt.Probability.BiasedBirthdayRepeatLabels
 open Finset
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
-/-- **Ordered mass of a first-repeat fiber.** The first $r$ draws are all different
-and their set is $S$. Index their orders by bijections from the positions to $S$. The
-next fresh draw has the named repeated value; it must belong to the set already drawn.
-The product is the joint mass for independent draws from the same finite law.
+/-- **Ordered weight of a first-repeat fiber.** For real weights $p$ on a finite label
+type, a finite set $S$ of labels with $r=|S|$ and a label $a$, the fiber is the sum, over the
+orders of $S$ (bijections from the $r$ positions to $S$), of the product of the $r$ ordered
+weights times $p(a)$ when $a\in S$; it is zero when $a\notin S$. When $p$ is nonnegative
+and sums to one, each summand is the probability, for iid draws from $p$, that the first $r$
+draws are all different and list $S$ in that order and that the next draw is $a$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, random functions and collisions, Definition 3.21, pp. 64, 66–67. Vadhan formulates
@@ -40,12 +42,16 @@ noncomputable def fiber (p : A → ℝ) (S : Finset A) (a : A) :=
   ∑ e : Fin S.card ≃ ↥S, if a ∈ S then (∏ i,p (e i).val)*p a else 0
 
 /-- **The first repeated label is size-biased inside its distinct prefix support.**
-For a finite label set and a nonnegative iid law, fixing a distinct prefix support of
-size $r$ leaves $r!$ possible orders. Each has the same mass. If the next draw repeats,
-the conditional probability of a given member is its mass normalized by the total
-mass of the support. No conditioning is asserted on a zero-mass event. At positive repeat
-mass the conditional law is uniform on the support exactly when the original probabilities
-there are all equal.
+For nonnegative real weights $p$ on a finite label type and a finite set $S$, write
+$r=|S|$, $W=r!\prod_{i\in S}p(i)$ and $D=\sum_{i\in S}p(i)$. The fiber weight of a label
+$a$ is $W\,p(a)$ if $a\in S$ and zero otherwise, and the total over all labels is $Z=WD$;
+both identities hold even when $Z=0$. If $Z>0$, then for each $a\in S$ the fiber weight of
+$a$ divided by $Z$ is $p(a)/D$, and these ratios are all equal on $S$ exactly when the
+weights $p$ are all equal on $S$. When $p$ is nonnegative and sums to one, the fiber
+weights are the joint probabilities for iid draws from $p$, so the ratio is the conditional
+probability that the repeated label is $a$, given that the first $r$ draws are all
+different with set $S$ and the next draw repeats one of them. No conditioning is asserted
+on a zero-mass event.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, random functions and collisions, Definition 3.21, pp. 64, 66–67. Vadhan bounds
