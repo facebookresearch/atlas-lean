@@ -53,13 +53,12 @@ private theorem lowerOrder {X : Type*} (R : X → X → Prop) (h : IsPartialOrde
   · exact ext b a
 
 /-- **Number of supporters.** In a finite electorate, count the voters satisfying a proposed
-pairwise comparison. For different candidates an extension of a non-strict partial ranking
-counts exactly one orientation on each completed ballot. A strict majority means twice the
+pairwise comparison. A strict majority means twice the
 count exceeds the size of the electorate, so an even-electorate tie is not a victory.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5, p. 220, gives the pairwise Condorcet
-criterion. The partial-ballot convention is defined here. -/
+criterion. -/
 def votes {V : Type*} [Fintype V] (P : V → Prop) : ℕ := by
   classical
   exact (univ.filter P).card
