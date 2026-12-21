@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/potential-graph-edge-iff.md"}], "id": "af_69570f830a378b560cb62f2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.potentialGraph_edge_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-metric-and-area-on-the-upper-half-pla/volume-triangle-of-vertical-side.md"}], "id": "af_f6d5adbf4a2cafc130582237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfPlane.volume_triangle_of_vertical_side"}}]}

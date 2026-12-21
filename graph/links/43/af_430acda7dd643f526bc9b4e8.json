@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/canonical-checks-dual-at-q-iff.md"}], "id": "af_430acda7dd643f526bc9b4e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.canonical_checks_dualAtQ_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/right-step/ecc-right-step.md"}], "id": "af_6e985f3f2696a6ecce1b67c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ecc_RightStep"}}]}

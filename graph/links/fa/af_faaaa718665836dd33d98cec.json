@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units-antitone.md"}], "id": "af_faaaa718665836dd33d98cec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.principalUnits_antitone"}}]}

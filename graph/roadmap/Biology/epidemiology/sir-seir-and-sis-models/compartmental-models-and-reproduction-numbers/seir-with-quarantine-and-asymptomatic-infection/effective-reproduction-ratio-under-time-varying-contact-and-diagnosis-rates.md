@@ -13,15 +13,11 @@ H' &= \delta_I(t) I + \delta_q E_q - (\alpha + \gamma_H) H, \\
 R' &= \gamma_I I + \gamma_A A + \gamma_H H,
 \end{aligned}$$
 
-where $c(t)$ is the contact rate, $\beta \in [0,1]$ the transmission probability per contact, $q \in [0,1)$ the fraction of contacts traced and quarantined, $\theta \ge 0$ the relative infectiousness of asymptomatic cases, $\varrho \in [0,1]$ the probability that an exposed individual becomes symptomatic, $\sigma > 0$ the rate of leaving latency, $\delta_I(t) > 0$ the diagnosis (isolation) rate of symptomatic cases, $\alpha \ge 0$ the disease-induced death rate, $\gamma_I, \gamma_A > 0$ recovery rates, and $\lambda, \delta_q > 0$ the release and hospitalization rates from quarantine. Interventions are modelled by
-
-$$c(t) = (c_0 - c_b) e^{-r_1 t} + c_b, \qquad \frac{1}{\delta_I(t)} = \Bigl(\frac{1}{\delta_{I0}} - \frac{1}{\delta_{If}}\Bigr) e^{-r_2 t} + \frac{1}{\delta_{If}},$$
-
-with $c_b < c_0$ and $\delta_{If} > \delta_{I0}$, so contacts decay to a floor $c_b$ and the diagnosis delay shrinks to $1/\delta_{If}$. With $S_0$ the susceptible population at the disease-free state, the effective daily reproduction ratio is
+where $c(t) \ge 0$ is the contact rate and $\delta_I(t) > 0$ is the diagnosis (isolation) rate of symptomatic cases for every $t \ge 0$, $\beta \in [0,1]$ the transmission probability per contact, $q \in [0,1)$ the fraction of contacts traced and quarantined, $\theta \ge 0$ the relative infectiousness of asymptomatic cases, $\varrho \in [0,1]$ the probability that an exposed individual becomes symptomatic, $\sigma > 0$ the rate of leaving latency, $\alpha \ge 0$ the disease-induced death rate, $\gamma_I, \gamma_A > 0$ recovery rates, and $S_0 \ge 0$ the susceptible population at the disease-free state (in the source's special intervention model, $c(t) = (c_0 - c_b) e^{-r_1 t} + c_b$ and $1/\delta_I(t) = (1/\delta_{I0} - 1/\delta_{If}) e^{-r_2 t} + 1/\delta_{If}$ with $c_b < c_0$ and $\delta_{If} > \delta_{I0}$, which is not assumed as a hypothesis here). The effective daily reproduction ratio is
 
 $$R_d(t) = \left[\frac{\beta \varrho c(t) (1-q)}{\delta_I(t) + \alpha + \gamma_I} + \frac{\beta c(t) \theta (1-\varrho)(1-q)}{\gamma_A}\right] S_0 .$$
 
-For each fixed $t$, $R_d(t)$ equals the spectral radius of the next-generation matrix of the transmitting subsystem $(E, I, A)$ with the coefficients $c$ and $\delta_I$ frozen at their time-$t$ values, so $R_d(t) < 1$ is the frozen-coefficient threshold for decline of new infections.
+For every $t \ge 0$, $R_d(t)$ equals the spectral radius of the next-generation matrix of the transmitting subsystem $(E, I, A)$ with $c(t)$ and $\delta_I(t)$ frozen at time $t$, and $R_d(t) < 1$ holds if and only if the frozen linearization $F - V$ is Hurwitz.
 
 ## Sources
 

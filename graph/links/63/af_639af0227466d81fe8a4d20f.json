@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/flatten.md"}], "id": "af_639af0227466d81fe8a4d20f", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.flatten"}}]}

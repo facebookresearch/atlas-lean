@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/killing-prob-eq-zero.md"}], "id": "af_e0771604e3d565e107b10a4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KilledLinearBirthDeath.killingProb_eq_zero"}}]}

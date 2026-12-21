@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/explicit-and-graph-based-codes/hamming-norm-eq.md"}], "id": "af_e59aaa740fc0816c7a8e8b8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.IsRegularWord.hammingNorm_eq"}}]}

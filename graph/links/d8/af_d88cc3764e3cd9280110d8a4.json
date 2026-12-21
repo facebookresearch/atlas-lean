@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/radiative-transfer-without-scattering/integrating-factor.md"}], "id": "af_d88cc3764e3cd9280110d8a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.RadiativeTransfer.integrating_factor"}}]}

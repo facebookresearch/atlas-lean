@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/recover-activation-energy.md"}], "id": "af_01bb80f33fd18ad3d47a944c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.recover_activationEnergy"}}]}

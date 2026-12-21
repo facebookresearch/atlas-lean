@@ -10,13 +10,13 @@ Moreover, the reverse permutation $w_0 \in S_n$ defined by $w_0(i) = n + 1 - i$ 
 
 ## Depends on
 
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 
 ## Proof depends on
 
 - [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
 - [Word length in adjacent transpositions equals inversion number](adjacent-transposition-length-equals-inversion-number.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 
 ## Sources
 

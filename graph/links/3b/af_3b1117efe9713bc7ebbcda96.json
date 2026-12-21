@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/lotteries-over-feasible-allocations/expected-value-single.md"}], "id": "af_3b1117efe9713bc7ebbcda96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AllocationLottery.expectedValue_single"}}]}

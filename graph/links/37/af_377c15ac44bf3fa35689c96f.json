@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/instantiate-term.md"}], "id": "af_377c15ac44bf3fa35689c96f", "object": [{"location": {"declaration": "Cslib.Logic.FOL.instantiateTerm"}}]}

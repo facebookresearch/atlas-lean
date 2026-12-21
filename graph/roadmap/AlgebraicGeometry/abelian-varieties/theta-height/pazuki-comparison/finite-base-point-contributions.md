@@ -62,7 +62,7 @@ with $n = r^2$.
   for item 3
 - [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for the
   model with $\overline{\mathcal{L}}^{\otimes r^2}$ (Remark 3.5)
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\rho(L) = 1$
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $\rho(L) = 1$
   and $\rho(L^{\otimes r^2}) = r^{2g}$ by Riemann–Roch
 
 ## Sources

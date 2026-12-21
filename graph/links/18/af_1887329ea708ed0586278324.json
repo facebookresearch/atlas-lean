@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/take-append-two.md"}], "id": "af_1887329ea708ed0586278324", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.take_append_two"}}]}

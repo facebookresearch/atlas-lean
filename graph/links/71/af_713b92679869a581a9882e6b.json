@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/descent/comp-object-adjustment-eq-const.md"}], "id": "af_713b92679869a581a9882e6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SingleObj.comp_objectAdjustment_eq_const"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/eval-eq.md"}], "id": "af_b2540b640dd7de3e47b400d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeLattice.Term.eval_eq"}}]}

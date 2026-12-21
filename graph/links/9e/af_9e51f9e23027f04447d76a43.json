@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-and-module-products/pi-left-tensor-comparison.md"}], "id": "af_9e51f9e23027f04447d76a43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.piLeftTensorComparison"}}]}

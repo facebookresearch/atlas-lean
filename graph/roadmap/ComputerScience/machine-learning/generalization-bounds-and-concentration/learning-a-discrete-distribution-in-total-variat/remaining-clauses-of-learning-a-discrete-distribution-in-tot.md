@@ -5,19 +5,14 @@ $k$-element set from $n$ independent samples in total variation. The expectation
 distribution, $\mathbb{E}\, d_{TV}(\hat p_n, p) \le \tfrac12 \sqrt{k/n}$ for $n \ge 1$, is a separate result and is not part of
 this node.
 
+## Proof depends on
+
+- [High-probability total variation bound for the empirical distribution](empirical-distribution-tv-upper-bound.md)
+
 ## Expansion
 
-A sound expansion has separate pages for:
 
-1. **Upper bound,** with explicit constants on the split page. For every $k \ge 1$, $\varepsilon \in (0,1]$ and $\delta \in (0,1)$, some
-   $n = O\bigl((k + \log(1/\delta))/\varepsilon^2\bigr)$ samples suffice for the empirical distribution
-   to satisfy $d_{TV}(\hat p_n, p) \le \varepsilon$ with probability at least $1 - \delta$ (expectation
-   bound plus a bounded-differences concentration inequality).
-2. **Lower bound,** with explicit constants on the split page. For $k \ge 2$ and $\varepsilon$, $\delta$ below absolute constants, every estimator
-   needs $\Omega\bigl((k + \log(1/\delta))/\varepsilon^2\bigr)$ samples for this guarantee on all
-   distributions over $k$ elements (Assouad's lemma for the $k/\varepsilon^2$ term; estimating the bias
-   of a coin for the $\log(1/\delta)/\varepsilon^2$ term). The restriction $k \ge 2$ is needed: for
-   $k = 1$ the distribution is known and no samples are required.
+The [empirical distribution upper bound](empirical-distribution-tv-upper-bound.md) gives an explicit sample threshold by combining the expectation bound with McDiarmid's inequality. The matching lower bound for $k \ge 2$ and sufficiently small $\varepsilon$ and $\delta$ remains: the $k/\varepsilon^2$ term via Assouad's lemma and the $\ln(1/\delta)/\varepsilon^2$ term via coin-bias estimation both need explicit constants.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/colimits/arrow-colim-preserves-pullbacks.md"}], "id": "af_12a25c96b8fe0a4a17c4f74b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.arrow_colim_preservesPullbacks"}}]}

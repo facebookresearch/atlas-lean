@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/odd-partition-poset-mobius-number.md"}], "id": "af_fe81949ac5943748a49f0157", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.oddPartitionPoset_mobiusNumber"}}]}

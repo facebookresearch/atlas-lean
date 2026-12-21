@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/input-output-automata/proj-ext-proj-compose-right.md"}], "id": "af_ac492b8b0b1c19bbc10551f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ActionSig.proj_extProj_compose_right"}}]}

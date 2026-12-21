@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential-self.md"}], "id": "af_812347b963dd060db11743d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.MembraneCable.nernstPotential_self"}}]}

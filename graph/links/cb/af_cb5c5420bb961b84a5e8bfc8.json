@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/extended-restricted-quotient/surjective-quotient-module-iso-inv-map.md"}], "id": "af_cb5c5420bb961b84a5e8bfc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.surjectiveQuotientModuleIso_inv_map"}}]}

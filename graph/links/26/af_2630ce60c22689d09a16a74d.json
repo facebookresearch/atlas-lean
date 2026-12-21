@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centring-and-covariance-before-pca/sample-cov-eq-zero-of-le-one.md"}], "id": "af_2630ce60c22689d09a16a74d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CovarianceBridge.sampleCov_eq_zero_of_le_one"}}]}

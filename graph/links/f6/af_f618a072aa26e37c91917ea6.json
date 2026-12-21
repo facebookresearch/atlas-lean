@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/deviation-dynamics-as-a-linear-system/cstr-linear-system.md"}], "id": "af_f618a072aa26e37c91917ea6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.ControlBridge.cstrLinearSystem"}}]}

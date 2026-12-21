@@ -16,7 +16,7 @@ The proof has two independent parts: [UET-UCT SCHEDULING (UNIT COMMUNICATION DEL
 - [UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS) belongs to NP](uet-uct-scheduling-mem-np.md)
 - [SAT reduces to UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS)](sat-dec-poly-many-one-red-uet-uct-schedu.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

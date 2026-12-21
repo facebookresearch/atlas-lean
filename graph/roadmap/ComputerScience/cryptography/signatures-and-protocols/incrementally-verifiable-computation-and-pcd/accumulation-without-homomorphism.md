@@ -15,7 +15,7 @@ A codeword-based claim is folded by a random linear combination of the two commi
 
 ## Proof depends on
 
-- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
+- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 - [Existential soundness of Merkle inclusion proofs](../../hash-functions/merkle-trees/verify-sound.md)
 
 ## Sources
