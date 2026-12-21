@@ -1,6 +1,6 @@
 # An optimal single contract pays only at an extreme likelihood ratio
 
-In [screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), assume multiplicative separability and, as in the source's Assumption 1, that $\Theta$ is a topological space carrying a probability measure $\mu$ on its Borel sets, that the maps $(e, \theta) \mapsto c^\theta_e$ and $(e, \theta) \mapsto p^\theta_{e,i}$ are continuous for each $i$, and that output probabilities are bounded away from zero: there is $\underline p > 0$ with $p^\theta_{e,i} \ge \underline p$ for all $\theta \in \Theta$, $e \in E$ and $i$. As in the source, an optimal mechanism maximizes the principal's expected profit $\int_\Theta u^\theta_{e(\theta)}(w^\theta)\, d\mu(\theta)$ among all mechanisms (incentive compatible, individually rational, with limited liability).
+In the [screening model](screening-moral-hazard/screening-model.md), take $\Theta$ nonempty and $E$ a nonempty compact metric space. Assume multiplicative separability and, as in the source's Assumption 1, that $\Theta$ is a topological space carrying a probability measure $\mu$ on its Borel sets, that the maps $(e, \theta) \mapsto c^\theta_e$ and $(e, \theta) \mapsto p^\theta_{e,i}$ are continuous for each $i$, and that output probabilities are bounded away from zero: there is $\underline p > 0$ with $p^\theta_{e,i} \ge \underline p$ for all $\theta \in \Theta$, $e \in E$ and $i$. As in the source, an optimal mechanism maximizes the principal's expected profit $\int_\Theta u^\theta_{e(\theta)}(w^\theta)\, d\mu(\theta)$ among all mechanisms (incentive compatible, individually rational, with limited liability).
 
 Let $w^* \in \mathbb{R}^N$ be a contract and $e : \Theta \to E$ efforts such that offering $w^*$ to every type, with type $\theta$ taking $e(\theta)$, is a mechanism (each $e(\theta)$ maximizes $v^\theta_{\cdot}(w^*)$, and $w^* \ge 0$) that maximizes the principal's expected profit among all mechanisms, and such that $\theta \mapsto p^\theta_{e(\theta),i}$ is measurable for each $i$. Write $\bar p_i = \int_\Theta p^\theta_{e(\theta),i}\, d\mu(\theta)$ for the induced probability of output $x_i$, and $h_i = h(x_i)$ for the function in multiplicative separability.
 
@@ -16,11 +16,17 @@ Positive payments can occur only at maximizers of $h_i/\bar p_i$, or only at min
 
 ## Depends on
 
-- [Screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), for the model, mechanisms and multiplicative separability.
+- [The screening model](screening-moral-hazard/screening-model.md)
+- [Mechanisms with limited liability](screening-moral-hazard/mechanisms-with-limited-liability.md)
+- [The agent's payoff](screening-moral-hazard/agent-payoff.md)
+- [The principal's payoff](screening-moral-hazard/principal-payoff.md)
+- [Mechanisms that offer a single contract](screening-moral-hazard/single-contract-mechanisms.md)
+- [Multiplicative separability](screening-moral-hazard/multiplicative-separability.md)
+- [Participation under limited liability](screening-moral-hazard/participation-under-limited-liability.md)
 
 ## Proof depends on
 
-None: the argument above uses only the model and its own computations.
+- [The agent's payoff change from switching efforts](screening-moral-hazard/agent-payoff-effort-switch.md), for the dependence of the effort gain on $K(w)$.
 
 ## Sources
 
