@@ -22,7 +22,7 @@ public import Mathlib.Tactic.NormNum
 For `n,d : ℕ`, define `P_(n,d)(X) = (1/n!) ∏_(j=0)^(n-1) (X+j-d)` in `ℚ[X]`. It has degree at
 most `n` and leading coefficient `1/n!`.
 
-When `0<n` and `d<n`, evaluating at the positive integer `m+1` gives `choose(n+m-d,n)`. Its
+When `d < n`, evaluating at the positive integer `m+1` gives `choose(n+m-d,n)`. Its
 constant coefficient is zero; evaluation at `1` is one only for `d=0`, and evaluation at `2`
 gives `n+1`, `1`, or `0` for `d=0`, `d=1`, or larger descent counts.
 
@@ -97,9 +97,9 @@ theorem descentBinomialPolynomial_eval_eq_sum (n d : ℕ) (x : ℚ) :
   exact (Fin.sum_univ_eq_sum_range _ _).symm
 
 /-- For `n,d : ℕ`, write `P_(n,d)(X) = (1/n!) ∏ j=0,...,n-1, (X+j-d)` in `ℚ[X]`, with the empty
-product equal to `1`. If `0<n` and `d<n`, then for every `m : ℕ`, `P_(n,d)(m+1) = (Nat.choose
+product equal to `1`. If `d < n`, then for every `m : ℕ`, `P_(n,d)(m+1) = (Nat.choose
 (n+m-d) n : ℚ)`. -/
-theorem descentBinomialPolynomial_eval_succ (n d m : ℕ) (hn : 0 < n) (hd : d < n) :
+theorem descentBinomialPolynomial_eval_succ (n d m : ℕ) (hd : d < n) :
     (descentBinomialPolynomial n d).eval (m + 1 : ℚ) = ((n + m - d).choose n : ℚ) := by
   classical
   simp only [descentBinomialPolynomial, Polynomial.eval_mul, Polynomial.eval_C,
@@ -128,9 +128,9 @@ theorem descentBinomialPolynomial_eval_succ (n d m : ℕ) (hn : 0 < n) (hd : d <
     rfl
 
 /-- For `n,d : ℕ`, write `P_(n,d)(X) = (1/n!) ∏ j=0,...,n-1, (X+j-d)` in `ℚ[X]`, with the empty
-product equal to `1`. If `0<n` and `d<n`, the constant coefficient satisfies
+product equal to `1`. If `d < n`, the constant coefficient satisfies
 `(descentBinomialPolynomial n d).coeff 0 = 0`. -/
-theorem descentBinomialPolynomial_coeff_zero (n d : ℕ) (hn : 0 < n) (hd : d < n) :
+theorem descentBinomialPolynomial_coeff_zero (n d : ℕ) (hd : d < n) :
     (descentBinomialPolynomial n d).coeff 0 = 0 := by
   rw [Polynomial.coeff_zero_eq_eval_zero]
   simp only [descentBinomialPolynomial, Polynomial.eval_mul, Polynomial.eval_C,
@@ -138,10 +138,10 @@ theorem descentBinomialPolynomial_coeff_zero (n d : ℕ) (hn : 0 < n) (hd : d < 
   rw [_root_.ascPochhammer_eval_neg_coe_nat_of_lt hd, mul_zero]
 
 /-- For `n,d : ℕ`, write `P_(n,d)(X) = (1/n!) ∏ j=0,...,n-1, (X+j-d)` in `ℚ[X]`, with the empty
-product equal to `1`. If `0<n` and `d<n`, `P_(n,d)(1) = if d=0 then 1 else 0`. -/
-theorem descentBinomialPolynomial_eval_one (n d : ℕ) (hn : 0 < n) (hd : d < n) :
+product equal to `1`. If `d < n`, `P_(n,d)(1) = if d=0 then 1 else 0`. -/
+theorem descentBinomialPolynomial_eval_one (n d : ℕ) (hd : d < n) :
     (descentBinomialPolynomial n d).eval 1 = if d = 0 then 1 else 0 := by
-  have h := descentBinomialPolynomial_eval_succ n d 0 hn hd
+  have h := descentBinomialPolynomial_eval_succ n d 0 hd
   norm_num only [Nat.cast_zero, Nat.add_zero, zero_add] at h
   rw [h]
   split_ifs with hzero
@@ -151,13 +151,13 @@ theorem descentBinomialPolynomial_eval_one (n d : ℕ) (hn : 0 < n) (hd : d < n)
     rfl
 
 /-- For `n,d : ℕ`, write `P_(n,d)(X) = (1/n!) ∏ j=0,...,n-1, (X+j-d)` in `ℚ[X]`, with the empty
-product equal to `1`. If `0<n` and `d<n`, `P_(n,d)(2) = if d=0 then (n+1:ℚ) else if d=1 then 1
+product equal to `1`. If `d < n`, `P_(n,d)(2) = if d=0 then (n+1:ℚ) else if d=1 then 1
 else 0`. -/
-theorem descentBinomialPolynomial_eval_two (n d : ℕ) (hn : 0 < n) (hd : d < n) :
+theorem descentBinomialPolynomial_eval_two (n d : ℕ) (hd : d < n) :
     (descentBinomialPolynomial n d).eval 2 =
       if d = 0 then (n + 1 : ℚ) else if d = 1 then 1 else 0 := by
   have h : (descentBinomialPolynomial n d).eval 2 = ((n + 1 - d).choose n : ℚ) := by
-    convert descentBinomialPolynomial_eval_succ n d 1 hn hd using 1 <;> norm_num
+    convert descentBinomialPolynomial_eval_succ n d 1 hd using 1 <;> norm_num
   rw [h]
   split_ifs with hzero hone
   · subst d

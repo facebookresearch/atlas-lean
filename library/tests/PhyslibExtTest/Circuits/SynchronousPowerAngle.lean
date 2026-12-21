@@ -22,7 +22,7 @@ namespace PhyslibExtTest.Circuits.SynchronousPowerAngle
 /-- At zero load angle, with `E = 3`, `V = 2`, and `Xs = 2`, the real
 power is `0` and the reactive power is `3`. -/
 example : realPower 3 2 2 0 = 0 ∧ reactivePower 3 2 2 0 = 3 := by
-  have h := power_at_zero_angle 3 2 2 (by norm_num) (by norm_num) (by norm_num)
+  have h := power_at_zero_angle 3 2 2 (by norm_num)
   refine ⟨h.1, ?_⟩
   rw [h.2]
   norm_num

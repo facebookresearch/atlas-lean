@@ -79,10 +79,10 @@ theorem sq_dotProduct_le_inv_quadForm_mul_quadForm {ι : Type} [Fintype ι] [Dec
   rw [hRs, hRRs, ← pow_two] at h2
   exact h2
 
-/-- **Matched-filter SNR bound.** For real positive definite `R`, `s ≠ 0` and `w ≠ 0`,
+/-- **Matched-filter SNR bound.** For real positive definite `R`, arbitrary `s`, and `w ≠ 0`,
 `(wᵀs)^2 / (wᵀRw) ≤ sᵀR⁻¹s`. -/
 theorem matchedSNR_le_dotProduct_inv_mulVec {ι : Type} [Fintype ι] [DecidableEq ι]
-    (R : Matrix ι ι ℝ) (hR : R.PosDef) (s w : ι → ℝ) (hs : s ≠ 0) (hw : w ≠ 0) :
+    (R : Matrix ι ι ℝ) (hR : R.PosDef) (s w : ι → ℝ) (hw : w ≠ 0) :
     matchedSNR R s w ≤ s ⬝ᵥ R⁻¹ *ᵥ s := by
   have hd : 0 < w ⬝ᵥ R *ᵥ w := quadForm_pos_of_ne_zero _ hR _ hw
   have h := sq_dotProduct_le_inv_quadForm_mul_quadForm _ hR s w

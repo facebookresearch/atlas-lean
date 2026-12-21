@@ -241,7 +241,7 @@ theorem shuffleConvolutionTwo_eq_polynomial [Algebra ℚ k] (n : ℕ) (hn : 0 < 
   apply Finset.sum_congr rfl
   intro σ _
   have he := Equiv.Perm.descentBinomialPolynomial_eval_succ n
-    (Equiv.Perm.descentNumber σ) 1 hn (Equiv.Perm.descentNumber_lt σ hn)
+    (Equiv.Perm.descentNumber σ) 1 (Equiv.Perm.descentNumber_lt σ hn)
   have he₂ : (Equiv.Perm.descentBinomialPolynomial n (Equiv.Perm.descentNumber σ)).eval (2 : ℚ) =
       (((n + 1 - Equiv.Perm.descentNumber σ).choose n) : ℚ) := by
     simpa only [Nat.cast_one, one_add_one_eq_two] using he
