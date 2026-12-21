@@ -96,113 +96,12 @@ theorem htl_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ
     (hqeq : q = 1 + ρ ^ 2) (H : PBiasedHCLib p) (n : ℕ)
     (ih : ∀ g : (Fin n → Bool) → ℝ, ptn_qnorm p 2 (ptn_kop p ρ g) ≤ ptn_qnorm p q g)
     (f : (Fin (n + 1) → Bool) → ℝ) :
-    ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f := by
-  have hq1 : 1 ≤ q := by rw [hqeq]; nlinarith [sq_nonneg ρ]
-  have hq0 : (0 : ℝ) < q := by linarith
-  set g₀ : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons false ω') with hg0
-  set g₁ : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons true ω') with hg1
-  set F₀ := ptn_kop p ρ g₀ with hF0
-  set F₁ := ptn_kop p ρ g₁ with hF1
-  set Eu := OSSS.expect (OSSS.bernoulliWeight p) (fun ω : Fin n → Bool => (F₀ ω) ^ 2) with hEu
-  set Ev := OSSS.expect (OSSS.bernoulliWeight p) (fun ω : Fin n → Bool => (F₁ ω) ^ 2) with hEv
-  set Euv := OSSS.expect (OSSS.bernoulliWeight p) (fun ω : Fin n → Bool => F₀ ω * F₁ ω) with hEuv
-  set u := Real.sqrt Eu with hu
-  set v := Real.sqrt Ev with hv
-  have hEunn : 0 ≤ Eu := by
-    rw [hEu]; unfold OSSS.expect
-    exact Finset.sum_nonneg (fun ω _ => mul_nonneg
-      (Finset.prod_nonneg (fun e _ => (bernoulliWeight_isProbWeight hp0.le hp1.le).nonneg e (ω e)))
-      (sq_nonneg _))
-  have hEvnn : 0 ≤ Ev := by
-    rw [hEv]; unfold OSSS.expect
-    exact Finset.sum_nonneg (fun ω _ => mul_nonneg
-      (Finset.prod_nonneg (fun e _ => (bernoulliWeight_isProbWeight hp0.le hp1.le).nonneg e (ω e)))
-      (sq_nonneg _))
-  have hunn : 0 ≤ u := Real.sqrt_nonneg _
-  have hvnn : 0 ≤ v := Real.sqrt_nonneg _
-  have hu2 : u ^ 2 = Eu := Real.sq_sqrt hEunn
-  have hv2 : v ^ 2 = Ev := Real.sq_sqrt hEvnn
-  have hCS : Euv ≤ u * v := by rw [hu, hv]; exact ptn_expect_inner_le hp0.le hp1.le F₀ F₁
-  have hLHS : ptn_qnormPow p 2 (ptn_kop p ρ f)
-      = (1 - p) * (ptn_kbit p ρ false false ^ 2 * Eu
-            + 2 * ptn_kbit p ρ false false * ptn_kbit p ρ false true * Euv
-            + ptn_kbit p ρ false true ^ 2 * Ev)
-        + p * (ptn_kbit p ρ true false ^ 2 * Eu
-            + 2 * ptn_kbit p ρ true false * ptn_kbit p ρ true true * Euv
-            + ptn_kbit p ρ true true ^ 2 * Ev) := by
-    rw [ptn_kop_l2sq_cons]
-    rw [ptn_expect_sq_lincomb p (ptn_kbit p ρ false false) (ptn_kbit p ρ false true) F₀ F₁,
-        ptn_expect_sq_lincomb p (ptn_kbit p ρ true false) (ptn_kbit p ρ true true) F₀ F₁]
-  have hcoef0 : 0 ≤ (1 - p) * (2 * ptn_kbit p ρ false false * ptn_kbit p ρ false true) := by
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le false false
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le false true
-    positivity
-  have hcoef1 : 0 ≤ p * (2 * ptn_kbit p ρ true false * ptn_kbit p ρ true true) := by
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le true false
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le true true
-    positivity
-  set a00 := ptn_kbit p ρ false false with ha00
-  set a01 := ptn_kbit p ρ false true with ha01
-  set a10 := ptn_kbit p ρ true false with ha10
-  set a11 := ptn_kbit p ρ true true with ha11
-  have hbound : ptn_qnormPow p 2 (ptn_kop p ρ f)
-      ≤ (1 - p) * (a00 * u + a01 * v) ^ 2 + p * (a10 * u + a11 * v) ^ 2 := by
-    rw [hLHS]
-    have hgoal : (1 - p) * (a00 * u + a01 * v) ^ 2 + p * (a10 * u + a11 * v) ^ 2
-        - ((1 - p) * (a00 ^ 2 * Eu + 2 * a00 * a01 * Euv + a01 ^ 2 * Ev)
-          + p * (a10 ^ 2 * Eu + 2 * a10 * a11 * Euv + a11 ^ 2 * Ev))
-        = (1 - p) * (2 * a00 * a01) * (u * v - Euv) + p * (2 * a10 * a11) * (u * v - Euv) := by
-      rw [← hu2, ← hv2]; ring
-    have hc0 : 0 ≤ (1 - p) * (2 * a00 * a01) * (u * v - Euv) :=
-      mul_nonneg hcoef0 (by linarith [hCS])
-    have hc1 : 0 ≤ p * (2 * a10 * a11) * (u * v - Euv) :=
-      mul_nonneg hcoef1 (by linarith [hCS])
-    linarith [hgoal, hc0, hc1]
-  have hquad := htl_cons_quadform_eq (p := p) (ρ := ρ) (u := u) (v := v)
-  have hpcx := H ρ h0 h1 u v
-  rw [← hqeq] at hpcx
-  rw [abs_of_nonneg hunn, abs_of_nonneg hvnn] at hpcx
-  have hstep1 : ptn_qnormPow p 2 (ptn_kop p ρ f)
-      ≤ ((1 - p) * u ^ q + p * v ^ q) ^ (2 / q) := by
-    refine le_trans hbound ?_
-    rw [hquad]; exact hpcx
-  have hub : u ≤ ptn_qnorm p q g₀ := by
-    have hsq : Eu = (ptn_qnorm p 2 F₀) ^ 2 := by
-      rw [hEu, ← ptn_qnormPow2_eq_expect_sq, ptn_qnorm2_sq hp0.le hp1.le F₀]
-    rw [hu, hsq, Real.sqrt_sq (ptn_qnorm_nonneg hp0.le hp1.le 2 F₀)]
-    exact ih g₀
-  have hvb : v ≤ ptn_qnorm p q g₁ := by
-    have hsq : Ev = (ptn_qnorm p 2 F₁) ^ 2 := by
-      rw [hEv, ← ptn_qnormPow2_eq_expect_sq, ptn_qnorm2_sq hp0.le hp1.le F₁]
-    rw [hv, hsq, Real.sqrt_sq (ptn_qnorm_nonneg hp0.le hp1.le 2 F₁)]
-    exact ih g₁
-  have huq : u ^ q ≤ ptn_qnormPow p q g₀ := by
-    rw [← ptn_qnorm_rpow_self hp0.le hp1.le (ne_of_gt hq0) g₀]
-    exact Real.rpow_le_rpow hunn hub hq0.le
-  have hvq : v ^ q ≤ ptn_qnormPow p q g₁ := by
-    rw [← ptn_qnorm_rpow_self hp0.le hp1.le (ne_of_gt hq0) g₁]
-    exact Real.rpow_le_rpow hvnn hvb hq0.le
-  have hbasebound : (1 - p) * u ^ q + p * v ^ q ≤ ptn_qnormPow p q f := by
-    rw [ptn_qnormPow_cons_split p q f, ← hg0, ← hg1]
-    have h1p : 0 ≤ 1 - p := by linarith
-    have hA := mul_le_mul_of_nonneg_left huq h1p
-    have hB := mul_le_mul_of_nonneg_left hvq hp0.le
-    linarith
-  have hBnn : (0 : ℝ) ≤ (1 - p) * u ^ q + p * v ^ q := by
-    have : (0:ℝ) ≤ u ^ q := Real.rpow_nonneg hunn q
-    have : (0:ℝ) ≤ v ^ q := Real.rpow_nonneg hvnn q
-    have h1p : 0 ≤ 1 - p := by linarith
-    positivity
-  have hstep2 : ptn_qnormPow p 2 (ptn_kop p ρ f) ≤ (ptn_qnormPow p q f) ^ (2 / q) := by
-    refine le_trans hstep1 ?_
-    exact Real.rpow_le_rpow hBnn hbasebound (by positivity)
-  unfold ptn_qnorm
-  calc (ptn_qnormPow p 2 (ptn_kop p ρ f)) ^ (1 / (2:ℝ))
-      ≤ ((ptn_qnormPow p q f) ^ (2 / q)) ^ (1 / (2:ℝ)) :=
-        Real.rpow_le_rpow (ptn_qnormPow_nonneg hp0.le hp1.le 2 _) hstep2 (by norm_num)
-    _ = (ptn_qnormPow p q f) ^ (1 / q) := by
-        rw [← Real.rpow_mul (ptn_qnormPow_nonneg hp0.le hp1.le q f)]
-        congr 1; field_simp
+    ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f :=
+  ptn_tensorStep_of_twoPoint hp0 hp1 h0 h1 (by rw [hqeq]; positivity) (fun u v hu hv => by
+    have h := H ρ h0 h1 u v
+    rw [← hqeq, abs_of_nonneg hu, abs_of_nonneg hv] at h
+    rw [htl_cons_quadform_eq]
+    exact h) n ih f
 
 /-- Hypercontractivity from the two-point inequality: assuming `PBiasedHCLib p`, the
 noise operator maps `L^q` to `L²` with `q = 1 + ρ²`. -/
@@ -272,41 +171,10 @@ theorem htl_summed_hc {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
     (1 / (ptn_sigma p) ^ 2) * ∑ S : Finset ι, (S.card : ℝ) * ((ρ ^ (S.card - 1)) ^ 2
         * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
       ≤ ∑ e : ι, (OSSS.infl (OSSS.bernoulliWeight p)
-          (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) := by
-  set σ2 := (ptn_sigma p) ^ 2 with hσ2
-  set cc := fun S : Finset ι => (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 with hcc
-  have hσ2pos : 0 < σ2 := by rw [hσ2]; exact pow_pos (ptn_sigma_pos hp0 hp1) 2
-  have hper : ∀ e : ι,
-      (1 / σ2) * ∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
-          (ρ ^ (S.erase e).card) ^ 2 * cc S
-        ≤ (OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) := by
-    intro e
-    have h := htl_perCoord_hc hp0 hp1 h0 h1 hqeq H φ e
-    refine le_trans (le_of_eq ?_) h
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro S _
-    rw [hcc, div_pow, one_div, hσ2]; ring
-  refine le_trans ?_ (Finset.sum_le_sum (fun e _ => hper e))
-  rw [← Finset.mul_sum]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply le_of_eq
-  symm
-  have hinner : ∀ e : ι, (∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
-        (ρ ^ (S.erase e).card) ^ 2 * cc S)
-      = ∑ S : Finset ι, (if e ∈ S then (ρ ^ (S.card - 1)) ^ 2 * cc S else 0) := by
-    intro e
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro S _
-    by_cases he : e ∈ S
-    · rw [ite_eq_left he, ite_eq_left he, Finset.card_erase_of_mem he]
-    · rw [ite_eq_right he, ite_eq_right he]
-  simp_rw [hinner]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro S _
-  rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
+          (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) :=
+  (ptn_sum_card_mul_sq_eq_sum_coord (ptn_sigma p) ρ
+    (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0))).trans_le
+    (Finset.sum_le_sum fun e _ => htl_perCoord_hc hp0 hp1 h0 h1 hqeq H φ e)
 
 theorem htl_capped_hc [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
     (h1 : ρ ≤ 1) (hqeq : q = 1 + ρ ^ 2) (hq2 : q ≤ 2)
