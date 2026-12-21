@@ -8,3 +8,5 @@ Herglotz and Cramer spectral representations, the Kolmogorov-Szego prediction fo
 - [Cramér spectral representation of stationary processes](cramer-spectral-representation-of-stationary-processes.md)
 - [Kolmogorov–Szegő formula for the one-step prediction error](kolmogorov-szego-prediction-error-formula.md)
 - [Robinson's local Whittle estimator of long memory](robinson-local-whittle-estimator-of-long-memory.md)
+- [Distance to a set and its closure](distance-to-a-set-and-its-closure.md)
+- [Isometries preserve distance to a set](isometries-preserve-distance-to-a-set.md)
