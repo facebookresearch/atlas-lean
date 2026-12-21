@@ -19,6 +19,7 @@ open MathlibExt.Probability.BernoulliSubsetPowerRisk Finset
 namespace BernoulliSubsetPowerRiskTest
 -- The outcome (false,true) makes exactly one of the singleton tests succeed; the
 -- test on both positions fails, although its probability mass under the fair coin is 1/4.
-example : hit {true} id=1 ∧ hit (univ : Finset Bool) id=0 ∧ mass (1/2) (id : Bool → Bool)=1/4 := by
-  norm_num [hit,mass,Fintype.prod_bool]
+example : hit {true} id=1 ∧ hit (univ : Finset Bool) id=0 ∧
+    StatMech.configWeight (1/2) (id : Bool → Bool)=1/4 := by
+  norm_num [hit,StatMech.configWeight,StatMech.edgeWeight,Fintype.prod_bool]
 end BernoulliSubsetPowerRiskTest
