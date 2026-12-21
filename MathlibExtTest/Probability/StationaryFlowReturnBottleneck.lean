@@ -24,4 +24,18 @@ example : Relation.ReflTransGen (fun i j ↦ 1 ≤ F i j) 1 0 := by
   apply Relation.ReflTransGen.tail (b := (2 : Fin 3))
   · exact Relation.ReflTransGen.single (by norm_num [F])
   · norm_num [F]
+-- Applying `returnPath` at threshold 1/2: every cut separating 1 from 0 attains equality.
+example : Relation.ReflTransGen (fun i j ↦ 1 / 2 ≤ F i j) 1 0 := by
+  refine returnPath F ?_ ?_ 0 1 (1 / 2) ?_
+  · intro i j; unfold F; split_ifs <;> norm_num
+  · intro i; fin_cases i <;> simp only [F, Fin.sum_univ_three] <;> norm_num [Fin.ext_iff]
+  · intro S h1 h0
+    have hF : F 0 1 = 1 := by norm_num [F]
+    rw [hF, Finset.card_compl, Fintype.card_fin]
+    have hc : S.card ≤ 2 := by
+      have : S ⊆ Finset.univ.erase 0 := fun x hx => Finset.mem_erase.mpr
+        ⟨fun e => h0 (e ▸ hx), Finset.mem_univ x⟩
+      simpa using Finset.card_le_card this
+    have hp : 0 < S.card := Finset.card_pos.mpr ⟨1, h1⟩
+    interval_cases h : S.card <;> norm_num
 end StationaryFlowReturnBottleneckTest
