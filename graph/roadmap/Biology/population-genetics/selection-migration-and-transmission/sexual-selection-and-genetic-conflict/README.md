@@ -11,4 +11,10 @@
 
 - [Selfish genetic elements: separate transmission-conflict models](selfish-genetic-elements-and-suppressors.md)
 - [A recessive lethal limits meiotic drive except at complete transmission](meiotic-drive-with-a-recessive-lethal-converges.md)
+- [Female infection frequency under maternal transmission](maternal-transmission-map.md)
+- [Frequency bounds and endpoints under maternal transmission](maternal-transmission-bounds.md)
+- [Derivative and monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
+- [Fixed points and frequency change under maternal transmission](maternal-transmission-fixed-points.md)
+- [Reciprocal frequency under maternal transmission](maternal-transmission-reciprocals.md)
+- [Algebraic loss at the maternal-transmission threshold](maternal-transmission-critical-loss.md)
 - [Invasion and loss in a specified maternal-transmission model](invasion-of-a-maternally-inherited-element.md)
