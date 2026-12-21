@@ -21,6 +21,31 @@ namespace PrescribedHashCollisionPartitionTest
 -- buckets: three names for the pair, then two names for the singleton.
 example : #{h : Fin 3 → Fin 3 | h 0=h 1 ∧ h 1 ≠ h 2} = 6 := by decide +kernel
 private def label (i : Fin 3) : Bool := decide (i=2)
-example : Realizes label (fun i ↦ if i=2 then (1 : Fin 3) else 0) := by
+private def table (i : Fin 3) : Fin 3 := if i=2 then 1 else 0
+private lemma table_realizes : Realizes label table := by
   unfold Realizes; decide +kernel
+private lemma label_onto : Function.Surjective label := by
+  intro c; cases c
+  · exact ⟨0, rfl⟩
+  · exact ⟨2, rfl⟩
+
+-- The same six tables, now counted by `count`: the pattern has two classes, so the count is
+-- the falling factorial $(3)_2 = 6$.
+open Classical in
+example : #{h : Fin 3 → Fin 3 | Realizes label h} = 6 := by
+  have h := (count (B := Fin 3) label label_onto).1
+  simp only [Fintype.card_fin, Fintype.card_bool] at h
+  convert h using 3
+  · exact congrArg (@Finset.univ _) (Subsingleton.elim _ _)
+  · rfl
+
+-- For the table above, exactly one bucket is unused and exactly one bucket joins each class.
+open Classical in
+example : #{b : Fin 3 | ∀ i, table i ≠ b} = 1 ∧
+    ∀ c : Bool, #{b : Fin 3 | ∀ i, table i = b ↔ label i = c} = 1 := by
+  obtain ⟨unused, joins⟩ := (count (B := Fin 3) label label_onto).2 table table_realizes
+  simp only [Fintype.card_fin, Fintype.card_bool] at unused
+  refine ⟨?_, fun c ↦ ?_⟩
+  · convert unused using 3
+  · convert joins c using 3
 end PrescribedHashCollisionPartitionTest
