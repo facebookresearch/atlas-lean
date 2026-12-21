@@ -362,7 +362,7 @@ $g(4a+2)=1+g(2a+1)$, which encode the placement rule, and $g(n)=v_2((3n+1)(3n+2)
 stage of position $n\ge1$ is $v_2((3n-2)(3n-1))$. This is a statement about the numerical
 sequence defined in the project, not a proof that it gives eigenvalue slopes.
 
-Source: Kevin Buzzard, [Project for “p-adic modular forms” lectures](https://swc-math.github.io/aws/2001/01BuzzardPD.pdf#page=2), p. 2, “Interlude: a conjecture about weight 0 slopes.” The rule defining the sequence is from the project. The finite extrema, multiplicities and maximizing indices are derived here.
+Source: Kevin Buzzard, [Project for “p-adic modular forms” lectures](https://swc-math.github.io/aws/2001/01BuzzardPD.pdf#page=2) (6 February 2001), p. 2, “Interlude: a conjecture about weight 0 slopes.” The rule defining the sequence is from the project. The finite extrema, multiplicities and maximizing indices are derived here.
 -/
 public theorem extremal_deviations_of_the_interleaved_cusp_slope_sequence :
     ∃ (g S : ℕ → ℕ),
