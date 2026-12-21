@@ -1,13 +1,13 @@
 # Characterization of locally testable languages
 
-A language $L \subseteq A^+$ is [locally testable](locally-testable-languages.md) if and only if its syntactic semigroup $S(L)$ is finite and *locally idempotent and
+A language $L \subseteq A^+$ is [locally testable](is-locally-testable.md) if and only if its syntactic semigroup $S(L)$ is finite and *locally idempotent and
 commutative*: for every idempotent $e$, the local monoid $eSe$ is idempotent and commutative; equivalently, $S(L)$ satisfies the identities
 $x^\omega y x^\omega z x^\omega = x^\omega z x^\omega y x^\omega$ and $x^\omega y x^\omega y x^\omega = x^\omega y x^\omega$ (Brzozowski and Simon; McNaughton). Since these conditions
 can be checked on a finite semigroup, it is decidable whether a regular language is locally testable.
 
 ## Depends on
 
-- [Locally testable languages](locally-testable-languages.md)
+- [Locally testable languages](is-locally-testable.md)
 - [Syntactic monoid](../syntactic-monoid/syntactic-monoid.md)
 
 ## Expansion
