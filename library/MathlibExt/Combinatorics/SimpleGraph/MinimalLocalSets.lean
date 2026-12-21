@@ -40,7 +40,7 @@ using the local sets of Høyer, Mhalla and Perdrix. -/
   univ.filter fun v => Odd (D.filter (G.Adj v)).card
 
 /-- **Support of a local-set generator.** The vertices marked by $D$ are its members
-together with its odd neighborhood. Different generators can have exactly the same support.
+together with its odd neighborhood.
 
 Source: Claudet and Perdrix, [Definition 1, p. 3](https://arxiv.org/pdf/2402.10678v1#page=3),
 following Høyer, Mhalla and Perdrix, with the empty input allowed to have empty support. -/
@@ -284,8 +284,7 @@ public theorem exists_minimal_local_set (v : V) : ∃ L, IsMinimalLocalSet G L �
   · exact cover A rfl full hv
 
 /-- **Generators with a specified exact support.** This is the finite set of all subsets $D$
-whose support $D\cup\operatorname{Odd}(D)$ equals $L$, with vertex labels fixed. The empty
-support has the single generator $\varnothing$, which does not define a local set.
+whose support $D\cup\operatorname{Odd}(D)$ equals $L$, with vertex labels fixed.
 
 Source: Claudet and Perdrix, [Proposition 3, p. 5](https://arxiv.org/pdf/2402.10678v1#page=5),
 with the empty generator included in the counting function. -/
