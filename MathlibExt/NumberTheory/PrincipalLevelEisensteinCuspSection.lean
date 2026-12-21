@@ -274,9 +274,9 @@ private lemma sectionVal {w : ℕ} (hN : 3 ≤ N) (hw : 4 ≤ w) (he : Even w)
 
 /-- **Restricted Eisenstein series interpolate all principal-level cusp values.**
 In even weight at least four and level at least three, the Eisenstein series for $\Gamma(N)$ indexed
-by the pairs $\pm(c,d)$ of residues modulo $N$ with $\gcd(c,d,N)=1$ give coordinate vectors under
-cusp evaluation. The resulting linear section prescribes all cusp values, and the kernel is exactly
-the cusp forms.
+by the classes $\pm(-c,a)$ modulo $N$, where $\gamma=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ runs over
+$SL(2,\mathbb Z)$, give coordinate vectors under cusp evaluation. The resulting linear section
+prescribes all cusp values, and the kernel is exactly the cusp forms.
 
 Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, the opening paragraph of the subsection *Eisenstein series for $\Gamma(N)$*, p. 64,
 and Lemma 4.35 and Definition 4.36, pp. 65–66, sets out the prescription of all cusp values,
