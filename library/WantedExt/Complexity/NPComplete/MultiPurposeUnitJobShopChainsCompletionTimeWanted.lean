@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTimeDefs
+public import CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTimeSatDecPolyManyOneRedMultiPurposeUnitJobShopChainsCompletionTime
 
 @[expose] public section
 
@@ -74,14 +75,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted multiPurposeUnitJobShopChainsCompletionTime_mem_NP :
     multiPurposeUnitJobShopChainsCompletionTimeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|chains;p_ij=1|ΣC_i`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, scheduling
-classification, class `mpm_shop`. -/
-public theorem_wanted satDec_polyManyOneRed_multiPurposeUnitJobShopChainsCompletionTime :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiPurposeUnitJobShopChainsCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTime
