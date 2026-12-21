@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/eval-complex-subobject.md"}], "id": "af_49d1546609ea15fc4a6f81b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.evalComplexSubobject"}}]}

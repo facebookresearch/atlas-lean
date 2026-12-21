@@ -18,7 +18,7 @@ $$\mathrm{FDR}(p^*) = \frac{F_{\mathrm{exp}}(p^*)}{F_{\mathrm{obs}}(p^*)}. \tag{
 
 ## Depends on
 
-- [Pooled Poisson rate](../../../Probability/statistical-estimation/existence-and-uniqueness-of-the-gamma-poisson-ml/pooled-mean.md)
+- [Pooled Poisson rate](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/existence-and-uniqueness-of-the-gamma-poisson-ml/pooled-mean.md)
 
 ## Remarks
 

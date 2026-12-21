@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/transport-of-affine-weierstrass-points/neg-variable-change.md"}], "id": "af_ced5baa3f761bb6f01b3c46c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.negVariableChange"}}]}

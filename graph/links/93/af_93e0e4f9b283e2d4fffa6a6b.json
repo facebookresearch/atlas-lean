@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/finrank-state-space.md"}], "id": "af_93e0e4f9b283e2d4fffa6a6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.StabilizerTableau.finrank_stateSpace"}}]}

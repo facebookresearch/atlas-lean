@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/quotient-generator-quotient-map.md"}], "id": "af_131ae772f351e28ae98d12aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.quotientGenerator_quotientMap"}}]}

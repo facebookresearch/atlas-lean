@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/toy-bdh-adversary.md"}], "id": "af_c4dab4760f1b281563770d66", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.toyBdhAdversary"}}]}

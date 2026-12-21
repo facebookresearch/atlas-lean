@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/function-space-mcmc/mh-accept-potential-le-one.md"}], "id": "af_50fc929fb350bde866d6db30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.mhAcceptPotential_le_one"}}]}

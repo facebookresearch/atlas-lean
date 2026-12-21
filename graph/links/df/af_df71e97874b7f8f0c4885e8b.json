@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/prefix/component-p-heq.md"}], "id": "af_df71e97874b7f8f0c4885e8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.PrefixGluing.Family.component_p_heq"}}]}

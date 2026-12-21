@@ -13,7 +13,7 @@ Unlike vertex prediction and global halting, which reduce to the halting problem
 
 ## Proof depends on
 
-- [Halting of single-tape Turing machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Halting of single-tape Turing machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 

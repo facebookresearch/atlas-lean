@@ -34,7 +34,7 @@ A good expansion supplies the operator-theoretic prerequisites for residual conv
 
 ## Proof depends on
 
-- [Uniform boundedness principle](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md), for the convergence of the exact-data iterates $R_k y^\dagger \to x^\dagger$ from convergence on a dense set of data.
+- [Uniform boundedness principle](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md), for the convergence of the exact-data iterates $R_k y^\dagger \to x^\dagger$ from convergence on a dense set of data.
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md), which gives the spectral step when $A$ is compact; the general bounded case requires the operator-convergence prerequisites described under Expansion.
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/q-gram-filtering-and-approximate-matching/q-gram-filtering-lemma-for-approximate-matching.md"}], "id": "af_865b936dbea53a4fd8b932ac", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Filtering.QGramLemma.sub_add_one_le_card_qGram_eq_add_mul"}}]}

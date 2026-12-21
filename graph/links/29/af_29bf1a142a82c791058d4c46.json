@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/principal-component-analysis/frob-sq-eq-norm-sq.md"}], "id": "af_29bf1a142a82c791058d4c46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.EckartYoungFrobenius.frobSq_eq_norm_sq"}}]}

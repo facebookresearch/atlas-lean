@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/exists-mem-common-neighbors-of-ncard-edg.md"}], "id": "af_555376174870209adb32e0d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_mem_commonNeighbors_of_ncard_edgeSet_compl_induce_le"}}]}

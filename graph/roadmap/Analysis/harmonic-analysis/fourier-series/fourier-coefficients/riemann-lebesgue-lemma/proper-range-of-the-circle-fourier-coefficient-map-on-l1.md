@@ -16,7 +16,7 @@ The map $\mathcal F:L^1(\mathbb T,m)\to c_0(\mathbb Z,\mathbb C)$ is bounded, co
 - [Partial Fourier sums](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the character and coefficient definitions, with period $2\pi$.
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [The sequence space $c_0$](../../../../banach-spaces/sequence-spaces/duals-of-p-and-c/c0.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ The map $\mathcal F:L^1(\mathbb T,m)\to c_0(\mathbb Z,\mathbb C)$ is bounded, co
 - [A Fourier coefficient is bounded by the L¹ norm](norm-fourier-coeff-le-integral-norm.md)
 - [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Bounded inverse theorem](../../../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
+- [Bounded inverse theorem](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-inverse-theorem.md)
 - [The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients](dirichlet-kernels-test-the-circle-coefficient-norm.md)
 
 ## Expansion

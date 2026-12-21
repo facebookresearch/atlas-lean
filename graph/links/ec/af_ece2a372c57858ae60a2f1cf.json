@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial-proper-map/ext-apply.md"}], "id": "af_ece2a372c57858ae60a2f1cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointedOnePointMap.ext_apply"}}]}

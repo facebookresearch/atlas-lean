@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/predecessor-eq-some-iff-of-valid.md"}], "id": "af_74b87f29888979ed6902fb84", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.predecessor_eq_some_iff_of_valid"}}]}

@@ -12,10 +12,10 @@ an ideal factor from the Dedekind–Mertens equality.
 
 ## Depends on
 
-- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [The content ideal of a polynomial](content-ideal.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on

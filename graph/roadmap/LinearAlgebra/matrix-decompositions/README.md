@@ -21,6 +21,8 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Linear System Solution Count](card-fiber-of-surjective.md)
 - [Bounds on the optimal conditioning of sign matrices](sign-condition-number-exponent-upper/README.md)
 - [Factorization into two symmetric matrices](symmetric-factors/README.md)
+- [Upper Hessenberg matrices](upper-hessenberg-matrices/README.md)
+- [LDL factorization of a positive definite matrix](ldl-factorization-of-a-positive-definite-matrix/README.md)
 
 ## Related topics
 
@@ -28,5 +30,5 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Chebyshev series and interpolation](../../Analysis/approximation-theory/chebyshev-series-and-interpolation/README.md)
 - [Least squares, ridge and lasso regression](../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md)
 - [Principal component analysis](../../Probability/linear-models-multivariate/principal-component-analysis/README.md)
-- [Rounding error analysis](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/README.md)
+- [Rounding error analysis](../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/rounding-error-analysis/README.md)
 - [Communication lower bounds](../../ComputerScience/algebraic-and-numerical-algorithms/communication-lower-bounds/README.md)

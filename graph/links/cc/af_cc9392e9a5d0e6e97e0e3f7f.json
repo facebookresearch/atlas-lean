@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/horton-pruning-and-branch-counts/suppress.md"}], "id": "af_cc9392e9a5d0e6e97e0e3f7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Horton.suppress"}}]}

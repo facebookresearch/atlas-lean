@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/k-shortest-path-inference-of-regulatory-pathways/is-path-node.md"}], "id": "af_9d65d20ee9868d4bf09896f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.GeneNetworks.KShortestPseudoTree.IsPathNode"}}]}

@@ -1,9 +1,9 @@
 # Rosati metric on lattices of homomorphisms
 
 Let $K$ be a field of characteristic zero and let $A$ and $B$ be
-[abelian varieties](../abelian-schemes/abelian-scheme.md) over $K$ with [polarizations](../polarization.md)
+[abelian varieties](../abelian-schemes/abelian-scheme.md) over $K$ with [polarizations](../rigidity-line-bundles-and-duality/polarization.md)
 $\lambda_A \colon A \to \widehat A$ and $\lambda_B \colon B \to \widehat B$ defined over $K$, where
-$\widehat A$ and $\widehat B$ are the [dual abelian varieties](../dual-abelian-variety.md); over an
+$\widehat A$ and $\widehat B$ are the [dual abelian varieties](../rigidity-line-bundles-and-duality/dual-abelian-variety.md); over an
 algebraic closure $\bar K$ of $K$, $\lambda_A = \phi_L$ and $\lambda_B = \phi_M$ for ample invertible
 sheaves $L$ on $A_{\bar K}$ and $M$ on $B_{\bar K}$. Write $\operatorname{Hom}_K(A, B)$ for the group
 of homomorphisms $A \to B$ defined over $K$, a free $\mathbb{Z}$-module of finite rank,
@@ -67,8 +67,8 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
-- [Dual abelian variety](../dual-abelian-variety.md), for $\widehat A$, $\phi_L$ and dual homomorphisms
-- [Polarization](../polarization.md)
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\widehat A$, $\phi_L$ and dual homomorphisms
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
 - [Last minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum.md), for $\Lambda(\Gamma)$
 - [First minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md), for $\lambda(\Gamma)$

@@ -19,9 +19,11 @@ link the rule pages below.
 
 ## The graph
 
-- [Graph rules](graph/rules.md): writing, placing and expanding pages.
+- [Graph rules](graph/rules.md): writing, placing and expanding pages; the
+  data files.
 - [Maintaining the graph](graph/maintaining.md): declarations sync, held and
-  duplicate rows, Mathlib-credited pages, graph-sync batches.
+  duplicate rows, Mathlib-credited pages, graph-sync batches, rolling back the
+  data files.
 - [Cards](graph/cards.md): reader-facing groups of statement pages.
 
 ## Infrastructure
@@ -56,4 +58,5 @@ link the rule pages below.
   ([Graph-sync batches](graph/maintaining.md#graph-sync-batches)).
 - **Wanted statement:** unproved or undefined Lean statement in
   [`WantedExt`](../library/WantedExt/README.md).
-- **Taxonomy:** subject/field/topic placement map in `scripts/taxonomy.json`.
+- **Taxonomy:** subject/field/topic placement map in `graph/taxonomy.json` and
+  `graph/taxonomy/` (one file a module).

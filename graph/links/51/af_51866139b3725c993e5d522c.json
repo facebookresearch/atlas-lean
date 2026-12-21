@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-tradeoffs-lifting-and-qbf/variable-and-total-space-of-resolution-refutatio/mark-used.md"}], "id": "af_51866139b3725c993e5d522c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionSpace.Command.markUsed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/cohn-kleinberg-szegedy-umans2005-upper.md"}], "id": "af_94efef6c3ecd0cb41215382e", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.cohnKleinbergSzegedyUmans2005Upper"}}]}

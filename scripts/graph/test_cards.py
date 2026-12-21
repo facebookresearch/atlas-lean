@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.graph import card_moves, cards, graph_folder
+from scripts.graph import card_moves, cards, fragments, graph_folder
 from scripts.graph import generate_wiki as wiki
 
 THEOREM = {"kind": "theorem", "status": "formalized"}
@@ -78,6 +78,15 @@ def required_check(root: Path, files: card_moves.Files, base: card_moves.BaseLed
     return card_moves.check(files, base, trees[layout])[0]
 
 
+def base_links(root: Path, base: str, work: Path) -> Path:
+    """The links folder of the commit *base* of the repository at *root*, in whichever layout that commit has, extracted
+    below *work* (`git archive`) for --base-links: its path, a folder named links."""
+    archive = subprocess.run(["git", "-C", str(root), "archive", base, "graph/links"], check=True,
+                             capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
+    return work / "graph" / "links"
+
+
 def walk(edge: dict) -> list[str]:
     steps = edge.get("statement_walk") or edge["walk"]
     return [steps[0]["source"], *(step["target"] for step in steps)]
@@ -118,6 +127,8 @@ class Vault(unittest.TestCase):
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
+                    patch.object(wiki, "TAXONOMY", vault / "taxonomy.json"),
+                    patch.object(wiki, "PLACEMENTS", vault / "taxonomy"),
                     patch.object(cards.sync, "LINKS", vault / "links")):
             one.start()
             self.addCleanup(one.stop)
@@ -127,9 +138,13 @@ class Vault(unittest.TestCase):
         (vault / "links").mkdir(parents=True)
         (self.tmp / "scripts").mkdir()
         (vault / "links" / "_defaults.json").write_text('{"object": {"type": "lean", "uri": "../.."}}\n')
-        self.folder("README.md", "Roadmap", ["Algebra/README.md"])
-        self.folder("Algebra/README.md", "Algebra", ["groups/README.md"])
-        self.folder("Algebra/groups/README.md", "Groups", [])
+        self.roadmap()
+
+    def roadmap(self) -> None:
+        """The folders every vault has: the roadmap's root, the subject Algebra and its field groups."""
+        self.folder("README.md", "Roadmap", ["Algebra/README.md"], {"id": af(1001)})
+        self.folder("Algebra/README.md", "Algebra", ["groups/README.md"], {"id": af(1002)})
+        self.folder("Algebra/groups/README.md", "Groups", [], {"id": af(1003)})
 
     def page(self, relative: str, text: str, row: dict | None = None) -> None:
         path = wiki.ROADMAP / relative
@@ -174,9 +189,26 @@ class Vault(unittest.TestCase):
         extensions = {"org.atlas-wiki": {"card": fields}, **(row or {}).pop("extensions", {})}
         self.page(f"{folder}/README.md", text, {"id": af(number), "extensions": extensions, **(row or {})})
 
-    def write(self, order=None) -> None:
+    def write(self, order=None, layout: str | None = None) -> None:
+        """The rows, in place of those an earlier write wrote: each in its own file, named by its article id
+        (scripts/graph/fragments.py), or, with *layout* `legacy` or when a row has no id, a malformed one or one
+        another row has, which only the layout from before the cutover can hold, in one links file, in *order*."""
         rows = list(self.rows if order is None else order)
-        (wiki.VAULT / "links" / "Algebra.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+        links = wiki.VAULT / "links"
+        for path in links.iterdir():
+            if path.name.endswith(".jsonl"):
+                path.unlink()
+            elif fragments.SHARD.fullmatch(path.name):
+                shutil.rmtree(path)
+        if layout is None:
+            ids = [row.get("id") for row in rows]
+            named = all(isinstance(article, str) and fragments.ARTICLE_ID.fullmatch(article) for article in ids)
+            layout = "fragments" if named and len(set(ids)) == len(ids) else "legacy"
+        if layout == "legacy":
+            (links / "Algebra.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+        else:
+            for row in rows:
+                fragments.write_link(row, wiki.ROOT, wiki.VAULT.name)
 
     def extraction(self) -> dict:
         """The extraction of every credited leaf, keeping only dependencies between credited leaves."""
@@ -608,7 +640,7 @@ class Origins(Vault):
         self.rows[-1]["subject"] = [{"type": "generic", "uri": f"../roadmap/{g}/t/t-main.md#statement"}]
         self.write()
         self.ledger_file()
-        message = f"a row of Algebra.jsonl about ../roadmap/{g}/t/t-main.md#statement is one Autoform leaves out"
+        message = f"a row of {af(40)}.json about ../roadmap/{g}/t/t-main.md#statement is one Autoform leaves out"
         with patch.object(extract, "BLUEPRINT", wiki.VAULT):
             with self.assertRaises(ValueError) as raised:
                 extract.article_manifest()
@@ -1392,7 +1424,7 @@ class Check(Vault):
         self.assertFalse(any("d/d-def," in error for error in errors), errors)
 
     def test_a_card_is_no_subfield_and_no_part_folder(self) -> None:
-        (wiki.ROOT / "scripts" / "taxonomy.json").write_text(json.dumps({"subjects": {"Algebra": {"fields": [
+        wiki.TAXONOMY.write_text(json.dumps({"subjects": {"Algebra": {"fields": [
             {"slug": "groups", "subfields": [{"slug": "finite"}]}]}}}))
         for folder in (f"{self.g}/finite", f"{self.g}/part-02"):
             with self.subTest(folder=folder):
@@ -1402,7 +1434,7 @@ class Check(Vault):
                 self.assert_found(f"{folder}: a card is a topic folder or a folder inside one, never a", self.errors())
 
     def test_subfields_at_any_depth_are_no_topic(self) -> None:
-        (wiki.ROOT / "scripts" / "taxonomy.json").write_text(json.dumps({"subjects": {"Algebra": {"fields": [
+        wiki.TAXONOMY.write_text(json.dumps({"subjects": {"Algebra": {"fields": [
             {"slug": "groups", "subfields": [{"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [
                 {"slug": "p-groups"}]}]}]}]}}}))
         for folder, expected in (("Algebra/groups/finite", "a subfield"), ("Algebra/groups/finite/sylow", "a subfield"),
@@ -3083,6 +3115,56 @@ class LedgerCheck(Vault):
         # A directory and a symbolic link are both a defaults file that is no regular file, which Autoform cannot use.
         self.assertEqual(len(digests), 3)
 
+    def test_a_row_s_file_is_read_as_fragments_decodes_one(self) -> None:
+        # Each row's own file, as fragments.decode_link reads it: a file that holds no JSON object is named, in its
+        # words.
+        name = f"{af(71)[3:5]}/{af(71)}.json"
+        for data in (b"[1]\n", b"{not json\n"):
+            with self.subTest(data=data):
+                with self.assertRaises(ValueError) as refused:
+                    fragments.decode_link(data)
+                with self.assertRaises(ValueError) as error:
+                    cards.snapshot_annotations({**cards.links_snapshot(), name: data})
+                self.assertEqual(str(error.exception), f"{cards.links_dir().name}/{name}: {refused.exception}")
+
+    def test_the_snapshot_reads_the_defaults_file_through_no_symbolic_link(self) -> None:
+        # The defaults file is read as the rows are (fragments.Worktree), from the root one folder at a time and
+        # through no symbolic link. A link in its place, there already or put there once its stat was taken and just
+        # before it is opened, makes a defaults file that is no regular file (None); the links folder replaced by a
+        # link to a copy at that moment is read as the folder that was opened. The copy outside is never read.
+        self.rows.append({"id": af(72)})
+        self.write()
+        from scripts.graph.test_sync_wiki import swapped_when_opened
+        links, outside = cards.links_dir(), self.tmp / "outside"
+        defaults = links / cards.LINKS_DEFAULTS
+        kept, theirs = defaults.read_bytes(), b'{"object": {"type": "lean", "uri": "https://example.org/outside"}}\n'
+        outside.mkdir()
+        (outside / cards.LINKS_DEFAULTS).write_bytes(theirs)
+
+        def put_back() -> None:
+            if links.is_symlink():
+                links.unlink()
+                (self.tmp / "moved").rename(links)
+            defaults.unlink()
+            defaults.write_bytes(kept)
+
+        defaults.unlink()
+        defaults.symlink_to(outside / cards.LINKS_DEFAULTS)
+        self.assertIsNone(cards.links_snapshot()[cards.LINKS_DEFAULTS])
+        put_back()
+        swaps = {"the defaults file": lambda: (defaults.unlink(), defaults.symlink_to(outside / cards.LINKS_DEFAULTS)),
+                 "the links folder": lambda: (links.rename(self.tmp / "moved"), links.symlink_to(outside))}
+        for what, swap in swaps.items():
+            with self.subTest(swapped=what):
+                try:
+                    with swapped_when_opened(cards.LINKS_DEFAULTS, swap) as swapped:
+                        snapshot = cards.links_snapshot()
+                    self.assertEqual(swapped, [cards.LINKS_DEFAULTS])
+                    self.assertNotEqual(snapshot[cards.LINKS_DEFAULTS], theirs)
+                    self.assertIn(snapshot[cards.LINKS_DEFAULTS], (None, kept))
+                finally:
+                    put_back()
+        self.assertEqual(cards.links_snapshot()[cards.LINKS_DEFAULTS], kept)
 
 class StatementRetirement(Vault):
     """A statement page an expansion replaces is retired by a row of its own, `{"statement": <its id>, "page": <its
@@ -3433,15 +3515,13 @@ class Fragments(Vault):
             archive = subprocess.run(["git", "-C", str(self.tmp), "archive", base, cards.FRAGMENTS], check=True,
                                      capture_output=True).stdout
             subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
-        (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
+        links = base_links(self.tmp, base, work)
         known, problems = card_moves.base_from_folder(work / "scripts")
         self.assertEqual(problems, [])
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, "HEAD", "--",
                                     "graph/roadmap"))
-        return self.snapshot(base=known, base_annotations=cards.read_links(work / "links"),
-                             renames=cards.read_renames(renames))
+        return self.snapshot(base=known, base_annotations=cards.read_links(links), renames=cards.read_renames(renames))
 
     def resolution(self) -> dict:
         """What the site keeps of the checkout's ledger: the receipt's cards and replacements, and the hook's
@@ -3482,6 +3562,30 @@ class Fragments(Vault):
         self.assertEqual(card_moves.read_ledger(wiki.ROOT / "scripts"), (
             [("scripts/card-moves.jsonl", (wiki.ROOT / "scripts" / cards.MOVES).read_bytes())], []))
 
+    def test_a_commit_s_ledger_is_read_with_one_git_process(self) -> None:
+        # read_revision reads the blobs of every file of a commit's ledger with one git process, however many
+        # fragments it holds, and gives what read_ledger gives of the same files on the disk.
+        g = self.g
+        for day, page in enumerate("pqrs", 1):
+            self.fragment(f"2026010{day}T000000Z-{page}.jsonl",
+                          {"page": f"{g}/old-{page}", "to": f"{g}/{page}", "article_id": af(20 + day)})
+        commit = self.commit("four fragments")
+        run, commands = subprocess.run, []
+
+        def counted(command, *arguments, **options):
+            commands.append(command)
+            return run(command, *arguments, **options)
+
+        with patch.object(card_moves.subprocess, "run", counted):
+            files, problems = card_moves.read_revision(commit, self.tmp)
+        self.assertEqual((files, problems), card_moves.read_ledger(wiki.ROOT / "scripts"))
+        self.assertEqual(len(files), 5)
+        self.assertEqual(len([command for command in commands if "cat-file" in command]), 1)
+        # A blob Git cannot read is an error still, never a ledger without it.
+        oid = self.git("rev-parse", f"{commit}:{cards.FRAGMENTS}/20260103T000000Z-r.jsonl").strip()
+        (self.tmp / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        with self.assertRaises(subprocess.CalledProcessError):
+            card_moves.read_revision(commit, self.tmp)
     def test_every_entry_of_the_folder_of_fragments_is_a_fragment(self) -> None:
         folder = wiki.ROOT / cards.FRAGMENTS
         folder.mkdir()
@@ -6370,29 +6474,102 @@ class OccupancyEpochs(unittest.TestCase):
         self.assertEqual(len(self.every_shared_order([("sub/early", 3, "x", "x2"), ("apart/late", 4, "y", "y2")])), 90)
 
 
+class Layouts(Vault):
+    """The rows in either layout (scripts/graph/fragments.py): each in its own file, named by its article id, as since
+    the cutover, or in one links file, as a commit from before it holds them, which the checks still read, as HEAD, as
+    the base, or in the checkout; a folder that holds both is refused."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        g = "Algebra/groups"
+        self.leaf(f"{g}/b/b-main.md", 20)
+        self.leaf(f"{g}/a/a-main.md", 10, statement=(f"{g}/b/b-main.md",))
+        self.card(f"{g}/a", 1, 10, ["a-main"])
+        self.card(f"{g}/b", 2, 20, ["b-main"])
+        self.ledger_file()
+
+    def git(self, *arguments: str) -> str:
+        return subprocess.run(["git", "-C", str(self.tmp), "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                               "-c", "commit.gpgsign=false", *arguments], check=True, capture_output=True,
+                              text=True).stdout
+
+    def test_each_layout_reads_alike(self) -> None:
+        # The checkout's rows, the moves check's snapshot of their files, and a copy of the folder as the base's.
+        hook, found = load_hook(), {}
+        for layout in ("legacy", "fragments"):
+            with self.subTest(layout=layout):
+                self.write(layout=layout)
+                found[layout] = cards.read_annotations()
+                snapshot = cards.links_snapshot()
+                self.assertEqual(cards.snapshot_annotations(snapshot), found[layout])
+                # The digest covers the files the rows are read from, by their paths below the links folder.
+                self.assertEqual(sorted(snapshot), sorted([cards.LINKS_DEFAULTS, *(
+                    ["Algebra.jsonl"] if layout == "legacy" else [fragments.link_name(row["id"]) for row in self.rows])]))
+                if layout == "legacy":
+                    self.assertEqual(cards.links_digest(snapshot), hook.links_digest(cards.links_dir()))
+                copy = Path(tempfile.mkdtemp(dir=self.tmp)) / "links"
+                shutil.copytree(cards.links_dir(), copy)
+                self.assertEqual(cards.read_links(copy), found[layout])
+                self.assertEqual(cards.check(), ([], []))
+        self.assertEqual(found["legacy"], found["fragments"])
+        with self.assertRaisesRegex(ValueError, "keeps its name, links"):
+            cards.read_links(copy.parent)
+
+    def test_a_commit_from_before_the_cutover_reads_as_committed(self) -> None:
+        # HEAD holds the rows in one links file and the checkout each in its own file, as the cutover leaves it before
+        # its commit: the committed annotations are HEAD's, read in its layout, then the next commit's in its own.
+        self.write(layout="legacy")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "before")
+        before = cards.committed_annotations()
+        self.write(layout="fragments")
+        self.assertEqual(before, cards.read_annotations())
+        self.assertEqual(cards.committed_annotations(), before)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "after")
+        self.assertEqual(cards.committed_annotations(), before)
+        self.assertEqual(self.git("ls-tree", "-r", "--name-only", "HEAD", "--", "graph/links").split(),
+                         sorted([f"graph/links/{cards.LINKS_DEFAULTS}",
+                                 *(fragments.link_path(row["id"]) for row in self.rows)]))
+
+    def test_rows_in_both_layouts_are_refused(self) -> None:
+        self.write(layout="fragments")
+        (cards.links_dir() / "Algebra.jsonl").write_text(json.dumps(self.rows[0]) + "\n")
+        with self.assertRaisesRegex(fragments.LayoutError, "both"):
+            cards.links_snapshot()
+        self.git("init", "-q")
+        for argv in (["check"], ["moves", str(self.tmp / "build" / "card-moves.json")]):
+            with self.subTest(argv=argv[0]), contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(cards.run(argv), 1)
+                self.assertIn("holds rows both", errors.getvalue())
+
+
 class RealLinks(unittest.TestCase):
-    """On the checkout's own graph/links/, where it has one: the moves check reads the annotations as
+    """On the checkout's own graph/links/, where it has rows: the moves check reads the annotations as
     read_annotations does, and the hook computes the receipt's digest of them."""
 
     def test_the_real_links_read_alike(self) -> None:
-        if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no graph/links/")
         snapshot = cards.links_snapshot()
+        if not set(snapshot) - {cards.LINKS_DEFAULTS}:
+            self.skipTest("this checkout has no rows in graph/links/")
         self.assertEqual(cards.snapshot_annotations(snapshot), cards.read_annotations())
         self.assertEqual(cards.links_digest(snapshot), load_hook().links_digest(cards.links_dir()))
 
 
 class RealCards(unittest.TestCase):
     """On the checkout's own cards: the check refuses a card that the taxonomy makes a subject, a field or a
-    subfield. A PR that changes only scripts/taxonomy.json skips the card job, so its unit tests hold the committed
-    cards to the committed taxonomy with the same rule."""
+    subfield. A PR that changes only the taxonomy skips the card job, so its unit tests hold the committed cards to
+    the committed taxonomy with the same rule."""
 
     def test_no_real_card_is_a_folder_of_the_taxonomy(self) -> None:
-        if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no graph/links/")
         folders = cards.card_folders(cards.read_annotations())
+        if not folders:
+            self.skipTest("this checkout has no cards")
+        taxonomy = wiki.read_taxonomy()
         self.assertEqual({folder.as_posix(): structure for folder in folders
-                          if (structure := cards.structural(folder)) is not None}, {})
+                          if (structure := cards.structural(folder, taxonomy)) is not None}, {})
 
 
 class SiteHistory(Vault):
@@ -6424,9 +6601,7 @@ class SiteHistory(Vault):
         """An empty roadmap, to lay out the change from scratch."""
         shutil.rmtree(wiki.ROADMAP)
         self.rows, self.articles = [], {}
-        self.folder("README.md", "Roadmap", ["Algebra/README.md"])
-        self.folder("Algebra/README.md", "Algebra", ["groups/README.md"])
-        self.folder("Algebra/groups/README.md", "Groups", [])
+        self.roadmap()
 
     FRAGMENT = "scripts/card-moves.d/20200101T000000Z-change.jsonl"
 
@@ -6441,8 +6616,7 @@ class SiteHistory(Vault):
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, head, "--",
                                     "graph/roadmap"))
-        (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
+        links = base_links(self.tmp, base, work)
         (work / "scripts").mkdir()
         (work / "scripts" / cards.MOVES).write_text(self.git("show", f"{base}:scripts/{cards.MOVES}"))
         if self.git("ls-tree", base, "--", cards.FRAGMENTS):
@@ -6451,8 +6625,8 @@ class SiteHistory(Vault):
             subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
         known, problems = card_moves.base_from_folder(work / "scripts")
         self.assertEqual(problems, [])
-        return cards.check(dependencies=self.extraction(), base_ledger=known,
-                           base_annotations=cards.read_links(work / "links"), renames=cards.read_renames(renames))[0]
+        return cards.check(dependencies=self.extraction(), base_ledger=known, base_annotations=cards.read_links(links),
+                           renames=cards.read_renames(renames))[0]
 
     def site(self, base: str, *rows: dict):
         """The change with its rows, which the strict check accepts, then where the site leads each old address."""

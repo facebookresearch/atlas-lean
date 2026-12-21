@@ -16,7 +16,7 @@ The proof has two independent parts: [`OMPT2|chains; p_ij = 1|Σw_iC_i` belongs 
 - [`OMPT2|chains; p_ij = 1|Σw_iC_i` belongs to NP](multiprocessor-task-open-shop-chains-wei-3-2.md)
 - [SAT reduces to `OMPT2|chains; p_ij = 1|Σw_iC_i`](sat-dec-poly-many-one-red-multiprocessor-3.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

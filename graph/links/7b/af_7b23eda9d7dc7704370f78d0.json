@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/expected-utility-comp-le.md"}], "id": "af_7b23eda9d7dc7704370f78d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.ConcaveOn.expectedUtility_comp_le"}}]}

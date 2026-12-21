@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/chromhmm-chromatin-state-model/to-hmm.md"}], "id": "af_0bfba8c958bdfbf2f81cccb6", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.ChromHMM.Params.toHMM"}}]}

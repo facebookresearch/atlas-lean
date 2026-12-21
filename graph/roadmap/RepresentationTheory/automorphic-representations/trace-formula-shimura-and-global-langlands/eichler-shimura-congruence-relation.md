@@ -27,15 +27,15 @@ Boundary conditions: good reduction requires $p \nmid N$, and the $\ell$-adic é
 ## Depends on
 
 - [Shimura datum and complex Shimura variety](shimura-datum-and-shimura-variety.md), for the modular curve as a $\mathrm{GL}_2$ Shimura variety
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for the modular curve $X_1(N)$ and its canonical model over $\mathbb{Q}$
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the Hecke endomorphisms $T_p$ on the modular Jacobian
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for the modular curve $X_1(N)$ and its canonical model over $\mathbb{Q}$
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the Hecke endomorphisms $T_p$ on the modular Jacobian
 - [Hecke algebra of the Jacobian of a modular curve](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-algebra-of-the-modular-jacobian.md), for the Hecke algebra of the modular Jacobian
 - [The decomposition of $\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$ into right cosets](../../../NumberTheory/modular-forms-q-series/hecke-operators/double-coset-diag-eq-i-union.md), for the double coset decomposition of $T_p$
 
 ## Proof depends on
 
-- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for the moduli interpretation of $X_1(N)$ over $\mathbb{Z}_{(p)}$ ($p \nmid N$)
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for decomposing the mod-$p$ Hecke correspondence $X_1(N, p)_{\mathbb{F}_p}$ into Frobenius and Verschiebung graphs
+- [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for the moduli interpretation of $X_1(N)$ over $\mathbb{Z}_{(p)}$ ($p \nmid N$)
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for decomposing the mod-$p$ Hecke correspondence $X_1(N, p)_{\mathbb{F}_p}$ into Frobenius and Verschiebung graphs
 - [Hecke algebra of the Jacobian of a modular curve](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-algebra-of-the-modular-jacobian.md), for Hodge decomposition of $H^1(X_1(N)(\mathbb{C}), \mathbb{C})$ and Hecke equivariance
 
 ## Sources

@@ -180,24 +180,15 @@ theorem nbeEval_natural_rename (t : Tm Γ A) :
         exact ih.1 _ (SemEnv.Natural.cons ha (hη.rename ρ))
       · intro Θ Ω ρ σ a ha
         simp only [nbeEval_lam_apply]
-        rw [ih.2 _ (SemEnv.Natural.cons ha (hη.rename ρ)) σ]
+        rw [ih.2 _ (SemEnv.Natural.cons ha (hη.rename ρ)) σ, ← SemEnv.rename_comp]
         apply nbeEval_congr
         intro C x
         cases x with
         | zero => rfl
-        | succ x =>
-          simp only [SemEnv.rename_apply, SemEnv.cons_succ]
-          exact Sem.rename_comp ρ σ C (η x)
+        | succ x => rfl
     · intro Δ Θ η hη ρ
       funext Ω σ a
-      simp only [Sem.rename_arr_apply, nbeEval_lam_apply]
-      apply nbeEval_congr
-      intro C x
-      cases x with
-      | zero => rfl
-      | succ x =>
-        simp only [SemEnv.cons_succ, SemEnv.rename_apply]
-        exact (Sem.rename_comp ρ σ C (η x)).symm
+      simp only [Sem.rename_arr_apply, nbeEval_lam_apply, SemEnv.rename_comp]
 
 /-- Evaluation of a term in a natural environment is a natural semantic
 value. -/

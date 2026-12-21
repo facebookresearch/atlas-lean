@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/is-relative-injective-comp-iff-of-full-f.md"}], "id": "af_f9b9246380fe680f1110ab8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isRelativeInjective_comp_iff_of_full_faithful"}}]}

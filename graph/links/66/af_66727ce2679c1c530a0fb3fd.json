@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-equiv-tensor/restrict-scalars-tensoring-left-iso-of-r.md"}], "id": "af_66727ce2679c1c530a0fb3fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictScalarsTensoringLeftIsoOfRingEquiv"}}]}

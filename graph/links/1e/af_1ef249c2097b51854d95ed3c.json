@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/hajnal-szemer-di-theorem/exists-equitable-coloring-of-max-degree.md"}], "id": "af_1ef249c2097b51854d95ed3c", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.HajnalSzemerediWanted.exists_equitable_coloring_of_maxDegree_lt"}}]}

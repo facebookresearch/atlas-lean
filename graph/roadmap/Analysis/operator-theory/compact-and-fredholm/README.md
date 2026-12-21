@@ -2,6 +2,8 @@
 
 Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilbert–Schmidt operators, Riesz–Schauder theory, Fredholm alternative and index, closed-range theorems.
 
+- [Strictness and closed range under finite-rank perturbation](strictness-and-closed-range-under-finite-rank-pe/README.md)
+- [The Fredholm condition for a continuous linear map](the-fredholm-condition-for-a-continuous-linear-m/README.md)
 - [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
 
 - [Closed range theorem](closed-range-theorem/README.md)

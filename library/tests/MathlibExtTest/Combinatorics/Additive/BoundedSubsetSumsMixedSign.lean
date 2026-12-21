@@ -84,3 +84,31 @@ example : (4 : ℤ) ≤ (boundedSubsetSums 3 0 ({-2, 0, 3, 8} : Finset ℤ)).car
   rw [mixedSignZeroSubsetSumBound_eq_triangular 1 2 3 0
     (by decide) (by decide) (by decide) (by decide)] at h
   exact h
+
+open scoped Pointwise
+
+-- Allowing the full triple forces equal gaps on both sides of the padded zero.
+example : ((boundedSubsetSums 1 0 ({-3, 3, 6} : Finset ℤ)).card : ℤ) =
+    mixedSignSubsetSumBound 1 2 1 0 := by
+  apply ((boundedSubsetSums_inverse_mixedSign {-3, 3, 6} 1 2 1 0 (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
+    rfl rfl rfl).mpr
+  exact ⟨3, by decide, by decide⟩
+
+-- With just singletons and pairs the middle positive element need only be the sum
+-- of the extremes. In particular it need not be the opposite of the negative element.
+example : ((boundedSubsetSums 1 1 ({-2, 3, 5} : Finset ℤ)).card : ℤ) = 5 := by
+  rw [← mixedSignSubsetSumBound_one_two_one_one]
+  apply ((boundedSubsetSums_inverse_mixedSign {-2, 3, 5} 1 2 1 1 (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).2.1
+    rfl rfl rfl).mpr
+  exact ⟨-2, 5, by decide, by decide, by decide, by decide⟩
+
+-- At the first four-element case the same cutoff already forces a dilation.
+example : ∃ d : ℤ, 0 < d ∧ ({-4, -2, 2, 4} : Finset ℤ) =
+    d • (Finset.Icc (-2 : ℤ) 2).erase 0 := by
+  apply ((boundedSubsetSums_inverse_mixedSign {-4, -2, 2, 4} 2 2 1 2 (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).2.2
+    (by decide)).mp
+  rw [boundedSubsetSums_one_eq_union_offDiag _ _ (by decide)]
+  decide

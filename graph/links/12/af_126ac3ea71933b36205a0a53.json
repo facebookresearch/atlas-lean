@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/canonical-projection-of-lists-of-binary-nat-pair/prog.md"}], "id": "af_126ac3ea71933b36205a0a53", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.ListNatPair.prog"}}]}

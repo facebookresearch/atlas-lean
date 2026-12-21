@@ -5,30 +5,18 @@ the margin certificate that guarantees a constant prediction on a norm ball.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Robust 0-1 risk.** Fix a norm on $\mathbb{R}^d$, a finite label set $Y$ with $\lvert Y \rvert \ge 2$, a radius
-   $\varepsilon \ge 0$ and a classifier $h : \mathbb{R}^d \to Y$. For a distribution $D$ on
-   $\mathbb{R}^d \times Y$, the robust risk is the probability of the event that some $x'$ with
-   $\lVert x' - x \rVert \le \varepsilon$ has $h(x') \ne y$. The page must state a measurability
-   convention for this event (for example, measurability of $h$ together with an outer-probability
-   definition, or an assumption that makes the event measurable); the Lipschitz argument below does not
-   remove this obligation. For $\varepsilon = 0$ the robust risk is the expected 0-1 loss of $h$.
-2. **Margin certificate.** Let $f : \mathbb{R}^d \to \mathbb{R}^Y$ be a score map, let $x$ be a point
-   and $y \in Y$ a label, and let $L > 0$. Suppose that for every $j \ne y$ the map
-   $z \mapsto f_y(z) - f_j(z)$ is $L$-Lipschitz on the ball $\{z : \lVert z - x \rVert \le \varepsilon\}$
-   and that $f_y(x) - f_j(x) > L\varepsilon$ for every $j \ne y$ (with $\lvert Y \rvert \ge 2$ this is
-   $f_y(x) - \max_{j \ne y} f_j(x) > L\varepsilon$). Then $f_y(z) > f_j(z)$ for every $j \ne y$
-   and every $z$ in the ball, so the unique maximizer of $f(z)$ is $y$ throughout the ball. Hein and
-   Andriushchenko prove the corresponding guarantee with the local Lipschitz constant given by the
-   maximal dual norm of $\nabla f_y - \nabla f_j$ over the ball, for continuously differentiable
-   scores; the Lipschitz form above is the same argument with an explicit constant.
-3. The relation between the certificate and the robust risk: a certified radius at $x$ with $h=\arg\max f$
-   and correct label $y$ removes $(x,y)$ from the robust-error event.
+1. **Robust 0-1 risk.** For a classifier $h:\mathbb R^d\to Y$ with a finite label set $Y$ of at least two elements, an input norm, a radius $\varepsilon\ge 0$, and a distribution $D$ on labeled inputs, define the robust-error event by the existence of an $x'$ with $\|x'-x\|\le\varepsilon$ and $h(x')\ne y$. Specify a measurability hypothesis or an outer-probability convention for taking its probability. At radius zero, identify the risk with the expected 0-1 loss under the chosen convention.
+2. **Closed-ball margin certificate.** Use the linked local Lipschitz margin-radius result for this step. The conclusion required here is that $y$ is the unique maximizer throughout the closed radius-$\varepsilon$ ball for the chosen norm if each gap $f_y-f_j$ for $j\ne y$ is $L$-Lipschitz there and each center gap exceeds $L\varepsilon$, with $L>0$. For continuously differentiable scores on an $\ell^p$ ball with $1<p\le\infty$, the fixed-ball score-gap bound supplies the pairwise test using the maximum dual norm of the gradient difference. A non-strict threshold does not by itself rule out a tie.
+3. **From certification to robust risk.** Show that if $h$ always selects a score maximizer and the certificate gives the true label $y$ as the unique maximizer throughout the closed radius-$\varepsilon$ ball about $x$, then $(x,y)$ is outside the robust-error event.
 
 ## Depends on
 
 - [The 0-1 loss as an abstract loss](../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
+
+## Proof depends on
+
+- [Certified robustness radius from local Lipschitz constants and class margins](certified-neural-network-verification/lipschitz-margin-certified-robustness-radius.md)
+- [A fixed-ball gradient bound for a competing score](fixed-ball-score-gap-gradient-bound.md)
 
 ## Sources
 

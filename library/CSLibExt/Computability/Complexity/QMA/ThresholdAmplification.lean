@@ -40,7 +40,10 @@ namespace Cslib.Complexity.Classes.QMA
 
 set_option autoImplicit false
 
-private theorem tailWeight_eq_measureReal {k : ℕ} {μ : Fin k → ℝ}
+/-- **The tail weight as a probability.** If every $\mu_i$ lies in $[0, 1]$, the tail weight of
+$\mu$ at $T$ is the probability that at least $T$ of $k$ independent coins, the $i$-th showing heads
+with probability $\mu_i$, show heads. -/
+theorem tailWeight_eq_measureReal {k : ℕ} {μ : Fin k → ℝ}
     (hμ : ∀ i, μ i ∈ Set.Icc (0 : ℝ) 1) (T : ℝ) :
     tailWeight μ T = (MathlibExt.Probability.Combinatorics.RandomSubset.randomSubsetLaw
       (fun i => (⟨μ i, hμ i⟩ : unitInterval))).real
@@ -82,7 +85,9 @@ theorem one_sub_exp_le_tailWeight {k : ℕ} {μ : Fin k → ℝ} (hμ : ∀ i, �
     (fun i => (⟨μ i, hμ i⟩ : unitInterval)) _ _ hc hT
   linarith
 
-private theorem quad_mem_Icc {m : ℕ} {Q : Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ}
+/-- **Acceptance probabilities lie in $[0, 1]$.** If $0 \le Q \le 1$ and $\psi$ is a unit vector,
+then $\operatorname{Re}\langle \psi, Q \psi \rangle \in [0, 1]$. -/
+theorem quad_mem_Icc {m : ℕ} {Q : Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ}
     (hQ0 : Q.PosSemidef) (hQ1 : (1 - Q).PosSemidef)
     (ψ : Fin (2 ^ m) → ℂ) (hψ : sqNorm ψ = 1) :
     (star ψ ⬝ᵥ (Q *ᵥ ψ)).re ∈ Set.Icc (0 : ℝ) 1 := by
