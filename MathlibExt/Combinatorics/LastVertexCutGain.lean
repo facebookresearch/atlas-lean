@@ -63,8 +63,7 @@ In a finite nonnegatively weighted star, let the distinguished edge have weight 
 All other neighbors are fair independent signs, and the center is chosen last. The
 expected gain over an independent center equals half the average of the maximum of
 $a$ and the absolute remaining signed load. It equals $a/2$ exactly when $a$ dominates
-the sum of all remaining weights. Thus one may take the heaviest edge for the strongest
-single-edge lower bound. Zero weights and an empty remaining family are included.
+the sum of all remaining weights. Zero weights and an empty remaining family are included.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. Vadhan evaluates the expected size of an
