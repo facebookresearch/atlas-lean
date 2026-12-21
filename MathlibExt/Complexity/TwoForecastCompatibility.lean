@@ -42,7 +42,7 @@ $u_i=\min(a_i,r_i)$ in the first column. Provided each row total is feasible, a 
 binary event allocation exists exactly for $\sum l_i\le t\le\sum u_i$. With that column
 total fixed, the sharp interval in cell $i$ is obtained by intersecting its own interval
 with the requirement that the other rows supply the remainder. Every value is attained.
-The second-column event total is then $\sum r_i-t$; normalization is not required.
+Normalization is not required.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Fact 1.21, p. 29, expresses averages under a finite cube law through its
