@@ -36,192 +36,61 @@ public def A (k : Fin 3) (e : Fin 13) : Matrix I I ℤ := fun i j => entries (cr
 public def factors (k : Fin 3) (e : Fin 13) : I
     → ℕ := let t:=u k e; let n:=v k e; let g:=Int.gcd 2 t
   ![1,1,g,(t^2-4*n).natAbs/g]
-private def leftCAt0 : Array ℤ := #[1,0,0,0,0,1,0,0,0,1,-1,0,1,-2,3,-1]
-private def leftCAt1 : Array ℤ := #[1,0,0,0,0,0,1,0,0,1,-4,0,1,-1,6,-1]
-private def leftCAt2 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,4,-1,2,-1,24,-2]
-private def leftCAt3 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,8,-1,4,-1,96,-4]
-private def leftCAt4 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,16,-1,8,-1,384,-8]
-private def leftCAt5 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,32,-1,16,-1,1536,-16]
-private def leftCAt6 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,64,-1,32,-1,6144,-32]
-private def leftCAt7 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,128,-1,64,-1,24576,-64]
-private def leftCAt8 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,256,-1,128,-1,98304,-128]
-private def leftCAt9 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,512,-1,256,-1,393216,-256]
-private def leftCAt10 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,1024,-1,512,-1,1572864,-512]
-private def leftCAt11 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,2048,-1,1024,-1,6291456,-1024]
-private def leftCAt12 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,4096,-1,2048,-1,25165824,-2048]
-private def leftCAt13 : Array ℤ := #[1,0,0,0,0,-1,0,0,0,1,1,0,1,0,0,-1]
-private def leftCAt14 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,4,0]
-private def leftCAt15 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,16,0]
-private def leftCAt16 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,64,0]
-private def leftCAt17 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,256,0]
-private def leftCAt18 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,1024,0]
-private def leftCAt19 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,4096,0]
-private def leftCAt20 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,16384,0]
-private def leftCAt21 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,65536,0]
-private def leftCAt22 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,262144,0]
-private def leftCAt23 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,1048576,0]
-private def leftCAt24 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,4194304,0]
-private def leftCAt25 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,0,-1,0,1,16777216,0]
-private def leftCAt26 : Array ℤ := #[1,0,0,0,0,1,0,0,0,0,1,0,1,-2,1,-1]
-private def leftCAt27 : Array ℤ := #[1,0,0,0,0,0,1,0,0,1,0,0,1,-1,2,-1]
-private def leftCAt28 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,4,-1,2,-1,8,-2]
-private def leftCAt29 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,8,-1,4,-1,32,-4]
-private def leftCAt30 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,16,-1,8,-1,128,-8]
-private def leftCAt31 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,32,-1,16,-1,512,-16]
-private def leftCAt32 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,64,-1,32,-1,2048,-32]
-private def leftCAt33 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,128,-1,64,-1,8192,-64]
-private def leftCAt34 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,256,-1,128,-1,32768,-128]
-private def leftCAt35 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,512,-1,256,-1,131072,-256]
-private def leftCAt36 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,1024,-1,512,-1,524288,-512]
-private def leftCAt37 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,2048,-1,1024,-1,2097152,-1024]
-private def leftCAt38 : Array ℤ := #[1,0,0,0,0,0,1,0,1,0,4096,-1,2048,-1,8388608,-2048]
-public def leftC (k : Fin 3) (e : Fin 13) : Matrix I I ℤ := fun i j =>
-  ((#[leftCAt0,leftCAt1,leftCAt2,leftCAt3,leftCAt4,leftCAt5,leftCAt6,leftCAt7,leftCAt8,
-    leftCAt9,leftCAt10,leftCAt11,leftCAt12,leftCAt13,leftCAt14,leftCAt15,leftCAt16,
-    leftCAt17,leftCAt18,leftCAt19,leftCAt20,leftCAt21,leftCAt22,leftCAt23,leftCAt24,
-    leftCAt25,leftCAt26,leftCAt27,leftCAt28,leftCAt29,leftCAt30,leftCAt31,leftCAt32,
-    leftCAt33,leftCAt34,leftCAt35,leftCAt36,leftCAt37,leftCAt38] : Array
-      (Array ℤ))[13*k.val+e.val]!).getD (4*i.val+j.val) 0
-private def leftInvAt0 : Array ℤ := #[1,0,0,0,0,1,0,0,0,1,-1,0,1,1,-3,-1]
-private def leftInvAt1 : Array ℤ := #[1,0,0,0,0,4,1,0,0,1,0,0,1,2,-1,-1]
-private def leftInvAt2 : Array ℤ := #[1,0,0,0,0,16,2,-1,0,1,0,0,1,4,-1,0]
-private def leftInvAt3 : Array ℤ := #[1,0,0,0,0,64,4,-1,0,1,0,0,1,8,-1,0]
-private def leftInvAt4 : Array ℤ := #[1,0,0,0,0,256,8,-1,0,1,0,0,1,16,-1,0]
-private def leftInvAt5 : Array ℤ := #[1,0,0,0,0,1024,16,-1,0,1,0,0,1,32,-1,0]
-private def leftInvAt6 : Array ℤ := #[1,0,0,0,0,4096,32,-1,0,1,0,0,1,64,-1,0]
-private def leftInvAt7 : Array ℤ := #[1,0,0,0,0,16384,64,-1,0,1,0,0,1,128,-1,0]
-private def leftInvAt8 : Array ℤ := #[1,0,0,0,0,65536,128,-1,0,1,0,0,1,256,-1,0]
-private def leftInvAt9 : Array ℤ := #[1,0,0,0,0,262144,256,-1,0,1,0,0,1,512,-1,0]
-private def leftInvAt10 : Array ℤ := #[1,0,0,0,0,1048576,512,-1,0,1,0,0,1,1024,-1,0]
-private def leftInvAt11 : Array ℤ := #[1,0,0,0,0,4194304,1024,-1,0,1,0,0,1,2048,-1,0]
-private def leftInvAt12 : Array ℤ := #[1,0,0,0,0,16777216,2048,-1,0,1,0,0,1,4096,-1,0]
-private def leftInvAt13 : Array ℤ := #[1,0,0,0,0,-1,0,0,0,1,1,0,1,0,0,-1]
-private def leftInvAt14 : Array ℤ := #[1,0,0,0,0,-4,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt15 : Array ℤ := #[1,0,0,0,0,-16,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt16 : Array ℤ := #[1,0,0,0,0,-64,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt17 : Array ℤ := #[1,0,0,0,0,-256,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt18 : Array ℤ := #[1,0,0,0,0,-1024,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt19 : Array ℤ := #[1,0,0,0,0,-4096,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt20 : Array ℤ := #[1,0,0,0,0,-16384,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt21 : Array ℤ := #[1,0,0,0,0,-65536,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt22 : Array ℤ := #[1,0,0,0,0,-262144,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt23 : Array ℤ := #[1,0,0,0,0,-1048576,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt24 : Array ℤ := #[1,0,0,0,0,-4194304,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt25 : Array ℤ := #[1,0,0,0,0,-16777216,0,1,0,1,0,0,1,0,-1,0]
-private def leftInvAt26 : Array ℤ := #[1,0,0,0,0,1,0,0,0,0,1,0,1,-2,1,-1]
-private def leftInvAt27 : Array ℤ := #[1,0,0,0,0,0,1,0,0,1,0,0,1,2,-1,-1]
-private def leftInvAt28 : Array ℤ := #[1,0,0,0,0,0,2,-1,0,1,0,0,1,4,-1,0]
-private def leftInvAt29 : Array ℤ := #[1,0,0,0,0,0,4,-1,0,1,0,0,1,8,-1,0]
-private def leftInvAt30 : Array ℤ := #[1,0,0,0,0,0,8,-1,0,1,0,0,1,16,-1,0]
-private def leftInvAt31 : Array ℤ := #[1,0,0,0,0,0,16,-1,0,1,0,0,1,32,-1,0]
-private def leftInvAt32 : Array ℤ := #[1,0,0,0,0,0,32,-1,0,1,0,0,1,64,-1,0]
-private def leftInvAt33 : Array ℤ := #[1,0,0,0,0,0,64,-1,0,1,0,0,1,128,-1,0]
-private def leftInvAt34 : Array ℤ := #[1,0,0,0,0,0,128,-1,0,1,0,0,1,256,-1,0]
-private def leftInvAt35 : Array ℤ := #[1,0,0,0,0,0,256,-1,0,1,0,0,1,512,-1,0]
-private def leftInvAt36 : Array ℤ := #[1,0,0,0,0,0,512,-1,0,1,0,0,1,1024,-1,0]
-private def leftInvAt37 : Array ℤ := #[1,0,0,0,0,0,1024,-1,0,1,0,0,1,2048,-1,0]
-private def leftInvAt38 : Array ℤ := #[1,0,0,0,0,0,2048,-1,0,1,0,0,1,4096,-1,0]
-public def leftInv (k : Fin 3) (e : Fin 13) : Matrix I I ℤ := fun i j =>
-  ((#[leftInvAt0,leftInvAt1,leftInvAt2,leftInvAt3,leftInvAt4,leftInvAt5,leftInvAt6,
-    leftInvAt7,leftInvAt8,leftInvAt9,leftInvAt10,leftInvAt11,leftInvAt12,leftInvAt13,
-    leftInvAt14,leftInvAt15,leftInvAt16,leftInvAt17,leftInvAt18,leftInvAt19,leftInvAt20,
-    leftInvAt21,leftInvAt22,leftInvAt23,leftInvAt24,leftInvAt25,leftInvAt26,leftInvAt27,
-    leftInvAt28,leftInvAt29,leftInvAt30,leftInvAt31,leftInvAt32,leftInvAt33,leftInvAt34,
-    leftInvAt35,leftInvAt36,leftInvAt37,leftInvAt38] : Array
-      (Array ℤ))[13*k.val+e.val]!).getD (4*i.val+j.val) 0
-private def rightCAt0 : Array ℤ := #[1,0,-1,-2,0,1,-1,-1,0,0,1,2,0,0,0,1]
-private def rightCAt1 : Array ℤ := #[1,0,-1,-4,0,1,0,-1,0,0,1,4,0,0,0,1]
-private def rightCAt2 : Array ℤ := #[1,0,-1,2,0,1,0,-1,0,0,1,-2,0,0,0,1]
-private def rightCAt3 : Array ℤ := #[1,0,-1,4,0,1,0,-1,0,0,1,-4,0,0,0,1]
-private def rightCAt4 : Array ℤ := #[1,0,-1,8,0,1,0,-1,0,0,1,-8,0,0,0,1]
-private def rightCAt5 : Array ℤ := #[1,0,-1,16,0,1,0,-1,0,0,1,-16,0,0,0,1]
-private def rightCAt6 : Array ℤ := #[1,0,-1,32,0,1,0,-1,0,0,1,-32,0,0,0,1]
-private def rightCAt7 : Array ℤ := #[1,0,-1,64,0,1,0,-1,0,0,1,-64,0,0,0,1]
-private def rightCAt8 : Array ℤ := #[1,0,-1,128,0,1,0,-1,0,0,1,-128,0,0,0,1]
-private def rightCAt9 : Array ℤ := #[1,0,-1,256,0,1,0,-1,0,0,1,-256,0,0,0,1]
-private def rightCAt10 : Array ℤ := #[1,0,-1,512,0,1,0,-1,0,0,1,-512,0,0,0,1]
-private def rightCAt11 : Array ℤ := #[1,0,-1,1024,0,1,0,-1,0,0,1,-1024,0,0,0,1]
-private def rightCAt12 : Array ℤ := #[1,0,-1,2048,0,1,0,-1,0,0,1,-2048,0,0,0,1]
-private def rightCAt13 : Array ℤ := #[1,0,0,-1,0,1,1,0,0,0,0,1,0,0,1,0]
-private def rightCAt14 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt15 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt16 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt17 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt18 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt19 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt20 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt21 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt22 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt23 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt24 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt25 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt26 : Array ℤ := #[1,-1,0,0,0,0,1,-1,0,1,0,0,0,0,0,1]
-private def rightCAt27 : Array ℤ := #[1,0,-1,0,0,1,0,-1,0,0,1,0,0,0,0,1]
-private def rightCAt28 : Array ℤ := #[1,0,-1,2,0,1,0,-1,0,0,1,-2,0,0,0,1]
-private def rightCAt29 : Array ℤ := #[1,0,-1,4,0,1,0,-1,0,0,1,-4,0,0,0,1]
-private def rightCAt30 : Array ℤ := #[1,0,-1,8,0,1,0,-1,0,0,1,-8,0,0,0,1]
-private def rightCAt31 : Array ℤ := #[1,0,-1,16,0,1,0,-1,0,0,1,-16,0,0,0,1]
-private def rightCAt32 : Array ℤ := #[1,0,-1,32,0,1,0,-1,0,0,1,-32,0,0,0,1]
-private def rightCAt33 : Array ℤ := #[1,0,-1,64,0,1,0,-1,0,0,1,-64,0,0,0,1]
-private def rightCAt34 : Array ℤ := #[1,0,-1,128,0,1,0,-1,0,0,1,-128,0,0,0,1]
-private def rightCAt35 : Array ℤ := #[1,0,-1,256,0,1,0,-1,0,0,1,-256,0,0,0,1]
-private def rightCAt36 : Array ℤ := #[1,0,-1,512,0,1,0,-1,0,0,1,-512,0,0,0,1]
-private def rightCAt37 : Array ℤ := #[1,0,-1,1024,0,1,0,-1,0,0,1,-1024,0,0,0,1]
-private def rightCAt38 : Array ℤ := #[1,0,-1,2048,0,1,0,-1,0,0,1,-2048,0,0,0,1]
-public def rightC (k : Fin 3) (e : Fin 13) : Matrix I I ℤ := fun i j =>
-  ((#[rightCAt0,rightCAt1,rightCAt2,rightCAt3,rightCAt4,rightCAt5,rightCAt6,rightCAt7,
-    rightCAt8,rightCAt9,rightCAt10,rightCAt11,rightCAt12,rightCAt13,rightCAt14,rightCAt15,
-    rightCAt16,rightCAt17,rightCAt18,rightCAt19,rightCAt20,rightCAt21,rightCAt22,
-    rightCAt23,rightCAt24,rightCAt25,rightCAt26,rightCAt27,rightCAt28,rightCAt29,
-    rightCAt30,rightCAt31,rightCAt32,rightCAt33,rightCAt34,rightCAt35,rightCAt36,
-    rightCAt37,rightCAt38] : Array (Array ℤ))[13*k.val+e.val]!).getD (4*i.val+j.val) 0
-private def rightInvAt0 : Array ℤ := #[1,0,1,0,0,1,1,-1,0,0,1,-2,0,0,0,1]
-private def rightInvAt1 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,-4,0,0,0,1]
-private def rightInvAt2 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,2,0,0,0,1]
-private def rightInvAt3 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,4,0,0,0,1]
-private def rightInvAt4 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,8,0,0,0,1]
-private def rightInvAt5 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,16,0,0,0,1]
-private def rightInvAt6 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,32,0,0,0,1]
-private def rightInvAt7 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,64,0,0,0,1]
-private def rightInvAt8 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,128,0,0,0,1]
-private def rightInvAt9 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,256,0,0,0,1]
-private def rightInvAt10 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,512,0,0,0,1]
-private def rightInvAt11 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,1024,0,0,0,1]
-private def rightInvAt12 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,2048,0,0,0,1]
-private def rightInvAt13 : Array ℤ := #[1,0,1,0,0,1,0,-1,0,0,0,1,0,0,1,0]
-private def rightInvAt14 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt15 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt16 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt17 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt18 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt19 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt20 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt21 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt22 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt23 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt24 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt25 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt26 : Array ℤ := #[1,0,1,0,0,0,1,0,0,1,0,1,0,0,0,1]
-private def rightInvAt27 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1]
-private def rightInvAt28 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,2,0,0,0,1]
-private def rightInvAt29 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,4,0,0,0,1]
-private def rightInvAt30 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,8,0,0,0,1]
-private def rightInvAt31 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,16,0,0,0,1]
-private def rightInvAt32 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,32,0,0,0,1]
-private def rightInvAt33 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,64,0,0,0,1]
-private def rightInvAt34 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,128,0,0,0,1]
-private def rightInvAt35 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,256,0,0,0,1]
-private def rightInvAt36 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,512,0,0,0,1]
-private def rightInvAt37 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,1024,0,0,0,1]
-private def rightInvAt38 : Array ℤ := #[1,0,1,0,0,1,0,1,0,0,1,2048,0,0,0,1]
-public def rightInv (k : Fin 3) (e : Fin 13) : Matrix I I ℤ := fun i j =>
-  ((#[rightInvAt0,rightInvAt1,rightInvAt2,rightInvAt3,rightInvAt4,rightInvAt5,rightInvAt6,
-    rightInvAt7,rightInvAt8,rightInvAt9,rightInvAt10,rightInvAt11,rightInvAt12,
-    rightInvAt13,rightInvAt14,rightInvAt15,rightInvAt16,rightInvAt17,rightInvAt18,
-    rightInvAt19,rightInvAt20,rightInvAt21,rightInvAt22,rightInvAt23,rightInvAt24,
-    rightInvAt25,rightInvAt26,rightInvAt27,rightInvAt28,rightInvAt29,rightInvAt30,
-    rightInvAt31,rightInvAt32,rightInvAt33,rightInvAt34,rightInvAt35,rightInvAt36,
-    rightInvAt37,rightInvAt38] : Array (Array ℤ))[13*k.val+e.val]!).getD (4*i.val+j.val) 0
+/-- The shift $s$ used by `rightC` and `rightInv` for $e\ge1$: zero for $k=1$, $-4$ at
+$(k,e)=(0,1)$, zero at $(k,e)=(2,1)$, and $2^{e-1}$ otherwise. -/
+private def shift (k : Fin 3) (e : Fin 13) : ℤ :=
+  match k.val, e.val with
+  | 1, _ => 0
+  | 0, 1 => -4
+  | _, 1 => 0
+  | _, e => 2 ^ (e - 1)
+
+/-- **Left change of basis.** An integer matrix, given by closed forms in $2^e$ and $4^e$ with
+separate entries at $e=0$ and, for $k=0,2$, at $e=1$. The main theorem shows that it is
+unimodular, with inverse `leftInv`, and that `leftC k e * A k e * rightC k e = diag k e`. -/
+public def leftC (k : Fin 3) (e : Fin 13) : Matrix I I ℤ :=
+  match k.val, e.val with
+  | 0, 0 => !![1, 0, 0, 0; 0, 1, 0, 0; 0, 1, -1, 0; 1, -2, 3, -1]
+  | 0, 1 => !![1, 0, 0, 0; 0, 0, 1, 0; 0, 1, -4, 0; 1, -1, 6, -1]
+  | 0, e => !![1, 0, 0, 0; 0, 0, 1, 0; 1, 0, 2 ^ e, -1;
+      2 ^ (e - 1), -1, 6 * 4 ^ (e - 1), -2 ^ (e - 1)]
+  | 1, 0 => !![1, 0, 0, 0; 0, -1, 0, 0; 0, 1, 1, 0; 1, 0, 0, -1]
+  | 1, e => !![1, 0, 0, 0; 0, 0, 1, 0; 1, 0, 0, -1; 0, 1, 4 ^ e, 0]
+  | _, 0 => !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 1, 0; 1, -2, 1, -1]
+  | _, 1 => !![1, 0, 0, 0; 0, 0, 1, 0; 0, 1, 0, 0; 1, -1, 2, -1]
+  | _, e => !![1, 0, 0, 0; 0, 0, 1, 0; 1, 0, 2 ^ e, -1;
+      2 ^ (e - 1), -1, 2 * 4 ^ (e - 1), -2 ^ (e - 1)]
+
+/-- **Inverse of the left change of basis.** Closed forms in $2^e$ and $4^e$, with separate
+entries at the same small exponents as `leftC`. -/
+public def leftInv (k : Fin 3) (e : Fin 13) : Matrix I I ℤ :=
+  match k.val, e.val with
+  | 0, 0 => !![1, 0, 0, 0; 0, 1, 0, 0; 0, 1, -1, 0; 1, 1, -3, -1]
+  | 0, 1 => !![1, 0, 0, 0; 0, 4, 1, 0; 0, 1, 0, 0; 1, 2, -1, -1]
+  | 0, e => !![1, 0, 0, 0; 0, 4 ^ e, 2 ^ (e - 1), -1; 0, 1, 0, 0; 1, 2 ^ e, -1, 0]
+  | 1, 0 => !![1, 0, 0, 0; 0, -1, 0, 0; 0, 1, 1, 0; 1, 0, 0, -1]
+  | 1, e => !![1, 0, 0, 0; 0, -4 ^ e, 0, 1; 0, 1, 0, 0; 1, 0, -1, 0]
+  | _, 0 => !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 1, 0; 1, -2, 1, -1]
+  | _, 1 => !![1, 0, 0, 0; 0, 0, 1, 0; 0, 1, 0, 0; 1, 2, -1, -1]
+  | _, e => !![1, 0, 0, 0; 0, 0, 2 ^ (e - 1), -1; 0, 1, 0, 0; 1, 2 ^ e, -1, 0]
+
+/-- **Right change of basis.** At $e=0$ one matrix for each $k$; for $e\ge1$ the unipotent
+matrix with entries $s$ and $-s$ in its last column, where $s$ is the shift above. -/
+public def rightC (k : Fin 3) (e : Fin 13) : Matrix I I ℤ :=
+  match k.val, e.val with
+  | 0, 0 => !![1, 0, -1, -2; 0, 1, -1, -1; 0, 0, 1, 2; 0, 0, 0, 1]
+  | 1, 0 => !![1, 0, 0, -1; 0, 1, 1, 0; 0, 0, 0, 1; 0, 0, 1, 0]
+  | _, 0 => !![1, -1, 0, 0; 0, 0, 1, -1; 0, 1, 0, 0; 0, 0, 0, 1]
+  | _, _ => !![1, 0, -1, shift k e; 0, 1, 0, -1; 0, 0, 1, -shift k e; 0, 0, 0, 1]
+
+/-- **Inverse of the right change of basis.** At $e=0$ one matrix for each $k$; for $e\ge1$ the
+unipotent matrix with the shift $s$ in its third row. -/
+public def rightInv (k : Fin 3) (e : Fin 13) : Matrix I I ℤ :=
+  match k.val, e.val with
+  | 0, 0 => !![1, 0, 1, 0; 0, 1, 1, -1; 0, 0, 1, -2; 0, 0, 0, 1]
+  | 1, 0 => !![1, 0, 1, 0; 0, 1, 0, -1; 0, 0, 0, 1; 0, 0, 1, 0]
+  | _, 0 => !![1, 0, 1, 0; 0, 0, 1, 0; 0, 1, 0, 1; 0, 0, 0, 1]
+  | _, _ => !![1, 0, 1, 0; 0, 1, 0, 1; 0, 0, 1, shift k e; 0, 0, 0, 1]
 private def same (a b : Matrix I I ℤ) := (List.finRange 4).all fun i =>
   (List.finRange 4).all fun j => decide (a i j=b i j)
 private lemma meq {a b : Matrix I I ℤ} (h : same a b = true) : a = b := by
