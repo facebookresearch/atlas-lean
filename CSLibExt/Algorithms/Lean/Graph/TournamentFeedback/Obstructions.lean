@@ -39,8 +39,10 @@ private def allTriangles (V : Finset (Fin n)) : List (Finset (Fin n)) :=
 three labels in a canonical order, independent of its cyclic starting point. The labels
 may be a proper subset of the ambient tournament.
 
-Source: Mnich, Vassilevska Williams and Végh, [Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3),
-for the triangle family. The finite enumeration and original-label representation are given here. -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop. 2.1, p.
+3](https://arxiv.org/pdf/1511.01137v1#page=3), for the triangle family. The finite enumeration
+and original-label representation are given here. -/
 def clauses (V : Finset (Fin n)) : List (List (Fin n)) :=
   (allTriangles R V).dedup.map (fun S => S.sort (· ≤ ·))
 
@@ -54,7 +56,9 @@ private lemma in_family {V : Finset (Fin n)} {B : List (Fin n)} : B ∈ clauses 
 /-- **Every clause has exactly three distinct input labels.** In particular the bounded
 search need never choose among more than three vertices at a branch.
 
-Source: original directed triangles of Mnich et al., [§2](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: original directed triangles of M. Mnich, V. Vassilevska Williams and L. A. Végh, *A
+7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
+[§2](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem clause_spec (t : IsTournament R) (V : Finset (Fin n)) {B} (m : B ∈ clauses R V) :
     B.Nodup ∧ B.length = 3 ∧ ∀ x ∈ B, x ∈ V := by
   obtain ⟨a,ha,b,hb,c,hc,⟨ab,bc,ca⟩,rfl⟩ := (in_family R).mp m
@@ -67,8 +71,10 @@ theorem clause_spec (t : IsTournament R) (V : Finset (Fin n)) {B} (m : B ∈ cla
 /-- **Hitting these finite clauses removes all cycles.** The constraints neither lose
 any triangle nor introduce obstructions from outside the current vertex set.
 
-Source: Mnich et al., [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3), instantiated
-here on the generated triangle family. -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop.
+2.1](https://arxiv.org/pdf/1511.01137v1#page=3), instantiated here on the generated triangle
+family. -/
 theorem hits_iff (t : IsTournament R) (V D : Finset (Fin n)) :
     Hits (clauses R V) D ↔ AcyclicOn R (V \ D) := by
   rw [deletion_iff t]; constructor
@@ -116,16 +122,20 @@ private lemma place_ok {V : Finset (Fin n)} (t : IsTournament R) (tr : IsTransit
 /-- **List the vertices in tournament order.** This is an executable certificate on an
 acyclic induced subtournament; it does not use an oracle for deciding closed walks.
 
-Source: topological order of a transitive tournament in Mnich et al.,
-[§2, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3); the insertion routine is given here. -/
+Source: topological order of a transitive tournament in M. Mnich, V. Vassilevska Williams and L.
+A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1
+(2015), [§2, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3); the insertion routine is given
+here. -/
 def ranking (V : Finset (Fin n)) : List (Fin n) := (V.sort (· ≤ ·)).foldr (place R) []
 
 /-- **The ranking certifies all surviving arcs.** Every original vertex in the set occurs
 exactly once. Between any earlier and later entries the arc points forward; in a tournament
 this precludes a backward arc.
 
-Source: Mnich et al., [§2](https://arxiv.org/pdf/1511.01137v1#page=3), for the equivalence
-with topological order; the concrete original-label witness is verified here. -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
+[§2](https://arxiv.org/pdf/1511.01137v1#page=3), for the equivalence with topological order; the
+concrete original-label witness is verified here. -/
 theorem ranking_spec (t : IsTournament R) (V : Finset (Fin n)) (ok : AcyclicOn R V) :
     (ranking R V).Perm (V.sort (· ≤ ·)) ∧ (ranking R V).Pairwise R := by
   have aux (l : List (Fin n)) (sub : ∀ x ∈ l, x ∈ V) (nd : l.Nodup) :

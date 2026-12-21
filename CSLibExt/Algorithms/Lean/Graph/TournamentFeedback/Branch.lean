@@ -30,8 +30,9 @@ variable {α : Type*} [DecidableEq α]
 /-- **Hit each listed obstruction.** A vertex subset must contain a member of every
 list; the empty family is vacuously hit. An empty obstruction cannot be hit.
 
-Source: triangle covering formulation of Mnich, Vassilevska Williams and Végh,
-[Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3), used here for general finite lists. -/
+Source: triangle covering formulation of M. Mnich, V. Vassilevska Williams and L. A. Végh, *A
+7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop.
+2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3), used here for general finite lists. -/
 @[expose] def Hits (L : List (List α)) (D : Finset α) := ∀ B ∈ L, ∃ x ∈ B, x ∈ D
 
 private def remaining (L : List (List α)) (x : α) := L.filter (fun B => decide (x ∉ B))
@@ -41,8 +42,9 @@ its vertices. Remove all obstructions it hits and continue with one less deletio
 first successful branch returns actual original labels; failure is distinct from an
 empty valid deletion.
 
-Source: branching derived here from the triangle characterization of Mnich et al.,
-[Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: branching derived here from the triangle characterization of M. Mnich, V. Vassilevska
+Williams and L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*,
+arXiv:1511.01137v1 (2015), [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 def bounded : ℕ → List (List α) → Option (Finset α)
   | _, [] => some ∅
   | 0, _::_ => none
@@ -52,8 +54,9 @@ def bounded : ℕ → List (List α) → Option (Finset α)
 It lies in any carrier containing these obstructions, so an isolate that appears nowhere
 is never needed by the algorithm.
 
-Source: witness invariant proved here for the covering problem in Mnich et al.,
-[Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: witness invariant proved here for the covering problem in M. Mnich, V. Vassilevska
+Williams and L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*,
+arXiv:1511.01137v1 (2015), [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem bounded_sound (k) (L : List (List α)) {D : Finset α} (ret : bounded k L = some D) :
     D.card ≤ k ∧ Hits L D ∧ ∀ V : Finset α, (∀ B ∈ L, ∀ x ∈ B, x ∈ V) → D ⊆ V := by
   induction k generalizing L D with
@@ -80,7 +83,8 @@ theorem bounded_sound (k) (L : List (List α)) {D : Finset α} (ret : bounded k 
 following a vertex of the first obstruction chosen by an arbitrary feasible competitor
 and erasing it from that competitor for the recursive call.
 
-Source: proved here from the covering formulation of Mnich et al.,
+Source: proved here from the covering formulation of M. Mnich, V. Vassilevska Williams and L. A.
+Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
 [Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem bounded_iff (k) (L : List (List α)) : (bounded k L).isSome ↔
     ∃ D : Finset α, D.card ≤ k ∧ Hits L D := by
@@ -105,8 +109,9 @@ theorem bounded_iff (k) (L : List (List α)) : (bounded k L).isSome ↔
 before larger ones. A success carries a minimum-cardinality transversal even among
 competitors that need not fit the supplied budget.
 
-Source: iterative deepening is applied here to the covering characterization in Mnich et al.,
-[Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: iterative deepening is applied here to the covering characterization in M. Mnich, V.
+Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in
+Tournaments*, arXiv:1511.01137v1 (2015), [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 def minimumUpTo (L : List (List α)) : ℕ → Option (Finset α)
   | 0 => bounded 0 L
   | k+1 => minimumUpTo L k <|> bounded (k+1) L
@@ -114,8 +119,9 @@ def minimumUpTo (L : List (List α)) : ℕ → Option (Finset α)
 /-- **Least-size witness from iterative deepening.** On success the deletion hits every
 obstruction and is no larger than any transversal. On failure none fits the budget.
 
-Source: exact search proof here for the triangle-hitting formulation in Mnich et al.,
-[Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: exact search proof here for the triangle-hitting formulation in M. Mnich, V. Vassilevska
+Williams and L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*,
+arXiv:1511.01137v1 (2015), [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem minimumUpTo_spec (L : List (List α)) (k) :
     (∀ D, minimumUpTo L k = some D → Hits L D ∧ D.card ≤ k ∧
       (∀ X : Finset α, Hits L X → D.card ≤ X.card) ∧

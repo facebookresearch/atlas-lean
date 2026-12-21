@@ -34,8 +34,10 @@ must be a tournament for this to minimize feedback deletions: a directed four-cy
 chords has no triangle to hit. Original labels are kept, and the empty input gives two empty
 witnesses.
 
-Source: the triangle reduction and the transitive remainder are Mnich et al.,
-[§2, Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). Exact branching is implemented here. -/
+Source: the triangle reduction and the transitive remainder are M. Mnich, V. Vassilevska
+Williams and L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*,
+arXiv:1511.01137v1 (2015), [§2, Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3).
+Exact branching is implemented here. -/
 def solve (V : Finset (Fin n)) : Finset (Fin n) × List (Fin n) :=
   let L := clauses R V; let bound := (packing L).flatten.toFinset
   let D := (minimumUpTo L bound.card).getD bound
@@ -46,8 +48,10 @@ no positive-length closed walk and achieves the smallest deletion size. The retu
 order lists every survivor exactly once with every arc pointing forward. Different
 optimal deletion sets may yield different orders.
 
-Source: ordinary minimum feedback vertex set in Mnich et al.,
-[§1, p. 1 and Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3); the optimizer is proved here. -/
+Source: ordinary minimum feedback vertex set in M. Mnich, V. Vassilevska Williams and L. A.
+Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
+[§1, p. 1 and Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3); the optimizer is
+proved here. -/
 theorem solve_spec (t : IsTournament R) (V : Finset (Fin n)) :
     let z := solve R V; let D := z.1; let l := z.2
     D ⊆ V ∧ AcyclicOn R (V \ D) ∧ l.Perm ((V \ D).sort (· ≤ ·)) ∧ l.Pairwise R ∧
@@ -70,8 +74,10 @@ theorem solve_spec (t : IsTournament R) (V : Finset (Fin n)) :
 Its size plus the deletion count is the size of the original carrier. Every other
 transitive subtournament on these labels has at most this many vertices.
 
-Source: complementary formulations noted by Mnich et al., [§2, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3).
-This theorem concerns a supplied tournament, not an extremal bound over all tournaments. -/
+Source: complementary formulations noted by M. Mnich, V. Vassilevska Williams and L. A. Végh, *A
+7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [§2, p.
+3](https://arxiv.org/pdf/1511.01137v1#page=3). This theorem concerns a supplied tournament, not
+an extremal bound over all tournaments. -/
 theorem largest_transitive (t : IsTournament R) (V : Finset (Fin n)) :
     let D := (solve R V).1
     (V \ D).card + D.card = V.card ∧ IsGreatest {k | ∃ U ⊆ V, IsTransitiveOn R U ∧ U.card = k}
@@ -89,7 +95,9 @@ theorem largest_transitive (t : IsTournament R) (V : Finset (Fin n)) :
 at or above the true minimum, including budget zero. There is no quantification over
 tournament completions or changes to arcs.
 
-Source: verified here using Mnich et al., [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: verified here using M. Mnich, V. Vassilevska Williams and L. A. Végh, *A
+7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop.
+2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem budget_iff (t : IsTournament R) (V : Finset (Fin n)) (k : ℕ) :
     (bounded k (clauses R V)).isSome ↔ (solve R V).1.card ≤ k := by
   rw [bounded_iff]; obtain ⟨sub,ac,_,_,best⟩ := solve_spec R t V
@@ -107,8 +115,9 @@ triangles lower-bounds the optimal deletion count; its vertex union is a feasibl
 bound of size at most three times the number packed. The exact optimizer need not equal
 that packing number.
 
-Source: certificate derived here from Mnich et al.,
-[Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3), not their approximation algorithm. -/
+Source: certificate derived here from M. Mnich, V. Vassilevska Williams and L. A. Végh, *A
+7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop.
+2.1](https://arxiv.org/pdf/1511.01137v1#page=3), not their approximation algorithm. -/
 theorem packing_bounds (t : IsTournament R) (V : Finset (Fin n)) :
     let P := packing (clauses R V); let D := (solve R V).1
     P.length ≤ D.card ∧ D.card ≤ P.flatten.toFinset.card ∧ P.flatten.toFinset.card ≤ 3*P.length ∧

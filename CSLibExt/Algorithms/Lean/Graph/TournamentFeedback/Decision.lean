@@ -46,8 +46,10 @@ private lemma tournament {i : FeedbackVertexSetDirectedInstance} (simple : Simpl
 not consulted by the optimizer. On a simple tournament the result consists of a minimum
 deletion and a permutation of all surviving labels in forward-arc order.
 
-Source: feedback and topological-order characterization in Mnich et al.,
-[§2, Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3); this is the directed-instance adapter. -/
+Source: feedback and topological-order characterization in M. Mnich, V. Vassilevska Williams and
+L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1
+(2015), [§2, Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3); this is the
+directed-instance adapter. -/
 def optimize (i : FeedbackVertexSetDirectedInstance) : Finset (Fin i.1) × List (Fin i.1) :=
   solve (arc i) univ
 
@@ -62,8 +64,10 @@ tournament, `FeedbackVertexSetDirectedFeasible` holds exactly when its budget is
 the returned deletion count. This equivalence also works at budget zero; positivity of the
 encoded decision instance's budget is a separate convention, not a graph hypothesis.
 
-Source: Mnich et al., [Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3), for triangle
-transversals. The equivalence with the existing positive-length walk predicate is proved here. -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop. 2.1, p.
+3](https://arxiv.org/pdf/1511.01137v1#page=3), for triangle transversals. The equivalence with
+the existing positive-length walk predicate is proved here. -/
 theorem feasible_iff (i : FeedbackVertexSetDirectedInstance) (simple : SimpleArcs i)
     (arcs : MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTournaments.IsTournament i) :
     FeedbackVertexSetDirectedFeasible i ↔ (optimize i).1.card ≤ i.2.2 := by
@@ -76,8 +80,10 @@ theorem feasible_iff (i : FeedbackVertexSetDirectedInstance) (simple : SimpleArc
 returned deletion hits every positive-length closed directed walk. The reported order
 covers exactly the complement and has all original arcs forward. No reversal of an arc is allowed.
 
-Source: topological order in Mnich et al., [§2](https://arxiv.org/pdf/1511.01137v1#page=3);
-this original-index certificate is verified here. -/
+Source: topological order in M. Mnich, V. Vassilevska Williams and L. A. Végh, *A
+7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
+[§2](https://arxiv.org/pdf/1511.01137v1#page=3); this original-index certificate is verified
+here. -/
 theorem optimize_spec (i : FeedbackVertexSetDirectedInstance) (simple : SimpleArcs i)
     (arcs : MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTournaments.IsTournament i) :
     let z := optimize i
@@ -102,8 +108,10 @@ private theorem graphOK_iff (i : FeedbackVertexSetDirectedInstance) : graphOK i 
 An invalid digraph returns `none`. A valid transitive tournament, including the empty
 tournament, returns `some` with no deletions. This optimizer does not reject a zero budget.
 
-Source: simple tournaments as in Mnich et al., [§2](https://arxiv.org/pdf/1511.01137v1#page=3).
-The validation mirrors the graph part of the existing directed instance. -/
+Source: simple tournaments as in M. Mnich, V. Vassilevska Williams and L. A. Végh, *A
+7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
+[§2](https://arxiv.org/pdf/1511.01137v1#page=3). The validation mirrors the graph part of the
+existing directed instance. -/
 def checked (i : FeedbackVertexSetDirectedInstance) : Option (Finset (Fin i.1) × List (Fin i.1)) :=
   if graphOK i then some (optimize i) else none
 
@@ -111,7 +119,8 @@ def checked (i : FeedbackVertexSetDirectedInstance) : Option (Finset (Fin i.1) �
 qualifying checked result and `0 < K ≤ n` are together equivalent to the original
 well-formedness and directed feedback-vertex feasibility for this tournament instance.
 
-Source: verified here from the triangle criterion in Mnich et al.,
+Source: verified here from the triangle criterion in M. Mnich, V. Vassilevska Williams and L. A.
+Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
 [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3), against the original instance. -/
 theorem checked_threshold (i : FeedbackVertexSetDirectedInstance) :
     ((0 < i.2.2 ∧ i.2.2 ≤ i.1) ∧ ∃ z, checked i = some z ∧ z.1.card ≤ i.2.2) ↔
@@ -132,8 +141,9 @@ valid tournament branch directly to depth `K`. If the budget suffices, return a 
 within it and the surviving order. Unlike `optimize`, this routine need not minimize the
 size of a successful witness. Invalid graph input never returns a certificate.
 
-Source: search derived here from the three-vertex obstructions of Mnich et al.,
-[Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: search derived here from the three-vertex obstructions of M. Mnich, V. Vassilevska
+Williams and L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*,
+arXiv:1511.01137v1 (2015), [Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 def withinBudget (i : FeedbackVertexSetDirectedInstance) :
     Option (Finset (Fin i.1) × List (Fin i.1)) :=
   if graphOK i then (bounded i.2.2 (clauses (arc i) univ)).map (fun D =>
@@ -143,7 +153,8 @@ def withinBudget (i : FeedbackVertexSetDirectedInstance) :
 validates graph data and then uses the original directed predicate, with no promise that
 the minimum is known to the caller. In particular a zero budget tests acyclicity.
 
-Source: verified here for the triangle criterion in Mnich et al.,
+Source: verified here for the triangle criterion in M. Mnich, V. Vassilevska Williams and L. A.
+Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
 [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem withinBudget_iff (i : FeedbackVertexSetDirectedInstance) :
     (withinBudget i).isSome ↔ (SimpleArcs i ∧
@@ -163,7 +174,8 @@ theorem withinBudget_iff (i : FeedbackVertexSetDirectedInstance) :
 uses at most the specified number of deletions and hits every positive-length closed walk.
 It lists every survivor, so the direction of each surviving arc can be checked by its indices.
 
-Source: the topological-order interpretation of Mnich et al.,
+Source: the topological-order interpretation of M. Mnich, V. Vassilevska Williams and L. A.
+Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015),
 [§2, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3), realized by the search certificate. -/
 theorem withinBudget_sound (i : FeedbackVertexSetDirectedInstance) {D order}
     (ret : withinBudget i = some (D, order)) : D.card ≤ i.2.2 ∧

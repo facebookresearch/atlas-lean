@@ -32,8 +32,9 @@ private def used (P : List (List α)) := P.flatten.toFinset
 already been used. The order chooses one maximal packing; no maximum-packing premise
 is required for the exact optimizer.
 
-Source: elementary bounds here from the triangle-hitting characterization of Mnich et al.,
-[Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: elementary bounds here from the triangle-hitting characterization of M. Mnich, V.
+Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in
+Tournaments*, arXiv:1511.01137v1 (2015), [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 def packing : List (List α) → List (List α)
   | [] => []
   | B::L => let P := packing L; if Disjoint B.toFinset (used P) then B::P else P
@@ -42,8 +43,9 @@ def packing : List (List α) → List (List α)
 obstructions, pairwise disjoint, and their union is a transversal. Every transversal
 has size at least the number packed. The union has at most three times that size bound.
 
-Source: bounds derived here for directed triangles in Mnich et al.,
-[§2 and Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: bounds derived here for directed triangles in M. Mnich, V. Vassilevska Williams and L.
+A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1
+(2015), [§2 and Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem packing_spec (L : List (List α)) (three : ∀ B ∈ L, B.length = 3) :
     let P := packing L
     P ⊆ L ∧ P.Pairwise (fun B C => Disjoint B.toFinset C.toFinset) ∧ Hits L P.flatten.toFinset ∧

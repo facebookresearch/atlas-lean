@@ -34,14 +34,17 @@ variable {n : ℕ} {R : Fin n → Fin n → Prop}
 /-- **Directed triangle in the original relation.** The last arc points back to the
 first vertex. For a tournament these three vertices are necessarily distinct.
 
-Source: Mnich, Vassilevska Williams and Végh, [Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop. 2.1, p.
+3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 @[expose] def Triangle (R : Fin n → Fin n → Prop) (a b c : Fin n) := R a b ∧ R b c ∧ R c a
 
 /-- **No positive-length closed walk in a surviving set.** This uses the original
 `IsDirectedCycle`, which allows the walk to repeat vertices, not just simple cycles.
 
-Source: feedback set and acyclic remainder in Mnich et al.,
-[§2, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: feedback set and acyclic remainder in M. Mnich, V. Vassilevska Williams and L. A. Végh,
+*A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [§2,
+p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 @[expose] def AcyclicOn (R : Fin n → Fin n → Prop) (U : Finset (Fin n)) :=
   ∀ m (f : Fin (m+2) → Fin n), IsDirectedCycle R m f → ¬ ∀ j, f j ∈ U
 
@@ -51,7 +54,9 @@ private theorem asymm (t : IsTournament R) {a b} (ab : R a b) : ¬R b a :=
 /-- **A transitive subtournament is exactly a triangle-free subtournament.** Completeness
 forces the third arc of any two-step path unless the reverse arc closes a triangle.
 
-Source: Mnich et al., [Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop. 2.1, p.
+3](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem transitive_iff (t : IsTournament R) (U : Finset (Fin n)) : IsTransitiveOn R U ↔
     ∀ a ∈ U, ∀ b ∈ U, ∀ c ∈ U, ¬ Triangle R a b c := by
   constructor
@@ -64,8 +69,10 @@ theorem transitive_iff (t : IsTournament R) (U : Finset (Fin n)) : IsTransitiveO
 In one direction a triangle gives the explicit walk `a,b,c,a`. In the other direction
 transitivity propagates the first arc along a closed walk and would force a loop.
 
-Source: Mnich et al., [§2 and Prop. 2.1, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3);
-the connection to the finite-index walk representation is proved here. -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [§2 and Prop. 2.1, p.
+3](https://arxiv.org/pdf/1511.01137v1#page=3); the connection to the finite-index walk
+representation is proved here. -/
 theorem acyclic_iff (t : IsTournament R) (U : Finset (Fin n)) :
     AcyclicOn R U ↔ IsTransitiveOn R U := by
   constructor
@@ -88,7 +95,9 @@ theorem acyclic_iff (t : IsTournament R) (U : Finset (Fin n)) :
 characterization works on any induced subset of the original tournament, not only on the
 full carrier.
 
-Source: Mnich, Vassilevska Williams and Végh, [Prop. 2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
+Source: M. Mnich, V. Vassilevska Williams and L. A. Végh, *A 7/3-Approximation for Feedback
+Vertex Sets in Tournaments*, arXiv:1511.01137v1 (2015), [Prop.
+2.1](https://arxiv.org/pdf/1511.01137v1#page=3). -/
 theorem deletion_iff (t : IsTournament R) (V D : Finset (Fin n)) : AcyclicOn R (V \ D) ↔
     ∀ a ∈ V, ∀ b ∈ V, ∀ c ∈ V, Triangle R a b c → a ∈ D ∨ b ∈ D ∨ c ∈ D := by
   rw [acyclic_iff t,transitive_iff t]; constructor
@@ -105,8 +114,10 @@ in a forward-pairwise list, the original tournament has the arc from the first t
 second exactly when their indices occur in that order. This also excludes loops at a
 listed vertex.
 
-Source: topological ordering of a transitive tournament in Mnich et al.,
-[§2, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3); the rank equivalence is proved here. -/
+Source: topological ordering of a transitive tournament in M. Mnich, V. Vassilevska Williams and
+L. A. Végh, *A 7/3-Approximation for Feedback Vertex Sets in Tournaments*, arXiv:1511.01137v1
+(2015), [§2, p. 3](https://arxiv.org/pdf/1511.01137v1#page=3); the rank equivalence is proved
+here. -/
 theorem arc_iff_idxOf (t : IsTournament R) {l : List (Fin n)} (fwd : l.Pairwise R)
     {a b} (ha : a ∈ l) (hb : b ∈ l) : R a b ↔ l.idxOf a < l.idxOf b := by
   have before {x y} (hx : x ∈ l) (hy : y ∈ l) (lt : l.idxOf x < l.idxOf y) : R x y := by
