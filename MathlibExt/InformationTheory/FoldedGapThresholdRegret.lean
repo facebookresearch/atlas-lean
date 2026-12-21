@@ -28,10 +28,8 @@ are attained, $R(x,3x/5)=4x^2/5$ and $R(x,1/2)=3(1/6-x)^2/2$. The point
 $a=1/(6(1+\sqrt{8/15}))\in(0,1/6)$ is the unique minimizer of $W$ on $[0,1/6]$, and there the
 two attaining values tie.
 
-Reading, not proved here: $L(x,d)$ is read as the sum of the two error probabilities of the test
-that thresholds the absolute difference of two independent unit-uniform observations at $1/2+x$,
-with one observation translated by $1/2+d$ under the alternative; $R$ is then the excess over
-the best offset $d/3$ for known $d$, and $a$ the minimax offset.
+Motivation: $L$ is motivated by the error sum of a threshold test on the absolute difference of
+two uniform observations; no test is defined here.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §7.3, p. 122, for minimizing the sum of binary testing errors, and §2.4,
