@@ -17,6 +17,8 @@ infinitely often.
 - [Prime pairs with any fixed positive even gap](fixed-gap-prime-reciprocal-sum.md), not necessarily consecutive primes.
 - [Sophie Germain primes](sophie-germain-reciprocal-sum.md), and consequently safe primes.
 - [Primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md), for coprime $a, b > 0$ with $ab$ even: Wagstaff's general theorem behind the two entries above.
+- [Upper bound for linear prime pairs](upper-bound-for-linear-prime-pairs.md)
+- [Summation by parts on a half-open interval](summation-by-parts-on-a-half-open-interval.md)
 
 ## Divisor conditions and perfect powers
 
