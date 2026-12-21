@@ -47,4 +47,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=96), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.4, (2.71), printed p. 83, for the resolvent convention $R_A(z)=(A-zI)^{-1}$. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=96), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.4, (2.71), printed p. 83, for the resolvent convention $R_A(z)=(A-zI)^{-1}$.
+
+- N. I. Achieser, *Theory of Approximation*, translated by C. J. Hyman, Ungar (1956), Chapter II, §37, pp. 58–60: Chebyshev’s extremal polynomial of degree at most $m$ for the reciprocal on the real interval, its alternation and its least error. The polynomial on this page is the same best real approximant by uniqueness under equioscillation.
+
+The extension to polynomials with complex coefficients and the worst-case operator-norm conclusions are derived here.
