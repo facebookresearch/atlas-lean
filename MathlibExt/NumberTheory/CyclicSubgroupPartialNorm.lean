@@ -36,7 +36,7 @@ one-cocycle $f$, the restriction of $f$ to $H$ takes the value $N(f(s))$ at $s^d
 $\sum_{i<\operatorname{ord}(s)/d}(s^d)^i\,N(f(s))=0$. For one-cocycles $f,g$, the restrictions
 of their classes to $H^1(H,A)$ are equal if and only if $N(f(s))-N(g(s))=s^d a-a$ for some
 $a\in A$. The hypothesis that $s$ generates $G$ matches the source's setting; the proof does
-not use it, and the statement holds for any $s$ in a finite group.
+not use it.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
 v4.03, II, Example 1.20, p. 66 and Example 1.27(b), p. 69. Milne gives the value at a power
