@@ -423,18 +423,6 @@ theorem bounds_of_not_isSentinel {v : List α} (hv : ¬IsSentinel S k v) {s : Li
   by_contra hc
   exact hv (isSentinel_iff.mpr ⟨s, hs, i, hi, by omega, h⟩)
 
--- The `k`-mer that follows `u` in a string of `S` is the only out-neighbour of `u`.
-theorem window_succ_eq {u w : List α} (hu : outDeg S k u ≤ 1) (huw : (u, w) ∈ edges S k)
-    {s : List α} (hs : s ∈ S) {i : ℕ} (hi : i + k + 1 ≤ s.length) (h : (s.drop i).take k = u) :
-    (s.drop (i + 1)).take k = w :=
-  eq_of_outDeg_le_one hu (mem_edges.mpr ⟨s, hs, i, hi, h, rfl⟩) huw
-
--- The `k`-mer that precedes `v` in a string of `S` is the only in-neighbour of `v`.
-theorem window_pred_eq {v w : List α} (hv : inDeg S k v ≤ 1) (hwv : (w, v) ∈ edges S k)
-    {s : List α} (hs : s ∈ S) {i : ℕ} (hi : i + k + 1 ≤ s.length)
-    (h : (s.drop (i + 1)).take k = v) : (s.drop i).take k = w :=
-  eq_of_inDeg_le_one hv (mem_edges.mpr ⟨s, hs, i, hi, rfl, h⟩) hwv
-
 -- No nonempty set of vertices that are not junctions contains an in-neighbour of each of its
 -- elements: following in-neighbours backwards along a string reaches its first `k`-mer, a
 -- sentinel.
@@ -451,7 +439,8 @@ theorem false_of_inNeighbour_closed {c : List (List α)} (hne : c ≠ [])
     | succ i ih =>
       intro s hs hi hmem
       obtain ⟨hnj, u, hu, huv⟩ := hc _ hmem
-      have hu' := window_pred_eq (degrees_of_not_isJunction hnj).1 huv hs (by omega) rfl
+      have hu' := eq_of_inDeg_le_one (degrees_of_not_isJunction hnj).1
+        (mem_edges.mpr ⟨s, hs, i, by omega, rfl, rfl⟩) huv
       exact ih s hs (by omega) (hu' ▸ hu)
   obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil c hne
   obtain ⟨s, hs, i, hi, rfl⟩ := mem_vertices.mp (hvert v hv)
@@ -773,8 +762,9 @@ theorem IsMaximalNonBranchingPath.exists_window {p : List (List α)}
       have hnj := hinner (l + 1) (by omega) (by omega)
       obtain ⟨-, hlt⟩ := bounds_of_not_isSentinel (degrees_of_not_isJunction hnj).2.2 hs hb he
       refine ⟨by omega, ?_⟩
-      have := window_succ_eq (degrees_of_not_isJunction hnj).2.1
-        (hp.isPath.edge (l + 1) (l + 2) rfl (by omega)) hs (by omega) he
+      have := eq_of_outDeg_le_one (degrees_of_not_isJunction hnj).2.1
+        (mem_edges.mpr ⟨s, hs, i + l + 1, by omega, he, rfl⟩)
+        (hp.isPath.edge (l + 1) (l + 2) rfl (by omega))
       rw [← this]
       congr 2
   refine ⟨s, hs, i, by have := (key (p.length - 2) (by omega)).1; omega, fun l hl => ?_⟩
