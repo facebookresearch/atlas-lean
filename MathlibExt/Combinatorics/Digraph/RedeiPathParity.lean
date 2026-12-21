@@ -35,14 +35,16 @@ variable {V : Type*} [DecidableEq V]
 successive pair is a forward arc. With no repeated labels these are paths on precisely the
 indicated vertices, counted as ordered lists (not modulo reversal or cyclic rotation).
 
-Source: Schweser, Stiebitz and Toft, [*The Tournament Theorem of Rédei revisited*, §1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 @[expose] public def paths (D : Digraph V) [DecidableRel D.Adj] (l : List V) : Finset (List V) :=
     l.permutations'.toFinset.filter (fun w => w.IsChain D.Adj)
 
 /-- **Membership in the directed path count.** A listing is counted precisely when it uses
 the inventory with the right multiplicities and follows the given orientation at every step.
 
-Source: Schweser–Stiebitz–Toft, [§1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 public theorem mem_paths (D : Digraph V) [DecidableRel D.Adj] {l w : List V} :
     w ∈ paths D l ↔ w.Perm l ∧ w.IsChain D.Adj := by
   simp [paths, List.mem_permutations']
@@ -252,7 +254,8 @@ number of directed spanning paths following a relation has the same parity as th
 using only absent arcs. Loops do not affect the count. Both sides count the empty list once.
 
 Source: C. Berge, *Graphes et hypergraphes*, Dunod, 1970 (not read; unverified), as Berge's Stronger
-Theorem; Schweser–Stiebitz–Toft, [Thm. 1.2, p. 2; §§2–4, pp. 3–5](https://arxiv.org/pdf/2510.10659v2#page=2); arcwise complement: reverse oriented pairs and exchange bidirected and missing pairs. -/
+Theorem; T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [Thm. 1.2, p. 2; §§2–4, pp. 3–5](https://arxiv.org/pdf/2510.10659v2#page=2); arcwise complement: reverse oriented pairs and exchange bidirected and missing pairs. -/
 public theorem complement_parity (D : Digraph V) [DecidableRel D.Adj] (l : List V) (nd :
     l.Nodup) : (paths D l).card ≡ (paths (⟨fun x y => ¬D.Adj x y⟩ : Digraph V) l).card [MOD 2] := by
   classical
@@ -312,7 +315,8 @@ private lemma rev_paths (D : Digraph V) [DecidableRel D.Adj] (l : List V) : (pat
 disagree on many pairs. If their union allows both directions of a disputed pair and their
 intersection allows neither, the two resulting Hamilton-path counts agree modulo two.
 
-Source: Schweser–Stiebitz–Toft, [Thm. 1.2, p. 2 and §4, p. 5](https://arxiv.org/pdf/2510.10659v2#page=5), complete mixed graph specialization. -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [Thm. 1.2, p. 2 and §4, p. 5](https://arxiv.org/pdf/2510.10659v2#page=5), complete mixed graph specialization. -/
 public theorem union_inter_parity (D E : Digraph V) [DecidableRel D.Adj] [DecidableRel E.Adj]
     (l : List V) (nd : l.Nodup)
     (t : IsTournament D) (s : IsTournament E) :
@@ -351,7 +355,8 @@ private lemma once {w : List V} (nd : w.Nodup) {a b x y z v : V} (xy : Uses w x 
 two tournaments agreeing outside one unordered pair. Paths allowed by their union belong to
 at least one of them: a simple vertex listing cannot traverse the pair in both directions.
 
-Source: Schweser–Stiebitz–Toft, [§1, p. 2, reduction by an edge reversal](https://arxiv.org/pdf/2510.10659v2#page=2). -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 2, reduction by an edge reversal](https://arxiv.org/pdf/2510.10659v2#page=2). -/
 public theorem reversal_parity (D E : Digraph V) [DecidableRel D.Adj] [DecidableRel E.Adj] (l :
     List V) (nd : l.Nodup)
     (t : IsTournament D) (s : IsTournament E) (a b : V) (away : ∀ x y, ¬(x = a ∧ y = b ∨ x = b ∧
@@ -440,7 +445,8 @@ private lemma same_paths {D E : Digraph V} [DecidableRel D.Adj] [DecidableRel E.
 unordered pair at a time. Only pairs from the inventory matter, so the proof also works
 on any finite induced subtournament of a larger vertex type.
 
-Source: Schweser–Stiebitz–Toft, [§1, p. 2](https://arxiv.org/pdf/2510.10659v2#page=2), passage from arc reversals to the transitive tournament. -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 2](https://arxiv.org/pdf/2510.10659v2#page=2), passage from arc reversals to the transitive tournament. -/
 public theorem tournament_parity_invariant (D E :
     Digraph V) [DecidableRel D.Adj] [DecidableRel E.Adj] (t : IsTournament D) (s : IsTournament E)
       (l : List V) (nd : l.Nodup) : (paths D l).card ≡ (paths E l).card [MOD 2] := by
@@ -482,7 +488,8 @@ inventory, orienting arcs by first position forces the sole listing to be that i
 With repeated labels the count can instead be zero.
 This is the reference count for the oddness theorem.
 
-Source: Schweser–Stiebitz–Toft, [§1, p. 2](https://arxiv.org/pdf/2510.10659v2#page=2), transitive tournament case. -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 2](https://arxiv.org/pdf/2510.10659v2#page=2), transitive tournament case. -/
 public theorem unique_increasing (D : Digraph V) [DecidableRel D.Adj] (l : List V) (nd :
     l.Nodup) (forward : ∀ x ∈ l, ∀ y ∈ l, D.Adj x y ↔ l.idxOf x < l.idxOf y) : paths D l = {l} := by
   ext w; rw [mem_paths, mem_singleton]; constructor
@@ -500,7 +507,9 @@ the number of directed Hamilton paths of the induced tournament is odd. In parti
 is positive; neither strong connectivity nor an orientation outside the tournament axiom
 is needed. A singleton contributes one listing; the empty inventory has the empty listing.
 
-Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43 (not read; unverified); Schweser, Stiebitz and Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43
+(not read; unverified); T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei
+revisited*, arXiv:2510.10659v2 (2026), [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 public theorem odd_paths (D : Digraph V) [DecidableRel D.Adj] (t : IsTournament D) (l : List V)
     (nd : l.Nodup) : Odd (paths D l).card := by
   let E := reference D l; have h := tournament_parity_invariant D E t (reference_tourn t l) l nd
@@ -511,7 +520,8 @@ omit [DecidableEq V] in
 /-- **A Hamilton path on the original tournament labels.** Odd cardinality gives a listing
 of the entire inventory using every label once and following a directed edge at every step.
 
-Source: Schweser–Stiebitz–Toft, [§1, p. 2](https://arxiv.org/pdf/2510.10659v2#page=2), existence consequence. -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 2](https://arxiv.org/pdf/2510.10659v2#page=2), existence consequence. -/
 public theorem exists_path (D : Digraph V) (t : IsTournament D) (l : List V) (nd : l.Nodup) :
     ∃ w : List V, w.Perm l ∧ w.IsChain D.Adj := by
   classical
@@ -522,7 +532,9 @@ public theorem exists_path (D : Digraph V) (t : IsTournament D) (l : List V) (nd
 on `Fin n` implies odd cardinality for actual directed Hamilton paths; the statement counts
 orders and does not depend on choosing or fixing a list of score values.
 
-Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43 (not read; unverified); Schweser–Stiebitz–Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43
+(not read; unverified); T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei
+revisited*, arXiv:2510.10659v2 (2026), [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 public theorem boolean_tournament {n : ℕ} (T : Fin n → Fin n → Bool) (h :
     MathlibExt.GraphTheory.TournamentScoreSequenceWanted.IsTournament T) : Odd (paths
       (Digraph.mk' T) (List.finRange n)).card := by
@@ -586,7 +598,8 @@ private lemma split_tails (D : Digraph V) [DecidableRel D.Adj] {S : Finset V} (l
 it from the remaining inventory. The empty remainder contributes one way to stop. Fuel at
 least the size of the remaining set suffices; the recursion does not construct permutations.
 
-Source: Schweser–Stiebitz–Toft, [§1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1), first-step counting recurrence derived from the directed path definition. -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1), first-step counting recurrence derived from the directed path definition. -/
 @[expose] public def completions (D : Digraph V) [DecidableRel D.Adj] : ℕ → Finset V → V → ℕ
   | 0, S, _ => if S = ∅ then 1 else 0
   | n + 1, S, a => if S = ∅ then 1 else ∑ b ∈ S.filter (D.Adj a), completions D n (S.erase b) b
@@ -596,7 +609,8 @@ remaining set, the count equals the number of tails using each remaining label o
 following forward arcs from the chosen start. The start must lie outside the remainder
 for the *whole* listing to be simple; the function does not check this.
 
-Source: Schweser–Stiebitz–Toft, [§1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1); finite enumeration refinement derived here. -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, p. 1](https://arxiv.org/pdf/2510.10659v2#page=1); finite enumeration refinement derived here. -/
 public theorem completions_spec (D : Digraph V) [DecidableRel D.Adj] (n : ℕ) (S : Finset V) (a :
     V) (cap : S.card ≤ n) : completions D n S a = (S.toList.permutations'.toFinset.filter
       (fun w => (a :: w).IsChain D.Adj)).card := by
@@ -616,7 +630,8 @@ public theorem completions_spec (D : Digraph V) [DecidableRel D.Adj] (n : ℕ) (
 repeated labels, sum over each first vertex and erase it before counting its completions.
 The result equals the number of directed listings of the inventory.
 
-Source: Schweser–Stiebitz–Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1); endpoint-refined count derived here. -/
+Source: T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei revisited*,
+arXiv:2510.10659v2 (2026), [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1); endpoint-refined count derived here. -/
 public theorem first_sum (D : Digraph V) [DecidableRel D.Adj] {l : List V} (nd : l.Nodup) (live :
     l ≠ []) :
     (paths D l).card = ∑ a ∈ l.toFinset, completions D l.length (l.toFinset.erase a) a := by
@@ -659,7 +674,9 @@ omit [DecidableEq V] in
 vertex lists that visit every vertex exactly once, with no inventory, endpoints, ordering
 or decidability instances supplied by the caller. The empty vertex type has one empty path.
 
-Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43 (not read; unverified); Schweser, Stiebitz and Toft, [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
+Source: L. Rédei, "Ein kombinatorischer Satz", Acta Sci. Math. (Szeged) 7 (1934), 39–43
+(not read; unverified); T. Schweser, M. Stiebitz and B. Toft, *The Tournament Theorem of Rédei
+revisited*, arXiv:2510.10659v2 (2026), [§1, pp. 1–2](https://arxiv.org/pdf/2510.10659v2#page=1). -/
 public theorem odd_hamilton_paths [Finite V] (D : Digraph V) (t : IsTournament D) :
     Odd (Nat.card {w : List V // w.Nodup ∧ (∀ v, v ∈ w) ∧ w.IsChain D.Adj}) := by
   classical
