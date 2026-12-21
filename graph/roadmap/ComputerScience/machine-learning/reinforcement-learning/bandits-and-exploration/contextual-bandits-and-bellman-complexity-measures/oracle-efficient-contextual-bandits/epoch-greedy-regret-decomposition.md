@@ -10,7 +10,7 @@ $$
 T R_\star-\mathbb E\left[\sum_{t=1}^T r_{t,A_t}\right]\le L+\sum_{\ell=1}^L\mu_\ell+T\sum_{\ell=1}^L\Pr(S_\ell<n_\ell).
 $$
 
-The product $S_\ell G_\ell$ is averaged jointly; it need not factor for adaptive lengths.
+The product $S_\ell G_\ell$ is averaged jointly; it need not factor for adaptive lengths. [Epoch-greedy regret with sample-dependent exploitation counts](epoch-greedy-regret-by-epochs.md) states the bound for an arbitrary nonempty policy class and real thresholds $n_\ell$.
 
 **Proof outline.** Whether a round starts an epoch is determined before the new context and reward vector are drawn. Conditioning on the past at each start therefore gives a fresh uniform exploration observation with the same law, so the $Z_j$ are i.i.d. even when the lengths depend on them. For each round $t$, let $g_t=R_\star-\mathbb E[r_{t,A_t}\mid\mathcal F_{t-1}]$, where $\mathcal F_{t-1}$ is the history of outcomes and arm randomization through round $t-1$. By construction, on an exploitation round of epoch $\ell$ this equals $G_\ell\ge0$; on an exploration round it is at most one. Expected regret is $\mathbb E[\sum_{t=1}^T g_t]$.
 

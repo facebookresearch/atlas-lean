@@ -5,6 +5,11 @@ Contextual bandits with policy classes and regression oracles: Exp4 for expert a
 [The Exp4 algorithm](../../multi-armed-bandits/oblivious-adversarial-bandit-model/exp4.md) combines the experts' advice and mixes it with uniform exploration. [Expected regret of Exp4 against the best expert](../../multi-armed-bandits/oblivious-adversarial-bandit-model/exp4-regret-against-the-best-expert.md) gives the bound for a fixed mixing parameter.
 
 - [Epoch-greedy contextual bandits](epoch-greedy-contextual-bandits.md)
+- [Expected regret in contextual bandits with side information](expected-regret-with-side-information.md)
+- [The epoch-greedy algorithm](epoch-greedy-algorithm.md)
+- [Exploitation cost of an epoch](epoch-greedy-exploitation-cost.md)
+- [Epoch-greedy regret with sample-dependent exploitation counts](epoch-greedy-regret-by-epochs.md)
+- [Epoch-greedy regret with deterministic exploitation counts](epoch-greedy-deterministic-counts.md)
 - [Second moment of an importance-weighted arm reward](importance-weighted-arm-second-moment.md)
 - [Exp4 estimates each expert's reward without bias](exp4-unbiased-expert-estimate.md)
 - [Log-weight bounds for Exp4](exp4-log-weight-bounds.md)

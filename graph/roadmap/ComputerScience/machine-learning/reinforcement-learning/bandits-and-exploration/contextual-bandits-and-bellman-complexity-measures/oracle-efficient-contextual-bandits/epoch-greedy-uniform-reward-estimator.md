@@ -14,7 +14,13 @@ $$
 
 In particular, $\mathbb E[Y_h]=R(h)$ and $\mathbb E[Y_h^2]\le K R(h)\le K$.
 
+For each arm $b$, the constant policy with value $b$ gives the estimate $Y_b=K r_A\mathbf 1_{\{A=b\}}$ of the reward of that arm, and $\mathbb E[Y_b\mid X]=\mathbb E[r_b\mid X]$ almost surely.
+
 **Proof.** Given $(X,\mathbf r)$, only the draw $A=h(X)$ contributes to either moment, and it has probability $1/K$. Averaging the identities and using $u^2\le u$ for $u\in[0,1]$ gives the unconditional bounds. Taking a constant policy and conditioning again on $X$ gives the arm-wise unbiasedness identity.
+
+## Depends on
+
+- [Conditional expectation given a σ-field](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Sources
 
