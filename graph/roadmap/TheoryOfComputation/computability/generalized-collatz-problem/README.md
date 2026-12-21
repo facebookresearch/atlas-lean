@@ -3,6 +3,8 @@
 Iteration of piecewise affine maps of the natural numbers and of Fractran programs, and the arithmetical complexity of deciding whether every orbit reaches 1 or halts.
 
 - [Collatz functions](problem-2.md)
+- [Conway functions](conway-functions.md)
+- [Stopping of Conway functions is undecidable](stopping-of-conway-functions-is-undecidable.md)
 - [Fractran programs](fractran-programs.md)
 - [Uniform halting from every configuration of a single-tape machine](all-configuration-halting-on-one-tape.md)
 - [Fractran simulation with halting from arbitrary starting values](fractran-simulation-from-arbitrary-inputs.md)
