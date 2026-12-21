@@ -57,11 +57,7 @@ For the binary sequence space and any nontrivial discrete target, the compact-op
 space is discrete. In the topology of pointwise convergence no coloring is isolated. The
 two spaces are not homeomorphic, even without fixing the underlying functions.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem cantor_contrast (D : Type*) [TopologicalSpace D] [DiscreteTopology D] [Nontrivial D] :
     DiscreteTopology C(Cantor, D) ∧ (∀ p : PMap Cantor D, ¬ IsOpen ({p} : Set (PMap Cantor D))) ∧
       IsEmpty (C(Cantor, D) ≃ₜ PMap Cantor D) := by
@@ -84,11 +80,7 @@ On the product of the binary sequence space and the usual real line, the compact
 height zero meets every nonempty clopen subset. For any nontrivial discrete target, the
 compact-open mapping space is discrete, although no compact subset is dense in the source.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem cylinder_contrast (D : Type*) [TopologicalSpace D] [DiscreteTopology D] [Nontrivial D] :
     DiscreteTopology C(Cantor × ℝ, D) ∧ ¬ ∃ K : Set (Cantor × ℝ), IsCompact K ∧ Dense K := by
   constructor

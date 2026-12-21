@@ -46,11 +46,7 @@ Let the discrete target have at least two points. A set meets every nonempty clo
 source exactly when agreement on it with one prescribed continuous map forces equality with
 that map. In particular the answer is independent of the prescribed map.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem hitting_iff [DiscreteTopology D] [Nontrivial D] (f : C(X, D)) (K : Set X) :
     Hits K ↔ ∀ g : C(X, D), EqOn g f K → g = f := by
   constructor
@@ -73,11 +69,7 @@ lemma hits_components [Finite (ConnectedComponents X)] {F : Set X} :
 There exists a finite set of points meeting every nonempty clopen set if and only if the
 space has finitely many connected components. No separation or local connectedness is assumed.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem finite_hitting (X : Type*) [TopologicalSpace X] :
     (∃ F : Set X, F.Finite ∧ Hits F) ↔ Finite (ConnectedComponents X) := by
   classical

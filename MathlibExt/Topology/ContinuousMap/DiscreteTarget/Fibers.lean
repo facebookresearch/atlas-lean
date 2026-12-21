@@ -37,11 +37,7 @@ lemma fibers_injective : Injective (fibers (X := X) (D := D)) := by
 With a finite discrete target having at least two points, there are at most countably many
 continuous maps if and only if the source has at most countably many clopen subsets.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem countable_iff [Finite D] [Nontrivial D] : Countable C(X, D) ↔ Countable (Clopens X) := by
   constructor
   · intro h
@@ -54,11 +50,7 @@ For any fixed finite discrete target with at least two points, the set of contin
 from the binary sequence space is countably infinite. This is a statement about the common
 underlying set of the pointwise and compact-open mapping spaces.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem cantor_count (D : Type*) [TopologicalSpace D] [DiscreteTopology D] [Finite D]
     [Nontrivial D] :
     Countable C(Cantor, D) ∧ Infinite C(Cantor, D) := by

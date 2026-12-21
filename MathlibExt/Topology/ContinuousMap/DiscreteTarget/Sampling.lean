@@ -25,11 +25,7 @@ variable {X : Type*} [TopologicalSpace X] [Finite (ConnectedComponents X)]
 Every finite set that meets every nonempty clopen subset has at least as many elements as
 there are connected components. A set of exactly this size suffices.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem optimal_samples (X : Type*) [TopologicalSpace X] [Finite (ConnectedComponents X)] :
     (∀ F : Set X, F.Finite → Hits F → Nat.card (ConnectedComponents X) ≤ Nat.card F) ∧
     ∃ F : Set X, F.Finite ∧ Hits F ∧ Nat.card F = Nat.card (ConnectedComponents X) := by

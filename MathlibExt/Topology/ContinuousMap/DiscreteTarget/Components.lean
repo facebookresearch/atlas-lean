@@ -30,11 +30,7 @@ space is equivalent to choosing its value independently on each component. The i
 a coloring back along the component projection. In particular this works for finitely many
 components and a discrete target.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 @[expose]
 def colorChart (X D : Type*) [TopologicalSpace X] [TopologicalSpace D] [TotallyDisconnectedSpace D]
     [DiscreteTopology (ConnectedComponents X)] : C(X, D) ≃ (ConnectedComponents X → D) where

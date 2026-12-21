@@ -37,11 +37,7 @@ At a continuous map to a discrete space, every compact-open neighborhood contain
 agreeing with it on some compact set. Conversely, each such agreement condition is an open
 neighborhood. The source need not be Hausdorff or locally compact.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem compact_basis (f : C(X, D)) : (𝓝 f).HasBasis IsCompact
     (fun K : Set X => {g : C(X, D) | EqOn g f K}) := by
   let u : UniformSpace D := UniformSpace.replaceTopology (⊥ : UniformSpace D)
@@ -56,11 +52,7 @@ Let the target be discrete with at least two points. A continuous map is isolate
 compact-open topology exactly when some compact subset of its source meets every nonempty
 clopen set. The subset need not be dense in the source.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
--/
+Source: derived here. -/
 theorem compact_isolated [Nontrivial D] (f : C(X, D)) :
     IsOpen ({f} : Set C(X, D)) ↔ ∃ K : Set X, IsCompact K ∧ Hits K := by
   rw [isOpen_iff_mem_nhds,Set.forall_mem_singleton, (compact_basis f).mem_iff]
