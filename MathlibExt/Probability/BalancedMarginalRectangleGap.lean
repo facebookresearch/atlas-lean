@@ -36,12 +36,12 @@ p. 169. Vadhan describes combinatorial rectangles and defines distinguishing adv
 score uses two possible row labels. -/
 noncomputable def gap (d : Bool → Y → ℝ) (R : Finset Bool) (S : Finset Y) := ∑ b ∈ R,∑ y ∈ S,d b y
 
-/-- **Matched marginals halve the best rectangle advantage.** Let the differences
-of two bit-by-label tables sum to zero in each row and each column. The largest absolute
-rectangle gap is exactly half the unrestricted total variation. It is attained by one
-row and that row's positive columns. For the false row, attaining the positive signed
-optimum is equivalent to including every strictly positive entry and no strictly negative
-entry. Zeros are free. When all discrepancies vanish every rectangle is optimal.
+/-- **Matched marginals halve the best rectangle advantage on a bit-by-label table.** Let the
+differences of two bit-by-label tables sum to zero in each row and each column. The largest absolute
+rectangle gap is exactly half the unrestricted total variation. It is attained by one row and that
+row's positive columns. For the false row, attaining the positive signed optimum is equivalent to
+including every strictly positive entry and no strictly negative entry. Zeros are free. When all
+discrepancies vanish every rectangle is optimal.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.1.1, Definition 7.1, p. 214; §8.2.1, combinatorial rectangles, p. 292; §6.1.1, Definition 6.2,
