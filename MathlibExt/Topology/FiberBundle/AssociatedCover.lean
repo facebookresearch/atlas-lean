@@ -20,8 +20,8 @@ of the action on the fiber, and no finiteness is required of the group.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  author's online edition, §3.G, pp. 322–323, and §4.G, p. 458.
+* [A. Hatcher, *Algebraic Topology*
+  (§3.G, pp. 322–323; §4.G, p. 458)][hatcher2022online] (not read; unverified).
 -/
 
 public noncomputable section
@@ -35,9 +35,10 @@ $E$ and $F$, identify $(e,y)$ with $(ge,gy)$ in $E\times F$ and use the quotient
 When $E$ is contractible and carries a covering-space action, the result is a model of the
 Borel construction for $F$. Both actions are left actions; the second coordinate is not inverted.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, pp. 322–323 and §4.G, p. 458. The same diagonal quotient
-for a possibly noncontractible principal cover is used here. -/
+The same diagonal quotient for a possibly noncontractible principal cover is used here.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§3.G, pp. 322–323; §4.G, p. 458)][hatcher2022online] (not read; unverified). -/
 abbrev Total := MulAction.orbitRel.Quotient G (E × F)
 
 variable {E F} in
@@ -59,9 +60,11 @@ covering for a group $G$. Let $G$ act on $F$ by homeomorphisms. Then the diagona
 quotient map $E\times F\to(E\times F)/G$ is itself a quotient covering for $G$,
 even if the action on $F$ has stabilizers. No local compactness or separation is assumed.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, pp. 322–323, for the free replacement by a contractible
-cover. The extension to any quotient cover is derived here. -/
+The source gives the free replacement by a contractible cover; the extension to any quotient
+cover is derived here.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§3.G, pp. 322–323)][hatcher2022online] (not read; unverified). -/
 theorem diagonal_cover : IsQuotientCoveringMap (fun z : E × F ↦ point G z.1 z.2) G := by
   let := hp.toContinuousConstSMul
   refine { isQuotientMap_quotient_mk' with
@@ -76,9 +79,10 @@ theorem diagonal_cover : IsQuotientCoveringMap (fun z : E × F ↦ point G z.1 z
 and a space $F$ with a left action of its group, the diagonal orbit of $(e,y)$ projects
 to $p(e)$. This is a continuous map from the associated space to the base of the cover.
 
-Source: Derived here for the diagonal quotient of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §3.G, p. 323 and §4.G, p. 458. -/
+This is derived here for the diagonal quotient of the source.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§3.G, p. 323; §4.G, p. 458)][hatcher2022online] (not read; unverified). -/
 def projection : C(Total G E F, B) where
   toFun := Quotient.lift (fun z : E × F ↦ p z.1) (fun _ _ ⟨g, h⟩ ↦
     (congrArg p (congrArg Prod.fst h)).symm.trans (hp.map_smul g))
@@ -132,9 +136,11 @@ and a continuous section $s:U\to E$. Sending $(u,y)$ to $[s(u),y]$ gives a homeo
 from $U\times F$ onto the inverse image of $U$ in the associated bundle. The fiber can
 be any space acted on by the group by homeomorphisms, and can even be empty.
 
-Source: These local charts are derived here from the covering slices of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Proposition 1.40, p. 72, applied to the diagonal quotient on p. 323. -/
+These local charts are derived here from the source's covering slices, applied to its
+diagonal quotient.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§1.3, Proposition 1.40, p. 72; §3.G, p. 323)][hatcher2022online] (not read; unverified). -/
 theorem exists_chart (b : B) : ∃ U : Set B, IsOpen U ∧ b ∈ U ∧ ∃ s : C(U, E),
     (∀ u, p (s u) = u.val) ∧ ∃ h : U × F ≃ₜ (projection (F := F) hp) ⁻¹' U,
       ∀ u y, (h (u, y)).val = point G (s u) y := by
@@ -192,9 +198,10 @@ the map $(e,y)\mapsto(e,[e,y])$ identifies $E\times F$ homeomorphically with the
 pullback of the associated projection along $p$. In particular, fixing the covering
 lift $e$ specifies a unique fiber coordinate $y$.
 
-Source: This pullback trivialization is derived here for the construction in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.3, pp. 69–70 and §3.G, p. 323. -/
+This pullback trivialization is derived here for the source's construction.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§1.3, pp. 69–70; §3.G, p. 323)][hatcher2022online] (not read; unverified). -/
 def pullbackChart : E × F ≃ₜ Pullback (F := F) hp where
   toEquiv := markEquiv hp
   continuous_toFun := (continuous_fst.prodMk (diagonal_cover (F := F) hp).continuous).subtype_mk _
@@ -242,9 +249,10 @@ sections of $(E\times F)/G\to B$ correspond bijectively to continuous maps $f:E\
 $f(ge)=g f(e)$. The section associated to $f$ sends $p(e)$ to $[e,f(e)]$. No assumption
 that $F$ is discrete, contractible or acted on freely is needed.
 
-Source: This section correspondence is derived here for A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §3.G, p. 323, using the diagonal left-action convention. -/
+This section correspondence is derived here, using the diagonal left-action convention.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§3.G, p. 323)][hatcher2022online] (not read; unverified). -/
 def sectionsEquiv : {f : C(E, F) // ∀ g : G, ∀ e, f (g • e) = g • f e} ≃
     {s : C(B, Total G E F) // ∀ b, projection hp (s b) = b} := by
   let read (s : {s : C(B, Total G E F) // ∀ b, projection hp (s b) = b}) : C(E, F) :=
@@ -271,9 +279,10 @@ covering for $G$, and let $G$ act on the left on $F$ by homeomorphisms. A lift $
 point identifies $F$ homeomorphically with the fiber there by $y\mapsto[e,y]$. Replacing $e$
 by $ge$ changes the point represented by $y$ to the one represented at $e$ by $g^{-1}y$.
 
-Source: Derived here from the diagonal action in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.3, pp. 69–70 and §3.G, p. 323. -/
+This is derived here from the source's diagonal action.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§1.3, pp. 69–70; §3.G, p. 323)][hatcher2022online] (not read; unverified). -/
 def fiberChart (e : E) : F ≃ₜ (projection (F := F) hp) ⁻¹' {p e} where
   toFun y := ⟨point G e y, rfl⟩
   invFun q := readCoord hp e q.val q.2.symm
@@ -303,10 +312,12 @@ cover is nonempty, the projection of its associated bundle is a covering map exa
 when the given topology on $F$ is discrete. The empty fiber is allowed. This criterion
 concerns the associated projection to $B$, not the diagonal orbit map onto the bundle.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, pp. 69–70, for the discrete case with the universal cover
-and the action of the fundamental group. The version for any principal quotient cover and
-the converse for general topological fibers are derived here. -/
+The source treats the discrete case with the universal cover and the action of the
+fundamental group. The version for any principal quotient cover and the converse for general
+topological fibers are derived here.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§1.3, pp. 69–70)][hatcher2022online] (not read; unverified). -/
 theorem covering_iff_discrete [Nonempty B] : IsCoveringMap (projection (F := F) hp) ↔
     DiscreteTopology F := by
   constructor
@@ -321,9 +332,11 @@ discrete fiber $F$, forward path lifting sends the coordinate $y$ to $g^{-1}y$ w
 endpoints are read with the same mark $e$. The inverse comes from the diagonal left
 action, not a reversal of the traversed path.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, pp. 69–70. The displayed formula is derived here with
-forward transport and the diagonal left-action convention of §3.G, p. 323. -/
+The displayed formula is derived here with forward transport and the diagonal left-action
+convention.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§1.3, pp. 69–70; §3.G, p. 323)][hatcher2022online] (not read; unverified). -/
 theorem monodromy_eq [DiscreteTopology F] (e : E) (y : F) (g : G)
     (γ : Path (p e) (p e)) (L : C(unitInterval, E)) (hL : p ∘ L = γ) (h0 : L 0 = e)
     (h1 : L 1 = g • e) :
@@ -345,10 +358,11 @@ translations, $E\times F$ has a diagonal covering action and projection onto $F$
 homotopy equivalence of the underlying spaces. This projection is equivariant; no
 equivariant homotopy inverse is asserted.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, pp. 322–323, for $E\Gamma$, the contractible universal cover
-of $B\Gamma$ with its deck action. The version for any contractible principal quotient cover
-is derived here. -/
+The source treats $E\Gamma$, the contractible universal cover of $B\Gamma$ with its deck
+action. The version for any contractible principal quotient cover is derived here.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§3.G, pp. 322–323)][hatcher2022online] (not read; unverified). -/
 theorem free_replacement [ContractibleSpace E] :
     IsQuotientCoveringMap (fun t : E × F ↦ point G t.1 t.2) G ∧
     ∃ h : E × F ≃ₕ F, (∀ t, h t = t.2) ∧ ∀ (g : G) t, h (g • t) = g • h t := by
@@ -381,9 +395,11 @@ $H$-orbits of $E$ is homeomorphic to $(E\times G/H)/G$. The orbit of $e$ corresp
 $[e,H]$; the class $[e,gH]$ corresponds back to the $H$-orbit of $g^{-1}e$. The application
 over a principal covering of $B$ is `subgroup_cover`.
 
-Source: This comparison is derived here from the associated permutation cover in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, pp. 69–70, and the orbit covering on p. 72. -/
+This comparison is derived here from the source's associated permutation cover and orbit
+covering.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§1.3, pp. 69–70 and Proposition 1.40, p. 72)][hatcher2022online] (not read; unverified). -/
 def cosetHomeomorph : MulAction.orbitRel.Quotient H E ≃ₜ Total G E (G ⧸ H) := by
   have : DiscreteTopology (G ⧸ H) := QuotientGroup.discreteTopology (isOpen_discrete _)
   let q := Quotient.mk (MulAction.orbitRel H E)
@@ -423,9 +439,10 @@ covering with discrete group $G$. For any subgroup $H$, the map $E/H\to B$ sendi
 the $H$-orbit of $e$ to $p(e)$ is a covering, with no normality, finite-index or
 local-connectedness requirement.
 
-Source: Derived here from the associated permutation cover in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.3, pp. 69–70, and Proposition 1.40, p. 72. -/
+This is derived here from the source's associated permutation cover.
+
+Source: [A. Hatcher, *Algebraic Topology*
+(§1.3, pp. 69–70 and Proposition 1.40, p. 72)][hatcher2022online] (not read; unverified). -/
 theorem subgroup_cover : ∃ q : C(MulAction.orbitRel.Quotient H E, B),
     IsCoveringMap q ∧ ∀ e, q (Quotient.mk _ e) = p e := by
   have : DiscreteTopology (G ⧸ H) := QuotientGroup.discreteTopology (isOpen_discrete _)
