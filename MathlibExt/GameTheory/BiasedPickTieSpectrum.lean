@@ -70,12 +70,11 @@ theorem tie_bound {I : Type*} (B : Finset I) (f g h : Finset I → ℝ) :
     exact ((mem_roots ne).2 (z.resolve_left (sub_ne_zero.mpr inside.2.ne')))
   exact (card_le_card incl).trans (P.roots.toFinset_card_le.trans ((card_roots' P).trans bound))
 
-/-- **Every prescribed interior tie spectrum is attainable.** For each residual item $i$
-choose a real number $r_i$. There is a terminal table whose expected payoff under independent
-completion is $\prod_i(p-r_i)$. Compared to a zero single-pick table and zero common table,
-the corresponding two moves tie at an interior bias precisely when that bias equals one of
-the $r_i$. Thus distinct prescribed interior roots attain the bound, including the empty
-board with no interior ties. The construction permits signed terminal rewards.
+/-- **Every prescribed product is a completion polynomial.** For each residual item $i$
+choose a real number $r_i$. There is a terminal table $f$ whose completion polynomial evaluates
+to $\prod_{i\in B}(p-r_i)$ at every real $p$. For $p$ in the open unit interval,
+$(1-p)$ times that value vanishes exactly when $p$ equals one of the $r_i$. The construction
+permits signed terminal rewards.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 9.2.1, p. 173, and its extension,
