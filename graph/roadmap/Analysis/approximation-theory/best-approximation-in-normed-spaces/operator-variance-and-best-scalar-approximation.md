@@ -49,4 +49,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.1, (2.5)–(2.6), printed p. 64, for the expectation and the mean-square deviation of an observable in a unit state; §2.2, (2.14), printed p. 66, for the operator norm. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.1, (2.5)–(2.6), printed p. 64, for the expectation and the mean-square deviation of an observable in a unit state; §2.2, (2.14), printed p. 66, for the operator norm.
+
+- J. G. Stampfli, *The norm of a derivation*, Pacific Journal of Mathematics 33 (1970), 737–747: the corollary to Theorem 2 on p. 739 gives the unique best scalar and the quadratic lower bound away from it; Theorem 4 on p. 740 identifies the derivation norm with twice the distance to the scalars.
+
+The variance formula, the sequence and attainment criteria, the supremum over reflections, and the nonattainment example are derived here.
