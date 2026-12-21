@@ -14,6 +14,7 @@
 - [Single-mode heat-equation solution](single-mode-heat-equation-solution/README.md)
 - [Green functions for second-order Dirichlet problems](green-functions-for-dirichlet-problems/README.md)
 - [Two-solution Green kernels on the line](two-solution-green-kernels-on-the-line/README.md)
+- [Closed realizations of the second derivative](closed-realizations-of-the-second-derivative/README.md)
 - [Spectral theory of regular Sturm–Liouville problems](regular-sturm-liouville-spectral-theory/README.md)
 - [Minimal and maximal Sturm–Liouville domains](minimal-and-maximal-sturm-liouville-domains/README.md)
 - [Direct and adjoint Dirichlet Green kernels](direct-and-adjoint-dirichlet-green-kernels/README.md)

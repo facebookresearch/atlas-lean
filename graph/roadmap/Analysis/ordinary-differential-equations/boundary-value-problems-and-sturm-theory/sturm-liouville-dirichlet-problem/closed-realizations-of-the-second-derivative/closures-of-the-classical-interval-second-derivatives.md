@@ -12,20 +12,20 @@ The operator $D_c$ is symmetric: $\langle\varphi,D_c\psi\rangle=\langle D_c\varp
 
 ## Depends on
 
-- [Symmetric operator](../../../operator-theory/symmetric-and-closed-unbounded-operators/symmetric-operator.md)
-- [Essentially self-adjoint operator and core](../../../operator-theory/symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
-- [Closable operator and its closure](../../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
+- [Symmetric operator](../../../../operator-theory/symmetric-and-closed-unbounded-operators/symmetric-operator.md)
+- [Essentially self-adjoint operator and core](../../../../operator-theory/symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
+- [Closable operator and its closure](../../../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
 - [Domains for the interval second derivative](domains-for-the-interval-second-derivative.md)
-- [Closedness of a partial linear map](../../../operator-theory/spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): closedness uses the graph in the product topology, not a closed operator domain in $L^2$.
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [The adjoint of a partial linear map](../../../operator-theory/spectral-theory/partial-hilbert-operators/adjoint-of-a-partial-linear-map.md): equality to the adjoint includes equality of domains; this is tested on the graph closure for essential self-adjointness.
+- [Closedness of a partial linear map](../../../../operator-theory/spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): closedness uses the graph in the product topology, not a closed operator domain in $L^2$.
+- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [The adjoint of a partial linear map](../../../../operator-theory/spectral-theory/partial-hilbert-operators/adjoint-of-a-partial-linear-map.md): equality to the adjoint includes equality of domains; this is tested on the graph closure for essential self-adjointness.
 
 ## Proof depends on
 
-- [Closedness of the adjoint, and the closure as the double adjoint](../../../operator-theory/symmetric-and-closed-unbounded-operators/adjoint-is-closed-and-closure-is-double-adjoint.md)
+- [Closedness of the adjoint, and the closure as the double adjoint](../../../../operator-theory/symmetric-and-closed-unbounded-operators/adjoint-is-closed-and-closure-is-double-adjoint.md)
 - [Adjoint domains of the interval second derivative](adjoint-domains-of-the-interval-second-derivative.md): $D$ and $M$ are adjoints of densely defined operators, hence closed: the adjoint witness identity passes to a limit of graph pairs by continuity of each inner product. They extend the corresponding classical operators. Moreover $D^*=D$ whereas $M^*=B\ne M$ (the constant function belongs only to the larger domain).
-- [Global approximation by functions smooth up to the boundary on C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/global-smooth-approximation-up-to-boundary.md): smooth approximation in $H^2$ gives convergence of the function and its second derivative in $L^2$, so $M_c$ is graph-dense in $M$.
-- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): for $u\in D$, a smooth approximant $v_j\to u$ in $H^2$ has both endpoint values tending to zero. Subtract $(1-x)v_j(0)+xv_j(1)$; the correction tends to zero in $H^2$ and the resulting approximants lie in $D_c$.
+- [Global approximation by functions smooth up to the boundary on C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/global-smooth-approximation-up-to-boundary.md): smooth approximation in $H^2$ gives convergence of the function and its second derivative in $L^2$, so $M_c$ is graph-dense in $M$.
+- [Sobolev trace theorem on bounded C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): for $u\in D$, a smooth approximant $v_j\to u$ in $H^2$ has both endpoint values tending to zero. Subtract $(1-x)v_j(0)+xv_j(1)$; the correction tends to zero in $H^2$ and the resulting approximants lie in $D_c$.
 
 ## Sources
 

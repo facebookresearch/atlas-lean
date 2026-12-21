@@ -12,12 +12,12 @@ In the Sobolev domains all endpoint values are traces taken from inside the inte
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Semilinear PMap](../../../../LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/semilinear-pmap.md)
-- [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
-- [Weak derivative of order `m` on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): apply the trace to $u$ and $u'$ in $H^1(0,1)$, componentwise for complex functions, to read their one-sided endpoint data.
+- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Semilinear PMap](../../../../../LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/semilinear-pmap.md)
+- [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
+- [Weak derivative of order `m` on a set](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Sobolev trace theorem on bounded C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): apply the trace to $u$ and $u'$ in $H^1(0,1)$, componentwise for complex functions, to read their one-sided endpoint data.
 
 ## Sources
 
