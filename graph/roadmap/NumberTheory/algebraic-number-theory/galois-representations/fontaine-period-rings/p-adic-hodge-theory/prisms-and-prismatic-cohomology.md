@@ -38,15 +38,29 @@ quasiregular semiperfectoid rings and the absolute prismatic theory belong to th
 
 ## Depends on
 
-Its statement uses the inputs listed under Expansion.
+- [Delta Ring](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/delta-ring.md), for the axioms of a $\delta$-structure at a prime $p$.
+- [Add Correction](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/add-correction.md), for the integral polynomial in the addition law.
+- [Frobenius](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/frobenius.md), for the endomorphism $\varphi_A$.
+- [Is Cartier Ideal](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/bounded-prisms/is-cartier-ideal.md), for the Cartier condition on $I$.
+- [Completion Ideal](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/bounded-prisms/completion-ideal.md), for the ideal $(p,I)$.
+- [Is Complete Ring](../../../../../RingTheory/local-rings/adic-and-derived-completion/derived-adic-completeness/is-complete-ring.md), for derived completeness of $A$ with respect to this ideal.
+- [Has Bounded Torsion](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/bounded-prisms/has-bounded-torsion.md), for a single bound on the $p$-power torsion of $A/I$.
+- [Prism](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/bounded-prisms/prism.md), for the bounded case only.
+- [Adically complete modules](../../../../../RingTheory/local-rings/adic-and-derived-completion/adic-completion/adically-complete-module.md), for classical $(p,I)$-adic completeness in the bounded case.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [The binomial correction for a prime exponent](../../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/binomial-correction-for-a-prime-exponent.md), for the binomial identity underlying the $\delta$-addition law.
+- [Nat Cast mul add Correction](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/nat-cast-mul-add-correction.md), for the identity after multiplication of the correction polynomial by $p$.
+- [Nat Cast dvd frobenius sub pow](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/nat-cast-dvd-frobenius-sub-pow.md), for the Frobenius congruence modulo $p$.
+- [Of Frobenius Lift](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/of-frobenius-lift.md), for the $\delta$-structure associated to a Frobenius lift when $p$ is a nonzerodivisor.
+- [Frobenius of Frobenius Lift](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/frobenius-of-frobenius-lift.md), for recovery of the given lift.
+- [Ext of frobenius](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/ext-of-frobenius.md), for uniqueness under the same nonzerodivisor hypothesis.
+- [Delta int](../../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/delta-ring/delta-int.md), for the value of $\delta$ on the integers.
 
 ## Expansion
 
-A good expansion also states and links:
+The additional targets for the two parts above are:
 
 - derived completeness of modules (Bhatt–Scholze 2019, §1.2), for the derived $(p, I)$-completeness in the definition of a prism
 - smooth $p$-adic formal schemes over $A/I$ (Bhatt–Scholze 2019, Definition 4.1 and §4), for the relative prismatic site of item 2
