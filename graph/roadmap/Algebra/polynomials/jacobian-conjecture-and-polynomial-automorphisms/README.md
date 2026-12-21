@@ -11,5 +11,6 @@
 - [Coordinates of Vénéreau type](coordinates-of-v-n-reau-type/README.md)
 - [Multidegrees realized only by wild automorphisms](multidegrees-realized-only-by-wild-automorphisms/README.md)
 - [Laplacian on complex polynomials](laplacian.md)
+- [Multidegrees of tame automorphisms](multidegrees-of-tame-automorphisms/README.md)
 - [Zhao's vanishing conjecture for quartic forms](conjecture.md)
 - [Permutations induced by tame automorphisms](permutations-induced-by-tame-automorphisms/README.md)
