@@ -7,19 +7,27 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Logic.Function.Iterate
 
 /-!
-# Delay-dependent stability of synchrony in degrade-and-fire oscillators
+# Degrade-and-fire return maps
 
-The return section is taken immediately before the reference oscillator fires. A population
-has `n + 2` oscillators, so all population sizes at least two are represented. The activator
-flow solves `Ȧ = m - β * A`; each repressor decreases at unit speed and resets at zero to
-`R + ν * A(t - τ)`. The reset equations and the return map follow Fernandez–Tanzi, §2.2.4.
+The scalar map acts on the activator value immediately before synchronized firing.
+The population map also tracks the repressor coordinates on the admissible return section.
+Fernandez–Tanzi’s equation (5) uses `max x - min x`, which equals the `max x + min x` in the
+`sectionSet` docstring because `min x = 0` on this section.
+
+## References
+
+* [B. Fernandez and M. Tanzi, *Feedback-delay dependence of the stability of cluster periodic orbits
+  in populations of degrade-and-fire oscillators with common activator* (Proposition 3.1,
+  §§2.2.4, 3.1–3.3)][fernandezTanzi2025FeedbackDelay].
+* [B. Fernandez and M. Tanzi, *Feedback-delay dependence of the stability of cluster periodic orbits
+  in populations of degrade-and-fire oscillators with common activator*
+  (preprint, abstract)][fernandezTanzi2024FeedbackDelay].
 -/
 
 @[expose] public section
@@ -141,43 +149,5 @@ def IsLocallyAttracting {S : Type*} [MetricSpace S] (F : S → S) (fp : S)
 def IsLocallyAsymptoticallyStable {S : Type*} [MetricSpace S] (F : S → S)
     (fp : S) (D : Set S) : Prop :=
   IsLyapunovStable F fp D ∧ IsLocallyAttracting F fp D
-
-/-- **Fernandez–Tanzi, Proposition 3.1.** For `R, β, ν > 0`, `ν < β`, and delay
-`0 ≤ τ < R`, condition (C), `Rτ > 0` and `ντ < β`, gives a unique scalar fixed point
-in `[A₀(τ), Aτ]` attracting the full domain `[A₀(τ), ∞)`.
-Under (O), `ν < β / (1 + β * R)`, its synchronized population fixed point is unstable at
-zero delay for every `N ≥ 2`. There is a single `τ₀ > 0`, chosen before both the delay and
-population size, for which (C) and local asymptotic stability hold for every
-`0 < τ < τ₀` and every `N ≥ 2`. Admissible section data and preservation of admissibility
-follow the source's §2.2.4, its invariant-region `Q` convention from §2.2.2, and condition
-(5), used in §3.3. These give a neighborhood of synchrony in the nonnegative orthant.
-
-Source: B. Fernandez and M. Tanzi, "Feedback-delay dependence of the stability of cluster
-periodic orbits in populations of degrade-and-fire oscillators with common activator",
-Journal of Mathematical Biology 90 (2025), 27, Proposition 3.1 and §3.1–§3.3,
-https://doi.org/10.1007/s00285-024-02169-7; preprint arXiv:2405.07752,
-https://doi.org/10.48550/arXiv.2405.07752. The source's footnote 4 comments on robustness
-to small additive reset noise in numerical experiments; it supplies no stochastic model
-or quantified stochastic theorem beyond this deterministic proposition. -/
-public theorem_wanted delay_dependent_stability_of_synchrony
-    (R β ν : ℝ) (hR : 0 < R) (hβ : 0 < β) (hν : 0 < ν) (hνβ : ν < β) :
-    (∀ τ ∈ Set.Ico (0 : ℝ) R, Rtau R β ν τ > 0 ∧ nutau β ν τ < β →
-      ∃ AFP, IsF1FixedPoint R β ν τ AFP) ∧
-    (ν < β / (1 + β * R) →
-      (∃ AFP : ℝ, IsF1FixedPoint R β ν 0 AFP ∧
-        ∀ n : ℕ,
-          syncFP n AFP ∈ sectionSet R β ν 0 n ∧
-          Function.IsFixedPt (returnMap R β ν 0 n) (syncFP n AFP) ∧
-          ¬ IsLyapunovStable (returnMap R β ν 0 n) (syncFP n AFP)
-            (sectionSet R β ν 0 n)) ∧
-      ∃ τ0 : ℝ, 0 < τ0 ∧ τ0 ≤ R ∧
-        ∀ τ' ∈ Set.Ioo (0 : ℝ) τ0,
-          (Rtau R β ν τ' > 0 ∧ nutau β ν τ' < β) ∧
-          ∃ AFP' : ℝ, IsF1FixedPoint R β ν τ' AFP' ∧
-            ∀ n : ℕ,
-              syncFP n AFP' ∈ sectionSet R β ν τ' n ∧
-              Function.IsFixedPt (returnMap R β ν τ' n) (syncFP n AFP') ∧
-              IsLocallyAsymptoticallyStable (returnMap R β ν τ' n) (syncFP n AFP')
-                (sectionSet R β ν τ' n))
 
 end WantedExt.Biology.DegradeAndFireSynchronyWanted
