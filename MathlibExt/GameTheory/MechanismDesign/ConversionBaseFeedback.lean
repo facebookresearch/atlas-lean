@@ -24,9 +24,10 @@ $n>0$ units at price $p<C$. The reference price for the old base is then $C$ and
 $p$; this convention uses the adjusted conversion count even for weighting the old base, a
 stipulated contract.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example 12.3.3, p. 208, uses share ownership.
-The weighted conversion agreement is defined here. -/
+The weighted conversion agreement is defined here; the cited example concerns share ownership.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example 12.3.3, p. 208)][karlin2016alive].
+-/
 def resets (C b F n p x : ℝ) := 0 < x ∧ x=(C * (b + F / x) + p * n) / (b + F / x + n)
 
 /-- **An endogenous weighting base cushions a down-round adjustment.** Assume $0<p<C$,
@@ -37,9 +38,11 @@ Conversely, for a reported price $0<x<C$ the equation is satisfied exactly when 
 preferred face equals $x(Hx-Cb-pn)/(C-x)$. The result prices a stipulated adjustment,
 not an option to elect conversion or a voting-power change.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example 12.3.3, p. 208, describes stockholders.
-The self-referential reset and identification of its weighting face are proved here. -/
+The self-referential reset and identification of its weighting face are proved here; the cited
+example concerns stock ownership and voting power.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example 12.3.3, p. 208)][karlin2016alive].
+-/
 theorem downRound (C b F n p : ℝ) (issue : 0 < p) (down : p < C) (base : 0 ≤ b)
     (face : 0 < F) (newUnits : 0 < n) :
     let H := b + n; let L := C * b + p * n - F
