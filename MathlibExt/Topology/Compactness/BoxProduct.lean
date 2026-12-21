@@ -184,8 +184,9 @@ A nonempty product of subsets of $T_1$ spaces is box-compact precisely when ever
 compact and only finitely many sides contain more than one point. The nonemptiness assumption
 is essential: an empty side makes the entire rectangle empty regardless of the other sides.
 
-Source: Derived here from the finite-slice criterion. O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov, *Elementary Topology: Problem Textbook*, §20′7, 20.U, p. 111, concerns ordinary
+Source: Derived here from the finite-slice criterion. O. Ya. Viro, O. A. Ivanov,
+N. Yu. Netsvetaev and V. M. Kharlamov, *Elementary Topology: Problem Textbook*, authors' undated
+PDF, §20′7 "Topological Properties of Products", 20.U, p. 111, concerns ordinary
 finite products. In the ordinary product topology infinite products of compact sets are also
 compact; that implication is not valid for the box topology. -/
 theorem rectangle_iff [∀ i, T1Space (X i)] (U : ∀ i, Set (X i)) (hn : (univ.pi U).Nonempty) :
@@ -261,8 +262,9 @@ factor's path component.
 Source: Derived here. H. A. Barriga-Acosta and P. M. Gartside, [*Box and nabla products
 that are D-spaces*](https://arxiv.org/pdf/2111.10482v1),
 arXiv:2111.10482v1 (2021), §1, p. 2, use the mod-finite relation
-on countable box products. Viro et al., *Elementary Topology: Problem Textbook*, §20′7, 20.T,
-p. 111, concerns ordinary products, not box paths. -/
+on countable box products. O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
+*Elementary Topology: Problem Textbook*, authors' undated PDF, §20′7 "Topological Properties of
+Products", 20.T, p. 111, concerns ordinary products, not box paths. -/
 theorem joined_iff [∀ i, T1Space (X i)] (x y : (i : ι) → X i) :
     @Joined _ (topology X) x y ↔ (∀ i, Joined (x i) (y i)) ∧ {i | x i ≠ y i}.Finite := by
   classical
