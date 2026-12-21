@@ -10,8 +10,7 @@ module
 
 public import MathlibExt.ComputerScience.TJoinDominant
 public import Mathlib.Basic.NNReal.Basic
-import all MathlibExt.Combinatorics.SimpleGraph.EdgeIndexedMultigraph
-import all MathlibExt.ComputerScience.TJoinDominant
+import MathlibExt.Combinatorics.SimpleGraph.EdgeIndexedMultigraph
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Tactic.Linarith
@@ -30,6 +29,48 @@ namespace MathlibExt.Combinatorics.Optimization.TJoin
 
 open SimpleGraph Finset EdgeIndexedMultigraph
 open scoped NNReal
+
+-- Degree as a count of incident edge identities, stated with endpoint membership.
+private theorem degree_eq_card_filter_mem {V E : Type*} [DecidableEq V] [Fintype E]
+    (M : EdgeIndexedMultigraph V E) (v : V) :
+    M.degree v = (Finset.univ.filter (fun e => v ∈ M.ends e)).card := by
+  classical
+  rw [← M.filter_inc_card v]
+  exact congrArg Finset.card (Finset.filter_congr fun e _ => Iff.rfl)
+
+-- Occurrences satisfying a predicate are counted by the filtered multiset.
+private theorem filter_card_eq_coe_filter_card {E : Type*} [DecidableEq E]
+    (J : Multiset E) (p : E → Prop) [DecidablePred p] :
+    (J.filter p).card = (Finset.univ.filter fun e' : ↥J => p (e' : E)).card := by
+  conv_lhs => rw [← Multiset.map_univ_coe J]
+  rw [Multiset.filter_map, Multiset.card_map]
+  rfl
+
+-- Along a walk, edge incidences plus endpoint marks count each visit of a vertex twice.
+private theorem walk_countP_edges_add_endpoints {W : Type*} [DecidableEq W]
+    {H : SimpleGraph W} {u v : W} (p : H.Walk u v) (z : W) :
+    p.edges.countP (z ∈ ·) + (if z = u then 1 else 0) + (if z = v then 1 else 0) =
+      2 * p.support.countP (· = z) := by
+  induction p with
+  | @nil t =>
+      by_cases hzt : z = t
+      · subst z
+        simp
+      · simp [hzt, Ne.symm hzt]
+  | @cons u w v h p ih =>
+      simp only [SimpleGraph.Walk.edges_cons, List.countP_cons,
+        SimpleGraph.Walk.support_cons]
+      have huw : u ≠ w := H.ne_of_adj h
+      by_cases hzu : z = u
+      · subst z
+        simp [huw, Sym2.mem_iff] at ih ⊢
+        omega
+      · by_cases hzw : z = w
+        · subst z
+          simp [hzu, Ne.symm hzu, Sym2.mem_iff] at ih ⊢
+          omega
+        · simp [hzu, Ne.symm hzu, hzw, Sym2.mem_iff] at ih ⊢
+          omega
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] (M : EdgeIndexedMultigraph V E)
 
