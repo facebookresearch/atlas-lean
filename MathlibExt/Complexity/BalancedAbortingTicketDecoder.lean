@@ -31,12 +31,12 @@ random coins. Defined here. -/
 def EqualTable {K I : Type*} (pool : Finset K) (t : I → Finset K) (c : Nat) :=
   (∀ i, t i ⊆ pool ∧ (t i).card=c) ∧ ∀ i j, i≠j → Disjoint (t i) (t j)
 
-/-- **The least number of discards is the pool size modulo the positive number of labels.**
+/-- **The feasible equal fiber sizes of a decoder table.**
 With $N$ equiprobable tickets and $q>0$ labels the feasible equal fiber sizes are exactly
-zero through $\lfloor N/q\rfloor$. A maximizing table has $q\lfloor N/q\rfloor$ accepted
-tickets. When the original output labels cannot be changed, the largest possible equal
-fiber size is instead the size of the smallest original fiber. This includes an absent
-label and permits all-abort as a degenerate allocation.
+zero through $\lfloor N/q\rfloor$, and $N-q\lfloor N/q\rfloor=N\bmod q$. When the original
+output labels cannot be changed, the largest possible equal fiber size is instead the size
+of the smallest original fiber. This includes an absent label and permits all-abort as a
+degenerate allocation.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.3, biased-coin simulation, Lemmas 7.14–7.15, pp. 124–125,
