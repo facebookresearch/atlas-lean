@@ -57,8 +57,7 @@ def covers {K I : Type*} [DecidableEq I] (pool : List K) (good : K → Finset I)
 /-- **First completions are the successful banks minus all extensions of earlier successes.**
 At positive horizon $n+1$, subtract the size of the pool times the horizon-$n$ success
 count. The remainder counts precisely the banks first covering all requested inputs on
-the last draw. Counting the same shared seed against each input separately would in
-general lose the overlaps among success sets.
+the last draw.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.5–7.6, repeated one-sided trials and fixed random strings, pp. 125–127,
