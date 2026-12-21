@@ -44,4 +44,8 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=203), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 5.2.B, “Laplace transform,” (5.2.B.10), printed p. 193, for the extension by zero from the half-line and the point mass at zero. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=203), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 5.2.B, “Laplace transform,” (5.2.B.10), printed p. 193, for the extension by zero from the half-line and the point mass at zero.
+
+- G. Doetsch, *Theorie und Anwendung der Laplace-Transformation* (1937; Dover edition, 1943), Chapter 8, §3, no. 1, rule IIIν, p. 153: the transform of the higher derivative includes the initial right-hand traces. For the first-order distributional jump of the zero extension see Ivrii, (5.2.B.10), printed p. 193; repeated differentiation gives the higher-order boundary terms.
+
+The extension to the entire stated convergence half-plane, the recovery of the traces from discrepancies at distinct sampling points and the three equivalent tests are derived here.
