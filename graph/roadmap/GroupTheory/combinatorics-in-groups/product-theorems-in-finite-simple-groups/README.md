@@ -17,6 +17,7 @@ Product growth, quasirandomness, and subvariety non-concentration in finite simp
 - [Helfgott's polylogarithmic diameter bound for $\mathrm{SL}_2(\mathbb{F}_p)$](helfgott-sl2-polylogarithmic-diameter.md)
 - [Helfgott's product theorem in $\mathrm{SL}_3(\mathbb{F}_p)$](helfgott-sl3-product-theorem.md)
 - [Helfgott's polylogarithmic diameter bound for $\mathrm{SL}_3(\mathbb{F}_p)$](helfgott-sl3-polylogarithmic-diameter.md)
+- [Representation degrees and fixed spaces for finite special linear groups](special-linear-representation-degrees.md)
 - [Landazuri–Seitz lower bound on minimal representation degrees of Lie-type simple groups](landazuri-seitz-representation-degree-bound.md)
 - [Larsen–Pink dimensional non-concentration inequality for symmetric subsets](larsen-pink-dimensional-inequality.md)
 - [Pyber–Szabó and Breuillard–Green–Tao product theorem for finite simple groups of Lie type](pyber-szabo-bgt-lie-type-product-theorem.md)
