@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/diffusion-approximation-of-the-stochastic-sir-ep/drift-add.md"}], "id": "af_e920996dee052d1d46460e22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.StochasticSIRDiffusion.drift_add"}}]}

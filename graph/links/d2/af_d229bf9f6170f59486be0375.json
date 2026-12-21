@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/quantified-propositional-formulas/subst-and.md"}], "id": "af_d229bf9f6170f59486be0375", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.QuantifiedPL.Formula.subst_and"}}]}

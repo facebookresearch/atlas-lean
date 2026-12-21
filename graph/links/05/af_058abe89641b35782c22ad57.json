@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/shaft-axis.md"}], "id": "af_058abe89641b35782c22ad57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.shaftAxis"}}]}

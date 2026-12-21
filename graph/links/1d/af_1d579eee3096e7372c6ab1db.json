@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/tensor-generated-monodromy/glvariables.md"}], "id": "af_1d579eee3096e7372c6ab1db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.TensorGeneratedMonodromy.GLVariables"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/win-prob-map-uniform-le-of-equiv.md"}], "id": "af_4b0d65f2af85f4ffb2f2d49f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.winProb_map_uniform_le_of_equiv"}}]}

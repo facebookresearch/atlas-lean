@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/tensor-sketching-of-sequences/expected-squared-distance-one.md"}], "id": "af_6d9d6804d8f285adc3ad28b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Sketching.TensorEmbedding.expectedSquaredDistance_one"}}]}

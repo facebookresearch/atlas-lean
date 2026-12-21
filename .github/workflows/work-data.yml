@@ -4,11 +4,11 @@ name: Work data
 # (docs/contributing/picking-work.md, docs/infra/work-in-progress.md): tasks.json.gz, the job list, from the
 # `work-lists` artifact of each passing CI build of main (this workflow builds no Lean), and in-progress.json.gz,
 # the in-progress list, every 15 minutes, after each job list and on demand (`gh workflow run work-data.yml`, which
-# maintainer tools call after a verdict, a review claim or a frozen batch). Nothing runs on pull request, issue or
+# maintainer tools call after a verdict or a review claim). Nothing runs on pull request, issue or
 # comment events, and no job runs pull request code: every job runs on main and checks out main's scripts, whatever
 # triggered it (`ref: main`), and takes the commit CI built only as data. The jobs that read GitHub can only read;
-# `publish` can only upload the files it checked, and `labels`, off unless the repository variable WORK_DATA_LABELS
-# is true, can only write the stage labels.
+# `publish` can only upload the files it checked, and `labels`, which runs on the first attempt of a scheduled run
+# alone and only while the repository variable WORK_DATA_LABELS is true, can only write the stage labels.
 on:
   schedule:
     - cron: "4,19,34,49 * * * *" # The in-progress list, every 15 minutes, off the busy quarter hours.
@@ -19,7 +19,7 @@ on:
         type: choice
         options: [list, full]
         default: list
-  # CI's runs; the tasks job takes only a passing push of this repository's own main.
+  # CI's runs; the tasks job takes only a passing push or dispatch of this repository's own main.
   workflow_run:
     workflows: [CI]
     types: [completed]
@@ -36,7 +36,8 @@ jobs:
     name: write the job list
     if: >-
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_run'
-      && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.conclusion == 'success'
+      && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
       && github.event.workflow_run.head_branch == 'main'
       && github.event.workflow_run.head_repository.full_name == github.repository
     concurrency:
@@ -119,7 +120,9 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /scripts/graph/work_in_progress.py
+            /scripts/landing/merge_areas.py
             /.github/CODEOWNERS
+            /.github/merge-areas.json
           sparse-checkout-cone-mode: false
 
       - name: Fetch the job list of this run
@@ -168,9 +171,9 @@ jobs:
             | jq '{taken_by, graph: {taken_by: .graph.taken_by}}' > "$old/claims.json"
           mv "$old/claims.json" build/legacy-claims.json
 
-      # Reads pull request metadata with this job's read-only token, keeps only the claim lines' known ids and
-      # whether a comment's first line is `Review claim`, and writes the list and its label changes, or nothing
-      # when nothing changed since the last run.
+      # Reads pull request metadata with this job's read-only token, keeps only the claim lines' known ids, the merge
+      # areas a head branch names (as main's .github/merge-areas.json names them) and whether a comment's first line
+      # is `Review claim`, and writes the list and its label plan, or nothing when nothing changed since the last run.
       - name: Index the pull requests
         id: index
         env:
@@ -218,6 +221,8 @@ jobs:
           sparse-checkout: |
             /scripts/graph/work_in_progress.py
             /scripts/graph/work_tasks.py
+            /scripts/landing/merge_areas.py
+            /.github/merge-areas.json
           sparse-checkout-cone-mode: false
 
       - name: Fetch the in-progress list
@@ -235,17 +240,23 @@ jobs:
 
       # Only files that pass the checks are uploaded: the job list's exact format, and an in-progress list holding
       # metadata and claims of the job list's ids only. The job list goes first, as the list was computed against it.
+      # A job list replaces the published one only from the same commit or a later one: a run that finishes after a
+      # newer one (a dispatch started before a push, say) publishes neither its job list nor the in-progress list made
+      # against it.
       - name: Check and upload
+        id: upload
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tasks="https://github.com/$GITHUB_REPOSITORY/releases/download/work-data/tasks.json.gz"
-          if [[ -f build/tasks.json.gz ]]; then
-            python3 -I scripts/graph/work_tasks.py --check build/tasks.json.gz
-            tasks=build/tasks.json.gz
+          tasks=build/tasks.json.gz
+          if [[ ! -f "$tasks" ]]; then  # the release's job list, read once: the mirror below takes these very bytes
+            tasks="$RUNNER_TEMP/tasks.json.gz"
+            curl -sfL -o "$tasks" "https://github.com/$GITHUB_REPOSITORY/releases/download/work-data/tasks.json.gz"
           fi
+          python3 -I scripts/graph/work_tasks.py --check "$tasks"
+          echo "TASKS_FILE=$tasks" >> "$GITHUB_ENV"
           legacy=()
           if [[ -f build/legacy-claims.json ]]; then legacy=(--legacy build/legacy-claims.json); fi
           python3 -I scripts/graph/work_in_progress.py --check build/in-progress.json.gz --tasks "$tasks" "${legacy[@]}"
@@ -253,21 +264,110 @@ jobs:
             gh release create work-data --prerelease --target main --title "Work data" \
               --notes "Job list and in-progress list for task picking (docs/contributing/picking-work.md)."
           fi
+          # Before a job list replaces the published one, the release's files are listed: with no job list there yet,
+          # this one is the first. One there is replaced only by a job list from its commit or a later one, which the
+          # commits alone (no trees) must show within 1000 commits. A release that cannot be listed, a published job
+          # list that cannot be read, an older commit or an order that cannot be shown publishes nothing.
+          if [[ -f build/tasks.json.gz ]]; then
+            candidate="$(gunzip -c build/tasks.json.gz | jq -r .commit)"
+            if ! assets="$(gh release view work-data --json assets --jq '.assets[].name')"; then
+              echo "::notice title=work data not published::the release's files cannot be listed; nothing is published"
+              exit 0
+            fi
+            if ! grep -qxF tasks.json.gz <<< "$assets"; then
+              echo "::notice title=work data::the release has no job list yet: this one is the first"
+            elif ! published="$(gh release download work-data --pattern tasks.json.gz --output - | gunzip -c \
+                  | jq -r .commit)" || ! [[ "$published" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::notice title=work data not published::the published job list exists but cannot be read;" \
+                "nothing is published"
+              exit 0
+            elif [[ "$candidate" != "$published" ]]; then
+              ancestry="$(mktemp -d "$RUNNER_TEMP/ancestry.XXXXXX")"
+              git init -q --bare "$ancestry"
+              git -C "$ancestry" remote add origin "https://github.com/$GITHUB_REPOSITORY"
+              why="the two commits could not be fetched"
+              if [[ "$candidate" =~ ^[0-9a-f]{40}$ ]] \
+                  && timeout 120 git -C "$ancestry" fetch -q --no-tags --filter=tree:0 --depth=1000 origin \
+                    "$candidate" "$published"; then
+                why="neither is an ancestor of the other within 1000 commits"
+                if git -C "$ancestry" merge-base --is-ancestor "$published" "$candidate"; then
+                  why=""
+                elif git -C "$ancestry" merge-base --is-ancestor "$candidate" "$published"; then
+                  echo "::notice title=work data not published::this run's job list, from ${candidate:0:12}, is older" \
+                    "than the published one, from ${published:0:12}; the published files stay"
+                  exit 0
+                fi
+              fi
+              if [[ -n "$why" ]]; then
+                echo "::notice title=work data not published::could not verify that ${candidate:0:12}, this run's" \
+                  "commit, descends from ${published:0:12}, the published job list's: $why; the published files stay"
+                exit 0
+              fi
+            fi
+          fi
           if [[ -f build/tasks.json.gz ]]; then gh release upload work-data build/tasks.json.gz --clobber; fi
           gh release upload work-data build/in-progress.json.gz --clobber
           if [[ -f build/legacy-claims.json ]]; then gh release upload work-data build/legacy-claims.json --clobber; fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      # The two files just checked and published, also as the one commit, with no parent, of the branch
+      # work-data-files: raw.githubusercontent.com serves them to the control board with cross-origin reads allowed,
+      # which the release's downloads are not (docs/infra/work-in-progress.md#the-control-board). Made through the
+      # git-data API with this job's token, so no workflow runs on it (none runs on a push to any branch but main). It
+      # is a copy: any failure here is a warning that leaves the branch as it was, never a failed publish.
+      - name: Put the published files on work-data-files
+        if: steps.upload.outputs.published == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set +e -uo pipefail
+          skip() { echo "::warning title=work-data-files::$1; the branch keeps its last commit."; exit 0; }
+          tree='{"tree": []}'
+          [[ -f build/in-progress.json.gz && -f "${TASKS_FILE:-}" ]] || skip "the files checked are not there"
+          for file in build/in-progress.json.gz "$TASKS_FILE"; do
+            name="$(basename "$file")"
+            base64 --wrap=0 -- "$file" > "$RUNNER_TEMP/blob.b64" || skip "encoding $name failed"
+            jq -n --rawfile content "$RUNNER_TEMP/blob.b64" '{content: $content, encoding: "base64"}' \
+              > "$RUNNER_TEMP/blob.json" || skip "writing the blob of $name failed"
+            sha="$(gh api "repos/$GH_REPO/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)" ||
+              skip "GitHub made no blob of $name"
+            # GitHub's blob is the file checked, byte for byte, or nothing goes on the branch.
+            [[ "$sha" == "$(git hash-object --no-filters -- "$file")" ]] || skip "the blob of $name is not the file"
+            tree="$(jq -c --arg path "$name" --arg sha "$sha" \
+              '.tree += [{path: $path, mode: "100644", type: "blob", sha: $sha}]' <<< "$tree")" || skip "no tree"
+          done
+          tree="$(gh api "repos/$GH_REPO/git/trees" --input - --jq .sha <<< "$tree")" || skip "GitHub made no tree"
+          commit="$(gh api "repos/$GH_REPO/git/commits" -f tree="$tree" --jq .sha \
+            -f message="The work data the release work-data holds")" || skip "GitHub made no commit"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || skip "GitHub gave no commit id"
+          # Made only when GitHub answers that the branch does not exist; any other answer leaves it alone.
+          status="$(gh api --include "repos/$GH_REPO/git/ref/heads/work-data-files" 2> /dev/null | head -n 1)"
+          case "$status" in
+            "HTTP/"*" 200 "*)
+              gh api --method PATCH "repos/$GH_REPO/git/refs/heads/work-data-files" -f sha="$commit" -F force=true \
+                --silent || skip "moving the branch failed" ;;
+            "HTTP/"*" 404 "*)
+              gh api "repos/$GH_REPO/git/refs" -f ref=refs/heads/work-data-files -f sha="$commit" --silent ||
+                skip "making the branch failed" ;;
+            *) skip "reading the branch answered ${status:-nothing}" ;;
+          esac
+          echo "work-data-files: $commit"
 
   labels:
     name: sync the stage labels
     needs: [in-progress, publish]
+    # Scheduled runs alone, at most LABEL_WRITES writes each (work_in_progress.py says why), one writer at a time; a
+    # re-run keeps its event, hence the first attempt alone.
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
-      && vars.WORK_DATA_LABELS == 'true'
+      && vars.WORK_DATA_LABELS == 'true' && github.event_name == 'schedule' && github.run_attempt == 1
     concurrency:
       group: work-data-labels
       cancel-in-progress: false
     runs-on: 16-core-ubuntu
-    timeout-minutes: 30
+    timeout-minutes: 10
     # The REST label calls on a pull request's issue need only pull-requests: write.
     permissions:
       pull-requests: write
@@ -286,8 +386,8 @@ jobs:
           name: in-progress
           path: build
 
-      # The seven stage labels only, one a second; the first refusal stops it, and the job's timeout bounds it.
-      # Labels written with this token trigger no workflow.
+      # The seven stage labels only (sync_labels says how); the job's timeout bounds it. Labels written with this
+      # token trigger no workflow.
       - name: Sync the stage labels
         env:
           GITHUB_TOKEN: ${{ github.token }}

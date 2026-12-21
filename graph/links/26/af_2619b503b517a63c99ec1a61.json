@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/dynamic-matching-markets/dynamically-stable-matching/match-time-a.md"}], "id": "af_2619b503b517a63c99ec1a61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicStabilityWanted.matchTimeA"}}]}

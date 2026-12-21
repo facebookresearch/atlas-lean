@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/unclonable-quantum-cryptography/indistinguishability-win-prob.md"}], "id": "af_5f8d4a3a5758e083cba9e911", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UnclonableEncryption.indistinguishabilityWinProb"}}]}

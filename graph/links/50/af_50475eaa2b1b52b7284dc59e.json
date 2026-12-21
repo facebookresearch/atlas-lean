@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/logic-problems/well-formed-3-2.md"}], "id": "af_50475eaa2b1b52b7284dc59e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.LTLEventuallySatisfiability.WellFormed"}}]}

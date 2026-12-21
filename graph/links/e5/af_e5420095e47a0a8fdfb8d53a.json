@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/lines-avoiding-a-set-of-blockers/not-collinear-points-a.md"}], "id": "af_e5420095e47a0a8fdfb8d53a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LineAvoidingBlockersErdosProblem105Wanted.not_collinear_pointsA"}}]}

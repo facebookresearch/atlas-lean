@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/second-best-menu-feasible.md"}], "id": "af_91ffab6315b1de1ec821482e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Screening.secondBestMenu_feasible"}}]}

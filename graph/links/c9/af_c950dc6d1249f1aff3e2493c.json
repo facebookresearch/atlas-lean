@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/integral-skat-q-null-eq-sum.md"}], "id": "af_c950dc6d1249f1aff3e2493c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.integral_skatQ_null_eq_sum"}}]}

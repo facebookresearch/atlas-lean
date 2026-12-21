@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/i-projections/divergence-defect-as-a-first-order-term.md"}], "id": "af_cb6187d062c313b442ea1a9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.IProjection.divergence_defect_eq"}}]}

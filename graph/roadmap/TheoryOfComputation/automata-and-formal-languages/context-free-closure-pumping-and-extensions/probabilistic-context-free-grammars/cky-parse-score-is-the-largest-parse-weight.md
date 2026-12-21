@@ -48,16 +48,9 @@ By induction on $j - i$, following the source. A one-word span has at most one t
 
 ## Proof depends on
 
-- [Valid trees of bounded depth with given root and yield](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/trees-up-to.md): the finite tree representation used in the expansion.
 - [Max-product CKY parse score of a span](max-product-cky-parse-score.md): unfold the defining recurrence on each shorter span.
 - [Every derivation tree yields a nonempty word](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/yield-of-ne-nil.md)
-- [A derivation tree is no deeper than its yield is long](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/depth-of-le-length.md)
-- [Membership in the bounded tree set](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/mem-trees-up-to-iff.md)
 - [Binary rule bodies are exactly the binary rules](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/mem-bin-rules-iff.md).
-- [Characterization of branch trees](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/mem-branch-trees-iff.md): the binary rule, split and two subtrees in the induction step.
-- [The bounded tree set at depth d + 1](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/trees-up-to-succ.md)
-- [Leaf trees of a one-letter word](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/leaf-trees-singleton.md)
-- [No leaf tree yields a word of length two or more](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/leaf-trees-cons-cons.md)
 - [Valid trees have nonnegative weight under nonnegative rule weights](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/weight-of-nonneg-of-valid.md)
 
 ## Sources

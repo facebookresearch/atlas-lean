@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/distribution-freeness-of-ranks/wilcoxon-signed-rank/abs-signed-magnitude.md"}], "id": "af_b97543f55638e44b5d2b803c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.WilcoxonSignOrbit.abs_signedMagnitude"}}]}

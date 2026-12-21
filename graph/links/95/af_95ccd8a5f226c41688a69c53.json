@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/insecurity-of-textbook-rsa/eligible.md"}], "id": "af_95ccd8a5f226c41688a69c53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Eligible"}}]}

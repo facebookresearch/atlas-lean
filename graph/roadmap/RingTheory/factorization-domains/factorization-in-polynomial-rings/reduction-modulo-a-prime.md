@@ -5,7 +5,7 @@ Let $f = a_n T^n + a_{n-1} T^{n-1} + \dots + a_0 \in \mathbb{Z}[T]$ be primitive
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Primitive polynomial](primitive-polynomial.md)
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 

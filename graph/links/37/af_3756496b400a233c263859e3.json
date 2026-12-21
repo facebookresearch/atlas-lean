@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/a-finite-list-nat-canonicalizer/run-none.md"}], "id": "af_3756496b400a233c263859e3", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.ListNatMachine.run_none"}}]}

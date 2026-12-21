@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/finite-automata/automaton-data.md"}], "id": "af_79bc04d91b91171433b224bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FiniteStateAutomatonInequivalenceUnary.AutomatonData"}}]}

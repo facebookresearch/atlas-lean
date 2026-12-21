@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/lorentz-group-and-isometries/restrict-isometry-equiv.md"}], "id": "af_e8454122314003a384fbd965", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.restrictIsometryEquiv"}}]}

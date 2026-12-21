@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/steady-state-iff.md"}], "id": "af_bc881a4fa64bf16e1e934f87", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.steadyState_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/delay-differential-equations/exists-mul-exp-le-of-add-period.md"}], "id": "af_99f5d26c09a00e7d1ece9a66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.DiscreteDelay.exists_mul_exp_le_of_add_period"}}]}

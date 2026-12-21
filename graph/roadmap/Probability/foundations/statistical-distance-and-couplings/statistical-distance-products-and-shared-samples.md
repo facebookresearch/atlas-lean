@@ -1,19 +1,11 @@
 # Statistical distance of products and with shared public samples
 
-Let $\delta$ denote statistical distance of distributions on finite sets.
+Distributions are probability mass functions on finite sets, and $\delta(p, q) = \tfrac12 \sum_a |p(a) - q(a)|$ is their statistical distance. A public sample $s$ is drawn from a distribution $\pi$ on a finite set; revealing it means passing to the joint law $(s, x)$ with $x \sim K(s)$, and hiding it means passing to the mixture $\sum_s \pi(s) K(s)$.
 
-1. (Products) $\delta(\bigotimes_{i} p_i, \bigotimes_i q_i) \le \sum_i \delta(p_i, q_i)$, so $\delta(\mu^{\otimes k}, \nu^{\otimes k}) \le k\,\delta(\mu,\nu)$; the same holds when the coordinates are only conditionally independent given a shared public sample that is revealed on both sides.
+1. (Products) For distributions $p_i, q_i$ indexed by a finite set, $\delta(\bigotimes_i p_i, \bigotimes_i q_i) \le \sum_i \delta(p_i, q_i)$, and $\delta(\mu^{\otimes k}, \nu^{\otimes k}) \le k\,\delta(\mu,\nu)$ for every $k \in \mathbb N$. If the coordinates are independent only conditionally on a revealed sample $s \sim \pi$, with laws $P_i(s)$ and $Q_i(s)$, the joint laws satisfy $\delta\big((s, \bigotimes_i P_i(s)), (s, \bigotimes_i Q_i(s))\big) \le \mathbb{E}_{s\sim\pi}\big[\sum_i \delta(P_i(s), Q_i(s))\big]$.
 2. (Shared sample) If $s \sim \pi$ is revealed and $x \sim K(s)$ or $x \sim L(s)$, then $\delta\big((s, K(s)), (s, L(s))\big) = \mathbb{E}_{s\sim\pi}[\delta(K(s), L(s))]$ and its square is at most $\mathbb{E}_s[\delta(K(s), L(s))^2]$.
-3. (Convexity) $\delta(\sum_a p(a) f(a), q) \le \sum_a p(a)\,\delta(f(a), q)$.
+3. (Convexity) Hiding the sample, $\delta(\sum_s \pi(s) K(s), q) \le \sum_s \pi(s)\,\delta(K(s), q)$ for every distribution $q$.
 4. (Bounded scores) For $g$ with $|g| \le B$, $|\mathbb{E}_p g - \mathbb{E}_q g| \le 2B\,\delta(p,q)$, and $\sum_a \min(p(a), q(a)) = 1 - \delta(p,q)$.
-
-## Proof sketch
-
-For products, replace one coordinate at a time (hybrid argument) and use the triangle inequality; each step costs that coordinate's distance. The shared-sample identity holds because the joint laws agree on the first coordinate, so the $\ell_1$ distance splits over $s$. The remaining items are Jensen's inequality and direct computations with the positive part of $p - q$.
-
-## Depends on
-
-- [Total variation distance between finite measures](../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

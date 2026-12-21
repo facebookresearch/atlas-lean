@@ -5,7 +5,7 @@ Let $V$ be a finite ground set and $f : 2^V \to \beta$ a set function into a lin
 ## Depends on
 
 - [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
-- [Source–sink cut](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/is-stcut.md)
+- [Source–sink cut](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-stcut.md)
 
 ## Sources
 

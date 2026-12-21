@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/eq-of-forall-eval-rpow-eq.md"}], "id": "af_a739b873ecf91a37649fbf55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eq_of_forall_eval_rpow_eq"}}]}

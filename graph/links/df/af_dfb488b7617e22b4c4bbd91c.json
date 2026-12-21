@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/the-cocke-younger-kasami-recognizer/yields-nonterminal-iff-of-ne-nil.md"}], "id": "af_dfb488b7617e22b4c4bbd91c", "object": [{"location": {"declaration": "Cslib.Language.yields_nonterminal_iff_of_ne_nil"}}]}

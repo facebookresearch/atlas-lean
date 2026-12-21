@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/align-weight.md"}], "id": "af_ef5324d149c118738b1231c7", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.AlignmentAutomaton.alignWeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-orbit-edge-one-in-k.md"}], "id": "af_fcb7cabf9789971a65ba3c27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_orbitEdge_one_in_K"}}]}

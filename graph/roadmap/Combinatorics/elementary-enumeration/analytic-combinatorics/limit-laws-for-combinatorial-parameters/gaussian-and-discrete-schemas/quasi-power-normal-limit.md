@@ -24,13 +24,13 @@ Missing: the small-frequency error bound for the smoothing integral and the unif
 
 ## Proof depends on
 
-- [A characteristic-function bound for distribution functions](characteristic-function-smoothing.md)
+- [A characteristic-function bound for distribution functions](characteristic-function-bound-for-distribution-functions.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Mean and variance under a quasi-power approximation](quasi-power-moments.md)
 - [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
 - [Fourier transform of a Gaussian on a real inner product space](../../../../../Analysis/harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
-- [Has Deriv At std Normal cdf](../../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/has-deriv-at-std-normal-cdf.md)
+- [Has Deriv At std Normal cdf](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/has-deriv-at-std-normal-cdf.md)
 
 ## Sources
 

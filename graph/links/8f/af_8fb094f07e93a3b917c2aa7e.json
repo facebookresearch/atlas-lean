@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/treatment-resistance-and-immune-escape/stochastic-optimal-treatment-in-the-sir-model/riccati-rate.md"}], "id": "af_8fb094f07e93a3b917c2aa7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MeanRevertingTreatmentWanted.riccatiRate"}}]}

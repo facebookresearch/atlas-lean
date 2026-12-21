@@ -2,7 +2,8 @@
 """Pick ATLAS work: what waits on you, then a pull request its author left, then a review or a free task.
 
     python3 scripts/graph/next_task.py [--json] [-n N] [--mine] [--login LOGIN] [--type TYPE] [--domain AREA]...
-                                       [--active-review PR] [--data DIR_OR_URL] [--allow-stale]
+                                       [--active-review PR] [--data DIR_OR_URL] [--claims DIR_OR_URL] [--allow-stale]
+    python3 scripts/graph/next_task.py --merge [--ready] [--json] [--data DIR_OR_URL]
 
 docs/contributing/picking-work.md says how to pick and claim; docs/infra/work-in-progress.md describes the
 in-progress list and its stages. The picker downloads tasks.json.gz (the job list) and in-progress.json.gz (the work
@@ -34,7 +35,13 @@ or still being built, and refuses takeovers and new work past six hours unless -
    picking at the same moment spread over the areas, and lists -n alternatives after it (--seed fixes the draw).
    With a token, one GitHub search for the chosen task among the open pull requests updated since the list's
    `indexed_through`; if one of them claims it on a `Tasks:` or `Nodes:` line, the task is dropped and the next one
-   drawn is chosen.
+   drawn is chosen. Nor is a task free that claims-public.json.gz (the branch public-claims, or --claims) lists:
+   work taken without a pull request yet. The picker reads it once and goes on without it, saying so, when it
+   cannot; it warns too when that file is more than an hour old.
+
+--merge prints the merge tasks instead (docs/infra/merging.md#merge-tasks): each merge area's holder in the list, or
+free, read with no token; with --ready, the ready-to-merge pull requests, the longest waiting first, one number a line.
+Maintainers assign merge tasks, so the picker never offers one otherwise: a merge task's row is `merging`.
 
 --type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips the
 reviews; all is the default. --domain narrows takeovers and new work to node ids at or under an area. The token
@@ -47,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
 import json
 import math
 import os
@@ -58,12 +66,15 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPOSITORY = "facebookresearch/atlas-lean"
 API = "https://api.github.com"
 RELEASE = f"https://github.com/{REPOSITORY}/releases/download/work-data/"
+CLAIMS = f"https://raw.githubusercontent.com/{REPOSITORY}/public-claims/"
+CLAIMS_SCHEMA = "atlas-public-claims/v1"
 TASKS_SCHEMA = "atlas-work-tasks/v1"
 PROGRESS_SCHEMA = "atlas-in-progress/v1"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
@@ -73,6 +84,9 @@ STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs
 # holds more than REVIEW_RATIO times as many pull requests as the drafts in work; else new work comes first.
 REVIEW_AGE, REVIEW_RATIO = 24, 1
 STALE, REFUSE = timedelta(hours=1), timedelta(hours=6)  # in-progress list ages that warn, and that stop new-work picks
+MERGE_LAPSE = timedelta(hours=24)  # a merge task holds for this long from its creation, as work_in_progress.MERGE_LAPSE
+SNAPSHOT = ("the in-progress list's snapshot: preflight --merge-task decides, live, at each enqueue, and a holder "
+            "needs write access GitHub confirms")
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")
 # As the in-progress list reads them: a claim line in linear time, in a body's first BODY_MAX characters only.
 CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):([^\n]*)$", re.MULTILINE)
@@ -170,6 +184,11 @@ def load_data(source: str) -> tuple[dict, dict]:
                     or (row.get("takeover") is True and not isinstance(row["author_acted"], str)) \
                     or row.get("taken_over_by") is not None and type(row["taken_over_by"]) is not int:
                 raise ValueError
+        holders = progress.get("merge_tasks")  # none in a list written before them
+        if holders is not None and not all(re.fullmatch(r"[a-z][a-z0-9-]*", area) and (holder is None or (
+                type(holder["pr"]) is int and LOGIN.fullmatch(holder["author"]) and isinstance(holder["since"], str)))
+                for area, holder in holders.items()):
+            raise ValueError
         stats = progress.get("stats")  # none in a list written before them
         if stats is not None and not (type(stats["count"]["awaiting-review"]) is type(stats["count"]["in-work"]) is int
                                       and isinstance(stats["median_age_hours"]["awaiting-review"],
@@ -180,6 +199,26 @@ def load_data(source: str) -> tuple[dict, dict]:
         raise Failure(f"{source} does not hold a job list ({TASKS_SCHEMA}) and an in-progress list "
                       f"({PROGRESS_SCHEMA})") from None
     return tasks, progress
+
+
+def held_elsewhere(source: str, notes: list[str]) -> set[str]:
+    """The ids claims-public.json.gz (CLAIMS_SCHEMA) in the folder or at the address *source* lists, read once; none,
+    with a note, when it cannot be read or is malformed, and a note too when it is more than an hour old."""
+    url = re.match(r"https?://", source) is not None
+    where = source.rstrip("/") + "/claims-public.json.gz" if url else os.path.join(source, "claims-public.json.gz")
+    try:
+        data = request(where) if url else Path(where).read_bytes()
+        claims = json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
+        if claims["schema"] != CLAIMS_SCHEMA or not isinstance(claims["claimed_ids"], dict):
+            raise ValueError
+        age = datetime.now(timezone.utc) - moment(claims["generated_at"])
+    except (Failure, OSError, EOFError, ValueError, KeyError, TypeError, AttributeError, zlib.error,
+            http.client.HTTPException):
+        notes.append(f"no claims-public.json.gz read from {source}: tasks taken without a pull request are not skipped")
+        return set()
+    if age > STALE:
+        notes.append(f"claims-public.json.gz is {int(age.total_seconds() // 60)} min old: newer claims may be missing")
+    return {i for i in claims["claimed_ids"] if isinstance(i, str)}
 
 
 def moment(text: str) -> datetime:
@@ -505,12 +544,48 @@ def draw(pool: list[dict], key, rng: random.Random) -> list[dict]:
     return drawn + pool[len(best):]
 
 
+def merge_tasks(progress: dict, as_json: bool, ready: bool) -> int:
+    """--merge: each merge area's holder in the in-progress list, or free, or unknown when the list predates merge
+    tasks (docs/infra/merging.md#merge-tasks); with --ready, the ready-to-merge pull requests instead, the longest
+    waiting first, one number a line. The holders are candidates, the list's snapshot (SNAPSHOT): one that has lapsed
+    since the list was built shows as free, and preflight alone decides who holds an area."""
+    now = datetime.now(timezone.utc)
+    holders = progress.get("merge_tasks")
+    if holders is not None:
+        holders = {area: holder if holder and now - moment(holder["since"]) < MERGE_LAPSE else None
+                   for area, holder in holders.items()}
+    numbers = [row["pr"] for row in sorted(progress["rows"], key=lambda row: (row["since"], row["pr"]))
+               if row["stage"] == "ready-to-merge"]
+    age = now - moment(progress["indexed_through"])
+    if age > STALE:
+        print(f"note: the in-progress list is {int(age.total_seconds() // 60)} min old: it may be stale",
+              file=sys.stderr)
+    if as_json:
+        print(json.dumps({"indexed_through": progress["indexed_through"], "merge_tasks": holders, "note": SNAPSHOT}
+                         | ({"ready": numbers} if ready else {}), indent=2))
+    elif ready:
+        print("\n".join(map(str, numbers)))
+    elif holders is None:
+        print("Merge tasks: unknown (the in-progress list was written before merge tasks)")
+    else:
+        print(f"Merge tasks as of {shown(progress['indexed_through'])}, {SNAPSHOT} "
+              "(docs/infra/merging.md#merge-tasks):")
+        for area, holder in sorted(holders.items()):
+            print(f"  {area}: " + (f"#{holder['pr']} by {holder['author']} since {shown(holder['since'])} "
+                                   f"{pr_url(holder['pr'])}" if holder else "free"))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-n", "--count", type=positive, default=5,
                         help="how many alternatives for one task or review (default 5)")
     parser.add_argument("--json", action="store_true", help="print JSON for agents")
     parser.add_argument("--mine", action="store_true", help="only list the pull requests waiting on you")
+    parser.add_argument("--merge", action="store_true",
+                        help="only list the merge tasks: each merge area's holder, or free")
+    parser.add_argument("--ready", action="store_true",
+                        help="with --merge, list the ready-to-merge pull requests instead, the longest waiting first")
     parser.add_argument("--login", type=lambda t: t if LOGIN.fullmatch(t) else parser.error("--login: not a login"),
                         help="your GitHub login, for step 1 (default the token's account)")
     parser.add_argument("--type", choices=("statement", "proof", "formalization", "graph", "author", "all"),
@@ -521,6 +596,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="the review you hold: no review turn while you wait on it")
     parser.add_argument("--data", metavar="DIR_OR_URL", default=RELEASE,
                         help="where tasks.json.gz and in-progress.json.gz are (default the release work-data)")
+    parser.add_argument("--claims", metavar="DIR_OR_URL",
+                        help="where claims-public.json.gz is (default public-claims, or --data when given)")
     parser.add_argument("--allow-stale", action="store_true",
                         help="pick new work even from an in-progress list more than six hours old")
     parser.add_argument("--seed", type=int, help="fix the draw among the first tasks, for tests (default random)")
@@ -528,6 +605,8 @@ def main(argv: list[str] | None = None) -> int:
     now = datetime.now(timezone.utc)
     notes: list[str] = []
     try:
+        if args.merge:  # the holders alone: no token, no account, no priorities
+            return merge_tasks(load_data(args.data)[1], args.json, args.ready)
         token, named, notes = github_token()
         login, refusal = viewer(token, named) if token else (None, "no token")
         tasks, progress = load_data(args.data)
@@ -588,6 +667,8 @@ def main(argv: list[str] | None = None) -> int:
                          if turn["decision"] == "new_work" else
                          "reviews: no awaiting-review pull request on the in-progress list that you did not open")
         held, recent = claimed(progress)
+        held |= held_elsewhere(args.claims if args.claims is not None
+                               else (CLAIMS if args.data.rstrip("/") == RELEASE.rstrip("/") else args.data), notes)
         kinds = {"statement": ("statement",), "proof": ("proof",), "formalization": ("statement", "proof")}
 
         def formal_key(task: dict) -> tuple:

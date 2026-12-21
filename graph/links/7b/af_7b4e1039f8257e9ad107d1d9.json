@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/minimum-modulus-of-covering-systems/is-covering-system-of-cover-mask-eq.md"}], "id": "af_7b4e1039f8257e9ad107d1d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TrifonovCovering.isCoveringSystem_of_coverMask_eq"}}]}

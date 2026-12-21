@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/box-crossing-property-for-positively-associated/frontier-arcs-in-the-face-boundary-graph/crc2-walk-lift.md"}], "id": "af_7c506374b3a1630041d88ecf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Universality.crc2_walk_lift"}}]}

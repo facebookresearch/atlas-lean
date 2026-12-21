@@ -16,3 +16,12 @@ Gauss sums, Weyl and Vinogradov sums, incomplete exponential sums, Burgess bound
 - [Mittou's evaluation of a quadratic sum over congruent pairs](congruent-pair-quadratic-sum-eq-sub-dede.md)
 - [Roots-of-unity filter](roots-filter.md)
 - [Patterson’s first moment for cubic Gauss sums](patterson-s-first-moment-for-cubic-gauss-sums/README.md)
+- [Monotone weights in a nonprincipal character sum](norm-sum-monotone-weights.md)
+- [Opposite unit factors in two quartic Gauss sums](opposite-unit-factors-in-the-quartic-gau.md)
+- [Discrete Fourier transforms of character partial sums](partial-sum-fourier/README.md)
+- [Sums of signs of floors and a conjectured lower bound](theta-function-sum-lower-bound/README.md)
+
+- [Gauss sums of characters](gauss-sums-of-characters/README.md)
+- [Jacobi sums](jacobi-sums/README.md)
+- [Primitivity of an additive character](primitivity-of-an-additive-character/README.md)
+- [Multiplicative characters extended by zero](multiplicative-characters-extended-by-zero/README.md)

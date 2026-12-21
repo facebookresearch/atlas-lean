@@ -26,8 +26,8 @@ The source writes the argument with conditional distributions, under full unconf
 
 ## Proof depends on
 
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): with the whole space as the set, $E\{E[V \mid X]\} = E[V]$.
-- [Taking out what is known](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md): $E[h(X)\, T \mid X] = h(X)\, E[T \mid X]$.
+- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): with the whole space as the set, $E\{E[V \mid X]\} = E[V]$.
+- [Taking out what is known](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md): $E[h(X)\, T \mid X] = h(X)\, E[T \mid X]$.
 
 ## Sources
 

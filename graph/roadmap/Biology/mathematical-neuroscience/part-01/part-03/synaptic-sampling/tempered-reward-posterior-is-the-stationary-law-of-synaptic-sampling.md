@@ -18,7 +18,7 @@ with learning rate $\beta > 0$ and independent Wiener processes $W_i$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Kappel et al. (2018), Materials and Methods, after Eq. (8): "For *T* = 1, $p_T^\ast(\theta)$ is given by the original posterior, *T* < 1 emphasizes parameter values with high probability in the posterior, while *T* > 1 leads to parameter distributions $p_T^\ast(\theta)$ which are more uniformly distributed than the posterior."
+The source's claims beyond the statement above. Kappel et al. (2018), Materials and Methods, after Eq. (8): with *T* = 1, $p_T^\ast(\theta)$ is the posterior itself; *T* < 1 favours the parameter values to which the posterior gives high probability; and *T* > 1 yields parameter distributions $p_T^\ast(\theta)$ that are spread more uniformly than the posterior.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/tendsto-expected-sfs-at-bot.md"}], "id": "af_db2fb0862f6172a918badefd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.tendsto_expectedSFS_atBot"}}]}

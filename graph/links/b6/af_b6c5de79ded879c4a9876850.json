@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/sections-vanishing-to-all-orders-at-a-point-of-a/germ-smul.md"}], "id": "af_b6c5de79ded879c4a9876850", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.germ_smul"}}]}

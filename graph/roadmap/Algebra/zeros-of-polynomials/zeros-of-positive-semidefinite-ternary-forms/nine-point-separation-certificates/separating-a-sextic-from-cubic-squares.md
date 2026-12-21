@@ -12,7 +12,7 @@ is a real-valued, real-linear functional satisfying $\ell(s)\ge0$ for every $s\i
 
 ## Depends on
 
-- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/vanishing-set.md) describes zeros on projective space; the cubics vanish at the points, while the functional evaluates each sextic on chosen vector representatives.
+- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/vanishing-set.md) describes zeros on projective space; the cubics vanish at the points, while the functional evaluates each sextic on chosen vector representatives.
 - [Finite sums of squares](../../../rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md) is used here with real cubic forms as the summands before squaring.
 
 ## Proof depends on

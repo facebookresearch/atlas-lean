@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/transition-kernel-singleton-zero.md"}], "id": "af_99a35b74b9316ab65ca27e21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.transitionKernel_singleton_zero"}}]}

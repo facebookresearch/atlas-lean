@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/is-context-free.md"}], "id": "af_af1a9ec40b34c7f381116035", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.isContextFree"}}]}

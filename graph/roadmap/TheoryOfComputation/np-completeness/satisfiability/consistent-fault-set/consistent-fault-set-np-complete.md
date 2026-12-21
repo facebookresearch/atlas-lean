@@ -15,8 +15,8 @@ The proof has two independent parts: [CONSISTENT FAULT SET belongs to NP](consis
 
 - [CONSISTENT FAULT SET belongs to NP](consistent-fault-set-mem-np.md)
 - [VERTEX COVER reduces to CONSISTENT FAULT SET](vertex-cover-dec-poly-many-one-red-consi.md)
-- [VERTEX-COVER (exact size $k$) is NP-complete](../../graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [VERTEX-COVER (exact size $k$) is NP-complete](../../graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

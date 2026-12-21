@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/probability-density-functions/with-density-eq-comp-prod-cond-density-k.md"}], "id": "af_1e121a9ff620f69e5c5a51c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.withDensity_eq_compProd_condDensityKernel"}}]}

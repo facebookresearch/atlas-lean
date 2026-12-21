@@ -15,8 +15,8 @@ The proof has two independent parts: [ENSEMBLE COMPUTATION belongs to NP](ensemb
 
 - [ENSEMBLE COMPUTATION belongs to NP](ensemble-computation-mem-np.md)
 - [VERTEX COVER reduces to ENSEMBLE COMPUTATION](vertex-cover-dec-poly-many-one-red-ensem.md)
-- [VERTEX-COVER (exact size $k$) is NP-complete](../../../graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [VERTEX-COVER (exact size $k$) is NP-complete](../../../graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

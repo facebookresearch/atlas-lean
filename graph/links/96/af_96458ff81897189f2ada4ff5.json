@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/box-crossing-property-for-positively-associated/connectivity-is-preserved-by-a-star-triangle-rep/star-cell.md"}], "id": "af_96458ff81897189f2ada4ff5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Universality.starCell"}}]}

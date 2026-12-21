@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/tournaments-and-score-sequences/is-reducible-iff.md"}], "id": "af_d61786f36a3a6bff79262d3f", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.TournamentScoreSequenceWanted.isReducible_iff"}}]}
