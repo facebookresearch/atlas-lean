@@ -29,7 +29,7 @@ namespace AlgEquiv
 
 /-- For `σ`-skew derivations `D₁`, `D₂`, the twisted commutator
 `x ↦ σ (D₁ (σ⁻¹ (D₂ (σ⁻¹ x)))) - σ (D₂ (σ⁻¹ (D₁ (σ⁻¹ x))))` satisfies the `σ`-skew Leibniz rule. -/
-theorem skew_derivation_twisted_commutator {k A : Type*} [Field k] [Ring A] [Algebra k A]
+theorem skew_derivation_twisted_commutator {k A : Type*} [CommSemiring k] [Ring A] [Algebra k A]
     (σ : A ≃ₐ[k] A)
     (D₁ D₂ : A →ₗ[k] A)
     (hD₁ : ∀ a b : A, D₁ (a * b) = D₁ a * σ b + σ a * D₁ b)
