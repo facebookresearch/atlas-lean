@@ -19,6 +19,7 @@ Thus each of the other exponent intervals $[\beta_i,\beta_i+\gamma_i]$ lies stri
 
 ## Depends on
 
+- [Sign variations of a polynomial with zero coefficients omitted](../positive-roots-and-sign-variations/coefficient-sign-variation.md), for $V(h)$ after zero coefficients are omitted; reversing the remaining signs preserves the count of changes.
 - [Multivariate polynomials over a commutative semiring](../../../polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), with two variables over $\mathbb R$, for $f\in\mathbb R[x,y]$ and the substitution $y\mapsto x+1$.
 - [Newton support](../../../polynomials/newton-polygon/newton-support.md) gives the distinct exponent pairs indexing the terms of the bivariate polynomial.
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb R$, for the specialization obtained by replacing $y$ with $x+1$.
