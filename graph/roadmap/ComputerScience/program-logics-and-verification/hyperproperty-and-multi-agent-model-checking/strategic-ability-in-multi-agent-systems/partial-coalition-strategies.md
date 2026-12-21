@@ -22,5 +22,5 @@ None.
 
 ## Sources
 
-- F. Belardinelli, C. Dima, V. Malvone and F. Tiplea, *A Hennessy-Milner Theorem for ATL with Imperfect Information*, [arXiv:2006.15000v1](https://arxiv.org/pdf/2006.15000v1) (2020), §2, Definition 3 (total strategies), PDF p. 5; §3, partial strategies and successors before Definition 5, PDF pp. 7–8.
-- Proceedings edition of the same paper: [LICS 2020](https://doi.org/10.1145/3373718.3394784), pp. 181–194 (not read; unverified).
+- F. Belardinelli, C. Dima, V. Malvone and F. Tiplea, *A Hennessy-Milner Theorem for ATL with Imperfect Information*, Proceedings of the 35th Annual ACM/IEEE Symposium on Logic in Computer Science (LICS 2020), pp. 181–194, [doi:10.1145/3373718.3394784](https://doi.org/10.1145/3373718.3394784) (not read; unverified).
+- Locators from [arXiv:2006.15000v1](https://arxiv.org/pdf/2006.15000v1) (2020), which was read: §2, Definition 3 (total strategies), PDF p. 5; §3, partial strategies and successors before Definition 5, PDF pp. 7–8.

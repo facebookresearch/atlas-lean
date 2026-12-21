@@ -22,5 +22,5 @@ None.
 
 ## Sources
 
-- F. Belardinelli, C. Dima, V. Malvone and F. Tiplea, *A Hennessy-Milner Theorem for ATL with Imperfect Information*, [arXiv:2006.15000v1](https://arxiv.org/pdf/2006.15000v1) (2020), abstract (finite inputs), §2, Definition 2 (data), §3, Definition 6 (relation), and §6, Theorem 5 and the reduction for a specified coalition, PDF pp. 1, 4, 8, 19 and 24–25.
-- Proceedings edition of the same paper: [LICS 2020](https://doi.org/10.1145/3373718.3394784), pp. 181–194 (not read; unverified).
+- F. Belardinelli, C. Dima, V. Malvone and F. Tiplea, *A Hennessy-Milner Theorem for ATL with Imperfect Information*, Proceedings of the 35th Annual ACM/IEEE Symposium on Logic in Computer Science (LICS 2020), pp. 181–194, [doi:10.1145/3373718.3394784](https://doi.org/10.1145/3373718.3394784) (not read; unverified).
+- Locators from [arXiv:2006.15000v1](https://arxiv.org/pdf/2006.15000v1) (2020), which was read: abstract (finite inputs), §2, Definition 2 (data), §3, Definition 6 (relation), and §6, Theorem 5 and the reduction for a specified coalition, PDF pp. 1, 4, 8, 19 and 24–25.
