@@ -53,7 +53,7 @@ private def chorded : SimpleGraph (Fin 4) where
   Adj i j := i ≠ j ∧ ¬(i = 1 ∧ j = 3 ∨ i = 3 ∧ j = 1)
   symm := ⟨fun i j h ↦ by tauto⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
-private instance : DecidableRel chorded.Adj := fun i j ↦ inferInstanceAs
+private instance decidableRel_chorded : DecidableRel chorded.Adj := fun i j ↦ inferInstanceAs
   (Decidable (i ≠ j ∧ ¬(i = 1 ∧ j = 3 ∨ i = 3 ∧ j = 1)))
 
 private abbrev edgeVec {r} (f : Fin r → Fin 4) : Sym2 (Fin 4) → ZMod 2 :=
