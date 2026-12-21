@@ -47,14 +47,16 @@ def detector {A Q : Type*} [DecidableEq Q] (M : NFA A Q) (start : Q) : NFA A (Q 
 
 /-- **The synchronized detector accepts exactly the ambiguous words.**
 Fix a starting state in an epsilon-free NFA and compare complete lists of subsequent
-states. Keeping the flag, rather than testing just the final states for inequality, is
-essential: two accepting paths may reconverge before the end of the word.
+states. From the supplied state $q$ (independent of `M.start`), the detector accepts precisely
+when two distinct accepting successor-state lists exist for the same word. Keeping the flag,
+rather than testing just the final states for inequality, is essential: two accepting paths
+may reconverge before the end of the word.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §§4.1–4.2, nondeterministic paths, pp. 1–3,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The text accepts
-using one successful run. This recognizes words admitting two unequal runs, without assuming
-that the original state space is deterministic. -/
+using one successful run. This recognizes words admitting two unequal accepting runs, without
+assuming that the original state space is deterministic. -/
 theorem detects {A Q : Type*} [DecidableEq Q] (M : NFA A Q) (q : Q) (w : List A) :
     w ∈ (detector M q).accepts ↔ ∃ u v, valid M q w u ∧ valid M q w v ∧ u≠v := by
   let D := detector M q
