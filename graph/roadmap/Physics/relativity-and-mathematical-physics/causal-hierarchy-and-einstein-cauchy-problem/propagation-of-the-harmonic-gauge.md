@@ -29,7 +29,7 @@ By energy uniqueness for linear wave equations, $\Gamma^\lambda \equiv 0$ throug
 
 - [Harmonic-gauge decomposition of the Ricci tensor](harmonic-gauge-reduced-einstein-equations.md)
 - [Vacuum Einstein constraint equations on a spacelike slice](einstein-constraint-equations.md)
-- [Contracted Bianchi identity and local stress-energy conservation](../../physical-cosmology/general-relativity-foundations/contracted-bianchi-conservation.md)
+- [The Einstein tensor has zero divergence](../../physical-cosmology/general-relativity-foundations/divergence-of-the-einstein-tensor.md)
 
 ## Sources
 
