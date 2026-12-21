@@ -15,7 +15,9 @@ import Mathlib.Tactic
 /-!
 # Worst atom after conditioning independent bits on parity
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science, Vol. 7, Nos. 1–3 (2011), 1–336,
+published December 2012 version,
 §6.1.2, Definition 6.9, p. 173. Vadhan controls weak sources by their heaviest atom. Even-parity
 conditioning under a mean and box constraint is examined here.
 -/
@@ -30,7 +32,9 @@ plus the full parity mean. By `conditional_zero_atom`, this is proportional to
 the zero atom conditional on even parity: the omitted factor is twice the
 frozen all-zero probability.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science, Vol. 7, Nos. 1–3 (2011), 1–336,
+published December 2012 version,
 §6.1.2, Definition 6.9, p. 173. Vadhan uses atom probabilities to define min-entropy. Here parity
 conditioning changes the largest-atom design problem even when the sum of error rates stays
 fixed. -/
@@ -134,7 +138,9 @@ third fixed interior rate, optimality instead forces the entire feasible
 open transfer segment to have exactly the original score. The assertion does
 not say that equalizing rates is always optimal.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science, Vol. 7, Nos. 1–3 (2011), 1–336,
+published December 2012 version,
 §6.1.2, Definition 6.9, p. 173. Vadhan bounds atoms of a source. The conclusion here is the
 rigidity of three interior coordinates under a fixed-sum parity-conditioned optimization. -/
 theorem interior (k h a b c : ℝ) (pk : k ∈ Set.Ioc (0 : ℝ) 1) (ph : h < 1 / 2)
