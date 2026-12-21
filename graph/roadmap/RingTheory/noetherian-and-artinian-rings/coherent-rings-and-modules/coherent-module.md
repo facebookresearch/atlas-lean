@@ -8,18 +8,11 @@ Fix a commutative ring $R$ with identity. An $R$-module $M$ is **coherent** if i
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-The remaining statement prerequisite is finite presentation of a module over the base ring.
-
-## Related results
-
-- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Sources
 
