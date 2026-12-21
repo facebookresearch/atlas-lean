@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/inverse-systems-and-the-mittag-leffler-condition/stable-map-surjective.md"}], "id": "af_7476584cf241603c5778b1e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LimOne.IsMittagLeffler.stableMap_surjective"}}]}

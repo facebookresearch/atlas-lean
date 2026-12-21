@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/continuous-borel/quotient-augmentation.md"}], "id": "af_15c2db1188a9eadeb90e62aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.ContinuousBorel.quotientAugmentation"}}]}

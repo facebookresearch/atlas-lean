@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/expected-revenue.md"}], "id": "af_8f878e948f0eabf64a02748c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.expectedRevenue"}}]}

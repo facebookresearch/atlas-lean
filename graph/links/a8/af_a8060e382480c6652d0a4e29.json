@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/pow-two-mul-cube-eq-pow-three-mul-sq-iff.md"}], "id": "af_a8060e382480c6652d0a4e29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsUnit.pow_two_mul_cube_eq_pow_three_mul_sq_iff"}}]}

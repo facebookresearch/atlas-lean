@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/dinur-proof-components/walk-vertex.md"}], "id": "af_7fd2955020f3eaf2df3ad2f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KilledWalkPowerWanted.walkVertex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/ferrers-boundary/ferrers-boundary-fiber-card.md"}], "id": "af_a10cd9d4099f08dfedb9d1b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ferrersBoundary_fiber_card"}}]}

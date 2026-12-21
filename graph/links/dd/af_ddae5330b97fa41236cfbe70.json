@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/le-one.md"}], "id": "af_ddae5330b97fa41236cfbe70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights.le_one"}}]}

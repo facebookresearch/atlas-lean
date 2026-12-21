@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/to-linear-pmap.md"}], "id": "af_a18ff3671beac52784800b26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SemilinearPMap.toLinearPMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/domination-edge-stability/edge-irrelevant.md"}], "id": "af_a6cbd256c5a5f41423d92532", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DominationEdgeStability.edge_irrelevant"}}]}

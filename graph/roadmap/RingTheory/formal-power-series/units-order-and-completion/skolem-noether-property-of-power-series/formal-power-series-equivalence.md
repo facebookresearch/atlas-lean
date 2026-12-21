@@ -13,7 +13,7 @@ Thus one unit conjugates the standard copy of $R$ to the prescribed map, not a d
 ## Depends on
 
 - For the test algebra $R$, [Simplicity of a ring and its two-sided ideals](../../../../Algebra/associative-algebras/simple-and-semisimple-rings/simple-ring.md) excludes two-sided ideals other than $0$ and $R$; centrality says that the center is $F\cdot 1_R$. The finite-dimensionality assumption here is on $R$.
-- For $R\otimes_F T$ use [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md) for the underlying vector space; multiplication is determined by $(r\otimes a)(s\otimes b)=rs\otimes ab$, in that order.
+- For $R\otimes_F T$ use [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md) for the underlying vector space; multiplication is determined by $(r\otimes a)(s\otimes b)=rs\otimes ab$, in that order.
 - In $S[[\xi]]$ the coefficient of $\xi^n$ in a product of series with coefficients $a_i$ and $b_j$ is $\sum_{i+j=n}a_i b_j$. In particular taking the constant coefficient is a unital $F$-algebra homomorphism and sends each constant series back to its coefficient.
 
 ## Proof depends on

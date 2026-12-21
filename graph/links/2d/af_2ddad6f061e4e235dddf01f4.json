@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/essential-representation/essential-operator-apply-coe.md"}], "id": "af_2ddad6f061e4e235dddf01f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.essentialOperator_apply_coe"}}]}

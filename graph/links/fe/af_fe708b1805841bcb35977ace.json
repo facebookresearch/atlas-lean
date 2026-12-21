@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/primes-with-a-given-number-of-binary-digits/card-n-bit-primes-mul-log-gt.md"}], "id": "af_fe708b1805841bcb35977ace", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.card_nBitPrimes_mul_log_gt"}}]}

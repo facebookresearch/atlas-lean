@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/accelerated-zeckendorf-game/value-eq-and-zero.md"}], "id": "af_f15084b0a313a6eee228e885", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsAccelZeckGame.value_eq_and_zero"}}]}

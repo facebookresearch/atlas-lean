@@ -72,19 +72,19 @@ Generalizations with two functors (dialgebras) are developed in this wiki under 
 A left module over $T$ is a functor $N$ with an action $TN \Rightarrow N$; a right module $M$ has an action $MT \Rightarrow M$. The general two-sided bar construction $B(M,T,N)$ is a simplicial object with degree-$n$ term $MT^nN$, built from the module actions, multiplication and unit. For a $T$-algebra $A$, the regular-right-module specialization $B(T,T,A)$ is the augmented free bar resolution of $A$: its terms are free $T$-algebras, and the unit gives a contraction after forgetting the algebra structure. May, Section 9, Construction 9.6 and Proposition 9.8, treats the construction and its regular specialization. This wiki develops the abstract monadic theory as follows:
 
 - [Left and right module functors for a monad](../left-and-right-module-functors-for-a-monad/README.md)
-- [Two-sided monadic bar construction: levelwise core and elementary operators](../two-sided-monadic-bar-construction-levelwise-cor/README.md)
-- [Two-sided bar: simplicial assembly](../two-sided-bar-simplicial-assembly/README.md)
-- [Functoriality of the two-sided bar in its module arguments](../functoriality-of-the-two-sided-bar-in-its-module/README.md)
-- [Balanced tensor products of monadic modules](../balanced-tensor-products-of-monadic-modules/README.md)
-- [Bar augmentation via balanced pairings](../bar-augmentation-via-balanced-pairings/README.md)
-- [Bar regular contraction](../bar-regular-contraction/README.md)
-- [Monad bar resolution](../monad-bar-resolution/README.md)
-- [Algebra-valued two-sided monadic bar construction](../algebra-valued-two-sided-monadic-bar-constructio/README.md)
-- [Free bar constructions from an adjunction](../free-bar-constructions-from-an-adjunction/README.md)
-- [Functoriality of the augmented adjunction bar](../functoriality-of-the-augmented-adjunction-bar/README.md)
-- [Two-sided bar constructions in a monoidal category](../two-sided-bar-constructions-in-a-monoidal-catego/README.md)
+- [Two-sided monadic bar construction: levelwise core and elementary operators](../bar-constructions-and-resolutions/two-sided-monadic-bar-construction-levelwise-cor/README.md)
+- [Two-sided bar: simplicial assembly](../bar-constructions-and-resolutions/two-sided-bar-simplicial-assembly/README.md)
+- [Functoriality of the two-sided bar in its module arguments](../bar-constructions-and-resolutions/functoriality-of-the-two-sided-bar-in-its-module/README.md)
+- [Balanced tensor products of monadic modules](../bar-constructions-and-resolutions/balanced-tensor-products-of-monadic-modules/README.md)
+- [Bar augmentation via balanced pairings](../bar-constructions-and-resolutions/bar-augmentation-via-balanced-pairings/README.md)
+- [Bar regular contraction](../bar-constructions-and-resolutions/bar-regular-contraction/README.md)
+- [Monad bar resolution](../bar-constructions-and-resolutions/monad-bar-resolution/README.md)
+- [Algebra-valued two-sided monadic bar construction](../bar-constructions-and-resolutions/algebra-valued-two-sided-monadic-bar-constructio/README.md)
+- [Free bar constructions from an adjunction](../bar-constructions-and-resolutions/free-bar-constructions-from-an-adjunction/README.md)
+- [Functoriality of the augmented adjunction bar](../bar-constructions-and-resolutions/functoriality-of-the-augmented-adjunction-bar/README.md)
+- [Two-sided bar constructions in a monoidal category](../bar-constructions-and-resolutions/two-sided-bar-constructions-in-a-monoidal-catego/README.md)
 
-The homological use of these resolutions, comonadic resolutions and relative derived functors, belongs to homological algebra. See for example [Abelian coalgebras for an additive left exact comonad](../../homological-algebra/resolutions-and-derived-functors/abelian-coalgebras-for-an-additive-left-exact-co/README.md).
+The homological use of these resolutions, comonadic resolutions and relative derived functors, belongs to homological algebra. See for example [Abelian coalgebras for an additive left exact comonad](../../homological-algebra/resolutions-and-derived-functors/relative-homological-algebra/abelian-coalgebras-for-an-additive-left-exact-co/README.md).
 
 Source for the background on triples: Barr–Wells, Section 3.1.
 

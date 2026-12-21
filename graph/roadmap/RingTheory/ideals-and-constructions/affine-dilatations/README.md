@@ -22,9 +22,9 @@ The Rees algebra records the powers of an ideal in positive degrees together wit
 
 ## Related results
 
-- [The Rees module of an ideal filtration](../../local-rings/adic-completion/artin-rees-and-krull-intersection/rees-module.md)
-- [The Rees module criterion for stability](../../local-rings/adic-completion/artin-rees-and-krull-intersection/rees-module-finite-generation.md)
-- [The adic associated graded ring is Noetherian](../../local-rings/adic-completion/artin-rees-and-krull-intersection/noetherian-associated-graded.md)
+- [The Rees module of an ideal filtration](../../local-rings/adic-and-derived-completion/adic-completion/artin-rees-and-krull-intersection/rees-module.md)
+- [The Rees module criterion for stability](../../local-rings/adic-and-derived-completion/adic-completion/artin-rees-and-krull-intersection/rees-module-finite-generation.md)
+- [The adic associated graded ring is Noetherian](../../local-rings/adic-and-derived-completion/adic-completion/artin-rees-and-krull-intersection/noetherian-associated-graded.md)
 
 ## Sources
 

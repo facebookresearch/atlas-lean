@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/schur-test/schur-inf-operator-apply.md"}], "id": "af_851700512b0dcc371da2d9fb", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.SchurTestInfinite.schurInfOperator_apply"}}]}

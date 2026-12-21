@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/splittance/is-perfect-of-splittance-eq-zero.md"}], "id": "af_44a9ba56a9a82cafecac892e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.isPerfect_of_splittance_eq_zero"}}]}
