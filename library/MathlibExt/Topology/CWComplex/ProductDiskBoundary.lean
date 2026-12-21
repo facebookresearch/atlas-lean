@@ -53,9 +53,7 @@ The product of a closed $r$-disk and a closed $j$-disk is homeomorphic to a clos
 $(r+j)$-disk by a homeomorphism under which the entire boundary is precisely the
 union of the parameter boundary and the cell boundary. This includes zero-dimensional disks.
 
-Source: Derived here for the family version of the extension lemma in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition (not read; unverified),
-§4.1, Lemma 4.7, p. 348. -/
+Source: derived here. -/
 public theorem product_pair (r j : ℕ) : ∃ e : (disk.{u} r × disk.{u} j) ≃ₜ disk.{u} (r + j),
     ∀ p, e p ∈ range (diskBoundaryInclusion (r + j)) ↔
       p.1 ∈ range (diskBoundaryInclusion r) ∨ p.2 ∈ range (diskBoundaryInclusion j) := by

@@ -111,9 +111,7 @@ path-connected with all homotopy groups through positive degree $n$ trivial at o
 Whenever $r+d\le n+1$, any agreed data on the whole parameter boundary and on the marked
 subspace extend to an $r$-disk family over the complex, exactly on both restrictions.
 
-Source: Derived here from A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition (not read; unverified),
-§4.1, p. 346 (disk fillings) and Lemma 4.7, p. 348 (cellwise extension). -/
+Source: derived here. -/
 public theorem range_extend {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCWComplex inc)
     (d n r : ℕ) (dim : ∀ γ : c.Cells, γ.j ≤ d) [PathConnectedSpace Y]
     (y₀ : Y) (πzero : ∀ k, 0 < k → k ≤ n → Subsingleton (π_ k Y y₀)) (bound : r + d ≤ n + 1)
@@ -129,9 +127,7 @@ path-connected with trivial positive homotopy groups through $n$. Two maps which
 on the marked subspace are homotopic by a homotopy that keeps
 their common value at every point of the marked subspace stationary.
 
-Source: Derived here from A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition (not read; unverified),
-§4.1, p. 346 and Lemma 4.7, p. 348. The relative homotopy statement is derived here. -/
+Source: derived here. -/
 public theorem homotopy_rel {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCWComplex inc)
     (n : ℕ) (dim : ∀ γ : c.Cells, γ.j ≤ n) [PathConnectedSpace Y]
     (y₀ : Y) (πzero : ∀ k, 0 < k → k ≤ n → Subsingleton (π_ k Y y₀))
@@ -169,9 +165,7 @@ public theorem homotopy_rel {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCW
 Let a path-connected CW complex have no cells of dimension greater than $n$.
 If its positive homotopy groups through $n$ are trivial at a chosen basepoint, it is contractible.
 
-Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition (not read; unverified),
-§4.1, Exercise 12, p. 359. -/
+Source: derived here. -/
 public theorem contractible {X : TopCat.{u}} (c : TopCat.CWComplex X) (n : ℕ)
     (dim : ∀ γ : c.Cells, γ.j ≤ n) [PathConnectedSpace X]
     (x : X) (πzero : ∀ k, 0 < k → k ≤ n → Subsingleton (π_ k X x)) : ContractibleSpace X := by
