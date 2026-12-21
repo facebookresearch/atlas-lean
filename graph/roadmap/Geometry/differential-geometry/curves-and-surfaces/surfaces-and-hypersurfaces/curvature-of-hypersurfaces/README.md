@@ -14,3 +14,7 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Gauss map and total curvature](gauss-map-and-total-curvature/README.md)
 - [Minimal surfaces in Euclidean three-space](minimal-surfaces/README.md)
 - [Mean curvature flow and variational hypersurface theory](geometric-flows-and-variational-hypersurfaces/README.md)
+- [The Dini screw parametrization](dini-parametrization.md)
+- [The Dini rim is a closed embedded curve](dini-closed-rim.md)
+- [The Dini parametrization is injective up to the rim](dini-parametrization-injective.md)
+- [The coordinate differential of the Dini parametrization](dini-coordinate-differential.md)
