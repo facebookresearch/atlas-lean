@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # All shift discrepancies from a saturated neighbor audit
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical difference by testing events. Here the comparisons are translations of one cyclic law. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical difference by testing events. Here the comparisons are translations of one cyclic law. -/
 
 namespace SaturatedShiftHalfArcProfileTest
 open MathlibExt.Probability.SaturatedShiftHalfArcProfile

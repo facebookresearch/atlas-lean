@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # All shift discrepancies from a saturated neighbor audit
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical difference by testing events. Here the
 comparisons are translations of one cyclic law.
 -/
@@ -30,6 +31,7 @@ $k$ slots, taking one full period. For probability masses this is twice the vari
 distance between the source and its translate.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan compares finite output laws by statistical difference.
 Here one law is obtained from the other by rotating its positions. -/
 noncomputable def leak (N : ℕ) (f : ℕ → ℝ) (k : ℕ) := ∑ i∈range N,|f (i+k)-f i|
@@ -67,6 +69,7 @@ slot is a global minimum. These are full absolute mass sums, without a factor of
 half. The law uniform on the first half of the circle attains the bound nontrivially.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical distance by discrepancies of finite
 laws. This statement propagates a saturated one-slot comparison around an even cycle. -/
 theorem profile (h : ℕ) (ph : 0 < h) (f : ℕ → ℝ) (per : ∀ i, f (i + 2 * h) = f i)
