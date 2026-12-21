@@ -41,7 +41,7 @@ noncomputable def score (p : ℝ) (S : Finset I) (x : I → Bool) : ℝ :=
 
 /-- **Exact union-estimation risk under clause thinning.** Retain each of finitely
 many clauses independently with common probability $0<p\le1$. Each assignment has a
-fixed witness set, and may have any real weight. The sum of corrected scores is unbiased
+fixed witness set, and may have any real weight. The weighted sum of corrected scores is unbiased
 for the total weight of assignments with a witness. Its variance sums contributions only
 from pairs of assignments with the same nonempty witness set. A signature of size $k$
 contributes $((1-p)/p)^k$ times the square of its total assignment weight.
