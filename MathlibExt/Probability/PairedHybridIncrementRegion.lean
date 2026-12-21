@@ -25,8 +25,8 @@ namespace MathlibExt.Probability.PairedHybridIncrementRegion
 open Finset
 
 /-- **Variation cap for a profile of signed hybrid differences indexed by location.**
-Each pair of sites differs by at most its separation times the nonnegative cap. On
-equally spaced consecutive integer sites this is the neighboring-difference bound.
+For every pair of labels, the absolute difference of their values is at most $c$ times the
+distance between their positions, for an arbitrary real $c$. The theorem below assumes $c\ge 0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.3, telescoping hybrids, p. 226. Vadhan uses adjacent differences of hybrid tests. The
