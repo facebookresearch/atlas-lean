@@ -34,7 +34,7 @@ number. Send the stem limit to an apex and the $i$th stem term to the center of 
 limit of row $i$ goes to that same center; its $k$th term goes to the isolated leaf $(i,k)$.
 
 Source: Presentation of the classical Arens space described by F. Lin and R. Shen,
-[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
+[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
 Definition 2.3(2), p. 2. The identification map is made explicit here. -/
 @[expose]
 def paste : (Σ _ : Option ℕ, OnePoint ℕ) → S₂
@@ -49,7 +49,7 @@ every sufficiently large $i$; the cutoff inside each row can depend on $i$. Equi
 give the space the quotient topology from the disjoint sum of the stem and the rows.
 
 Source: Classical Arens space $S_2$; F. Lin and R. Shen,
-[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
+[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
 Definition 2.3(2), p. 2. -/
 @[expose, instance_reducible]
 def topology : TopologicalSpace S₂ := TopologicalSpace.coinduced paste inferInstance
@@ -129,7 +129,7 @@ It contains the apex exactly when the apex is already in $A$ or infinitely many 
 to $A$ itself.
 
 Source: Computed here in the classical Arens space described by F. Lin and R. Shen,
-[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
+[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
 Definition 2.3(2), p. 2 (the topology). -/
 theorem sequential_membership (A : Set S₂) :
     (∀ i k, leaf i k ∈ seqClosure A ↔ leaf i k ∈ A) ∧
@@ -194,8 +194,8 @@ when it already belongs to $A$ or infinitely many rows either have their center 
 contain infinitely many leaves of $A$.
 
 Source: The classical order-two phenomenon for Arens' space, formalized here. F. Lin and
-R. Shen, [*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
-Definition 2.3(2), p. 2, gives the topology. The explicit closure test is derived here. -/
+R. Shen, [*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2)
+(2012), Definition 2.3(2), p. 2, gives the topology. The explicit closure test is derived here. -/
 theorem two_rounds (S : Set S₂) : closure S = seqClosure (seqClosure S) ∧
     (apex ∈ closure S ↔ apex ∈ S ∨ (mid ⁻¹' S ∪ {i | (leaf i ⁻¹' S).Infinite}).Infinite) := by
   have all : closure S = seqClosure (seqClosure S) := by
@@ -218,7 +218,7 @@ In Arens' space $S_2$, take all isolated leaves and no row centers. Their ordina
 contains the apex, but no sequence of leaves converges to it.
 
 Source: The classical order-two example for the topology specified in F. Lin and R. Shen,
-[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
+[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
 Definition 2.3(2), p. 2. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §16, 16.R–S, p. 90, discuss ordinary and sequential closure, not Arens' space. -/
@@ -255,7 +255,7 @@ Only the row centers are identified in pairs; the apex and each isolated leaf ha
 representative.
 
 Source: Derived here from the classical Arens construction in F. Lin and R. Shen,
-[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
+[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
 Definition 2.3(2), p. 2. -/
 theorem quotient_properties : MetrizableSpace (Σ _ : Option ℕ, OnePoint ℕ) ∧
     IsQuotientMap paste ∧ T2Space S₂ ∧ SequentialSpace S₂ ∧ ¬IsClosedMap paste ∧

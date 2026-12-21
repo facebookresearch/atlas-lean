@@ -83,7 +83,7 @@ need not be present. Here Fréchet–Urysohn means that in the topology of $T$ e
 point of every subset is a limit of a sequence from that subset.
 
 Source: Derived here from F. Lin and R. Shen,
-[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
+[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
 Definition 2.3(2), p. 2, which specifies the Arens topology, not this classification. -/
 theorem frechet_subspace_iff (T : Set S₂) : FrechetUrysohnSpace T ↔
     (apex ∈ T → {i : ℕ | (leaf i ⁻¹' T).Infinite}.Finite) := by
@@ -118,7 +118,7 @@ is finite. Every subspace omitting the apex is sequential. Both closure and conv
 understood in the subspace topology, not in the ambient space.
 
 Source: Derived here from the classical Arens topology described by F. Lin and R. Shen,
-[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2),
+[*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
 Definition 2.3(2), p. 2. -/
 theorem sequential_subspace_iff (T : Set S₂) : SequentialSpace T ↔
     (apex ∈ T → {i : ℕ | (leaf i ⁻¹' T).Infinite ∧ mid i ∉ T}.Finite) := by
