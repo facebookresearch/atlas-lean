@@ -25,12 +25,8 @@ Yet the strict ordering of *any* two pairings sharing one pair is the same as at
 the entire open range, including equality by comparison in both directions. Pairs use
 zero-based indices.
 
-Read probabilistically, six independent sign voters have means $v/10$, each pair sends its
-common vote if unanimous and a fresh fair coin on a tie, and the majority of the three
-delegates is the final vote; the score is then the mean of that final vote. The theorem
-proves the statements about the defined score, not this model. The regression counts final
-verdicts under independent tie coins on each side of the switch, without connecting the
-count to the score.
+The test module counts final verdicts of a six-voter delegate runoff with fair tie coins on
+each side of the switch; it does not connect that count to the score.
 
 Source: the delegate seeding switch and local comparison pattern are derived here. -/
 theorem pair_delegate_seeding_switch (z : ℝ) (hz : z ∈ Ioo (-10 : ℝ) (-3)) :
