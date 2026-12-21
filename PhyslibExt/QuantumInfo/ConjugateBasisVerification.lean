@@ -156,7 +156,7 @@ Source: Zhu and Hayashi, Phys. Rev. A 99 (2019), 052346,
 [DOI](https://doi.org/10.1103/PhysRevA.99.052346), read in
 [arXiv:1901.09772v2, (1), p. 2](https://arxiv.org/pdf/1901.09772v2#page=2) and
 [Lemma 3, (27), p. 4](https://arxiv.org/pdf/1901.09772v2#page=4). The paper credits (1) to
-Pallister, Linden and Montanaro [8] and Zhu and Hayashi [16] (as attributed, not read). -/
+Pallister, Linden and Montanaro [8] and Zhu and Hayashi [16]. -/
 @[expose] public def worstPass (u : g → unitaryGroup n ℂ) (p : ProbDistribution g) : ℝ :=
   sSup {t | ∃ v : Ket (n × n), star (Ket.MES n).vec ⬝ᵥ v.vec = 0 ∧
     t = (star v.vec ⬝ᵥ (verificationOperator u p *ᵥ v.vec)).re}
@@ -325,8 +325,7 @@ entangled states*, Phys. Rev. A 99 (2019), 052346,
 [DOI](https://doi.org/10.1103/PhysRevA.99.052346), read in
 [arXiv:1901.09772v2, Lemma 3, (27), p. 4](https://arxiv.org/pdf/1901.09772v2#page=4) and
 [Propositions 1–2, (43)–(45), p. 5](https://arxiv.org/pdf/1901.09772v2#page=5). The authors
-cite Durt, Englert, Bengtsson and Życzkowski [10] for mutual unbiasedness (as attributed,
-not read). -/
+cite Durt, Englert, Bengtsson and Życzkowski [10] for mutual unbiasedness. -/
 public theorem verification_bound [Nonempty g] (hd : 2 ≤ Fintype.card n) (u : g → unitaryGroup n ℂ)
     (p : ProbDistribution g) : 1 / (Fintype.card g : ℝ) ≤ worstPass u p ∧
       (worstPass u p = 1 / (Fintype.card g : ℝ) ↔ (∀ i, (p i : ℝ) = 1 / (Fintype.card g : ℝ)) ∧
@@ -468,7 +467,7 @@ Source: Zhu and Hayashi, Phys. Rev. A 99 (2019), 052346,
 [DOI](https://doi.org/10.1103/PhysRevA.99.052346), read in
 [arXiv:1901.09772v2, (1), p. 2](https://arxiv.org/pdf/1901.09772v2#page=2) and
 [(27), p. 4](https://arxiv.org/pdf/1901.09772v2#page=4). The paper credits (1) to Pallister,
-Linden and Montanaro [8] and Zhu and Hayashi [16] (as attributed, not read). -/
+Linden and Montanaro [8] and Zhu and Hayashi [16]. -/
 public theorem worstPass_eq_second (hd : 2 ≤ Fintype.card n)
     (u : g → unitaryGroup n ℂ) (p : ProbDistribution g) :
     ∃ H : (verificationOperator u p).IsHermitian,
