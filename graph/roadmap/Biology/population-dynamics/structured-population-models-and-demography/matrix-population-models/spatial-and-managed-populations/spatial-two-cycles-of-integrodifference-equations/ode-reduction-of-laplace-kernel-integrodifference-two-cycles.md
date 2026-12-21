@@ -18,7 +18,7 @@ $$\ddot N=\sigma^2\big(N-F(M)\big),\qquad \ddot M=\sigma^2\big(M-F(N)\big).$$
 
 ## Expansion
 
-The Laplace kernel is the Green's function of $\sigma^2-\partial_x^2$ on $\mathbb{R}$: for bounded continuous $g$, $w=K*g$ is the unique bounded solution of $w-\sigma^{-2}\ddot w=g$. Applying this to $N=K*(F\circ M)$ and $M=K*(F\circ N)$ gives the second-order system, and conversely a bounded $C^2$ solution of the ODE recovers the convolution identities. Limits at $\pm\infty$ together with vanishing derivatives give the boundary conditions of a heteroclinic orbit. The linearization at $\tilde x^{(+)}$ has eigenvalues $\pm\sigma\sqrt{1\pm\sqrt{F'(n_-)F'(n_+)}}$ (Lemma 2.7), so when $0<F'(n_-)F'(n_+)<1$ both equilibria are hyperbolic with two-dimensional stable and unstable manifolds, which is the transversality setting used for computer-assisted proofs.
+Prerequisite: the Green's-function characterization of bounded solutions for the Laplace kernel. For bounded continuous $g$ on $\mathbb R$, $K*g$ is the unique bounded $C^2$ solution of $w-\sigma^{-2}w''=g$.
 
 ## Sources
 
