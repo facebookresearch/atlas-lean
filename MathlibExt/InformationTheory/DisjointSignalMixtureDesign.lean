@@ -25,7 +25,8 @@ proportional to $1/v_i$. Its divergence is the reciprocal of the total inverse w
 the excess for every competing prior equals a weighted squared distance.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §30.3, p. 591 (a randomly located hidden community).
+of August 16, 2024, Exercise I.48(a), p. 185 (not read; unverified), for the second-moment
+formula for the Pearson divergence of a mixture against one reference distribution.
 Proved here: the single-coordinate mixture divergence and its optimal prior.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem disjoint_signal_mixture_design {n : ℕ} [NeZero n] (p q : Fin n → ℝ)
