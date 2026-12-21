@@ -1,5 +1,4 @@
 # Derived Right Unitor
 
-For supplied replacement data and tensor criteria, lift the projected right-unit natural
-isomorphism to all homotopy objects and arrows, without assuming the ordinary tensor unit
-cofibrant.
+Under `TensorCriteria C`, lift `rightUnitRawIso d` along the localization `π` to obtain
+the right unitor on `Ho` with unit `π(𝟙_ C)`. The unit of `C` need not be cofibrant.
