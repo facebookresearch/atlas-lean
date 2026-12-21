@@ -23,12 +23,16 @@ namespace Topology.LocalGroupChart
 
 variable {T l u : ℝ}
 
+/-- **Phase of a real number with period $T$.** The point $\exp(2\pi i x/T)$ of the unit circle,
+defined through Mathlib's `AddCircle.toCircle`. -/
 @[expose]
 def phase (T x : ℝ) : Circle := AddCircle.toCircle (x : AddCircle T)
 
+/-- **Formula for `phase`.** `phase T x` is `Circle.exp (2 * π / T * x)`. -/
 lemma phase_read (T x : ℝ) : phase T x = Circle.exp (2 * π / T * x) :=
   AddCircle.toCircle_apply_mk x
 
+/-- **`phase` turns sums into products.** `phase T (x + y) = phase T x * phase T y`. -/
 lemma phase_add (T x y : ℝ) : phase T (x + y) = phase T x * phase T y := by
   unfold phase; rw [AddCircle.coe_add, AddCircle.toCircle_add]
 
@@ -50,11 +54,14 @@ def circle_chart (hT : 0 < T) (hl : 0 < l) (hu : 0 < u) (width : l + u ≤ T) :
   (f.trans (g.image _)).trans (.setCongr (by
     rw [image_image]; congr 1; funext x; exact AddCircle.homeomorphCircle_apply hT.ne' _))
 
+/-- **Value of the circle chart.** `circle_chart` sends $x$ to `phase T x`. -/
 lemma circle_read (hT hl hu width) (x : Ioo (-l) u) :
     ((circle_chart (T := T) hT hl hu width) x).val = phase T x := by
   change AddCircle.homeomorphCircle hT.ne' _ = _
   rw [AddCircle.homeomorphCircle_apply]; congr 1; exact quotient_read ..
 
+/-- **`phase` is an open map.** For $T>0$ the image under `phase T` of an open set of reals is
+open. -/
 lemma open_phase (hT : 0 < T) (W : Set ℝ) (ow : IsOpen W) : IsOpen (phase T '' W) := by
   have eq : phase T '' W = AddCircle.homeomorphCircle hT.ne' '' (((↑) : ℝ → AddCircle T) '' W) := by
     rw [image_image]; congr 1; funext x; exact (AddCircle.homeomorphCircle_apply hT.ne' _).symm

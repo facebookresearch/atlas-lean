@@ -24,6 +24,8 @@ namespace Topology.LocalGroupChart
 
 variable {G : Type*} [AddCommGroup G] (L : AddSubgroup G) (U : Set G)
 
+/-- **Injectivity of the quotient map on a set.** The quotient map $G\to G/L$ is injective on
+$U$ exactly when the only element of $L$ in the difference set $U-U$ is $0$. -/
 lemma inj_iff : InjOn ((↑) : G → G ⧸ L) U ↔ (U - U) ∩ (L : Set G) ⊆ {0} := by
   constructor
   · rintro h p ⟨⟨x, hx, y, hy, rfl⟩, mem⟩
@@ -72,6 +74,7 @@ def quotient_chart (ho : IsOpen U) (hi : InjOn ((↑) : G → G ⧸ L) U) :
     (QuotientAddGroup.isOpenMap_coe.domRestrict ho)
   emb.toIsEmbedding.toHomeomorph.trans (.setCongr (range_domRestrict _ U))
 
+/-- **Value of the quotient chart.** `quotient_chart` sends $x$ to its class in $G/L$. -/
 lemma quotient_read (ho hi) (x : U) : (quotient_chart L U ho hi x).val = (x.val : G ⧸ L) := by rfl
 
 end Topology.LocalGroupChart

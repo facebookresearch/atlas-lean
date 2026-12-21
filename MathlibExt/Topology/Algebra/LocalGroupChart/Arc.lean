@@ -20,6 +20,7 @@ open Set Metric Function Topology
 open scoped Real
 namespace Topology.LocalGroupChart
 
+/-- **`phase` at zero.** `phase T 0 = 1`. -/
 lemma phase_zero (T : ℝ) : phase T 0 = 1 := by rw [phase_read]; simp
 
 /-- **The centered quotient chart has the usual open arc as image and scaled argument as inverse.**

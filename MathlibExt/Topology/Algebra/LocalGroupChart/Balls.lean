@@ -57,6 +57,10 @@ theorem ball_inverse (hr : 0 < r) (hi : InjOn ((↑) : E → E ⧸ L) (ball 0 r)
   rw [(window_laws L _ _ (quotient_read L _ isOpen_ball hi)).2.1, ball_add_ball hr hr, zero_add,
     ball_sub_ball (add_pos hr hr) hr, sub_zero, show r + r + r = 3 * r by ring, period_free]
 
+/-- **When a ball gives a two-sided chart into the quotient.** For a subgroup $L$ of a real
+seminormed space $E$ and $r>0$, there is a homeomorphism from the open ball of radius $r$ about
+$0$ onto a subset of $E/L$, sending each point to its class, whose inverse preserves addition,
+exactly when every nonzero $v\in L$ has $\|v\|\ge3r$. -/
 lemma chart_exists (hr : 0 < r) :
     (∃ V : Set (E ⧸ L), ∃ e : ball (0 : E) r ≃ₜ V,
       (∀ x : ball (0 : E) r, (e x).val = (x.val : E ⧸ L)) ∧ preserves (· + ·) (· + ·) e.symm) ↔
