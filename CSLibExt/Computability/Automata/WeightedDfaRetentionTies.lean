@@ -21,6 +21,7 @@ namespace RetainedScore
 A mask either omits or retains each position of the input. Retaining advances the DFA
 and adds that position's natural reward. Equal words or rewards from different masks
 have separate list entries. The empty mask tests the current state for acceptance.
+`scores_eq_masks` identifies this list with the rewards of the accepted sublists.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.2, DFA evaluation, pp. 23–25; §2.10, subsequences, p. 77,
@@ -59,8 +60,9 @@ def optimum {A Q : Type*} (M : DFA A Q) [DecidablePred (· ∈ M.accept)] (w : L
 
 /-- **The reported maximum is attained, and its multiplicity is the exact number of optimal masks.**
 For every weighted input and starting state of a DFA with a decidable acceptance test,
-each exact-score count equals its reference multiplicity. The maximum result is absent
-precisely when no retention mask is accepted. For an attained maximum all smaller scores
+each exact-score count equals its multiplicity in `scores`, which by `scores_eq_masks` is the
+number of accepted masks of that reward. The maximum result is absent precisely when no
+retention mask is accepted. For an attained maximum all smaller scores
 are irrelevant to the number of ties.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
@@ -109,5 +111,27 @@ theorem ties {A Q : Type*} (M : DFA A Q) [DecidablePred (· ∈ M.accept)] (w : 
       apply List.eq_nil_iff_forall_not_mem.mpr; intro k hk; exact exists' ⟨_,(mem k).2 hk⟩
     have val : optimum M w q=none := by unfold optimum; exact dite_eq_right exists'
     simp [val,nil]
+
+/-- **`scores` lists the rewards of the accepted retention masks.** A retention mask is a
+sublist of the input positions, one entry of `List.sublists'` per mask; it is accepted when the
+DFA, started at `q`, accepts the retained letters. `scores M w q` is the list of the rewards of
+the accepted masks, one entry per mask, in the order of `List.sublists'`.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§2.2, DFA evaluation, pp. 23–25; §2.10, subsequences, p. 77,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text defines DFA
+acceptance and deletion subsequences. Proved here. -/
+theorem scores_eq_masks {A Q : Type*} (M : DFA A Q) [DecidablePred (· ∈ M.accept)]
+    (w : List (A × Nat)) (q : Q) :
+    scores M w q = ((w.sublists').filter fun s => decide (M.evalFrom q (s.map Prod.fst) ∈
+      M.accept)).map fun s => (s.map Prod.snd).sum := by
+  induction w generalizing q with
+  | nil => by_cases e : q ∈ M.accept <;> simp [scores, e]
+  | cons x w ih =>
+    obtain ⟨a, z⟩ := x
+    rw [scores, List.sublists'_cons, List.filter_append, List.map_append, ih, ih]
+    congr 1
+    rw [List.filter_map, List.map_map, List.map_map]
+    simp only [Function.comp_def, List.map_cons, List.sum_cons, DFA.evalFrom_cons]
 
 end RetainedScore
