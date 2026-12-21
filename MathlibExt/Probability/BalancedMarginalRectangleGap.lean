@@ -26,9 +26,8 @@ namespace MathlibExt.Probability.BalancedMarginalRectangleGap
 open Finset
 variable {Y : Type*} [Fintype Y]
 
-/-- **Signed acceptance gap of a bit-by-label rectangle.** Restrict the first
-coordinate to the given bit set and the second to the given label set. The signed
-entries are the first joint law minus the second.
+/-- **Signed gap of a bit-by-label rectangle.** Restrict the first coordinate to the given bit
+set and the second to the given label set, and sum the entries of the table there.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.1.1, Definition 7.1, p. 214; §8.2.1, combinatorial rectangles, p. 292; §6.1.1, Definition 6.2,
