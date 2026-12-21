@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/asymptotic-additive-bases/is-asymptotic-add-basis-of-order-iff-sum.md"}], "id": "af_06ccb4fd7e5542eef9a7de62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.isAsymptoticAddBasisOfOrder_iff_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/avl-height-and-operation-counts/time-contains-t-le.md"}], "id": "af_470c09187055a0eccae9bf7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.time_containsT_le"}}]}

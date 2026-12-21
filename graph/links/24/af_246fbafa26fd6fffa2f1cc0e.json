@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/euler-rk.md"}], "id": "af_246fbafa26fd6fffa2f1cc0e", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.eulerRK"}}]}

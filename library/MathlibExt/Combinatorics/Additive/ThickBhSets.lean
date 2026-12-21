@@ -294,6 +294,16 @@ private theorem aeval_prod {F K : Type*} [Field F] [Field K] [Algebra F K] (β :
     rw [map_add, Polynomial.aeval_X, Polynomial.aeval_C]
   rw [hmap]
 
+/-- Let `F` be a field, `K` an `F`-algebra, and `x : K`. Two polynomials over `F` with equal
+evaluations at `x` are equal if their difference has `natDegree` strictly less than that of
+`minpoly F x`. -/
+private theorem eq_of_aeval_eq_of_natDegree_sub_lt {F K : Type*} [Field F] [Ring K]
+    [Algebra F K] {x : K} {p q : Polynomial F}
+    (he : Polynomial.aeval x p = Polynomial.aeval x q)
+    (hlt : (p - q).natDegree < (minpoly F x).natDegree) : p = q := by
+  have hdvd : minpoly F x ∣ p - q := minpoly.dvd F x (by rw [map_sub, he, sub_self])
+  exact sub_eq_zero.mp (Polynomial.eq_zero_of_dvd_of_natDegree_lt hdvd hlt)
+
 private theorem poly_eq {F K : Type*} [Field F] [Field K] [Algebra F K]
     {h : ℕ} (hh : 2 ≤ h) {β : K} (hb : (minpoly F β).natDegree = h)
     {P₁ P₂ : Polynomial F}
@@ -301,19 +311,11 @@ private theorem poly_eq {F K : Type*} [Field F] [Field K] [Algebra F K]
     (hmono₂ : P₂.Monic) (hdeg₂ : P₂.natDegree = h)
     (haeval : (Polynomial.aeval β) P₁ = (Polynomial.aeval β) P₂) :
     P₁ = P₂ := by
-  have hsub : (Polynomial.aeval β) (P₁ - P₂) = 0 := by
-    rw [map_sub, sub_eq_zero]
-    exact haeval
-  have hdvd : minpoly F β ∣ P₁ - P₂ := minpoly.dvd F β hsub
-  by_contra hne
-  have hsub_ne : P₁ - P₂ ≠ 0 := sub_ne_zero.mpr hne
-  have hle : (minpoly F β).natDegree ≤ (P₁ - P₂).natDegree :=
-    Polynomial.natDegree_le_of_dvd hdvd hsub_ne
-  have hlt : (P₁ - P₂).natDegree < h := by
-    apply Polynomial.IsMonicOfDegree.natDegree_sub_lt (by omega : h ≠ 0)
-    · exact Polynomial.IsMonicOfDegree.mk hdeg₁ hmono₁
-    · exact Polynomial.IsMonicOfDegree.mk hdeg₂ hmono₂
-  omega
+  apply eq_of_aeval_eq_of_natDegree_sub_lt haeval
+  rw [hb]
+  apply Polynomial.IsMonicOfDegree.natDegree_sub_lt (by omega : h ≠ 0)
+  · exact Polynomial.IsMonicOfDegree.mk hdeg₁ hmono₁
+  · exact Polynomial.IsMonicOfDegree.mk hdeg₂ hmono₂
 
 private theorem vl_perm_of_poly_eq {F : Type*} [Field F] {vl₁ vl₂ : List F}
     (heq : (vl₁.map fun v => Polynomial.X + Polynomial.C v).prod =
@@ -328,6 +330,20 @@ private theorem vl_perm_of_poly_eq {F : Type*} [Field F] {vl₁ vl₂ : List F}
     Multiset.coe_eq_coe.mp hroots
   exact (List.map_perm_map_iff neg_injective).mp hperm
 
+/-- Let `F` be a finite field, `K` a field extension of `F`, `θ : K`, and `h b : ℕ`. For a list
+`l` whose entries all belong to `boseSet F h θ b`, mapping `a ↦ θ ^ a.val` over `l` gives the same
+list as mapping `v ↦ θ ^ b + algebraMap F K v` over the chosen field elements
+`l.map (boseChoice h θ b)`. -/
+private theorem map_theta_pow_eq_map_boseChoice {F K : Type*} [Field F] [Fintype F] [Field K]
+    [Algebra F K] {h : ℕ} {θ : K} {b : ℕ} {l : List (ZMod (Fintype.card F ^ h - 1))}
+    (hmem : ∀ x ∈ l, x ∈ boseSet F h θ b) :
+    l.map (fun a => θ ^ a.val) =
+      (l.map (boseChoice h θ b)).map (fun v => θ ^ b + algebraMap F K v) := by
+  rw [List.map_map]
+  apply List.map_congr_left
+  intro a ha
+  exact boseChoice_spec h θ b a (hmem a ha)
+
 private theorem a_perm_of_vl_perm {F K : Type*} [Field F] [Fintype F] [Field K] [Fintype K]
     [Algebra F K] {h : ℕ} (hh : 2 ≤ h) (hK : Module.finrank F K = h) {θ : K}
     (hθ : orderOf θ = Fintype.card K - 1) {b : ℕ}
@@ -339,19 +355,7 @@ private theorem a_perm_of_vl_perm {F K : Type*} [Field F] [Fintype F] [Field K] 
   have hinj : Function.Injective (fun a : ZMod (Fintype.card F ^ h - 1) => θ ^ a.val) :=
     theta_pow_inj hh hK hθ
   apply (List.map_perm_map_iff hinj).mp
-  have hmap₁ : l₁.map (fun a : ZMod (Fintype.card F ^ h - 1) => θ ^ a.val) =
-      (l₁.map (boseChoice h θ b)).map (fun v => θ ^ b + algebraMap F K v) := by
-    rw [List.map_map]
-    apply List.map_congr_left
-    intro a ha
-    exact boseChoice_spec h θ b a (hmem₁ a ha)
-  have hmap₂ : l₂.map (fun a : ZMod (Fintype.card F ^ h - 1) => θ ^ a.val) =
-      (l₂.map (boseChoice h θ b)).map (fun v => θ ^ b + algebraMap F K v) := by
-    rw [List.map_map]
-    apply List.map_congr_left
-    intro a ha
-    exact boseChoice_spec h θ b a (hmem₂ a ha)
-  rw [hmap₁, hmap₂]
+  rw [map_theta_pow_eq_map_boseChoice hmem₁, map_theta_pow_eq_map_boseChoice hmem₂]
   exact hperm.map _
 
 private theorem theta_pow_eq_aeval {F K : Type*} [Field F] [Fintype F] [Field K]
@@ -367,13 +371,7 @@ private theorem theta_pow_eq_aeval {F K : Type*} [Field F] [Fintype F] [Field K]
     have e1 : ((l.map ZMod.val).map (θ ^ ·)) = l.map (fun a => θ ^ a.val) := by
       rw [List.map_map]
       rfl
-    have e2 : l.map (fun a : ZMod (Fintype.card F ^ h - 1) => θ ^ a.val) =
-        ((l.map (boseChoice h θ b)).map (fun v => θ ^ b + algebraMap F K v)) := by
-      rw [List.map_map]
-      apply List.map_congr_left
-      intro a ha
-      exact boseChoice_spec h θ b a (hmem a ha)
-    exact e1.trans e2
+    exact e1.trans (map_theta_pow_eq_map_boseChoice hmem)
   rw [hlist]
 
 /-- **Bose's construction of $B_h$-sets.** Let $h \ge 2$, let $F$ be a finite field with $q$
@@ -492,11 +490,8 @@ private theorem polynomial_eq_of_aeval {F K : Type*} [Field F] [Field K] [Algebr
     {x : K} {d : ℕ} (hx : (minpoly F x).natDegree = d + 1)
     {p q : F[X]} (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d)
     (he : aeval x p = aeval x q) : p = q := by
-  apply sub_eq_zero.mp
-  by_contra hn
-  have hd := natDegree_le_of_dvd (minpoly.dvd F x (by simpa using sub_eq_zero.mpr he)) hn
+  apply eq_of_aeval_eq_of_natDegree_sub_lt he
   have hsub := natDegree_sub_le p q
-  rw [hx] at hd
   omega
 
 private theorem pow_decompose {F K : Type*} [Field F] [Field K] [Algebra F K]

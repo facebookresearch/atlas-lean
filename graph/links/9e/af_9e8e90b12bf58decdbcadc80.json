@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/mon/whisker-left-one-tensor-hom-whisker-righ.md"}], "id": "af_9e8e90b12bf58decdbcadc80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonObj.whiskerLeft_one_tensorHom_whiskerRight_one_mul"}}]}

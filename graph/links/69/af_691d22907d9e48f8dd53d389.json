@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-machines-and-equivalence/normalizes-binds.md"}], "id": "af_691d22907d9e48f8dd53d389", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.CallByNeed.Launchbury.NormalizesBinds"}}]}

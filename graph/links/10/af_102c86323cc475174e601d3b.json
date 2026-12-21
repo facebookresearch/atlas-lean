@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/translation-subgroup.md"}], "id": "af_102c86323cc475174e601d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineIsometryEquiv.translationSubgroup"}}]}

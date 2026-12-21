@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/finite-scenario-linear-recourse/recourse-feasible.md"}], "id": "af_940b93d7dc778d3f13b77b0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.TwoStageLinearProgram.recourseFeasible"}}]}

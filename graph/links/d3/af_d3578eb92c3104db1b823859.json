@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-02/weighted-sup-abs-mul.md"}], "id": "af_d3578eb92c3104db1b823859", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayBands.weightedSup_abs_mul"}}]}

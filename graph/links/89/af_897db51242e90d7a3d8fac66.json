@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/is-nkdquantum-code-iff.md"}], "id": "af_897db51242e90d7a3d8fac66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.isNKDQuantumCode_iff"}}]}

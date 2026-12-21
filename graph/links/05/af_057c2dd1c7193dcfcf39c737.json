@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/horner-chain-game/horner-chain-game.md"}], "id": "af_057c2dd1c7193dcfcf39c737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.HornerChain.hornerChainGame"}}]}

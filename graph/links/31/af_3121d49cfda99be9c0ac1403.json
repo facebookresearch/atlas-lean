@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/net-rate.md"}], "id": "af_3121d49cfda99be9c0ac1403", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RecurrentTumourClones.Params.netRate₀"}}]}

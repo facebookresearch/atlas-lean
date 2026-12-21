@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/tensor-obj-hom-ext.md"}], "id": "af_5cb3b6f4891896fb9d7d1b6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.tensorObj_hom_ext"}}]}

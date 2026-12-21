@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/bisimulation/weak-hennessy-milner-logic/weak-approximation.md"}], "id": "af_e8cad3bec1b3ef012f148867", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.WeakApproximation"}}]}

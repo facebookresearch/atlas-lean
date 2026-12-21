@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/edge-equivalence/of-comp-struct.md"}], "id": "af_53a0d08bedbd78a86c496786", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Edge.IsEquivalence.of_compStruct"}}]}

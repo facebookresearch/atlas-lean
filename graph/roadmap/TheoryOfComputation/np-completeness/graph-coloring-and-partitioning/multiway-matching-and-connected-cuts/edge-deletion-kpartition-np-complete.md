@@ -16,7 +16,7 @@ The proof has two independent parts: [EDGE DELETION k-PARTITION belongs to NP fo
 - [EDGE DELETION k-PARTITION belongs to NP for every fixed `k ≥ 2`](edge-deletion-kpartition-mem-np.md)
 - [SAT reduces to EDGE DELETION k-PARTITION for every fixed `k ≥ 2`](sat-dec-poly-many-one-red-edge-deletion.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

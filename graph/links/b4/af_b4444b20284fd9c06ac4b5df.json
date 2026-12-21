@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta.md"}], "id": "af_b4444b20284fd9c06ac4b5df", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.CirculantSpectrum.zeta"}}]}

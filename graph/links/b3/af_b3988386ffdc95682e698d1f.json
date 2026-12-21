@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/schur-rado-theorems/monochromatic-solutions-of-linear-equations/is-monochromatic-tuple.md"}], "id": "af_b3988386ffdc95682e698d1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.MonochromaticLinearEquations.IsMonochromaticTuple"}}]}

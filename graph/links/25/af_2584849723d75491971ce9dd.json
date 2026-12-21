@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/zero-section-at.md"}], "id": "af_2584849723d75491971ce9dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianSchemes.zeroSectionAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/halts-on.md"}], "id": "af_08c16ee65c2d9af89696a626", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.HaltsOn"}}]}

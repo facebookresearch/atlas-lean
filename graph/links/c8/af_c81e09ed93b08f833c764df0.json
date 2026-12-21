@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/finite-partition-iff-subcover.md"}], "id": "af_c81e09ed93b08f833c764df0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.finite_partition_iff_subcover"}}]}

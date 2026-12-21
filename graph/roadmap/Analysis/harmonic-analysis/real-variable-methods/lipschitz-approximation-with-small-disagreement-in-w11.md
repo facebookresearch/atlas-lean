@@ -20,7 +20,7 @@ Here set size is Lebesgue measure. The full norm of $v-u$ is its $L^1$ norm plus
 ## Proof depends on
 
 - [Clipping is 1-Lipschitz](../../../Biology/cancer-genomics/adaptive-therapy-and-tumour-control/stochastic-free-boundary-tumour-control-model/abs-clip-sub-clip-le.md): extend the restriction on the good set by McShane's theorem, then clip at $\pm\lambda$. This keeps its Lipschitz bound and fixes the prescribed values there.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the $L^1$ tails of $|u|$ and $|Du|$ vanish. Remark 5.62 bounds the maximal-function superlevel measure by a tail of $|Du|$ itself, not by an integral of its maximal function.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the $L^1$ tails of $|u|$ and $|Du|$ vanish. Remark 5.62 bounds the maximal-function superlevel measure by a tail of $|Du|$ itself, not by an integral of its maximal function.
 
 ## Expansion
 

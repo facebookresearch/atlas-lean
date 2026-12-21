@@ -2,7 +2,7 @@
 
 Let $\mathfrak{A}$ be a finite simple relation algebra, with $3$-frame $\mathcal{F}_{\mathfrak{A},3}$ as on [The n-frame and the frame formula of a finite simple relation algebra](frame-and-formula-of-a-relation-algebra.md). Then $\mathfrak{A}$ is representable if and only if $\mathcal{F}_{\mathfrak{A},3}$ is a p-morphic image of some universal product $\mathbf{S5}^3$-frame, and $\mathfrak{A}$ is representable with a finite base if and only if $\mathcal{F}_{\mathfrak{A},3}$ is a p-morphic image of some finite universal product $\mathbf{S5}^3$-frame.
 
-Here representability is as on [Relation algebras, simple relation algebras and their representations](relation-algebras.md) and product frames as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). A *universal product $\mathbf{S5}^3$-frame* is a product $(U, U \times U) \times (V, V \times V) \times (W, W \times W)$ of three frames whose relations are universal, and it is *finite* when $U$, $V$ and $W$ are. A $3$-frame $\mathcal{F} = (F, R_0, R_1, R_2)$ is a *p-morphic image* of a $3$-frame $\mathcal{H} = (H, S_0, S_1, S_2)$ when some map $h$ from $H$ onto $F$, the frame form of a [bounded morphism](../../../kripke-semantics/bounded-morphism.md), satisfies, for each $i < 3$ and all $x, y \in H$ and $q \in F$: if $x S_i y$ then $h(x) R_i h(y)$, and if $h(x) R_i q$ then $q = h(y)$ for some $y$ with $x S_i y$.
+Here the two notions of representability are those of [Representability on a single base](representability-on-a-single-base.md) and [Representability on a finite base](representability-on-a-finite-base.md). Product frames are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). A *universal product $\mathbf{S5}^3$-frame* is a product $(U, U \times U) \times (V, V \times V) \times (W, W \times W)$ of three frames whose relations are universal, and it is *finite* when $U$, $V$ and $W$ are. A $3$-frame $\mathcal{F} = (F, R_0, R_1, R_2)$ is a *p-morphic image* of a $3$-frame $\mathcal{H} = (H, S_0, S_1, S_2)$ when some map $h$ from $H$ onto $F$, the frame form of a [bounded morphism](../../../kripke-semantics/bounded-morphism.md), satisfies, for each $i < 3$ and all $x, y \in H$ and $q \in F$: if $x S_i y$ then $h(x) R_i h(y)$, and if $h(x) R_i q$ then $q = h(y)$ for some $y$ with $x S_i y$.
 
 ## Remarks
 
@@ -14,7 +14,9 @@ The source uses p-morphisms without defining them; the page states them by the c
 
 ## Depends on
 
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
+- [Simple relation algebras](simple-relation-algebras.md)
+- [Representability on a single base](representability-on-a-single-base.md)
+- [Representability on a finite base](representability-on-a-finite-base.md)
 - [The n-frame and the frame formula of a finite simple relation algebra](frame-and-formula-of-a-relation-algebra.md)
 - [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
 - [Bounded morphism](../../../kripke-semantics/bounded-morphism.md)

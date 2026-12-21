@@ -8,6 +8,8 @@ Whole-forest breadth-first search puts all roots in the same queue before examin
 - [First-passage levels of a finite forest explored tree by tree](tree-by-tree-forest-first-passage.md)
 - [Total size is the first zero in joint breadth-first forest exploration](joint-breadth-first-forest-first-zero.md)
 - [Galton–Watson total progeny has the law of the first zero of the offspring walk](galton-watson-total-progeny-first-zero-law.md)
+- [Each generation is a finite block of the joint breadth-first order](joint-breadth-first-generation-blocks.md)
+- [Single-tree first-passage coding in preorder and breadth-first order](single-tree-first-passage-coding.md)
 
 ## Sources
 

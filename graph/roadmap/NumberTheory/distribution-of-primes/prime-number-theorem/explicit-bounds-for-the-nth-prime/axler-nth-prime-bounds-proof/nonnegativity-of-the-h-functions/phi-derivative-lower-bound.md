@@ -3,10 +3,7 @@
 For real $x \ge 1$ let
 $\Phi(x) = e^x + x + \log\left(1 + \frac{x - 1}{e^x} + \frac{x - 2.1}{e^{2x}}\right)$.
 Then $\Phi'(x) \ge e^x + \frac{3}{4}$ for every real $x \ge 1$.
-
-## Depends on
-
-All terminology is defined in the statement.
+At $x = 1$ the derivative is taken using the same formula on both sides of $1$.
 
 ## Remarks
 

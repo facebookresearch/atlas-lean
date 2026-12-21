@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/graded-convolution-and-augmented-twisting-cochai/aug-hom-hom.md"}], "id": "af_457fcd12a2820aeba0e7d71b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.TwistingCochain.augHom_hom"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [DECISION TREE (tests with at most three po
 - [DECISION TREE (tests with at most three positives) belongs to NP](decision-tree-three-positives-mem-np.md)
 - [SAT reduces to DECISION TREE (tests with at most three positives)](sat-dec-poly-many-one-red-decision-tree.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

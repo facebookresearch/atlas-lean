@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/first-and-second-moment-methods/dependent-pair-sum.md"}], "id": "af_e8a87a4e16a58f869c1926c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.SecondMomentMethod.dependentPairSum"}}]}

@@ -5,13 +5,13 @@ In the solid cylinder $0\le r<a$, $0<z<b$, with $a,b>0$, write $(x,y)=(r\cos\the
 ## Depends on
 
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): in horizontal variables and height the Cartesian Laplacian of the product is $Z\Delta_{x,y}v+vZ''$. Fix a disk point with $v\ne0$ to obtain the axial ODE, and then a height with $Z\ne0$ to obtain the disk equation. The zero cap and side traces give the respective Dirichlet conditions without division at zeros.
-- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md): rescale the axial interval to $(0,\pi)$ to identify the positive squared frequencies.
-- [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): rescale the unit-interval sine mode to length $b$; the overall nonzero constant is not fixed by the cap conditions.
+- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/dirichlet-eigenvalues-eq-nat-sq.md): rescale the axial interval to $(0,\pi)$ to identify the positive squared frequencies.
+- [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): rescale the unit-interval sine mode to length $b$; the overall nonzero constant is not fixed by the cap conditions.
 - [Variation of constants on a compact interval](../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): for fixed positive axial frequency the pair $(Z,Z')$ solves a homogeneous constant-matrix system. At $z=0$ match its value and derivative by a scalar multiple of the sine mode; uniqueness then gives the same factor on the entire axial interval.
 
 ## Sources

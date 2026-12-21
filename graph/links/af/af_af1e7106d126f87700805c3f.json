@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/exists-measurable-brownian-path-gaussian.md"}], "id": "af_af1e7106d126f87700805c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DonskerWanted.exists_measurable_brownianPath_gaussian"}}]}

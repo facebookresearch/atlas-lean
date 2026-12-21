@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/two-copy-majority-median-failure.md"}], "id": "af_d7b13909fa7a6ec3566831c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Multiset.twoCopyMajority_median_failure"}}]}

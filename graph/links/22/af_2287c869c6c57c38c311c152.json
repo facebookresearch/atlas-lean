@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/leonardo-numbers/gen-leonardo-companion-zero.md"}], "id": "af_2287c869c6c57c38c311c152", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.genLeonardoCompanion_zero"}}]}

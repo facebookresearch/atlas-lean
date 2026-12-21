@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-row-splitting/signed-row-left-derived-iso.md"}], "id": "af_11cbb156f548ef73b8d4335b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.signedRowLeftDerivedIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/constructible-complexes-and-rational-perverse-sh/open-inclusion.md"}], "id": "af_73641909b2be5d328456adb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PerverseSheaves.openInclusion"}}]}

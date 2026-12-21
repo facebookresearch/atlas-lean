@@ -28,3 +28,9 @@ Galton–Watson processes, extinction probabilities, total progeny and the hitti
 - [Reduced splitting trees](reduced-splitting-trees/README.md)
 
 - [Generation intensities of branching processes](generation-intensities-of-branching-processes/README.md)
+
+- [Yaglom's limit and Kolmogorov's estimate for critical branching](critical-yaglom/README.md)
+
+- [The cyclic ballot theorem and first-passage words](cyclic-ballot/README.md)
+
+- [Closed forms for transition probabilities of linear birth–death processes](linear-birth-death-transition-forms/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/dense-range-algebra-map-finite-adele-rin.md"}], "id": "af_85911ed16c1edaa2b13775ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.denseRange_algebraMap_finiteAdeleRing"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/is-efx-cut-choose-alloc.md"}], "id": "af_f6c95241b512f47463bc89b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.IsSortedGreedyCut.isEFX_cutChooseAlloc"}}]}

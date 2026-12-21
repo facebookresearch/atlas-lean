@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-galois/is-hopf-galois-of-surjective.md"}], "id": "af_0afe3a7ddc86135c511c44b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.isHopfGalois_of_surjective"}}]}

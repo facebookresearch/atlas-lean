@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/qudit-pauli-nice-error-basis.md"}], "id": "af_13dd8739197681db2cec0249", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.QuditPauliWanted.qudit_pauli_nice_error_basis"}}]}

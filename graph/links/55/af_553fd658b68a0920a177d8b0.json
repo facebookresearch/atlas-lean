@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/bonferroni-level-nonneg.md"}], "id": "af_553fd658b68a0920a177d8b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.StatisticalTreatment.bonferroniLevel_nonneg"}}]}

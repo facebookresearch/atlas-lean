@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/not-is-strictly-dominated-in-of-forall-l.md"}], "id": "af_cac1a72333d92cc334f22881", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.not_isStrictlyDominatedIn_of_forall_le"}}]}

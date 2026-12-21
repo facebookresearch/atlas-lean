@@ -37,7 +37,7 @@ $$
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) and [Formally orthogonal polynomial family](../../favard-s-theorem/is-formally-orthogonal.md), for orthogonality under the sum of the two positive discrete measures in (2.25).
 - [Favard's theorem, forward direction](../../favard-s-theorem/favard-forward.md), for the monic recurrence in (2.24), with $r_n$ its backward coefficient.
-- [Gamma function at $a + k$ via the rising factorial](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/gamma-add-nat-eq.md) and Smet–Van Assche, (2.1) and §2.2 (v1, pp. 4, 9–10), for the Gamma weight on the original and shifted lattices.
+- [Gamma function at $a + k$ via the rising factorial](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/gamma-add-nat-eq.md) and Smet–Van Assche, (2.1) and §2.2 (v1, pp. 4, 9–10), for the Gamma weight on the original and shifted lattices.
 - Smet–Van Assche, Theorem 2.3 (v1, p. 11), for the real-order modified Bessel functions appearing in the initial ratio.
 
 ## Proof depends on

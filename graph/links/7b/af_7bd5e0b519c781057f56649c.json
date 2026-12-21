@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/function-fields/higher-a-numbers-in-p-towers/base-pdigit-neg-eq-floor-emod.md"}], "id": "af_7bd5e0b519c781057f56649c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.basePDigit_neg_eq_floor_emod"}}]}

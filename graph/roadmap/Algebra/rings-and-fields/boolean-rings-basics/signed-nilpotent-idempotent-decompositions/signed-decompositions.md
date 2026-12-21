@@ -9,7 +9,7 @@ Thus $v$ is nilpotent and $e$ is idempotent. The choice of sign is made for the 
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../commutative-ring-with-identity.md)
-- [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for nilpotent elements, i.e. the radical of the zero ideal.
+- [Radical of an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md), for nilpotent elements, i.e. the radical of the zero ideal.
 
 ## Proof depends on
 

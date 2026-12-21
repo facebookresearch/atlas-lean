@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/successive-stable-sorting-and-lexicographic-labe/sort-comp-strict-mono.md"}], "id": "af_0394fedebda3c3a61a169633", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Tuple.sort_comp_strictMono"}}]}

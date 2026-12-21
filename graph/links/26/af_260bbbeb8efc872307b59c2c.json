@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/halving-sequences-of-natural-numbers/two-pow-mul-le-of-halving.md"}], "id": "af_260bbbeb8efc872307b59c2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Nat.two_pow_mul_le_of_halving"}}]}

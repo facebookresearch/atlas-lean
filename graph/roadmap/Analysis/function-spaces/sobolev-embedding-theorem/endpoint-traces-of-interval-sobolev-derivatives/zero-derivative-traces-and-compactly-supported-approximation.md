@@ -8,7 +8,7 @@ Let $I=(a,b)$ be a nonempty real interval, with either end allowed to be infinit
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md): the abstract zero-boundary space is the closure in the Sobolev norm; the interval result identifies it by all the indicated one-sided limits.
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): the underlying Sobolev class is the order-$m$, exponent-two class, with real and imaginary parts taken componentwise. Here its interval description uses locally absolutely continuous representatives as in (2.120).
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use complex test functions by taking real and imaginary parts in this class.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use complex test functions by taking real and imaginary parts in this class.
 
 ## Proof depends on
 

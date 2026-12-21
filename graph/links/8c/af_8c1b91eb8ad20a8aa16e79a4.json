@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/crouzeix-constant/jin2026-preprint-upper-bound-claim.md"}], "id": "af_8c1b91eb8ad20a8aa16e79a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CrouzeixConstantWanted.Jin2026PreprintUpperBoundClaim"}}]}

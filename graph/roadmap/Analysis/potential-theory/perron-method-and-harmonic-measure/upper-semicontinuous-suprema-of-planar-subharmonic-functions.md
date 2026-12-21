@@ -7,12 +7,12 @@ For a finite family, $v$ is subharmonic. For an infinite family, $v$ is subharmo
 ## Depends on
 
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): subharmonicity here means upper semicontinuity and comparison on each closed disc contained in the open set.
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the comparison test, a real function harmonic inside the disc and continuous on its closure that majorizes the boundary values must majorize the interior values.
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): in the comparison test, a real function harmonic inside the disc and continuous on its closure that majorizes the boundary values must majorize the interior values.
 
 ## Proof depends on
 
 - [Topological space](../../../Topology/topological-spaces/topological-space.md): for a finite family the strict sublevel set of the supremum is the intersection of the corresponding strict sublevel sets, hence open.
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md): let $M_r(w)$ denote the normalized upper Darboux mean of $w$ on a circle about $p$ whose closed disc lies in $U$. For each index, $u_\alpha(p)\le M_r(u_\alpha)\le M_r(v)$ by subharmonicity and monotonicity. Taking the supremum only on the left gives $v(p)\le M_r(v)$; the extended-real sub-mean criterion then gives subharmonicity. The mean may be $-\infty$.
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): let $M_r(w)$ denote the normalized upper Darboux mean of $w$ on a circle about $p$ whose closed disc lies in $U$. For each index, $u_\alpha(p)\le M_r(u_\alpha)\le M_r(v)$ by subharmonicity and monotonicity. Taking the supremum only on the left gives $v(p)\le M_r(v)$; the extended-real sub-mean criterion then gives subharmonicity. The mean may be $-\infty$.
 
 ## Expansion
 

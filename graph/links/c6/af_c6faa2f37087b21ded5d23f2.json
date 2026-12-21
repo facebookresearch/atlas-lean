@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cylinder-ends/suspension-iso.md"}], "id": "af_c6faa2f37087b21ded5d23f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CylinderEnds.suspensionIso"}}]}
