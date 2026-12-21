@@ -9,6 +9,7 @@ For the single generator $(2,0)$ in the integer plane, the combination map sends
 ## Statements
 
 - [The image of the linear combination map](the-image-of-the-linear-combination-map.md) (`Finsupp.range_linearCombination`)
+- [Membership in the span of one vector](membership-in-the-span-of-one-vector.md) (`Submodule.mem_span_singleton`)
 
 ## In Mathlib
 
