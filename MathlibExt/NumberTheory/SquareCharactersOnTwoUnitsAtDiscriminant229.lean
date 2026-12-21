@@ -35,9 +35,10 @@ private lemma parityTest' (p : ℕ) [Fact p.Prime] (h : (-1 : ZMod p) ≠ 1) (n 
     ((-1:ZMod p)^n=1) ↔ Even n := by rw [neg_one_zpow_eq_ite]; split_ifs <;> simp_all
 
 /-- **Two residue tests determine the parities of the exponents of two cubic units.**
-For $t^3=4t+1$, evaluate $t$ at $5$ modulo $13$ and at $16$ modulo $29$. These primes
-read off the parities of $m+n$ and $n$ for a signed product of $t^m$ and $(t+2)^n$.
-In the order itself a square requires both even exponents and the positive sign.
+In $\mathbb Z[t]$ with $t^3=4t+1$, the elements $t$ and $t+2$ are units. Let $z=\pm t^m(t+2)^n$ for
+integers $m,n$. Its image under $t\mapsto5$ modulo $13$ is a square if and only if $m+n$ is even,
+and its image under $t\mapsto16$ modulo $29$ is a square if and only if $n$ is even. In
+$\mathbb Z[t]$, $z$ is a square if and only if the sign is $+$ and both exponents are even.
 
 Source: K. Conrad, [*Dirichlet's unit theorem*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/unittheorem.pdf),
 Example 5.11 and Table 3, pp. 19–20. The all-exponent decoder and sign test are derived. -/
