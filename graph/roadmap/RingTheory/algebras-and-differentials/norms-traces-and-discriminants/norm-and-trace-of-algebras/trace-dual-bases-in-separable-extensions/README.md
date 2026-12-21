@@ -17,7 +17,7 @@ Separability makes the trace form nondegenerate, so it identifies $L$ with its d
 
 ## Background
 
-- [Dual basis of a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/README.md)
+- [Dual basis of a perfect pairing](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/README.md)
 
 ## Related results
 
