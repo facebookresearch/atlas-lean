@@ -45,7 +45,7 @@ published December 2012 version, §2.4.2, transition matrices, pp. 35–37; §2.
 Carlo, p. 40. Vadhan discusses local Markov moves for sampling. With $C_{ij}=\pi_iQ_{ij}$ this is
 the flow $\pi_iP_{ij}$ of the Metropolis–Hastings kernel $P$ with proposal $Q$, whose acceptance
 probability is in L. Tierney, *A note on Metropolis–Hastings kernels for general state spaces*, Ann.
-Appl. Probab. 8 (1998), 1–9, §3, p. 7. -/
+Appl. Probab. 8 (1998), 1–9, §2, p. 3. -/
 noncomputable def envelope (C : I → I → ℝ) (i j : I) :=
   min (C i j) (C j i)+(if i=j then ∑ k,(C i k-min (C i k) (C k i)) else 0)
 
