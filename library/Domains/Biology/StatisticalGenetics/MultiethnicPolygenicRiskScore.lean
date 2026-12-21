@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.List.Sort
@@ -15,11 +14,15 @@ public import Mathlib.Order.Filter.Extr
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
-@[expose] public section
+import CSLibExt.MachineLearning.Regression.LeastSquares
+
+/-! # Multi-ethnic pruning-and-thresholding polygenic risk scores -/
 
 namespace WantedExt.Biology.MultiethnicPolygenicRiskScoreWanted
 
 open scoped BigOperators
+
+@[expose] public section
 
 /-- One population, two populations, or two populations together with the first PC. -/
 inductive ScoreModel where
@@ -138,6 +141,33 @@ structure PRSMethod (Individual : Type*) (M n k : ℕ) where
   heldOutPrediction : ScoreModel → Fin n → ℝ
   crossValidatedRSquared : ScoreModel → Option ℝ
 
+end
+
+private theorem exists_isMinOn_regressionLoss {Individual : Type*} {n : ℕ}
+    (single : Fin 2 → Individual → ℝ) (pc1 : Individual → ℝ)
+    (targetValidation : Fin n → Individual) (trait : Phenotype n)
+    (model : ScoreModel) (rows : Finset (Fin n)) :
+    ∃ α, IsMinOn (regressionLoss single pc1 targetValidation trait model rows) Set.univ α := by
+  let yMean := (∑ i ∈ rows, trait.values i) / (rows.card : ℝ)
+  let x (i : Fin n) (j : Fin model.components) :=
+    componentScores single pc1 model j (targetValidation i)
+  let xMean (j : Fin model.components) := (∑ i ∈ rows, x i j) / (rows.card : ℝ)
+  let X : Matrix (Fin n) (Fin model.components) ℝ :=
+    fun i j => if i ∈ rows then x i j - xMean j else 0
+  let y (i : Fin n) := if i ∈ rows then trait.values i - yMean else 0
+  have hLoss (α : Fin model.components → ℝ) :
+      regressionLoss single pc1 targetValidation trait model rows α =
+        Cslib.MachineLearning.LeastSquares.rss X y α := by
+    rw [Cslib.MachineLearning.LeastSquares.rss_eq_sum, regressionLoss]
+    refine (Finset.sum_congr rfl ?_).trans (Finset.sum_subset (Finset.subset_univ rows) ?_)
+    · intro i hi
+      simp [X, y, hi, Matrix.mulVec, dotProduct, mul_comm, yMean, xMean, x]
+    · intro i _ hi
+      simp [X, y, hi, Matrix.mulVec, dotProduct]
+  obtain ⟨α, hα⟩ := Cslib.MachineLearning.LeastSquares.exists_rss_le X y
+  refine ⟨α, fun β _ => ?_⟩
+  simpa only [Set.mem_ofPred_eq, hLoss] using hα β
+
 /-- **Multi-ethnic pruning-and-thresholding polygenic risk scoring.** Construct the
 population-specific scores from marginal GWAS estimates after LD-clumping at `r2LD`
 and p-value thresholding at `pT`. Combine two scores with regression-fitted real weights,
@@ -173,7 +203,7 @@ populations and genetic ancestry", and "Assessment of methods".
 Liability conversion: S. H. Lee, M. E. Goddard, N. R. Wray and P. M. Visscher,
 "A better coefficient of determination for genetic profile analysis",
 Genetic Epidemiology 36 (2012), 214–224, https://doi.org/10.1002/gepi.21614. -/
-def_wanted multiethnic_prs {Individual : Type*} (M n k : ℕ)
+public noncomputable def multiethnic_prs {Individual : Type*} (M n k : ℕ)
     (effect pValue : Fin 2 → Fin M → ℝ)
     (ldSq : Fin 2 → Fin M → Fin M → ℝ) (r2LD pT : Fin 2 → ℝ)
     (tieOrder : Fin 2 → List (Fin M))
@@ -229,6 +259,60 @@ def_wanted multiethnic_prs {Individual : Type*} (M n k : ℕ)
             (fun observed => match trait with
               | .quantitative _ => observed
               | .binary _ K P t _ _ _ _ => liabilityRSquared K P t observed)
-        else none)}
+        else none)} := by
+  classical
+  let selected (population : Fin 2) :=
+    ldClump (pValue population) (ldSq population) (r2LD population) (tieOrder population) ∩
+      ((tieOrder population).toFinset.filter fun i => pValue population i ≤ pT population)
+  let single (population : Fin 2) (x : Individual) :=
+    ∑ i ∈ selected population, effect population i * genotype x i
+  let fit (model : ScoreModel) (rows : Finset (Fin n)) :
+      {α // IsMinOn (regressionLoss single pc1 targetValidation trait model rows) Set.univ α} :=
+    let h := exists_isMinOn_regressionLoss single pc1 targetValidation trait model rows
+    ⟨h.choose, h.choose_spec⟩
+  let weights (model : ScoreModel) := (fit model Finset.univ).val
+  let score (model : ScoreModel) (x : Individual) :=
+    match model with
+    | .one population => single population x
+    | .two => weights .two 0 * single 0 x + weights .two 1 * single 1 x
+    | .ancestry => weights .ancestry 0 * single 0 x + weights .ancestry 1 * single 1 x +
+        weights .ancestry 2 * pc1 x
+  let trainingRows (f : Fin k) := Finset.univ.filter (fun i => fold i ≠ f)
+  let foldWeights (model : ScoreModel) (f : Fin k) := (fit model (trainingRows f)).val
+  let heldOutPrediction (model : ScoreModel) (i : Fin n) :=
+    let rows := trainingRows (fold i)
+    let yMean := (∑ l ∈ rows, trait.values l) / (rows.card : ℝ)
+    let xMean (j : Fin model.components) :=
+      (∑ l ∈ rows, componentScores single pc1 model j (targetValidation l)) / (rows.card : ℝ)
+    yMean + ∑ j, foldWeights model (fold i) j *
+      (componentScores single pc1 model j (targetValidation i) - xMean j)
+  let onAccuracyScale (observed : ℝ) :=
+    match trait with
+    | .quantitative _ => observed
+    | .binary _ K P t _ _ _ _ => liabilityRSquared K P t observed
+  refine ⟨{
+    selected := selected
+    single := single
+    weights := weights
+    score := score
+    adjustedRSquared := fun model =>
+      if model.components + 1 < n then
+        ((sampleRSquared trait.values (fun i => score model (targetValidation i))).map
+          onAccuracyScale).map
+          (fun r => r - (1 - r) * (model.components : ℝ) /
+            ((n : ℝ) - (model.components : ℝ) - 1))
+      else none
+    foldWeights := foldWeights
+    heldOutPrediction := heldOutPrediction
+    crossValidatedRSquared := fun model =>
+      if ∀ f, (∃ i, fold i = f) ∧ (∃ i, fold i ≠ f) then
+        (sampleRSquared trait.values (heldOutPrediction model)).map onAccuracyScale
+      else none
+  }, ?_⟩
+  refine ⟨?_, fun _ _ => rfl, fun _ _ => rfl, fun _ => rfl, fun _ => rfl,
+    fun model => (fit model Finset.univ).property, fun _ => rfl,
+    fun model f => (fit model (trainingRows f)).property, fun _ _ => rfl, fun _ => rfl⟩
+  intro population i
+  simp [selected, (horder population).2]
 
 end WantedExt.Biology.MultiethnicPolygenicRiskScoreWanted
