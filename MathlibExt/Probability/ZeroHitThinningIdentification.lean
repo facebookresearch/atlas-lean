@@ -25,9 +25,10 @@ estimator is claimed.
 namespace MathlibExt.Probability.ZeroHitThinningIdentification
 open Finset Polynomial
 
-/-- **Miss probability after independently thinning successes.** Each occurrence of
-a rate contributes a factor corresponding to either an original failure or a discarded
-success. Multiplicities matter, including when several trials have the same rate.
+/-- **Miss probability after independently thinning successes.** For a finite multiset of reals
+and a real $t$, the product of $1-ta$ over all occurrences of $a$ in the multiset, counted with
+multiplicity; the empty product is $1$. When the trials are independent, each rate and $t$ lie
+in $[0,1]$ and retention is independent, it is the chance of retaining no successes.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3, p. 288. Vadhan considers sums of independent Bernoulli trials with
