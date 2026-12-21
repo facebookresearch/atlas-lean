@@ -16,11 +16,11 @@ In either case the visible velocity coefficients are recovered by $h_n=\omega_n 
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
+- [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
 
 ## Proof depends on
 
-- [Derivative function of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-deriv.md)
+- [Derivative function of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-deriv.md)
 
 ## Expansion
 
@@ -31,8 +31,8 @@ A good expansion links:
 - a page stating that $|\sin(\pi np/q)|\ge\sin(\pi/q)$ whenever $p,q$ are coprime and $q\nmid n$;
 - a page stating that for irrational $\alpha$ and every $N\ge1$ some $n\le N$ has $|\sin(\pi n\alpha)|<\pi/N$;
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md);
-- [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md);
-- [Derivative function of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-deriv.md);
+- [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md);
+- [Derivative function of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-deriv.md);
 - [Bézout's identity for a greatest common divisor](../../../RingTheory/factorization-domains/euclidean-domains/bezout.md).
 
 ## Sources
