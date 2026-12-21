@@ -27,3 +27,4 @@ Determinant expansions and identities, determinants of special products and expo
 - [Homogeneous Determinant](is-homogeneous-det-of-row.md)
 
 - [Matrix permanents](matrix-permanents/README.md)
+- [Nonvanishing of a Vandermonde determinant over a domain](nonvanishing-of-a-vandermonde-determinant.md)
