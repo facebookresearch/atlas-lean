@@ -703,6 +703,61 @@ public theorem rightSpecialFactors_kimberlingWord_ncard_eq_two_iff (n : ℕ) :
     · refine ⟨2 * i, ?_⟩; rw [weak_len]; omega
     · refine ⟨2 * i + 1, ?_⟩; rw [weak_len]; omega
 
+/-- **Lengths of Kimberling's blocks.** Write $K_m$ for the length of the $m$-th Kimberling block.
+For every $m \ge 0$, $K_{m+2} = 2 K_{m+1} + 2 K_m$.
+
+This is `kimberlingBlock_eq_append` specialized to $n = m + 2$, with the lengths of both sides
+taken.
+
+Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*, INTEGERS 24
+(2024), Article A51, Proposition 1 (not read; unverified). -/
+public theorem length_kimberlingBlock_add_two (m : ℕ) :
+    (kimberlingBlock (m + 2)).length =
+      2 * (kimberlingBlock (m + 1)).length + 2 * (kimberlingBlock m).length :=
+  len_rec m
+
+open Classical in
+/-- **Number of right-special factors of Kimberling's word.** Let $k$ be Kimberling's word, write
+$K_j$ for the length of the $j$-th Kimberling block and put $S_m = K_0 + K_1 + \cdots + K_m$. A
+word $u$ is a right-special factor of $k$ if both $u0$ and $u1$ are factors of $k$. For every
+$n \ge 0$, the number of right-special factors of $k$ of length $n$ is $2$ if
+$2 S_m < n \le 2 S_m + K_m$ for some $m \ge 0$, and $1$ otherwise.
+
+This refines `rightSpecialFactors_kimberlingWord_ncard_eq_two_iff`, which describes the lengths
+with two right-special factors, to the number of right-special factors at every length.
+
+Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*, INTEGERS 24
+(2024), Article A51, Theorem 6 (not read; unverified). -/
+public theorem rightSpecialFactors_kimberlingWord_ncard (n : ℕ) :
+    (rightSpecialFactors kimberlingWord n).ncard =
+      if ∃ m, 2 * ∑ j ∈ Finset.range (m + 1), (kimberlingBlock j).length < n ∧
+          n ≤ 2 * ∑ j ∈ Finset.range (m + 1), (kimberlingBlock j).length +
+            (kimberlingBlock m).length then 2 else 1 := by
+  classical
+  have hc := count_formula n
+  rw [count_eq] at hc
+  have hA (m : ℕ) : A m = 2 * ∑ j ∈ Finset.range (m + 1), (kimberlingBlock j).length := by
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      rw [strong_succ, ih, Finset.sum_range_succ (n := m + 1)]
+      simp only [L, K]
+      omega
+  have hcov : covered n ↔ ∃ m, 2 * ∑ j ∈ Finset.range (m + 1), (kimberlingBlock j).length < n ∧
+      n ≤ 2 * ∑ j ∈ Finset.range (m + 1), (kimberlingBlock j).length +
+        (kimberlingBlock m).length := by
+    refine exists_congr fun m => ?_
+    rw [weak_len, hA]
+    simp only [L, K]
+    constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨h₁, by omega⟩
+  split_ifs with h'
+  · have h : covered n := hcov.mpr h'
+    simp only [h, ite_true] at hc
+    exact_mod_cast hc
+  · have h : ¬covered n := fun h => h' (hcov.mp h)
+    simp only [h, ite_false, add_zero] at hc
+    exact_mod_cast hc
+
 end
 
 end MetaMathlibExt
