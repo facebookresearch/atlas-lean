@@ -2385,7 +2385,10 @@ $x=t^5+t^4+t$ and $y=t^7+t^2+t$ or $t^7+t^6+t^5$. Thus the first additional twis
 occur at different weighted heights. No assertion of completeness outside this box, or of a
 global rank, is made.
 
-Source: Douglas Ulmer, [Explicit calculations with elliptic curves over function fields](https://swc-math.github.io/aws/2000/00UlmerPD.pdf#page=3), §1.1, p. 1 and §2.1, p. 3. The four equations are from the project; the bounded section classification is derived here, not a Mordell–Weil calculation.
+Source: Douglas Ulmer, [Explicit calculations with elliptic curves over function
+fields](https://swc-math.github.io/aws/2000/00UlmerPD.pdf#page=3), Arizona Winter School 2000
+project description (13 February 2000), §1.1, p. 1 and §2.1, p. 3. The four equations are from the
+project; the bounded section classification is derived here, not a Mordell–Weil calculation.
 -/
 public theorem first_polynomial_sections_on_two_artin_schreier_twist_pairs (i : Fin 4)
     (n : Fin 5) :
