@@ -17,6 +17,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Analysis.Real.Sqrt
 import Mathlib
 
 /-! # The Roth index filtration in bidegree six by four at the square root of two -/
@@ -24,10 +26,17 @@ import Mathlib
 namespace MetaMathlibExt
 open Finset
 set_option maxRecDepth 32768
-private def wt (r : Fin 70) : ℕ :=
+/-- **Row weight.** Row $r$ stands for the coefficient of $U^iV^j$ with $i=\lfloor r/10\rfloor$
+and $j=\lfloor r/2\rfloor\bmod5$; its weight is $2i+3j$, that is $12(i/6+j/4)$. -/
+public def wt (r : Fin 70) : ℕ :=
   2 * (r.val / 10) + 3 * (r.val / 2 % 5)
 
-private def jet : Matrix (Fin 70) (Fin 35) ℚ := fun r c ↦
+/-- **Rational coordinates of the Taylor coefficients.** For the column of $X^aY^b$
+($a=\lfloor c/5\rfloor$, $b=c\bmod5$) and the row of $U^iV^j$ with parity $e=r\bmod2$, the entry
+is $\binom ai\binom bj2^{\lfloor(a+b-i-j)/2\rfloor}$ when $i\le a$, $j\le b$ and
+$a+b-i-j\equiv e\pmod2$, and $0$ otherwise. The main theorem relates `cut`, built from it, to the
+Taylor coefficients at $(\sqrt2,\sqrt2)$. -/
+public def jet : Matrix (Fin 70) (Fin 35) ℚ := fun r c ↦
   let i := r.val / 10;
   let j := r.val / 2 % 5;
   let a := c.val / 5;
@@ -36,13 +45,16 @@ private def jet : Matrix (Fin 70) (Fin 35) ℚ := fun r c ↦
     ((a.choose i * b.choose j * 2 ^ ((a + b - i - j) / 2) : ℕ) : ℚ)
   else 0
 
-private def cut (h : ℕ) : Matrix (Fin 70) (Fin 35) ℚ := fun r c ↦
+/-- **Rows of weight below `h`.** `jet` with the rows of weight at least `h` set to zero. -/
+public def cut (h : ℕ) : Matrix (Fin 70) (Fin 35) ℚ := fun r c ↦
   if wt r < h then jet r c else 0
 
-private def dim : Fin 14 → ℕ :=
+/-- **Recorded dimensions.** $35,33,33,31,29,27,25,21,19,15,11,7,3,0$. -/
+public def dim : Fin 14 → ℕ :=
   ![35, 33, 33, 31, 29, 27, 25, 21, 19, 15, 11, 7, 3, 0]
 
-private def basisP : Matrix (Fin 35) (Fin 3) ℚ := fun c t ↦
+/-- **Extremal basis.** Three coefficient vectors in the monomials $X^aY^b$, $a\le6$, $b\le4$. -/
+public def basisP : Matrix (Fin 35) (Fin 3) ℚ := fun c t ↦
   let a := c.val / 5;
   let b := c.val % 5;
   if t.val < 2 then
@@ -1524,53 +1536,260 @@ private theorem at13 (p : Fin 35 → ℚ) (h : (cut 13).mulVec p = 0) : p = 0 :=
     p = (back * tri).mulVec p := by rw [bt, Matrix.one_mulVec]
     _ = 0 := by rw [← Matrix.mulVec_mulVec, z, Matrix.mulVec_zero]
 
+section Polynomials
+
+open MvPolynomial in
+/-- **The polynomial with coefficient vector `p`.** The coefficient of $X^aY^b$, for $a\le6$ and
+$b\le4$, is `p (5 * a + b)`. -/
+public noncomputable def poly (p : Fin 35 → ℚ) : MvPolynomial (Fin 2) ℚ :=
+  ∑ c : Fin 35, C (p c) * X 0 ^ (c.val / 5) * X 1 ^ (c.val % 5)
+
+open MvPolynomial in
+/-- **Taylor coefficients at $(\sqrt2,\sqrt2)$.** `shiftCoeff P i j` is the coefficient of
+$U^iV^j$ in $P(\sqrt2+U,\sqrt2+V)$, computed over $\mathbb R$. -/
+public noncomputable def shiftCoeff (P : MvPolynomial (Fin 2) ℚ) (i j : ℕ) : ℝ :=
+  (aeval (fun k : Fin 2 ↦ (X k + C (Real.sqrt 2) : MvPolynomial (Fin 2) ℝ)) P).coeff
+    (Finsupp.single 0 i + Finsupp.single 1 j)
+
+open MvPolynomial in
+private lemma single_add_single_eq {k l i j : ℕ} :
+    (Finsupp.single (0 : Fin 2) k + Finsupp.single 1 l = Finsupp.single 0 i + Finsupp.single 1 j)
+      ↔ k = i ∧ l = j := by
+  constructor
+  · intro h
+    have h0 : k = i := by simpa using congrArg (fun f => f 0) h
+    have h1 : l = j := by simpa using congrArg (fun f => f 1) h
+    exact ⟨h0, h1⟩
+  · rintro ⟨rfl, rfl⟩; rfl
+
+open MvPolynomial in
+private lemma pow_expand (k : Fin 2) (s : ℝ) (a : ℕ) :
+    ((X k + C s : MvPolynomial (Fin 2) ℝ)) ^ a =
+      ∑ m ∈ range (a + 1), C (s ^ (a - m) * (a.choose m : ℝ)) * X k ^ m := by
+  rw [add_pow]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  simp only [map_mul, map_pow, map_natCast]
+  ring
+
+open MvPolynomial in
+private lemma coeff_sep (s : ℝ) (a b i j : ℕ) :
+    ((X 0 + C s : MvPolynomial (Fin 2) ℝ) ^ a * (X 1 + C s) ^ b).coeff
+        (Finsupp.single 0 i + Finsupp.single 1 j) =
+      ((a.choose i : ℝ) * s ^ (a - i)) * ((b.choose j : ℝ) * s ^ (b - j)) := by
+  rw [pow_expand, pow_expand, Finset.sum_mul_sum, MvPolynomial.coeff_sum]
+  have key : ∀ m n : ℕ, (C (s ^ (a - m) * (a.choose m : ℝ)) * X (0 : Fin 2) ^ m *
+      (C (s ^ (b - n) * (b.choose n : ℝ)) * X 1 ^ n) : MvPolynomial (Fin 2) ℝ).coeff
+        (Finsupp.single 0 i + Finsupp.single 1 j) =
+      if m = i ∧ n = j then (s ^ (a - m) * a.choose m) * (s ^ (b - n) * b.choose n) else 0 := by
+    intro m n
+    have e : (C (s ^ (a - m) * (a.choose m : ℝ)) * X (0 : Fin 2) ^ m *
+        (C (s ^ (b - n) * (b.choose n : ℝ)) * X 1 ^ n) : MvPolynomial (Fin 2) ℝ) =
+        monomial (Finsupp.single 0 m + Finsupp.single 1 n)
+          ((s ^ (a - m) * a.choose m) * (s ^ (b - n) * b.choose n)) := by
+      rw [X_pow_eq_monomial, X_pow_eq_monomial, C_mul_monomial, C_mul_monomial,
+        monomial_mul_monomial]
+      congr 1; ring
+    rw [e, coeff_monomial]
+    by_cases h : m = i ∧ n = j
+    · simp only [h, ite_true, and_self]
+    · have h' : ¬ (Finsupp.single (0 : Fin 2) m + Finsupp.single 1 n =
+          Finsupp.single 0 i + Finsupp.single 1 j) := fun h' => h ((single_add_single_eq).1 h')
+      simp only [h', h, ite_false]
+  simp only [MvPolynomial.coeff_sum, key]
+  by_cases hi : i ≤ a <;> by_cases hj : j ≤ b
+  · rw [Finset.sum_eq_single i, Finset.sum_eq_single j]
+    · simp; ring
+    · intro n _ hn; simp [hn]
+    · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
+    · intro m _ hm; simp [hm]
+    · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
+  all_goals
+    rw [Finset.sum_eq_zero]
+    · first
+        | rw [Nat.choose_eq_zero_of_lt (by omega : a < i)]; simp
+        | rw [Nat.choose_eq_zero_of_lt (by omega : b < j)]; simp
+    · intro m hm; rw [Finset.sum_eq_zero]; intro n hn
+      simp only [Finset.mem_range] at hm hn
+      split_ifs with h
+      · obtain ⟨rfl, rfl⟩ := h; omega
+      · rfl
+
+open MvPolynomial in
+private lemma shift_poly (p : Fin 35 → ℚ) (i j : ℕ) :
+    shiftCoeff (poly p) i j = ∑ c : Fin 35, (p c : ℝ) *
+      (((c.val / 5).choose i : ℝ) * Real.sqrt 2 ^ (c.val / 5 - i) *
+        (((c.val % 5).choose j : ℝ) * Real.sqrt 2 ^ (c.val % 5 - j))) := by
+  unfold shiftCoeff poly
+  simp only [map_sum, map_mul, map_pow, aeval_C, aeval_X, MvPolynomial.coeff_sum]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [mul_assoc, MvPolynomial.algebraMap_apply, MvPolynomial.coeff_C_mul, coeff_sep]
+  simp
+
+open MvPolynomial in
+/-- The rational and `√2` parts of one Taylor coefficient of a monomial. -/
+private def jetE (a b i j e : ℕ) : ℚ :=
+  if i ≤ a ∧ j ≤ b ∧ (a + b - i - j) % 2 = e then
+    ((a.choose i * b.choose j * 2 ^ ((a + b - i - j) / 2) : ℕ) : ℚ)
+  else 0
+
+open MvPolynomial in
+private lemma term_eq (a b i j : ℕ) :
+    ((a.choose i : ℝ) * Real.sqrt 2 ^ (a - i)) * ((b.choose j : ℝ) * Real.sqrt 2 ^ (b - j)) =
+      (jetE a b i j 0 : ℝ) + Real.sqrt 2 * (jetE a b i j 1 : ℝ) := by
+  unfold jetE
+  by_cases hab : i ≤ a ∧ j ≤ b
+  · obtain ⟨hi, hj⟩ := hab
+    have hm : a - i + (b - j) = a + b - i - j := by omega
+    have s2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    have split : Real.sqrt 2 ^ (a + b - i - j) =
+        2 ^ ((a + b - i - j) / 2) * Real.sqrt 2 ^ ((a + b - i - j) % 2) := by
+      conv_lhs => rw [← Nat.div_add_mod (a + b - i - j) 2]
+      rw [pow_add, pow_mul, s2]
+    have lhs : ((a.choose i : ℝ) * Real.sqrt 2 ^ (a - i)) *
+        ((b.choose j : ℝ) * Real.sqrt 2 ^ (b - j)) =
+        (a.choose i : ℝ) * (b.choose j : ℝ) * Real.sqrt 2 ^ (a + b - i - j) := by
+      rw [← hm, pow_add]; ring
+    rw [lhs, split]
+    rcases Nat.mod_two_eq_zero_or_one (a + b - i - j) with h | h
+    · simp [hi, hj, h]
+    · simp [hi, hj, h]; ring
+  · have z : (a.choose i : ℝ) * (b.choose j : ℝ) = 0 := by
+      rcases not_and_or.mp hab with h | h
+      · rw [Nat.choose_eq_zero_of_lt (by omega : a < i)]; simp
+      · rw [Nat.choose_eq_zero_of_lt (by omega : b < j)]; simp
+    have lhs : ((a.choose i : ℝ) * Real.sqrt 2 ^ (a - i)) *
+        ((b.choose j : ℝ) * Real.sqrt 2 ^ (b - j)) =
+        (a.choose i : ℝ) * (b.choose j : ℝ) * (Real.sqrt 2 ^ (a - i) * Real.sqrt 2 ^ (b - j)) := by
+      ring
+    rw [lhs, z, zero_mul]
+    have n1 : ¬ (i ≤ a ∧ j ≤ b ∧ (a + b - i - j) % 2 = 0) := fun h => hab ⟨h.1, h.2.1⟩
+    have n2 : ¬ (i ≤ a ∧ j ≤ b ∧ (a + b - i - j) % 2 = 1) := fun h => hab ⟨h.1, h.2.1⟩
+    simp [n1, n2]
+
+open MvPolynomial in
+private lemma rat_sqrt_two {x y : ℚ} (h : (x : ℝ) + Real.sqrt 2 * (y : ℝ) = 0) : x = 0 ∧ y = 0 := by
+  have hy : y = 0 := by
+    by_contra hy
+    apply irrational_sqrt_two
+    refine ⟨-x / y, ?_⟩
+    have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
+    push_cast
+    field_simp
+    linarith
+  subst hy
+  have hx : (x : ℝ) = 0 := by simpa using h
+  exact ⟨by exact_mod_cast hx, rfl⟩
+
+open MvPolynomial in
+private def row (i j e : ℕ) (hi : i ≤ 6) (hj : j ≤ 4) (he : e ≤ 1) : Fin 70 :=
+  ⟨10 * i + 2 * j + e, by omega⟩
+
+open MvPolynomial in
+private lemma jet_row (i j e : ℕ) (hi : i ≤ 6) (hj : j ≤ 4) (he : e ≤ 1) (c : Fin 35) :
+    jet (row i j e hi hj he) c = jetE (c.val / 5) (c.val % 5) i j e := by
+  unfold jet jetE row
+  have h1 : (10 * i + 2 * j + e) / 10 = i := by omega
+  have h2 : (10 * i + 2 * j + e) / 2 % 5 = j := by omega
+  have h3 : (10 * i + 2 * j + e) % 2 = e := by omega
+  simp only [h1, h2, h3]
+
+open MvPolynomial in
+private lemma wt_row (i j e : ℕ) (hi : i ≤ 6) (hj : j ≤ 4) (he : e ≤ 1) :
+    wt (row i j e hi hj he) = 2 * i + 3 * j := by
+  unfold wt row; simp only; omega
+
+open MvPolynomial in
+private lemma shift_rows (p : Fin 35 → ℚ) (i j : ℕ) (hi : i ≤ 6) (hj : j ≤ 4) :
+    shiftCoeff (poly p) i j = ((jet.mulVec p) (row i j 0 hi hj (by omega)) : ℝ) +
+      Real.sqrt 2 * ((jet.mulVec p) (row i j 1 hi hj le_rfl) : ℝ) := by
+  rw [shift_poly]
+  simp only [Matrix.mulVec, dotProduct, jet_row, Rat.cast_sum, Rat.cast_mul, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [term_eq]; ring
+
+open MvPolynomial in
+private lemma shift_far (p : Fin 35 → ℚ) (i j : ℕ) (h : ¬ (i ≤ 6 ∧ j ≤ 4)) :
+    shiftCoeff (poly p) i j = 0 := by
+  rw [shift_poly]
+  refine Finset.sum_eq_zero fun c _ => ?_
+  have ha : c.val / 5 ≤ 6 := by omega
+  have hb : c.val % 5 ≤ 4 := by omega
+  rcases not_and_or.mp h with h | h
+  · rw [Nat.choose_eq_zero_of_lt (by omega : c.val / 5 < i)]; simp
+  · rw [Nat.choose_eq_zero_of_lt (by omega : c.val % 5 < j)]; simp
+
+open MvPolynomial in
+private lemma cut_mulVec (h : ℕ) (p : Fin 35 → ℚ) (r : Fin 70) :
+    (cut h).mulVec p r = if wt r < h then jet.mulVec p r else 0 := by
+  unfold cut; simp only [Matrix.mulVec, dotProduct]
+  split_ifs <;> simp
+
+open MvPolynomial in
+private theorem identify (h : ℕ) (p : Fin 35 → ℚ) :
+    (cut h).mulVec p = 0 ↔ ∀ i j : ℕ, 2 * i + 3 * j < h → shiftCoeff (poly p) i j = 0 := by
+  constructor
+  · intro hp i j hij
+    by_cases b : i ≤ 6 ∧ j ≤ 4
+    · rw [shift_rows p i j b.1 b.2]
+      have z0 := congrFun hp (row i j 0 b.1 b.2 (by omega))
+      have z1 := congrFun hp (row i j 1 b.1 b.2 le_rfl)
+      rw [cut_mulVec, wt_row] at z0 z1
+      simp only [hij, ite_true] at z0 z1
+      simp [z0, z1]
+    · exact shift_far p i j b
+  · intro hp; funext r
+    rw [cut_mulVec]
+    split_ifs with hr
+    · have hi : r.val / 10 ≤ 6 := by omega
+      have hj : r.val / 2 % 5 ≤ 4 := by omega
+      have z := hp (r.val / 10) (r.val / 2 % 5) (by unfold wt at hr; omega)
+      rw [shift_rows p _ _ hi hj] at z
+      obtain ⟨z0, z1⟩ := rat_sqrt_two z
+      rcases Nat.mod_two_eq_zero_or_one r.val with e | e
+      · have : r = row (r.val / 10) (r.val / 2 % 5) 0 hi hj (by omega) := by
+          ext; simp only [row]; omega
+        rw [this]; simpa using z0
+      · have : r = row (r.val / 10) (r.val / 2 % 5) 1 hi hj le_rfl := by
+          ext; simp only [row]; omega
+        rw [this]; simpa using z1
+    · rfl
+
+end Polynomials
+
 /-- **The Roth index filtration in bidegree six by four at the square root of two**
 
-Put $s=\sqrt2$. For rational polynomials of degrees at most six in $X$ and four in $Y$,
-the index at $(s,s)$ is the least $i/6+j/4$ with nonzero coefficient of $U^iV^j$ in
-$P(s+U,s+V)$. For $h=0,\ldots,13$, vanishing of the coefficients with $2i+3j<h$ cuts out
-rational spaces of dimensions $35,33,33,31,29,27,25,21,19,15,11,7,3,0$. The rational and
-$s$ parts of each coefficient are computed separately by the binomial theorem using $s^2=2$.
-Thus the largest index of a nonzero polynomial is one. Put $A=(X-s)^6(Y+s)^4$ and let
-$\bar A$ be obtained by replacing $s$ with $-s$. The extremal space has basis
-$A+\bar A$, $(A-\bar A)/s$, and $(X^2-2)^3(Y^2-2)^2$.
+Put $s=\sqrt2$. For a rational polynomial $P$ of degrees at most six in $X$ and four in $Y$
+(`poly p`, with coefficient vector `p`), consider the coefficients of $U^iV^j$ in
+$P(s+U,s+V)$ (`shiftCoeff`); the index at $(s,s)$ is the least $i/6+j/4$ with a nonzero one.
+The first conjunct identifies the vanishing of those with $2i+3j<h$ with the kernel of the
+rational matrix `cut h`, which records the rational and $s$ parts of each coefficient. For
+$h=0,\ldots,13$ these kernels have dimensions $35,33,33,31,29,27,25,21,19,15,11,7,3,0$. The
+polynomials whose coefficients vanish for $2i+3j<12$ are exactly the combinations of the three
+columns of `basisP`, and there is a nonzero one; only $P=0$ has all coefficients with
+$2i+3j<13$ vanishing. Thus the largest index of a nonzero polynomial is one. Put
+$A=(X-s)^6(Y+s)^4$ and let $\bar A$ be obtained by replacing $s$ with $-s$. Read by expanding
+these products, the columns of `basisP` are the coefficient vectors of $A+\bar A$, $(A-\bar A)/s$
+and $(X^2-2)^3(Y^2-2)^2$; the theorem uses the columns as given and does not state this
+expansion.
 
 Source: Kannan Soundararajan, [Transcendental Number Theory, notes by Ian Petrow](https://math.stanford.edu/~ksound/TransNotes.pdf#page=56),
 Stanford Math 249A, §15, Definition 1 and Proposition 2, p. 56. The dimensions and extremal
 space at this quadratic point are derived here. -/
 public theorem the_roth_index_filtration_in_bidegree_six_by_four_at_the_square_root_of_two :
-    let wt (r : Fin 70) : ℕ := 2 * (r.val / 10) + 3 * (r.val / 2 % 5)
-    let jet : Matrix (Fin 70) (Fin 35) ℚ := fun r c ↦
-      let i := r.val / 10;
-      let j := r.val / 2 % 5;
-      let a := c.val / 5;
-      let b := c.val % 5;
-      if i ≤ a ∧ j ≤ b ∧ (a + b - i - j) % 2 = r.val % 2 then
-        ((a.choose i * b.choose j * 2 ^ ((a + b - i - j) / 2) : ℕ) : ℚ)
-      else 0
-    let cut (h : ℕ) : Matrix (Fin 70) (Fin 35) ℚ := fun r c ↦ if wt r < h then jet r c else 0
-    let dim : Fin 14 → ℕ := ![35, 33, 33, 31, 29, 27, 25, 21, 19, 15, 11, 7, 3, 0]
-    let basisP : Matrix (Fin 35) (Fin 3) ℚ := fun c t ↦
-      let a := c.val / 5;
-      let b := c.val % 5;
-      if t.val < 2 then
-        if (a + b) % 2 = t.val then
-          2 * (Nat.choose 6 a : ℚ) * (Nat.choose 4 b : ℚ) * (-1 : ℚ) ^ (6 - a) *
-            2 ^ ((10 - a - b) / 2)
-        else 0
-      else
-        if a % 2 = 0 ∧ b % 2 = 0 then
-          (Nat.choose 3 (a / 2) : ℚ) * (Nat.choose 2 (b / 2) : ℚ) *
-            (-2 : ℚ) ^ (5 - (a + b) / 2)
-        else 0
+    (∀ (h : ℕ) (p : Fin 35 → ℚ), (cut h).mulVec p = 0 ↔
+      ∀ i j : ℕ, 2 * i + 3 * j < h → shiftCoeff (poly p) i j = 0) ∧
     (∀ h : Fin 14, Module.finrank ℚ (LinearMap.ker (cut h.val).mulVecLin) = dim h) ∧
-      (∀ p : Fin 35 → ℚ, (cut 12).mulVec p = 0 ↔ ∃! g : Fin 3 → ℚ, basisP.mulVec g = p) ∧
-        (∀ p : Fin 35 → ℚ, (cut 13).mulVec p = 0 → p = 0) ∧
-          (∃ p : Fin 35 → ℚ, p ≠ 0 ∧ (cut 12).mulVec p = 0) := by
-  intro wt jet cut dim basisP
-  refine ⟨rankKer, topSpace, at13, ?_⟩; let e : Fin 3 → ℚ := ![1, 0, 0];
-  refine ⟨three.mulVec e, by decide +kernel, ?_⟩;
-  change (MetaMathlibExt.cut 12).mulVec (three.mulVec e) = 0;
+      (∀ p : Fin 35 → ℚ, (∀ i j : ℕ, 2 * i + 3 * j < 12 → shiftCoeff (poly p) i j = 0) ↔
+        ∃! g : Fin 3 → ℚ, basisP.mulVec g = p) ∧
+        (∀ p : Fin 35 → ℚ, (∀ i j : ℕ, 2 * i + 3 * j < 13 → shiftCoeff (poly p) i j = 0) →
+          p = 0) ∧
+          (∃ p : Fin 35 → ℚ, p ≠ 0 ∧ ∀ i j : ℕ, 2 * i + 3 * j < 12 →
+            shiftCoeff (poly p) i j = 0) := by
+  refine ⟨identify, rankKer, fun p ↦ (identify 12 p).symm.trans (topSpace p),
+    fun p hp ↦ at13 p ((identify 13 p).2 hp), ?_⟩
+  let e : Fin 3 → ℚ := ![1, 0, 0]
+  refine ⟨three.mulVec e, by decide +kernel, (identify 12 _).1 ?_⟩
   rw [Matrix.mulVec_mulVec, topZero, Matrix.zero_mulVec]
 
 end MetaMathlibExt

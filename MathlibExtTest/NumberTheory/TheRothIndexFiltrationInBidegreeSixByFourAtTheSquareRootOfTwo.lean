@@ -15,4 +15,4 @@ import Mathlib
 open MetaMathlibExt
 
 example :=
-  the_roth_index_filtration_in_bidegree_six_by_four_at_the_square_root_of_two.1 12
+  the_roth_index_filtration_in_bidegree_six_by_four_at_the_square_root_of_two.2.1 12
