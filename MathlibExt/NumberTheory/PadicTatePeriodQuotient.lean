@@ -285,7 +285,7 @@ private lemma splitIso {U Z T : Type*} [CommGroup U] [CommGroup Z] [CommGroup T]
 set_option backward.isDefEq.respectTransparency false in
 /-- **The p-adic period quotient is a compact extension of a cyclic group by units.**
 Let $q=p^du$ with $d>0$ and $u\in\mathbb Z_p^\times$. In $\mathbb Q_p^\times/q^{\mathbb Z}$ the
-image of $\mathbb Z_p^\times$ is a compact subgroup, and the quotient by it, given by the valuation
+image of $\mathbb Z_p^\times$ is a subgroup, and the quotient by it, given by the valuation
 modulo $d$, is cyclic of order $d$. The extension splits exactly when u is a dth power among
 integral units. In particular the pure period pᵈ gives a topological direct product. In contrast,
 the additive field has no nonzero discrete subgroup.
