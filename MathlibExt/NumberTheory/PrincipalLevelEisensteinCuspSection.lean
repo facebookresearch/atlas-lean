@@ -278,7 +278,9 @@ by the pairs $\pm(c,d)$ of residues modulo $N$ with $\gcd(c,d,N)=1$ give coordin
 cusp evaluation. The resulting linear section prescribes all cusp values, and the kernel is exactly
 the cusp forms.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, Lemma 4.35 and Definition 4.36, pp. 65–66, gives the cusp values and deduces independence. The linear right inverse is derived here, the cusp-value maps for $\Gamma(N)$ being taken as known.
+Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, the opening paragraph of the subsection *Eisenstein series for $\Gamma(N)$*, p. 64,
+and Lemma 4.35 and Definition 4.36, pp. 65–66, sets out the prescription of all cusp values,
+gives the cusp values and deduces independence.
 -/
 public theorem principal_level_eisenstein_section_of_cusp_evaluation (N w : ℕ) [NeZero N]
     (hN : 3 ≤ N) (hw : 4 ≤ w) (he : Even w) :
