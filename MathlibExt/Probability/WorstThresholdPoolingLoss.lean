@@ -27,8 +27,7 @@ open Finset
 variable {I : Type*} [Fintype I]
 
 /-- **Binary decision loss at a fixed threshold.** If the positive-label posterior
-is $z$, the two actions cost $(1-t)z$ and $t(1-z)$. Use the cheaper action. For posteriors
-and thresholds in the unit interval both costs are nonnegative.
+is $z$, the two actions cost $(1-t)z$ and $t(1-z)$. Use the cheaper action.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.7(1), p. 206; §6.1.1, Definition 6.2, p. 169. Vadhan relates prediction to
