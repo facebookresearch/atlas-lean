@@ -44,8 +44,8 @@ $-2e^{-2}$, so $\Pr(\mathrm{king})=e^{-2}(1-2/N^2)+o(N^{-2})$.
 The proof bounds the centered sieve summands uniformly before interchanging
 the limit and the sum; a fixed number of terms would not suffice.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§21.1, printed p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489) for the
+Source: [A. Frieze and M. Karoński, *Introduction to Random Graphs*
+(§21.1)][frieze2026randomgraphs] (not read; unverified) for the
 uniform permutation model only. The completion counts and asymptotics are derived
 here. The zero event uses the existing `MetaMathlibExt.IsKingPerm` predicate.
 -/
@@ -1443,8 +1443,8 @@ private lemma unsigned_count {n} (S : Finset (Fin n)) :
 It is counted when their positions are neighbors, with smaller value first for
 `true` and larger value first for `false`. No wraparound is allowed.
 
-Source: defined here for the uniform permutation of Frieze–Karoński
-[§21.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: defined here for the uniform permutation of [A. Frieze and M. Karoński, *Introduction to
+Random Graphs* (§21.1)][frieze2026randomgraphs] (not read; unverified). -/
 @[expose] public def bonds {n : ℕ} (π : Perm (Fin (n + 1))) (up : Bool) :=
   univ.filter (fun i : Fin n ↦ if up then (π.symm i.castSucc).val + 1 = (π.symm i.succ).val
     else (π.symm i.succ).val + 1 = (π.symm i.castSucc).val)
@@ -1459,8 +1459,8 @@ open scoped BigOperators in
 /-- **Uniform permutation average.** The sample space consists of all $(n+1)!$ orders
 of the labels $0,\ldots,n$, and the average is Mathlib's `𝔼` over them.
 
-Source: Frieze–Karoński
-[§21.1, printed p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: [A. Frieze and M. Karoński, *Introduction to Random Graphs*
+(§21.1)][frieze2026randomgraphs] (not read; unverified). -/
 public def average (n : ℕ) (F : Perm (Fin (n + 1)) → ℝ) : ℝ := 𝔼 π, F π
 
 /-- **The uniform average as a normalized sum.** `average n F` is the sum of `F` over all
@@ -1480,8 +1480,9 @@ private lemma inverse_avg {n} (F : Word n → ℝ) : average n (fun π ↦ F π.
 /-- **Compatibility of signed marks.** Adjacent selected value edges must point in
 the same direction; an absent edge imposes no constraint on its neighbors.
 
-Source: the block-contraction condition, derived here. The uniform model is Frieze–Karoński,
-[§21.1, p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: the block-contraction condition, derived here. The uniform model is [A. Frieze and M.
+Karoński, *Introduction to Random Graphs* (§21.1)][frieze2026randomgraphs] (not read; unverified).
+-/
 @[expose] public def consistent {n : ℕ} (w : Fin n → Option Bool) :=
   ∀ i j : Fin n, i.val + 1 = j.val → ∀ a b, w i = some a → w j = some b → a = b
 
@@ -1491,7 +1492,8 @@ pattern with $j$ marked value edges has $(n+1-j)!$ completions: the orientations
 the blocks are fixed, but the blocks may appear in any order. An inconsistent pattern
 has zero completions. Unmarked edges may also be successions.
 
-Source: derived here for the model in [§21.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: derived here for the model in [A. Frieze and M. Karoński, *Introduction to Random Graphs*
+(§21.1)][frieze2026randomgraphs] (not read; unverified). -/
 public theorem signed_completions {n : ℕ} (w : Fin n → Option Bool) :
     Nat.card {π : Perm (Fin (n + 1)) // ∀ i b, w i = some b → i ∈ bonds π b} =
       if consistent w then (n + 1 - (univ.filter (fun i ↦ (w i).isSome)).card).factorial
@@ -1516,8 +1518,8 @@ private lemma count_runs (last : Bool) (xs : List Bool) :
 /-- **Number of runs of selected value edges.** A run begins when a selected edge
 follows an unselected edge, with the first edge preceded by an unselected sentinel.
 
-Source: block decomposition used here. The uniform model is Frieze–Karoński,
-[§21.1, p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: block decomposition used here. The uniform model is [A. Frieze and M. Karoński,
+*Introduction to Random Graphs* (§21.1)][frieze2026randomgraphs] (not read; unverified). -/
 @[expose] public def runs {n : ℕ} (S : Finset (Fin n)) :=
   let xs := List.ofFn (fun i ↦ decide (i ∈ S))
   (xs.zip (false :: xs)).countP (fun (cur, prev) ↦ cur && !prev)
@@ -1527,8 +1529,9 @@ not each individual bond, may be reversed. For $N=n+1$ labels and $j$ marked val
 edges in $r$ nonempty runs, exactly $2^r(N-j)!$ orders contain all the marked bonds.
 Unmarked bonds are allowed; the empty prescription gives all $N!$ orders.
 
-Source: derived here by summing the signed completion formula. The uniform model is Frieze–Karoński,
-[§21.1, p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: derived here by summing the signed completion formula. The uniform model is [A. Frieze and
+M. Karoński, *Introduction to Random Graphs* (§21.1)][frieze2026randomgraphs] (not read;
+unverified). -/
 public theorem unsigned_completions {n : ℕ} (S : Finset (Fin n)) :
     Nat.card {π : Perm (Fin (n + 1)) // S ⊆ bonds π true ∪ bonds π false} =
       2 ^ runs S * (n + 1 - S.card).factorial := by
@@ -1551,8 +1554,8 @@ private lemma count_changes (p : Bool) (xs : List Bool) : shifts (some p) xs =
 /-- **Sign changes in a selected-edge word.** Each change requires a vacant value edge
 between the two prescribed bonds; signs on singleton selections require no gap.
 
-Source: defined here for the uniform model of Frieze–Karoński,
-[§21.1, p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: defined here for the uniform model of [A. Frieze and M. Karoński, *Introduction to Random
+Graphs* (§21.1)][frieze2026randomgraphs] (not read; unverified). -/
 @[expose] public def changes (s : List Bool) :=
   (s.tail.zip s).countP (fun (cur, prev) ↦ cur != prev)
 
@@ -1567,7 +1570,8 @@ the sum over $0 \le j \le n$ and all length-$j$ sign words of
 $\binom{n-d}{j}(N-j)! (x-1)^u(y-1)^v/N!$,
 where $d$ counts sign changes and $u,v$ count plus and minus signs in the sign word.
 
-Source: derived here for the model in [§21.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: derived here for the model in [A. Frieze and M. Karoński, *Introduction to Random Graphs*
+(§21.1)][frieze2026randomgraphs] (not read; unverified). -/
 public theorem joint_pgf (n : ℕ) (x y : ℝ) :
     average n (fun π ↦ x ^ (bonds π true).card * y ^ (bonds π false).card) =
       ∑ j ∈ range (n + 1), ∑ s : Fin j → Bool, (((n - changes (List.ofFn s)).choose j : ℝ) *
@@ -1608,7 +1612,8 @@ atom converges to $e^{-2}/(a!b!)$. This is asymptotic independence, not independ
 of ascent and descent bonds in a finite permutation.
 
 Source: derived here for the uniform model in
-[§21.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+[A. Frieze and M. Karoński, *Introduction to Random Graphs*
+(§21.1)][frieze2026randomgraphs] (not read; unverified). -/
 public theorem joint_atom_limit (a b : ℕ) : Tendsto (fun n ↦ average n (fun π ↦
     if (bonds π true).card = a ∧ (bonds π false).card = b then 1 else 0)) atTop
     (𝓝 (Real.exp (-2) / (a.factorial * b.factorial))) := by
@@ -1678,8 +1683,8 @@ private lemma king_eq (n : ℕ) : kingProbability n = K n := by
 probability is $e^{-2}$. Its $1/N$ correction vanishes, and the $1/N^2$ coefficient
 is $-2e^{-2}$.
 
-Source: derived here from the signed completion law; Frieze–Karoński
-[§21.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=489) supplies the model only. -/
+Source: derived here from the signed completion law; [A. Frieze and M. Karoński, *Introduction to
+Random Graphs* (§21.1)][frieze2026randomgraphs] (not read; unverified) supplies the model only. -/
 public theorem king_second_order : Tendsto (fun n : ℕ ↦ (n + 1 : ℝ) ^ 2 *
     (kingProbability n - Real.exp (-2)))
     atTop (𝓝 (-2 * Real.exp (-2))) := by
