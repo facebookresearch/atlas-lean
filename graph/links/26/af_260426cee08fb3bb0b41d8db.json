@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/tendsto-weighted-shift-clm-trunc.md"}], "id": "af_260426cee08fb3bb0b41d8db", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftCompact.tendsto_weightedShiftCLM_trunc"}}]}

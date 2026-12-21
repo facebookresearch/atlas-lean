@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/tendsto-cond-cv2.md"}], "id": "af_edd97c82c4e8cc1c9439f4e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PlateEffects.tendsto_condCV2"}}]}

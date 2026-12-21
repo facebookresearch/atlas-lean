@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/strict-mono-dot-product-choice.md"}], "id": "af_cbb74c276e8b88fe1424802a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerturbedBestResponse.strictMono_dotProduct_choice"}}]}

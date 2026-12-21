@@ -20,20 +20,20 @@ Let $T$ be a measurable map preserving a probability $\mu$, with a measurable in
 
 ## Depends on
 
-- [Circle-measure coefficients](../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md): with $z=e^{ix}$, the coefficient using $e^{inx}$ is the moment $r_f(n)$.
+- [Circle-measure coefficients](../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md): with $z=e^{ix}$, the coefficient using $e^{inx}$ is the moment $r_f(n)$.
 - [Convergence along a density-one subsequence](../../../Analysis/sequences-and-series/summability/permanent-summability-methods/asymptotically-convergent.md): apply this notion to the absolute correlation of the chosen pair.
-- [Koopman composition](../von-neumann-mean-ergodic-theorem/koopman.md): extend the real isometry to complex observables and use the inverse transformation for negative times.
+- [Koopman composition](../ergodic-theorems-and-averages/von-neumann-mean-ergodic-theorem/koopman.md): extend the real isometry to complex observables and use the inverse transformation for negative times.
 - [Strong mixing](is-mixing.md) and [weak mixing](../genericity-of-weak-mixing/is-weakly-mixing.md): the set tests for the probability law.
 - [The bilateral shift](two-sided-shift.md): the invertible model for the word calculations.
 
 ## Proof depends on
 
-- [Wiener’s atom formula](../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients-of-measures-on-the-circle/wiener-atom-detection.md): for $f\ne0$, apply the probability formula to $\sigma_f/\|f\|^2$ and rescale. Replacing $1,\ldots,N$ by $0,\ldots,N-1$ changes the average by a term tending to zero; for $f=0$ both sides vanish.
+- [Wiener’s atom formula](../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-measures-on-the-circle/wiener-atom-detection.md): for $f\ne0$, apply the probability formula to $\sigma_f/\|f\|^2$ and rescale. Replacing $1,\ldots,N$ by $0,\ldots,N-1$ changes the average by a term tending to zero; for $f=0$ both sides vanish.
 - [Weyl’s interval test](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md): for irrational $\alpha$ and each nonzero integer $h$, the geometric sums of $e^{2\pi i h n\alpha}$ are bounded independently of the number of terms.
 - [Compactness for tight probability laws](../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md): on the compact circle the approximating measures, normalised when $f\ne0$, are tight.
 - [Stone–Weierstrass for conjugation-stable algebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): Laurent polynomials separate points on the circle, so are uniformly dense in its continuous functions. For a finite Borel measure there, regularity approximates each Borel set from inside by a closed set and outside by an open set with arbitrarily small difference in measure. A continuous cutoff between them approximates its indicator in $L^2$, and simple functions are dense.
-- [Mean ergodic projection](../von-neumann-mean-ergodic-theorem/tendsto-birkhoff-average-koopman.md): on the square the ordinary Cesàro averages project onto the invariant functions.
-- [Invariant functions under ergodicity](../../not-yet-classified/ergodic-structure/ae-eq-mean-of-invariants.md): on an ergodic probability space that projection takes a function to its mean, by applying the real statement to its real and imaginary parts. Conversely, applying the ordinary Cesàro test to an invariant set against itself forces its probability to be zero or one.
+- [Mean ergodic projection](../ergodic-theorems-and-averages/von-neumann-mean-ergodic-theorem/tendsto-birkhoff-average-koopman.md): on the square the ordinary Cesàro averages project onto the invariant functions.
+- [Invariant functions under ergodicity](../ergodic-structure/ae-eq-mean-of-invariants.md): on an ergodic probability space that projection takes a function to its mean, by applying the real statement to its real and imaginary parts. Conversely, applying the ordinary Cesàro test to an invariant set against itself forces its probability to be zero or one.
 - [Word probabilities in product coordinates](../kolmogorov-sinai-entropy/infinite-pi-cylinder-word.md): the nonnegative-coordinate marginal of the bilateral law is precisely the one-sided product law; invariance then gives the opposite lags.
 
 ## Sources

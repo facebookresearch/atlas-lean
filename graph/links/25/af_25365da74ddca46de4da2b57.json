@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/matrix/right-matrix-star-alg-hom-injective.md"}], "id": "af_25365da74ddca46de4da2b57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.rightMatrixStarAlgHom_injective"}}]}

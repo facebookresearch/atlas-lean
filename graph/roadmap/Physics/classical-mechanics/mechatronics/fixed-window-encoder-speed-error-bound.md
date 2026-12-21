@@ -15,7 +15,7 @@ $$
 ## Depends on
 
 - [Fixed-window incremental encoder speed estimate](fixed-window-incremental-encoder-speed-estimate.md)
-- [In-range quantization error](../../../Analysis/numerical-analysis/saturating-round-half-up-quantization/abs-quantize-sub-le-of-mem-icc.md) gives the half-count premise for nearest-count readout without clipping. The bound itself permits either choice at a tie.
+- [In-range quantization error](../../../Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/saturating-round-half-up-quantization/abs-quantize-sub-le-of-mem-icc.md) gives the half-count premise for nearest-count readout without clipping. The bound itself permits either choice at a tie.
 
 ## Proof depends on
 

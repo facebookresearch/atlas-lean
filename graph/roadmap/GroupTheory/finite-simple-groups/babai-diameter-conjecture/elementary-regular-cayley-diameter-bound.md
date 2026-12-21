@@ -13,12 +13,12 @@ Up to the constant factor, linear dependence on $|G|$ is unavoidable without non
 ## Depends on
 
 - [Worst-case Cayley diameter of a finite group](worst-case-diameter-of-a-finite-group.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 
 ## Proof depends on
 
 - [Worst-case Cayley diameter of a finite group](worst-case-diameter-of-a-finite-group.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/correctness-of-indexed-cyk/cell-correct.md"}], "id": "af_45ce9d925089125ffa503d22", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.cell_correct"}}]}

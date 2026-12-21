@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/mean-waiting-times/mean-waiting-time.md"}], "id": "af_b40fd67e7604511b77608abe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.meanWaitingTime"}}]}

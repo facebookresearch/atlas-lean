@@ -8,7 +8,7 @@ If a demi-bits generator with linear stretch exists, then range avoidance (given
 
 **Strong seeded extractors.** A polynomial-time computable $\mathrm{Ext}:\{0,1\}^N\times\{0,1\}^d\to\{0,1\}^m$ is a $(k,\epsilon)$-strong seeded extractor if for every random variable $X$ on $\{0,1\}^N$ with $\Pr[X=x]\le 2^{-k}$ for all $x$, the distributions $(U_d,\mathrm{Ext}(X,U_d))$ and $(U_d,U_m)$ have statistical distance at most $\epsilon$.
 
-**Theorem.** Demi-bits generators are computed by polynomial-size circuits (non-uniform circuits allowed) and taken with respect to polynomial-size nondeterministic adversaries, with the security levels of [demi-bits generators](../../../../Logic/proof-theory/simulations-lower-bounds-and-refutation-certificates/demi-bits-generators-and-refuter-problems/demi-bits-generator.md); $\varepsilon$ denotes a constant with $0<\varepsilon<1$.
+**Theorem.** Demi-bits generators are computed by polynomial-size circuits (non-uniform circuits allowed) and taken with respect to polynomial-size nondeterministic adversaries, with the security levels of [demi-bits generators](../../../../Logic/proof-theory/proof-complexity/simulations-lower-bounds-and-refutation-certificates/demi-bits-generators-and-refuter-problems/demi-bits-generator.md); $\varepsilon$ denotes a constant with $0<\varepsilon<1$.
 
 1. (Main theorem.) If there exists an $\varepsilon$-secure demi-bits generator $G:\{0,1\}^n\to\{0,1\}^{10n}$, then $\mathrm{Avoid}\notin\mathsf{SearchNP}$.
 2. (Extractor form.) Let $m>n$, let $G:\{0,1\}^n\to\{0,1\}^N$ be a $1/2$-secure demi-bits generator and let $\mathrm{Ext}:\{0,1\}^N\times\{0,1\}^d\to\{0,1\}^m$ be an $(N-1,2^{-m-1})$-strong seeded extractor, with $N,d\le\mathrm{poly}(m)$. Then $\mathrm{Avoid}$ for polynomial-size circuits of stretch $n\to m$ is not in $\mathsf{SearchNP}$. The hard instances are the circuits $C_r(s)=\mathrm{Ext}(G(s),r)$ for $r\in\{0,1\}^d$.
@@ -26,7 +26,7 @@ Earlier hardness results for range avoidance needed subexponentially secure indi
 ## Depends on
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
-- [Demi-bits generators](../../../../Logic/proof-theory/simulations-lower-bounds-and-refutation-certificates/demi-bits-generators-and-refuter-problems/demi-bits-generator.md)
+- [Demi-bits generators](../../../../Logic/proof-theory/proof-complexity/simulations-lower-bounds-and-refutation-certificates/demi-bits-generators-and-refuter-problems/demi-bits-generator.md)
 
 ## Proof depends on
 

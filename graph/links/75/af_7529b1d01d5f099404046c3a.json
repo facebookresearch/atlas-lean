@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/solving-linear-congruences/modular-linear-equation-solver-time-boun.md"}], "id": "af_7529b1d01d5f099404046c3a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ModularLinearEquation.modularLinearEquationSolver_time_bounds"}}]}

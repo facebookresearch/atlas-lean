@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ring-sheaf-map-operations/mod-pmap.md"}], "id": "af_0e2bd88f036d776153b13db2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingSheafMapOperations.modPMap"}}]}

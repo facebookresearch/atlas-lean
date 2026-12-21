@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/left-coaction-epsilon-naturality.md"}], "id": "af_a7cbf90a95b24e451bb66f32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.leftCoaction_epsilon_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/iterated-shuffle-membership/well-formed.md"}], "id": "af_7d4bac712ffa4eef6a334db2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.IteratedShuffleMembership.WellFormed"}}]}

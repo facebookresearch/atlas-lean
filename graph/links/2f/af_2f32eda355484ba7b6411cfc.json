@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/muscle/mathematical-biomechanics/crossbridge-kinetics/binding-moment.md"}], "id": "af_2f32eda355484ba7b6411cfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Physiology.HuxleyMoments.bindingMoment"}}]}

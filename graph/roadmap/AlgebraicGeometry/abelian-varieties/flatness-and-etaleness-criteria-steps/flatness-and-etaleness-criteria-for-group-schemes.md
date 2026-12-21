@@ -35,11 +35,11 @@ general forms are listed under Expansion.
 
 ## Depends on
 
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for the flat
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md), for the flat
   morphisms of the statement
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
   for its smooth morphisms
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for its
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md), for its
   étale morphisms
 - [Group schemes over a base](group-schemes-over-a-base.md), for the group schemes and their
   homomorphisms
@@ -55,7 +55,7 @@ general forms are listed under Expansion.
   the ring form, at one point, of the relative clause of item 2
 - [Surjective homomorphisms onto reduced group schemes are flat](surjective-homomorphisms-onto-reduced-groups-are-flat.md),
   for the flatness in item 3
-- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
+- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
   for the reducedness of a smooth target in item 3
 - [Étaleness of multiplication by n on an abelian variety](etale-homomorphisms-of-smooth-groups.md),
   for the étaleness of multiplication by $n$ on an abelian variety in item 3

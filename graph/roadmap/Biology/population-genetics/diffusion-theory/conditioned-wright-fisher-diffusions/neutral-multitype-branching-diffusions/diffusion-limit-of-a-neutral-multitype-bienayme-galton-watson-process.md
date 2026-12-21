@@ -10,7 +10,7 @@ is then the diffusion limit of $\widetilde{\mathbf X}$, in the sense of Kimura (
 
 ## Remarks
 
-Burden and Griffiths take "the limit $Y(0)\rightarrow\infty$, $\lambda\rightarrow 1$, $\sigma^{2}$ fixed and $r_{ij}\to 0$, in such a way that" $\alpha$ and $\gamma_{ij}$ "remain fixed", and call (3) "The resulting diffusion generator defined on $\mathbb{R}^{d}_{+}$ for $X(t)$, from the approximation $\widetilde{X}(t)$"; they refer to Burden and Wei for a derivation of the forward equation (Section 2). The diffusion limit "is meant in the sense of Kimura, where simultaneous limits are taken in which the continuum time between generations is taken to zero, the effective population size becomes infinite, and the per-generation mutation rate is taken to zero in such a way that mutation events along any lineage become a continuous-time Markov process with a finite rate matrix $\gamma$" (Section 1).
+Burden and Griffiths refer to Burden and Wei for a derivation of the forward equation (Section 2). The diffusion limit (Section 1).
 
 ## Sources
 

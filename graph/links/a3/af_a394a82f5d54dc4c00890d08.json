@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/many-one-reducible-tm0-halts-on-sr.md"}], "id": "af_a394a82f5d54dc4c00890d08", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.manyOneReducible_tm0HaltsOn_sr"}}]}
