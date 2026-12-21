@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/cache-invariant-remove-min-with-cost.md"}], "id": "af_1a7baeaec6b8e19a9f57a887", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.cacheInvariant_removeMinWithCost"}}]}

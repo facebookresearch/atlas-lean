@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/induced-losses-for-regret-in-games/pure-cost-le-one.md"}], "id": "af_5e9eb785515707c9ccd9de87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.pureCost_le_one"}}]}

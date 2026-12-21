@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/ensemble-averaged-momentum-the-exact-mean-moment/ensemble-mean-stress.md"}], "id": "af_5b8697f198010a4561ee791e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.EnsembleMomentum.ensembleMeanStress"}}]}

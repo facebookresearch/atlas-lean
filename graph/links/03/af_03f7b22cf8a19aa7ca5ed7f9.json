@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/sequencing-with-costs-and-set-up-times/storage-time.md"}], "id": "af_03f7b22cf8a19aa7ca5ed7f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.StorageTimeSequencing.storageTime"}}]}

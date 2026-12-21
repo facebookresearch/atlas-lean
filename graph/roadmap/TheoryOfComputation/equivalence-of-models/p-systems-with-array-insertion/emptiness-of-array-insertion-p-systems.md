@@ -10,7 +10,7 @@ A *sequential P system* $\Pi=(G,\mu,R,i_0)$ consists of an array grammar $G$ wit
 
 ## Remarks
 
-The source's claims beyond the statement above. Freund, Ivanov, Oswald and Subramanian, abstract: "Then we show computational completeness of P systems using (one-dimensional) array insertion and deletion rules even of norm one only."
+The source's claims beyond the statement above. In their abstract, Freund, Ivanov, Oswald and Subramanian go on to show that P systems with (one-dimensional) array insertion and deletion rules are computationally complete, even when every rule has norm one.
 
 ## Expansion
 

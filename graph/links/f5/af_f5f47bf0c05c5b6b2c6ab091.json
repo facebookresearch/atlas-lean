@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/phylogenetic-stochastic-context-free-grammars/yield.md"}], "id": "af_f5f47bf0c05c5b6b2c6ab091", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.ADP.Tree.yield"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/factorization-corners/pullback-is-limit.md"}], "id": "af_b763481a21f0a6fc0f7d8a8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.BoundaryConeCongr.pullbackIsLimit"}}]}

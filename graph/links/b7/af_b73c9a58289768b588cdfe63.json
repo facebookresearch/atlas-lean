@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/remembered-length/remembered-length-dec.md"}], "id": "af_b73c9a58289768b588cdfe63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RememberedLength.rememberedLengthDec"}}]}

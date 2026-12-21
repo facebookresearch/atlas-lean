@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/exists-solves-descriptor-on.md"}], "id": "af_7a9d19adfaf2b4c5dbbeb5e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IndexOneEulerBridge.exists_solvesDescriptorOn"}}]}

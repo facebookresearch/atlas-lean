@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-symmetric-mixed-nash-const-iff.md"}], "id": "af_22b95fe35a3ce3fcaaa2ae9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsPlayerSymmetric.isSymmetricMixedNash_const_iff"}}]}

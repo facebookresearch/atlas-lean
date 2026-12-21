@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/gale-stewart-games/follows-i-play.md"}], "id": "af_667903b9e2508e32ff8d9015", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.Determinacy.followsI_play"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/moebius-inversion-dual-iff.md"}], "id": "af_6f3246ecc4e693a2bdc9dfec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.MoebiusInversion.moebius_inversion_dual_iff"}}]}

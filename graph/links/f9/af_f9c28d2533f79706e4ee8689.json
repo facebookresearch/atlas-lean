@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/square-complement/norm-square-complement-commute.md"}], "id": "af_f9c28d2533f79706e4ee8689", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.normSquareComplement_commute"}}]}

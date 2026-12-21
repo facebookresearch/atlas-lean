@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/integrality-of-rational-hypergeometric-coefficie/param-den-lcm.md"}], "id": "af_32bb989edce3b476cee40937", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HypergeometricNIntegrality.paramDenLcm"}}]}

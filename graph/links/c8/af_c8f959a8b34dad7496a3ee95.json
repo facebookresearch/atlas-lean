@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/coherence-of-the-native-module-universe-lift/the-native-lift-with-lift-universe-zero.md"}], "id": "af_c8f959a8b34dad7496a3ee95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.uliftFunctorZeroIso"}}]}

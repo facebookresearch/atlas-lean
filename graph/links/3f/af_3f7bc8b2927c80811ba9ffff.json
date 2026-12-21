@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/streaming-sketching-and-sublinear-complexity/is-bob-only.md"}], "id": "af_3f7bc8b2927c80811ba9ffff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayCommunicationComplexityWanted.IsBobOnly"}}]}

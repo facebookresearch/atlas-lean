@@ -14,7 +14,7 @@ Pair each sample with its online value and flip a fair coin for which member of 
 
 ## Depends on
 
-- [Prophet inequality with a single threshold](../../../Probability/martingales/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
+- [Prophet inequality with a single threshold](../../../Probability/martingales/optimal-stopping/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
 
 ## Proof depends on
 

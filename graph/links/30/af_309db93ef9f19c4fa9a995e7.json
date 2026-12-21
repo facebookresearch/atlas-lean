@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/bracketed-price-adjustment/bisection-is-walrasian-equilibrium-with.md"}], "id": "af_309db93ef9f19c4fa9a995e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.bisection_isWalrasianEquilibrium_with_rate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/eq-immigration-death-law.md"}], "id": "af_6e565aa8a08d903ab1ae630a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsImmigrationDeathForward.eq_immigrationDeathLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/is-poly.md"}], "id": "af_e5931c31e6e179fa61348da6", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.IsPoly"}}]}
