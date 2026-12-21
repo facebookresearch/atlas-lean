@@ -158,7 +158,7 @@ variable {p₀ r s : ℝ}
 
 -- The single-pulse frequency of `IntrogressedGeneFlow.single_pulse_gene_flow` is `p₀` times the
 -- factors above.
-theorem single_pulse_frequency (hp₀ : p₀ ∈ Set.Icc 0 1) (hr : r ∈ Set.Icc 0 (1 / 2))
+theorem single_pulse_frequency (hr : r ∈ Set.Icc 0 (1 / 2))
     (hs : s ∈ Set.Ico 0 1) (linkedA escapedA linkedX escapedX : ℕ → ℝ)
     (hPulseA : linkedA 0 = p₀ ∧ escapedA 0 = 0) (hPulseX : linkedX 0 = p₀ ∧ escapedX 0 = 0)
     (hStepA : ∀ t, linkedA (t + 1) = (1 - s) * (1 - r) * linkedA t ∧
@@ -167,7 +167,7 @@ theorem single_pulse_frequency (hp₀ : p₀ ∈ Set.Icc 0 1) (hr : r ∈ Set.Ic
       escapedX (t + 1) = escapedX t + (2 / 3 : ℝ) * r * linkedX t) (t : ℕ) :
     linkedA t + escapedA t = p₀ * geneFlowFactor r s t ∧
       linkedX t + escapedX t = p₀ * geneFlowFactorX r s t :=
-  (IntrogressedGeneFlow.single_pulse_gene_flow p₀ r s hp₀ hr hs linkedA escapedA linkedX
+  (IntrogressedGeneFlow.single_pulse_gene_flow p₀ r s hr hs linkedA escapedA linkedX
     escapedX hPulseA hPulseX hStepA hStepX).1 t
 
 -- For `r + s > 0`, the retention factor `(1 - s)(1 - q)` lies in `(0, 1)`.
@@ -360,7 +360,7 @@ theorem expected_frequency_and_least_squares {I : ℕ} {p₀ s μ : ℝ} (hp₀ 
         ((∀ p', rss geneFlowFactorX obs L R t p s' μ' ≤ rss geneFlowFactorX obs L R t p' s' μ') ↔
           p = p0Min geneFlowFactorX obs L R t s' μ')) := by
   obtain ⟨hsome, hnone⟩ := randomSubsetLaw_real_firstElem q
-  have hfreq := fun i t => single_pulse_frequency hp₀ (hr i) hs (linkedA i) (escapedA i)
+  have hfreq := fun i t => single_pulse_frequency (hr i) hs (linkedA i) (escapedA i)
     (linkedX i) (escapedX i) (hPulseA i) (hPulseX i) (hStepA i) (hStepX i) t
   -- The expectation of the frequency, for either chromosome.
   have hexp : ∀ (P : Fin I → ℝ) (f : ℝ → ℝ → ℕ → ℝ) (t : ℕ), (∀ i, P i = p₀ * f (r i) s t) →

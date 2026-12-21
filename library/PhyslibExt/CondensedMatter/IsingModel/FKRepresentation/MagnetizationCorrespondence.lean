@@ -66,7 +66,7 @@ lemma mfc_boxBoundaryConnProfile_succ_tendsto {p : ℝ} (hp : 0 < p) (hp1 : p < 
 
 lemma mfc_fvMagnetization_eq_profile_succ (d : ℕ) (β : ℝ)
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : (0 : ℝ) < 2)
-    (hd : 1 ≤ d) {n : ℕ} (_hn : 1 ≤ n)
+    (hd : 1 ≤ d) {n : ℕ}
     (hisingBox : fvMagnetization d β n
         = esWiredOnePoint (boxGraph d (n + 1)) (boxBoundary d (n + 1)) (0 : Fin 2)
             p (boxOrigin d (n + 1))) :
@@ -95,7 +95,7 @@ lemma mfc_magPercoId (d : ℕ) (hd : 1 ≤ d)
     intro n
     by_cases hn : 1 ≤ n
     · simp only [hb, ite_eq_left hn]
-      exact mfc_fvMagnetization_eq_profile_succ d β hp hp1 hq hd hn (hisingBox β hβ n hn)
+      exact mfc_fvMagnetization_eq_profile_succ d β hp hp1 hq hd (hisingBox β hβ n hn)
     · simp only [hb, ite_eq_right hn]
   have hlim : Tendsto b atTop (𝓝 (FK.fkTheta d hp hp1 hq (q := 2))) := by
     refine (mfc_boxBoundaryConnProfile_succ_tendsto hp hp1).congr' ?_
