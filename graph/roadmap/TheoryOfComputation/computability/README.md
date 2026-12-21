@@ -22,3 +22,5 @@ Recursive and recursively enumerable predicates and their closure properties, th
 - [Eventual dominance of the Busy Beaver score and shift functions](busy-beaver-dominates-computable.md)
 - [Enumerating the integral roots of integer polynomials](integral-root-enumeration/README.md)
 - [Decidability of bounded suffix search](suffix-witness/README.md)
+
+Whether an algorithm exists is separate from how its running time grows. For a family of divide-and-conquer recurrences that model running time using calls on smaller inputs, see the [Akra–Bazzi recurrence pages](../../Analysis/asymptotic-analysis/akra-bazzi-theorem/README.md).
