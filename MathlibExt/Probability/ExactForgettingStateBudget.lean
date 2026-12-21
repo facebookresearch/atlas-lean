@@ -17,10 +17,11 @@ import Mathlib.Tactic
 /-!
 # State budget for exact finite-time forgetting
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives a contraction estimate for powers of a
-regular walk. The exact first horizon and its realization by positive transition probabilities are
-established here.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives a contraction
+estimate for powers of a regular walk. The exact first horizon and its realization by positive
+transition probabilities are established here.
 -/
 
 @[expose] public section
@@ -32,9 +33,10 @@ On a finite state space, a score $f$ pays $f(i)$ at state $i$. Starting from $i$
 the zero-step reading is $f(i)$ and the next reading averages the remaining-horizon
 readings with the transition row. Nonnegative unit rows give conditional expectations.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies powers of a regular walk. The
-readout here is defined for arbitrary real rows. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies
+powers of a regular walk. The readout here is defined for arbitrary real rows. -/
 def readAt {X : Type*} [Fintype X] (P : X → X → ℝ) (f : X → ℝ) : ℕ → X → ℝ
   | 0 => f
   | t+1 => fun i ↦ ∑ j, P i j * readAt P f t j
@@ -44,9 +46,10 @@ Take $d+1$ states and a real transition array with all row sums one. For any rea
 if its reading is constant across starts at some finite horizon, it is already constant
 across starts at horizon $d$. This remains true without any sign constraint on the rows.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds decay toward uniformity for a
-regular walk. The exact finite forgetting bound is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds
+decay toward uniformity for a regular walk. The exact finite forgetting bound is proved here. -/
 theorem latest (d : ℕ) (P : Fin (d + 1) → Fin (d + 1) → ℝ) (row : ∀ i, ∑ j, P i j = 1)
     (f : Fin (d + 1) → ℝ) (m : ℕ) (flat : ∀ i j, readAt P f m i = readAt P f m j) :
     ∀ i j, readAt P f d i = readAt P f d j := by
@@ -83,9 +86,10 @@ step the two extreme starting states still give different probabilities of seein
 last state. Thus a single marked-state readout certifies the delay. The bound is of interest
 from $d=2$ on.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds contraction under transition powers.
-The attaining finite-horizon construction is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds
+contraction under transition powers. The attaining finite-horizon construction is proved here. -/
 theorem attain (d : ℕ) : ∃ P : Fin (d+1) → Fin (d+1) → ℝ,
     (∀ i j,0 < P i j) ∧ (∀ i, ∑ j,P i j = 1) ∧ (∀ j, ∑ i,P i j = 1) ∧
     (∀ f i j,readAt P f d i = readAt P f d j) ∧ ∀ t < d,

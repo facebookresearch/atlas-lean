@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # State budget for exact finite-time forgetting
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives a contraction estimate for powers of a regular walk. The exact first horizon and its realization by positive transition probabilities are established here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives a
+contraction estimate for powers of a regular walk. The exact first horizon and its realization by
+positive transition probabilities are established here. -/
 
 namespace ExactForgettingStateBudgetTest
 open MathlibExt.Probability.ExactForgettingStateBudget
