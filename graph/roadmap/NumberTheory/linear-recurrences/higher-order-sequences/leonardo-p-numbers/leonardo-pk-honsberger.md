@@ -1,7 +1,7 @@
 # Honsberger-type identity for generalized Leonardo $p$-numbers
 
 Let $p$, $k$, $m$ and $n$
-be natural numbers with $p, k, m, n \ge 1$. Write $\mathcal{L}$ for the generalized Leonardo
+be natural numbers with $p \ge 1$ (Kuhapatanakul and Ruankong state $k, m, n \ge 1$; extending to $k, m, n \in \mathbb{N}$ is derived here). Write $\mathcal{L}$ for the generalized Leonardo
 $p$-numbers $\mathcal{L}_{p,k}$, extended to negative integers by $\mathcal{L}(t) = -k$ for
 $t < 0$. Then
 
