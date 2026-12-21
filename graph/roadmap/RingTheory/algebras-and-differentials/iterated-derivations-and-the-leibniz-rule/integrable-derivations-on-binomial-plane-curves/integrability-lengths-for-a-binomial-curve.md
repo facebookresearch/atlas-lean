@@ -63,4 +63,4 @@ A good expansion links:
 
 - María de la Paz Tirado Hernández, *Integrable derivations in the sense of Hasse-Schmidt for some binomial plane curves*, *Rendiconti del Seminario Matematico della Università di Padova* **145** (2021), 53–71. DOI: `10.4171/RSMUP/49`. Locators for [arXiv:1807.10502v1](https://arxiv.org/pdf/1807.10502v1): Definitions 1.1 and 1.3 and Remark 1.4 on p. 2, for the definitions of an $i$-integral and of $\operatorname{IDer}_k(A;i)$.
 
-The main result is derived here.
+Proposition 2.1, p. 4 of arXiv:1807.10502v1, gives the classification of the integrable derivations, including the exceptional jump.
