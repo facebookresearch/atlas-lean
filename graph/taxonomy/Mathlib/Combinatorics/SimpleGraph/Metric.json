@@ -1,1 +1,1 @@
-{"module": "Mathlib/Combinatorics/SimpleGraph/Metric", "title": "Graph distance, eccentricity and diameter", "to": "GraphTheory/paths-cycles-connectivity"}
+{"module": "Mathlib/Combinatorics/SimpleGraph/Metric", "title": "Extended distance between vertices of a simple graph", "to": "GraphTheory/paths-cycles-connectivity"}

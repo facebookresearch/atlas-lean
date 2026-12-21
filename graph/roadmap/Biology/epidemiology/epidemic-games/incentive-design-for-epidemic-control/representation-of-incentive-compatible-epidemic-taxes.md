@@ -20,7 +20,7 @@ with $\beta^\star_t = b^\star(t, S_t, I_t, Z_t, \alpha_t)$. Moreover $\beta^\sta
 
 ## Proof depends on
 
-- [Girsanov's theorem for bounded progressive drift](../../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
+- [Girsanov's theorem for bounded progressive drift](../../../../Probability/stochastic-calculus/it-s-formula/girsanov-theorem-for-bounded-progressive-drift.md)
 
 ## Expansion
 
