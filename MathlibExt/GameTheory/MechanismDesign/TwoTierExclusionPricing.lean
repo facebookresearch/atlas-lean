@@ -19,8 +19,8 @@ namespace MathlibExt.GameTheory.TwoTierExclusionPricing
 
 /-- **Posted price on two bid levels.** Suppose $h$ bidders offer $H$, the remaining
 bidders offer $L$, and there are $n$ bidders in total. Return $H$ if $nL\le hH$ and $L$
-otherwise, so the high price is chosen at equality. For $0<L<H$, `auctionRevenue_eq_receipts`
-shows that these are the offers of leave-one-out optimal pricing on the two-level bid vector.
+otherwise, so the high price is chosen at equality. For $0<L<H$, `samplePrice_bids` shows
+that these are the offers of leave-one-out optimal pricing on the two-level bid vector.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 15.6.4, p. 281, compares two candidate
@@ -28,9 +28,10 @@ prices on its bid vector. This tie convention and general two-level comparison a
 def price (H L : ℝ) (h n : ℕ) := if (n : ℝ) * L ≤ (h : ℝ) * H then H else L
 
 /-- **Closed-form receipts with an excluded own bid.** In a group with $h+2$ high bids and
-$l+1$ low bids, each high bidder is offered `price H L (h+1) (h+l+2)` and each low bidder
-`price H L (h+2) (h+l+2)`. A bidder pays the offer when it is at most its bid. For $0<L<H$,
-`auctionRevenue_eq_receipts` identifies this with `auctionRevenue h l H L`.
+$l+1$ low bids, each high bidder is charged `price H L (h+1) (h+l+2)` and each low bidder
+`price H L (h+2) (h+l+2)` (these are the leave-one-out offers by `samplePrice_bids`). A
+bidder pays the offer when it is at most its bid. For $0<L<H$, `auctionRevenue_eq_receipts`
+identifies this with `auctionRevenue h l H L`.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 15.6.4, p. 281, computes receipts for a
@@ -110,32 +111,40 @@ private theorem card_erase_filter {ι : Type*} [Fintype ι] [DecidableEq ι] (P 
   · exact Finset.card_erase_add_one (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
   · rw [Finset.erase_eq_of_notMem (fun m => h (Finset.mem_filter.mp m).2)]; rfl
 
-/-- **The leave-one-out offers are the two-level optimal prices.** For $0<L<H$, the
-revenue of leave-one-out optimal pricing on the bid vector with $h+2$ high and $l+1$ low
-bids equals `receipts h l H L`: a high bidder is offered `price H L (h+1) (h+l+2)`, a low
-bidder `price H L (h+2) (h+l+2)`. -/
-theorem auctionRevenue_eq_receipts (h l : ℕ) (H L : ℝ) (hL : 0 < L) (hH : L < H) :
-    auctionRevenue h l H L = receipts h l H L := by
+/-- **Each leave-one-out offer is a two-level optimal price.** For $0<L<H$, on the bid vector
+with $h+2$ high bids $H$ and $l+1$ low bids $L$, the bidder `i` is offered `samplePrice` of the
+other bids equal to `price H L (h+1) (h+l+2)` if its own bid is $H$ and
+`price H L (h+2) (h+l+2)` otherwise. -/
+theorem samplePrice_bids (h l : ℕ) (H L : ℝ) (hL : 0 < L) (hH : L < H)
+    (i : Fin (h + 2) ⊕ Fin (l + 1)) :
+    MechanismDesign.RandomSampling.samplePrice (Finset.univ.erase i) (bids h l H L) =
+      some (price H L (h + 2 - (if bids h l H L i = H then 1 else 0)) (h + l + 2)) := by
   classical
   have ne : H ≠ L := ne_of_gt hH
   have tot : (Finset.univ.filter (fun j => bids h l H L j = H)).card = h + 2 := by
     rw [Finset.card_filter, Fintype.sum_sum_type]; simp [bids, ne.symm]
-  have offer (i) : MechanismDesign.RandomSampling.samplePrice (Finset.univ.erase i)
-      (bids h l H L) = some (price H L (h + 2 - (if bids h l H L i = H then 1 else 0))
-        (h + l + 2)) := by
-    rw [samplePrice_two_level _ _ hL hH]
-    · congr 2
-      · have := card_erase_filter (fun j => bids h l H L j = H) i; omega
-      · rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-          Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]; omega
-    · intro j _; cases j <;> simp [bids]
-    · rcases i with a | a
-      · refine ⟨.inl (if a = 0 then 1 else 0), ?_, rfl⟩
-        simp only [Finset.mem_erase, ne_eq, Finset.mem_univ, and_true, Sum.inl.injEq]
-        split_ifs with z
-        · rw [z]; exact one_ne_zero
-        · exact Ne.symm z
-      · exact ⟨.inl 0, by simp, rfl⟩
+  rw [samplePrice_two_level _ _ hL hH]
+  · congr 2
+    · have := card_erase_filter (fun j => bids h l H L j = H) i; omega
+    · rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
+        Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]; omega
+  · intro j _; cases j <;> simp [bids]
+  · rcases i with a | a
+    · refine ⟨.inl (if a = 0 then 1 else 0), ?_, rfl⟩
+      simp only [Finset.mem_erase, ne_eq, Finset.mem_univ, and_true, Sum.inl.injEq]
+      split_ifs with z
+      · rw [z]; exact one_ne_zero
+      · exact Ne.symm z
+    · exact ⟨.inl 0, by simp, rfl⟩
+
+/-- **The leave-one-out revenue equals the closed-form receipts.** For $0<L<H$, the
+revenue of leave-one-out optimal pricing on the bid vector with $h+2$ high and $l+1$ low
+bids equals `receipts h l H L`. -/
+theorem auctionRevenue_eq_receipts (h l : ℕ) (H L : ℝ) (hL : 0 < L) (hH : L < H) :
+    auctionRevenue h l H L = receipts h l H L := by
+  classical
+  have ne : H ≠ L := ne_of_gt hH
+  have offer := samplePrice_bids h l H L hL hH
   unfold auctionRevenue receipts
   rw [Fintype.sum_sum_type]; simp only [offer, bids, Option.elim, ite_true, ne.symm, ite_false]
   have n : h + 2 + (l + 1) - 1 = h + l + 2 := by omega
