@@ -25,6 +25,14 @@ The samples identify every probability on the half-line if and only if $\sum_{s\
 
 - [Stieltjes moment determinacy](stieltjes-moment-determinate.md): concerns power moments. Here the measurements are bounded rational functions and no power moments are assumed finite.
 
+## Expansion
+
+- The rational extremal function for finitely many sample points.
+- Partial fractions and the alternating measures that attain the finite-sample bound.
+- The passage from finite sets of samples to countably many.
+- The relation between convergence of the product and the sum over the sample set.
+- The Stieltjes representation producing two laws with the same samples.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=124), §3.2, (3.62) and Theorem 3.9, printed p. 112, for the Borel transform of a measure. The main result is derived here.
