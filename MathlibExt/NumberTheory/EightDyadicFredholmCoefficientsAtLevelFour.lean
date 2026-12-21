@@ -52,6 +52,17 @@ private lemma entry_eq (s : I) (i j : I) : entry s i j = entryC s i j := by
   split_ifs with h
   · simp [binom, h]
   · rw [binom_eq _ _ (not_lt.mp h)]
+/-! ### LU certificate tables
+
+For each weight index $s$ (weight $k=2s+1$) and each $x=0,\ldots,8$, put $t=100+x$. The tables
+`lo s x` and `up s x` below (the families `lo0`–`lo71` and `up0`–`up71`, indexed by $9s+x$) are
+rational $8\times8$ matrices with $tI-A_k=$ `lo s x * up s x`, where `lo s x` is lower-triangular
+with unit diagonal and `up s x` is upper-triangular. Such a factorization is unique when it
+exists; it is the one Gaussian elimination without row exchanges produces (Doolittle's method).
+The private function `doolittle` below computes it from $tI-A_k$, and the `#guard` after the
+tables checks that it reproduces every table exactly. The proof does not rely on the generator:
+`factor` checks the products in the kernel, `loTri` and `upTri` check triangularity, and
+`atNine` reads off the determinant from the diagonals. -/
 private def lo0 : Matrix I I ℚ := ![
   ![1,0,0,0,0,0,0,0],
   ![0,1,0,0,0,0,0,0],
@@ -1413,6 +1424,47 @@ private def up (s : I) (x : J) : Matrix I I ℚ := (#[up0,up1,up2,up3,up4,up5,up
     up36,up37,up38,up39,up40,up41,up42,up43,up44,up45,up46,up47,up48,up49,up50,up51,up52,
     up53,up54,up55,up56,up57,up58,up59,up60,up61,up62,up63,up64,up65,up66,up67,up68,up69,
     up70,up71] : Array (Matrix I I ℚ))[9*s.val+x.val]!
+/-- Entry `(i, j)` of a matrix given as an array of rows, zero when out of range. -/
+private def at2 (M : Array (Array ℚ)) (i j : ℕ) : ℚ := (M.getD i #[]).getD j 0
+
+/-- Overwrite entry `(i, j)` of a matrix given as an array of rows. -/
+private def set2 (M : Array (Array ℚ)) (i j : ℕ) (v : ℚ) : Array (Array ℚ) :=
+  M.modify i fun r => r.modify j fun _ => v
+
+/-- Doolittle's method on a square rational matrix given as rows: returns the unit
+lower-triangular and the upper-triangular factors, without row exchanges. Used only by the
+`#guard` below to reproduce the certificate tables. -/
+private def doolittle (n : ℕ) (M : Array (Array ℚ)) :
+    Array (Array ℚ) × Array (Array ℚ) := Id.run do
+  let mut L : Array (Array ℚ) := Array.replicate n (Array.replicate n 0)
+  let mut U : Array (Array ℚ) := Array.replicate n (Array.replicate n 0)
+  for i in [0:n] do
+    for k in [i:n] do
+      let mut acc : ℚ := at2 M i k
+      for j in [0:i] do
+        acc := acc - at2 L i j * at2 U j k
+      U := set2 U i k acc
+    L := set2 L i i 1
+    for k in [i+1:n] do
+      let mut acc : ℚ := at2 M k i
+      for j in [0:i] do
+        acc := acc - at2 L k j * at2 U j i
+      L := set2 L k i (acc / at2 U i i)
+  return (L, U)
+
+private def rows (M : Matrix I I ℚ) : Array (Array ℚ) :=
+  ((List.finRange 8).map fun i => ((List.finRange 8).map fun j => M i j).toArray).toArray
+
+/-- The matrix $tI-A_k$ at $t=100+x$, as rows, from the computable entries. -/
+private def shiftedRows (s : I) (x : J) : Array (Array ℚ) :=
+  ((List.finRange 8).map fun i => ((List.finRange 8).map fun j =>
+    (if i = j then (100 + x.val : ℚ) else 0) - (entryC s i j : ℚ)).toArray).toArray
+
+-- The generator reproduces all 72 pairs of tables (an evaluation check, not used by the proof).
+set_option linter.hashCommand false in
+#guard (List.finRange 8).all fun s => (List.finRange 9).all fun x =>
+  doolittle 8 (shiftedRows s x) == (rows (lo s x), rows (up s x))
+
 /-- **Table of coefficients**: `c s r` is stated, and proved in the theorem, to be the coefficient
 of $T^{8-r}$ in $\det(TI-A_k)$, $k=2s+1$. -/
 public def c : I → J → ℤ := ![
