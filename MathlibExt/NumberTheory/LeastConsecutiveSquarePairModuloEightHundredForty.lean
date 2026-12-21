@@ -91,8 +91,11 @@ private lemma least (p : ℕ) [Fact p.Prime] (hp : 7 ≤ p) :
 
 /-- **The first pair of consecutive nonzero squares has one of five possible starting points.**
 For a prime $p\ge7$, the least $n\ge1$ with $n$ and $n+1$ both nonzero squares modulo $p$ is one of
-$1,3,4,6,9$, so $9$ is a sharp bound. For $p>7$ it depends only on $p$ modulo $840$, taking these
-values on $96,48,24,12,12$ of the $192$ unit classes.
+$1,3,4,6,9$, so $9$ is a sharp bound. It is given by $r=p\bmod 840$ through ordered tests: $1$ if
+$r\equiv\pm1\pmod 8$; else $3$ if $r\equiv\pm1\pmod{12}$; else $4$ if $r\equiv\pm1\pmod 5$; else $6$
+if $r\bmod 7\in\{1,2,4\}$ exactly when $r\equiv1\pmod 4$; else $9$. These values occur on
+$96,48,24,12,12$ of the $192$ unit classes modulo $840$, and the least primes $p\ge7$ giving the
+starts $1,3,4,6,9$ are $7,11,19,53,43$ respectively.
 
 Source: K. Conrad, [*Quadratic residue patterns modulo a prime*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/QuadraticResiduePatterns.pdf),
 Example 2.2, pp. 4–5, for the three witness pairs. The least starts and counts are derived here. -/
