@@ -102,6 +102,26 @@ public def conradProjectiveDiagonal : PGL(2,ℚ) →* conradProjectiveAdeles whe
   map_mul' g h := by
     apply Subtype.ext; funext v; exact map_mul (ProjGenLinGroup.map (Rat.castHom ℚ_[v.val])) _ _
 
+/-- The integral projective subgroup is open for the quotient topology. -/
+public theorem isOpen_conradProjectiveIntegers (v : places) :
+    IsOpen (conradProjectiveIntegers v : Set PGL(2,ℚ_[v.val])) :=
+  localOpen v
+
+/-- A rational projective matrix is integral at all but finitely many primes. -/
+public theorem eventually_map_mem_conradProjectiveIntegers (g : PGL(2,ℚ)) :
+    ∀ᶠ v : places in cofinite,
+      ProjGenLinGroup.map (Rat.castHom ℚ_[v.val]) g ∈ conradProjectiveIntegers v :=
+  diag_mem g
+
+private lemma diagApply (g : PGL(2,ℚ)) (v : places) :
+    conradProjectiveDiagonal g v = ProjGenLinGroup.map (Rat.castHom ℚ_[v.val]) g :=
+  rfl
+
+/-- The component of the rational diagonal at a prime is the image of the matrix there. -/
+public theorem conradProjectiveDiagonal_apply (g : PGL(2,ℚ)) (v : places) :
+    conradProjectiveDiagonal g v = ProjGenLinGroup.map (Rat.castHom ℚ_[v.val]) g :=
+  diagApply g v
+
 private lemma det_square_scale {R : Type*} [CommRing R] {m n : GL ι R}
     (h : ProjGenLinGroup.mk m = ProjGenLinGroup.mk n) : ∃ u : Rˣ, n.det=m.det*u^2 := by
   obtain ⟨u,eq⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp h
