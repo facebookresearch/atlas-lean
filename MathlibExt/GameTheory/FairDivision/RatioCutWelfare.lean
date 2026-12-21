@@ -28,9 +28,11 @@ Equality for a competing split requires equal utilities and identical fractions 
 ranked good. In particular the only freedom is on goods tied at the cutoff, and only while
 preserving utility balance. The certificate itself needs no normalization of the two valuations.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 11.1.1, p. 194, compares each agent's
-share with its proportional entitlement. The divisible-goods maximin certificate is proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definition 11.1.1,
+p. 194)][karlin2016alive].
+
+The book compares each agent's share with its proportional entitlement. The divisible-goods
+maximin certificate is proved here. -/
 theorem optimal {I : Type*} [Fintype I] (a b x : I → ℝ) (t : ℝ) (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
     let A := fun (z : I → ℝ) => ∑ i, a i * z i; let B := fun (z : I → ℝ) => ∑ i, b i * (1 - z i)
     let k := fun i => (1 - t) * a i - t * b i
@@ -85,9 +87,11 @@ construct a threshold. When the resulting feasible balanced cut also meets the s
 `optimal` for some interior threshold, that theorem shows the common utility is the maximin
 value.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 11.1.1, p. 194, uses shares in a
-divisible cake. The balancing test and interpolation formula for a boundary good are local. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definition 11.1.1,
+p. 194)][karlin2016alive].
+
+The book uses shares in a divisible cake. The balancing test and interpolation formula for a
+boundary good are derived here. -/
 theorem boundary (H L a b : ℝ) (positive : 0 < a + b) : let x := (L + b - H) / (a + b)
     (x ∈ Set.Icc (0 : ℝ) 1 ↔ H ≤ L + b ∧ L ≤ H + a) ∧
       (∀ y : ℝ, H + a * y = L + b * (1 - y) ↔ y=x) ∧
