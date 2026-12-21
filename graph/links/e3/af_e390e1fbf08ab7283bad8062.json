@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/test-error.md"}], "id": "af_e390e1fbf08ab7283bad8062", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MeasurePinsker.testError"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/group-homology-and-cohomology/iso-ext-inv-comp-iso-ext-hom.md"}], "id": "af_31aa2218058492a1cf71db03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ProjectiveResolution.isoExt_inv_comp_isoExt_hom"}}]}

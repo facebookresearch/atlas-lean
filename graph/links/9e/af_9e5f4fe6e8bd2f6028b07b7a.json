@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/delta-correct-iff-coin-count.md"}], "id": "af_9e5f4fe6e8bd2f6028b07b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.PKEWithCoins.deltaCorrect_iff_coinCount"}}]}

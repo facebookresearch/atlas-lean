@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/de-groot/degroot-opinion-add-initial.md"}], "id": "af_d1455e7273eecdb4527d6442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.degrootOpinion_add_initial"}}]}

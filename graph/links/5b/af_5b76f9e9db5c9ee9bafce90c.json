@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/local-euclidean-path-shortening/local-shortening.md"}], "id": "af_5b76f9e9db5c9ee9bafce90c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.PathShortening.local_shortening"}}]}

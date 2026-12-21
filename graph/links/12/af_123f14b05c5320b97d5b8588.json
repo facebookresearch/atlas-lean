@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/units-mk-map.md"}], "id": "af_123f14b05c5320b97d5b8588", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.unitsMkMap"}}]}

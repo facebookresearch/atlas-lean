@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/production-networks/growth-with-endogenous-production-networks/leontief-inverse-of-a-smaller-input-matrix.md"}], "id": "af_3ed6bb56cfa8341da3d07c87", "object": [{"location": {"declaration": "MathlibExt.Economics.LeontiefInverseSmallerWanted.leontiefInverseSmaller_rowSum_ge"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/government-debt-dynamics/debt-discounted-step.md"}], "id": "af_66ef9e60d4ea9e90486d243c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.GovernmentDebtBudgetIdentity.debt_discounted_step"}}]}

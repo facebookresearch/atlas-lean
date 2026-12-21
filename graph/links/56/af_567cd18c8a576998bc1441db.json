@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/path-from-le-add.md"}], "id": "af_567cd18c8a576998bc1441db", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.pathFrom_le_add"}}]}

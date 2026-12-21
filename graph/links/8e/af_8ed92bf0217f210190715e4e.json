@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/radical/radical-space-balanced-right-smul.md"}], "id": "af_8ed92bf0217f210190715e4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalSpace_balancedRightSMul"}}]}

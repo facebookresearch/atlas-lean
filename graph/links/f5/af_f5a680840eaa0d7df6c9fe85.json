@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/opposite/is-le-iff-reflect-is-ge.md"}], "id": "af_f5a680840eaa0d7df6c9fe85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DerivedCategory.Opposite.isLE_iff_reflect_isGE"}}]}

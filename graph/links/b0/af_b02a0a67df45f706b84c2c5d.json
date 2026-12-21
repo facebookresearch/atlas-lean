@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/independent-cascade-order-independent.md"}], "id": "af_b02a0a67df45f706b84c2c5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphInfluenceModels.independentCascade_orderIndependent"}}]}

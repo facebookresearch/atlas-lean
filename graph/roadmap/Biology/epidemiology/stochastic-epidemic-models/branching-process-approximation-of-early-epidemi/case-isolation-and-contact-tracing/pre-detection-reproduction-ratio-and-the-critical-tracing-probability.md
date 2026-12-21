@@ -22,7 +22,7 @@ In the source's fourth special case (its panel 2C), with a variable detection ti
 
 ## Remarks
 
-The source's claims beyond the statement above. Klinkenberg, Fraser and Heesterbeek (2006), Introduction: "For tracing to be effective, $R_q$ should be smaller than 1, so $R_{\mathrm{pre}}$ should be smaller than $(1-c)/(1-cR_0)$, a threshold value determined by $c$ and $R_0$". The threshold does not hold as printed (see the Expansion).
+The source's claims beyond the statement above. Klinkenberg, Fraser and Heesterbeek (2006), Introduction: tracing works only if $R_q < 1$, hence only if $R_{\mathrm{pre}} < (1-c)/(1-cR_0)$, a threshold fixed by $c$ and $R_0$. The threshold does not hold as printed (see the Expansion).
 
 ## Expansion
 

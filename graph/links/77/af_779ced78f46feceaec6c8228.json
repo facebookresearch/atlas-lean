@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/stochastic-shortest-path-problems/policy-bellman-one-eq.md"}], "id": "af_779ced78f46feceaec6c8228", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.policyBellman_one_eq"}}]}

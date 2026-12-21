@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/fk-secant-data-iff-secant.md"}], "id": "af_aa0bd4b57fe6e95f75af0c28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.FK.fkSecantData_iff_secant"}}]}

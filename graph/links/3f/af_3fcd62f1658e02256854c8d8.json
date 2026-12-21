@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hermite-equation-at-zero/parity-coefficient-recurrence.md"}], "id": "af_3fcd62f1658e02256854c8d8", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Polynomial.coeff_hermite", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

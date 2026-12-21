@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/finiteness-iff-of-answer-sets.md"}], "id": "af_3f97a203e789f9d04525811e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.SafeNormalProgram.finiteness_iff_of_answerSets"}}]}

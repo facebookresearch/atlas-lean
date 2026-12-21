@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/forall-low-equiv-eq-on-iff-sup-le.md"}], "id": "af_632991ba9b098912a5d4ceb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.forall_lowEquiv_eqOn_iff_sup_le"}}]}

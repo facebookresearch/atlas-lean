@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/parallel-left-3.md"}], "id": "af_8b107bfcb966db5ea4b627b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.RootedWeakStep.parallelLeft"}}]}

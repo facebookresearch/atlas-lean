@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/forall-finally-iff-not.md"}], "id": "af_9de09d37f82bf6b615e81c73", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallFinally_iff_not"}}]}

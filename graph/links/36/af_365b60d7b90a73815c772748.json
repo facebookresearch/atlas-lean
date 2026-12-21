@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/breakpoint-refinement-and-conflict-free-synteny-blocks/scan.md"}], "id": "af_365b60d7b90a73815c772748", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.SignConstrainedSegmentation.scan"}}]}

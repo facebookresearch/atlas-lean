@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/eq-bound.md"}], "id": "af_d45c1f40ace5940302dbbd7c", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.eqBound"}}]}

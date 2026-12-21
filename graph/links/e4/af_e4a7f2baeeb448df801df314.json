@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/lyapunov-schmidt-reduction-for-turing-pattern-br/ls-range-map-deriv-inr.md"}], "id": "af_e4a7f2baeeb448df801df314", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranchesPDE.lsRangeMap_deriv_inr"}}]}

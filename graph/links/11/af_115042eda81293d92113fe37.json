@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/hinge-rotation-mul-vec-eq-slope-jumps.md"}], "id": "af_115042eda81293d92113fe37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.BeamPlasticCollapse.hingeRotation_mulVec_eq_slopeJumps"}}]}

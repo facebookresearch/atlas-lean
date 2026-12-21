@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/population-contests/is-nash-iff-forall-mem.md"}], "id": "af_0bc1a67c8dd04c420d9c520a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PopulationContest.isNash_iff_forall_mem"}}]}

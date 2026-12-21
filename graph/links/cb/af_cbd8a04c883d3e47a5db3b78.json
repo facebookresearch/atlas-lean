@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-display-dual-feasible-iff.md"}], "id": "af_cbd8a04c883d3e47a5db3b78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.isDisplayDualFeasible_iff"}}]}

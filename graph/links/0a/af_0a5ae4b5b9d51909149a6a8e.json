@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/boolean-ideal.md"}], "id": "af_0a5ae4b5b9d51909149a6a8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.booleanIdeal"}}]}

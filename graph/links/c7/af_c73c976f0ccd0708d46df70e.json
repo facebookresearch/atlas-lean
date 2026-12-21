@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/bead-models-of-chromosome-conformation/rescale.md"}], "id": "af_c73c976f0ccd0708d46df70e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.Coefficients.rescale"}}]}

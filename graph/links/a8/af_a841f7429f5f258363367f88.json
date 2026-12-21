@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/is-fredholm-backward-clm-pow.md"}], "id": "af_a841f7429f5f258363367f88", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.isFredholm_backwardCLM_pow"}}]}

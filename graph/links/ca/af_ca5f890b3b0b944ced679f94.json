@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/graphic-matroid/kruskal-is-base.md"}], "id": "af_ca5f890b3b0b944ced679f94", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GraphicMatroid.kruskal_isBase"}}]}

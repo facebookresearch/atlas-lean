@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/stochastic-programs-and-recourse/deterministic-equivalent-of-a-two-stage-program.md"}], "id": "af_6a086e8e7a68316ceef9c8be", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPDuality.two_stage_deterministic_equivalent"}}]}

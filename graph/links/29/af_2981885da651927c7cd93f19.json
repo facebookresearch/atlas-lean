@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/value-at-risk/value-at-risk-loss-single-eq-zero.md"}], "id": "af_2981885da651927c7cd93f19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ValueAtRisk.valueAtRisk_loss_single_eq_zero"}}]}

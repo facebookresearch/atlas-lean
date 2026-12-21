@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/exists-injective-base-change-of-charpoly.md"}], "id": "af_fa904ab92e88f6084d10932c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSemisimpleModule.exists_injective_baseChange_of_charpoly_mem"}}]}

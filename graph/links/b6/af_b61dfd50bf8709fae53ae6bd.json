@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/fock-space/fock-kernel.md"}], "id": "af_b61dfd50bf8709fae53ae6bd", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FockSpace.fockKernel"}}]}

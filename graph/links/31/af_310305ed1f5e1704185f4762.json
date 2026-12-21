@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/spectral-objects/interchange-of-spectral-object-maps-and-interval/map-emap.md"}], "id": "af_310305ed1f5e1704185f4762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.Hom.map_EMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/two-point-rate-sub-eq-fraction-ratio.md"}], "id": "af_e8d1e17d865e60013dc93003", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ClonalGrowthRate.twoPointRate_sub_eq_fractionRatio"}}]}

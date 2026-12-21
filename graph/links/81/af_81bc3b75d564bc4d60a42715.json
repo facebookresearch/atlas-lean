@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/frame-valid-box-four-atom-iff.md"}], "id": "af_81bc3b75d564bc4d60a42715", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Universal.frameValid_boxFour_atom_iff"}}]}

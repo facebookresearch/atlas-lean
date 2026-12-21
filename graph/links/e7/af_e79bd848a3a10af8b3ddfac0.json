@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/power-posterior-for-poisson-nmf.md"}], "id": "af_e79bd848a3a10af8b3ddfac0", "object": [{"location": {"declaration": "Cslib.Bioinformatics.MutationalSignatures.PoissonNMF.powerPosterior"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/day-convolution-and-tensor-powers/monoidal-tensor-word-models/rotate-last.md"}], "id": "af_fa528627fa4d49831f76e163", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.MonoidalTensorWordModels.rotateLast"}}]}

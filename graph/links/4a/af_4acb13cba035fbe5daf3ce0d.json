@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/nearest-plane-and-lll-potential/babai-nearest-plane-algorithm.md"}], "id": "af_4acb13cba035fbe5daf3ce0d", "object": [{"location": {"declaration": "Cslib.Algorithms.NumericalLinearAlgebra.Babai.babaiNearestPlane"}}]}

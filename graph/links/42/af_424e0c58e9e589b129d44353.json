@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/map-to-nat-reverse-to-bytes-be.md"}], "id": "af_424e0c58e9e589b129d44353", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.map_toNat_reverse_toBytesBE"}}]}

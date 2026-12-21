@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/prophet-and-secretary-stopping-rules/win-prob-optimal-threshold-le-of-le.md"}], "id": "af_0e4133b1ce014d2d54488704", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.winProb_optimalThreshold_le_of_le"}}]}

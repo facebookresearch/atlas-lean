@@ -23,11 +23,14 @@ Suppose a group $G$ acts on a set $X$ of at least two points, transitively on th
 - [The product of a subgroup and a normal subgroup](../../../group-basics/cosets-index-and-normality/product-with-normal-subgroup.md)
 - [Second isomorphism theorem for groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/second-isomorphism-theorem.md)
 - [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
+- [Subgroup](../../../group-basics/subgroup.md)
 
 ## Expansion
 
-Attach the maximality of a point stabilizer and the trivial-or-transitive alternative for normal subgroups in a doubly transitive action (Conrad, Theorems 2.5–2.6).
+- Prove that if a group $G$ acts on a set $X$ of at least two points, transitively on ordered pairs $(x,y)\in X\times X$ of distinct points, then the stabilizer of each point of $X$ is a maximal [subgroup](../../../group-basics/subgroup.md) of $G$ (Conrad, 2024, Theorem 2.5, pp. 1–2).
+- Prove that if a group $G$ acts on a set $X$ of at least two points, transitively on ordered pairs of distinct points, then every normal subgroup of $G$ acts on $X$ either trivially or transitively (Conrad, 2024, Theorem 2.6, p. 2).
 
 ## Sources
 
-- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §2, Theorem 2.10, pp. 2–3; the convention on the size of $X$ precedes Example 2.1 on p. 1.
+- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), §2, Theorem 2.10, pp. 2–3; the convention on the size of $X$ precedes Example 2.1 on p. 1.
+- Keith Conrad, *Simplicity of $\mathrm{PSL}_n(F)$*, read in the author's PDF of 23 November 2024 (9 pages, SHA-256 b335ab29380680aa34a2e06ed9023feeff80ebe659bb94f339620338dea1a3d4) at the address above: Theorems 2.5 and 2.6 with their proofs, pp. 1–2, for the two steps.

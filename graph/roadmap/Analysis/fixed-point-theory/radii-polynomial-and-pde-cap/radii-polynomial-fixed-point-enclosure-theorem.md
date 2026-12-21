@@ -11,7 +11,7 @@ $$
 \mathcal{I}(\nu) := \bigcap_{j=1}^{k_1 + k_2} \left\{ r > 0 : p_j(r, \nu) < 0 \right\}.
 $$
 
-For every $r \in \mathcal{I}(\nu)$ there exists a unique $\tilde{x} \in B_{\bar{x}}(r)$ such that $F(\tilde{x}) = 0$. If moreover each radii polynomial has the form $p_j(r, \nu) = a^{(j)}_n r^n + \dots + a^{(j)}_1 r - r + a^{(j)}_0$ with all $a^{(j)}_i \ge 0$ (the form the bounds take when $F$ has polynomial nonlinearities of degree at most $n$; Remark 1 and the proof of Proposition 2) and $\mathcal{I}(\nu) \ne \emptyset$, then $\mathcal{I}(\nu)$ is an open interval.
+For every $r \in \mathcal{I}(\nu)$ there exists a unique $\tilde{x} \in B_{\bar{x}}(r)$ such that $F(\tilde{x}) = 0$. If moreover each radii polynomial has the form $p_j(r, \nu) = a^{(j)}_n r^n + \dots + a^{(j)}_1 r - r + a^{(j)}_0$ with all $a^{(j)}_i \ge 0$ (the form the bounds take when $F$ has polynomial nonlinearities of degree at most $n$; Remark 1 and the proof of Proposition 2 (not read; unverified)) and $\mathcal{I}(\nu) \ne \emptyset$, then $\mathcal{I}(\nu)$ is an open interval.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ For every $r \in \mathcal{I}(\nu)$ there exists a unique $\tilde{x} \in B_{\bar{
 ## Proof depends on
 
 - [Newton-like fixed-point operator and radii polynomials](newton-like-operator-and-radii-polynomial.md)
-- [Local convergence of fixed-point iteration](../../numerical-analysis/fixed-point-iteration/local-convergence-of-fixed-point-iteration.md)
+- [Local convergence of fixed-point iteration](../../numerical-analysis/nonlinear-equations-and-optimisation-methods/fixed-point-iteration/local-convergence-of-fixed-point-iteration.md)
 
 ## Sources
 

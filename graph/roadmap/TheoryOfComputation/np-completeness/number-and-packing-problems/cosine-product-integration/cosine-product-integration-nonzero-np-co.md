@@ -15,8 +15,8 @@ The proof has two independent parts: [COSINE PRODUCT INTEGRATION (nonzero form) 
 
 - [COSINE PRODUCT INTEGRATION (nonzero form) belongs to NP](cosine-product-integration-nonzero-mem-n.md)
 - [PARTITION reduces to COSINE PRODUCT INTEGRATION (nonzero form)](partition-dec-poly-many-one-red-cosine-p.md)
-- [PARTITION is NP-complete](../partition-problem/partition-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [PARTITION is NP-complete](../partition-subset-sum-and-knapsack-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
