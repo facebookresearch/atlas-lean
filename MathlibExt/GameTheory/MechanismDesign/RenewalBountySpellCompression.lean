@@ -23,9 +23,8 @@ the customer earns $r$ per date and receives the single bonus $b$ if the stay
 reaches the tenure milestone $t$. A bonus is not repeated until the customer
 leaves and returns for a new spell. Any signing credit is accounted for separately.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares available
-payoffs. The loyalty terms and the periodic schedule are specified here. -/
+The loyalty terms and the periodic schedule are specified here; the model is not taken from a
+source. -/
 def value (r b : ℝ) (t k : ℕ) := k * r + (if t≤k then b else 0)
 
 /-- **Four milestone cycles and the two stay rates bound every periodic switching strategy.**
@@ -38,9 +37,8 @@ $Z$ strictly exceeds both stay rates, every attaining periodic strategy is made
 entirely of attaining cycles of those four types, and any such mixture attains it.
 No restriction on the signs of net rewards or signing credit is needed.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, provides the payoff
-comparison. The finite reduction and equality cases are derived here. -/
+The model, the finite reduction and the equality cases are derived here; no source is credited
+for them. -/
 theorem bound (r s b c F Z : ℝ) (L M : ℕ) (lp : 0 < L) (mp : 0 < M) :
     let pay := fun i j => F + value r b L i + value s c M j
     let time := fun (i j : ℕ) => (i : ℝ) + j
