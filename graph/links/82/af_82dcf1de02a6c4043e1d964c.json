@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/ld-score-regression-and-summary-statistics/ld-score-regression/replicate.md"}], "id": "af_82dcf1de02a6c4043e1d964c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.LDScoreDesignSequence.replicate"}}]}

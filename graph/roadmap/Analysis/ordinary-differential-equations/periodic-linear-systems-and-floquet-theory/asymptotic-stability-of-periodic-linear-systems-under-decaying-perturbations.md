@@ -24,13 +24,12 @@ $$
 - [Floquet's theorem](floquet-s-theorem.md): the principal matrix solution is a periodic factor times $\exp((t - t_0) Q(t_0))$.
 - [Variation of constants for time-varying linear systems](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the perturbation $B(t) x(t)$ treated as a forcing term.
 - [Gronwall inequality in integral form](../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
-
-## Expansion
-
-Attach Teschl's constant-coefficient exponential decay estimate (3.44) and the perturbation estimate of Theorem 3.20 used for Corollary 3.22.
+- [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
+- [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
 
 ## Sources
 
 - G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
   Mathematics 140, American Mathematical Society (2012), Corollary 3.22, §3.7, p. 99, with the system (3.149) on p. 97, in the
   [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
+- Copy read: Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, author's preliminary online version of the American Mathematical Society edition (Graduate Studies in Mathematics 140, 2012), <https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf> (PDF of 4 December 2013, SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e): §3.7, Corollary 3.22, p. 99 (stated after Theorem 3.20 and Corollary 3.21, as a consequence of Floquet's theorem), with the system (3.149), p. 97.

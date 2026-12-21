@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/measurable-power-posterior.md"}], "id": "af_baed9db61950f27057fca6d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.MutationalSignatures.PoissonNMF.measurable_powerPosterior"}}]}

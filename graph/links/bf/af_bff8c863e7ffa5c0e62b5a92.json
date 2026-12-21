@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/mission-resource-ledgers-and-burn-costs/opposite-burns.md"}], "id": "af_bff8c863e7ffa5c0e62b5a92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MissionLedger.opposite_burns"}}]}

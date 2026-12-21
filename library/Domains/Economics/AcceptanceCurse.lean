@@ -37,7 +37,6 @@ payoffs; and the man's functional equation reduces to
 ## Helpers
 
 Facts about the model, public for other results on it, each with a `--` comment:
-`Population.types_compact`, `Population.signals_compact`,
 `Population.signalDensity_continuousOn_snd`, `Population.signalDensity_continuousOn_fst`,
 `Population.marginal_pos`, `Population.integral_marginal`, `Population.posterior_pos`,
 `Population.posterior_continuousOn`, `Population.posterior_integrableOn`,
@@ -61,12 +60,6 @@ section Densities
 
 variable (P : Population)
 
--- The type interval is compact.
-theorem Population.types_compact : IsCompact P.types := isCompact_Icc
-
--- The signal interval is compact.
-theorem Population.signals_compact : IsCompact P.signals := isCompact_Icc
-
 -- The signal density is continuous in the type, for a signal in its range.
 theorem Population.signalDensity_continuousOn_snd {s : ℝ} (hs : s ∈ P.signals) :
     ContinuousOn (fun x => P.signalDensity s x) P.types :=
@@ -81,13 +74,13 @@ theorem Population.signalDensity_continuousOn_fst {x : ℝ} (hx : x ∈ P.types)
 theorem Population.marginal_pos {s : ℝ} (hs : s ∈ P.signals) : 0 < P.marginal s := by
   have hcont : ContinuousOn (fun x => P.signalDensity s x * P.density x) P.types :=
     (Population.signalDensity_continuousOn_snd P hs).mul P.density_continuous
-  obtain ⟨x₀, hx₀, hmin⟩ := (Population.types_compact P).exists_isMinOn
+  obtain ⟨x₀, hx₀, hmin⟩ := isCompact_Icc.exists_isMinOn
     (nonempty_Icc.2 P.type_lt.le) hcont
   have hpos : 0 < P.signalDensity s x₀ * P.density x₀ :=
     mul_pos (P.signal_pos s hs x₀ hx₀) (P.density_pos x₀ hx₀)
   have hle : ∫ _ in P.types, P.signalDensity s x₀ * P.density x₀ ≤ P.marginal s :=
     setIntegral_mono_on (integrableOn_const (measure_Icc_lt_top (a := P.typeLower)
-      (b := P.typeUpper)).ne) (hcont.integrableOn_compact (Population.types_compact P))
+      (b := P.typeUpper)).ne) (hcont.integrableOn_compact isCompact_Icc)
       measurableSet_Icc
       fun x hx => hmin hx
   have hvol : 0 < (volume P.types).toReal := by
@@ -112,7 +105,7 @@ theorem Population.posterior_continuousOn {s : ℝ} (hs : s ∈ P.signals) :
 -- The posterior density is integrable over the types.
 theorem Population.posterior_integrableOn {s : ℝ} (hs : s ∈ P.signals) :
     IntegrableOn (fun x => P.posterior x s) P.types :=
-  (Population.posterior_continuousOn P hs).integrableOn_compact (Population.types_compact P)
+  (Population.posterior_continuousOn P hs).integrableOn_compact isCompact_Icc
 
 -- The posterior is a probability density on the types.
 theorem Population.integral_posterior {s : ℝ} (hs : s ∈ P.signals) :
@@ -157,7 +150,7 @@ theorem Population.mlr_setIntegral {A C : Set ℝ} (hA : MeasurableSet A) (hC : 
   have hint : ∀ x ∈ P.types, ∀ x' ∈ P.types,
       IntegrableOn (fun z : ℝ × ℝ => P.signalDensity z.1 x * P.signalDensity z.2 x') (A ×ˢ C) :=
     fun x hx x' hx' => ((hcont x hx x' hx').integrableOn_compact
-      ((Population.signals_compact P).prod (Population.signals_compact P))).mono_set
+      (isCompact_Icc.prod isCompact_Icc)).mono_set
         (prod_mono hAs hCs)
   have e : ∀ x x', (∫ a in A, P.signalDensity a x) * (∫ c in C, P.signalDensity c x') =
       ∫ z in A ×ˢ C, P.signalDensity z.1 x * P.signalDensity z.2 x' := fun x x' => by
@@ -183,7 +176,7 @@ private def tail (w y : ℝ) : ℝ := ∫ r in Icc w P.signalUpper, P.signalDens
 private theorem signalDensity_integrableOn {y : ℝ} (hy : y ∈ P.types) {A : Set ℝ}
     (hA : A ⊆ P.signals) : IntegrableOn (fun r => P.signalDensity r y) A :=
   ((Population.signalDensity_continuousOn_fst P hy).integrableOn_compact
-    (Population.signals_compact P)).mono_set hA
+    isCompact_Icc).mono_set hA
 
 /-- For thresholds `w ≤ w'` in the signal interval `P.signals` and a type `y ∈ P.types`, the tail
 above `w` is the tail above `w'` plus the probability that the signal lies in `[w, w')`. -/
@@ -318,7 +311,7 @@ theorem integrableOn_acceptance (partner own : Population) (σ : StationaryProfi
         rw [Real.norm_eq_abs, abs_of_nonneg (partnerAcceptance_nonneg own σ hy x)]
         exact partnerAcceptance_le_one own σ hy x)
   refine (hP.mul_continuousOn (hc.mul (Population.posterior_continuousOn partner hs))
-    (Population.types_compact partner)).congr_fun (fun x _ => by simp only [Pi.mul_apply]; ring)
+    isCompact_Icc).congr_fun (fun x _ => by simp only [Pi.mul_apply]; ring)
     measurableSet_Icc
 
 end Acceptance
@@ -488,8 +481,7 @@ private theorem acceptedPayoff_le (hW : IsReservationProfile p.women p.men W ωh
   have hfk : IntegrableOn (fun x => x / (1 - p.discount) * p.women.posterior x θ)
       p.women.types :=
     ((div_one_sub_continuous p.discount).continuousOn.mul
-      (Population.posterior_continuousOn p.women hθ)).integrableOn_compact
-        (Population.types_compact p.women)
+      (Population.posterior_continuousOn p.women hθ)).integrableOn_compact isCompact_Icc
   have h := acceptedPayoff_mul_integral_le hθ hy (u := fun _ => 1)
     (by simpa only [one_mul] using Population.posterior_integrableOn p.women hθ)
     (by simpa only [one_mul] using hfk)
@@ -544,8 +536,7 @@ theorem Population.integral_marginal (P : Population) : ∫ s in P.signals, P.ma
   have hint : Integrable (Function.uncurry fun s x => P.signalDensity s x * P.density x)
       ((volume.restrict P.signals).prod (volume.restrict P.types)) := by
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
-    exact hcont.integrableOn_compact
-      ((Population.signals_compact P).prod (Population.types_compact P))
+    exact hcont.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
   unfold Population.marginal
   rw [integral_integral_swap hint]
   calc ∫ x in P.types, ∫ s in P.signals, P.signalDensity s x * P.density x

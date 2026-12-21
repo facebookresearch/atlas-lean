@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/three-firm-advertising-times/symmetric-iff.md"}], "id": "af_1e20d562b3bdd30ce194909e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AdvertisingTimes.symmetric_iff"}}]}

@@ -2,6 +2,7 @@
 
 Continuous cochains and cohomology of topological and profinite groups with coefficients in topological representations: continuous cocycles in degree one, long exact sequences and connecting maps, inflation, restriction and conjugation, and discrete coefficients.
 
+- [Degree-zero continuous cohomology and invariants](degree-zero-continuous-cohomology-and-invariants/README.md)
 - [Cohomology of profinite groups](profinite-group-cohomology/README.md)
 - [Continuous first Galois cohomology](continuous-first-galois-cohomology/README.md)
 - [Discrete topological representations from group actions](discrete-topological-representations-from-group/README.md)

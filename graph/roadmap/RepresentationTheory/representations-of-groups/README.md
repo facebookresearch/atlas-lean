@@ -14,3 +14,12 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [Coinvariants detecting zero in exact sequences of representations](coinvariants-reflection/README.md)
 - [PGroup Fixed Vector](exists-ne-zero-forall-apply-eq-of-is-pgr.md)
 - [The p-torsion of an integral representation is its reduction modulo p when the group order is prime to p](torsion-mod-p/README.md)
+
+- [Bundled linear representations of a monoid](bundled-linear-representations-of-a-monoid/README.md)
+- [Intertwining maps of representations](intertwining-maps-of-representations/README.md)
+- [Coinvariants of a representation](coinvariants-of-a-representation/README.md)
+- [Invariant vectors of a representation](invariant-vectors-of-a-representation/README.md)
+- [Schur's lemma for intertwining maps](schur-s-lemma-for-intertwining-maps/README.md)
+- [Representations as modules over monoid algebras](representations-as-modules-over-monoid-algebras/README.md)
+- [Stabilizers of vectors in representations](stabilizers-of-vectors-in-representations/README.md)
+- [Subrepresentations and invariant submodules](subrepresentations-and-invariant-submodules/README.md)

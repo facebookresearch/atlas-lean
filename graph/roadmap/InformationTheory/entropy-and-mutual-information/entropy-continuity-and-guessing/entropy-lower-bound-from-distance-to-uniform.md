@@ -17,7 +17,7 @@ Two related facts follow from the chain rule $H(X, Y) = H(X) + H(Y \mid X)$: tru
 ## Depends on
 
 - [Shannon entropy](../shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

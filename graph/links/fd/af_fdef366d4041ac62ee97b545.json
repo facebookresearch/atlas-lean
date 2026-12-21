@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/four-canonical-outputs-from-a-nat-pair-list-and/prog.md"}], "id": "af_fdef366d4041ac62ee97b545", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.ListNatPairPair.prog"}}]}

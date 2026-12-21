@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/exists-multilinear-map.md"}], "id": "af_3323a358d7a48611f0a1c6f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.DeRhamBaseChange.exists_multilinearMap"}}]}

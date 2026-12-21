@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/finite-fourier-matrices/dft-unitary-neg.md"}], "id": "af_aec26026f5ef5a3c5104ffad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.dftUnitaryNeg"}}]}

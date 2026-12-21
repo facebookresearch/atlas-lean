@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/points-and-stalks/exact-sheaf-morphisms-and-stalk-functors/sheaf-kernel-of-components.md"}], "id": "af_fdc1d54e3b26dc1d4b292033", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.sheafKernelOfComponents"}}]}

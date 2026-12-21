@@ -3,6 +3,7 @@
 - [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
 - [Harmonic conjugate](harmonic-conjugate.md)
 - [Conjugate power expansions of planar harmonic functions](conjugate-power-expansions-of-planar-harmonic-functions.md)
+- [The logarithm of the modulus has no global harmonic conjugate](the-logarithm-of-the-modulus-has-no-global-harmonic-conjugate.md)
 - [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
 - [Analyticity of the complex gradient of a harmonic function](analyticity-of-the-complex-gradient.md)
 - [An entire function with a prescribed cubic real part](entire-function-with-a-cubic-real-part.md)

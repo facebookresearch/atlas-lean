@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/price-ceilings/is-binding-ceiling.md"}], "id": "af_32729dc315711c8449a7066b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PriceCeiling.IsBindingCeiling"}}]}

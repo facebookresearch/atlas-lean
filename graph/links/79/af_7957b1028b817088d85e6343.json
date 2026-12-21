@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/quantum-relative-entropy/resolvent-operator.md"}], "id": "af_7957b1028b817088d85e6343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.resolventOperator"}}]}

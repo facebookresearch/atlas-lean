@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/pushouts-along-a-biproduct-inclusion/biprod-inr.md"}], "id": "af_d59310d0714e40142a73340d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IsPushout.biprod_inr"}}]}

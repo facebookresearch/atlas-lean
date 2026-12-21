@@ -9,8 +9,8 @@ $$\nu(B) = \sum_{i=1}^t \frac{2 (\dim B_i)^2}{\operatorname{rk}_\mathbb{Z}
 
 which depends only on the isogeny class of $B$ over $\bar k$. For an abelian variety $C$ over $k$,
 let $Z(C) = (C \times \widehat C)^4$, with $\widehat C$ the
-[dual abelian variety](../dual-abelian-variety.md), which has a principal polarization over $k$ by
-[Zarhin's trick](../zarhin-trick.md).
+[dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), which has a principal polarization over $k$ by
+[Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md).
 
 Let $A$ and $B$ be abelian varieties over $k$ of dimensions $g$ and $b$, and fix principal
 polarizations of $Z(A)$ and $Z(B)$ over $k$. Let $Z = Z(A) \times Z(B)^{128b}$, with the product
@@ -37,9 +37,9 @@ $\operatorname{Hom}_k(Z(A), Z(B))$.
 ## Depends on
 
 - [Stable Faltings height](../stable-faltings-height/faltings-height.md)
-- [Zarhin's trick](../zarhin-trick.md), for the principal polarizations of $Z(A)$ and $Z(B)$
-- [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
-- [Polarization](../polarization.md), for principal and product polarizations
+- [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), for the principal polarizations of $Z(A)$ and $Z(B)$
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\widehat C$
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for principal and product polarizations
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the decomposition of
   $B$, up to isogeny over $\bar k$, into powers of simple abelian varieties

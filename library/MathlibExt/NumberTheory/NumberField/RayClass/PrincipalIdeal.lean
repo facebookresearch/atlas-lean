@@ -130,7 +130,9 @@ theorem rayGroup_eq_map_rayOneElements (m : Modulus K) :
     have hIsOne : IsRayElementOne m (x : Kˣ) := by
       obtain ⟨hcongr, hpos⟩ := (mem_rayOneElements_iff m x).mp hx
       exact ⟨x.property, hcongr, hpos⟩
-    have hmem := mem_rayGroup_of_isRayElementOne m (x : Kˣ) hIsOne
+    have hmem : (⟨toPrincipalIdeal (𝓞 K) K (x : Kˣ), Subgroup.mem_comap.mp hIsOne.1⟩ :
+        coprimeFractionalIdeals m) ∈ m.rayGroup :=
+      Subgroup.subset_closure (rayGenerators_mem_of_isRayElementOne m (x : Kˣ) hIsOne)
     rw [← hzx]
     convert hmem using 1
     apply Subtype.ext

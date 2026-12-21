@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/large-sieve/arithmetic-large-sieve-progression.md"}], "id": "af_9553b86c6297e78ee36fbab7", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeCounting.arithmeticLargeSieve_progression"}}]}

@@ -25,9 +25,12 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.GroupTheory.Perm.ConjClassesPartition
+public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality
+public import MathlibExt.NumberTheory.MultipleZeta.BiBracketPartition
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
+public import MathlibExt.NumberTheory.QMultipleZetaValuesBzChainSumDual
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition
 public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
@@ -54,6 +57,8 @@ description of `𝒵_q` by polynomial functions on partitions in Stanley coordin
 and the quasi-shuffle and shuffle products the evaluation maps respect. The
 theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
+The theorem `bzQMZV_bzBlockIndex_dual` is proved in
+`MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality`, which also defines `bzBlockIndex`.
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
@@ -71,6 +76,8 @@ The theorem `tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual`.
 The theorem `qMZVSpace_eq_span_oozQMZV` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV`.
+The module `MathlibExt.NumberTheory.QMultipleZetaValuesBzChainSumDual` defines
+`bzChainSum` and `bzChainWord` and proves `bzChainSum_dual`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -99,24 +106,6 @@ Article A6, Theorem 5, index notation. -/
 public theorem szBlockIndex_cons (k d : ℕ) (kd : List (ℕ × ℕ)) :
     szBlockIndex ((k, d) :: kd) = k :: (List.replicate (d - 1) 0 ++ szBlockIndex kd) :=
   rfl
-
-/-- **Class numbers of finite general linear groups via OOZ-qMZVs.** Let $K$ be a finite field
-with $c$ elements and, for $n \ge 0$, let $a_{n,K}$ be the number of conjugacy classes of
-$\mathrm{GL}_n(K)$, so that $a_{0,K} = 1$ because $\mathrm{GL}_0(K)$ is the trivial group. Write
-$\{1\}^r$ for the index consisting of $r$ ones and $\zeta_q^{\mathrm{OOZ}}$ for the
-Ohno–Okuda–Zudilin qMZV. Then for all natural numbers $N \le R$, $a_{N,K}$ equals the coefficient
-of $q^N$ in $\sum_{r=0}^{R} (c - 1)^r \zeta_q^{\mathrm{OOZ}}(\{1\}^r)$.
-
-Since the summands with $r > N$ have no $q^N$ term, this is the identity of formal power series
-$\sum_{n \ge 0} a_{n,K} q^n = \sum_{r \ge 0} (c - 1)^r \zeta_q^{\mathrm{OOZ}}(\{1\}^r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 20 (`integers-2024-A6-thm-20`). -/
-public theorem_wanted card_conjClasses_GL_eq_coeff_sum_oozQMZV (K : Type*) [Field K]
-    [Fintype K] (N R : ℕ) (hR : N ≤ R) :
-    (Nat.card (ConjClasses (GL (Fin N) K)) : ℚ) =
-      ∑ r ∈ Finset.range (R + 1),
-        ((Fintype.card K : ℚ) - 1) ^ r * coeff N (oozQMZV (List.replicate r 1))
 
 /-- **Nonempty general qMZVs have no constant term.** For every nonempty list
 $(k_1, Q_1), \dots, (k_r, Q_r)$ of natural numbers $k_j$ and polynomials $Q_j \in \mathbb{Q}[X]$,
@@ -147,22 +136,6 @@ public theorem coeff_zero_bzQMZV_cons (k : ℕ) (ks : List ℕ) :
     coeff 0 (bzQMZV (k :: ks)) = 0 :=
   coeff_zero_qMZV_cons _ _ _
 
-/-- **Block index of a list of pairs.** The block index of a list
-$[(a_1, b_1), \dots, (a_r, b_r)]$ of pairs of natural numbers is the index
-$(a_1 + 1, \{1\}^{b_1 - 1}, \dots, a_r + 1, \{1\}^{b_r - 1})$, where $\{1\}^n$ stands for $n$
-consecutive entries equal to $1$ and $b_j - 1$ is truncated at $0$.
-
-When all $a_j, b_j \ge 1$ this is an admissible index; it corresponds to the word
-$x^{a_1} y^{b_1} \cdots x^{a_r} y^{b_r}$ of the space $\mathfrak{h}^0$ of admissible words in
-the letters $x, y$, and the duality $\tau$, the anti-automorphism of
-$\mathbb{Q}\langle x, y \rangle$ exchanging $x$ and $y$, maps this word to the word of the block
-index of $[(b_r, a_r), \dots, (b_1, a_1)]$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 6 and Theorem 7 (BZ duality), index notation. -/
-public def bzBlockIndex (ab : List (ℕ × ℕ)) : List ℕ :=
-  (ab.map fun p => (p.1 + 1) :: List.replicate (p.2 - 1) 1).flatten
-
 /-- **Block index of a prepended pair.** For natural numbers $a, b$ and a list $L$ of pairs of
 natural numbers, the block index of the list obtained by prepending $(a, b)$ to $L$ consists of
 the entry $a + 1$, followed by $b - 1$ entries equal to $1$ (none when $b = 0$), followed by the
@@ -173,38 +146,6 @@ Article A6, Theorem 7, index notation. -/
 public theorem bzBlockIndex_cons (a b : ℕ) (ab : List (ℕ × ℕ)) :
     bzBlockIndex ((a, b) :: ab) = (a + 1) :: (List.replicate (b - 1) 1 ++ bzBlockIndex ab) :=
   rfl
-
-/-- **Spanning set of Bradley–Zhao qMZVs.** Let $\mathcal{Z}_{q,1}$ be the space
-$\mathcal{Z}_{q,d}$ of general qMZVs for $d = 1$. Then $\mathcal{Z}_{q,1}$ is the
-$\mathbb{Q}$-span of the Bradley–Zhao qMZVs $\zeta_q^{\mathrm{BZ}}(k_1, \dots, k_r)$ over all
-admissible indices, that is, all indices of natural numbers with $k_i \ge 1$ for every $i$ and
-$k_1 \ge 2$ when $r \ge 1$ (including the empty index, with
-$\zeta_q^{\mathrm{BZ}}(\varnothing) = 1$).
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 4 (`integers-2024-A6-prop-4`). -/
-public theorem_wanted qMZVSpace_one_eq_span_bzQMZV :
-    qMZVSpace 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ kᵢ ∈ k, 1 ≤ kᵢ) ∧ (∀ k₁ ∈ k.head?, 2 ≤ k₁) ∧ f = bzQMZV k}
-
-/-- **Bradley–Zhao duality for q-multiple zeta values.** For every $r \ge 0$ and all natural
-numbers $a_1, b_1, \dots, a_r, b_r \ge 1$, the Bradley–Zhao q-multiple zeta values satisfy
-
-$$\zeta_q^{BZ}(a_1 + 1, \{1\}^{b_1 - 1}, \dots, a_r + 1, \{1\}^{b_r - 1}) =
-\zeta_q^{BZ}(b_r + 1, \{1\}^{a_r - 1}, \dots, b_1 + 1, \{1\}^{a_1 - 1}),$$
-
-where $\{1\}^n$ stands for $n$ consecutive entries equal to $1$.
-
-In terms of words this is $\zeta_q^{BZ} \circ \tau = \zeta_q^{BZ}$ on the space $\mathfrak{h}^0$ of
-admissible words, where $\tau$ is the anti-automorphism of $\mathbb{Q}\langle x, y \rangle$
-exchanging $x$ and $y$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 7 (BZ duality, Bradley; Seki–Yamamoto)
-(`integers-2024-A6-thm-7`). -/
-public theorem_wanted bzQMZV_bzBlockIndex_dual (ab : List (ℕ × ℕ))
-    (hab : ∀ p ∈ ab, 1 ≤ p.1 ∧ 1 ≤ p.2) :
-    bzQMZV (bzBlockIndex ab) = bzQMZV (bzBlockIndex (ab.reverse.map Prod.swap))
 
 /-- **q-Ohno relations for Bradley–Zhao qMZVs.** Let $(a_1, b_1), \dots, (a_r, b_r)$ be pairs of
 positive integers, write $\{1\}^{n}$ for $n$ repetitions of $1$, let
@@ -227,56 +168,6 @@ public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × �
       ∑ cs ∈ Finset.Nat.antidiagonalTuple
           (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
         bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
-
-
-/-- **Coefficients of qMZVs as polynomial functions on partitions.** Let $r \ge 1$ and let
-$(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of a natural number $k_j$ and a polynomial
-$Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every $j$ and $Q_1(0) = 0$. For $s, N \ge 0$
-let $\mathcal{P}_s(N)$ be the set of pairs $(\mathbf{m}, \mathbf{n})$ of tuples
-$\mathbf{m} = (m_1, \dots, m_s)$ and $\mathbf{n} = (n_1, \dots, n_s)$ of positive integers with
-$m_1 > \cdots > m_s$ and $m_1 n_1 + \cdots + m_s n_s = N$ (the partitions of $N$ with $s$
-distinct parts $m_i$, of multiplicities $n_i$). Then there are polynomials
-$f_s \in \mathbb{Q}[X_1, \dots, X_s, Y_1, \dots, Y_s]$, one for each $s \ge 0$, such that for
-every $N \ge 0$ the coefficient of $q^N$ in the general qMZV
-$\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r)$ equals
-
-$$\sum_{s=1}^{r} \sum_{(\mathbf{m}, \mathbf{n}) \in \mathcal{P}_s(N)} f_s(\mathbf{m}, \mathbf{n}),$$
-
-where $f_s(\mathbf{m}, \mathbf{n})$ is the value of $f_s$ at $X_i = m_i$, $Y_i = n_i$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 18 (`integers-2024-A6-thm-18`). -/
-public theorem_wanted exists_mvPolynomial_coeff_qMZV_eq_sum_stanleyPartitions
-    (kQ : List (ℕ × Polynomial ℚ)) (hr : kQ ≠ [])
-    (hdeg : ∀ p ∈ kQ, p.2.natDegree ≤ p.1) (h0 : ∀ p ∈ kQ.head?, p.2.coeff 0 = 0) :
-    ∃ f : (s : ℕ) → MvPolynomial (Fin s ⊕ Fin s) ℚ, ∀ N,
-      coeff N (qMZV kQ) = ∑ s ∈ Finset.Icc 1 kQ.length, ∑ p ∈ stanleyPartitions s N,
-        MvPolynomial.eval (Sum.elim (fun j => (p.1 j : ℚ)) fun j => (p.2 j : ℚ)) (f s)
-
-/-- **Polynomial functions on partitions characterize $\mathcal{Z}_q$.** Let
-$\mathcal{Z}_q = \mathcal{Z}_{q,0}$ be the space of general qMZVs, and for natural numbers $r$
-and $N$ let $\mathcal{P}_r(N)$ be the set of partitions of $N$ of length $r$ in Stanley
-coordinates. A power series $S = \sum_{N \ge 0} a_N q^N \in \mathbb{Q}[[q]]$ lies in
-$\mathcal{Z}_q$ if and only if there are $f_0 \in \mathbb{Q}$, polynomials
-$f_r \in \mathbb{Q}[X_1, \dots, X_r, Y_1, \dots, Y_r]$ for $r \ge 1$ and a natural number $R$
-with $f_r = 0$ for every $r > R$, such that $a_0 = f_0$ and, for every $N \ge 1$,
-
-$$a_N = \sum_{r=1}^{N} \sum_{(\mathbf{m}, \mathbf{n}) \in \mathcal{P}_r(N)}
-f_r(\mathbf{m}, \mathbf{n}),$$
-
-where $f_r(\mathbf{m}, \mathbf{n})$ is the value of $f_r$ at $X_i = m_i$, $Y_i = n_i$.
-
-The sum over $r$ stops at $N$, which loses nothing because $\mathcal{P}_r(N)$ is empty for
-$r > N$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 19 (`integers-2024-A6-thm-19`). -/
-public theorem_wanted mem_qMZVSpace_zero_iff_exists_mvPolynomial (S : ℚ⟦X⟧) :
-    S ∈ qMZVSpace 0 ↔ ∃ (f₀ : ℚ) (f : (r : ℕ) → MvPolynomial (Fin r ⊕ Fin r) ℚ) (R : ℕ),
-      (∀ r, R < r → f r = 0) ∧
-      ∀ N, coeff N S = if N = 0 then f₀ else
-        ∑ r ∈ Finset.Icc 1 N, ∑ p ∈ stanleyPartitions r N,
-          MvPolynomial.eval (Sum.elim (fun j => (p.1 j : ℚ)) fun j => (p.2 j : ℚ)) (f r)
 
 /-- **The empty word is a left unit for the quasi-shuffle product.** For every alphabet, every
 product of letters and every word $w$, the quasi-shuffle product of the empty word $\mathbf{1}$
@@ -322,34 +213,6 @@ public theorem szQMZVWord_szWord_singleton (k : ℕ) :
   rw [szIndexOfWordAux_replicate_append]
   simp [szIndexOfWordAux]
 
-/-- **Analytic properties of general qMZVs.** Let $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of an
-integer $k_j \ge 1$ and a polynomial $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every
-$j$ and $Q_1(0) = 0$, and write the general qMZV as
-$\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r) = \sum_{n \ge 0} c_n q^n$. Then (i) for every complex
-$q$ with $|q| < 1$ the series $\sum_{n \ge 0} c_n q^n$ converges absolutely; (ii) the function
-$\tau \mapsto \sum_{n \ge 0} c_n e^{2 \pi i n \tau}$ is holomorphic on the upper half-plane
-$\{\tau \in \mathbb{C} : \operatorname{Im} \tau > 0\}$; (iii) if $r \ge 1$ and $k_1 \ge 2$, then
-$(1 - q)^{k_1 + \cdots + k_r} \sum_{n \ge 0} c_n q^n$ tends to
-$\zeta(k_1, \dots, k_r) \prod_{j=1}^{r} Q_j(1)$ as the real number $q$ tends to $1$ from below,
-where $\zeta(k_1, \dots, k_r) = \sum_{n_1 > \cdots > n_r > 0} n_1^{-k_1} \cdots n_r^{-k_r}$ is the
-multiple zeta value.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 1 (`integers-2024-A6-prop-1`). -/
-public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × Polynomial ℚ))
-    (hk : ∀ p ∈ kQ, 1 ≤ p.1) (hQ : ∀ p ∈ kQ, p.2.natDegree ≤ p.1)
-    (hQ₁ : ∀ p ∈ kQ.head?, p.2.eval 0 = 0) :
-    (∀ q : ℂ, ‖q‖ < 1 → Summable fun n : ℕ => ((coeff n (qMZV kQ) : ℚ) : ℂ) * q ^ n) ∧
-    DifferentiableOn ℂ
-      (fun τ : ℂ => ∑' n : ℕ, ((coeff n (qMZV kQ) : ℚ) : ℂ) *
-        Complex.exp (2 * Real.pi * Complex.I * τ) ^ n) {τ : ℂ | 0 < τ.im} ∧
-    (∀ p ∈ kQ.head?, 2 ≤ p.1 →
-      Filter.Tendsto (fun q : ℝ => (1 - q) ^ (kQ.map Prod.fst).sum *
-          ∑' n : ℕ, ((coeff n (qMZV kQ) : ℚ) : ℝ) * q ^ n)
-        (nhdsWithin 1 (Set.Iio 1))
-        (nhds (multipleZetaValue (kQ.map Prod.fst) *
-          ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
-
 /-- **Coefficients of the Eulerian q-series.** For natural numbers $k$, $m$ and $n$ with $m > 0$
 and $n > 0$, the coefficient of $q^{mn}$ in the Eulerian $q$-series
 $\sum_{\ell \ge 1} \frac{\ell^{k-1}}{(k-1)!} q^{m\ell}$ is $\frac{n^{k-1}}{(k-1)!}$, where $k - 1$
@@ -369,22 +232,6 @@ Definition-Proposition of bi-brackets. -/
 public theorem biBracket_nil : biBracket [] = 1 := by
   ext N
   simp [biBracket, biBracketPartial]
-
-/-- **Generating series of bi-brackets.** For $r \in \mathbb{N}$, the generating series of the
-bi-brackets of depth $r$ is the formal power series in the variables $X_1, \dots, X_r$,
-$Y_1, \dots, Y_r$ with coefficients in $\mathbb{Q}[[q]]$
-$$
-g(X_1, \dots, X_r; Y_1, \dots, Y_r) =
-\sum_{k_1, \dots, k_r \ge 1} \, \sum_{d_1, \dots, d_r \ge 1}
-g(k_1, \dots, k_r; d_1 - 1, \dots, d_r - 1) \prod_{j=1}^{r} X_j^{k_j - 1} Y_j^{d_j - 1},
-$$
-where $g(k_1, \dots, k_r; d_1, \dots, d_r)$ is the bi-bracket. Equivalently, the coefficient of
-$\prod_{j=1}^{r} X_j^{a_j} Y_j^{b_j}$ is $g(a_1 + 1, \dots, a_r + 1; b_1, \dots, b_r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 11 (definition of the generating series). -/
-public noncomputable def biBracketGen (r : ℕ) : MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧ :=
-  fun e => biBracket (List.ofFn fun j => (e (Sum.inl j) + 1, e (Sum.inr j)))
 
 /-- **Coefficients of the bi-bracket generating series.** For $r \in \mathbb{N}$ and exponents
 $a_1, \dots, a_r, b_1, \dots, b_r \ge 0$, the coefficient of $\prod_{j=1}^{r} X_j^{a_j} Y_j^{b_j}$
@@ -468,26 +315,6 @@ public theorem_wanted coeff_biBracketGen_eq_sum_exp (r N : ℕ) :
         ∏ j : Fin r,
           PowerSeries.subst ((mn.1 j : ℚ) • MvPowerSeries.X (Sum.inr j)) (exp ℚ) *
             PowerSeries.subst ((mn.2 j : ℚ) • MvPowerSeries.X (Sum.inl j)) (exp ℚ)
-
-/-- **Partition relation for bi-brackets.** For every natural number $r$, the generating series
-$g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ of bi-brackets of depth $r$ satisfies
-$$g(X_1, \dots, X_r; Y_1, \dots, Y_r) = g(Y_1 + \dots + Y_r, \dots, Y_1 + Y_2, Y_1;
-X_r, X_{r-1} - X_r, \dots, X_1 - X_2),$$
-where the right side substitutes linear forms into $g$ simultaneously: for $1 \le i \le r$, the
-variable $X_i$ is replaced by $Y_1 + \dots + Y_{r+1-i}$ and the variable $Y_i$ by
-$X_{r+1-i} - X_{r+2-i}$, with $X_{r+1} := 0$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 12 (partition relation, after Bachmann) (`integers-2024-A6-thm-12`). -/
-public theorem_wanted biBracketGen_partition_relation (r : ℕ) :
-    biBracketGen r = MvPowerSeries.subst
-      (Sum.elim
-        (fun i : Fin r => ∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val < r - i.val),
-          MvPowerSeries.X (Sum.inr j))
-        (fun i : Fin r => MvPowerSeries.X (Sum.inl i.rev) -
-          ∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val = r - i.val),
-            MvPowerSeries.X (Sum.inl j)))
-      (biBracketGen r)
 
 /-- **Translation between bi-brackets and the Schlesinger–Zudilin model.** Let $r$ be a natural
 number, let $g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ be the generating series of bi-brackets of depth
@@ -640,35 +467,6 @@ public theorem stuffleComb_single_nil (b : List ℕ) :
     stuffleComb (Finsupp.single [] 1) (Finsupp.single b 1) = Finsupp.single b 1 := by
   simp [stuffleComb, quasiShuffle_nil_left]
 
-/-- **Weighted chain sums.** Let $o_1, \dots, o_\ell$ be a word of markers, each either a natural
-number (a weighted position) or a blank (an unweighted position); let $W$ be the set of weighted
-positions and $k_t$ the number at position $t \in W$. For natural numbers $M$ and $R$, the
-weighted chain sum of the word at bound $M$ and target $R$ is the natural number
-$$\sum \prod_{t \in W} \binom{j_t}{k_t},$$
-the sum running over strictly decreasing chains $M > a_1 > a_2 > \dots > a_\ell > 0$ of natural
-numbers and multiplicities $j_1, \dots, j_\ell \ge 0$ with $a_1 j_1 + \dots + a_\ell j_\ell = R$.
-For the empty word ($\ell = 0$) the sum has a single empty term, so the value is $1$ if $R = 0$
-and $0$ otherwise, whatever $M$ is.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 1 (the sums over `m₁ > n₁ > ⋯ > m_r > ⋯ > 0` with multiplicities `j, i ≥ 0`). -/
-public def bzChainSum : List (Option ℕ) → ℕ → ℕ → ℕ
-  | [], _, R => if R = 0 then 1 else 0
-  | o :: os, M, R => ∑ m ∈ Finset.Ioo 0 M, ∑ j ∈ Finset.range (R / m + 1),
-      (match o with
-        | some k => j.choose k
-        | none => 1) * bzChainSum os m (R - m * j)
-
-/-- **Marker word of a list of blocks.** A marker is either a weight $k \in \mathbb{N}$ (a weighted
-position) or a blank (an unweighted position). The marker word of a list of blocks
-$(s_1, k_1), \dots, (s_r, k_r)$ of natural numbers is the concatenation, in order, of the words
-consisting of the weight $k_t$ followed by $s_t - 1$ blanks (no blanks when $s_t \le 1$).
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 1 (block `t` of the chain is `m_t > n > ⋯ > n` with `d_t - 1` entries `n`). -/
-public def bzChainWord (b : List (ℕ × ℕ)) : List (Option ℕ) :=
-  b.flatMap fun sk => some sk.2 :: List.replicate (sk.1 - 1) none
-
 /-- **Chain sum of the single block $(1, 1)$.** The marker word of the single block $(1, 1)$ is
 one position weighted by $1$, and its chain sum with bound $M = 3$ and target $R = 2$ equals $3$:
 it is the sum of $\binom{j}{1} = j$ over $0 < m < 3$ and $j \ge 0$ with $m j = 2$, which is
@@ -679,75 +477,6 @@ Theorem 1 (case `r = 1`, `k₁ = d₁ = 1`, `N = 2`). -/
 public theorem bzChainSum_bzChainWord_one_one :
     bzChainSum (bzChainWord [(1, 1)]) 3 2 = 3 := by
   decide
-
-/-- **Combinatorial form of Bradley–Zhao duality.** For a list of blocks
-$(s_1, w_1), \dots, (s_r, w_r)$ of positive integers and an integer $N \ge 1$, let
-$S_N((s_1, w_1), \dots, (s_r, w_r))$ be the sum of $\binom{j_1}{w_1} \cdots \binom{j_r}{w_r}$
-over all strictly decreasing chains $N + 1 > a_1 > \dots > a_n > 0$ of length
-$n = s_1 + \dots + s_r$ and all multiplicities $c_1, \dots, c_n \ge 0$ with
-$a_1 c_1 + \dots + a_n c_n = N$, where the chain is cut into consecutive blocks of lengths
-$s_1, \dots, s_r$ and $j_t$ is the multiplicity of the first entry of block $t$. Let $r \ge 1$
-and $k_1, \dots, k_r, d_1, \dots, d_r \ge 1$. Then
-
-$$S_N((d_1, k_1), \dots, (d_r, k_r)) = S_N((k_r, d_r), \dots, (k_1, d_1)).$$
-
-The bound $N + 1$ loses nothing: since $w_1 \ge 1$, a nonzero term has $j_1 \ge 1$ and hence
-$a_1 \le N$.
-
-Source: arXiv:2111.00051, Theorem 4.18; the record's formula is garbled and is read from there,
-and the paper's closing remark (equivalence with BZ duality) is not part of this statement.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 1 (`integers-2024-A6-thm-1`). -/
-public theorem_wanted bzChainSum_dual (k d : List ℕ) (hlen : k.length = d.length)
-    (hr : k ≠ []) (hk : ∀ x ∈ k, 1 ≤ x) (hd : ∀ x ∈ d, 1 ≤ x) (N : ℕ) (hN : 1 ≤ N) :
-    bzChainSum (bzChainWord (d.zip k)) (N + 1) N =
-      bzChainSum (bzChainWord (k.zip d).reverse) (N + 1) N
-
-/-- **Bradley–Zhao dual index.** For an index $k = (k_1, \dots, k_r)$ of natural numbers, form the
-word $x^{k_1 - 1} y \cdots x^{k_r - 1} y$ in two letters $x$ and $y$ (each $k_i - 1$ truncated at
-$0$); when all $k_i \ge 1$ this is $z_{k_1} \cdots z_{k_r}$ with $z_k = x^{k-1} y$. Apply the
-anti-automorphism $\tau$ of words with $\tau(x) = y$ and $\tau(y) = x$, which reverses a word and
-swaps its letters, and write the result as $x^{n_1} y \cdots x^{n_s} y \, x^e$. The BZ dual index
-of $k$ is $(n_1 + 1, \dots, n_s + 1)$; the trailing $x^e$ is dropped. For an admissible index
-($k_1 \ge 2$ and all $k_i \ge 1$, or empty) $e = 0$, so the dual index is the index of
-$\tau(z_{k_1} \cdots z_{k_r})$.
-
-Equivalently, it is the SZ dual index of $(k_1 - 1, \dots, k_r - 1)$ with every entry increased
-by one.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 7 (BZ duality, the map `τ`). -/
-public def bzDualIndex (k : List ℕ) : List ℕ :=
-  (szDualIndex (k.map (· - 1))).map (· + 1)
-
-/-- **Bradley–Zhao dual of $(3)$.** The Bradley–Zhao dual index of $(3)$ is $(2, 1)$. In terms of
-words in the letters $x$ and $y$, with $z_k = x^{k-1} y$ and $\tau$ the anti-automorphism of words
-that reverses a word and swaps $x$ and $y$, this says $\tau(z_3) = \tau(x x y) = x y y = z_2 z_1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 7 (BZ duality). -/
-public theorem bzDualIndex_three : bzDualIndex [3] = [2, 1] := by decide
-
-/-- **Duality for restricted OOZ-qMZVs.** Call an index $(k_1, \dots, k_r)$ of natural numbers
-admissible if $k_j \ge 1$ for all $j$ and, when $r \ge 1$, $k_1 \ge 2$. Extend
-$\zeta_q^{\mathrm{OOZ}}$ and the map $U$ linearly to formal $\mathbb{Q}$-linear combinations of
-indices, and let $\tau$ act on such a combination by replacing each index with its BZ dual index.
-Let $w$ be an admissible index and let $x$ be a $\mathbb{Q}$-linear combination of admissible
-indices with $U(x) = \tau(U(w))$. Then $\zeta_q^{\mathrm{OOZ}}(x) = \zeta_q^{\mathrm{OOZ}}(w)$.
-
-Since $U$ is a bijection on combinations of admissible indices (Proposition 12 (i) of the source),
-this is the identity
-$\zeta_q^{\mathrm{OOZ}} = \zeta_q^{\mathrm{OOZ}} \circ U^{-1} \circ \tau \circ U$ on
-admissible indices.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (i) (after Ebrahimi-Fard, Manchon and Singer) (`integers-2024-A6-thm-17`). -/
-public theorem_wanted sum_oozQMZV_eq_of_oozToBZ_eq_bzDual (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a)
-    (hw₁ : ∀ a ∈ w.head?, 2 ≤ a) (x : List ℕ →₀ ℚ)
-    (hx : x ∈ Finsupp.supported ℚ ℚ {v : List ℕ | (∀ a ∈ v, 1 ≤ a) ∧ ∀ a ∈ v.head?, 2 ≤ a})
-    (hUx : Finsupp.linearCombination ℚ oozToBZ x = (oozToBZ w).mapDomain bzDualIndex) :
-    (x.sum fun v c => c • oozQMZV v) = oozQMZV w
 
 /-- **The empty SZ-star qMZV.** The SZ-star qMZV of the empty index is $1$:
 $\zeta_q^{SZ,\star}(\varnothing) = 1$.

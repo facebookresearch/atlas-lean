@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/local-recovery/message-locality-singleton-bound.md"}], "id": "af_1359e41a99ae58616c2efdc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.messageLocality_singleton_bound"}}]}

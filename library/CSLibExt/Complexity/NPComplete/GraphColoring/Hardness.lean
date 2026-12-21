@@ -1215,7 +1215,9 @@ theorem bitEncode_gadget (u v c : ℕ) :
   simp [gadget, gadBits, pairBits, List.append_assoc]
   rfl
 
-private theorem bitEncode_append (l₁ l₂ : List (ℕ × ℕ)) :
+/-- The canonical encoding of two concatenated edge lists is the concatenation of their
+encodings. -/
+theorem bitEncode_append (l₁ l₂ : List (ℕ × ℕ)) :
     bitEncode (l₁ ++ l₂) = bitEncode l₁ ++ bitEncode l₂ := by
   change ((l₁ ++ l₂).map bitEncode |>.map delimit).flatten =
     (l₁.map bitEncode |>.map delimit).flatten ++ (l₂.map bitEncode |>.map delimit).flatten

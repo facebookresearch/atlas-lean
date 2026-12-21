@@ -2,6 +2,7 @@
 
 Uniform polynomial approximation on intervals with constraints, limits of polynomials of bounded degree, moments and Müntz–Szász, Lagrange and Hermite interpolation and B-splines. Bernstein polynomials are in their own subfield.
 
+- [Weierstrass approximation theorem](weierstrass-approximation-theorem/README.md)
 - [Lagrange interpolation](lagrange-interpolation/README.md)
 - [Müntz–Szász theorem for integer exponents](muntz-szasz-nat.md)
 - [Vanishing of all Chebyshev U moments forces a function to vanish](eq-zero-on-ioo-of-forall-interval-integr.md)

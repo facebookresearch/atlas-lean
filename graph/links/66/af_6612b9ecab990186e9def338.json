@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-level-numbers/ferrers-board-cells-card-eq-sum-levels.md"}], "id": "af_6612b9ecab990186e9def338", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ferrersBoardCells_card_eq_sum_levels"}}]}

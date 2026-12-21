@@ -13,7 +13,7 @@ same two series for $\eta$. Then
 
 $$G(s) \ll \left(\frac{\zeta_K(s - \tfrac12)}{\zeta(2s - 1)}\right)^2 .$$
 
-By the [Euler product of $\zeta_K(s)/\zeta(2s)$](../../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/goldfeld-oesterle-class-number-criterion-proof/dedekind-zeta-over-zeta-double-euler-product.md),
+By the [Euler product of $\zeta_K(s)/\zeta(2s)$](../../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/class-number-bounds/goldfeld-oesterle-class-number-criterion-proof/dedekind-zeta-over-zeta-double-euler-product.md),
 the right side is $\prod_p \bigl((1 + p^{1/2 - s}) / (1 - \chi(p) p^{1/2 - s})\bigr)^2$, the square of the series with
 coefficients $\sqrt n\, \nu_D(n)$, where $\nu_D = |\mu| \star \chi$ has nonnegative values. As $\gamma(n) \sqrt n$ is completely
 multiplicative, the product of $\sum_n |\mu(n)| \gamma(n) \sqrt n\, n^{-s}$ and $\sum_n \chi(n) \gamma(n) \sqrt n\, n^{-s}$ has
@@ -24,7 +24,7 @@ For a normalized newform $f$ of weight $2$ and level $N$ prime to $D$, write, fo
 $1 - a_p(f) X + p X^2 = (1 - \sqrt p\, \alpha_p X)(1 - \sqrt p\, \beta_p X)$, and for $p \mid N$ put $\alpha_p = a_p(f)/\sqrt p$
 and $\beta_p = 0$. By the [reality of $a_p(f)$ and its bounds](weight-two-newform-euler-product-and-sign.md),
 $\alpha_p$ and $\beta_p$ are complex conjugate of absolute value $1$ for $p \nmid N$, and $|\alpha_p| \le 1$ for $p \mid N$, so
-$|\alpha_p|, |\beta_p| \le 1$; by the [Euler product](../../l-functions-of-modular-forms/hecke-relations-and-euler-product-of-a-weight-two-newform.md) of $L(f, s)$, the definition of the [twist](../quadratic-twist-of-newform.md) $f \otimes \chi$ and
+$|\alpha_p|, |\beta_p| \le 1$; by the [Euler product](../../petersson-inner-product-and-l-functions/l-functions-of-modular-forms/hecke-relations-and-euler-product-of-a-weight-two-newform.md) of $L(f, s)$, the definition of the [twist](../quadratic-twist-level.md) $f \otimes \chi$ and
 of $L(f \otimes \lambda, s)$, $\lambda$ being completely multiplicative with $\lambda(p) = -1$, $G$ is
 $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$. This is the second half of condition (C1) of Oesterlé's form
 of Goldfeld's criterion.
@@ -36,7 +36,7 @@ of Goldfeld's criterion.
 ## Proof depends on
 
 - [Values and Euler product of $|\mu| \star \chi_D$](../../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md), for $\nu_D \ge 0$
-- [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](../../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/goldfeld-oesterle-class-number-criterion-proof/dedekind-zeta-over-zeta-double-euler-product.md), for the Euler product of the bounding series
+- [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](../../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/class-number-bounds/goldfeld-oesterle-class-number-criterion-proof/dedekind-zeta-over-zeta-double-euler-product.md), for the Euler product of the bounding series
 
 ## Sources
 

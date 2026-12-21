@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/erf-eq-two-mul-cdf-sub-one.md"}], "id": "af_3ba9719db7008bfd22db19aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.erf_eq_two_mul_cdf_sub_one"}}]}

@@ -47,7 +47,7 @@ hence the group of the $w$ roots of unity of $K$. For the relation $2 \operatorn
 $\mathcal{O}_K$, whose
 discriminant is $D$, and let $T$ be the matrix of the coordinates of the basis $(d, d z)$ of $d \mathfrak{b}$ in it. Then
 [$|\det T| = N(d \mathfrak{b})$](../../../../../RingTheory/dedekind-domains/ideal-absolute-norm-det-basis-change.md) $= d^2 N(\mathfrak{b})$, so
-by the [change of basis for discriminants](../../../../../RingTheory/algebras-and-differentials/discriminant-change-of-basis.md) the
+by the [change of basis for discriminants](../../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/discriminant-change-of-basis.md) the
 discriminant of $(d, d z)$, which is $d^4 (z - \bar z)^2 = -4 d^4 (\operatorname{Im} z)^2$, equals
 $(\det T)^2 D = -d^4 N(\mathfrak{b})^2 |D|$; dividing by $-d^4$ gives $4 (\operatorname{Im} z)^2 = N(\mathfrak{b})^2 |D|$.
 
@@ -64,7 +64,7 @@ $(\det T)^2 D = -d^4 N(\mathfrak{b})^2 |D|$; dividing by $-d^4$ gives $4 (\opera
 - [Absolute norm of an ideal](../../../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for $N(IJ) = N(I) N(J)$, in $N(\mathfrak{a}) N(d \mathfrak{b}) = N((d \gamma))$
 - [An algebraic integer of a number field is a unit if and only if its norm is ±1](../../../../algebraic-number-theory/discriminants-ramification/units-of-number-fields/unit-iff-norm-plus-minus-one.md), for the units of $\mathcal{O}_K$
 - [The absolute norm of an ideal as a determinant](../../../../../RingTheory/dedekind-domains/ideal-absolute-norm-det-basis-change.md), for $|\det T| = N(d \mathfrak{b})$
-- [Discriminants under a change of basis](../../../../../RingTheory/algebras-and-differentials/discriminant-change-of-basis.md), for the discriminant of $(d, d z)$
+- [Discriminants under a change of basis](../../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/discriminant-change-of-basis.md), for the discriminant of $(d, d z)$
 
 ## Sources
 

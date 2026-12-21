@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/vector-bundles/metrics-on-smooth-vector-bundles/prod-inner-apply.md"}], "id": "af_36ea3a83b4829bea6117496c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Bundle.ContMDiffRiemannianMetric.prod_inner_apply"}}]}

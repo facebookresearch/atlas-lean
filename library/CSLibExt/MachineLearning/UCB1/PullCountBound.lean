@@ -189,6 +189,7 @@ private lemma avg_eq {Y : ℕ → Ω → ℝ} {μ : ℝ} (hmean : ∀ m, P[Y m] 
   rw [← Finset.sum_range (fun m ↦ Y m ω)]
   field_simp
 
+omit [IsProbabilityMeasure P] in
 /-- Hoeffding's lower tail for the empirical mean of the first `s` terms of an independent
 sequence with values in `[0, 1]` and common mean `μ`. -/
 private lemma measureReal_empMean_le {Y : ℕ → Ω → ℝ} (hind : iIndepFun Y P)
@@ -203,6 +204,7 @@ private lemma measureReal_empMean_le {Y : ℕ → Ω → ℝ} (hind : iIndepFun 
   simp only [Set.mem_ofPred_eq]
   constructor <;> intro h <;> linarith
 
+omit [IsProbabilityMeasure P] in
 /-- Hoeffding's upper tail for the empirical mean of the first `s` terms of an independent
 sequence with values in `[0, 1]` and common mean `μ`. -/
 private lemma measureReal_le_empMean {Y : ℕ → Ω → ℝ} (hind : iIndepFun Y P)

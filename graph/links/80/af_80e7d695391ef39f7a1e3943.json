@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/finrank-code.md"}], "id": "af_80e7d695391ef39f7a1e3943", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.finrank_code"}}]}
