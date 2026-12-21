@@ -21,8 +21,10 @@ Take independent fair sign readings and a symmetric real score on a pair of read
 that score over a nonempty simple graph of observed pairs. Let $a$ be either singleton Walsh
 coefficient of the pair score and $b$ its two-bit coefficient. With $m$ edges and vertex
 degrees $d_i$, the variance is $(a^2\sum_i d_i^2+b^2m)/m^2$. At fixed vertex and edge counts,
-the excess over the regular-design bound is $a^2\sum_i(d_i-\bar d)^2/m^2$. If $a\ne0$,
-equality requires every vertex to have the same degree, including vertices never sampled.
+the excess over the regular-design bound is $a^2\sum_i(d_i-\bar d)^2/m^2$. On $n$ vertices the
+average has mean $(F(+,+)+2F(+,-)+F(-,-))/4$. With $\bar d=2m/n$, its variance equals the bound
+$4a^2/n+b^2/m$ if and only if $a=0$ or every vertex has degree $\bar d$, including vertices
+never sampled.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.41(a), p. 90, asks about reusing samples in parity
