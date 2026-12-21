@@ -477,11 +477,6 @@ theorem normalForm_rename (ρ : Ren Γ Δ) (q : BetaEtaClass Base Γ A) :
   induction q using Quotient.inductionOn with
   | _ t => exact normalizeNf_rename t ρ
 
-/-- Equality in the beta-eta quotient implies equality of normal-form
-observations. -/
-theorem normalForm_congr {q r : BetaEtaClass Base Γ A} (h : q = r) :
-    normalForm q = normalForm r := congrArg normalForm h
-
 /-- The beta equation is preserved by every further renaming. -/
 theorem rename_beta (ρ : Ren Γ Δ)
     (body : BetaEtaClass Base (A :: Γ) B) (a : BetaEtaClass Base Γ A) :
