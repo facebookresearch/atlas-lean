@@ -98,7 +98,9 @@ private lemma HasPathWeight.cons {graph : DirectedAdjacency V} {weight : V → V
   refine ⟨source :: vertices, chain.cons edge, ?_⟩
   rw [pathWeight_cons_of_ne_nil weight source chain.ne_nil, chain.head_eq, hweight]
 
-private lemma HasPathWeight.snoc {graph : DirectedAdjacency V} {weight : V → V → Nat}
+-- A walk of weight `d` to `previous`, extended by an edge to `target`, is a walk of weight
+-- `d + weight previous target` to `target`.
+public lemma HasPathWeight.snoc {graph : DirectedAdjacency V} {weight : V → V → Nat}
     {source previous target : V} {distance : Nat}
     (path : HasPathWeight graph weight source previous distance)
     (edge : graph.Edge previous target) :
