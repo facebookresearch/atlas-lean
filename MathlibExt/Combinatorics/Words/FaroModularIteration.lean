@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Batteries.Data.List.Interleave
 public import Mathlib.Data.List.Basic
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Tactic
@@ -16,16 +17,6 @@ import Mathlib.Tactic
 
 @[expose] public section
 namespace FaroAddress
-
-/-- **Interleave the halves starting with the top card of the first half.**
-At each paired step emit one card from each half, preserving both internal orders. When
-one list ends append what remains of the other; the position theorem uses equal halves.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 15, p. 12, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This is the alternating interleaving in the exercise, grouped in pairs of cards. -/
-def weave {A : Type*} : List A → List A → List A
-  | [],v => v | a::u,[] => a::u | a::u,b::v => a::b::weave u v
 
 /-- **Send an original position to its location after shuffling two equal halves.**
 Use zero-based positions. For a half of size $m$, cards from the first half go to even
@@ -37,11 +28,11 @@ This is the forward position map of the equal-half interleaving. -/
 def dest (m i : Nat) := if i<m then 2*i else 2*(i-m)+1
 
 /-- **Iteration acts by powers of two modulo deck size minus one, except on the final card.**
-Take two lists of the same positive length $m$ with $m$ at least two. Weaving places every
-card at its indicated destination. The last card stays put, and every smaller position
-evolves by modular doubling. Thus after $k$ shuffles the entire position map is the
-identity exactly when $2^k$ has residue one modulo $2m-1$. Repeated card values do not
-identify positions: the criterion refers to the permutation of indices.
+Take two lists of the same positive length $m$ with $m$ at least two. Interleaving them with
+`List.interleave` places every card at its indicated destination. The last card stays put, and every
+smaller position evolves by modular doubling. Thus after $k$ shuffles the entire position map is the
+identity exactly when $2^k$ has residue one modulo $2m-1$. Repeated card values do not identify
+positions: the criterion refers to the permutation of indices.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 15, p. 12, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
@@ -49,22 +40,22 @@ The source gives the faro recursion. The iteration law and return criterion for 
 out-shuffle convention are derived here. -/
 theorem iterate {A : Type*} (u v : List A) (m k : Nat) (hu : u.length = m) (hv : v.length = m)
     (hm : 2 ≤ m) :
-    (∀ i, i<2*m → (weave u v)[dest m i]?=(u++v)[i]?) ∧
+    (∀ i, i<2*m → (List.interleave u v)[dest m i]?=(u++v)[i]?) ∧
     (dest m)^[k] (2*m-1)=2*m-1 ∧
     (∀ i, i<2*m-1 → (dest m)^[k] i=(2^k*i)%(2*m-1)) ∧
     ((∀ i, i<2*m → (dest m)^[k] i=i) ↔ 2^k%(2*m-1)=1) := by
   let d := 2*m-1
   have pairs (x y : List A) (h : x.length=y.length) (i : Nat) (hi : i<x.length) :
-      (weave x y)[2*i]?=x[i]? ∧ (weave x y)[2*i+1]?=y[i]? := by
+      (List.interleave x y)[2*i]?=x[i]? ∧ (List.interleave x y)[2*i+1]?=y[i]? := by
     induction x generalizing y i with
     | nil => simp at hi
     | cons a x ih => cases y with
       | nil => simp at h
       | cons b y => cases i with
-        | zero => simp [weave]
+        | zero => simp
         | succ i =>
           have sub := ih y (by simpa using h) i (by simpa using hi)
-          simpa [weave,Nat.mul_succ,Nat.add_assoc] using sub
+          simpa [Nat.mul_succ, Nat.add_assoc] using sub
   have pos : 1<d := by dsimp [d]; omega
   have one (i : Nat) (hi : i<d) : dest m i=(2*i)%d := by
     by_cases h : i<m
