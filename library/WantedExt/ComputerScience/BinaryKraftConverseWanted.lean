@@ -26,7 +26,7 @@ at that depth of the binary tree. The examples below compute this code for the l
 
 ## References
 
-* [D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*][mackay2005itila]
+* D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*
 -/
 
 @[expose] public section
@@ -52,9 +52,9 @@ $c(\sigma(k))$ is the leftmost node at depth $\ell_{\sigma(k)}$ of the binary tr
 below no earlier codeword.
 
 Sources:
-- [D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+- D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
   University Press 2003, online version 7.2 of March 28, 2005, §5.2, p. 95, and the solution to
-  Exercise 5.14, pp. 104–105][mackay2005itila]. Section 5.2 states that codeword lengths
+  Exercise 5.14, pp. 104–105. Section 5.2 states that codeword lengths
   satisfying the Kraft inequality are the lengths of a prefix code, attributes this to Kraft, and
   sets its proof as Exercise 5.14. Its solution buys codewords in order of increasing length,
   starting from one side of the "codeword supermarket" of Figure 5.8 and taking each time the
