@@ -13,11 +13,11 @@ Thus a single sequence returns *every* vector to its starting point, uniformly o
 ## Depends on
 
 - [Multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md): the operator $A$.
-- [Projection-valued measures on a Hilbert space](../projection-valued-measures.md): spectral projections.
+- [Projection-valued measures on a Hilbert space](../spectral-measures-and-integrals/projection-valued-measures.md): spectral projections.
 - [Scalar spectral measure of a vector](exists-spectral-measure.md): scalar spectral measures.
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](../spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md): singular continuous spectral type.
 - [The unitary exponential of a self-adjoint operator](../partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md): the group $U(t)=e^{-itA}$.
-- [Norm bounds and dense-set tests for strong and weak operator convergence](../../bounded-operators/uniform-boundedness-principle/strong-and-weak-limits-of-bounded-operators.md): the weak operator topology.
+- [Norm bounds and dense-set tests for strong and weak operator convergence](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/strong-and-weak-limits-of-bounded-operators.md): the weak operator topology.
 
 ## Proof depends on
 
