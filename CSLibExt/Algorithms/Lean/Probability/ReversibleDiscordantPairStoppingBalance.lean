@@ -25,10 +25,7 @@ uses a self-transition there, then one ordinary transition to the next starting 
 The register gives the unnormalized starting masses after the specified number of failures.
 It is defined on rational tables without assuming positivity or normalization.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, probabilistic transitions, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies probabilistic
-transitions. The disjoint-pair scan is local. Defined here. -/
+Source: The disjoint-pair scan is defined here. -/
 def survivors (K : I → I → ℚ) (p : I → ℚ) : ℕ → I → ℚ
   | 0 => p
   | n+1 => fun j => ∑ i, survivors K p n i * K i i * K i j
@@ -39,10 +36,7 @@ different sites is returned, in chronological order. The horizon counts disjoint
 no restart between pairs. The table is unnormalized; its diagonal is zero, including when
 no pair is tried.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, probabilistic transitions, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies probabilistic
-transitions. The truncated output register is local. Defined here. -/
+Source: The truncated output register is defined here. -/
 def output [DecidableEq I] (K : I → I → ℚ) (p : I → ℚ) (n : ℕ) (i j : I) : ℚ :=
   if i = j then 0 else (∑ b ∈ range n, survivors K p b i) * K i j
 
@@ -91,10 +85,7 @@ constant across starting sites. Under that condition, after each failure count t
 start law is a scalar multiple of the initial masses, with scalar the corresponding power of
 that common average. The masses may be unnormalized; the output comparison uses their raw scale.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, probabilistic transitions, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies probabilistic
-transitions. The pooled-to-all-depth balance theorem is local. Proved here. -/
+Source: The pooled-to-all-depth balance theorem is proved here. -/
 theorem balance [Nonempty I] [DecidableEq I] (K : I → I → ℚ) (p : I → ℚ) (hp : ∀ i, 0 < p i)
     (pos : ∀ i j, 0 < K i j) (rev : ∀ i j, p i * K i j = p j * K j i) (n : ℕ) (two : 2 ≤ n) :
     (∀ i j, output K p n i j = output K p n j i) ↔
