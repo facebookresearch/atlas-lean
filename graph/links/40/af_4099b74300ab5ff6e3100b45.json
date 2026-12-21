@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/binary-session-types-with-labelled-branching/send.md"}], "id": "af_4099b74300ab5ff6e3100b45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.BranchingType.PermEquiv.send"}}]}

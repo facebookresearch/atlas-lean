@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/lattice-packing-estimates/packing-bound-mono.md"}], "id": "af_b9cd438ea96c5dfc425b3002", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.packingBound_mono"}}]}

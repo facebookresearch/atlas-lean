@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-radial-boundary/rad-min-nonneg.md"}], "id": "af_7b4ba3b6c0b21375ba574312", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StdSimplexRadialBoundary.radMin_nonneg"}}]}

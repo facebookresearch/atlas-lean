@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/bundle-trace/scalar-presheaf.md"}], "id": "af_ddf23039c9259c11187b27b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BundleTrace.scalarPresheaf"}}]}

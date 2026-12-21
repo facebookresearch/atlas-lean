@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/expanding-tree-search/dfs.md"}], "id": "af_84c7cb2cc94c659a714998b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExpandingTreeSearch.Tree.dfs"}}]}

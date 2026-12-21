@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/kronecker-blow-ups-and-amplification-of-subspace/column-amplification.md"}], "id": "af_1ab3dcaa95238ba613b562cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submodule.columnAmplification"}}]}

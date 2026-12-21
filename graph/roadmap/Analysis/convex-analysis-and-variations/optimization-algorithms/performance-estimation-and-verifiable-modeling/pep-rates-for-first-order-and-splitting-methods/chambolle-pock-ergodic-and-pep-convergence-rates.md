@@ -24,7 +24,7 @@ $$
 
 - [Chambolle–Pock primal-dual hybrid gradient algorithm](chambolle-pock-primal-dual-algorithm.md)
 - [Firmly nonexpansive and averaged operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
-- [Saddle points of the Lagrangian are primal–dual optimal pairs](../../../lagrange-duality/saddle-points-of-the-lagrangian.md)
+- [Saddle points of the Lagrangian are primal–dual optimal pairs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/saddle-points-of-the-lagrangian.md)
 
 ## Sources
 

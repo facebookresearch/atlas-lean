@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/modified-nodal-analysis/inductance-diagonal.md"}], "id": "af_3e84f4ee42b821650be8bdba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LinearMNAStamping.inductanceDiagonal"}}]}

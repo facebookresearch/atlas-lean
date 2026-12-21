@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/finite-fourier-polynomials-on-the-two-dimensiona/conjugate-smul.md"}], "id": "af_62339c984f2cb42f2480110f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TorusFourier.conjugate_smul"}}]}

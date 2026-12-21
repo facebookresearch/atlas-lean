@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/discrete-key-renewal-theorem-and-the-ladder-heig/tendsto-exp-mul-max-tail.md"}], "id": "af_8e6684d41a7e1cef7bae2eb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.tendsto_exp_mul_maxTail"}}]}

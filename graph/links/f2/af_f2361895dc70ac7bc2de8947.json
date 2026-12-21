@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/probing-data-soft-constraints-in-rna-folding/probing-weight-eq-exp.md"}], "id": "af_f2361895dc70ac7bc2de8947", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Probing.probingWeight_eq_exp"}}]}

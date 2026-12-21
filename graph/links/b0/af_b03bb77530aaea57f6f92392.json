@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-partial-attachment-maps/cell-map.md"}], "id": "af_b03bb77530aaea57f6f92392", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FinitePartialAttachment.cell_map"}}]}

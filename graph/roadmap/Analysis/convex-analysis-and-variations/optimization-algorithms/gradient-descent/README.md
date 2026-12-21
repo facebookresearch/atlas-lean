@@ -41,7 +41,7 @@ How far the gradient update $G(w) = w - \alpha \nabla f(w)$ can move two points 
 
 ## Related topics
 
-- [First-order conditions for convexity and optimality](../../first-order-conditions-for-convexity/README.md)
+- [First-order conditions for convexity and optimality](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/README.md)
 - [Least squares, ridge and lasso regression](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md): the convex objectives of linear prediction to which these rates apply; for least squares the smoothness constant is the largest eigenvalue of the empirical covariance.
 - [Generalization bounds and concentration](../../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/README.md): the $1/\sqrt{n}$ estimation error that the $1/\sqrt{t}$ rate of stochastic gradient descent matches.
 - [Line search methods](../../../numerical-analysis/nonlinear-equations-and-optimisation-methods/line-search-methods/README.md): step lengths chosen

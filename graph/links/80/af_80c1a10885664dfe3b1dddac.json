@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/complete-huber-pair-models/hom.md"}], "id": "af_80c1a10885664dfe3b1dddac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.CompleteHuberPairModels.Hom"}}]}

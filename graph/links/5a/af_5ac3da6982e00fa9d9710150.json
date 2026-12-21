@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/exists-to-order-eq.md"}], "id": "af_5ac3da6982e00fa9d9710150", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.exists_toOrder_eq"}}]}

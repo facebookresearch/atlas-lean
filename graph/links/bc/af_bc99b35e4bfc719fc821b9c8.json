@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/kato-chart-coefficient-models/scheme-map.md"}], "id": "af_bc99b35e4bfc719fc821b9c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.KatoChartCoefficientModels.schemeMap"}}]}

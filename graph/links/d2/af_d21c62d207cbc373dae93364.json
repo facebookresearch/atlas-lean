@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/binder-transport-of-finite-ownership-maps/fresh-bind-of-fresh.md"}], "id": "af_d21c62d207cbc373dae93364", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.fresh_bind_of_fresh"}}]}

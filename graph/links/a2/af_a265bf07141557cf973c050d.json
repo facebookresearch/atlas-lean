@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/has-free-ising-cylinder-law.md"}], "id": "af_a265bf07141557cf973c050d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.HasFreeIsingCylinderLaw"}}]}

@@ -10,7 +10,7 @@ The integral uses Lebesgue measure in the projected coordinates $t_1,\ldots,t_{n
 
 ## Related topics
 
-- [Interpolation coefficient from values at distinct nodes](../../../../../Analysis/numerical-analysis/polynomial-and-spline-interpolation/coefficient-of-a-polynomial-from-its-values.md)
+- [Interpolation coefficient from values at distinct nodes](../../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/coefficient-of-a-polynomial-from-its-values.md)
 
 ## Expansion
 

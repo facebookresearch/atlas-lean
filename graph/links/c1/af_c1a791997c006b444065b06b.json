@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing-bounds-for-actual-chain-scans/build-table-nil.md"}], "id": "af_c1a791997c006b444065b06b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.buildTable_nil"}}]}

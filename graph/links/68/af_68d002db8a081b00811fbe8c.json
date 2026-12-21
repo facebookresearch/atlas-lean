@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/linear-search/linear-search-time-cons.md"}], "id": "af_68d002db8a081b00811fbe8c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.linearSearch_time_cons"}}]}

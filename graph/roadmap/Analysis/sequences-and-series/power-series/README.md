@@ -3,6 +3,7 @@
 Identities and transformations of power series and exponential-type series: Lagrange inversion and the tree function, Abel- and Jensen-type exponential series, coefficients of exp of a power series and Newton's identities for summable sequences, transformations of factorial series and Taylor-shift transformations, and Touchard / generalized Bell series.
 
 - [Radius of convergence from consecutive coefficient ratios](radius-of-convergence-from-consecutive-coefficient-ratios.md)
+- [Taylor coefficient bounds transfer to the relative holomorphic hull](taylor-coefficient-bounds-transfer-to-the-relative-holomorphic-hull.md)
 - [Abel-type exponential series](abel-type-exponential-series/README.md)
 - [Lagrange inversion series](lagrange-inversion-series/README.md)
 - [Newton's identities for summable sequences](newton-s-identities-for-summable-sequences/README.md)
@@ -16,3 +17,11 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Cauchy–Hadamard formula for a complex power series](cauchy-hadamard-complex-power-series.md)
 - [The sum of a power series is analytic on its ball of convergence](sum-analytic-on-ball-of-convergence.md)
 - [Substituting a bounded operator into a scalar power series](power-series-at-a-bounded-operator.md)
+
+## Geometric series in several variables
+
+- [The geometric series on the unit polydisc](the-geometric-series-on-the-unit-polydisc.md)
+
+## Differential equations for power series
+
+- [The normalized differential equation determines the exponential series](the-normalized-differential-equation-determines-the-exponential-series.md)

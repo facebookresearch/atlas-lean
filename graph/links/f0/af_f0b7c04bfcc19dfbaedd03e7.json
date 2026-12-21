@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/diffie-hellman-problem-variants-and-attacks/gap-cdh-assumption.md"}], "id": "af_f0b7c04bfcc19dfbaedd03e7", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.GapCDH"}}]}

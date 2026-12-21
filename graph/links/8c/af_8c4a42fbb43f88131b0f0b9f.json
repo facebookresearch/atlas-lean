@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/voter-participation/runoff.md"}], "id": "af_8c4a42fbb43f88131b0f0b9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.VoterParticipation.runoff"}}]}

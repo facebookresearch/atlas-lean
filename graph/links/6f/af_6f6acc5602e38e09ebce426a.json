@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/framing-coefficient-factory/generated-cofibrant.md"}], "id": "af_6f6acc5602e38e09ebce426a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingCoefficientFactory.generatedCofibrant"}}]}

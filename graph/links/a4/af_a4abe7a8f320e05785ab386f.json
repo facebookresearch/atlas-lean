@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/operators/continuous-map-of-bound-apply.md"}], "id": "af_a4abe7a8f320e05785ab386f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.continuousMapOfBound_apply"}}]}

@@ -20,7 +20,7 @@ The orders are properties of these coefficients, not of $\rho$ alone: backward E
 - [Linear multistep method](../linear-multistep-method.md)
 - [Order of accuracy and error constants of a linear multistep method](../order-of-accuracy-and-error-constants.md)
 - [Zero-stability](../zero-stability.md)
-- [Evaluated Lagrange basis polynomial](../../../../approximation-theory/lagrange-interpolation/eval-basis.md)
+- [Evaluated Lagrange basis polynomial](../../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-basis.md)
 
 ## Proof depends on
 

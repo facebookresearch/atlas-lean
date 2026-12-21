@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/weighted-file-placements-on-ferrers-boards/sum-file-placements-append.md"}], "id": "af_c3ec549f7c8d3ca9d4c3cbbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_filePlacements_append"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-algebra-shuffle/unit-scalar.md"}], "id": "af_7087e510e70fc6fbc9a7c61f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle.unitScalar"}}]}

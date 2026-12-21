@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/card-filter-mem.md"}], "id": "af_0f5ac5154e1388749cf1a8e7", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.card_filter_mem"}}]}

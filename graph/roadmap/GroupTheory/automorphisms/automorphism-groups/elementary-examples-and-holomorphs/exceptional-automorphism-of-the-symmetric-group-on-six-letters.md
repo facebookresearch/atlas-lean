@@ -6,7 +6,7 @@ In the symmetric group $S_6$, let $T$ be the class of transpositions and $U$ the
 
 - [Symmetric group: the group of permutations of a set](../symmetric-group.md)
 - [Outer automorphism group](../../inner-automorphisms-and-characteristic-subgroups/outer-automorphism-group.md), for outer automorphisms
-- [Transpositions](../../../../AlgebraicGeometry/algebraic-curves/moduli-of-curves/hurwitz-and-topological-recursion/jucys-murphy-elements-and-specht-modules/transpositions.md)
+- [Transpositions](../../../../AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/moduli-of-curves/hurwitz-and-topological-recursion/jucys-murphy-elements-and-specht-modules/transpositions.md)
 - [Full cycle type of a permutation of a finite set, fixed points included](../../../permutation-groups/symmetric-groups/permutation-cycle-type.md), for the two cycle types
 
 ## Proof depends on

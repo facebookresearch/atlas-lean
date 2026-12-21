@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/completions-of-dedekind-domains-at-primes/quotient-pow-equiv.md"}], "id": "af_dac7bc39f2970a50b4e61173", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDedekindDomain.HeightOneSpectrum.quotientPowEquiv"}}]}

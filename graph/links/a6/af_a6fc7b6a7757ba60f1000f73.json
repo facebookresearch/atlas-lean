@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/maximum-of-x-e-x-and-small-argument-asymptotics/mul-exp-neg-lt-exp-neg-one.md"}], "id": "af_a6fc7b6a7757ba60f1000f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.mul_exp_neg_lt_exp_neg_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/trigonometric-polynomials-with-real-roots/trig-poly.md"}], "id": "af_94deab0aca50eee3e6502d56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wanted.trigPoly"}}]}

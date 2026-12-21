@@ -19,12 +19,12 @@ As a finite pointwise maximum of continuous affine functions, $\underline{f}$ is
 ## Depends on
 
 - [Exact interpolability by a function class](function-class-interpolability.md)
-- [Subdifferential of a convex function](../../../subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Proof depends on
 
 - [Exact interpolability by a function class](function-class-interpolability.md)
-- [Subdifferential of a convex function](../../../subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 

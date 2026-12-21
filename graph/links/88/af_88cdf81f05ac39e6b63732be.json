@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/expected-births-eq-of-ne.md"}], "id": "af_88cdf81f05ac39e6b63732be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.expectedBirths_eq_of_ne"}}]}

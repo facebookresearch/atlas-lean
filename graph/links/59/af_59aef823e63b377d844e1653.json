@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/flow-in-porous-media/single-phase-reservoir-inventory/linear-produced-mass.md"}], "id": "af_59aef823e63b377d844e1653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.ReservoirBalance.linearProducedMass"}}]}

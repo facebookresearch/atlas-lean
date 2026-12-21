@@ -17,7 +17,7 @@ The proof has two independent parts: [TENSOR RANK over the prime field `ZMod p` 
 - [TENSOR RANK over the prime field `ZMod p` belongs to NP, for every prime `p`](tensor-rank-prime-field-mem-np.md)
 - [SAT reduces to TENSOR RANK over the prime field `ZMod p`, for every prime `p`](sat-dec-poly-many-one-red-tensor-rank-pr.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
