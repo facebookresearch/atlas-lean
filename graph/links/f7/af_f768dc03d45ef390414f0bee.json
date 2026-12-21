@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/computation-of-the-derived-associator-and-unitor/left-bracket-comparison-hom.md"}], "id": "af_f768dc03d45ef390414f0bee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.leftBracketComparison_hom"}}]}

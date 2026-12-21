@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/to-isqhom-capacitance-dim-exponent.md"}], "id": "af_38c84f6fd80ef73d08d41e3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.toISQHom_capacitanceDim_exponent"}}]}

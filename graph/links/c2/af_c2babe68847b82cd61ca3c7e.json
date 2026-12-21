@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/observable/boundary-identity.md"}], "id": "af_c2babe68847b82cd61ca3c7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.boundary_identity"}}]}

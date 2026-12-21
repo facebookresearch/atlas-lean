@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/blasius-force-circle-velocity-zero.md"}], "id": "af_cfae2ba69e44d2f6dfeb1c41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.CylinderPressure.blasiusForce_circleVelocity_zero"}}]}

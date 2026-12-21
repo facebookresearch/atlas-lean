@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/edge-enc.md"}], "id": "af_17e3f22fc7f0cb548b5ea11b", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.edgeEnc"}}]}

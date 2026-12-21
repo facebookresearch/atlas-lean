@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bounded-generators/eligible-2.md"}], "id": "af_51b6b1555690b54a9a7a1c7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.BoundedConstruction.eligible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/stochastic-seir-epidemic-with-vital-dynamics/rate-const.md"}], "id": "af_a2e51c3de0f242701af11120", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.StochasticSEIRVital.rateConst"}}]}

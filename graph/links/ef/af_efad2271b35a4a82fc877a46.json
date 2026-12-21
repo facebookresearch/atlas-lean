@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/partizan-subtraction/right-wins-insert-period.md"}], "id": "af_efad2271b35a4a82fc877a46", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PartizanSubtraction.rightWins_insert_period"}}]}

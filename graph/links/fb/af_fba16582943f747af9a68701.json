@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/fracminhash-sketching/jukes-cantor-p.md"}], "id": "af_fba16582943f747af9a68701", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TwoGenomeMixtureJaccard.jukesCantorP"}}]}

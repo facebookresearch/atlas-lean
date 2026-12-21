@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/levins-metapopulation-model/immigration-eq-eq-quadratic.md"}], "id": "af_920ed08d458cc925a05021f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsImmigration.immigrationEq_eq_quadratic"}}]}

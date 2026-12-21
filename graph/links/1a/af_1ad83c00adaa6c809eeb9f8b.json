@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/epidemic-inference-and-surveillance/probabilistic-forecast-scoring/linear-pool.md"}], "id": "af_1ad83c00adaa6c809eeb9f8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.BinnedLogScoreWanted.linearPool"}}]}

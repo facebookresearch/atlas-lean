@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/adjacent-inversion/inversion-count-adjacent-swap.md"}], "id": "af_5f4ae70f0906373ba5f51b04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.inversionCount_adjacent_swap"}}]}

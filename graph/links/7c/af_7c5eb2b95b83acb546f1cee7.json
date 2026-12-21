@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/control-payoff.md"}], "id": "af_7c5eb2b95b83acb546f1cee7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SKBrownianControlValueWanted.controlPayoff"}}]}

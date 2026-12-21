@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/private-information-retrieval/perfectly-correct-iff.md"}], "id": "af_26294ae9a6988092ef6ed297", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PIR.Scheme.perfectlyCorrect_iff"}}]}

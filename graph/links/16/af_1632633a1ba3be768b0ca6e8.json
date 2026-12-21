@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/component-groups-and-periods-of-modular-curves/component-group/is-degree-scaling.md"}], "id": "af_1632633a1ba3be768b0ca6e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.CharacterLattice.IsDegreeScaling"}}]}

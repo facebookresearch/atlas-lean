@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/supp-over-card-smul.md"}], "id": "af_3b45d3e1ce2f74f9b8a1b215", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.suppOver_card_smul"}}]}

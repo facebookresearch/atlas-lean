@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/free-of-ltl-subset.md"}], "id": "af_e2fe184bb096ac3fbbe83dab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogic.Formula.free_ofLTL_subset"}}]}

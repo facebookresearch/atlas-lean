@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic-multiplicative-int.md"}], "id": "af_34ecbd41e1e6e6a777243258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.isHyperbolic_multiplicative_int"}}]}

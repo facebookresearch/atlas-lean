@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/single-peakedness-and-borda/strict-asymm.md"}], "id": "af_e5d50e0d2609cc8df81b6057", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.strict_asymm"}}]}

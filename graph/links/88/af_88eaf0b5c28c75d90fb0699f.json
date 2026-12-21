@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/is-numerical-semigroup-i-inf-finset.md"}], "id": "af_88eaf0b5c28c75d90fb0699f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.isNumericalSemigroup_iInf_finset"}}]}

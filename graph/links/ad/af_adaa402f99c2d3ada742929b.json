@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/kolmogorov-complexity/upper-semicomputability-of-kolmogorov-complexity/exists-bound-of-computable-le-k.md"}], "id": "af_adaa402f99c2d3ada742929b", "object": [{"location": {"declaration": "Cslib.Kolmogorov.exists_bound_of_computable_le_K"}}]}

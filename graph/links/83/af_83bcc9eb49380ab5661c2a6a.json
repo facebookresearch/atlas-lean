@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/planar-competitive-systems/eq-of-periodic-of-competitive.md"}], "id": "af_83bcc9eb49380ab5661c2a6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PlanarCompetitive.eq_of_periodic_of_competitive"}}]}

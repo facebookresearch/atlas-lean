@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/kruzkov-entropy-solution.md"}], "id": "af_b5fd35298319712be71f768a", "object": [{"location": {"declaration": "MathlibExt.Analysis.KruzkovEntropyWanted.IsKruzkovEntropySolution"}}]}

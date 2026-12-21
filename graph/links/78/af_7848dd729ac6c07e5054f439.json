@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/spectral-projectors.md"}], "id": "af_7848dd729ac6c07e5054f439", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpectralProjectors.spectral_projectors"}}]}

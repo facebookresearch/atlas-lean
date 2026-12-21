@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/2-3-tree/all-iff-forall-mem.md"}], "id": "af_50289d53ec36cc4ed5520047", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TwoThreeTree.all_iff_forall_mem"}}]}

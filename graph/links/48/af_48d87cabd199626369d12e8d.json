@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/holomorphic-de-rham/chart-coefficient.md"}], "id": "af_48d87cabd199626369d12e8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HolomorphicDeRham.chartCoefficient"}}]}

@@ -6,7 +6,7 @@ $$
 M \cong R^r \oplus R/(a_1) \oplus \cdots \oplus R/(a_k) \quad\text{and}\quad M \cong R^s \oplus R/(b_1) \oplus \cdots \oplus R/(b_l),
 $$
 
-where all $a_i$ and $b_j$ are nonzero nonunits of $R$, $a_1 \mid a_2 \mid \cdots \mid a_k$ and $b_1 \mid b_2 \mid \cdots \mid b_l$, and $R/(a)$ denotes the [quotient module](quotient-module.md) of $R$ by the [ideal](../../RingTheory/commutative-rings/ideal.md) $(a)$. Then $r = s$, $k = l$, and $(a_i) = (b_i)$ for every $i$, that is, $a_i$ and $b_i$ are associated.
+where all $a_i$ and $b_j$ are nonzero nonunits of $R$, $a_1 \mid a_2 \mid \cdots \mid a_k$ and $b_1 \mid b_2 \mid \cdots \mid b_l$, and $R/(a)$ denotes the [quotient module](quotient-module.md) of $R$ by the [ideal](../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md) $(a)$. Then $r = s$, $k = l$, and $(a_i) = (b_i)$ for every $i$, that is, $a_i$ and $b_i$ are associated.
 
 ## Remarks
 
@@ -23,7 +23,7 @@ Statement prerequisites:
 - [Principal ideal ring and principal ideal domain](../../RingTheory/factorization-domains/principal-ideal-ring.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../rings-and-fields/domain.md)
 - [Finitely generated module](../../RingTheory/modules/finitely-generated-module.md)
-- [Ideal of a ring](../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Quotient module](quotient-module.md)
 
 Proof prerequisites:

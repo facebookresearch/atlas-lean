@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/tendsto-corrected-ratio.md"}], "id": "af_7a288e44af433fd416308fde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Asymptotics.FloorRescaling.tendsto_corrected_ratio"}}]}

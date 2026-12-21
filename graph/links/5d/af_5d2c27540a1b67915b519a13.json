@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/random-embeddings-orders-and-samplers/mixing-of-random-permutations-on-injections/kernel.md"}], "id": "af_5d2c27540a1b67915b519a13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PermutationTupleKernel.kernel"}}]}

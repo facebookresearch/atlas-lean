@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-and-strong-markov-properties/of-real-exp-le-pow-apply.md"}], "id": "af_83e7a647d5e72e9b302f12d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChain.LyapunovReturn.ofReal_exp_le_pow_apply"}}]}

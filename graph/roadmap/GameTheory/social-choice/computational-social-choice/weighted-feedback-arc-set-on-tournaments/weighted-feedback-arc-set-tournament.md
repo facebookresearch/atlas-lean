@@ -8,7 +8,8 @@ the total weight of the ordered pairs $(x, y)$ that the order places the other w
 
 ## Depends on
 
-None.
+- [Kemeny Score](../../voting-rules-and-majority-relations/voting-rules/kemeny-score.md)
+- [Kendall Tau](../../voting-rules-and-majority-relations/voting-rules/kendall-tau.md)
 
 ## Proof depends on
 

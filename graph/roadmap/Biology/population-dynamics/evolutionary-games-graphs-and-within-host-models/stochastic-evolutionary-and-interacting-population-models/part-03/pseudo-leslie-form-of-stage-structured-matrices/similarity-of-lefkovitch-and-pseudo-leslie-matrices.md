@@ -24,7 +24,7 @@ The source assumes "3. L, not necessarily non-negative, has right and left eigen
 
 ## Depends on
 
-- [Leslie matrix](../../../../leslie-matrix-model/leslie-matrix.md)
+- [Leslie matrix](../../../../structured-population-models-and-demography/leslie-matrix-model/leslie-matrix.md)
 
 ## Expansion
 

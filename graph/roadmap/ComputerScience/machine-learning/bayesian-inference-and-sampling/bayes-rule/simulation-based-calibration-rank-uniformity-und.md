@@ -2,7 +2,7 @@
 
 Let $(\widetilde\theta,Y)$ have the Bayesian joint probability law on
 standard Borel spaces, and let $K_y$ be the posterior, a
-[regular conditional law](../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+[regular conditional law](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 of $\widetilde\theta$ given $Y=y$. Fix integer $L\ge0$.
 Conditional on $Y$, draw $\theta_1,\ldots,\theta_L$ independently from
 $K_Y$, independently of $\widetilde\theta$ given $Y$.
@@ -23,7 +23,7 @@ lexicographic order.
 
 ## Depends on
 
-- [Regular conditional distribution in kernel form](../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution in kernel form](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Background
 

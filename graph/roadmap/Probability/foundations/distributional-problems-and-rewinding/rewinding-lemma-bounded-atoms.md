@@ -8,7 +8,7 @@ $$
 
 ## Related topics
 
-- [The rewinding lemma](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/the-rewinding-lemma.md), for uniformly distributed challenges.
+- [The rewinding lemma](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/the-rewinding-lemma.md), for uniformly distributed challenges.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-source-type-colimit/source-type-diagram-iso-inv-app.md"}], "id": "af_8cad002f6e7e2297c7098221", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.sourceTypeDiagramIso_inv_app"}}]}

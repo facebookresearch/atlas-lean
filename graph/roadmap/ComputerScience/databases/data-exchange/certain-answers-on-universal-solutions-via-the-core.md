@@ -21,7 +21,7 @@ coNP-complete.
 ## Depends on
 
 - [The core of the universal solutions in data exchange](core-of-the-universal-solutions.md)
-- [Conjunctive queries with inequalities](../conjunctive-queries/conjunctive-queries-with-inequalities.md)
+- [Conjunctive queries with inequalities](../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-with-inequalities.md)
 
 ## Proof depends on
 

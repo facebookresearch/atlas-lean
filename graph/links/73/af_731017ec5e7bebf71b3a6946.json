@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/exact-categories/functor/map-is-pushout-of-is-admissible-mono.md"}], "id": "af_731017ec5e7bebf71b3a6946", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.map_isPushout_of_isAdmissibleMono"}}]}
