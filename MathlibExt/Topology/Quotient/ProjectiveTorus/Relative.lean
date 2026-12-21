@@ -22,6 +22,8 @@ namespace Topology.ProjectiveTorus
 
 variable {ι : Type*}
 
+/-- **Relative phase.** The phase of $z_j/z_i$ at the projective point $p=[z]$, computed with
+Mathlib's `Projectivization` ratio of the two coordinate maps. -/
 @[expose]
 def relative (i j : ι) (p : ℙ ℂ (ι → ℂ)) : Circle :=
   direction (ratio (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : ι => ℂ) i)

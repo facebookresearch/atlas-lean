@@ -25,6 +25,7 @@ namespace Topology.ProjectiveTorus
 
 variable {ι : Type*} [Fintype ι]
 
+/-- **Squared norm.** The sum $\sum_i|v_i|^2$. -/
 @[expose]
 def mass (v : ι → ℂ) : ℝ := ∑ i, ‖v i‖^2
 
@@ -44,6 +45,9 @@ private def figures (v : {v : ι → ℂ // v ≠ 0}) : StdSimplex ℝ ι where
       simpa [Finsupp.sum_fintype, ← Finset.sum_div] using h
     exact div_self (mass_pos v.property).ne'
 
+/-- **Weight map.** The point $[v]$ of projective space goes to the point of the standard
+simplex with coordinates $|v_i|^2/\sum_j|v_j|^2$; this does not depend on the representative
+$v$. -/
 def weights : ℙ ℂ (ι → ℂ) → StdSimplex ℝ ι := Projectivization.lift figures (by
   intro a b c e; have hc : c ≠ 0 := by intro h; apply a.property; rw [e,h,zero_smul]
   apply StdSimplex.ext; ext i; change ‖a.val i‖^2 / mass a.val = ‖b.val i‖^2 / mass b.val

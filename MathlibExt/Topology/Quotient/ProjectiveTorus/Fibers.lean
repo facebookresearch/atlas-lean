@@ -23,6 +23,8 @@ namespace Topology.ProjectiveTorus
 
 variable {ι : Type*} [Fintype ι]
 
+/-- **Active indices.** The indices $i$ whose weight `weights p` is positive, that is, the
+nonvanishing homogeneous coordinates of $p$. -/
 @[expose]
 def active (p : ℙ ℂ (ι → ℂ)) : Set ι := {i | 0 < (weights p).weights i}
 

@@ -22,6 +22,8 @@ namespace Topology.ProjectiveTorus
 
 variable {ι : Type*}
 
+/-- **Phase of a complex number.** The unit complex number $e^{i\arg z}$ (equal to $1$ at
+$z=0$). -/
 @[expose]
 def direction (z : ℂ) : Circle := Circle.exp z.arg
 
@@ -35,6 +37,7 @@ lemma continuousAt_direction {z : ℂ} (h : z ≠ 0) : ContinuousAt direction z 
   exact AddCircle.homeomorphCircle'.continuous.continuousAt.comp
     (Complex.continuousAt_arg_coe_angle h)
 
+/-- **Amplitude of a weight.** The real square root $\sqrt{t_i}$, as a complex number. -/
 @[expose]
 def amplitude (t : StdSimplex ℝ ι) (i : ι) : ℂ := Real.sqrt (t.weights i)
 
@@ -55,6 +58,7 @@ lemma act_mass [Fintype ι] (g : ι → Circle) (v : ι → ℂ) : mass (g • v
 
 variable [Fintype ι]
 
+/-- **Assembly from weights and phases.** The projective point $[g_i\sqrt{t_i}]_i$. -/
 @[expose]
 def assemble (t : StdSimplex ℝ ι) (g : ι → Circle) : ℙ ℂ (ι → ℂ) :=
   mk ℂ (g • amplitude t) ((smul_ne_zero_iff_ne g).mpr (amp_nonzero t))

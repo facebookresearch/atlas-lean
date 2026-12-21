@@ -22,9 +22,13 @@ namespace Topology.ProjectiveTorus
 
 variable {ι : Type*}
 
+/-- **Open face of the simplex.** The points $t$ of the standard simplex with $t_i>0$ exactly
+for $i\in S$. -/
 @[expose]
 def stratum (S : Set ι) : Set (StdSimplex ℝ ι) := {t | ∀ i, 0 < t.weights i ↔ i ∈ S}
 
+/-- **Phases extended by one.** The family of unit complex numbers equal to $g_i$ for $i\in
+S\setminus\{a\}$ and to $1$ elsewhere. -/
 @[expose]
 def fill (S : Set ι) (a : ι) (g : (S \ {a} : Set ι) → Circle) (i : ι) : Circle := by
   classical
