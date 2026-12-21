@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Four paired calibrations for an unknown unanimity batch
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The four-setting inverse
 for an uncalibrated singleton and all-success detector is local.
 -/
@@ -35,6 +36,7 @@ proposed floors identify the batch size, both floors and the combined gain. They
 not determine the two raw gains separately. No spacing of the four settings is needed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §2.2.3, Theorem 2.21, p. 22. Vadhan considers independent repetitions for reducing error.
 Identifying an unknown repetition size with two uncalibrated instruments is local. -/
 theorem identify (a b c d g h x y z w : ℝ) (k l : ℕ) (gpos : 0 < g) (hpos : 0 < h)
