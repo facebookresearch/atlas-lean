@@ -27,4 +27,4 @@ With the symmetric angular normalization on $\mathbb R^n$ instead, the Fourier t
 ## Sources
 
 - Peter Woit, [*Notes on Distributions*](https://www.math.columbia.edu/~woit/fourier-analysis/distributions.pdf#page=12), dated April 26, 2020, §5, both displayed shifted point-mass and plane-wave transforms on pp. 12–13.
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=21), §11.6, Example 11.31, p. 307 (point mass at the origin in the symmetric angular convention).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 11, §11.6, Example 11.31, p. 307 (point mass at the origin in the symmetric angular convention) (not read; unverified).

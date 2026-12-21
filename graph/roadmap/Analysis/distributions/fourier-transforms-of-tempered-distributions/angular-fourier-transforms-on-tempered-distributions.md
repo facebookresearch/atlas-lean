@@ -30,7 +30,7 @@ The pairing is bilinear, and a function representing a regular distribution is p
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=20), §§11.1–11.2, Definition 11.1 and (11.3), (11.5), pp. 288–291, and Example 11.6, (11.7), p. 292; §§11.5–11.6, Definitions 11.24, 11.28 and 11.30, (11.18), (11.31)–(11.32), pp. 301, 305–306.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 11, §§11.1–11.2, Definition 11.1 and (11.3), (11.5), pp. 288–291, and Example 11.6, (11.7), p. 292; §§11.5–11.6, Definitions 11.24, 11.28 and 11.30, (11.18), (11.31)–(11.32), pp. 301, 305–306 (not read; unverified).
 
 ## Related topics
 

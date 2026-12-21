@@ -22,4 +22,4 @@ The distribution derivative acts on tests by $\langle\partial^\alpha T,\varphi\r
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=28), §11.9, Example 11.39, p. 314 (the operator and its full symbol); §11.3, Definition 11.10, (11.8), p. 295; §§11.5–11.6, Proposition 11.25, (11.19)–(11.20), pp. 301–302, and the displayed distribution derivative rule on p. 307.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 11, §11.9, Example 11.39, p. 314 (the operator and its full symbol); §11.3, Definition 11.10, (11.8), p. 295; §§11.5–11.6, Proposition 11.25, (11.19)–(11.20), pp. 301–302, and the displayed distribution derivative rule on p. 307 (not read; unverified).
