@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/affine-to-overlap-affine-x.md"}], "id": "af_1fcce96a7ed7bff0f0252d83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.affineToOverlap_affineX"}}]}

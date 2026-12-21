@@ -12,12 +12,12 @@ Then $N$ is an $\varepsilon$-net for $x$ with probability at least $1 - \varphi$
 
 ## Proof depends on
 
-- [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
-- [Sauer-Shelah bound on traces](../../machine-learning/pac-learning/sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/card-trace-family-le-sum-vc-dim.md)
+- [Chebyshev's inequality](../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Sauer-Shelah bound on traces](../../machine-learning/pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/card-trace-family-le-sum-vc-dim.md)
 
 ## Related topics
 
-- [The epsilon-net theorem](../../machine-learning/pac-learning/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/epsilon-net-theorem.md): the version for function classes and an arbitrary probability measure, with other constants.
+- [The epsilon-net theorem](../../machine-learning/pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/epsilon-net-theorem.md): the version for function classes and an arbitrary probability measure, with other constants.
 
 ## Sources
 

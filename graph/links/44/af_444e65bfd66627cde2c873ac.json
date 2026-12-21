@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/timestamps-get-d-eq-stamp.md"}], "id": "af_444e65bfd66627cde2c873ac", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.timestamps_getD_eq_stamp"}}]}

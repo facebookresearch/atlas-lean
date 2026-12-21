@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/universal-hitting-sets-of-words/min-universal-size.md"}], "id": "af_3b3ceabed812dd76e8152413", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Words.minUniversalSize"}}]}

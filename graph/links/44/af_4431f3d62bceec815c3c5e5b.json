@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/max-multiplicity-spin-half.md"}], "id": "af_4431f3d62bceec815c3c5e5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.maxMultiplicity_spinHalf"}}]}

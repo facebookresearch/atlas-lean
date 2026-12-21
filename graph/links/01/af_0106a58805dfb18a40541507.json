@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/modified-nodal-analysis/satisfies-stamping-hypotheses.md"}], "id": "af_0106a58805dfb18a40541507", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LinearMNAStamping.satisfiesStampingHypotheses"}}]}

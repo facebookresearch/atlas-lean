@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/stable-marked-curve/special-point-count.md"}], "id": "af_f7915d89d733f4ba0033e369", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableMarkedCurve.specialPointCount"}}]}

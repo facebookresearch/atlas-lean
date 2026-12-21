@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/pullback/pullback-lift-unique.md"}], "id": "af_fec041a9653b6cd0fbf8f995", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.pullbackLift_unique"}}]}

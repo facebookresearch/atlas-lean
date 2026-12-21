@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/alc-tableau-algorithm-in-lean/is-nnf.md"}], "id": "af_797725544e48fc706a4441ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.TableauWanted.IsNNF"}}]}

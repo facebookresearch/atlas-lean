@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-circuits-as-unitary-channels/ket-of-vec.md"}], "id": "af_15b98ce310452dc772d14557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.CircuitBridge.ketOfVec"}}]}

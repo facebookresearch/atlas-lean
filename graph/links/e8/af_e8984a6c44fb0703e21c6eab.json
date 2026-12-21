@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/exists-halted-relates-within-steps.md"}], "id": "af_e8984a6c44fb0703e21c6eab", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.SpaceBoundedBy.exists_halted_relatesWithinSteps"}}]}

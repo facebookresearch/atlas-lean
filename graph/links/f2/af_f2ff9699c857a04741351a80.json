@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/constrained-control-of-the-seir-model/valid.md"}], "id": "af_f2ff9699c857a04741351a80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ConstrainedSEIRControl.Params.Valid"}}]}

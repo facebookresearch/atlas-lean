@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/equity-as-a-call-option-on-the-firm/debt-payoff-nonneg.md"}], "id": "af_8f8281dd038f4b1a3a6f22a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.DebtEquityPayoff.debtPayoff_nonneg"}}]}

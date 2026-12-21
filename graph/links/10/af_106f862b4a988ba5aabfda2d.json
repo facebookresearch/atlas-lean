@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/first-passage-and-arcsine-universality/is-strict-ladder-index.md"}], "id": "af_106f862b4a988ba5aabfda2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CyclicLadderLemma.IsStrictLadderIndex"}}]}

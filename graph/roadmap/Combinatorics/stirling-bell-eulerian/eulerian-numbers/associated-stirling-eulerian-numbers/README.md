@@ -45,6 +45,7 @@
 - [Excedance generating function of involutions](involution-egf-q-eq-exp.md)
 - [Excedance generating function of fixed-point-free involutions](fixed-point-free-involution-egf-q-eq-exp.md)
 - [Excedance generating function of permutations with $k$ cycles](perm-egf-cycle-count-eq.md)
+- [Reweighting fixed-cycle classes](perm-excedance-cycle-egf-eq-exp-of-fixed.md)
 - [Brenti's excedance and cycle generating function](perm-egf-q-eq-pow.md)
 - [First points in distinct cycles](first-points-in-distinct-cycles.md)
 - [The first-points condition for $s = 0$](first-points-in-distinct-cycles-zero.md)

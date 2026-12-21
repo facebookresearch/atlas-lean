@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/satisfies-nominal-iff-singleton.md"}], "id": "af_96ba8e15295337ce13f78fab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Hybrid.Model.satisfies_nominal_iff_singleton"}}]}

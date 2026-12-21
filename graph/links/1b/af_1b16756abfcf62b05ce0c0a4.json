@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/indicator-apply.md"}], "id": "af_1b16756abfcf62b05ce0c0a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.BoundedMeasurableFunction.indicator_apply"}}]}

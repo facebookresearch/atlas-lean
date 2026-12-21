@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/eq-of-pair-sublist-of-pair-sublist.md"}], "id": "af_172ac340b64a74547c8aa553", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.eq_of_pair_sublist_of_pair_sublist"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/factorized-groups/exact-factorizations-by-subsets/ncard-s2.md"}], "id": "af_db4492705a042f9f75e4af93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.KourovkaExactFactorizationDivisibilityWanted.ncard_S2"}}]}

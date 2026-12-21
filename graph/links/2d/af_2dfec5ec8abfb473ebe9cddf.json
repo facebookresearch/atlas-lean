@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/bucket-elimination/well-scoped-table-factor.md"}], "id": "af_2dfec5ec8abfb473ebe9cddf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.wellScoped_tableFactor"}}]}

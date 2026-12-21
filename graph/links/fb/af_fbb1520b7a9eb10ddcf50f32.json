@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/absorption-and-zhuks-algorithm/well-formed.md"}], "id": "af_fbb1520b7a9eb10ddcf50f32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.CSP.Consistency.WellFormed"}}]}

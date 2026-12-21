@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/winding-witness/wwit-dart-of-local-turn-one.md"}], "id": "af_f61b7d131fb32a0f512555dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwit_dart_of_localTurn_one"}}]}

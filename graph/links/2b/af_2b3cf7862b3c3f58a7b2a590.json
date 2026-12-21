@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/is-univ-b-2.md"}], "id": "af_2b3cf7862b3c3f58a7b2a590", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.isUnivB"}}]}

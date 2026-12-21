@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/coefficient/coefficient-hom-equiv-derivation.md"}], "id": "af_6af8c137a8aa34b46a7ea89b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.coefficientHomEquivDerivation"}}]}

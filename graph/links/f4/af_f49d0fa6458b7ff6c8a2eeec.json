@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-06/drain-run.md"}], "id": "af_f49d0fa6458b7ff6c8a2eeec", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.drain_run"}}]}

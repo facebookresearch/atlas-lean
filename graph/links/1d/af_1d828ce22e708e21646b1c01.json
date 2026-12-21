@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/indicator-vec.md"}], "id": "af_1d828ce22e708e21646b1c01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.MConvex.indicatorVec"}}]}

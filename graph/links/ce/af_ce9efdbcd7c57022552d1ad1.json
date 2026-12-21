@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/invariant-theory/invariant-localization/localization-ring-aut-apply.md"}], "id": "af_ce9efdbcd7c57022552d1ad1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.FixedPoints.localizationRingAut_apply"}}]}

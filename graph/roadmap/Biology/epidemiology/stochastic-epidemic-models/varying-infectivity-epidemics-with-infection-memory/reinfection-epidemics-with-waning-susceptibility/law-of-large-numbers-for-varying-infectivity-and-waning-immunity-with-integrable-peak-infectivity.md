@@ -35,7 +35,7 @@ The rate $\bar{\mathfrak{S}}(s)\bar{\mathfrak{F}}(s)$ is the density of new infe
 
 Proof prerequisites:
 
-- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 

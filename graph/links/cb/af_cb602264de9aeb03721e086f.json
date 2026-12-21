@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/valid-build.md"}], "id": "af_cb602264de9aeb03721e086f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.valid_build"}}]}

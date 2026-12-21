@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/satisfiability/disequation-elimination.md"}], "id": "af_1090d70c1abc88fdbacd6186", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEquationProposition.word_disequation_elimination"}}]}

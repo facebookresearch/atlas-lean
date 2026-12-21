@@ -9,7 +9,7 @@ $$\|g(b)-g(a)\|\le (b-a)\sup_{a\le t\le b}\|g'(t)\|.$$
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 - [Continuous differentiability on a set](../../smooth-maps/continuous-differentiability-on-a-set.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

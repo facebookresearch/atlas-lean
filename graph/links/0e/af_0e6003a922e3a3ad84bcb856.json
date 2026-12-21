@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/neutral-indel-model/intergap-length.md"}], "id": "af_0e6003a922e3a3ad84bcb856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GeometricIntergapLengthsWanted.intergapLength"}}]}

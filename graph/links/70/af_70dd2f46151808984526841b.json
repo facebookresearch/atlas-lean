@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/integral-exp-neg-two-pi-dot-product-mul.md"}], "id": "af_70dd2f46151808984526841b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PosDef.integral_exp_neg_two_pi_dotProduct_mulVec"}}]}

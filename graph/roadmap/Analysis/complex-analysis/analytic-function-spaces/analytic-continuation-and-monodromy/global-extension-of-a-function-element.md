@@ -4,7 +4,7 @@ Suppose $U\subseteq\mathbb C$ is a simply connected plane region and $(f,D)$ is 
 
 ## Depends on
 
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Holomorphic function element](holomorphic-function-element.md)
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)

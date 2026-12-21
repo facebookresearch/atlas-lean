@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/matrix-chain-order-time.md"}], "id": "af_3244df240e738912781c2de0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.matrixChainOrder_time"}}]}

@@ -45,7 +45,7 @@ The source prints the inequality of item 1 as (4.4), in the proof of Lemma 4.1, 
 - [Value of a policy](../../../heuristic-search-and-planning/value-iteration/policy-value.md)
 - [Value of a Markov reward process](../stochastic-policies-and-discounted-occupancy/mrp-value.md)
 - [Nonnegative rewards have nonnegative values](../stochastic-policies-and-discounted-occupancy/mrp-value-nonneg.md)
-- [Inverse Positive](../../../../LinearAlgebra/not-yet-classified/mul-vec-nonpos-imp-nonpos-iff-inv-nonneg.md)
+- [Inverse Positive](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/mul-vec-nonpos-imp-nonpos-iff-inv-nonneg.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/not-lindeberg-dominant-sizes.md"}], "id": "af_bdfaf900aee1f816fbf3de2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.Triangular.not_lindeberg_dominantSizes"}}]}

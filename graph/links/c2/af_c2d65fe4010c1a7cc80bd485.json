@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/is-symmetric-cartesian-imag-part.md"}], "id": "af_c2d65fe4010c1a7cc80bd485", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRadius.isSymmetric_cartesianImagPart"}}]}

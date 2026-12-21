@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/universal-root-weight-lines/unit-diagonal.md"}], "id": "af_3db22f1d2a45807e034f5286", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.UniversalRootWeightLines.unitDiagonal"}}]}

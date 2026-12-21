@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/nw-score-eq-best-split-ys.md"}], "id": "af_165b4fb5543f7d1e7b20285d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.nwScore_eq_bestSplit_ys"}}]}

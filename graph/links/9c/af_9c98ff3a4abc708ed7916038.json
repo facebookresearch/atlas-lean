@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/relative-differentials-over-a-formally-unramifie/kaehler-comp-hom.md"}], "id": "af_9c98ff3a4abc708ed7916038", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.kaehlerCompHom"}}]}

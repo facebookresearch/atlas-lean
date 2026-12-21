@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/diffie-hellman-key-exchange/dh-agree.md"}], "id": "af_654634ef780c9159e8628ed2", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.dh_agree"}}]}

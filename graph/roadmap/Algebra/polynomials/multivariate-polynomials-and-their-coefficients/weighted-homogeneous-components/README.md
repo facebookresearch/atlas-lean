@@ -6,7 +6,7 @@ Let $R$ be a commutative semiring with identity, $I$ a set of variables, $D$ an 
 
 Grouping a polynomial’s monomials by their total weight produces one polynomial for each weight. A fixed polynomial has only finitely many nonzero pieces, independently of whether an entire weight space is finitely generated.
 
-Related reading: [Finite weighted Homogeneous Submodule](../../../../RingTheory/not-yet-classified/multigraded-hilbert-series/finite-weighted-homogeneous-submodule.md), [Iterated partial derivatives of a homogeneous polynomial](../partial-derivatives-of-homogeneous-polynomials/iterate-pderiv.md), [Homogeneity from scaling on the integer grid](../is-homogeneous-of-forall-eval-int-cast-m.md), [Testing membership in a homogeneous ideal by degree](../../../../RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md).
+Related reading: [Finite weighted Homogeneous Submodule](../../../../RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/finite-weighted-homogeneous-submodule.md), [Iterated partial derivatives of a homogeneous polynomial](../partial-derivatives-of-homogeneous-polynomials/iterate-pderiv.md), [Homogeneity from scaling on the integer grid](../is-homogeneous-of-forall-eval-int-cast-m.md), [Testing membership in a homogeneous ideal by degree](../../../../RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md).
 
 ## Statements
 

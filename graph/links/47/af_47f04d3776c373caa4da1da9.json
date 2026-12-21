@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/gallai-triangles-in-line-arrangements/line-multiplicity.md"}], "id": "af_47f04d3776c373caa4da1da9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.GallaiTriangleLineArrangementErdosProblem209Wanted.lineMultiplicity"}}]}

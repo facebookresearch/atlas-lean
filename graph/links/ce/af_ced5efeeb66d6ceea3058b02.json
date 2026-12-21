@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/edge-graceful-labelings/is-edge-graceful.md"}], "id": "af_ced5efeeb66d6ceea3058b02", "object": [{"location": {"declaration": "SimpleGraph.IsEdgeGraceful"}}]}

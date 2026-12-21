@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/number-fields-embeddings/minkowski-prime-generators/closure-mk0-prime-norm-le-minkowski.md"}], "id": "af_0c7005bf21ca22408ab2519e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.closure_mk0_prime_norm_le_minkowski"}}]}

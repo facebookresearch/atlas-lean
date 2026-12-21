@@ -11,8 +11,8 @@ $$
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [The Galois field with pⁿ elements](../finite-field-existence.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
-- [Finitely generated algebra](../../../RingTheory/algebras-and-differentials/finitely-generated-algebra.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Finitely generated algebra](../../../RingTheory/algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 - [The cardinal-power endomorphism of a finite-field algebra](frobenius-over-the-base-field.md)
 
 ## Proof depends on

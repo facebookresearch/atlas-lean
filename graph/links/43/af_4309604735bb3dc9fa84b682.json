@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/small-triangles-unit-disk/triangle-area.md"}], "id": "af_4309604735bb3dc9fa84b682", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SmallTrianglesUnitDiskWanted.triangleArea"}}]}
