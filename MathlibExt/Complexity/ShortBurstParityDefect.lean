@@ -29,9 +29,7 @@ taking disjoint copies. The count inequalities also allow an empty set of starts
 $k=0$. The regression attains the defect inequality with positive length-two coverage
 and compares with a length-eight lottery that attains two thirds.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Theorem 2.49, p. 56, expresses sign noise stability using Fourier
-levels. The three-length obstruction for cyclic boundary probes is derived here. -/
+Source: the three-length obstruction for cyclic boundary probes is derived here. -/
 theorem short_burst_parity_defect {I : Type*} [Fintype I] (e : Equiv.Perm I) (f : I → Bool)
     (k : ℕ) (period : e ^ (4 * k + 2) = 1) :
     let diff := fun a b : Bool => if a=b then (0:ℕ) else 1
