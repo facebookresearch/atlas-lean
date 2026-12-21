@@ -84,7 +84,8 @@ public theorem regular_iff_bijective (K : Subgroup (G ≃g G)) (o : V) :
 off from the base neighborhood, and the map on vertices is evaluation at that basepoint.
 The resulting Cayley model retains every original adjacency and nonadjacency.
 
-Source: G. Sabidussi (not read; unverified); Ding et al., [§1, p. 1](https://arxiv.org/pdf/2611.21555v1#page=1). -/
+Source: G. Sabidussi, *On a class of fixed-point-free graphs*, Proc. Amer. Math. Soc. 9 (1958),
+800–804 (not read; unverified); Ding et al., [§1, p. 1](https://arxiv.org/pdf/2611.21555v1#page=1). -/
 public noncomputable def regularIso (K : Subgroup (G ≃g G)) (reg : Regular K) (o : V) :
     mulCayley (steps K.subtype o) ≃g G where
   toEquiv := Equiv.ofBijective _ ((regular_iff_bijective K o).mp reg)
@@ -138,7 +139,8 @@ public theorem translations_spec {S : Set A} (e : mulCayley S ≃g G) :
 vertex type is a Cayley graph of `A` precisely when its automorphism group contains a regular
 subgroup isomorphic to `A`. No finiteness or connectedness hypothesis is needed.
 
-Source: G. Sabidussi (not read; unverified); Ding et al., [§1, p. 1](https://arxiv.org/pdf/2611.21555v1#page=1). -/
+Source: G. Sabidussi, *On a class of fixed-point-free graphs*, Proc. Amer. Math. Soc. 9 (1958),
+800–804 (not read; unverified); Ding et al., [§1, p. 1](https://arxiv.org/pdf/2611.21555v1#page=1). -/
 public theorem cayley_of_group_iff [Nonempty V] :
     (∃ S : Set A, Nonempty (mulCayley S ≃g G)) ↔
     ∃ K : Subgroup (G ≃g G), Regular K ∧ Nonempty (A ≃* K) := by
@@ -159,7 +161,8 @@ public theorem cayley_of_group_iff [Nonempty V] :
 Cayley graph if and only if some subgroup of its automorphism group acts regularly on its
 vertices. The connection set may be empty; the graph is not assumed connected.
 
-Source: G. Sabidussi (not read; unverified); Ding et al., [*Regular subgroups of wreath products and Cayley Cartesian products*, §1, p. 1](https://arxiv.org/pdf/2611.21555v1#page=1). -/
+Source: G. Sabidussi, *On a class of fixed-point-free graphs*, Proc. Amer. Math. Soc. 9 (1958),
+800–804 (not read; unverified); Ding et al., [*Regular subgroups of wreath products and Cayley Cartesian products*, §1, p. 1](https://arxiv.org/pdf/2611.21555v1#page=1). -/
 public theorem criterion [Nonempty V] : IsCayley G ↔ ∃ K : Subgroup (G ≃g G), Regular K := by
   constructor
   · rintro ⟨A, grp, S, ⟨e⟩⟩; exact ⟨_, (translations_spec e).2⟩
@@ -209,7 +212,8 @@ public theorem steps_admissible (ρ : A →* (G ≃g G)) (o : V) : Admissible (s
 bijection from the left cosets of the point stabilizer to all original vertices. The map also
 preserves and reflects adjacency; no normal quotient group structure is used.
 
-Source: G. Sabidussi (not read; unverified); Barber and Dobson, [§1, p. 1, §4, p. 6](https://arxiv.org/pdf/2407.02316v1#page=6). -/
+Source: G. Sabidussi, *Vertex-transitive graphs*, Monatsh. Math. 68 (1964), 426–438 (not read;
+unverified); Barber and Dobson, [§1, p. 1, §4, p. 6](https://arxiv.org/pdf/2407.02316v1#page=6). -/
 public noncomputable def cosetIso (ρ : A →* (G ≃g G)) (o : V)
     (onto : Surjective (fun g : A => ρ g o)) :
     cosetGraph (stabilizer ρ o) (steps ρ o) (steps_admissible ρ o) ≃g G := by
@@ -246,7 +250,8 @@ public theorem equivariant (ρ : A →* (G ≃g G)) (o : V) (onto : Surjective (
 group is always sufficient for a vertex-transitive graph. The construction above also allows
 a smaller transitive group and retains that group's particular stabilizer and connection set.
 
-Source: G. Sabidussi (not read; unverified); Barber and Dobson, [§1, p. 1 and §4, p. 6](https://arxiv.org/pdf/2407.02316v1#page=6). -/
+Source: G. Sabidussi, *Vertex-transitive graphs*, Monatsh. Math. 68 (1964), 426–438 (not read;
+unverified); Barber and Dobson, [§1, p. 1 and §4, p. 6](https://arxiv.org/pdf/2407.02316v1#page=6). -/
 public noncomputable def transitiveModel (vt : G.IsVertexTransitive) (o : V) :
     cosetGraph (stabilizer (MonoidHom.id (G ≃g G)) o) (steps (MonoidHom.id _) o)
       (steps_admissible _ _) ≃g G := cosetIso (MonoidHom.id _) o (vt o)
