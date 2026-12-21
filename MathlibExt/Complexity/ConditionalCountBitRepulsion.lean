@@ -69,10 +69,7 @@ private lemma minors (L : List ℝ) (positive : ∀ t ∈ L, 0 < t) :
 Let $u,v>0$ and let $t_1,\dots,t_n>0$. Let $e_j$ be the coefficient of $X^j$ in
 $\prod_i(1+t_i X)$, zero outside the polynomial degrees. For $0\le j\le n$ put
 $a=e_{j+1}$, $b=u e_j$, $c=v e_j$, $d=uv e_{j-1}$ and $Z=a+b+c+d$. Then $Z>0$ and
-$d/Z-((b+d)/Z)((c+d)/Z)=uv(e_{j-1}e_{j+1}-e_j^2)/Z^2<0$. Read probabilistically, for
-independent bits with odds $u,v,t_1,\dots,t_n$ conditioned on total count $j+1$, the numbers
-$a,b,c,d$ are proportional to the masses of the four patterns of the two distinguished bits
-and the left side is their covariance; the theorem proves the identity, not this model.
+$d/Z-((b+d)/Z)((c+d)/Z)=uv(e_{j-1}e_{j+1}-e_j^2)/Z^2<0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, considers the count layers of bit strings. The
