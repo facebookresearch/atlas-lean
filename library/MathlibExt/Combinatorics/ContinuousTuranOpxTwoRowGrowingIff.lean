@@ -71,7 +71,7 @@ private theorem strip_le_opx {P : Set (ℝ × ℝ)} {n w : ℝ}
 private theorem common_slice_le {P S : Set (ℝ × ℝ)} {n w a b : ℝ}
     (hw : 0 ≤ w) (hx : ∀ p ∈ P, p.1 ∈ Icc 0 w) (hy : ∀ p ∈ P, p.2 = 0 ∨ p.2 = 1)
     (hS : IsOpen S) (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n) (hfree : ¬ PointSetContainsPattern S P)
-    (ha : a ∈ Icc 0 n) (hab : 1 ≤ b - a) :
+    (hab : 1 ≤ b - a) :
     volume {x : ℝ | (x, a) ∈ S ∧ (x, b) ∈ S} ≤ ENNReal.ofReal w := by
   let R : Set (ℝ × ℝ) := S ∩ (fun p : ℝ × ℝ => (p.1, p.2 + (b - a))) ⁻¹' S
   have hR : IsOpen R := hS.inter (hS.preimage (by fun_prop))
@@ -92,7 +92,7 @@ private theorem common_slice_le {P S : Set (ℝ × ℝ)} {n w a b : ℝ}
       rcases hy p hp with h | h
       · simpa only [h, zero_mul, add_zero] using (hmem p hp).1
       · simpa only [h, one_mul] using (hmem p hp).2
-  have h := volume_section_le_of_segment_free hw hR (inter_subset_left.trans hSn) havoid a ha
+  have h := volume_section_le_of_segment_free hw hR (inter_subset_left.trans hSn) havoid a
   have hab' : a + (b - a) = b := by ring
   simpa only [R, mem_inter_iff, mem_preimage, hab'] using h
 
@@ -169,11 +169,11 @@ private theorem volume_le_of_rows_free {P S : Set (ℝ × ℝ)} {n w : ℝ}
         have hgap : 1 ≤ |p.2 - p.1| := le_of_not_gt fun h => hclose ⟨hp.1, h⟩
         rcases le_total p.1 p.2 with hab | hba
         · rw [abs_of_nonneg (sub_nonneg.mpr hab)] at hgap
-          exact common_slice_le hw hx hy hS hSn hfree hp.1 hgap
+          exact common_slice_le hw hx hy hS hSn hfree hgap
         · rw [abs_of_nonpos (sub_nonpos.mpr hba), neg_sub] at hgap
           change volume {x : ℝ | (x, p.1) ∈ S ∧ (x, p.2) ∈ S} ≤ _
           simpa only [and_comm] using
-            common_slice_le hw hx hy hS hSn hfree hp.2 hgap
+            common_slice_le hw hx hy hS hSn hfree hgap
     · have he : U = ∅ :=
         eq_empty_of_forall_notMem fun _ hxU => hp ⟨(hSn hxU.1).2, (hSn hxU.2).2⟩
       change volume U ≤ _
