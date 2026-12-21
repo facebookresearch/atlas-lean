@@ -27,17 +27,13 @@ private lemma geometric_quadratic (s x d : ℝ) (hs : 0 < s) (h : s < 1) :
   · congr 1; funext n; ring
   · field_simp [(sub_pos.mpr h).ne']; ring
 
-/-- **For geometric cell weights, a saturating register beats a residue register of equal size.**
+/-- **For geometric weights, the least value of `S` is strictly below that of `M`.**
 Fix $0<q<1$ and $m=k+2\ge2$. `M f` sums, over the residues $i<m$ with weights
 $w_i=(1-q)q^i/(1-q^m)$, the geometric series in the errors $i+mj-f(i)$ with ratio $q^m$; `S f`
 sums $(1-q)q^i(i-f(i))^2$ over $i\le k$ and adds $q^{k+1}$ times the geometric series in the
 errors $k+1+j-f(k+1)$ with ratio $q$. The least values of `M` and `S` are $m^2q^m/(1-q^m)^2$
 and $q^m/(1-q)^2$, respectively. The latter is strictly smaller. The formulas include the
-excess squared error of an arbitrary reconstruction at each readout.
-
-Read with a geometric count $\Pr[X=n]=(1-q)q^n$ reported as $X\bmod m$ or saturated at $m-1$,
-`M` and `S` are the squared risks of the two registers; the theorem proves the stated formulas
-for `M` and `S`, not this identification.
+excess squared error of an arbitrary reconstruction.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §24.1 (scalar quantization).
