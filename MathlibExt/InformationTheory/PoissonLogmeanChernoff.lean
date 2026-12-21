@@ -22,8 +22,10 @@ maximum at $t=\log(L/a)/\log(b/a)$, strictly between zero and one. The maximum e
 the Poisson divergence from rate $L$ to either endpoint. Logarithms are natural.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §16.1, (16.2), p. 315 (definition of Chernoff information).
-Proved here: the Poisson formulas and uniqueness.
+of August 16, 2024, §16.1, (16.2), p. 315 (definition of Chernoff information); Theorem 15.3(f),
+p. 293, and the proof of Theorem 15.6(a), p. 296 (uniqueness of the optimal tilt);
+Corollary 16.2, p. 315, and Theorem 16.3(a), p. 317 (at the optimal tilt the two divergences
+agree). Proved here: the Poisson closed forms.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem poisson_logmean_chernoff (a b : ℝ) (ha : 0 < a) (hab : a < b) :
     let s := log (b/a)
