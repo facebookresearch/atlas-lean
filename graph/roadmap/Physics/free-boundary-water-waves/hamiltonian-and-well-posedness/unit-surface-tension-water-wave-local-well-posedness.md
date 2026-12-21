@@ -1,5 +1,7 @@
 # Local well-posedness for water waves with unit surface tension
 
+Alazard, Burq and Zuily state the following result.
+
 Fix $d\ge 1$, $g>0$, and $s>2+d/2$, and set the surface-tension coefficient to one. Here $H^r(\mathbb{R}^d)$ is the [Sobolev space of order $r$](../../../Analysis/function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md), and $C^0([0,T];X)$ denotes continuous functions from $[0,T]$ to a space $X$. Use the [water-wave Cauchy problem with unit surface tension](unit-surface-tension-water-wave-cauchy-problem.md) and the [domain condition $\mathbf{H_t}$](surface-strip-separation-condition.md).
 
 Let
@@ -18,7 +20,7 @@ satisfying $\mathbf{H_t}$ for every $t\in[0,T]$.
 
 ## Depends on
 
-- [Sobolev space of real order](../../../Analysis/function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md)
+- [The Fourier Sobolev space $H^s(\mathbb R^n)$](../../../Analysis/function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md)
 - [Irrotational free-boundary Euler water-wave system](incompressible-euler-free-boundary-water-waves.md)
 - [Dirichlet–Neumann operator for a free-surface fluid domain](dirichlet-neumann-operator-for-fluid-domains.md)
 - [Zakharov–Craig–Sulem Hamiltonian formulation of water waves](zakharov-craig-sulem-hamiltonian-formulation.md)
@@ -28,14 +30,16 @@ satisfying $\mathbf{H_t}$ for every $t\in[0,T]$.
 
 ## Proof depends on
 
+- [Ellipticity of the water-wave curvature coefficient](ellipticity-of-the-water-wave-curvature-coefficient.md)
 - [Bony paradifferential calculus and Alinhac's good unknown](bony-paradifferential-calculus-and-good-unknown.md)
 - [Paralinearization of the Dirichlet–Neumann operator and water-wave system](paralinearization-of-dirichlet-neumann-and-water-waves.md)
 - [Uniqueness for water waves with unit surface tension](unit-surface-tension-water-wave-uniqueness.md)
 
 ## Expansion
 
-- Define the symbol classes $\Sigma^m$ and the equivalence $\sim$ of paradifferential operators (Alazard–Burq–Zuily, Section 4).
+- Define the symbol classes $\Sigma^m$ and the equivalence $\sim$ of paradifferential operators.
 
 ## Sources
 
-- T. Alazard, N. Burq, and C. Zuily, *On the water-wave equations with surface tension*, Duke Math. J. 158(3) (2011), 413–499, [DOI:10.1215/00127094-1345653](https://doi.org/10.1215/00127094-1345653); in the version read: arXiv:0906.4406v1, Section 1, Theorem 1.1, and Section 6.
+- T. Alazard, N. Burq, and C. Zuily, *On the water-wave equations with surface tension*, Duke Math. J. 158(3) (2011), 413–499, DOI:10.1215/00127094-1345653 (not read; unverified).
+- T. Alazard, N. Burq, and C. Zuily, *On the water-wave equations with surface tension*, arXiv:0906.4406v1, Section 1, Theorem 1.1, and Section 6 (not read; unverified); Section 4 for the symbol classes and operator equivalence (not read; unverified).
