@@ -102,7 +102,9 @@ noncomputable def process (p : ℕ → ℝ) (U : ℕ → ℕ → Ω → ℝ) (z�
 
 /-- **Array of independent variables uniform on the unit interval.** `IsUniformArray U μ` says
 that every `U n j` is measurable, that the family `(U n j)` indexed by `(n, j) : ℕ × ℕ` is
-independent under `μ`, and that each `U n j` has law `volume.restrict (Icc 0 1)`.
+independent under `μ`, and that each `U n j` has law `volume.restrict (Icc 0 1)`. The
+independence already forces `μ` to be a probability measure (`iIndepFun.isProbabilityMeasure`),
+so the results below take it from `hU` rather than as a separate instance.
 
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, proof of Theorem 2 (i.i.d.
@@ -368,10 +370,11 @@ integral `z (1 + p z)` times the probability of the event:
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eq. (2) and the
 display after it (`E(X_n | X_{n-1} = x) = f(x)`), https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem setIntegral_process_succ [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+theorem setIntegral_process_succ (hU : IsUniformArray U μ)
     {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (z₀ n z : ℕ) :
     ∫ ω in process p U z₀ n ⁻¹' {z}, (process p U z₀ (n + 1) ω : ℝ) ∂μ =
       z * (1 + p z) * μ.real (process p U z₀ n ⁻¹' {z}) := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   set A := process p U z₀ n ⁻¹' {z} with hAdef
   have hApast : MeasurableSet[pastSigma U n] A := measurableSet_fiber p z₀ n z
   have hA : MeasurableSet A := pastSigma_le hU n _ hApast
@@ -414,11 +417,12 @@ Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in rea
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, Eqs. (11)–(12) (the
 martingale difference `ε_n` and its conditional variance),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem measure_le_abs_process_succ_sub [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+theorem measure_le_abs_process_succ_sub (hU : IsUniformArray U μ)
     {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (z₀ n : ℕ) {c : ℝ} (hc : 0 < c) :
     μ {ω | c ≤ |(process p U z₀ (n + 1) ω : ℝ) -
         process p U z₀ n ω * (1 + p (process p U z₀ n ω))|} ≤
       ENNReal.ofReal (2 ^ n * z₀ / (4 * c ^ 2)) := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   set N := 2 ^ n * z₀ with hN
   set Z := process p U z₀ n with hZ
   set B : ℕ → Set Ω := fun z => {ω | c ≤ |(successes p U n z ω : ℝ) - z * p z|} with hB
@@ -479,11 +483,12 @@ Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in rea
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Theorem 1 (stated
 there for `g x = v / (1 + x)`, after Kurtz 1970 and Klebaner 1993),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem tendstoInMeasure_density [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+theorem tendstoInMeasure_density (hU : IsUniformArray U μ)
     {g : ℝ → ℝ} (hg : ∀ x, 0 ≤ x → g x ∈ Icc (0 : ℝ) 1) (hgc : ContinuousOn g (Ici 0))
     {z₀ : ℝ → ℕ} {x₀ : ℝ} (h0 : Tendsto (fun K => (z₀ K : ℝ) / K) atTop (𝓝 x₀)) (n : ℕ) :
     TendstoInMeasure μ (fun K ω => (process (fun z => g (z / K)) U (z₀ K) n ω : ℝ) / K) atTop
       (fun _ => (fun x => x * (1 + g x))^[n] x₀) := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   rw [tendstoInMeasure_iff_dist]
   set F : ℝ → ℝ := fun x => x * (1 + g x) with hF
   have hx₀ : 0 ≤ x₀ := ge_of_tendsto h0 ((eventually_gt_atTop 0).mono fun K hK => by positivity)
@@ -853,9 +858,10 @@ Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in rea
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, proof of Theorem 2 (the
 comparison `Z_n ≤ Y_n` with the process of constant probability `v`) and Mathematical setup,
 Eqs. (3)–(4), https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem integral_process_le [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {p : ℕ → ℝ}
+theorem integral_process_le (hU : IsUniformArray U μ) {p : ℕ → ℝ}
     {v : ℝ} (hv : v ∈ Icc (0 : ℝ) 1) (hpv : ∀ z, p z ≤ v) (z₀ n : ℕ) :
     ∫ ω, (process p U z₀ n ω : ℝ) ∂μ ≤ z₀ * (1 + v) ^ n := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   have h1v : (0 : ℝ) < 1 + v := by linarith [hv.1]
   have hmean := scaledCount_mean hU hv z₀ n
   unfold scaledCount at hmean
@@ -875,11 +881,12 @@ Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in rea
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, Eqs. (11)–(12) (the
 martingale difference `ε_n` and its conditional variance),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem integral_sq_process_succ_sub_le [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+theorem integral_sq_process_succ_sub_le (hU : IsUniformArray U μ)
     {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (z₀ n : ℕ) :
     ∫ ω, ((process p U z₀ (n + 1) ω : ℝ) -
         process p U z₀ n ω * (1 + p (process p U z₀ n ω))) ^ 2 ∂μ ≤
       (∫ ω, (process p U z₀ n ω : ℝ) ∂μ) / 4 := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   let A : ℕ → Set Ω := fun z => process p U z₀ n ⁻¹' {z}
   have hAp : ∀ z, MeasurableSet[pastSigma U n] (A z) := measurableSet_fiber p z₀ n
   have hAm : ∀ z, MeasurableSet (A z) := fun z => pastSigma_le hU n _ (hAp z)
@@ -932,11 +939,12 @@ Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in rea
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, Eqs. (11)–(12) (the
 martingale difference `ε_n` and its conditional variance),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem integral_abs_process_succ_sub_le [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+theorem integral_abs_process_succ_sub_le (hU : IsUniformArray U μ)
     {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (z₀ n : ℕ) :
     ∫ ω, |(process p U z₀ (n + 1) ω : ℝ) -
         process p U z₀ n ω * (1 + p (process p U z₀ n ω))| ∂μ ≤
       √((∫ ω, (process p U z₀ n ω : ℝ) ∂μ) / 4) := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   have key : ∀ f : Ω → ℝ, MemLp f 2 μ → (∫ ω, |f ω| ∂μ) ^ 2 ≤ ∫ ω, f ω ^ 2 ∂μ := by
     intro f hf
     have hf' : MemLp (fun ω => |f ω|) 2 μ := hf.norm
@@ -1203,9 +1211,10 @@ variables uniform on `[0, 1]` under a probability measure `μ`, and let `0 < v �
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem memLp_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {v : ℝ}
-    (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : MemLp (linearLimit v U z₀) 2 μ :=
-  (linearLimit_facts hU hv hv₁ z₀).1
+theorem memLp_linearLimit (hU : IsUniformArray U μ) {v : ℝ}
+    (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : MemLp (linearLimit v U z₀) 2 μ := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
+  exact (linearLimit_facts hU hv hv₁ z₀).1
 
 /-- **Almost sure convergence of the normalized constant-probability process.** Let `U` be an
 array of independent variables uniform on `[0, 1]` under a probability measure `μ`, and let
@@ -1215,11 +1224,12 @@ array of independent variables uniform on `[0, 1]` under a probability measure `
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem ae_tendsto_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {v : ℝ}
+theorem ae_tendsto_linearLimit (hU : IsUniformArray U μ) {v : ℝ}
     (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) :
     ∀ᵐ ω ∂μ, Tendsto (fun n => (process (fun _ => v) U z₀ n ω : ℝ) / (1 + v) ^ n) atTop
-      (𝓝 (linearLimit v U z₀ ω)) :=
-  (linearLimit_facts hU hv hv₁ z₀).2.2
+      (𝓝 (linearLimit v U z₀ ω)) := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
+  exact (linearLimit_facts hU hv hv₁ z₀).2.2
 
 /-- **`L¹` convergence of the normalized constant-probability process.** Let `U` be an array of
 independent variables uniform on `[0, 1]` under a probability measure `μ`, and let `0 < v ≤ 1`.
@@ -1229,10 +1239,11 @@ Then `∫ |process (fun _ ↦ v) U z₀ n / (1 + v) ^ n - linearLimit v U z₀| 
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem tendsto_integral_abs_sub_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+theorem tendsto_integral_abs_sub_linearLimit (hU : IsUniformArray U μ)
     {v : ℝ} (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) :
     Tendsto (fun n => ∫ ω, |(process (fun _ => v) U z₀ n ω : ℝ) / (1 + v) ^ n -
       linearLimit v U z₀ ω| ∂μ) atTop (𝓝 0) := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   have hm := scaledCount_martingale hU ⟨hv.le, hv₁⟩ z₀
   have hUi := scaledCount_uniformIntegrable hU hv hv₁ z₀
   have hEq : linearLimit v U z₀ =ᵐ[μ] (rowFiltration hU).limitProcess (scaledCount v U z₀) μ :=
@@ -1262,9 +1273,10 @@ uniform on `[0, 1]` under a probability measure `μ`, and let `0 < v ≤ 1`. The
 Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
 when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
 https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem linearLimit_nonneg [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
-    {v : ℝ} (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : 0 ≤ᵐ[μ] linearLimit v U z₀ :=
-  (linearLimit_facts hU hv hv₁ z₀).2.2.mono fun ω h =>
+theorem linearLimit_nonneg (hU : IsUniformArray U μ)
+    {v : ℝ} (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : 0 ≤ᵐ[μ] linearLimit v U z₀ := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
+  exact (linearLimit_facts hU hv hv₁ z₀).2.2.mono fun ω h =>
     le_of_tendsto_of_tendsto' tendsto_const_nhds h fun n => scaledCount_nonneg hv.le z₀ n ω
 
 end LinearLimitConvergence
@@ -1672,10 +1684,11 @@ private lemma limitLaw_one_atomless [IsProbabilityMeasure μ] (hU : IsUniformArr
   exact noAtoms_of_binary_fixed_law ν hv hv₁ hν hnondeg (limitLaw_one_atom_eq hU hv hv₁.le) x
 
 -- The three properties used to transport the normalized limit through increasing maps.
-lemma linearLimit_properties [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+lemma linearLimit_properties (hU : IsUniformArray U μ)
     {v : ℝ} (hv : 0 < v) (hv₁ : v < 1) {z₀ : ℕ} (hz₀ : 1 ≤ z₀) :
     MemLp (linearLimit v U z₀) 2 μ ∧ (∀ᵐ ω ∂μ, 0 < linearLimit v U z₀ ω) ∧
       ∀ x : ℝ, μ {ω | linearLimit v U z₀ ω = x} = 0 := by
+  have : IsProbabilityMeasure μ := hU.indep.isProbabilityMeasure
   have hW := (linearLimit_facts hU hv hv₁.le z₀).1
   have hAtoms : ∀ x : ℝ, μ {ω | linearLimit v U z₀ ω = x} = 0 := by
     intro x
