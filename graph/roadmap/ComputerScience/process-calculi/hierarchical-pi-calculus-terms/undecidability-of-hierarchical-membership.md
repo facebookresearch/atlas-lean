@@ -1,8 +1,8 @@
-# The termination reduction for hierarchical π-term membership
+# Membership in the hierarchical fragment of the π-calculus is undecidable
 
-The target of D'Osualdo and Ong's Theorem 4 is undecidability of membership in the hierarchical fragment. The only input is the finite syntax tree of a plain monadic π-term $P$ from §2.1. Both a guarded choice and the body of a replication are nonempty sums of prefixed terms, possibly just one. The inactive process $0$ and free channels are allowed. In the [Channel name in the π-calculus](../calculus/the-calculus-syntax-substitution-structural-cong/name.md) representation, a free channel carries its natural number and each bound occurrence points to an enclosing input or restriction binder by its index, starting at zero for the nearest binder.
+No algorithm halts on every plain monadic π-term $P$ from §2.1 of D'Osualdo and Ong and correctly decides whether $P$ is hierarchical, as Definition 7 defines it ([Hierarchical terms](hierarchical.md)); this is their Theorem 4.
 
-The membership question in Definition 7 asks whether there are a finite forest $\mathcal T$ of base types and a consistent annotation of the semantics of $P$ for which every reachable annotated term is $\mathcal T$-compatible. This includes the initial term, whose erasure must be $P$. Neither the forest nor an annotation is given as input. In §3, a consistent annotation of a transition $P\to Q$ is a choice function that, given an annotation of $P$, returns an annotation of $Q$ to which it reduces; the labels of active restrictions are preserved.
+The only input is the finite syntax tree of $P$. Both a guarded choice and the body of a replication are nonempty sums of prefixed terms, possibly just one. The inactive process $0$ and free channels are allowed. In the [Channel name in the π-calculus](../calculus/the-calculus-syntax-substitution-structural-cong/name.md) representation, a free channel carries its natural number and each bound occurrence points to an enclosing input or restriction binder by its index, starting at zero for the nearest binder. Neither a forest of base types nor an annotation is given as input.
 
 ## Depends on
 
@@ -14,9 +14,6 @@ The membership question in Definition 7 asks whether there are a finite forest $
 - [Annotated π-terms](proc.md)
 - [Type erasure](erase.md)
 - [Reduction](reduces.md)
-- [Re-annotation of active restrictions](reannot.md)
-- [Consistent annotations](consistent-annotation.md)
-- [Step](step.md)
 - [`𝒯`-compatibility](tcompatible.md)
 - [Hierarchical terms](hierarchical.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -24,13 +21,13 @@ The membership question in Definition 7 asks whether there are a finite forest $
 ## Proof depends on
 
 - [Undecidability of termination for unrestricted π-terms](unrestricted-pi-termination.md)
-- [Annotation lifting for terminating π-terms](terminating-terms-are-hierarchical.md)
+- [Terminating π-terms are hierarchical](terminating-terms-are-hierarchical.md)
 - [Depth-bounded terms](depth-bounded.md)
 - [Termination on depth-bounded π-terms is decidable](depth-bounded-termination.md)
 
 ## Expansion
 
-Fix the domain of the annotation choices in the membership predicate. Before using Lemma 1 by contraposition, prove that the reachable-state lifting for terminating inputs supplies exactly the witness required by that predicate. For the same predicate prove the depth bound of Theorem 3 by lifting every finite reduction sequence.
+Prove Lemma 1 for Definition 7 as stated in [Hierarchical terms](hierarchical.md) before using it by contraposition. For the same definition prove the depth bound of Theorem 3 by lifting every finite reduction sequence.
 
 Use a common computable encoding for the three decision problems. Establish both termination prerequisites for the same reduction semantics before applying the reduction, with the depth-bounded procedure used only on inputs satisfying its promise.
 

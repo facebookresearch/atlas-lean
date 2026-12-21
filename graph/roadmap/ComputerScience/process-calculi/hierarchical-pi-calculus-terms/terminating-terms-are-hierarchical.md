@@ -1,12 +1,13 @@
-# Annotation lifting for terminating π-terms
+# Terminating π-terms are hierarchical
 
-The role of Lemma 1 in D'Osualdo and Ong's membership argument is to supply a hierarchy for a terminating plain π-term $P$. The issue is to lift its reductions from one initial annotation of $P$, keeping all the annotated states reached in this way compatible with a single finite forest of base types.
+Every terminating plain π-term is hierarchical (D'Osualdo and Ong, Lemma 1). That is, if a plain π-term $P$ terminates, then there are a finite forest $\mathcal T$ of base types, an annotation $A_0$ of $P$ and a consistent annotation of the semantics such that every annotated term reachable from $A_0$ is $\mathcal T$-compatible, as Definition 7 asks ([Hierarchical terms](hierarchical.md)).
 
 ## Depends on
 
 - [Plain π-terms](term.md)
 - [Reduction](reduces.md)
 - [Termination of a plain π-term](termination-of-plain-pi-terms.md)
+- [Hierarchical terms](hierarchical.md)
 - [A forest of base types](hierarchy.md)
 - [Annotated π-terms](proc.md)
 - [Type erasure](erase.md)
@@ -20,7 +21,7 @@ The role of Lemma 1 in D'Osualdo and Ong's membership argument is to supply a hi
 
 ## Expansion
 
-Specify an initial annotation $A_0$ erasing to $P$ and choices on the states reachable from $A_0$ by those choices. For each such $A$ and each plain reduction $\operatorname{erase}(A)\to Q$, require an annotated step $A\to B$ with $\operatorname{erase}(B)=Q$. Prove that the choices preserve the labels of surviving active restrictions and that they respect folding as well as unfolding guarded replication. In §3 the choice function of a consistent annotation takes an annotation of the source term of each transition, while the proof of Lemma 1 builds annotations only along the reachable terms: fix which annotations the choice function must accept before this lifting is used as a witness for Definition 7.
+Specify an initial annotation $A_0$ erasing to $P$ and choices on the states reachable from $A_0$ by those choices. For each such $A$ and each plain reduction $\operatorname{erase}(A)\to Q$, require an annotated step $A\to B$ with $\operatorname{erase}(B)=Q$ up to structural congruence. Prove that the choices preserve the labels of surviving active restrictions. The choice function of a consistent annotation takes an annotation of the source term of each transition, while the proof of Lemma 1 builds annotations only along the reachable terms: extend the choices made along the reachable terms to such a function.
 
 Establish finite branching modulo structural congruence and finiteness of the computation tree for terminating inputs. Construct a finite order of labels and verify compatibility at every reached state, including $A_0$.
 

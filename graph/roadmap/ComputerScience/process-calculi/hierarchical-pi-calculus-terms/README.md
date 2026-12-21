@@ -2,7 +2,7 @@
 
 Depth-bounded and hierarchical fragments of the pi-calculus, defined by the shape of their communication topologies, and the undecidability of membership and reachability.
 
-The membership argument follows an earlier argument for depth-boundedness that D'Osualdo and Ong attribute to Meyer. To use verification procedures for the fragment one needs evidence that the input belongs to it. Type inference for a term in normal form gives a decidable sufficient test for hierarchy, not a decision procedure for membership (D'Osualdo and Ong, [On Hierarchical Communication Topologies in the π-calculus](https://doi.org/10.1007/978-3-662-49498-1_7), ESOP 2016, read as [arXiv:1601.01725v2](https://arxiv.org/abs/1601.01725v2): §3, p. 13, and §6, Theorem 7, p. 22).
+The membership argument follows an earlier argument for depth-boundedness that D'Osualdo and Ong attribute to Meyer. To use verification procedures for the fragment one needs evidence that the input belongs to it. Type inference for a term in normal form gives a decidable sufficient test for hierarchy, not a decision procedure for membership (D'Osualdo and Ong, [On Hierarchical Communication Topologies in the π-calculus](https://doi.org/10.1007/978-3-662-49498-1_7), ESOP 2016, read as [arXiv:1601.01725v2](https://arxiv.org/abs/1601.01725v2): §3, p. 13; §4, p. 13; §5, Theorems 5 and 6, pp. 20–21; and §6, Theorem 7, p. 22).
 
 - [Prefixes](prefix.md)
 - [Annotated π-terms](proc.md)
@@ -38,6 +38,6 @@ The membership argument follows an earlier argument for depth-boundedness that D
 - [A finite reachability tree test for infinite runs](finite-reachability-tree-test.md)
 - [Termination on depth-bounded π-terms is decidable](depth-bounded-termination.md)
 - [Undecidability of termination for unrestricted π-terms](unrestricted-pi-termination.md)
-- [Annotation lifting for terminating π-terms](terminating-terms-are-hierarchical.md)
-- [The termination reduction for hierarchical π-term membership](undecidability-of-hierarchical-membership.md)
+- [Terminating π-terms are hierarchical](terminating-terms-are-hierarchical.md)
+- [Membership in the hierarchical fragment of the π-calculus is undecidable](undecidability-of-hierarchical-membership.md)
 - [Reachability for hierarchical pi-calculus terms is undecidable](reachability-for-hierarchical-terms-undecidable.md)
