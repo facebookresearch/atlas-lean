@@ -50,4 +50,6 @@ A good expansion links:
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=124), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.62) and Theorem 3.9, printed p. 112, for the Borel transform convention $F(z)=\int(t-z)^{-1}\,d\mu(t)$ of a finite Borel measure.
 
-- C. de Boor, *Divided differences*, Surveys in Approximation Theory **1** (2005), 46–69 (arXiv:math/0502036): Proposition 7, p. 48, for Newton form and symmetry; Definition 37 and (39), p. 59, for confluent differences and their values on a reciprocal linear factor; (49)–(51), pp. 62–63, for the scalar identity and exact remainder. Here these formulas are integrated against the measure; the endpoint bounds and both equality cases are derived here.
+- C. de Boor, *Divided differences*, Surveys in Approximation Theory **1** (2005), 46–69 (arXiv:math/0502036): Proposition 7, p. 48, for Newton form and symmetry; Definition 37 and (39), p. 59, for confluent differences and their values on a reciprocal linear factor; (49)–(51), pp. 62–63, for the scalar identity and exact remainder.
+
+The main result here is the integrated Cauchy-transform formula, its sharp endpoint bounds and both equality cases. The main result is derived here.
