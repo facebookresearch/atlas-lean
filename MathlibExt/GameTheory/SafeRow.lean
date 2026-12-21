@@ -32,9 +32,10 @@ player minimizes. Row zero receives $a$ against column zero, row one receives $b
 column one, and the off-diagonal entries of these rows are zero. Row two receives $c$ against
 either column.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 2.5, p. 50, supplies the table with diagonal
-prizes 3 and constant payment 2. The family parameterized by three real payoffs is defined here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (Exercise 2.5, p. 50)][karlin2016alive].
+
+The exercise supplies the table with diagonal prizes 3 and constant payment 2; the family
+parameterized by three real payoffs is defined here. -/
 def game (a b c : ℝ) : Matrix (Fin 3) (Fin 2) ℝ := !![a, 0; 0, b; c, c]
 
 private theorem row0 (a b c : ℝ) (x : StdSimplex ℝ (Fin 3)) :
@@ -83,10 +84,11 @@ safe prize is any real $c$, the value is $V=\max(c,ab/(a+b))$. A row lottery is 
 and only if it earns exactly $V$ against each pure column. A column lottery with probability
 $q$ of its first action is optimal exactly when $1-V/b\le q\le V/a$, subject to $0\le q\le1$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 2.5, p. 50, asks for all optimal strategies with
-prizes $(3,3,2)$. The formula for arbitrary positive diagonal prizes and arbitrary real safe
-payoff, including equality at the switching threshold, is proved here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (Exercise 2.5, p. 50)][karlin2016alive].
+
+The exercise asks for all optimal strategies with prizes $(3,3,2)$; the formula for arbitrary
+positive diagonal prizes and arbitrary real safe payoff, including equality at the switching
+threshold, is proved here. -/
 theorem optimal_lotteries (a b c : ℝ) (ha : 0 < a) (hb : 0 < b)
     (x : StdSimplex ℝ (Fin 3)) (y : StdSimplex ℝ (Fin 2)) :
     let V := max (a * b / (a + b)) c
@@ -140,10 +142,12 @@ game with rows $(3,0),(0,3),(2,2)$, the row player uniquely optimizes by choosin
 The value is two, and a column lottery is optimal precisely when its probability of the first
 column lies between $1/3$ and $2/3$, including both endpoints. No pure column is optimal.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 2.5, p. 50, gives this matrix and asks for all
-optimizers; Exercise 2.8, p. 51, asks for an example with a unique pure optimum on one side
-and only mixed optima on the other. The value, exact interval and uniqueness are proved here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (Exercise 2.5, p. 50; Exercise 2.8,
+p. 51)][karlin2016alive].
+
+Exercise 2.5 gives this matrix and asks for all optimizers; Exercise 2.8 asks for an example with
+a unique pure optimum on one side and only mixed optima on the other. The value, exact interval
+and uniqueness are proved here. -/
 theorem three_prize_solution (x : StdSimplex ℝ (Fin 3)) (y : StdSimplex ℝ (Fin 2)) :
     matrixGameValue (game 3 3 2) = 2 ∧ (IsMaximinStrategy (game 3 3 2) x ↔ x = .single 2) ∧
       (IsMinimaxStrategy (game 3 3 2) y ↔ 1 / 3 ≤ y.weights 0 ∧ y.weights 0 ≤ 2 / 3) := by
