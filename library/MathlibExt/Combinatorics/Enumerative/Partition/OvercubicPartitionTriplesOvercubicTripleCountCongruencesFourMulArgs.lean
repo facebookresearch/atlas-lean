@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
-import MathlibExt.Combinatorics.Enumerative.Partition.GaussThetaEulerProduct
+public import MathlibExt.Combinatorics.Enumerative.Partition.GaussThetaEulerProduct
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 import MathlibExt.NumberTheory.SquareModEight
 import Mathlib.Tactic.LinearCombination
@@ -38,10 +38,14 @@ namespace MetaMathlibExt
 
 local notation "𝔣" => qEulerProduct
 
-private noncomputable def squareSeries : ℤ⟦X⟧ :=
+/-- **Signed square series.** The power series $\sum_{m\ge1}(-1)^m q^{m^2}$ with integer
+coefficients. -/
+noncomputable def squareSeries : ℤ⟦X⟧ :=
   positiveUnilateralSeries (fun m => m ^ 2) (fun m => (-1 : ℤ) ^ m)
 
-private lemma theta_denominator :
+/-- **Inverse of the overcubic triple series.** With $S=\sum_{m\ge1}(-1)^mq^{m^2}$, the product
+$(1+2S(q))^3(1+2S(q^2))^3$ times the generating series of overcubic partition triples is $1$. -/
+lemma theta_denominator :
     ((1 + 2 * squareSeries) ^ 3 *
       (1 + 2 * expand 2 two_ne_zero squareSeries) ^ 3) * overcubicTripleSeries = 1 := by
   have h₁ : 𝔣 1 ^ 2 = 𝔣 2 * (1 + 2 * squareSeries) := by
@@ -74,7 +78,9 @@ private lemma theta_denominator :
       ring
     _ = 𝔣 4 ^ 3 * 1 := by simpa using hg
 
-private lemma square_support (n : ℕ) (h : coeff n squareSeries ≠ 0) :
+/-- **Support of the signed square series.** A nonzero coefficient of $q^n$ in
+`squareSeries` occurs only when $n=m^2$ for some $m>0$. -/
+lemma square_support (n : ℕ) (h : coeff n squareSeries ≠ 0) :
     ∃ m : ℕ, 0 < m ∧ m ^ 2 = n := by
   simp only [squareSeries, positiveUnilateralSeries, coeff_mk] at h
   obtain ⟨m, hm, he⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
@@ -82,7 +88,9 @@ private lemma square_support (n : ℕ) (h : coeff n squareSeries ≠ 0) :
   by_contra hn
   simp [hn] at he
 
-private lemma expanded_square_support (k n : ℕ) (hk : k ≠ 0)
+/-- **Support of an expanded signed square series.** A nonzero coefficient of $q^n$ in
+`squareSeries` with $q$ replaced by $q^k$, $k\ne0$, occurs only when $n=km^2$ for some $m>0$. -/
+lemma expanded_square_support (k n : ℕ) (hk : k ≠ 0)
     (h : coeff n (expand k hk squareSeries) ≠ 0) :
     ∃ m : ℕ, 0 < m ∧ k * m ^ 2 = n := by
   have hd : k ∣ n := by
@@ -120,7 +128,9 @@ private lemma norm_div_four (x y r : ℕ) (h : x ^ 2 + 2 * y ^ 2 = 4 * r) :
   obtain ⟨b, rfl⟩ := hy
   exact ⟨a, b, by nlinarith [h]⟩
 
-private lemma no_norm_five_seven (n : ℕ) (hn : n % 8 = 5 ∨ n % 8 = 7) :
+/-- **No representation by $x^2+2y^2$ in two classes modulo eight.** If $n\equiv5$ or
+$n\equiv7\pmod8$, then $n\ne x^2+2y^2$ for all natural numbers $x$ and $y$. -/
+lemma no_norm_five_seven (n : ℕ) (hn : n % 8 = 5 ∨ n % 8 = 7) :
     ∀ x y : ℕ, x ^ 2 + 2 * y ^ 2 ≠ n := by
   intro x y h
   have hx := Nat.sq_mod_eight x
@@ -173,7 +183,9 @@ private lemma reduced_series_mod_sixteen :
       linear_combination (6 * a * b + 5 * a * b ^ 2 + 5 * a ^ 2 * b +
         4 * a ^ 2 * b ^ 2) * sixteen_zero
 
-private lemma square_coefficient_even (F : ℤ⟦X⟧) (n : ℕ)
+/-- **Even coefficients of a square.** For an integer power series $F$, if the coefficient of
+$q^n$ in $F(q^2)$ vanishes, then the coefficient of $q^n$ in $F^2$ is even. -/
+lemma square_coefficient_even (F : ℤ⟦X⟧) (n : ℕ)
     (h : coeff n (expand 2 two_ne_zero F) = 0) :
     ∃ u : ℤ, coeff n (F ^ 2) = 2 * u := by
   let f := map (Int.castRingHom (ZMod 2)) F
@@ -411,7 +423,8 @@ private lemma shifted_expand_coefficient (F : (ZMod 2)⟦X⟧) (p r n : ℕ) (hp
     coeff (p * n + r) (X ^ r * expand p hp F) = coeff n F := by
   rw [coeff_X_pow_mul, coeff_expand_mul]
 
-private lemma square_frobenius (F : (ZMod 2)⟦X⟧) : F ^ 2 = expand 2 two_ne_zero F := by
+/-- **Squaring modulo two.** For a power series $F$ over $\mathbb Z/2$, $F^2=F(q^2)$. -/
+lemma square_frobenius (F : (ZMod 2)⟦X⟧) : F ^ 2 = expand 2 two_ne_zero F := by
   simpa using (FiniteField.PowerSeries.expand_card F).symm
 
 private lemma norm_two_dissection :
@@ -609,7 +622,10 @@ private lemma cube_eightyOne_recurrence (n : ℕ) :
     triangular_nine_one, cube_nine_three, ← add_assoc, ← two_mul,
     show (2 : ZMod 2) = 0 from rfl, zero_mul, zero_add]
 
-private lemma count_zero_of_no_norm (n : ℕ)
+/-- **Overcubic triples at non-norms.** If $n$ is not of the form $x^2+2y^2$ with natural
+numbers $x$ and $y$, then the number of overcubic partition triples of $n$ is divisible by
+$16$. -/
+lemma count_zero_of_no_norm (n : ℕ)
     (h : ∀ x y : ℕ, x ^ 2 + 2 * y ^ 2 ≠ n) :
     overcubicTripleCount n ≡ 0 [ZMOD 16] := by
   have hn : n ≠ 0 := fun hn => h 0 0 (by simp [hn])
