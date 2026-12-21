@@ -15,10 +15,15 @@ import Mathlib.Tactic
 /-!
 # Joint strict minima of neighboring priority tests
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.2(1), p. 122. Vadhan asks for a spectral upper bound on independence number. The
-random-priority construction, including ties and overlapping neighborhoods, and its pair counts
-are proved here.
+The selection rule is the selection step of Luby's maximal independent set algorithm:
+M. Luby, *A simple parallel algorithm for the maximal independent set problem*, SIAM Journal on
+Computing 15 (1986), no. 4, 1036–1053 (not read; unverified).
+
+Related reading, not a source for these results: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), §4.5, Problem 4.2(1), p. 122, asks for a spectral upper bound on the
+independence number.
 -/
 
 @[expose] public section
@@ -30,9 +35,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 an ordered finite alphabet. A vertex is selected only if its priority is strictly smaller
 than every neighbor's. A tie with even one neighbor prevents selection.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.2(1), p. 122. Vadhan describes an independent set as a vertex subset without an
-internal edge. These priority comparisons define a particular vertex-selection rule. -/
+Source: the selection step of Luby's maximal independent set algorithm, M. Luby, *A simple
+parallel algorithm for the maximal independent set problem*, SIAM Journal on Computing 15
+(1986), no. 4, 1036–1053 (not read; unverified). -/
 @[reducible] def chosen {q : ℕ} (N : V → Finset V) (p : V → Fin q) (x : V) := ∀ j ∈ N x,p x < p j
 
 /-- **Joint strict minima with shared neighbors and finite priority ties.** In a
@@ -42,11 +47,7 @@ fix their priorities $a,b$. Each exclusive neighbor must exceed its own mark's p
 each common neighbor must exceed both. The exact number of full assignments in this joint
 event is the product of the allowed counts displayed below. Unconstrained vertices have
 all $q$ choices. Summing over the two priorities counts the joint event without prescribing
-them. For positive $q$, dividing by $q^{|V|}$ gives its probability.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.2(1), p. 122. Vadhan asks for an independence-number bound from spectral
-expansion. The finite priority selection and pair counts here are proved here. -/
+them. For positive $q$, dividing by $q^{|V|}$ gives its probability. -/
 theorem joint (q : ℕ) (N : V → Finset V) (loop : ∀ i, i ∉ N i) (sym : ∀ i j, j ∈ N i ↔ i ∈ N j)
     (x y : V) (ne : x ≠ y) :
     (∀ p : V → Fin q,y ∈ N x → ¬(chosen N p x ∧ chosen N p y)) ∧
