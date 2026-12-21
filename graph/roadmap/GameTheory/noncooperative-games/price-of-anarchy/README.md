@@ -37,3 +37,4 @@
 - [Equilibrium classes order the prices of anarchy, with a pure Nash equilibrium](exists-is-price-of-anarchy-chain.md)
 - [Equilibrium classes order the prices of anarchy](equilibrium-classes-order-the-prices-of-anarchy.md)
 - [Robust price of anarchy along the equilibrium chain](exists-is-price-of-anarchy-chain-le.md)
+- [Shared Channel](shared-channel/README.md)
