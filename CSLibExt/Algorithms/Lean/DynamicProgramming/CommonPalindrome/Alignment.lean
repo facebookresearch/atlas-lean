@@ -38,7 +38,8 @@ abbrev Pos (n m : ℕ) := Fin n × Fin m
 Source: order of selected symbols in both subsequence embeddings. -/
 def Before {n m} (p q : Pos n m) := p.1 < q.1 ∧ p.2 < q.2
 
-instance {n m} (p q : Pos n m) : Decidable (Before p q) := inferInstanceAs (Decidable (_ ∧ _))
+instance instDecidableBefore {n m} (p q : Pos n m) : Decidable (Before p q) :=
+  inferInstanceAs (Decidable (_ ∧ _))
 
 /-- **Four-sided open subproblem.** `none` denotes both complete words; otherwise only
 pairs strictly between the two matched endpoint pairs are eligible.
@@ -53,7 +54,7 @@ def Inside {n m} : Window n m → Pos n m → Prop
   | none,_ => True
   | some (a,b),p => Before a p ∧ Before p b
 
-instance {n m} (b : Window n m) (p : Pos n m) : Decidable (Inside b p) := by
+instance instDecidableInside {n m} (b : Window n m) (p : Pos n m) : Decidable (Inside b p) := by
   cases b with | none => exact isTrue trivial | some b => exact inferInstanceAs (Decidable (_ ∧ _))
 
 /-- **Read a chain at its original positions in the first word.** Valid witnesses spell
