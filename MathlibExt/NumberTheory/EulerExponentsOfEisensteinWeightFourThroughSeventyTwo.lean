@@ -19,6 +19,7 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace OnoEulerExponents
 open PowerSeries Finset
+/-- Formal power series in $q$ with integer coefficients. -/
 public abbrev S := PowerSeries ℤ
 private def chooseZ (x : ℤ) : ℕ → ℤ
   | 0 => 1
@@ -31,6 +32,9 @@ private lemma cz (x : ℤ) (n : ℕ) : chooseZ x n=Ring.choose x n := by
     rw [Nat.choose_succ_self_right,show n.succ-n=1 by omega,Ring.choose_one_right,
       nsmul_eq_mul,Nat.cast_succ] at e
     rw [chooseZ,ih,←e,Int.mul_ediv_cancel_left _ (by omega)]
+/-- The power series $(1-q^{j+1})^x$ for an integer exponent $x$, from Mathlib's `binomialSeries`.
+The main theorem shows that it agrees with the ordinary power for natural $x$ and is additive in
+$x$. -/
 public noncomputable def factor (j : ℕ) (x : ℤ) : S :=
   expand (j+1) (by omega) ((rescale (-1:ℤ)) (binomialSeries ℤ x))
 private lemma natural (j x : ℕ) : factor j (x:ℤ)=(1-X^(j+1))^x := by
@@ -39,6 +43,7 @@ private lemma addition (j : ℕ) (x y : ℤ) : factor j (x+y)=factor j x*factor 
 private def cf (j : ℕ) (x : ℤ) (n : ℕ) := if j+1∣n then (-1:ℤ)^(n/(j+1))*chooseZ x (n/(j+1)) else 0
 private lemma cfEq (j : ℕ) (x : ℤ) (n : ℕ) : coeff n (factor j x)=cf j x n := by
   simp [factor,cf,coeff_expand,coeff_rescale,cz]
+/-- The product $\prod_{j<k}(1-q^{j+1})^{c(j)}$. -/
 public noncomputable def partialProd (c : ℕ → ℤ) : ℕ → S
   | 0 => 1
   | j+1 => factor j (c j)*partialProd c j
@@ -87,6 +92,8 @@ private lemma determined (a b : ℕ → ℤ) (e : ∀ n:Fin 73,coeff n.val (part
       exact ⟨by simp only [partialProd,s,now],fun i hi => if t:i=k then t ▸ now else old i
         (by omega)⟩
   exact fun i => (h 72 le_rfl).2 i.val i.isLt
+/-- The weight-four Eisenstein series $E_4=1+240\sum_{n\ge1}\sigma_3(n)q^n$, as a formal integer
+power series. -/
 public noncomputable def eisenstein : S :=
   PowerSeries.mk (fun n => if n=0 then 1 else 240*((ArithmeticFunction.sigma 3 n : ℕ) : ℤ))
 -- A computable mirror of `σ 3`, for kernel evaluation of the coefficient table.
@@ -224,6 +231,8 @@ private def large46 : ℤ := (((1953652959299329628*10^50
     +98031006880066233288873936124385463446414443830202)*10^50
     +44158451632485709425056543612635032729712086124109)*10^50
     +40950395018849135819050350117683777861174597066760)
+/-- The table of the seventy-two integers $c(1),\dots,c(72)$: `exponents j` is $c(j+1)$, the
+exponent of $1-q^{j+1}$ (and $0$ beyond the table). -/
 public def exponents (j : ℕ) := (#[-240,26760,-4096240,708938760,-130880766192,25168873498760,
     -4978357936128240,
     1005225129317834760,-206195878414962688240,42824436296045618358408,
