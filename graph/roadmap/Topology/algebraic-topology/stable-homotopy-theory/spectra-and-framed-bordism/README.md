@@ -15,6 +15,8 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [The assembly criterion for dualizability](assembly-criterion-for-dualizability.md)
 - [Spanier–Whitehead duality for finite spectra](spanier-whitehead-duality.md)
 - [Framed bordism ring](framed-bordism-ring.md)
+- [The one-point compactification of a real vector space as a sphere](one-point-vector-space-sphere.md)
+- [Properness of projection along a compact factor](proper-compact-projection.md)
 - [Pontryagin–Thom isomorphism for framed cobordism](pontryagin-thom-framed-bordism.md)
 - [Additivity of the homotopy category of spectra](additivity-homotopy-category-spectra.md) — finite biproducts and the canonical group law on maps.
 - [Distinguished triangles of spectra](distinguished-triangles-of-spectra.md) — the cofiber diagram and its connecting map.
