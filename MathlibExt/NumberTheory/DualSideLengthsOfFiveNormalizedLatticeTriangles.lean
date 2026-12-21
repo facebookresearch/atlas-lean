@@ -117,9 +117,10 @@ The lengths $1,2,3$ are self-dual. Each case occurs. Dual lengths are computed b
 differences between consecutive primitive side steps and then the gcd of their coordinates.
 
 Source: Bjorn Poonen and Fernando Rodriguez-Villegas, [Lattice polygons and the number 12](https://math.mit.edu/~poonen/papers/lattice12.pdf#page=3),
-§2 p. 1 and §5 pp. 3–4. The authors ask to pair the polygons of their Figure 2 with their
-duals. The reduction of arbitrary legal triangles to the form above, the equivalence of the
-determinant condition with legality, and the pairing up to equivalence are not proved here. -/
+authors' version dated May 12, 1999, §2 p. 1 and §5 pp. 3–4. The authors ask to pair the
+polygons of their Figure 2 with their duals. The reduction of arbitrary legal triangles to the
+form above, the equivalence of the determinant condition with legality, and the pairing up to
+equivalence are not proved here. -/
 public theorem dual_side_lengths_of_five_normalized_lattice_triangles :
     let sort3 (a b c : ℕ) : List ℕ :=
       [min a (min b c), max (min a b) (min (max a b) c), max a (max b c)]
