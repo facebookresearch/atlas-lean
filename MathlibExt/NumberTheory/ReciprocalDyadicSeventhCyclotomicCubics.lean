@@ -24,7 +24,7 @@ private abbrev Z := ℤ_[2]
 private abbrev K := ℚ_[2]
 private noncomputable abbrev f {R : Type*} [CommRing R] (u v : R) : R[X] :=
   X^3-C u*X^2+C v*X-1
-private lemma mon {R : Type*} [CommRing R] [Nontrivial R] (u v : R) : (f u v).Monic := by
+private lemma mon {R : Type*} [CommRing R] (u v : R) : (f u v).Monic := by
   dsimp only [f]; monicity!
 private lemma deg {R : Type*} [CommRing R] [Nontrivial R] (u v : R) : (f u v).natDegree=3 := by
   dsimp only [f]; compute_degree!
@@ -58,7 +58,7 @@ private lemma liftIrred (u v : Z) (H : toZMod u ≠ toZMod v) : Irreducible (f (
   have Q := (mon u v).irreducible_iff_irreducible_map_fraction_map (K:=K) |>.mp
     (Polynomial.Monic.irreducible_of_irreducible_map toZMod _ (mon u v) M)
   simpa [f] using Q
-private lemma product {R : Type*} [Field R] [CharZero R] (u : R) (H : u ^ 2 + u + 2 = 0) :
+private lemma product {R : Type*} [Field R] (u : R) (H : u ^ 2 + u + 2 = 0) :
     cyclotomic 7 R=f u (-1-u)*f (-1-u) u := by
   let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
   rw [cyclotomic_prime]; simp only [Finset.sum_range_succ]; dsimp only [f]
