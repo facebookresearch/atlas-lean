@@ -65,8 +65,12 @@ assumption about the randomized routine.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, Theorem 7.10, p. 122, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The source takes a majority over repeated trials. The first-clinch count and its prefix
-characterization are derived here, with positions counted starting at one. -/
+The source takes a majority over repeated trials.
+
+The prefix characterization and the binomial factor are the classical negative binomial count:
+see the Wikipedia article "Negative binomial distribution", section "Probability mass function".
+The factor $2^{h-j}$ for the free suffix is derived here, with positions counted starting at one.
+-/
 theorem clock (b : Bool) (h j : Nat) (lim : j ≤ h) :
     let t := h+j
     let xs := (prefixes b h j).flatMap (fun u => (tails (h-j)).map (fun v => u++b::v))
