@@ -12,7 +12,7 @@ public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Logic.Relation
 import Mathlib.Tactic
 
-/-! # Scattered pair counts when each pass is a permutation -/
+/-! # Two-pass reading tables when each pass is a permutation -/
 
 @[expose] public section
 namespace DoublePhase
@@ -30,15 +30,16 @@ supplies ordered string positions. The comparison table is local. Defined here. 
 def pass {I : Type*} (r : I → I → Bool) := (∀ i, r i i = false) ∧
   (∀ i j, i ≠ j → r j i = !(r i j)) ∧ ∀ i j k, r i j = true → r j k = true → r i k = true
 
-/-- **The two-pass reading counts ordered scattered copies, not just their existence.**
-For distinct names there is always one cross-pass copy. Each of the two passes contributes
-one further copy exactly when its comparison is forward. The same formula gives one for a
-repeated name in a valid two-pass word, from its first occurrence to its second.
+/-- **The two-pass reading of an ordered pair.**
+For comparison tables $r,s$ and names $i,j$, the reading is $1+[r(i,j)]+[s(i,j)]$, where a
+true comparison counts one and a false one zero. Read as a double-occurrence word formed by
+the two passes, it is the number of ordered scattered copies of $ij$; that identification is
+not proved here.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions and subsequences, pp. 6–7,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies subsequences. The two-pass counting observation is local. Defined here. -/
+supplies subsequences. The two-pass reading is defined here. -/
 def reading {I : Type*} (r s : I → I → Bool) (i j : I) := 1 + (r i j).toNat + (s i j).toNat
 
 private theorem perms {I : Type*} [Finite I] (r : I → I → Bool) (hr : pass r) :
@@ -142,10 +143,10 @@ private theorem compare {I : Type*} (r s p q : I → I → Bool) (hr : pass r) (
   exact ⟨f,seam,funext (fun i => funext (fun j => (sel i j).1)),
     funext (fun i => funext (fun j => (sel i j).2))⟩
 
-/-- **Pair counts leave one pass switch per triangle-free disagreement component.**
-On a finite alphabet two permutation passes form one word. A third pair of passes is proposed.
-No three names have disagreements on all three comparisons between the reference passes. Then
-the proposed passes give exactly the same scattered pair counts if and only if they arise by
+/-- **The reading table leaves one pass switch per triangle-free disagreement component.**
+On a finite alphabet take two reference passes and a proposed pair of passes. No three names
+have disagreements on all three comparisons between the reference passes. Then the proposed
+passes give exactly the same `reading` table if and only if they arise by
 choosing one switch value per disagreement component. At names switched on, exchange the two
 passes' comparisons; at other names keep both. Isolated names have no observable switch. Every
 component selection actually gives two permutation lists, even if different components are
@@ -177,7 +178,7 @@ theorem phases {I : Type*} [Finite I] (r s p q : I → I → Bool) (hr : pass r)
 Two reference comparisons are strict permutation passes on the same finite alphabet. At each
 name choose a bit, equal at the endpoints of every pair where the passes disagree. Mixing
 the two passes in opposite directions with these bits yields strict passes, actual permutation
-lists, and the unchanged pair-count table. This construction does not need triangle-freeness.
+lists, and the unchanged `reading` table. This construction does not need triangle-freeness.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions and subsequences, pp. 6–7,
@@ -196,8 +197,8 @@ theorem realize {I : Type*} [Finite I] (r s : I → I → Bool) (hr : pass r) (h
   intro i j; cases bit:f i <;> simp [reading,bit]; omega
 
 /-- **Extra comparisons must hit every nontrivial disagreement component.**
-Two strict passes on a finite alphabet have triangle-free disagreements. In addition to every
-scattered pair count, the first-pass orientation is revealed on a prescribed menu of ordered
+Two strict passes on a finite alphabet have triangle-free disagreements. In addition to the
+whole `reading` table, the first-pass orientation is revealed on a prescribed menu of ordered
 pairs. These data identify both passes exactly if and only if, from every disputed pair's
 first endpoint, some measured disputed pair's first endpoint is reachable by disputed edges.
 A probe on an undisputed pair cannot replace a probe in an untouched component.
