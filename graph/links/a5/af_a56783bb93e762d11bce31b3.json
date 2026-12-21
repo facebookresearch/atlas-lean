@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/normal-form-iff-eq-of-normal.md"}], "id": "af_a56783bb93e762d11bce31b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.Rewriting.normalForm_iff_eq_of_normal"}}]}

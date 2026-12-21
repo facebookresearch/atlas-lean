@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/unit-demand-mono.md"}], "id": "af_e8e96bfa480d4a73327238f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.unitDemand_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/lobachevsky-neg.md"}], "id": "af_5844e42e500430db720178c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.lobachevsky_neg"}}]}

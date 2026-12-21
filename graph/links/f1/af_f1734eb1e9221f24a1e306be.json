@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/identifiable-diagonal-iff.md"}], "id": "af_f1734eb1e9221f24a1e306be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.identifiable_diagonal_iff"}}]}

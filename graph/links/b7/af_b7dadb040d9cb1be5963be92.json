@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/undecidable-outcome-problems/mem-moves-iff.md"}], "id": "af_b7dadb040d9cb1be5963be92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.RewriteGame.mem_moves_iff"}}]}

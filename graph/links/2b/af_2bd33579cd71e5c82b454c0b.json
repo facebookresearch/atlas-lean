@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-spectra-infinity-source/zero-spectrum-is-initial.md"}], "id": "af_2bd33579cd71e5c82b454c0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableSpectraInfinitySource.zeroSpectrumIsInitial"}}]}

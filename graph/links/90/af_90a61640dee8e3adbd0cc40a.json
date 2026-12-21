@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/kleisli-eilenberg-moore/kleisli-to-free-algebra-obj-a.md"}], "id": "af_90a61640dee8e3adbd0cc40a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.kleisliToFreeAlgebra_obj_A"}}]}

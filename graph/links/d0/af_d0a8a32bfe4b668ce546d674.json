@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/is-compact-operator-diagonal-clm-iff.md"}], "id": "af_d0a8a32bfe4b668ce546d674", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator.isCompactOperator_diagonalCLM_iff"}}]}

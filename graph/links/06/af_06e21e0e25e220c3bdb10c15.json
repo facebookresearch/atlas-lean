@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/is-demand-hidden-val-iff.md"}], "id": "af_06e21e0e25e220c3bdb10c15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.isDemand_hiddenVal_iff"}}]}

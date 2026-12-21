@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/cod-restrict/cod-restrict-closed.md"}], "id": "af_b8444a6163a5919f964c7b5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.Canonical.codRestrictClosed"}}]}

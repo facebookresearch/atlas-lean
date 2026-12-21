@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/finite-fourier-polynomials-on-the-two-dimensiona/conjugate.md"}], "id": "af_0aff6fc9c54300efefea98d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TorusFourier.conjugate"}}]}

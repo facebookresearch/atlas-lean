@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/not-yet-classified/is-dist-product.md"}], "id": "af_5bbc6b4ee757e861d3f7d73e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteDist.isDist_product"}}]}

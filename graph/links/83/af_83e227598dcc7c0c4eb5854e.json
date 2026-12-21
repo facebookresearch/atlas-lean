@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/source-object-transport/fan-is-limit.md"}], "id": "af_83e227598dcc7c0c4eb5854e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalSourceObjectTransport.fanIsLimit"}}]}

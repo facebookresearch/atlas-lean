@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/strong-efficiency-pos.md"}], "id": "af_38a5a96ef5856cc816a6f8f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ParallelTiming.strongEfficiency_pos"}}]}

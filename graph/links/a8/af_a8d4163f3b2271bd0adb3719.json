@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-spectrum-of-a-graded-ring/to-prime-spectrum.md"}], "id": "af_a8d4163f3b2271bd0adb3719", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProjectiveSpectrum.toPrimeSpectrum"}}]}

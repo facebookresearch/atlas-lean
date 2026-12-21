@@ -8,9 +8,12 @@ into irreducibles are unique up to order and unit factors.
 ## Euclidean division
 
 - [A natural-number Euclidean function on an integral domain](euclidean-division.md)
+- [Minimal Euclidean norms and their order types](minimal-euclidean-norms-and-their-order-types/README.md)
 - [The Euclidean algorithm for a pair of elements](euclidean-algorithm.md)
+- [Obstruction to multiplicative Euclidean norms](obstruction-to-multiplicative-euclidean-norms/README.md)
 - [Euclidean division in the Gaussian integers](gaussian-euclidean.md)
-- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
+- [Minimal Euclidean function of the Gaussian integers](minimal-euclidean-function-of-gaussian-integers/README.md)
+- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
 
 ## Principal ideals and gcds
 
@@ -18,6 +21,10 @@ into irreducibles are unique up to order and unit factors.
 - [Euclidean division makes all ideals principal](euclidean-implies-principal.md)
 - [The greatest common divisor generates the two-element ideal](gcd-generates-pair.md)
 - [Bézout’s identity for a greatest common divisor](bezout.md)
+
+## Decompositions in matrix rings
+
+- [Nil-clean matrix rings over a principal ideal domain](nil-clean-matrices-over-a-pid.md)
 
 ## Primes and factorization
 
@@ -36,5 +43,5 @@ polynomial example cited below).
 ## Sources
 
 - Thomas W. Judson, *Abstract Algebra: Theory and Applications*, chapter “Integral Domains,” [pinned PreTeXt, example of a UFD that is not a PID](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/domains.xml#L718-L739).
-- Thomas W. Judson, *Abstract Algebra: Theory and Applications*, chapter “Integral Domains,” [pinned PreTeXt, Exercise 12 (gcds and linear combinations)](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/domains.xml#L1532-L1558).
-- Keith Conrad, [*Remarks about Euclidean Domains*](https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf), PDF of March 3, 2024, §1, pp. 1–2 and §4, Theorem 4.4.
+- Thomas W. Judson, *Abstract Algebra: Theory and Applications*, chapter “Integral Domains,” [pinned PreTeXt, Exercise 12 (gcds and linear combinations)](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/domains.xml#L1532-L1558): uniqueness up to associates and the linear-combination property for two nonzero PID elements are posed as Exercise 12(a)–(b).
+- Keith Conrad, [*Remarks about Euclidean Domains*](https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf), §1, pp. 1–2, for Euclidean division and termination of the gcd algorithm; §4, Theorem 4.4, pp. 5–6, for existence of irreducible factorizations of nonzero nonunits in a PID that is not a field.

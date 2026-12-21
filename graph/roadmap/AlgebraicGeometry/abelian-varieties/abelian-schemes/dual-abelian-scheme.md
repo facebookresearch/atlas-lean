@@ -11,7 +11,7 @@ $\operatorname{Pic}^0$.
 
 **Theorem** (Mumford). $\mathcal{P}ic^0_{A/S}$ is represented by an abelian scheme $\hat A$ over
 $S$, the *dual abelian scheme*, of the same relative dimension as $A$, projective over $S$ if $A$
-is, and whose fibre over every point $s$ is the [dual abelian variety](../dual-abelian-variety.md) of
+is, and whose fibre over every point $s$ is the [dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md) of
 $A_s$. The *Poincaré bundle* $\mathcal{P}$ on $A \times_S \hat A$, the rigidified line bundle that
 corresponds to the identity of $\hat A$, is universal: for every $S$-scheme $T$ and every class in
 $\mathcal{P}ic^0_{A/S}(T)$ there is a unique morphism $\alpha \colon T \to \hat A$ over $S$ such
@@ -48,7 +48,7 @@ linked below.
 ## Depends on
 
 - [Abelian scheme](abelian-scheme.md)
-- [Dual abelian variety](../dual-abelian-variety.md), for $\operatorname{Pic}^0$ and the fibres of $\hat A$
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\operatorname{Pic}^0$ and the fibres of $\hat A$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and the finite flat
   kernels whose Cartier duals appear
 - [Finite locally free group schemes and Cartier duality](../deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
@@ -56,9 +56,9 @@ linked below.
 
 ## Proof depends on
 
-- [Representability of relative Picard functors](../representability-of-picard-functors.md), for the
+- [Representability of relative Picard functors](../rigidity-line-bundles-and-duality/representability-of-picard-functors.md), for the
   theorems of Artin, Grothendieck and Raynaud used above
-- [Dual abelian variety](../dual-abelian-variety.md), for biduality on the fibres
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for biduality on the fibres
 - [Finite locally free group schemes and Cartier duality](../deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
   for its item 3, the description by characters of the line bundles with trivial pull-back along a
   quotient by a finite locally free group scheme (van der Geer–Moonen, Proposition (7.4), which is
@@ -81,7 +81,7 @@ linked below.
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the existence of a dual abelian scheme over every scheme, of the same relative dimension,
   with a line bundle that makes each of the two abelian schemes the dual of the other, as
   `GlobalTheory.Published.DualAbelianScheme`.

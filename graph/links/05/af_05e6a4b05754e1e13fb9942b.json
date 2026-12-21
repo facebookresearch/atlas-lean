@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-08/prepartition-to-box-overlay-chain-to-cyc.md"}], "id": "af_05e6a4b05754e1e13fb9942b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.prepartitionToBoxOverlayChain_toCycle_integral"}}]}

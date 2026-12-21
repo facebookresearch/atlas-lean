@@ -15,8 +15,8 @@ The proof has two independent parts: [IDENTICAL PARALLEL MACHINE SCHEDULING, wei
 
 - [IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](part-01/parallel-machines-weighted-late-jobs-mem.md)
 - [PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](part-01/partition-dec-poly-many-one-red-parallel.md)
-- [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [PARTITION is NP-complete](../../number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/one-not-mem-spectrum-cayley-transform.md"}], "id": "af_2ffdb04eaa9d8ae17351812c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.one_notMem_spectrum_cayleyTransform"}}]}

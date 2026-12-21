@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pure-tensor-negative-cyclic/pure-tensor-model.md"}], "id": "af_d433656577f83364ef7ae91d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.PureTensorNegativeCyclic.PureTensorModel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/lower-central-series.md"}], "id": "af_0d047feae08577660da2b13a", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Subgroup.lowerCentralSeries", "relation": "stronger"}]}}}

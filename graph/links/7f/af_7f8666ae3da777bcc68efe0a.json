@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoid/finite-syntactic-monoid-of-recognizer.md"}], "id": "af_7f8666ae3da777bcc68efe0a", "object": [{"location": {"declaration": "Cslib.Language.finite_syntacticMonoid_of_recognizer"}}]}

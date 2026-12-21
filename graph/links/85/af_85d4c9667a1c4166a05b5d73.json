@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/list-ranking-by-pointer-jumping/jump-eq-none-iff.md"}], "id": "af_85d4c9667a1c4166a05b5d73", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ListRanking.jump_eq_none_iff"}}]}

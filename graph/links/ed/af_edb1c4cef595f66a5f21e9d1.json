@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/rational-discounted-payoff/policy-kernel.md"}], "id": "af_edb1c4cef595f66a5f21e9d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DiscountedPolicy.policyKernel"}}]}

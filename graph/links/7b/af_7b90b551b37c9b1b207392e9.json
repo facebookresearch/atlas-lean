@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-bounds-on-boxes/degree-of-box-pullback-le.md"}], "id": "af_7b90b551b37c9b1b207392e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.degreeOf_boxPullback_le"}}]}

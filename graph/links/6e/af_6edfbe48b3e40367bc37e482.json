@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/erdos-problem543/has-random-covering-property.md"}], "id": "af_6edfbe48b3e40367bc37e482", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem543Wanted.HasRandomCoveringProperty"}}]}

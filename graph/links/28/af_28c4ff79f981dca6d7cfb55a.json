@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/is-comma-candidate-iff-of-pos.md"}], "id": "af_28c4ff79f981dca6d7cfb55a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isCommaCandidate_iff_of_pos"}}]}

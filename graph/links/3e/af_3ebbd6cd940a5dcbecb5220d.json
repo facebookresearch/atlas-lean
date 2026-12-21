@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/online-regret-and-exploration/learning-rate-weights-of-optimistic-q-learning.md"}], "id": "af_3ebbd6cd940a5dcbecb5220d", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticQLearning.learningRateWeight_properties"}}]}

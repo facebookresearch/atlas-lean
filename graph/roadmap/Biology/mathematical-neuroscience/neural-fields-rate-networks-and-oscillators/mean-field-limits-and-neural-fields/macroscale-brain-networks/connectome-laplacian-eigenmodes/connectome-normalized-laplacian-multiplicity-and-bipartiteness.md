@@ -10,8 +10,8 @@ For a weighted undirected structural connectome with positive nodal strengths, t
 
 ## Related topics
 
-- [Eigenvalues mem Icc](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/eigenvalues-mem-icc.md)
-- [Exists eigenvalue zero](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/exists-eigenvalue-zero.md)
+- [Eigenvalues mem Icc](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/eigenvalues-mem-icc.md)
+- [Exists eigenvalue zero](../../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/exists-eigenvalue-zero.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/generalized-stirling-numbers/stirling-matrices/u-entry-self.md"}], "id": "af_8a74428fa82d2ff8c77b174e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.StirlingMatrixWanted.uEntry_self"}}]}

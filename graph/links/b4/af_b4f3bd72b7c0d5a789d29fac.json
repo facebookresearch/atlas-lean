@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation-eq-exp-mul.md"}], "id": "af_b4f3bd72b7c0d5a789d29fac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FeedForwardLoop.relaxation_eq_exp_mul"}}]}

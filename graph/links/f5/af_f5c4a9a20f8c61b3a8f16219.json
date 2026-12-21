@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/continuity-and-functional-equations/countable-diff-set-of-exists-seq-tendsto.md"}], "id": "af_f5c4a9a20f8c61b3a8f16219", "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.GraphNonAccumulationPointsCountableWanted.countable_diff_setOf_exists_seq_tendsto_and_tendsto_apply"}}]}

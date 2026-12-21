@@ -10,11 +10,11 @@ Under these criteria, the CDF errors and the mass-function errors both tend to z
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
-- [Scheffé's lemma](../../../../../MeasureTheory/integration/scheff-s-lemma/scheffe-lemma.md)
+- [Scheffé's lemma](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/scheff-s-lemma/scheffe-lemma.md)
 
 ## Sources
 

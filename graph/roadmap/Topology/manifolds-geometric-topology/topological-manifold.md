@@ -8,12 +8,13 @@ Let $n \ge 0$ be an integer. A *topological manifold of dimension $n$* (a topolo
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Euclidean topology on $\mathbb{R}^n$; Second-countable topological space.
+A good expansion of this node links each result it uses: Euclidean topology on $\mathbb{R}^n$.
 
 ## Depends on
 
 - [Hausdorff space](../general-topology/hausdorff-separation/hausdorff-space.md)
 - [Homeomorphism](../topological-spaces/homeomorphism.md)
+- [Second-countable topological space](../topological-spaces/topological-bases-and-countability-axioms/second-countable-topological-space.md)
 - [Subspace topology](../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Topological space](../topological-spaces/topological-space.md)
 

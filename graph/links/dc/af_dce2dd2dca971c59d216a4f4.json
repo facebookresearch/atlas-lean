@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/routing-protocols/asynchronous-distributed-iterations/schedule.md"}], "id": "af_dce2dd2dca971c59d216a4f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TotallyAsynchronousIteration.Schedule"}}]}

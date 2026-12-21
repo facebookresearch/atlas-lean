@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/monte-carlo-tree-search/episodes-bounded-totals.md"}], "id": "af_3ff34bef3a0a0db92ec5b1d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.UCT.episodes_boundedTotals"}}]}

@@ -19,12 +19,24 @@ Without the requirement of recursive enumerability, undecidable membership is im
 
 ## Proof depends on
 
+
 - [Laws of a group](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/law-subgroup.md)
 - [Varieties of groups](../../../GroupTheory/varieties-and-equations/axiomatizable-classes-of-groups/is-variety.md)
+- [One-row partition encoded by a label sequence](partition-from-label-sequence.md)
+- [A category of partitions from a letter-invariant normal subgroup](partition-category-from-invariant-subgroup.md)
+- [Fully invariant subgroups of the even-word subgroup are normal and letter-invariant](even-word-subgroup-invariance.md)
+- [Computable counts decide membership in an enumerable category of partitions](partition-counts-decide-membership.md)
 
 ## Expansion
 
-The proof reduces the identity problem for varieties of groups: Kleiman showed that some finitely based variety of groups has an undecidable set of identities, that is, of words $w$ in the free group $F_\infty$ on $x_1, x_2, \dots$ that are laws of every group in the variety (the source's Proposition 4.2). The identities of a variety form a fully invariant subgroup of $F_\infty$ (Proposition 4.3), recursively enumerable when the variety is finitely based (Remark 4.4). The map $x_n \mapsto a_1 a_{n+1}$ for $n \ge 1$ identifies $F_\infty$ with the subgroup $E$ of words of even length in the free product $\mathbb Z_2^{*\infty}$ of countably many copies of $\mathbb Z_2$, with generators $a_1, a_2, \dots$. Fully invariant subgroups of $E$ are $sS_\infty$-invariant normal subgroups of $\mathbb Z_2^{*\infty}$ (Proposition 4.6, which corrects Proposition 5.3 of Raum and Weber), and these correspond to the group-theoretical categories of partitions, those that contain the partition in $\mathcal P(3,3)$ with blocks $\{1,2,2',3'\}$ and $\{3,1'\}$ (upper points $1,2,3$, lower points $1',2',3'$), by a theorem of Raum and Weber (Proposition 4.5, which calls these categories hyperoctahedral; in Raum and Weber's own terms, a hyperoctahedral category is one containing the four-block partition but not the double singleton, a different class). Each word $w$ then gives a partition $p(w)$ with $w$ an identity of the variety exactly when $p(w)\in\mathcal C$ (Lemma 4.8 and Theorem 4.9). Membership reduces to counting (Corollary 4.10): given $p \in \mathcal P(k,\ell)$ and $m = |\mathcal C(k,\ell)|$, enumerate $\mathcal C$ until $m$ distinct partitions of $\mathcal C(k,\ell)$ appear, and check whether $p$ is among them. A good expansion links pages for Kleiman's undecidability of the identity problem for varieties of groups, for the correspondence between fully invariant subgroups and varieties (Proposition 4.3), for Proposition 4.6 and for the Raum–Weber correspondence (Proposition 4.5).
+The construction uses the [one-row label encoding](partition-from-label-sequence.md), the [construction of a category from a normal subgroup stable under letter identifications](partition-category-from-invariant-subgroup.md), and the [invariance assertion of Proposition 4.6](even-word-subgroup-invariance.md), including the case $H=E$. The [counting reduction](partition-counts-decide-membership.md) in Corollary 4.10 computes the count for the input partition's row sizes, then enumerates until exactly that many distinct partitions of those sizes have appeared. A zero count requires no enumeration.
+
+The remaining steps are:
+
+- Kleiman's theorem that a finitely based variety of groups can have an undecidable identity problem (Proposition 4.2); the bijection sending a variety to its fully invariant subgroup of identities in the countably generated free group $F_\infty$ (Proposition 4.3); and the substitution-closure description and recursive enumeration of its identities when the basis is finite (Remark 4.4).
+- The isomorphism from $F_\infty$ onto the even-word subgroup $E$ of the countable free product of cyclic groups of order two, given by $x_n\mapsto a_1a_{n+1}$ for every positive integer $n$.
+- The full Raum–Weber bijection, beyond the construction direction, between letter-invariant normal subgroups and group-theoretical categories of partitions (Faroß–Volz Proposition 4.5; Raum–Weber Theorems 4.4 and 4.6). The distinguished partition has blocks $\{1,2,2',3'\}$ and $\{3,1'\}$, with unprimed points in the upper row and primed points in the lower row. Faroß and Volz call categories containing it hyperoctahedral; Raum and Weber instead use that term for categories containing the four-point block and excluding the partition of two points into singleton blocks.
+- The effective reduction of Lemma 4.8 and Theorem 4.9: substitute into a word $w$ and apply the label-sequence encoding to obtain $p(w)$; prove that $w$ is an identity of the variety exactly when $p(w)$ belongs to the associated category; show that the category is recursively enumerable by interleaving enumerations of representatives of identity words and rotating the resulting one-row partitions; then transfer Kleiman's undecidability to partition membership.
 
 ## Sources
 

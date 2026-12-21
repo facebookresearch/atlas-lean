@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/exists-int-vec-of-basic-feasible.md"}], "id": "af_bc1c31e7a41f367e29f3a0ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsTotallyUnimodular.exists_int_vec_of_basic_feasible"}}]}

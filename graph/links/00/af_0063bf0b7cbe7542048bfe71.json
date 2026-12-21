@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality/helstrom-max-sum.md"}], "id": "af_0063bf0b7cbe7542048bfe71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DataProcessing.helstrom_max_sum"}}]}

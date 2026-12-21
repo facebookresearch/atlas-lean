@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/concurrent-program-verification/asynchronous-programs/async-program.md"}], "id": "af_977ca3e1709b2f7c191913fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AsyncPrograms.AsyncProgram"}}]}

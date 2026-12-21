@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/exists-mem-extreme-points-forall-integra.md"}], "id": "af_4c4d7126905d600dfe1f9de9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.exists_mem_extremePoints_forall_integral_le"}}]}
