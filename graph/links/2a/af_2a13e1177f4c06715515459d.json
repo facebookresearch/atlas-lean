@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/jensen-shannon-divergence/one-hot-jensen-shannon.md"}], "id": "af_2a13e1177f4c06715515459d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.oneHotJensenShannon"}}]}

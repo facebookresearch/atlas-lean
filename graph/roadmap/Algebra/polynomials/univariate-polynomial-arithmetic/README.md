@@ -12,7 +12,7 @@ Division by a nonzero polynomial over a field determines a unique quotient and r
 - [The factor theorem for a linear polynomial](factor-theorem.md)
 - [Lagrange interpolation over a field](lagrange-interpolation-over-a-field.md)
 
-For repeated roots, see [Coprimality test for polynomial separability](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md). Two other root results are [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md) and [Double root criterion in divisibility form](../../zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md). For finite multiplicative subgroups, see [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md).
+For repeated roots, see [Coprimality test for polynomial separability](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md). Two other root results are [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md) and [Double root criterion in divisibility form](../../zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md). For finite multiplicative subgroups, see [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md).
 
 ## Further arithmetic
 
@@ -28,6 +28,10 @@ For repeated roots, see [Coprimality test for polynomial separability](../../../
 - [Hasse derivatives and Taylor expansion](hasse-derivatives-and-taylor-expansion/README.md)
 - [Values of a rational polynomial at multiples of high powers](exists-eval-eq-coeff-zero-add-pow-mul.md)
 - [Irreducibility from a cycle on all but one root](irreducible-of-cycle-on-other-roots.md)
+- [Weighted Gauss norms of univariate polynomials](weighted-gauss-norms/README.md)
 - [Laurent polynomials over a unique factorization domain](unique-factorization-monoid.md)
 - [Resultants, linear factors and polynomial ideals](resultants-linear-factors-and-polynomial-ideals/README.md)
 - [Reflection-invariant polynomials](expand-contract-of-comp-neg-x-eq.md)
+- [Degree from the largest exponent](degree-from-the-largest-exponent/README.md)
+- [Monic polynomials of fixed degree](monic-polynomials-of-fixed-degree/README.md)
+- [Natural degree of a product](natural-degree-of-a-product/README.md)

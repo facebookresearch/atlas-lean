@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/val-of.md"}], "id": "af_168e260a472618fe4a8a29ac", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.valOf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/scalar-restriction-of-commutative-algebras/restrict-scalars-forget.md"}], "id": "af_01bbea126c06727b5a7982ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.restrictScalars_forget"}}]}

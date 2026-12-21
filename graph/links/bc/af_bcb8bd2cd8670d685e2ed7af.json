@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/pairwise-elimination/survivor.md"}], "id": "af_bcb8bd2cd8670d685e2ed7af", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.PairwiseElimination.survivor"}}]}

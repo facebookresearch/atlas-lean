@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/is-compact-rellich-ball.md"}], "id": "af_b162c84b9d0eedf5552889ee", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.isCompact_rellichBall"}}]}

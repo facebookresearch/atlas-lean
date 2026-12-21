@@ -20,4 +20,4 @@ Here $e_j$ is the $j$th coordinate unit vector. Write $D^hu=(D^h_1u,\ldots,D^h_n
 
 ## Related topics
 
-- [Error of the one-sided difference quotient](../../numerical-analysis/numerical-differentiation/one-sided-difference-quotient-error.md): the one-variable numerical formula estimates a classical derivative under a twice-differentiability hypothesis.
+- [Error of the one-sided difference quotient](../../numerical-analysis/quadrature-interpolation-and-differentiation/numerical-differentiation/one-sided-difference-quotient-error.md): the one-variable numerical formula estimates a classical derivative under a twice-differentiability hypothesis.

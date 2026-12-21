@@ -6,7 +6,7 @@ exactly one $a\in A$ with $(a^2,a^3)=(u,v)$.
 
 ## Depends on
 
-- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md)
+- [Nilradical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md)
 - [Seminormal ring in the sense of Swan](swan.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 

@@ -1,6 +1,11 @@
 # Univariate polynomial subresultants
 
 The resultant gives one scalar. Higher orders keep polynomial information from progressively shorter blocks of shifted coefficients. Over a field the first nonzero proper order records the degree of the common divisor and supplies that divisor up to normalization; the exact-divisibility case is treated separately below.
+- [Subresultants below the remainder degree in one division step](subresultant-single-step-comparison.md)
+- [Subresultants in the strict degree gap of one division step](subresultant-single-step-vanishing.md)
+- [A degree drop forces vanishing for the preceding pair of remainders](subresultant-consecutive-pair-vanishing.md)
+- [Comparison of an input subresultant with one from a later remainder pair](subresultant-iterated-comparison.md)
+- [The shifted coefficient block for a subresultant](shifted-coefficient-block.md)
 
 ## Determinants and coefficients
 

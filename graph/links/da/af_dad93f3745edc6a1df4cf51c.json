@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/polar-encoder-cost/twice-butterfly-cost.md"}], "id": "af_dad93f3745edc6a1df4cf51c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PolarEncoder.twice_butterfly_cost"}}]}

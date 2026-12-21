@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/upward-planarity-testing/well-formed.md"}], "id": "af_ca8561b3fbd5fafdb6dcddf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UpwardPlanarityTesting.WellFormed"}}]}

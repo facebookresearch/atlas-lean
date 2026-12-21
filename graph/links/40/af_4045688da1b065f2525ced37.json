@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/simpson-index-nonneg.md"}], "id": "af_4045688da1b065f2525ced37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RecurrentTumourClones.simpsonIndex_nonneg"}}]}
