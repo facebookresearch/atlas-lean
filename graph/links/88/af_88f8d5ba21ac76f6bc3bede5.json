@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/choose-mul-pow-ge.md"}], "id": "af_88f8d5ba21ac76f6bc3bede5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.HammingBallVolume.choose_mul_pow_ge"}}]}

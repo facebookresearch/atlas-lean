@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/six-variable-repressilator/quad.md"}], "id": "af_714be3dd0e3adaf7d99af791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RepressilatorSixVar.quad"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/weierstrass-preparation-theorem/taylor-series-eval-zero.md"}], "id": "af_5cd654e1f34b931325fb3026", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.taylorSeries_eval_zero"}}]}

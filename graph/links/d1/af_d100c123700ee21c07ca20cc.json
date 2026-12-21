@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/exists-box-lipschitz-on-with-solutions.md"}], "id": "af_d100c123700ee21c07ca20cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.exists_box_lipschitzOnWith_solutions"}}]}

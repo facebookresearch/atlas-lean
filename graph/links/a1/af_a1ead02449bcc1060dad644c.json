@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/hadamard-at.md"}], "id": "af_a1ead02449bcc1060dad644c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.hadamardAt"}}]}

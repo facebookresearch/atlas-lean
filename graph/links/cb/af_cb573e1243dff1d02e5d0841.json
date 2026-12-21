@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/exists-span-norm-le-eq-top.md"}], "id": "af_cb573e1243dff1d02e5d0841", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZLattice.exists_span_norm_le_eq_top"}}]}

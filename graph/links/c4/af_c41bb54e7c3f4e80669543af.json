@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/cap-tri-anonymous-reserve-benchmark.md"}], "id": "af_c41bb54e7c3f4e80669543af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.capTri_anonymousReserveBenchmark"}}]}

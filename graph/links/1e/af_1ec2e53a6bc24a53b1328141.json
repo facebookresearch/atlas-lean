@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-automata/run-parity-even-or-parity-odd.md"}], "id": "af_1ec2e53a6bc24a53b1328141", "object": [{"location": {"declaration": "Cslib.Automata.NA.Parity.run_parityEven_or_parityOdd"}}]}

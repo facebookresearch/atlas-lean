@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/parent-child-consensus-trees/multi-cost.md"}], "id": "af_d9b52510c51dda834764aea7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ParentChildConsensus.multiCost"}}]}

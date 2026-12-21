@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/model-eq-of-normalize-tm-eq.md"}], "id": "af_b48d614f1b9308271a372c48", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.modelEq_of_normalizeTm_eq"}}]}

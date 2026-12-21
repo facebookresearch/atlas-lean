@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/comm-monoid-colimits/colimit-type.md"}], "id": "af_e99cd38d944bbd73620e8f7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CommMonoidColimits.ColimitType"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/cond-mean-absorption-time-eq.md"}], "id": "af_d0e67cf55701b270db15d532", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StochasticMatrix.condMeanAbsorptionTime_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/gowers-uniformity-norms/norm-gowers-inner-le.md"}], "id": "af_34df66b6d2d08385fb98ac8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.GowersNorm.norm_gowersInner_le"}}]}

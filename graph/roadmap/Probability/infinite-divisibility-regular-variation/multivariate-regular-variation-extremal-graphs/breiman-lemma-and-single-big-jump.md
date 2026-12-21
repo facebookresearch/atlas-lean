@@ -28,14 +28,14 @@ The denominator $\sum_{j=1}^m c_j a_j^\alpha$ is strictly positive because $c_j 
 
 - [Regularly varying function](../regular-variation/is-regularly-varying.md)
 - [Right tail of a measure](../regular-variation/right-tail.md)
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
 - [Regularly varying function](../regular-variation/is-regularly-varying.md)
 - [Potter's bound](../regular-variation/potter-upper.md)
 - [Right tail of a measure](../regular-variation/right-tail.md)
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Sources
 

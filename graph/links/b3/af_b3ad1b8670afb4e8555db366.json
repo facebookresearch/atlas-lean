@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/min-mem.md"}], "id": "af_b3ad1b8670afb4e8555db366", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DaryMinHeap.min?_mem"}}]}

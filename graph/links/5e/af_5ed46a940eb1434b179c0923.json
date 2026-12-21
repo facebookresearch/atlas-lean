@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/local-clustering-coefficient.md"}], "id": "af_5ed46a940eb1434b179c0923", "object": [{"location": {"declaration": "SimpleGraph.localClusteringCoefficient"}}]}

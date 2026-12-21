@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/univalent-functions/brennan-integrability/b-bre.md"}], "id": "af_b37ab5d7ce9ce677b862169c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BrennanIntegrabilityWanted.B_Bre"}}]}

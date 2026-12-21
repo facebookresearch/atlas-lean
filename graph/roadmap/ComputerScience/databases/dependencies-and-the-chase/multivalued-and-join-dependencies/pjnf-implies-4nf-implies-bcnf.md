@@ -15,8 +15,9 @@ $\bowtie[AB, BC, AC]$ is allowed.
 
 ## Proof depends on
 
-- [Heath's theorem](../../lossless-decomposition-and-normal-forms/join-project-eq-of-holds-in.md)
-- [Lossless binary decompositions](../../lossless-decomposition-and-normal-forms/lossless-join-iff.md)
+- [Armstrong's axioms are sound](../../functional-dependencies/sound.md): BCNF, read on the functional dependencies implied by $\Sigma$, needs every dependency derivable from implied ones to be implied
+- [Heath's theorem](../../lossless-decomposition-and-normal-forms/join-project-eq-of-holds-in.md): turns an implied functional dependency $X \to Y$ into the implied multivalued dependency $X \twoheadrightarrow Y$, for the functional clause of 4NF
+- [Lossless binary decompositions](../../lossless-decomposition-and-normal-forms/lossless-join-iff.md): for the multivalued clause, a nontrivial $X \twoheadrightarrow Y$ implied by the key dependencies makes $X$ a superkey
 
 ## Sources
 

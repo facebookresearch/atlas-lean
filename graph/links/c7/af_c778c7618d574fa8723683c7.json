@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/traversal-of-implicit-binary-trees/stack-bound.md"}], "id": "af_c778c7618d574fa8723683c7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryBranching.stack_bound"}}]}

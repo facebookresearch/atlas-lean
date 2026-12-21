@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/symmetric-groups/normal-subgroups-of-symmetric-group.md"}], "id": "af_d723392446bfb78cc73a0b9f", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Equiv.Perm.alternatingGroup_le_of_normal", "relation": "weaker"}]}}}

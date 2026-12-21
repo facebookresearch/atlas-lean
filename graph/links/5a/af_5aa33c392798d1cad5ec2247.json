@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-cable-icc.md"}], "id": "af_5aa33c392798d1cad5ec2247", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.MembraneCable.IsSteadyState.eq_cable_Icc"}}]}

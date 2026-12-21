@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/relative-annihilator/carrier-le-annihilator-modulo.md"}], "id": "af_f11d91f5bbb27d80cb01a4a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.carrier_le_annihilatorModulo"}}]}

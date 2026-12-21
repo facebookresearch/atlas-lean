@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-ext/regular-hom-equiv-left-multiplication.md"}], "id": "af_2738351a5dd42d6e8005e0c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.regularHomEquiv_leftMultiplication"}}]}

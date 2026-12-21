@@ -8,7 +8,7 @@ Apply the $2$-to-$2$ theorem and the standard reduction from label cover to inde
 
 ## Depends on
 
-- [Approximation algorithms and approximation ratios](../../../ComputerScience/approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../../ComputerScience/approximation-algorithms/approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

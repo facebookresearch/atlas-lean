@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/projective-garbling-correctness/garbling.md"}], "id": "af_2529bd40477c8cc73f9e2847", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ProjectiveGarbling.Garbling"}}]}

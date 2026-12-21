@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/deterministic-iff-point-mass.md"}], "id": "af_82ceb6654e3138b993ace2e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.OrthantRandomWalk.deterministic_iff_point_mass"}}]}

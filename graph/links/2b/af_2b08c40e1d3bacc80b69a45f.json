@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/humidity-ratio/humidity-ratio-zero-vapor.md"}], "id": "af_2b08c40e1d3bacc80b69a45f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.HumidityRatio.humidityRatio_zero_vapor"}}]}

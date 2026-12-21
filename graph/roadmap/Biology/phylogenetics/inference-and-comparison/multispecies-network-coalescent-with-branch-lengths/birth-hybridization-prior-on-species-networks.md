@@ -20,7 +20,7 @@ Properties:
 
 ## Remarks
 
-The source's claims beyond the statement above. Zhang, Ogilvie, Drummond and Stadler (2018), Discussion: "Even if the true species history has no parallel branches, the observed species network can still contain such features due to incomplete sampling." and "To prevent the species network from growing arbitrarily big, such that it becomes indistinguishable by the gene trees (Pardi and Scornavacca 2015; Zhu and Degnan 2017), we typically assign an informative prior to ensure the hybridization rate is lower than the birth rate."
+The source's claims beyond the statement above. Zhang, Ogilvie, Drummond and Stadler (2018), Discussion: incomplete sampling can give the observed species network parallel branches even when no parallel branches exist in the actual species history; and, to stop the species network growing without bound until the gene trees can no longer tell it apart (Pardi and Scornavacca 2015; Zhu and Degnan 2017), the authors usually choose an informative prior that keeps the hybridization rate below the birth rate.
 
 ## Expansion
 

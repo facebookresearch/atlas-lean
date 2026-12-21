@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-01/cif-ph-measure-eq-rpow.md"}], "id": "af_f0cecf69eb9e3183dba35f45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayPHFamily.cif_phMeasure_eq_rpow"}}]}
