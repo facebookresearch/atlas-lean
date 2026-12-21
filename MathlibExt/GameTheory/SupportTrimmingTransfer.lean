@@ -22,8 +22,7 @@ open Finset
 /-- **Discarded mass under a regret budget.** For a finite action set let $u_i$ be payoffs
 at the original opposing play, $M$ an upper bound, and $p_i$ nonnegative weights. If their
 total weighted gap from $M$ is at most $e$, the weight of actions whose gap exceeds $t>0$
-is at most $e/t$. In a mixed strategy of mass one, conditioning on the other actions is
-therefore possible whenever $e<t$. A gap equal to the threshold is retained.
+is at most $e/t$. A gap equal to the threshold is retained.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 4.3.7, p. 84, characterizes exact mixed
