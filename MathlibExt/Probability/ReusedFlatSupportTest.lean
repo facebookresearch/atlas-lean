@@ -34,8 +34,9 @@ uniformly choosing the excluded symbols. Given this exclusion, successive draws 
 on the remaining $K$ symbols. The support is not drawn afresh at each observation. Read
 the formula as a probability only for a positive feasible support size.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.2, Definition 6.9 and flat sources, pp. 173–174; §7.3.1, multiple samples, pp. 225–227.
+Source: [Salil P. Vadhan, *Pseudorandomness* (§6.1.2, Definition 6.9 and flat sources,
+pp. 173–174; §7.3.1, Proposition 7.14, pp. 225–227)][vadhan2012pseudorandomness].
+
 Vadhan describes flat sources and independent products. This hidden-mixture experiment is a
 product conditionally on the support but generally not after it is forgotten. -/
 noncomputable def shared (K : ℕ) {t : ℕ} (x : Fin t → X) :=
@@ -51,10 +52,11 @@ in $d$ and vanishes for $d>K$. The most favorable event for the shared law keeps
 the positive-excess distinct-count classes, achieving the sum of their excess masses.
 Strictly negative classes cannot improve this event; ties may be included or omitted.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.2, Definition 6.9 and flat sources, pp. 173–174; §7.3.1, multiple samples, pp. 225–227. The
-text analyzes indistinguishability for independent samples. This finite optimum over unrestricted
-events is for a hidden support reused across samples, not a computational reduction. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§6.1.2, Definition 6.9 and flat sources,
+pp. 173–174; §7.3.1, Proposition 7.14, pp. 225–227)][vadhan2012pseudorandomness].
+
+The text analyzes indistinguishability for independent samples. The reused-support optimum over
+unrestricted events is derived here; it is not a computational reduction. -/
 theorem distinguish (K t : ℕ) (pos : 0 < K) (fit : K ≤ Fintype.card X) :
     let N := Fintype.card X; let d := fun x : Fin t → X ↦ (univ.image x).card
     let score := fun r : ℕ ↦ (((N-r).choose (N-K):ℝ)*(1/(K:ℝ))^t)/((N.choose (N-K)):ℝ)
