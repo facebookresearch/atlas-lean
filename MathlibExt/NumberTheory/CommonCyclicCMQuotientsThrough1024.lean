@@ -20,11 +20,19 @@ namespace MetaMathlibExt
 namespace GrossCyclicIdeals
 open Polynomial
 noncomputable section
+/-- **Linear coefficients.** The three values $1,0,1$ of $t$ in $X^2-tX+k$. -/
 public def t : Fin 3 → ℕ := ![1,0,1]
+/-- **Constant coefficients.** The three values $4,5,6$ of $k$ in $X^2-tX+k$. -/
 public def k : Fin 3 → ℕ := ![4,5,6]
+/-- **The three quadratic polynomials.** `poly j` is $X^2-t_jX+k_j$ over $\mathbb Z$, that is
+$X^2-X+4$, $X^2+5$ and $X^2-X+6$. -/
 public def poly (j : Fin 3) : ℤ[X] := X^2-C (t j:ℤ)*X+C (k j:ℤ)
+/-- **The three orders.** `O j` is $\mathbb Z[X]/(X^2-t_jX+k_j)$. -/
 public abbrev O (j : Fin 3) := AdjoinRoot (poly j)
+/-- **Roots modulo $n$.** The residues $r<n$ with $r^2+k_j\equiv t_jr\pmod n$. -/
 public def solutions (j : Fin 3) (n : ℕ) := (Finset.range n).filter fun r => (r^2+k j)%n=(t j*r)%n
+/-- **Ideals with a cyclic quotient of order $n$.** The ideals $I$ of `O j` whose additive
+quotient is finite, cyclic and of cardinality $n$. -/
 public abbrev Ideals (j : Fin 3) (n : ℕ) := {I:Ideal (O j) //
   Finite (O j ⧸ I) ∧ IsAddCyclic (O j ⧸ I) ∧ Nat.card (O j ⧸ I)=n}
 private lemma charCyclic (A : Type*) [Ring A] [IsAddCyclic A] : CharP A (Nat.card A) where
@@ -74,6 +82,9 @@ private def idealOf {j : Fin 3} {n : ℕ} [NeZero n] (z : ZMod n)
 private lemma kerq {j : Fin 3} {n : ℕ} (I : Ideals j n) (x : O j) : qmap I x=0 ↔ x∈I.val := by
   change model I (Ideal.Quotient.mk _ x)=0 ↔ _
   rw [map_eq_zero_iff _ (model I).injective,Ideal.Quotient.eq_zero_iff_mem]
+/-- **Ideals with cyclic quotient correspond to roots.** For $n\ne0$, sending an ideal to the
+image of the root of `poly j` in the quotient, read in $\mathbb Z/n$, is a bijection from
+`Ideals j n` to `solutions j n`. -/
 public def equiv (j : Fin 3) (n : ℕ) [NeZero n] : Ideals j n ≃ ↥(solutions j n) where
   toFun I := ⟨(rootOf I).val,(solIff ..).mpr (rootOK I)⟩
   invFun r := idealOf (j:=j) (n:=n) (r.val:ZMod n) ((solIff ..).mp (by
@@ -100,8 +111,12 @@ public def equiv (j : Fin 3) (n : ℕ) [NeZero n] : Ideals j n ≃ ↥(solutions
       unfold qmap; rw [e]; exact AdjoinRoot.lift_root (h:=hz)
     change (rootOf I).val=r.val; rw [show rootOf I=z from ev]; dsimp [z]
     rw [ZMod.val_natCast,Nat.mod_eq_of_lt lt]
+/-- **Levels.** The 1024 levels $N=1,\dots,1024$, indexed from zero. -/
 public abbrev Level := Fin 1024
+/-- **The level as a number.** `modN a` is $a+1$. -/
 public def modN (a : Level) := a.val+1
+/-- **Number of ideals at a level.** `cnt j a` is the number of ideals of `O j` with cyclic
+quotient of order `modN a`. -/
 public def cnt (j : Fin 3) (a : Level) := Nat.card (Ideals j (modN a))
 private def count0Part0 : Array ℕ := #[1,2,1,2,1,2,0,2,0,2,0,2,0,0,1,2,2,0,2,2,0,0,2,2,0,0,0,
     0,0,2,2,2]
@@ -897,9 +912,14 @@ private lemma countEq (j : Fin 3) (a : Level) : cnt j a=tab j a := by
     let i:Fin 32:=⟨a.val-992,by omega⟩
     have e:a=Fin.ofNat 1024 (992+i.val) := by apply Fin.ext; dsimp [i,Fin.ofNat]; omega
     rw [e]; exact c2at992 i
+/-- **Subset profile.** For counts `c`, `profile c a` encodes which of the three orders have a
+positive count at level `a`, as the binary number with digits $[c_0>0],[c_1>0],[c_2>0]$. -/
 public def profile (c : Fin 3 → Level → ℕ) (a : Level) := (if c 0 a>0 then 4 else 0)+(if c 1 a>0
     then 2 else 0)+(if c 2 a>0 then 1 else 0)
+/-- **Triples at a level.** `total c a` is the product of the three counts at level `a`. -/
 public def total (c : Fin 3 → Level → ℕ) (a : Level) := c 0 a*c 1 a*c 2 a
+/-- **Profile census.** The numbers of levels with profiles $0,\dots,7$:
+$349,128,136,71,146,92,68,34$. -/
 public def amounts : Fin 8 → ℕ := ![349,128,136,71,146,92,68,34]
 end
 end GrossCyclicIdeals
