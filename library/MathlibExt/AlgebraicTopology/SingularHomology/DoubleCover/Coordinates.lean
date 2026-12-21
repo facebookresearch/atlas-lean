@@ -13,6 +13,7 @@ public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Products
+import MathlibExt.Topology.Covering.SingularTransfer
 
 /-!
 # Ordered lifts and signed chains of a double cover
@@ -192,6 +193,10 @@ private lemma norm_f (n : ℕ) :
   rw [← Category.assoc, i_project, i_diagon, Preadditive.comp_add, Category.comp_id, i_swap]
 
 include c in
+private lemma finite_fibre (x : X) : Finite (p ⁻¹' {x}) :=
+  Nat.finite_of_card_ne_zero (by rw [c.sheets x]; norm_num)
+
+include c in
 lemma project_surj (n : ℕ) : Function.Surjective ((projectChains V p).f n) := fun y =>
   ⟨c.liftL V n y, ConcreteCategory.congr_hom (c.lift_project V n) y⟩
 
@@ -203,24 +208,34 @@ lifting gives that simplex plus its deck translate.
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed p. 329, for integral chains. The map
 with arbitrary module coefficients is derived here. -/
-def invariantLift : chains V X ⟶ chains V E where
-  f := c.diagon V
-  comm' i j _ := by
-    have : Epi ((projectChains V p).f i) :=
-      (ModuleCat.epi_iff_surjective _).mpr (c.project_surj V i)
-    rw [← cancel_epi ((projectChains V p).f i), ← Category.assoc, norm_f,
-      ← Category.assoc, (projectChains V p).comm, Category.assoc, norm_f]
-    simp only [Preadditive.add_comp, Preadditive.comp_add, Category.id_comp, Category.comp_id,
-      (c.swapChains V).comm]
+def invariantLift : chains V X ⟶ chains V E :=
+  IsCoveringMap.Transfer.chainTransfer p V c.covering c.finite_fibre
 
 lemma invariantLift_simplex {n : ℕ} (s : simplex E n) :
     (TopCat.toSSet.obj X).ιChainComplex (project p s) ≫ (c.invariantLift V).f n =
-      (TopCat.toSSet.obj E).ιChainComplex s + (TopCat.toSSet.obj E).ιChainComplex (c.mate s) :=
-  c.i_diagon V s
+      (TopCat.toSSet.obj E).ιChainComplex s + (TopCat.toSSet.obj E).ιChainComplex (c.mate s) := by
+  rw [invariantLift, IsCoveringMap.Transfer.simplex_transfer]
+  have key : ({t | project p t = project p s} : Set (simplex E n)) = {s, c.mate s} := by
+    ext t
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · exact fun h => c.simplex_pair h.symm
+    · rintro (rfl | rfl)
+      · rfl
+      · exact c.project_mate s
+  refine (finsum_set_coe_eq_finsum_mem
+    (f := fun t => (TopCat.toSSet.obj E).ιChainComplex (R := V) t)
+    ({t | project p t = project p s} : Set (simplex E n))).trans ?_
+  rw [key, finsum_mem_pair (c.mate_ne s).symm]
+
+private lemma lift_eq_diagon (n : ℕ) : (c.invariantLift V).f n = c.diagon V n := by
+  apply SSet.chainComplex_hom_ext; intro b
+  obtain ⟨s, rfl⟩ := c.exists_simplex_lift b
+  rw [invariantLift_simplex, i_diagon]
 
 lemma norm_formula (n : ℕ) (z : (chains V E).X n) :
-    (c.invariantLift V).f n ((projectChains V p).f n z) = z + (c.swapChains V).f n z :=
-  ConcreteCategory.congr_hom (c.norm_f V n) z
+    (c.invariantLift V).f n ((projectChains V p).f n z) = z + (c.swapChains V).f n z := by
+  rw [lift_eq_diagon]; exact ConcreteCategory.congr_hom (c.norm_f V n) z
 
 lemma paired_invariantLift (n : ℕ) (b : (chains V X).X n) :
     c.paired V n ((c.invariantLift V).f n b) = (b,b) := by
