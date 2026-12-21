@@ -32,7 +32,7 @@ variable {A : Type*} [DecidableEq A]
 /-- **Fill the positions of a distinct block in a specified order.** Choose once and
 for all an enumeration of each support with the required size. A permutation of the
 positions reorders this enumeration. No knowledge of the input probabilities is used to
-choose the order; any fixed convention works, and it need not be computationally efficient.
+choose the order; the enumeration is `Finset.equivFinOfCardEq`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. Vadhan motivates
@@ -51,8 +51,7 @@ private theorem support_fill {k : ℕ} (S : Finset A) (h : S.card = k) (σ : Equ
 /-- **A distinct block encodes exactly a support and a permutation.** In a finite
 alphabet, partition the accepted length-$k$ blocks by their set of distinct symbols.
 Within a given size-$k$ support every accepted ordering is uniquely the fill for a
-permutation. Conversely each fill is injective, so there are no false acceptances. This
-includes the empty word and alphabets too small for the requested block length.
+permutation. This includes the empty word and alphabets too small for the requested block length.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. The source treats
