@@ -13,15 +13,13 @@ Let $M=(m_{ij})$ be a Coxeter matrix on a set $B$ and let $W(M)$ be its Coxeter 
 
 ## Proof depends on
 
-- [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
+- [The sign homomorphism of a Coxeter system](sign-homomorphism-of-a-coxeter-system.md)
+- [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md) — for the extension of the simple-reflection assignment to the geometric representation (Milne, proof of Theorem 2.16, p. 40).
 - [The canonical form and simple reflections of a Coxeter matrix](../../coxeter-matrices-and-coxeter-systems/canonical-form-and-simple-reflections.md)
+- [Reflection attached to a vector and a linear form](../../../../LinearAlgebra/linear-maps-and-duality/linear-reflections/reflections/reflection.md)
+- [Positivity of the Coxeter form on a coordinate plane](../../coxeter-matrices-and-coxeter-systems/positivity-of-the-canonical-form-on-a-coordinate-plane.md)
+- [Prescribing the joint values of independent functionals](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/evaluation-maps/linear-independent-iff-surjective-pi.md)
 - [Order of two simple reflections on their coordinate plane](../../coxeter-matrices-and-coxeter-systems/order-of-two-geometric-reflections-on-their-plane.md)
-
-Further prerequisites to separate are described under Expansion.
-
-## Expansion
-
-Attach the sign homomorphism and the extension of the simple-reflection assignment to the geometric representation (Milne, proof of Theorem 2.16, p. 40).
 
 ## Sources
 
