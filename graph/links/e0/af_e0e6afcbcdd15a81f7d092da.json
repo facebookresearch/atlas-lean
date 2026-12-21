@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homotopy-functor/linear-homotopy-bifunctor-uncurry-map.md"}], "id": "af_e0e6afcbcdd15a81f7d092da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearHomotopyBifunctor_uncurry_map"}}]}

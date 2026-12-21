@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/analytical-calibration-and-inverse-prediction/internal-standard-ratio.md"}], "id": "af_cc37e197bc4ac8cf32dbaf0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Calibration.internalStandardRatio"}}]}

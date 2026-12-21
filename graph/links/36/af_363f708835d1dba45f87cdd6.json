@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/bruhat-tits-trees-and-p-adic-uniformization/lattice-base-change/map-gl.md"}], "id": "af_363f708835d1dba45f87cdd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LT.LatticeTree.IntegralHom.mapGL"}}]}

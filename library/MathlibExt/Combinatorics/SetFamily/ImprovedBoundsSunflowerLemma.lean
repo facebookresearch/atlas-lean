@@ -389,6 +389,119 @@ public theorem theorem_1_4 :
     have hAB : A ≠ B := fun h => hab (h ▸ rfl)
     rw [hInter, ← coe_inter, hY A hA B hB hAB]
 
+/-- For `r ≥ 2` and `ℓ ≥ 2`, the explicit base `128 r (⌊log₂ ℓ⌋ + 1)` is less than
+`640 r log ℓ` (natural logarithm). -/
+private lemma base_lt_log {r ℓ : ℕ} (hr : 2 ≤ r) (hℓ : 2 ≤ ℓ) :
+    ((128 * r * (Nat.log 2 ℓ + 1) : ℕ) : ℝ) < 640 * r * Real.log ℓ := by
+  have hr' : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
+  have hℓ' : (2 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
+  have h1 : (Nat.log 2 ℓ : ℝ) ≤ Real.logb 2 ℓ := by exact_mod_cast Real.natLog_le_logb ℓ 2
+  have h2 : 1 ≤ Real.logb 2 ℓ := by
+    rw [← Real.logb_self_eq_one one_lt_two]
+    exact Real.logb_le_logb_of_le one_lt_two two_pos hℓ'
+  have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 1 / 2)
+    rw [one_div, Real.log_inv] at h
+    linarith
+  have hlogℓ : 0 < Real.log ℓ := Real.log_pos (by linarith)
+  have h3 : Real.logb 2 ℓ ≤ 2 * Real.log ℓ := by
+    rw [Real.logb, div_le_iff₀ (Real.log_pos one_lt_two)]
+    nlinarith
+  have h4 : (Nat.log 2 ℓ : ℝ) + 1 < 5 * Real.log ℓ := by linarith
+  have h5 := mul_lt_mul_of_pos_left h4 (by positivity : (0 : ℝ) < 128 * r)
+  push_cast
+  calc (128 : ℝ) * r * ((Nat.log 2 ℓ : ℝ) + 1) < 128 * r * (5 * Real.log ℓ) := h5
+    _ = 640 * r * Real.log ℓ := by ring
+
+/--
+**Bell–Chueluecha–Warnke sunflower bound.** There is an absolute real constant `C` with the
+following property. For all natural numbers `r ≥ 2` and `ℓ ≥ 2`, every family `ℱ` of distinct
+subsets of a type `X`, each with exactly `ℓ` elements, with at least `(C r log ℓ) ^ ℓ` members
+(natural logarithm) contains an `r`-sunflower (`Set.IsSunflower`): a subfamily `S ⊆ ℱ` with
+exactly `r` members whose pairwise intersections all equal `⋂₀ S`. An infinite family has
+`ncard` zero and so never meets the size bound.
+
+The constant `C = 640` works. This is a corollary of the explicit bound
+`SunflowerLemma.exists_isDeltaSystem_of_log_pow_lt_card`, which applies to families of more than
+`(128 r (⌊log₂ ℓ⌋ + 1)) ^ ℓ` sets of size at most `ℓ`.
+
+Source: T. Bell, S. Chueluecha and L. Warnke, *Note on sunflowers*, Discrete Math. 344 (2021)
+112367, arXiv:2009.09327v2, Theorem 1, which bounds by `(C p log k) ^ k` the number of distinct
+`k`-element sets needed to force a sunflower with `p` petals, for all integers `p, k ≥ 2`.
+-/
+public theorem exists_isSunflower_of_log_pow_le_ncard :
+    ∃ C : ℝ, ∀ (r ℓ : ℕ), 2 ≤ r → 2 ≤ ℓ → ∀ (X : Type u) (ℱ : Set (Set X)),
+      (∀ A ∈ ℱ, A.ncard = ℓ) → (C * r * Real.log ℓ) ^ ℓ ≤ ℱ.ncard →
+        ∃ S ⊆ ℱ, Set.IsSunflower r S := by
+  refine ⟨640, fun r ℓ hr hℓ X ℱ hunif hcard => ?_⟩
+  classical
+  have hℓ' : (1 : ℝ) < ℓ := by exact_mod_cast (by omega : 1 < ℓ)
+  have hlogℓ : 0 < Real.log ℓ := Real.log_pos hℓ'
+  have hpos : 0 < ℱ.ncard := by
+    have h : (0 : ℝ) < (640 * r * Real.log ℓ) ^ ℓ := by
+      have : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
+      positivity
+    exact_mod_cast h.trans_le hcard
+  have hfin : ℱ.Finite := Set.finite_of_ncard_pos hpos
+  have hmemfin : ∀ A ∈ ℱ, A.Finite := fun A hA =>
+    Set.finite_of_ncard_pos (by rw [hunif A hA]; omega)
+  let g : Set X → Finset X := fun s => if h : s.Finite then h.toFinset else ∅
+  have hg : ∀ s ∈ ℱ, ((g s : Finset X) : Set X) = s := by
+    intro s hs
+    simp [g, hmemfin s hs]
+  have hgcard : ∀ s ∈ ℱ, (g s).card = s.ncard := by
+    intro s hs
+    simp only [g, hmemfin s hs, dite_true]
+    exact (Set.ncard_eq_toFinset_card s (hmemfin s hs)).symm
+  set F : Finset (Finset X) := hfin.toFinset.image g with hFdef
+  have hinj : Set.InjOn g (hfin.toFinset : Set (Set X)) := by
+    intro a ha b hb h
+    rw [← hg a (hfin.mem_toFinset.1 ha), ← hg b (hfin.mem_toFinset.1 hb), h]
+  have hFcard : #F = ℱ.ncard := by
+    rw [card_image_of_injOn hinj, Set.ncard_eq_toFinset_card ℱ hfin]
+  have hFw : ∀ A ∈ F, #A ≤ ℓ := by
+    intro A hA
+    obtain ⟨s, hs, rfl⟩ := mem_image.1 hA
+    have hs' := hfin.mem_toFinset.1 hs
+    rw [hgcard s hs', hunif s hs']
+  have hlt : (128 * r * (Nat.log 2 ℓ + 1)) ^ ℓ < #F := by
+    have h1 : (((128 * r * (Nat.log 2 ℓ + 1) : ℕ) : ℝ)) ^ ℓ < (640 * r * Real.log ℓ) ^ ℓ :=
+      pow_lt_pow_left₀ (base_lt_log hr hℓ) (by positivity) (by omega)
+    have h2 : (((128 * r * (Nat.log 2 ℓ + 1)) ^ ℓ : ℕ) : ℝ) < (#F : ℝ) := by
+      rw [hFcard, Nat.cast_pow]
+      linarith
+    exact_mod_cast h2
+  obtain ⟨S, hSF, hScard, Y, hY⟩ :=
+    MathlibExt.Combinatorics.SetFamily.SunflowerLemma.exists_isDeltaSystem_of_log_pow_lt_card
+      r ℓ F hFw hlt
+  have hS2 : 1 < #S := by omega
+  have hInter : ⋂₀ ((S.image fun A : Finset X => (A : Set X)) : Set (Set X)) = (Y : Set X) := by
+    ext x
+    simp only [Set.mem_sInter, coe_image, Set.mem_image, mem_coe, forall_exists_index, and_imp,
+      forall_apply_eq_imp_iff₂]
+    constructor
+    · intro hx
+      obtain ⟨A, hA, B, hB, hAB⟩ := one_lt_card.1 hS2
+      rw [← hY A hA B hB hAB]
+      exact mem_inter.2 ⟨hx A hA, hx B hB⟩
+    · intro hx A hA
+      obtain ⟨B, hB, hBA⟩ := exists_mem_ne hS2 A
+      rw [← hY A hA B hB hBA.symm] at hx
+      exact (mem_inter.1 hx).1
+  refine ⟨(S.image fun A : Finset X => (A : Set X) : Set (Set X)), ?_, ?_, ?_⟩
+  · intro t ht
+    obtain ⟨A, hA, rfl⟩ := mem_image.1 (mem_coe.1 ht)
+    obtain ⟨s, hs, rfl⟩ := mem_image.1 (hSF hA)
+    have hs' := hfin.mem_toFinset.1 hs
+    rw [hg s hs']
+    exact hs'
+  · rw [Set.ncard_coe_finset, card_image_of_injective _ coe_injective, hScard]
+  · intro a ha b hb hab
+    obtain ⟨A, hA, rfl⟩ := mem_image.1 (mem_coe.1 ha)
+    obtain ⟨B, hB, rfl⟩ := mem_image.1 (mem_coe.1 hb)
+    have hAB : A ≠ B := fun h => hab (h ▸ rfl)
+    rw [hInter, ← coe_inter, hY A hA B hB hAB]
+
 end ImprovedBoundsSunflowerLemma
 
 end MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted

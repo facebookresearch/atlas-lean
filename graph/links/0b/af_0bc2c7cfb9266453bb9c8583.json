@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/heron-rota-welsh-conjecture/reduced-char-poly-coeff.md"}], "id": "af_0bc2c7cfb9266453bb9c8583", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.MatroidReducedCharacteristicPolynomialWanted.reducedCharPolyCoeff"}}]}

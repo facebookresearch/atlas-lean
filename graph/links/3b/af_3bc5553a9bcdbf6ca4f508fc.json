@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/monotone-3-sat/monotone-three-sat-np-complete.md"}], "id": "af_3bc5553a9bcdbf6ca4f508fc", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MonotoneThreeSat.monotoneThreeSat_npComplete"}}]}

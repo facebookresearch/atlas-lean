@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/compact-operators/compact-map-lcompletion-linear.md"}], "id": "af_21fcbc7b6ea3cb4e889e7929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.compactMapLCompletionLinear"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/comp-analytic-at.md"}], "id": "af_c6cddeb8ee13ff600a8bcb00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.HarmonicAt.comp_analyticAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/restriction-of-spectral-sequences-to-later-start/truncate-trans.md"}], "id": "af_a5f420b521fd85201b1d97f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SpectralSequence.truncate_trans"}}]}

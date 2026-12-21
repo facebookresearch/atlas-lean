@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/aks-primality-on-the-word-ram/polynomial-fermat-congruence.md"}], "id": "af_531f122202f62953c442853b", "object": [{"location": {"declaration": "Nat.prime_iff_polynomial_fermat_congruence"}}]}

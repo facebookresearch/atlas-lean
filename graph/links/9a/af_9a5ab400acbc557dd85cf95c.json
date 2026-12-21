@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/decider-tm.md"}], "id": "af_9a5ab400acbc557dd85cf95c", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.deciderTM"}}]}

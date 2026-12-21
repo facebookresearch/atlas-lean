@@ -4,8 +4,8 @@ A $(2k-1)$-move public-coin interactive proof for a relation $\mathcal{R}$, in w
 
 ## Depends on
 
-- [Interactive arguments](../zero-knowledge-and-arguments/interactive-arguments.md)
-- [Zero-knowledge interactive proofs](../zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Interactive arguments](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
+- [Zero-knowledge interactive proofs](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/coherent-algebra/is-coherent-algebra.md"}], "id": "af_f357f295e1437fe91b89a887", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.Coherent.IsCoherentAlgebra"}}]}

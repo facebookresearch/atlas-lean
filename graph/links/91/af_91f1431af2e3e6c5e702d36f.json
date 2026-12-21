@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/sum-choose-mul-factorial-div.md"}], "id": "af_91f1431af2e3e6c5e702d36f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.sum_choose_mul_factorial_div"}}]}

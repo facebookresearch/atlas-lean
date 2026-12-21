@@ -33,7 +33,7 @@ Then:
 ## Proof depends on
 
 - [The forward dynamics of a robot as a control-affine state-space system](the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
-- [Linear ODE asymptotic stability](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/linear-ode-asymptotic-stability.md)
+- [Linear ODE asymptotic stability](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/linear-ode-asymptotic-stability.md)
 
 ## Background
 

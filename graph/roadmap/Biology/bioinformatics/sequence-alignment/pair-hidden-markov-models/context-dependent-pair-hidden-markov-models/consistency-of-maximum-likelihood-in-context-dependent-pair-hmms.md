@@ -28,7 +28,7 @@ Part 1 is a subadditive ergodic argument: $\mathbb{E}\,w_t$ is superadditive in 
 
 ## Proof depends on
 
-- [Kingman's subadditive ergodic theorem (nonnegative case)](../../../../../Dynamics/ergodic-theory/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md)
+- [Kingman's subadditive ergodic theorem (nonnegative case)](../../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md)
 
 ## Sources
 

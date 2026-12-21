@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/pigouvian-taxes/taxed-surplus.md"}], "id": "af_41e56748f71055e177c5e5cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Pigouvian.taxedSurplus"}}]}

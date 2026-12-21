@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/trace-reconstruction/trace-experiment-apply-eq-prod.md"}], "id": "af_0a983cec4656555c1247c237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.TraceReconstruction.traceExperiment_apply_eq_prod"}}]}

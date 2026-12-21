@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/of-comp-nat-iso.md"}], "id": "af_8ea06d55415109bb4659a3b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsRelativeProjective.of_comp_natIso"}}]}

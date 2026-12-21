@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/link-cut-trees-take-logarithmic-amortized-time.md"}], "id": "af_2a8a30051d93a594f84ba93d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.SplayForest.logarithmic_amortized_cost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/act-ring-equiv-coe-2.md"}], "id": "af_630fc566e8cef82d846c95ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.InfPlaceDecomp.actRingEquiv_coe"}}]}

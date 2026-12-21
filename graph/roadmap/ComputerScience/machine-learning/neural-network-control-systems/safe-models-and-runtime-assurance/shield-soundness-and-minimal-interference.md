@@ -15,12 +15,12 @@ Then:
 ## Depends on
 
 - [Preemptive and post-posed safety shields for reinforcement learning](preemptive-and-postposed-safety-shields-for-rl.md)
-- [Abstraction-based controller synthesis soundness](../../../../Analysis/control-theory/discrete-time-systems-and-safety/abstraction-based-controller-synthesis-soundness.md)
+- [Abstraction-based controller synthesis soundness](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/abstraction-based-controller-synthesis-soundness.md)
 
 ## Proof depends on
 
 - [Preemptive and post-posed safety shields for reinforcement learning](preemptive-and-postposed-safety-shields-for-rl.md)
-- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
+- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
 
 ## Sources
 

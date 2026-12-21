@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/not-is-regular-zero-one.md"}], "id": "af_416e946d689331c47c10c33f", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.not_isRegular_zeroOne"}}]}

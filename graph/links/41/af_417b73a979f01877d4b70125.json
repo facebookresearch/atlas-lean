@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/to-simplicial-pointed-obj-map.md"}], "id": "af_417b73a979f01877d4b70125", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.toSimplicialPointed_obj_map"}}]}

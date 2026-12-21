@@ -114,6 +114,14 @@ private lemma canon_sublist (S : List (ℕ × ℕ)) (c : ℕ → ℕ) (h : ∀ p
       ((List.replicate_sublist_replicate _).mpr (h q (by simp)))
       (ih (fun p hp => h p (by simp [hp])))
 
+/-- Every element of `S.flatMap fun p => List.replicate (g p) p.1` is the first component of
+some run of `S`. -/
+private lemma mem_map_fst_of_mem_flatMap_replicate (S : List (ℕ × ℕ)) (g : (ℕ × ℕ) → ℕ)
+    (a : ℕ) (h : a ∈ S.flatMap fun p => List.replicate (g p) p.1) :
+    a ∈ S.map Prod.fst := by
+  obtain ⟨p, hpS, hpmem⟩ := List.mem_flatMap.mp h
+  exact List.mem_map.mpr ⟨p, hpS, (List.mem_replicate.mp hpmem).2.symm⟩
+
 /-- Every sublist of an expansion is the canonical realization of its counts. -/
 private lemma canon_count_inverse (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst).Nodup)
     (D : List ℕ) (hD : D.Sublist (expandSym S)) :
@@ -135,14 +143,8 @@ private lemma canon_count_inverse (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst)
       intro b hb
       exact (List.mem_replicate.mp (h₁.subset hb)).2
     have hD₂ : canonSym S' D₂.count = D₂ := ih hN' _ h₂
-    have hE'no : q.1 ∉ expandSym S' := by
-      intro hmem
-      rw [expandSym, List.mem_flatMap] at hmem
-      obtain ⟨p, hpS', hpmem⟩ := hmem
-      have h2 : p.1 ∈ S'.map Prod.fst := List.mem_map.mpr ⟨p, hpS', rfl⟩
-      have h4 : q.1 = p.1 := (List.mem_replicate.mp hpmem).2
-      rw [← h4] at h2
-      exact hqnotin h2
+    have hE'no : q.1 ∉ expandSym S' :=
+      fun hmem => hqnotin (mem_map_fst_of_mem_flatMap_replicate S' Prod.snd q.1 hmem)
     have hD₂count0 : D₂.count q.1 = 0 :=
       List.count_eq_zero_of_not_mem (fun hmem => hE'no (h₂.subset hmem))
     have hcount1 : (D₁ ++ D₂).count q.1 = D₁.length := by
@@ -157,11 +159,7 @@ private lemma canon_count_inverse (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst)
         (S'.flatMap fun p => List.replicate (D₂.count p.1) p.1)
       apply List.flatMap_congr
       intro p hpS'
-      have hne : p.1 ≠ q.1 := by
-        intro heq
-        have h2 : p.1 ∈ S'.map Prod.fst := List.mem_map.mpr ⟨p, hpS', rfl⟩
-        rw [heq] at h2
-        exact hqnotin h2
+      have hne : p.1 ≠ q.1 := fun heq => hqnotin (heq ▸ List.mem_map_of_mem hpS')
       have h0 : D₁.count p.1 = 0 := by
         have hneg : ¬((q.1 == p.1) = true) :=
           fun hc => hne (beq_iff_eq.mp hc).symm
@@ -180,10 +178,7 @@ private lemma count_canon_support (S : List (ℕ × ℕ)) (c : ℕ → ℕ) (a :
     (ha : a ∉ S.map Prod.fst) :
     (canonSym S c).count a = 0 := by
   apply List.count_eq_zero_of_not_mem
-  change _ ∉ S.flatMap _
-  rw [List.mem_flatMap]
-  rintro ⟨p, hpS, hmem⟩
-  exact ha (List.mem_map.mpr ⟨p, hpS, (List.mem_replicate.mp hmem).2.symm⟩)
+  exact fun hmem => ha (mem_map_fst_of_mem_flatMap_replicate S (fun p => c p.1) a hmem)
 
 /-- Right inverse: counts of the canonical realization recover `c`. -/
 private lemma canon_count_eq_fun (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst).Nodup)
@@ -197,11 +192,8 @@ private lemma canon_count_eq_fun (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst).
 
 /-- Elements of the expansion are run values. -/
 private lemma mem_expand_map (S : List (ℕ × ℕ)) (a : ℕ) (h : a ∈ expandSym S) :
-    a ∈ S.map Prod.fst := by
-  have h' : a ∈ S.flatMap (fun p => List.replicate p.2 p.1) := h
-  rw [List.mem_flatMap] at h'
-  obtain ⟨p, hpS, hpmem⟩ := h'
-  exact List.mem_map.mpr ⟨p, hpS, (List.mem_replicate.mp hpmem).2.symm⟩
+    a ∈ S.map Prod.fst :=
+  mem_map_fst_of_mem_flatMap_replicate S Prod.snd a h
 
 /-- Per-side correspondence: unique sublist witnesses match unique count vectors. -/
 private lemma existsUnique_sublist_iff_canon (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst).Nodup)
@@ -209,24 +201,30 @@ private lemma existsUnique_sublist_iff_canon (S : List (ℕ × ℕ)) (hN : (S.ma
     (∃! D : List ℕ, D.Sublist (expandSym S) ∧ D.sum = m) ↔
     (∃! c : ℕ → ℕ, (∀ a, c a ≤ (expandSym S).count a) ∧
       (∀ a, a ∉ S.map Prod.fst → c a = 0) ∧ (canonSym S c).sum = m) := by
+  -- Counts bounded by the expansion counts realize as sublists of the expansion.
+  have hcanon_sub : ∀ c : ℕ → ℕ, (∀ a, c a ≤ (expandSym S).count a) →
+      (canonSym S c).Sublist (expandSym S) := by
+    intro c hc
+    apply canon_sublist
+    intro p hpS
+    calc c p.1 ≤ (expandSym S).count p.1 := hc p.1
+      _ = p.2 := count_expand_eq S hN p hpS
+  -- The counts of a sublist of the expansion are admissible and realize that sublist.
+  have hcount_adm : ∀ D : List ℕ, D.Sublist (expandSym S) →
+      (∀ a, D.count a ≤ (expandSym S).count a) ∧
+      (∀ a, a ∉ S.map Prod.fst → D.count a = 0) ∧ canonSym S D.count = D := by
+    intro D hD
+    refine ⟨fun a => List.Sublist.count_le _ hD, ?_, canon_count_inverse S hN D hD⟩
+    intro a ha
+    exact List.count_eq_zero_of_not_mem
+      (fun hmem => ha (mem_expand_map S a (hD.subset hmem)))
   constructor
   · rintro ⟨Dstar, ⟨hsub, hsum⟩, huniq⟩
-    refine ⟨Dstar.count, ⟨?_, ?_, ?_⟩, ?_⟩
-    · intro a
-      exact List.Sublist.count_le _ hsub
-    · intro a ha
-      exact List.count_eq_zero_of_not_mem
-        (fun hmem => ha (mem_expand_map S a (hsub.subset hmem)))
-    · rw [canon_count_inverse S hN Dstar hsub]
-      exact hsum
+    obtain ⟨hcD, hsupD, hinv⟩ := hcount_adm Dstar hsub
+    refine ⟨Dstar.count, ⟨hcD, hsupD, by rw [hinv]; exact hsum⟩, ?_⟩
     · intro c ⟨hc, hsup, hcsum⟩
       -- c = Dstar.count
-      have hRcsub : (canonSym S c).Sublist (expandSym S) := by
-        apply canon_sublist
-        intro p hpS
-        calc c p.1 ≤ (expandSym S).count p.1 := hc p.1
-          _ = p.2 := count_expand_eq S hN p hpS
-      have hRc : canonSym S c = Dstar := huniq _ ⟨hRcsub, hcsum⟩
+      have hRc : canonSym S c = Dstar := huniq _ ⟨hcanon_sub c hc, hcsum⟩
       have hcc : ∀ a, (canonSym S c).count a = Dstar.count a :=
         fun a => congrArg (List.count a) hRc
       have hfun := canon_count_eq_fun S hN c hc hsup
@@ -237,23 +235,12 @@ private lemma existsUnique_sublist_iff_canon (S : List (ℕ × ℕ)) (hN : (S.ma
         exact congrFun hfun a
       exact hfin.symm
   · rintro ⟨cstar, ⟨hc, hsup, hcsum⟩, huniq⟩
-    refine ⟨canonSym S cstar, ⟨?_, hcsum⟩, ?_⟩
-    · apply canon_sublist
-      intro p hpS
-      calc cstar p.1 ≤ (expandSym S).count p.1 := hc p.1
-        _ = p.2 := count_expand_eq S hN p hpS
+    refine ⟨canonSym S cstar, ⟨hcanon_sub cstar hc, hcsum⟩, ?_⟩
     · intro D ⟨hDsub, hDsum⟩
       -- D = canonSym S cstar
-      have hcD : ∀ a, D.count a ≤ (expandSym S).count a :=
-        fun a => List.Sublist.count_le _ hDsub
-      have hsupD : ∀ a, a ∉ S.map Prod.fst → D.count a = 0 :=
-        fun a ha => List.count_eq_zero_of_not_mem
-          (fun hmem => ha (mem_expand_map S a (hDsub.subset hmem)))
-      have hsumD : (canonSym S D.count).sum = m := by
-        rw [canon_count_inverse S hN D hDsub]
-        exact hDsum
-      have heq : D.count = cstar := huniq _ ⟨hcD, hsupD, hsumD⟩
-      calc D = canonSym S D.count := (canon_count_inverse S hN D hDsub).symm
+      obtain ⟨hcD, hsupD, hinv⟩ := hcount_adm D hDsub
+      have heq : D.count = cstar := huniq _ ⟨hcD, hsupD, by rw [hinv]; exact hDsum⟩
+      calc D = canonSym S D.count := hinv.symm
         _ = canonSym S cstar := by rw [heq]
 
 /-- Transfer of unique-sublist-sum statements along symbolic permutations. -/
@@ -585,24 +572,16 @@ theorem perfect_composition_iff_symbolic_parts_perm_perfect_partition_general
       (∀ m : ℕ, 0 < m → m < n →
         ∃! D : List ℕ, D.Sublist (expandSym P) ∧ D.foldr (· + ·) 0 = m) ∧
       C.Perm P)
+  simp only [foldr_add_eq_sum] at hCsum ⊢
+  have hnsum : (expandSym C).sum = n := hCsum
   refine Iff.intro ?_ ?_
   · -- Forward: sort the runs.
     intro hPerf
-    have hPerfS : ∀ m : ℕ, 0 < m → m < n →
-        ∃! D : List ℕ, D.Sublist (expandSym C) ∧ D.sum = m := by
-      intro m hm0 hmn
-      obtain ⟨D, ⟨hDsub, hDsum⟩, huniq⟩ := hPerf m hm0 hmn
-      refine ⟨D, ⟨hDsub, by rw [← foldr_add_eq_sum]; exact hDsum⟩, ?_⟩
-      intro D' hD'
-      obtain ⟨h1, h2⟩ := hD'
-      exact huniq D' ⟨h1, by rw [foldr_add_eq_sum]; exact h2⟩
-    have hnsum : (expandSym C).sum = n := by
-      rw [← foldr_add_eq_sum]; exact hCsum
     have hNodupC : (C.map Prod.fst).Nodup := by
       apply perfect_imp_nodup C hCpos hCadj
       intro m hm0 hmn
       rw [hnsum] at hmn
-      exact hPerfS m hm0 hmn
+      exact hPerf m hm0 hmn
     have hpermC : (isortByFst C).Perm C := perm_isortByFst C
     have hNodupP : ((isortByFst C).map Prod.fst).Nodup :=
       (List.Perm.nodup_iff ((perm_isortByFst C).map Prod.fst)).mpr hNodupC
@@ -615,18 +594,11 @@ theorem perfect_composition_iff_symbolic_parts_perm_perfect_partition_general
         change ((isortByFst C).flatMap fun p => List.replicate p.2 p.1).Perm
           (C.flatMap fun p => List.replicate p.2 p.1)
         exact hpermC.flatMap (fun a _ => List.Perm.refl _)
-      have hsum : (expandSym (isortByFst C)).sum = (expandSym C).sum :=
-        hEperm.sum_eq
-      rw [foldr_add_eq_sum, hsum, ← foldr_add_eq_sum]
-      exact hCsum
+      rw [hEperm.sum_eq]
+      exact hnsum
     · intro m hm0 hmn
-      obtain ⟨D, ⟨hDsub, hDsum⟩, huniq⟩ :=
-        (transfer_perfect C (isortByFst C) hNodupC hNodupP hpermC.symm m).mp
-          (hPerfS m hm0 hmn)
-      refine ⟨D, ⟨hDsub, by rw [foldr_add_eq_sum]; exact hDsum⟩, ?_⟩
-      intro D' hD'
-      obtain ⟨h1, h2⟩ := hD'
-      exact huniq D' ⟨h1, by rw [← foldr_add_eq_sum]; exact h2⟩
+      exact (transfer_perfect C (isortByFst C) hNodupC hNodupP hpermC.symm m).mp
+        (hPerf m hm0 hmn)
     · exact hpermC.symm
   · -- Reverse: transfer perfectness back along the permutation.
     intro hP
@@ -635,18 +607,7 @@ theorem perfect_composition_iff_symbolic_parts_perm_perfect_partition_general
     have hNodupC : (C.map Prod.fst).Nodup :=
       (List.Perm.nodup_iff (hPperm.map Prod.fst)).mpr hNodupP
     intro m hm0 hmn
-    obtain ⟨D, ⟨hDsub, hDsum⟩, huniq⟩ := hPperf m hm0 hmn
-    have hPmS : ∃! D : List ℕ, D.Sublist (expandSym P) ∧ D.sum = m := by
-      refine ⟨D, ⟨hDsub, by rw [← foldr_add_eq_sum]; exact hDsum⟩, ?_⟩
-      intro D' hD'
-      obtain ⟨h1, h2⟩ := hD'
-      exact huniq D' ⟨h1, by rw [foldr_add_eq_sum]; exact h2⟩
-    obtain ⟨D', ⟨hD'sub, hD'sum⟩, huniq'⟩ :=
-      (transfer_perfect P C hNodupP hNodupC hPperm.symm m).mp hPmS
-    refine ⟨D', ⟨hD'sub, by rw [foldr_add_eq_sum]; exact hD'sum⟩, ?_⟩
-    intro D'' hD''
-    obtain ⟨h1, h2⟩ := hD''
-    exact huniq' D'' ⟨h1, by rw [← foldr_add_eq_sum]; exact h2⟩
+    exact (transfer_perfect P C hNodupP hNodupC hPperm.symm m).mp (hPperf m hm0 hmn)
 
 set_option linter.unusedVariables false in
 /--

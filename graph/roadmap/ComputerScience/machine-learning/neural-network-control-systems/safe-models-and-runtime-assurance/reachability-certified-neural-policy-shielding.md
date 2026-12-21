@@ -17,17 +17,17 @@ $$
 ## Depends on
 
 - [Neural-network control systems](../neural-network-control-systems.md)
-- [The safe backward image of a backup-invariant set is invariant under the backup law](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/the-safe-backward-image-of-a-backup-invariant-set-is-invariant-under-the-backup-law.md)
+- [The safe backward image of a backup-invariant set is invariant under the backup law](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/runtime-assurance/the-safe-backward-image-of-a-backup-invariant-set-is-invariant-under-the-backup-law.md)
 
 ## Proof depends on
 
-- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
-- [The safe backward image of a backup-invariant set is invariant under the backup law](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/the-safe-backward-image-of-a-backup-invariant-set-is-invariant-under-the-backup-law.md)
+- [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
+- [The safe backward image of a backup-invariant set is invariant under the backup law](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/runtime-assurance/the-safe-backward-image-of-a-backup-invariant-set-is-invariant-under-the-backup-law.md)
 
 ## Background
 
 - [NNCS reachability is undecidable](../nncs-reachability-is-undecidable.md): exact reachability undecidability motivating over-approximative certification
-- [Safety of a sampled simplex architecture with latency](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/safety-of-a-sampled-simplex-architecture-with-latency.md): latency-aware simplex architecture
+- [Safety of a sampled simplex architecture with latency](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/runtime-assurance/safety-of-a-sampled-simplex-architecture-with-latency.md): latency-aware simplex architecture
 
 ## Sources
 

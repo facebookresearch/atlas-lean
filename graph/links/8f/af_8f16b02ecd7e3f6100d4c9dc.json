@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/gamma-mul-gamma-le-gamma-mul-gamma-of-no.md"}], "id": "af_8f16b02ecd7e3f6100d4c9dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.Gamma_mul_Gamma_le_Gamma_mul_Gamma_of_nonneg"}}]}

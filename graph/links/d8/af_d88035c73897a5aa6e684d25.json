@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/inapproximability-of-max-cut/max-cut.md"}], "id": "af_d88035c73897a5aa6e684d25", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.MaxCutNoPTAS.maxCut"}}]}

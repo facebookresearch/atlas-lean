@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/bayes-classifier/is-posterior-argmax-of-is-map.md"}], "id": "af_572c76b04550b110251366b0", "object": [{"location": {"declaration": "Cslib.MachineLearning.BayesClassifier.isPosteriorArgmax_of_isMAP"}}]}

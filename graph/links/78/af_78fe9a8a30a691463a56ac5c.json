@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/dinur-s-gap-amplification/powered-unsat.md"}], "id": "af_78fe9a8a30a691463a56ac5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DinurGraphPowering.poweredUnsat"}}]}

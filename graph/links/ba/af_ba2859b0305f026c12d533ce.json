@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/post-quantum-cryptography/groebner-basis-complexity/boolean-top-degree-ideal.md"}], "id": "af_ba2859b0305f026c12d533ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.SemiRegularPolynomialSequence.booleanTopDegreeIdeal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/stein-method-approximations-in-population-genetics/mem-smooth-test.md"}], "id": "af_2fb7bd2e7b2dcb3f764ec82a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MoranBetaApproximationWanted.memSmoothTest"}}]}

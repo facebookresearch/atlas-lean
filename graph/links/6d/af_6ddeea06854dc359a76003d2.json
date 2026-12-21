@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/cardinal-presentation/cardinal-ltindex-presentation.md"}], "id": "af_6ddeea06854dc359a76003d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.cardinalLTIndex_presentation"}}]}

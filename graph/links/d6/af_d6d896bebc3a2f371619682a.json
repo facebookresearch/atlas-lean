@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/lookup-eq-some-of-table1.md"}], "id": "af_d6d896bebc3a2f371619682a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.lookup_eq_some_of_table1"}}]}

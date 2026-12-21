@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/norm-unit-contraction-lp-le.md"}], "id": "af_8b5ffc1c31e118811597429c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.norm_unitContractionLp_le"}}]}

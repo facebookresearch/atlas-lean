@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/common-knowledge/sat-know-of-common-of-mem.md"}], "id": "af_f6a608b360b2d320ecce6c9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Epistemic.sat_know_of_common_of_mem"}}]}

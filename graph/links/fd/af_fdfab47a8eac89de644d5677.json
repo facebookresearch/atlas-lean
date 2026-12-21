@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/gaussian-discriminant-analysis/mle-mean.md"}], "id": "af_fdfab47a8eac89de644d5677", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianDiscriminant.Params.mleMean"}}]}

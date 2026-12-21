@@ -9,14 +9,14 @@ In contrast $P_A((-\infty,0))=0$ and $P_A((-\infty,0])=I$. Neither sequence conv
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-measures-and-integrals/projection-valued-measures.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 - [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): strong convergence means $B_nx\to Bx$ for every $x$.
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): integrate the two indicators on the diagonal eigenspaces, as in the matrix example (3.6).
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): integrate the two indicators on the diagonal eigenspaces, as in the matrix example (3.6).
 
 ## Sources
 

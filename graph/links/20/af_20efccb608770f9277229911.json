@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/nondeterministic-turing-machines/accepts-iff-exists-labels.md"}], "id": "af_20efccb608770f9277229911", "object": [{"location": {"declaration": "Cslib.Computability.Turing.SingleTape.SingleTapeNTM.accepts_iff_exists_labels"}}]}

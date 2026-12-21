@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/conjugacy-by-eigenvalues-in-sl/exists-eq-smul-one-add-smul-of-commute.md"}], "id": "af_6d8885a883852c60287990e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_eq_smul_one_add_smul_of_commute"}}]}

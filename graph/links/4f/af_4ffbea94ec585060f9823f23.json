@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/five-arrow-sequence-exact.md"}], "id": "af_4ffbea94ec585060f9823f23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CohomologicalDeltaFunctor.fiveArrowSequence_exact"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/odds-ratio/odds-ratio-normalize.md"}], "id": "af_c48f8cedd10313934362b184", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.oddsRatio_normalize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/hyperbolic-groups/word-problem-solvable-of-is-hyperbolic.md"}], "id": "af_df983473835b7f8d492e2608", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.HyperbolicGroupWanted.wordProblemSolvable_of_isHyperbolic"}}]}

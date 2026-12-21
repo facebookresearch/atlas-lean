@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/global-stability-of-sx1-xn-epidemic-models/force.md"}], "id": "af_2d2f8447514268fe78ff5618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.UniformSusceptibilityGlobalStabilityWanted.Params.force"}}]}
