@@ -23,6 +23,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.RootedTreeStorageAssignmentDefs
+public import CSLibExt.Complexity.NPComplete.RootedTreeStorageAssignmentSatDecPolyManyOneRedRootedTreeStorageAssignment
 
 @[expose] public section
 
@@ -57,13 +58,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 certificate checkable in polynomial time. -/
 public theorem_wanted rootedTreeStorageAssignment_mem_NP :
     rootedTreeStorageAssignmentDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to ROOTED TREE STORAGE ASSIGNMENT.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR5]; Gavril (1977). -/
-public theorem_wanted satDec_polyManyOneRed_rootedTreeStorageAssignment :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec rootedTreeStorageAssignmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.RootedTreeStorageAssignment
