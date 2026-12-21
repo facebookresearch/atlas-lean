@@ -22,9 +22,12 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §3.5.2, Construction 3.23, Proposition 3.24 and the truncation paragraph on p. 66 (not read;
 unverified), for the affine family $x\mapsto ax+b$, its cut to the first output bits and its
 pairwise independence; §3.5.4, Proposition 3.28 and Theorem 3.30, pp. 68–71, for sampling from
-pairwise independence and the variance of the sample mean. The concrete width
-$\max(1,m,\lceil\log_2 t\rceil)$, the rounded budget $\lceil1/(δε^2)\rceil$ and the constant
-$1/4$ in `tail` are derived here. Means over uniform finite types are Mathlib's `𝔼`. -/
+pairwise independence and the variance of the sample mean. §3.6, Problem 3.7, p. 76, improves
+Proposition 3.28 to the bound $µ(1-µ)/(tε^2)$, which gives the constant $1/4$ in `tail`. The
+p. 66 paragraph counts $2\max\{n,m\}$ seed bits for the cut affine family; `width` takes
+$n=\lceil\log_2 t\rceil$ with a floor of $1$. The p. 70 Sampling paragraph takes
+$t=1/(ε^2δ)$; `sufficient` uses $\lceil1/(δε^2)\rceil$. Means over uniform finite types are
+Mathlib's `𝔼`. -/
 
 namespace InformationTheory.AffineSampler
 
@@ -195,8 +198,9 @@ $ε>0$ and any $f$ valued in $[0,1]$, the fraction of the $2^{2s}$ seeds whose e
 from the uniform mean by at least $ε$ is at most $1/(4tε^2)$, where $s$ is the field width.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Proposition 3.28, pp. 68–69; gives 1/(tε²) for [0,1]-valued variables; the sharper
-1/(4tε²) and its application to the actual affine seeds are proved here. -/
+§3.5.4, Proposition 3.28, pp. 68–69, gives $1/(tε^2)$; §3.6, Problem 3.7, p. 76, gives
+$µ(1-µ)/(tε^2)$ for $[0,1]$-valued pairwise independent variables. This theorem states the
+bound $1/(4tε^2)$ for the affine seeds. -/
 public theorem tail {m t : ℕ} (ht : 0 < t) (f : (Fin m → Bool) → ℝ)
     (hf : ∀ a, f a ∈ Set.Icc (0 : ℝ) 1) {ε : ℝ} (he : 0 < ε) :
     ((univ.filter fun u ↦ ε ≤ |estimate t f u - 𝔼 a, f a|).card : ℝ) / 2^(2 * width m t) ≤

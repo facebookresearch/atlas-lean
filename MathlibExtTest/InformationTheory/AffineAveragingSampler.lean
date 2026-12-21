@@ -22,8 +22,9 @@ of the four seeds give absolute error at least $1/2$, so the bound $1/(4tε^2)$ 
 observed probability $1/2$. Counting the boundary is essential in this example.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Proposition 3.28, pp. 68–69, and Theorem 3.30, p. 71; the one-bit, two-query example
-attains the sharper bound proved here: two of four seeds err by ≥1/2. -/
+§3.5.4, Proposition 3.28, pp. 68–69, and Theorem 3.30, p. 71; §3.6, Problem 3.7, p. 76. The
+one-bit, two-query example attains the bound $1/(4tε^2)$ of `tail`: two of four seeds err by
+≥1/2. -/
 public theorem exact_two_queries :
     let f (x : Fin 1 → Bool) : ℝ := if x 0 then 1 else 0
     𝔼 u, estimate 2 f u = 1/2 ∧ 𝔼 u, (estimate 2 f u - 1/2)^2 = 1/8 ∧
