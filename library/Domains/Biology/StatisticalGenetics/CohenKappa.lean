@@ -25,6 +25,9 @@ kappa is `κ = (p_o - p_e) / (1 - p_e)`.
 
 * `kappa_eq_zero_of_independent`: when the table is the product of its margins (independent
   raters), `p_o = p_e`, so `κ = 0` when `p_e < 1`.
+* `kappa_eq_one_iff`: when `p_e < 1`, `κ = 1` if and only if the agreement is perfect
+  (`p_o = 1`). It follows from `kappa_eq_one_iff_of_chance_ne_one`, which holds for every square
+  array of reals with `p_e ≠ 1`.
 * `kappa_le_kappaMax`: when `p_e < 1`, every joint probability table with the margins of `P`
   has `κ ≤ κ_max = (∑ᵢ min(pᵢ., p.ᵢ) - p_e) / (1 - p_e)`, since `pᵢᵢ ≤ min(pᵢ., p.ᵢ)`, with
   equality for a table with these margins whose diagonal is `min(pᵢ., p.ᵢ)` (Cohen's `κ_M`,
@@ -84,6 +87,31 @@ public theorem kappa_eq_zero_of_independent {k : ℕ} (P : Fin k → Fin k → �
   have h : observed P = chance P := by
     simp only [observed, chance, hind]
   simp only [kappa, h, sub_self, zero_div]
+
+/-- **Perfect agreement for any square array.** Let `P` be a square array of reals, not
+necessarily a joint probability table, with chance agreement `p_e ≠ 1`. Then `κ = 1` if and only
+if the observed agreement is `p_o = 1`.
+
+This is `div_eq_one_iff_eq` and `sub_left_inj` applied to the definition of `kappa`, with
+`sub_ne_zero` for the nonzero denominator `1 - p_e`.
+
+Source: derived here. -/
+public theorem kappa_eq_one_iff_of_chance_ne_one {k : ℕ} (P : Fin k → Fin k → ℝ)
+    (he : chance P ≠ 1) :
+    kappa P = 1 ↔ observed P = 1 := by
+  rw [kappa, div_eq_one_iff_eq (sub_ne_zero.mpr he.symm), sub_left_inj]
+
+-- `hP` stays from the page's statement; the proof is `kappa_eq_one_iff_of_chance_ne_one`.
+set_option linter.unusedVariables false in
+/-- **Perfect agreement** (Cohen 1960; derived): let `P` be a joint probability table with chance
+agreement `p_e < 1`. Then `κ = 1` if and only if the observed agreement is `p_o = 1`.
+
+Source: Cohen (1960). -/
+@[nolint unusedArguments]
+public theorem kappa_eq_one_iff {k : ℕ} (P : Fin k → Fin k → ℝ) (hP : IsTable P)
+    (he : chance P < 1) :
+    kappa P = 1 ↔ observed P = 1 :=
+  kappa_eq_one_iff_of_chance_ne_one P he.ne
 
 private lemma residual_mul_div {k : ℕ} (a : Fin k → ℝ) (ha : ∀ i, 0 ≤ a i)
     (t : ℝ) (ht : ∑ i, a i = t) (i : Fin k) : a i * t / t = a i := by
