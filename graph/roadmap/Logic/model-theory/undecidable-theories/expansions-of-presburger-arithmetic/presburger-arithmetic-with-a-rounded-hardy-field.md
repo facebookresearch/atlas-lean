@@ -18,7 +18,7 @@ Hardy field functions include all logarithmico-exponential functions. Presburger
 
 ## Proof depends on
 
-- [The first-order theory of the ring of integers is undecidable](../../../proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
+- [The first-order theory of the ring of integers is undecidable](../../../proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
 
 ## Expansion
 

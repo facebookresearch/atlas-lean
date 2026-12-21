@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/one-le-mod.md"}], "id": "af_c84b8309a2bce26662199e04", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.one_le_mod"}}]}

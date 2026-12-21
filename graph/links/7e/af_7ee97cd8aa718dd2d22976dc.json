@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/weighted-file-placements-on-ferrers-boards/file-placement-card-le-length.md"}], "id": "af_7ee97cd8aa718dd2d22976dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.filePlacement_card_le_length"}}]}

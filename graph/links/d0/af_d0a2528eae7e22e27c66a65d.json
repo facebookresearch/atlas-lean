@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/typed-trace-support-for-merge-movement/merge-temp-read.md"}], "id": "af_d0a2528eae7e22e27c66a65d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeTempRead?"}}]}

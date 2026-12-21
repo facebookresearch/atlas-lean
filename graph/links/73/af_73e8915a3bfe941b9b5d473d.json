@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/expected-credit-loss-decomposition/conditional-expected-loss.md"}], "id": "af_73e8915a3bfe941b9b5d473d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ExpectedLoss.conditionalExpectedLoss"}}]}

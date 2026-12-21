@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/completion-right-tensor-embedding-tmul.md"}], "id": "af_f3d84df17e28efbd4ba23de3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.completionRightTensorEmbedding_tmul"}}]}

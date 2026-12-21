@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/euler-bernoulli-beam-under-uniform-load/uniform-load-deflection-le-midpoint.md"}], "id": "af_1f32730764b4a0f843352660", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.uniformLoadDeflection_le_midpoint"}}]}

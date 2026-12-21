@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/hadamard-matrices/has-circulant-core-iff-circulant.md"}], "id": "af_c0ef6287ba39640f2519900d", "object": [{"location": {"declaration": "MetaMathlibExt.hasCirculantCore_iff_circulant"}}]}

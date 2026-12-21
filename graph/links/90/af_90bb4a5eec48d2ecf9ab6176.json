@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coherent-sharp-cone/cone-sharp.md"}], "id": "af_90bb4a5eec48d2ecf9ab6176", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.CoherentWeight.coneSharp"}}]}

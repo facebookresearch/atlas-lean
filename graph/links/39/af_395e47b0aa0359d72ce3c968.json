@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-fourier-coeff-eq-sum-div-two-pow.md"}], "id": "af_395e47b0aa0359d72ce3c968", "object": [{"location": {"declaration": "BooleanCube.boolFourierCoeff_eq_sum_div_two_pow"}}]}

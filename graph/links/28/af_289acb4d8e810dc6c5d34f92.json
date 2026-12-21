@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/functional-completeness/exists-is-imp-bot-eval-bool-eq.md"}], "id": "af_289acb4d8e810dc6c5d34f92", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.exists_isImpBot_evalBool_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/concave-on-of-forall-duple.md"}], "id": "af_78a8e2abf39b55f6a3069d1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.concaveOn_of_forall_duple"}}]}

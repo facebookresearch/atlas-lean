@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/cartesian-graph-regularization-for-tensor-comple/energy-eq-sum-adj.md"}], "id": "af_9a5716a6a876d5105540e1f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CartesianGraphCPCompletion.energy_eq_sum_adj"}}]}

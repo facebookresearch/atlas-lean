@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/gauss-likelihood-le-iff.md"}], "id": "af_01ad954c2b89f04f12c47885", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.gaussLikelihood_le_iff"}}]}

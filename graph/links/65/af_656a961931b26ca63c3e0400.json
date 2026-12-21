@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-boundary-coefficient/relative-singular-boundary-coefficient.md"}], "id": "af_656a961931b26ca63c3e0400", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.relativeSingularBoundaryCoefficient"}}]}

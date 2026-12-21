@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/map-at-precomp-postcomp.md"}], "id": "af_40fdc24a7358ae718f7b951b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.ModuleTensor.mapAt_precomp_postcomp"}}]}

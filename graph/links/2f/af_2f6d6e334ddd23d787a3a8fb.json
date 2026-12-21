@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/arndt-compositions/palindromic-arndt-count-middle-lt.md"}], "id": "af_2f6d6e334ddd23d787a3a8fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.palindromicArndtCount_middle_lt"}}]}

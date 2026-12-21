@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/transition-apply-of-step.md"}], "id": "af_92480b6b853d70663bcd4e80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.OrthantRandomWalk.transition_apply_of_step"}}]}
