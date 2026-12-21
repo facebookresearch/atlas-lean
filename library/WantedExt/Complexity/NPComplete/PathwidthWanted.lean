@@ -21,17 +21,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted
+public import CSLibExt.Complexity.NPComplete.PathwidthMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.Pathwidth
-
-open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs
-  (PathwidthChordalGraphsInstance PathwidthChordalGraphsFeasible)
 
 /-!
 # PATHWIDTH is NP-complete
@@ -46,41 +40,16 @@ when some path decomposition has all bags of size at most `K + 1`; equivalently,
 of an interval graph with clique number at most `K + 1`, the form in which Ohtsuki et al. and
 Kashiwabara and Fujisawa proved NP-completeness (minimum clique number interval augmentation).
 
-The instance type, the path decompositions (`IsPathDecomposition`) and the question
-(`PathwidthChordalGraphsFeasible`: some path decomposition of the graph `edgeGraph n E` has every
-bag of size at most `K + 1`) are those of
-`WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted`, reused here; that module states
-the restriction of this problem to chordal graphs, and the only difference here is that
-`WellFormed` does not require chordality.
+The instance type, path decompositions and width predicate are shared with the chordal variant
+in `CSLibExt.Complexity.NPComplete.PathwidthDefs`. Here `WellFormed` does not require chordality.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP is proved in `CSLibExt.Complexity.NPComplete.PathwidthMemNP`.
+The remaining target is a polynomial-time many-one reduction from SAT to PATHWIDTH.
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and `0 < K`. -/
-def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    0 < i.2.2
-
-open Classical in
-/-- PATHWIDTH as a decision problem over bitstrings. -/
-noncomputable def pathwidthDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PathwidthChordalGraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PathwidthChordalGraphsFeasible i)
-  | none => false
-
-/-- **PATHWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted pathwidth_mem_NP :
-    pathwidthDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to PATHWIDTH.** The reduction is polynomial-time and preserves the decision on
 every bit string.
