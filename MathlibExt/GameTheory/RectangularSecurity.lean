@@ -31,9 +31,10 @@ open MathlibExt.GameTheory.ZeroSumLP MathlibExt.GameTheory.ZeroSumOptimal
 column player minimizes it. The false index selects the first of two three-by-four tables,
 the true index the second; both players may use arbitrary lotteries on their respective actions.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercises 2.3 and 2.4, p. 50, give the respective numerical
-matrices. Their zero-based indices and Boolean table selector are the encoding used here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (Exercises 2.3–2.4, p. 50)][karlin2016alive].
+
+The exercises give the respective numerical matrices; their zero-based indices and Boolean table
+selector are the encoding used here. -/
 def table (second : Bool) : Matrix (Fin 3) (Fin 4) ℝ :=
   if second then !![0, 9, 1, 1; 5, 0, 6, 7; 2, 4, 3, 3]
   else !![8, 3, 4, 1; 4, 7, 1, 6; 0, 3, 8, 5]
@@ -98,10 +99,10 @@ $(1/3,0,1/4,5/12)$. In the second the value is $45/14$, with row $(5/14,9/14,0)$
 $(9/14,5/14,0,0)$. In each game these are the only lotteries achieving their respective
 security bounds against every opposing lottery.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercises 2.3–2.4, p. 50, ask for the values and some
-optimal strategies for their numerical tables. The exact solutions, including uniqueness for
-both players in both games, are proved here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (Exercises 2.3–2.4, p. 50)][karlin2016alive].
+
+The exercises ask for the values and some optimal strategies for their numerical tables; the
+exact solutions, including uniqueness for both players in both games, are proved here. -/
 theorem optimal_profiles (b : Bool) (x : StdSimplex ℝ (Fin 3)) (y : StdSimplex ℝ (Fin 4)) :
     matrixGameValue (table b) = (if b then 45 / 14 else 49 / 12) ∧
       (IsMaximinStrategy (table b) x ↔ ∀ i, x.weights i =
@@ -117,10 +118,11 @@ $(9/14,5/14,0,0)$, the two lotteries still certify value $45/14$ exactly
 when $r\le1/2$, $s\ge-1$, and $t\ge-23/14$. Equality is allowed: a previously unused
 alternative can tie the value without invalidating the certificate.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 2.4, p. 50, specifies only the unperturbed table
-and asks for a value and optimal play. The three simultaneous payoff shifts, their sharp
-thresholds and included boundary cases are proved here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (Exercise 2.4, p. 50)][karlin2016alive].
+
+The exercise specifies only the unperturbed table and asks for a value and optimal play; the
+three simultaneous payoff shifts, their sharp thresholds and included boundary cases are proved
+here. -/
 theorem offset_certificate (r s t : ℝ) (x : StdSimplex ℝ (Fin 3)) (y : StdSimplex ℝ (Fin 4))
     (hx : ∀ i, x.weights i = ![(5 / 14 : ℝ), 9 / 14, 0] i)
     (hy : ∀ j, y.weights j = ![(9 / 14 : ℝ), 5 / 14, 0, 0] j) :
