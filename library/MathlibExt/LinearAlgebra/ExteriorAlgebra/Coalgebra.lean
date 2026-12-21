@@ -93,17 +93,13 @@ theorem signedInsertion_comp_self (x : M) :
     TensorProduct.tmul_zero, TensorProduct.neg_tmul, LinearMap.zero_apply]
   abel
 
-theorem signedInsertion_squared (x : M) (p : E ⊗[R] E) :
-    signedInsertion R M x (signedInsertion R M x p) = 0 :=
-  LinearMap.congr_fun (signedInsertion_comp_self R M x) p
-
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. The coproduct is determined by `Δ(1)=1⊗1` and `Δ(ι(x)*a)=D_x(Δ a)`, where
 `D_x(a⊗b)=ι(x)a⊗b+γ(a)⊗ι(x)b`. In particular its generators have coproduct `1⊗ι(x)+ι(x)⊗1`. -/
 def coproduct : E →ₗ[R] E ⊗[R] E :=
   CliffordAlgebra.foldr (0 : QuadraticForm R M) (signedInsertion R M)
-    (fun x p => by simpa using signedInsertion_squared R M x p)
+    (fun x p => by simpa using LinearMap.congr_fun (signedInsertion_comp_self R M x) p)
     ((1 : E) ⊗ₜ[R] (1 : E))
 
 @[simp]

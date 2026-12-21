@@ -225,10 +225,6 @@ theorem hasSum_classMass {c : S → ℝ} (hc : ∀ s, 0 ≤ c s) (Γ : Set (S �
     HasSum (Γ.indicator (poissonWeight c)) (classMass c Γ) :=
   ((hasSum_poissonWeight hc).summable.indicator Γ).hasSum
 
-theorem classMass_nonneg {c : S → ℝ} (hc : ∀ s, 0 ≤ c s) (Γ : Set (S → ℕ)) :
-    0 ≤ classMass c Γ :=
-  tsum_nonneg fun x => Set.indicator_nonneg (fun y _ => poissonWeight_nonneg hc y) x
-
 /-- For `c > 0` a set containing some state has positive product-form mass. -/
 theorem classMass_pos {c : S → ℝ} (hc : ∀ s, 0 < c s) {Γ : Set (S → ℕ)} {x₀ : S → ℕ}
     (hx₀ : x₀ ∈ Γ) : 0 < classMass c Γ := by
@@ -245,11 +241,6 @@ theorem conditionedLaw_of_mem (c : S → ℝ) {Γ : Set (S → ℕ)} {x : S → 
 theorem conditionedLaw_of_notMem (c : S → ℝ) {Γ : Set (S → ℕ)} {x : S → ℕ} (hx : x ∉ Γ) :
     conditionedLaw c Γ x = 0 := by
   rw [conditionedLaw, Set.indicator_of_notMem hx, zero_div]
-
-theorem conditionedLaw_pos {c : S → ℝ} (hc : ∀ s, 0 < c s) {Γ : Set (S → ℕ)} {x : S → ℕ}
-    (hx : x ∈ Γ) : 0 < conditionedLaw c Γ x := by
-  rw [conditionedLaw_of_mem c hx]
-  exact div_pos (poissonWeight_pos hc x) (classMass_pos hc hx)
 
 /-- For `c > 0` and nonempty `Γ`, the conditioned law sums to `1` over `ℕ^S`. -/
 theorem hasSum_conditionedLaw {c : S → ℝ} (hc : ∀ s, 0 < c s) {Γ : Set (S → ℕ)}
@@ -277,7 +268,10 @@ theorem conditionedLaw_spec {N : ReactionNetwork S ρ} [Fintype ρ] {κ : ρ →
       (∀ x ∉ compatClass N x₀, conditionedLaw c (compatClass N x₀) x = 0) ∧
       HasSum (conditionedLaw c (compatClass N x₀)) 1 ∧
       IsStationaryMasterSolution N κ (conditionedLaw c (compatClass N x₀)) :=
-  ⟨fun _ hx => conditionedLaw_pos hc hx, fun _ hx => conditionedLaw_of_notMem c hx,
+  ⟨fun x hx => by
+      rw [conditionedLaw_of_mem c hx]
+      exact div_pos (poissonWeight_pos hc x) (classMass_pos hc hx),
+    fun _ hx => conditionedLaw_of_notMem c hx,
     hasSum_conditionedLaw hc (mem_compatClass_self N x₀),
     isStationaryMasterSolution_conditionedLaw hcb (isReactionClosed_compatClass N x₀)⟩
 
@@ -468,8 +462,9 @@ theorem cond_poissonPMF_singleton {c : S → ℝ} (hc : ∀ s, 0 ≤ c s) (Γ : 
       ((hasSum_poissonWeight hc).summable.indicator Γ)]
     refine tsum_congr fun y => ?_
     by_cases hy : y ∈ Γ <;> simp [hy, poissonPMF_apply]
-  rw [cond_apply hΓ, hmass, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_ofReal (classMass_nonneg hc Γ)]
+  have hcm : 0 ≤ classMass c Γ :=
+    tsum_nonneg fun y => Set.indicator_nonneg (fun z _ => poissonWeight_nonneg hc z) y
+  rw [cond_apply hΓ, hmass, ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_ofReal hcm]
   by_cases hx : x ∈ Γ
   · rw [Set.inter_eq_right.2 (Set.singleton_subset_iff.2 hx),
       PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton x), poissonPMF_apply,
