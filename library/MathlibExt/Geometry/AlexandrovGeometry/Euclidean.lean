@@ -28,11 +28,19 @@ and that Euclidean affine spaces satisfy the `Alex 0` four-point comparison.
 namespace AlexandrovGeometry
 
 /-- In a Euclidean affine space, the `κ = 0` comparison angle at `p` equals
-Mathlib's Euclidean angle. -/
+Mathlib's Euclidean angle. This holds for all points: if `x = p` or `y = p`, both sides are `π / 2`
+(the comparison angle by `arccos 0`, since division by zero gives `0`, and the Euclidean angle by
+Mathlib's convention for a zero vector). -/
 theorem comparisonAngle_zero_eq_angle {V P : Type*} [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [MetricSpace P] [NormedAddTorsor V P] (p x y : P)
-    (hx : x ≠ p) (hy : y ≠ p) :
+    [InnerProductSpace ℝ V] [MetricSpace P] [NormedAddTorsor V P] (p x y : P) :
     comparisonAngle 0 p x y = EuclideanGeometry.angle x p y := by
+  -- Coincident points: both sides are `π / 2`.
+  by_cases hx : x = p
+  · subst hx
+    simp [comparisonAngle, modelAngle_zero_left, EuclideanGeometry.angle]
+  by_cases hy : y = p
+  · subst hy
+    simp [comparisonAngle, modelAngle_zero_left, EuclideanGeometry.angle]
   have hb : 0 < dist p x := dist_pos.mpr (Ne.symm hx)
   have hc : 0 < dist p y := dist_pos.mpr (Ne.symm hy)
   have h2pos : (0 : ℝ) < 2 := by norm_num
@@ -71,22 +79,13 @@ theorem isAlex_zero_of_innerProductSpace {V P : Type*} [NormedAddCommGroup V]
     IsAlex 0 P := by
   intro p x1 x2 x3
   unfold FourPointComparison
-  intro hdef
-  have h12 : ModelAngleDefined 0 p x1 x2 := hdef.1
-  have h23 : ModelAngleDefined 0 p x2 x3 := hdef.2.1
-  unfold ModelAngleDefined at h12 h23
-  have hp1 : 0 < dist p x1 := h12.2.1
-  have hp2 : 0 < dist p x2 := h12.2.2
-  have hp3 : 0 < dist p x3 := h23.2.2
-  have hx1 : x1 ≠ p := Ne.symm (dist_pos.mp hp1)
-  have hx2 : x2 ≠ p := Ne.symm (dist_pos.mp hp2)
-  have hx3 : x3 ≠ p := Ne.symm (dist_pos.mp hp3)
+  intro _
   have c12 : comparisonAngle 0 p x1 x2 = EuclideanGeometry.angle x1 p x2 :=
-    comparisonAngle_zero_eq_angle p x1 x2 hx1 hx2
+    comparisonAngle_zero_eq_angle p x1 x2
   have c23 : comparisonAngle 0 p x2 x3 = EuclideanGeometry.angle x2 p x3 :=
-    comparisonAngle_zero_eq_angle p x2 x3 hx2 hx3
+    comparisonAngle_zero_eq_angle p x2 x3
   have c31 : comparisonAngle 0 p x3 x1 = EuclideanGeometry.angle x3 p x1 :=
-    comparisonAngle_zero_eq_angle p x3 x1 hx3 hx1
+    comparisonAngle_zero_eq_angle p x3 x1
   rw [c12, c23, c31]
   unfold EuclideanGeometry.angle
   have htri := InnerProductGeometry.angle_le_angle_add_angle (x2 -ᵥ p)
