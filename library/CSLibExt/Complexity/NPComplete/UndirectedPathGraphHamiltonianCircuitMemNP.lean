@@ -11,10 +11,10 @@ module
 public import CSLibExt.Complexity.NPComplete.UndirectedPathGraphHamiltonianCircuitDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
+public import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.HamiltonianCircuitClawFreeMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitClawFreeMemNP
+public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -73,6 +73,13 @@ open HamiltonianCycleUndirected (Graph HamiltonianCycleUndirectedInstance
 open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise)
 open HamiltonianCircuitClawFree (Bits Edges adjacent adjacent_eq linked linked_iff polyAdjacent
   vertices_le)
+
+-- `NRec`, `PRec`, `recOk`, `treeAdj`, `pathOk`, `meets`, `cellOk`, `meetsRaw`, `recOkRaw`,
+-- `pathOkRaw`, `rowRaw`, `exists_small_host`, `isTree_of_parent`, `keys_of_ascending`,
+-- `isChain_of_zip`, `zip_of_isChain`, `length_encode_nrec_le`, `ascRaw_eq`, `recOkRaw_eq`,
+-- `pathOkRaw_eq`, `rowRaw_eq`, `meetsRaw_eq`, `decode_nrecSentinel`, `decode_precSentinel`,
+-- `polyRecOk`, `polyPathOk` and `polyRow` are public, without pages, for reuse in other proofs
+-- about undirected path graphs.
 
 /-! ### Small host trees -/
 
@@ -424,9 +431,9 @@ private theorem pathRep_of_isUndirectedPathGraph {G : SimpleGraph (Fin n)}
     exact ⟨a, b, p, hpp, fun w => by simp only [← hP, Finset.mem_coe, List.mem_toFinset]⟩
   · rw [hG u v huv, ← Finset.coe_inter, Finset.coe_nonempty]
 
-/-- **Small hosts.** An undirected path graph on `n ≥ 1` vertices is the intersection graph of
-paths in a tree with at most `4 n` vertices. -/
-private theorem exists_small_host {G : SimpleGraph (Fin n)} (hn : 0 < n)
+-- **Small hosts.** An undirected path graph on `n ≥ 1` vertices is the intersection graph of
+-- paths in a tree with at most `4 n` vertices.
+public theorem exists_small_host {G : SimpleGraph (Fin n)} (hn : 0 < n)
     (h : DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph G) :
     ∃ m ≤ 4 * n, ∃ T : SimpleGraph (Fin m), T.IsTree ∧
       ∃ P : Fin n → Finset (Fin m),
@@ -450,8 +457,8 @@ end SmallHosts
 
 /-! ### Trees from parent maps -/
 
-/-- A parent map that lowers a depth at every vertex but a root `r` defines a tree. -/
-private theorem isTree_of_parent {m : ℕ} (r : Fin m) (par : Fin m → Fin m) (dep : Fin m → ℕ)
+-- A parent map that lowers a depth at every vertex but a root `r` defines a tree.
+public theorem isTree_of_parent {m : ℕ} (r : Fin m) (par : Fin m → Fin m) (dep : Fin m → ℕ)
     (h : ∀ a, a ≠ r → dep (par a) < dep a) :
     (SimpleGraph.fromRel fun a b => a ≠ r ∧ par a = b).IsTree := by
   classical
@@ -503,39 +510,39 @@ private theorem isTree_of_parent {m : ℕ} (r : Fin m) (par : Fin m → Fin m) (
 
 /-! ### The check on decoded instances -/
 
-/-- A node record `(w, d, p)`: the host-tree node `w`, its depth `d` and its parent `p`. -/
-private abbrev NRec := ℕ × ℕ × ℕ
+-- A node record `(w, d, p)`: the host-tree node `w`, its depth `d` and its parent `p`.
+public abbrev NRec := ℕ × ℕ × ℕ
 
-/-- A path record `(v, L)`: the vertex `v` and the host-tree nodes `L` of its path, in order. -/
-private abbrev PRec := ℕ × List ℕ
+-- A path record `(v, L)`: the vertex `v` and the host-tree nodes `L` of its path, in order.
+public abbrev PRec := ℕ × List ℕ
 
 /-- A certificate `(c, m, R, Q, V)`: a GRAPH COLORING certificate `c`, the number `m` of host-tree
 nodes, the node records `R`, the path records `Q` and the circuit `V`. -/
 private abbrev Certificate := Edges × ℕ × List NRec × List PRec × List ℕ
 
-/-- The record `ρ` is that of the root `0`, or some record of `R` is that of its parent and has
-smaller depth. -/
-private def recOk (R : List NRec) (ρ : NRec) : Bool :=
+-- The record `ρ` is that of the root `0`, or some record of `R` is that of its parent and has
+-- smaller depth.
+@[expose] public def recOk (R : List NRec) (ρ : NRec) : Bool :=
   decide (ρ.1 = 0) || R.any fun σ => decide (σ.1 = ρ.2.2) && decide (σ.2.1 < ρ.2.1)
 
-/-- Some record of `R`, not that of the root, makes `b` the parent of `a` or `a` that of `b`. -/
-private def treeAdj (R : List NRec) (a b : ℕ) : Bool :=
+-- Some record of `R`, not that of the root, makes `b` the parent of `a` or `a` that of `b`.
+@[expose] public def treeAdj (R : List NRec) (a b : ℕ) : Bool :=
   R.any fun ρ => decide (ρ.1 ≠ 0) && (decide (ρ.1 = a ∧ ρ.2.2 = b) || decide (ρ.1 = b ∧ ρ.2.2 = a))
 
-/-- The nodes of the path record `P` are distinct and below `m`, and each is joined in the host
-tree to the next, the last one to the sentinel `m` (a step that always passes). The length test
-fails only for an empty list. -/
-private def pathOk (m : ℕ) (R : List NRec) (P : PRec) : Bool :=
+-- The nodes of the path record `P` are distinct and below `m`, and each is joined in the host
+-- tree to the next, the last one to the sentinel `m` (a step that always passes). The length test
+-- fails only for an empty list.
+@[expose] public def pathOk (m : ℕ) (R : List NRec) (P : PRec) : Bool :=
   decide P.2.Nodup && P.2.all (fun a => decide (a < m)) &&
     (decide (P.2.length = (P.2.tail ++ [m]).length) &&
       (P.2.zip (P.2.tail ++ [m])).all fun q => decide (q.2 = m) || treeAdj R q.1 q.2)
 
-/-- The lists `L` and `L'` share an entry. -/
-private def meets (L L' : List ℕ) : Bool := L.any fun a => L'.contains a
+-- The lists `L` and `L'` share an entry.
+@[expose] public def meets (L L' : List ℕ) : Bool := L.any fun a => L'.contains a
 
-/-- The path records `P` and `Q` are those of one vertex, or their vertices are joined exactly
-when their paths meet. -/
-private def cellOk (es : Edges) (P Q : PRec) : Bool :=
+-- The path records `P` and `Q` are those of one vertex, or their vertices are joined exactly
+-- when their paths meet.
+@[expose] public def cellOk (es : Edges) (P Q : PRec) : Bool :=
   decide (P.1 = Q.1) || (linked es P.1 Q.1 == meets P.2 Q.2)
 
 /-- The circuit `V`: each entry is joined to the next, and the last to the first. -/
@@ -554,9 +561,9 @@ private def check (i : HamiltonianCycleUndirectedInstance) (c : Certificate) : B
     decide (c.2.2.2.2.length = i.1) && c.2.2.2.1.all (fun P => c.2.2.2.2.contains P.1) &&
     cyc i.2 c.2.2.2.2
 
-/-- Records with strictly increasing keys below `k`, `k` of them, have every key below `k` and are
-determined by their keys. -/
-private theorem keys_of_ascending {β : Type} {l : List (ℕ × β)} {s : ℕ × β}
+-- Records with strictly increasing keys below `k`, `k` of them, have every key below `k` and are
+-- determined by their keys.
+public theorem keys_of_ascending {β : Type} {l : List (ℕ × β)} {s : ℕ × β}
     (h : ascending (·.1) l s = true) (hl : l.length = s.1) :
     (∀ j < s.1, ∃ ρ ∈ l, ρ.1 = j) ∧ (∀ ρ ∈ l, ∀ σ ∈ l, ρ.1 = σ.1 → ρ = σ) ∧ l ≠ [] ∧
       ∀ ρ ∈ l, ρ.1 < s.1 := by
@@ -588,8 +595,8 @@ private theorem mem_toFin {m : ℕ} {L : List ℕ} (h : ∀ a ∈ L, a < m) (w :
     obtain ⟨w', hw', hww⟩ := hw
     exact Fin.ext hww ▸ hw'
 
-/-- A chain whose last step may go to a sentinel `s` gives a chain of the list. -/
-private theorem isChain_of_zip {R : ℕ → ℕ → Prop} {L : List ℕ} {s : ℕ} (hne : L ≠ [])
+-- A chain whose last step may go to a sentinel `s` gives a chain of the list.
+public theorem isChain_of_zip {R : ℕ → ℕ → Prop} {L : List ℕ} {s : ℕ} (hne : L ≠ [])
     (h : ∀ q ∈ L.zip (L.tail ++ [s]), R q.1 q.2) : L.IsChain R := by
   obtain ⟨a, l, rfl⟩ := List.exists_cons_of_ne_nil hne
   have : (a :: l ++ [s]).IsChain R := by
@@ -727,8 +734,8 @@ private theorem check_sound {n : ℕ} {es : Edges} {c : Certificate} (h : check 
       simp only [List.length_append, List.length_cons] at hvlen ⊢
       omega
 
-/-- A chain of a list followed by a sentinel `s` gives the test on consecutive pairs. -/
-private theorem zip_of_isChain {R : ℕ → ℕ → Prop} {L : List ℕ} {s : ℕ} (hne : L ≠ [])
+-- A chain of a list followed by a sentinel `s` gives the test on consecutive pairs.
+public theorem zip_of_isChain {R : ℕ → ℕ → Prop} {L : List ℕ} {s : ℕ} (hne : L ≠ [])
     (h : (L ++ [s]).IsChain R) : ∀ q ∈ L.zip (L.tail ++ [s]), R q.1 q.2 := by
   obtain ⟨a, l, rfl⟩ := List.exists_cons_of_ne_nil hne
   rw [List.cons_append, ← List.cons_append, List.isChain_cons_append_singleton_iff_forall₂,
@@ -736,8 +743,8 @@ private theorem zip_of_isChain {R : ℕ → ℕ → Prop} {L : List ℕ} {s : �
   intro q hq
   exact h.2 hq
 
-/-- A bound on the encoding of a node record with entries below `M`. -/
-private theorem length_encode_nrec_le (ρ : NRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
+-- A bound on the encoding of a node record with entries below `M`.
+public theorem length_encode_nrec_le (ρ : NRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
     (h₃ : ρ.2.2 < M) : (bitEncode ρ).length ≤ 5 * M + 2 := by
   have hs : ∀ a : ℕ, a < M → a.size ≤ M := fun a ha =>
     Nat.size_le.2 (ha.trans Nat.lt_two_pow_self)
@@ -981,8 +988,8 @@ private def parentRaw (ρ σ : Bits) : Bool :=
   decide (decodeNat (firstFrame σ) = decodeNat (afterFrame (afterFrame ρ))) &&
     decide (decodeNat (firstFrame (afterFrame σ)) < decodeNat (firstFrame (afterFrame ρ)))
 
-/-- `recOk` on raw records, read on `delimit R ++ ρ`. -/
-private def recOkRaw (R ρ : Bits) : Bool :=
+-- `recOk` on raw records, read on `delimit R ++ ρ`.
+public def recOkRaw (R ρ : Bits) : Bool :=
   (firstFrame ρ).isEmpty || anyF parentRaw ρ R
 
 /-- The record `ρ`, not that of the root, makes one of the raw numbers `a` and `b` the parent of
@@ -1005,13 +1012,13 @@ private def chainRaw (c a b : Bits) : Bool :=
 /-- The raw number `a` is below the raw number `M`, read on `delimit M ++ a`. -/
 private def belowRaw (M a : Bits) : Bool := decide (decodeNat a < decodeNat M)
 
-/-- `pathOk` on a raw path record, read on `delimit (delimit M ++ R) ++ P`. -/
-private def pathOkRaw (c P : Bits) : Bool :=
+-- `pathOk` on a raw path record, read on `delimit (delimit M ++ R) ++ P`.
+public def pathOkRaw (c P : Bits) : Bool :=
   nodupRaw true (afterFrame P) && allF belowRaw (firstFrame c) (afterFrame P) &&
     all2 chainRaw c (afterFrame P) (afterFrame (afterFrame P) ++ delimit (firstFrame c))
 
-/-- `meets` on raw lists. -/
-private def meetsRaw (L L' : Bits) : Bool := anyF natMemRaw L' L
+-- `meets` on raw lists.
+@[expose] public def meetsRaw (L L' : Bits) : Bool := anyF natMemRaw L' L
 
 /-- `cellOk` on raw path records, read on `delimit (delimit E ++ P) ++ Q`. -/
 private def cellRaw (c Q : Bits) : Bool :=
@@ -1019,8 +1026,8 @@ private def cellRaw (c Q : Bits) : Bool :=
     (adjacent (firstFrame c) (firstFrame (afterFrame c)) (firstFrame Q) ==
       meetsRaw (afterFrame (afterFrame c)) (afterFrame Q))
 
-/-- `cellOk` against every raw path record, read on `delimit (delimit E ++ Ps) ++ P`. -/
-private def rowRaw (c P : Bits) : Bool := allF cellRaw (delimit (firstFrame c) ++ P) (afterFrame c)
+-- `cellOk` against every raw path record, read on `delimit (delimit E ++ Ps) ++ P`.
+public def rowRaw (c P : Bits) : Bool := allF cellRaw (delimit (firstFrame c) ++ P) (afterFrame c)
 
 /-- The vertex of a raw path record occurs in the raw circuit `V`, read on `delimit V ++ P`. -/
 private def memRaw (V P : Bits) : Bool := natMemRaw V (firstFrame P)
@@ -1055,8 +1062,8 @@ private theorem isEmpty_eq {p : Bits} {a : ℕ} (h : bitDecode (α := ℕ) p = s
   rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff, ← decodeNat_eq_zero_iff,
     Option.some.inj h]
 
-/-- The raw test of increasing keys, with a raw sentinel, computes `ascending`. -/
-private theorem ascRaw_eq {β : Type} [BitstringEncoding β] {X S : Bits} {l : List (ℕ × β)}
+-- The raw test of increasing keys, with a raw sentinel, computes `ascending`.
+public theorem ascRaw_eq {β : Type} [BitstringEncoding β] {X S : Bits} {l : List (ℕ × β)}
     {s : ℕ × β} (hX : bitDecode X = some l) (hS : bitDecode S = some s) :
     all2 keyLtRaw [] X (afterFrame X ++ delimit S) = ascending (·.1) l s := by
   rw [all2_decode hX (decode_shift hX hS) (Q := fun a b => decide (a.1 < b.1))]
@@ -1065,7 +1072,7 @@ private theorem ascRaw_eq {β : Type} [BitstringEncoding β] {X S : Bits} {l : L
     simp only [keyLtRaw, Option.some.inj (decode_pair_fields hx).1,
       Option.some.inj (decode_pair_fields hy).1]
 
-private theorem recOkRaw_eq {Rw ρw : Bits} {R : List NRec} {ρ : NRec}
+public theorem recOkRaw_eq {Rw ρw : Bits} {R : List NRec} {ρ : NRec}
     (hR : bitDecode Rw = some R) (hρ : bitDecode ρw = some ρ) :
     recOkRaw Rw ρw = recOk R ρ := by
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hρ
@@ -1087,7 +1094,7 @@ private theorem treeAdjRaw_eq {Rw : Bits} {R : List NRec} (hR : bitDecode Rw = s
   simp only [edgeRaw, isEmpty_eq h₁, Option.some.inj h₁, Option.some.inj h₂₂, firstFrame_delimit,
     afterFrame_delimit, Bool.decide_and, ne_eq, decide_not]
 
-private theorem pathOkRaw_eq {Mw Rw Pw : Bits} {m : ℕ} {R : List NRec} {P : PRec}
+public theorem pathOkRaw_eq {Mw Rw Pw : Bits} {m : ℕ} {R : List NRec} {P : PRec}
     (hM : bitDecode (α := ℕ) Mw = some m) (hR : bitDecode Rw = some R)
     (hP : bitDecode Pw = some P) : pathOkRaw (delimit Mw ++ Rw) Pw = pathOk m R P := by
   obtain ⟨-, hL⟩ := decode_pair_fields hP
@@ -1099,13 +1106,13 @@ private theorem pathOkRaw_eq {Mw Rw Pw : Bits} {m : ℕ} {R : List NRec} {P : PR
   simp only [chainRaw, firstFrame_delimit, afterFrame_delimit, treeAdjRaw_eq hR,
     Option.some.inj hx, Option.some.inj hy, Option.some.inj hM]
 
-private theorem meetsRaw_eq {Lw Lw' : Bits} {L L' : List ℕ} (hL : bitDecode Lw = some L)
+public theorem meetsRaw_eq {Lw Lw' : Bits} {L L' : List ℕ} (hL : bitDecode Lw = some L)
     (hL' : bitDecode Lw' = some L') : meetsRaw Lw Lw' = meets L L' := by
   rw [meetsRaw, meets, anyF_decode hL]
   intro x a hx
   rw [natMemRaw_eq hL', Option.some.inj hx]
 
-private theorem rowRaw_eq {Ew Pw Qw : Bits} {es : Edges} {Ps : List PRec} {P : PRec}
+public theorem rowRaw_eq {Ew Pw Qw : Bits} {es : Edges} {Ps : List PRec} {P : PRec}
     (hE : bitDecode Ew = some es) (hPs : bitDecode Pw = some Ps) (hP : bitDecode Qw = some P) :
     rowRaw (delimit Ew ++ Pw) Qw = Ps.all (cellOk es P) := by
   rw [rowRaw, firstFrame_delimit, afterFrame_delimit, allF_decode hPs]
@@ -1138,12 +1145,12 @@ private theorem tourRaw_eq {Ew Vw : Bits} {es : Edges} {vs : List ℕ}
     · intro x y u v hx hy
       exact adjacent_eq hE (Option.some.inj hx) (Option.some.inj hy)
 
-private theorem decode_nrecSentinel (M : Bits) :
+public theorem decode_nrecSentinel (M : Bits) :
     bitDecode (α := NRec) (delimit M ++ [false]) = some (decodeNat M, 0, 0) := by
   rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
   rfl
 
-private theorem decode_precSentinel (N : Bits) :
+public theorem decode_precSentinel (N : Bits) :
     bitDecode (α := PRec) (delimit N) = some (decodeNat N, []) := by
   rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
     show delimit N = delimit N ++ [] by simp, undelimit_delimit]
@@ -1179,7 +1186,7 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit poly
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private theorem polyRecOk : IsPolyTime fun s => recOkRaw (firstFrame s) (afterFrame s) := by
+public theorem polyRecOk : IsPolyTime fun s => recOkRaw (firstFrame s) (afterFrame s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   have hParent : IsPolyTime fun s => parentRaw (firstFrame s) (afterFrame s) :=
@@ -1200,7 +1207,7 @@ private theorem polyTreeAdj {R a b : Bits → Bits} (hR : IsPolyTime R) (ha : Is
           (polyNatEq ((hA.comp hA).comp hA) (hF.comp hF))))
   exact polyAnyF hEdge (polyPack ha hb) hR
 
-private theorem polyPathOk : IsPolyTime fun s => pathOkRaw (firstFrame s) (afterFrame s) := by
+public theorem polyPathOk : IsPolyTime fun s => pathOkRaw (firstFrame s) (afterFrame s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   have hChain : IsPolyTime fun s => chainRaw (firstFrame s) (firstFrame (afterFrame s))
@@ -1213,7 +1220,7 @@ private theorem polyPathOk : IsPolyTime fun s => pathOkRaw (firstFrame s) (after
     (polyAll2 hChain hF (hA.comp hA)
       (polyAppend ((hA.comp hA).comp hA) ((hF.comp hF).comp polyDelimit)))
 
-private theorem polyRow : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) := by
+public theorem polyRow : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   have hMem : IsPolyTime fun s => natMemRaw (firstFrame s) (afterFrame s) := polyNatMemRaw hF hA
