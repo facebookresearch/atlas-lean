@@ -726,17 +726,6 @@ constant haploid population size (Palamara et al. 2012, equation (20)). Lean's c
 def populationSizeEstimate (u p : ℝ) : ℝ :=
   50 * (1 - p + √(1 - p)) / (u * p)
 
-theorem spanningTail_pos {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 ≤ u) :
-    0 < 100 * (25 + Ne * u) / (50 + Ne * u) ^ 2 := by
-  have : 0 ≤ Ne * u := mul_nonneg hNe.le hu
-  exact div_pos (by linarith) (pow_pos (by linarith) 2)
-
-theorem spanningTail_lt_one {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 < u) :
-    100 * (25 + Ne * u) / (50 + Ne * u) ^ 2 < 1 := by
-  have : 0 < Ne * u := mul_pos hNe hu
-  rw [div_lt_one (pow_pos (by linarith) 2)]
-  nlinarith
-
 theorem populationSizeEstimate_spanningTail {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 < u) :
     populationSizeEstimate u (100 * (25 + Ne * u) / (50 + Ne * u) ^ 2) = Ne := by
   have hx : 0 < Ne * u := mul_pos hNe hu
@@ -925,7 +914,10 @@ theorem ibdSegmentLength_constantSize {Ne : ℝ} (hNe : 0 < Ne) :
       fun u v hu huv => segmentLengthLaw_real_Icc hNe hu huv,
       fun u v hu huv => integral_cond_segmentLengthLaw_Icc hNe hu huv,
       fun u hu => integral_cond_segmentLengthLaw_Ici hNe hu⟩,
-    fun u hu => ⟨spanningTail_pos hNe hu.le, spanningTail_lt_one hNe hu⟩,
+    fun u hu =>
+      have hNu : 0 < Ne * u := mul_pos hNe hu
+      ⟨div_pos (by linarith) (pow_pos (by linarith) 2),
+        (div_lt_one (pow_pos (by linarith) 2)).2 (by nlinarith)⟩,
     fun u p hu => spanningTail_eq_iff hNe hu p,
     fun u p hu hp0 hp1 => ⟨populationSizeEstimate_pos hu hp0 hp1,
       spanningTail_populationSizeEstimate hu hp0 hp1⟩⟩
