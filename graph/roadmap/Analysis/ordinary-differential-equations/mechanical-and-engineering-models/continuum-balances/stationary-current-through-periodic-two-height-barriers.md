@@ -36,6 +36,13 @@ Recovery is of the overlap function, not of a labeled arrangement: translations 
 - [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md)
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- The circular overlap function in the stationary resistance formula.
+- The equal-length extremum at fixed island count and the information about overlaps encoded by the current curve.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=28), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4.2, Example 1.4.4, (1.4.8), printed p. 18, for the ordinary diffusive flux and the source-free conservation law that the stationary current extends. The positive tilt and the interface law are model hypotheses here. The main result is derived here.
