@@ -44,9 +44,11 @@ of $\mu^k v$ give real solutions in discrete time.
 
 Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, Appendix C.4, p. 487 (realification),
-§§5.5 and 7.3 (stability criteria); see also Appendix A.1, (A.1), p. 447 (operator norms),
+§5.5, Proposition 5.5.5, pp. 212–213; see also Appendix A.1, (A.1), p. 447 (operator norms),
 and Appendix C.5, Proposition C.5.1 and its proof, pp. 491–492 (spectral tests and eigenmodes).
-[Author's copy](https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf). -/
+[Author's copy](https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf).
+The source does not prove the bounds $\|e^{tA}\|\le c e^{-\lambda t}$ and $\|A^k\|\le c\rho^k$ or
+their equivalence with the other conditions, nor that $\overline\mu$ is an eigenvalue. -/
 public theorem_wanted real_complex_stability {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     let C := A.map Complex.ofReal
     let ode {𝕜 : Type} [RCLike 𝕜] (M : Matrix (Fin n) (Fin n) 𝕜)
