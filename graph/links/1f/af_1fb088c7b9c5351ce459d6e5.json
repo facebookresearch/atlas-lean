@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/reaction-diffusion-on-concentration-dependent-growing-domains/metric.md"}], "id": "af_1fb088c7b9c5351ce459d6e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.GrowingDomain.metric"}}]}
