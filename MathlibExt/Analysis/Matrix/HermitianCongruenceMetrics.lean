@@ -139,8 +139,8 @@ matrices: some equivalent conditions and a numerical solution*, SIAM Journal on 
 and Applications 43 (2022), no. 2, 882–911, [DOI](https://doi.org/10.1137/21M1390657), read in
 [arXiv:2007.14034v2](https://arxiv.org/pdf/2007.14034v2#page=16), Theorem 7 (i), (iii)–(iv),
 (15) and proof, p. 16, using Theorem 3, p. 5. For the simultaneous unitary diagonalization of
-commuting Hermitian matrices, Le and Nguyen cite Horn and Johnson [13, Theorem 4.1.6]
-(as attributed, not read). Indices in (15) here range over the family, as in the proof.
+commuting Hermitian matrices, Le and Nguyen cite Horn and Johnson [13, Theorem 4.1.6] before
+their Theorem 3, p. 5. Indices in (15) here range over the family, as in the proof.
 The equality of the two sets of witnesses is made explicit here. -/
 public theorem simultaneous_iff_positive_metric (C : Fin m → Matrix (Fin n) (Fin n) ℂ)
     (hC : ∀ i, (C i).IsHermitian) :
