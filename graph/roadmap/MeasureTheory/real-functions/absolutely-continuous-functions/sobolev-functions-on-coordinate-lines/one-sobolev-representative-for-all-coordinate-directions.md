@@ -20,6 +20,7 @@ Suppose $u\in W^{1,p}(\mathbb R^n)$ with $1\le p\le\infty$. There is a single re
 - [Absolute continuity implies continuity on the interval](../absolute-continuity-on-an-interval/absolute-continuity-implies-continuity.md): on each compact subinterval of a good line section.
 - [Continuous functions agree on open sets from almost-everywhere equality](../../../measures/measures-and-countable-additivity/measures/continuous-functions-agree-on-open-sets-from-almost-everywhere-equality.md): on the open parameter interval in the smaller cube.
 - [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): for the countably many exceptional sets in each direction.
+- [Outer measure of a Cartesian rectangle](../../../integration/product-measures-and-iterated-integrals/iterated-integrals/rectangle-product-measure.md): the lines over a null set of base points form a null set.
 
 ## Expansion
 
