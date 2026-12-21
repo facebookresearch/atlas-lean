@@ -572,9 +572,6 @@ theorem isF2Realizable_squareF2 : IsF2Realizable squareF2 := by
   rw [M.f2_freq, hw, hl]
   fin_cases X <;> fin_cases Y <;> simp [squareF2, Fin.sum_univ_two] <;> norm_num
 
-theorem isCondNegSemidef_squareF2 : IsCondNegSemidef squareF2 :=
-  (isF2Realizable_iff.mp isF2Realizable_squareF2).2.2
-
 theorem not_fourPointCondition_squareF2 : ¬ FourPointCondition squareF2 := by
   intro h
   have := h 0 3 1 2
