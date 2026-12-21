@@ -43,9 +43,10 @@ mixture of each pair of point masses then fixes the reverse entry. The identity 
 to arbitrary real-valued scores, where zero expectation alone is not a fair-bit assertion.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, iid biased sources and Definition 6.1, pp. 167–168. Definition 6.1 concerns fixed-output
-deterministic extraction. This criterion is for two iid categorical observations with optional
-abstention. -/
+§6.1.1, iid biased sources and Definition 6.1, pp. 167–168. These pages contain the motivation,
+von Neumann's binary rule (one antisymmetric rule) and the definition of an extractor for a class
+of sources. The equivalence stated here, zero imbalance for every law exactly when the score
+matrix is antisymmetric, is not on them. -/
 theorem universal (s : I → I → ℝ) :
     (∀ p : I → ℝ,(∀ i, 0 ≤ p i) → (∑ i,p i)=1 → imbalance p s=0) ↔ ∀ i j,s i j= -s j i := by
   classical
