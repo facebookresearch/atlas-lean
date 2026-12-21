@@ -51,9 +51,9 @@ private theorem along {V : Type*} {G : SimpleGraph V} (f : V → Bool)
 
 /-- **Equal parity across a scanned edge produces a verifiable obstruction to two-coloring.**
 Suppose each vertex has a recorded walk from the root of its component, and adjacent
-vertices have the same assigned root. If every edge joins opposite recorded parities,
-color by that parity. Otherwise the two walks on a conflicting edge, joined across the
-edge, have odd total length and equal endpoints. No proper Boolean coloring can exist.
+vertices have the same assigned root. A proper Boolean coloring exists exactly when every
+edge joins opposite recorded parities. Otherwise the two walks on a conflicting edge, joined
+across the edge, have odd total length and equal endpoints. No proper Boolean coloring can exist.
 The length is the sum of the two recorded lengths plus one; no simple-cycle claim is made.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
