@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/invariant-theory/invariant-localization/local-ring-hom-injective.md"}], "id": "af_b1a3d7ade71a2ec46b622356", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.FixedPoints.localRingHom_injective"}}]}

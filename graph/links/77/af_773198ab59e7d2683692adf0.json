@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/constrained-two-link-pendulum/rod-jacobian-apply.md"}], "id": "af_773198ab59e7d2683692adf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ConstrainedTwoLink.rodJacobian_apply"}}]}

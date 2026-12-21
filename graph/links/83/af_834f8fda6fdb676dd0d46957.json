@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/boolean-closure-of-canonical-p/compl-mem-p.md"}], "id": "af_834f8fda6fdb676dd0d46957", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ComplexityTheory.compl_mem_P"}}]}

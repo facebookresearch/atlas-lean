@@ -16,7 +16,7 @@ The proof has two independent parts: [MAXIMUM BISECTION on unit disk graphs belo
 - [MAXIMUM BISECTION on unit disk graphs belongs to NP](max-bisection-unit-disk-mem-np.md)
 - [SAT reduces to MAXIMUM BISECTION on unit disk graphs](sat-dec-poly-many-one-red-max-bisection.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

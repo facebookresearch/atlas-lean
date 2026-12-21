@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/public-announcement-logic/apalc.md"}], "id": "af_b0a67df2440ff337e225633a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.QuantifiedAnnouncementsCommonKnowledgeWanted.APALC"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/is-admissible-vickrey.md"}], "id": "af_fbe823f20ad692da240bed37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BulowKlemperer.isAdmissible_vickrey"}}]}

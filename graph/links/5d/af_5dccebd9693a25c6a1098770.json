@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mapping-cone-cokernel-connecting/triangle-mor-to-cokernel-triangle.md"}], "id": "af_5dccebd9693a25c6a1098770", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.mappingCone.triangleMor₁ToCokernelTriangle"}}]}

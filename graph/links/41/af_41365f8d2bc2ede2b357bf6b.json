@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/nat-tail/nat-quotient-colimit.md"}], "id": "af_41365f8d2bc2ede2b357bf6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.natQuotientColimit"}}]}

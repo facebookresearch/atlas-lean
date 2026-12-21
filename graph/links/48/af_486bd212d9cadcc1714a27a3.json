@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/supergenome-coordinate-systems/before-or-before.md"}], "id": "af_486bd212d9cadcc1714a27a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.Supergenome.Assembly.before_or_before"}}]}

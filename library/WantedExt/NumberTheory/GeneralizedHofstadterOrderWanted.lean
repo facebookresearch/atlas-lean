@@ -1,0 +1,77 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrder
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
+public import MathlibExt.NumberTheory.GeneralizedHofstadterGaloisInsertion
+public import MathlibExt.NumberTheory.GeneralizedHofstadterIterateCounts
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparison
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFLeSucc
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofCountEqWitnesses
+
+/-!
+# Pointwise order of generalized Hofstadter functions
+
+Statements from Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3
+(arXiv:2410.00529; TeX source read for the definitions). The theorem `hofL_iterate_basic` is
+proved in `MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic`. The theorem
+`hofL_succ_comparison` is proved in
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparison`. The theorem
+`hofstadterF_iterate_eventually_lt_of_root_pow_lt` is proved in
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt`.
+The theorem `hofstadterF_le_succ` is proved in
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFLeSucc`.
+The theorem `hofCount_eq_witnesses` is proved in
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofCountEqWitnesses`.
+The theorem `hofstadter_single_antecedent_count` is proved in
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterSingleAntecedentCount`.
+
+For `k ≥ 1`, `F_k(0) = 0` and `F_k(n) = n - F_k^k(n - 1)` (`hofstadterF`; exponents are
+iterates, written `f^[j]`). `F_2` is Hofstadter's `G` and `F_3` is `H`. The substitution
+`τ_k` maps `k ↦ k 1` and `i ↦ i + 1` for `1 ≤ i < k` (`hofTau`), `x_k` is its fixed point,
+read off the prefixes `τ_k^n(k)` (`hofWord`), `L_k(n) = |τ_k(x_k[0:n))|` (`hofL`), and
+`C_k^{(P)}(n) = #{0 ≤ j < n : P(x_k[j])}` (`hofCount`). The constants `α_k` and `β_k`, the
+positive zeros of `X^k + X - 1` and `X^k - X^{k-1} - 1`, enter statements as hypotheses on a
+real root, so no new definition is needed. The paper's `f <_∞ g` is `∀ᶠ n in atTop, f n < g n`.
+-/
+
+open Filter Topology
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Points where $L_k^j$ exceeds $L_{k+1}^{j+1}$.** Let $x_k[0]\,x_k[1] \cdots$ be the fixed
+point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every
+other letter $i$ to $i + 1$, let $L_k(n)$ be the length of the word
+$\tau_k(x_k[0] \cdots x_k[n-1])$, and write $L_k^j$ for the $j$-fold iterate of $L_k$. Let
+$k \ge 1$. Then $L_{k+1}^{j+1}(2k + 3 - j) < L_k^j(2k + 3 - j)$ for every $j$ with
+$k + 2 \le j \le 2k + 2$, and $L_{k+1}^{j+1}(1) < L_k^j(1)$ for every $j \ge 2k + 2$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Lemma 25 (`jis-2026-26.3.3-lem-25`). -/
+public theorem_wanted hofL_iterate_witness_gt {k : ℕ} (hk : 1 ≤ k) :
+    (∀ j, k + 2 ≤ j → j ≤ 2 * k + 2 →
+      (hofL (k + 1))^[j + 1] (2 * k + 3 - j) < (hofL k)^[j] (2 * k + 3 - j)) ∧
+      (∀ j, 2 * k + 2 ≤ j → (hofL (k + 1))^[j + 1] 1 < (hofL k)^[j] 1)
+
+end
+
+end MetaMathlibExt

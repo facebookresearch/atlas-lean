@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/tensor-product/tensor-product-left-unit-inv-apply.md"}], "id": "af_848f83e0b0a1fb4fa42f2eb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.tensorProductLeftUnit_inv_apply"}}]}

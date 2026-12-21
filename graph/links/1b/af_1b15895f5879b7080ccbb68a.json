@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-economic-dispatch-as-a-linear-program/is-dispatch-feasible.md"}], "id": "af_1b15895f5879b7080ccbb68a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchEncoding.IsDispatchFeasible"}}]}

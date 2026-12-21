@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/quantum-logic/is-partial-boolean-algebra.md"}], "id": "af_7b7aefc6ace7d4621d3e9cc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.PartialBooleanAlgebra.PartialBooleanStructure.IsPartialBooleanAlgebra"}}]}

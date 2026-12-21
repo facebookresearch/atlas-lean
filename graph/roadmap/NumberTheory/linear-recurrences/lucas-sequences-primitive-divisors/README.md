@@ -10,3 +10,4 @@ General Lucas sequences U_n, V_n, Lucas pairs, divisibility, Bang–Zsigmondy an
 - [Zsigmondy's theorem](zsigmondy-s-theorem/README.md)
 - [Fibonacci prime divisibility](fib-prime-dvd-fib-of-legendre-sub.md)
 - [The $5$-adic valuation of Fibonacci numbers](lengyel-fibonacci-five-adic.md)
+- [Lucas numbers dividing Fibonacci and Lucas numbers](lucas-divisor-index-criteria/README.md)

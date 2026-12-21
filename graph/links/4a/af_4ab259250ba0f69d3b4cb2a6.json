@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-basis-sqrt-asymptotic/conjecture.md"}], "id": "af_4ab259250ba0f69d3b4cb2a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AdditiveBasisSqrtAsymptoticWanted.conjecture"}}]}

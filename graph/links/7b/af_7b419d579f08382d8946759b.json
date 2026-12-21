@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/add-basepoint/add-basepoint-hom-equiv-map-comp.md"}], "id": "af_7b419d579f08382d8946759b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.addBasepointHomEquiv_map_comp"}}]}

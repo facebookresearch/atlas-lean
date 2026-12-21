@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-pseudo-inverse-penrose.md"}], "id": "af_103f5df88aced654946ada28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.spectralPseudoInverse_penrose"}}]}

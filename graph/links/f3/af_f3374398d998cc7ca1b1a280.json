@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/upper-bound-twenty-two-sevenths.md"}], "id": "af_f3374398d998cc7ca1b1a280", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.upperBoundTwentyTwoSevenths"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex/interval-quotient-sequence-short-exact.md"}], "id": "af_2810ab328842a598ae62093e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.intervalQuotientSequence_shortExact"}}]}

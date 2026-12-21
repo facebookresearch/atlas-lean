@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/supp-func-lipschitz.md"}], "id": "af_06ece348b71f8d5811aaa585", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Straszewicz.suppFunc_lipschitz"}}]}

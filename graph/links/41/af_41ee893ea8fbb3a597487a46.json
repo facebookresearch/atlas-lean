@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/automaton-semigroups/is-automaton-algebra-iff.md"}], "id": "af_41ee893ea8fbb3a597487a46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.isAutomatonAlgebra_iff"}}]}

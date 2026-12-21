@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/graded-pairing/whisker.md"}], "id": "af_2927c7f4802c1a64919a45f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainGradedPairing.whisker"}}]}

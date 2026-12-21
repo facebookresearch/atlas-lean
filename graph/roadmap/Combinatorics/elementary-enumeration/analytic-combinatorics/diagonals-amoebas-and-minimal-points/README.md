@@ -8,6 +8,8 @@ Multivariate series, diagonals and coefficient extractions; the geometry of conv
 
 - [Effective critical and minimal points](effective-critical-and-minimal-points/README.md)
 
+- [Kernel method for linear recurrences](kernel-method-for-linear-recurrences/README.md)
+
 ## Related topics
 
 - [Lipshitz’s diagonal theorem](../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/lipshitz-diagonal-theorem.md)

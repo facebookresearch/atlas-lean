@@ -16,3 +16,5 @@
 - [Classical Burgers solutions for bounded continuous initial velocity](burgers-solution-burgers-of-bounded.md)
 - [Classical existence for the Burgers initial-value problem with bounded data](burgers-solution-solves-initial-value-of.md)
 - [Bounded classical Burgers initial value uniqueness](bounded-classical-burgers-initial-value-uniquene/README.md)
+- [Scaling weights for the viscous Burgers equation](scaling-weights-for-the-viscous-burgers-equation.md)
+- [Profile equation for a viscous Burgers dilation](profile-equation-for-a-viscous-burgers-dilation.md)

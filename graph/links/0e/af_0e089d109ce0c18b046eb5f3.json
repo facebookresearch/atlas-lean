@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/kummer-torsion-image/range-map-torsion-top-rep.md"}], "id": "af_0e089d109ce0c18b046eb5f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.range_map_torsionTopRepι"}}]}

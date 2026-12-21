@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/has-deriv-at-pfo-sol.md"}], "id": "af_b87faf27b8125221ebf0f74f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.hasDerivAt_pfoSol"}}]}

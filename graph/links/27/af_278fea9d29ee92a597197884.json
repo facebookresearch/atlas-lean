@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/single-peaked-functions/apply-lt-apply-peak.md"}], "id": "af_278fea9d29ee92a597197884", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.SinglePeaked.apply_lt_apply_peak"}}]}

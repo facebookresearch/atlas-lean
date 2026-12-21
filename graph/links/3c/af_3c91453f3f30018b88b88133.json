@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/bits.md"}], "id": "af_3c91453f3f30018b88b88133", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.AffineHash.Bits"}}]}

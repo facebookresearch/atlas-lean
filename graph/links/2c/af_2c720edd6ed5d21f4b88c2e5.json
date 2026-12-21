@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/kummer-classes-in-first-galois-cohomology/kummer-rep.md"}], "id": "af_2c720edd6ed5d21f4b88c2e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.Kummer.kummerRep"}}]}

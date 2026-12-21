@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/quadratic-residuosity-and-modulus-generation/modulus-exp.md"}], "id": "af_dad5252a7836c10b369e7aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.CompositeJacobi.modulusExp"}}]}

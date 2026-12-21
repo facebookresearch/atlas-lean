@@ -15,3 +15,6 @@ Algebraic branches of generating functions, local expansions, and coefficient ex
 - [Excursion series from the small kernel roots](excursion-series-from-small-roots.md)
 - [Bridge series from logarithmic derivatives of kernel roots](bridge-series-from-small-roots.md)
 - [Coefficient integrals on a local algebraic branch](coefficient-integral-on-local-algebraic-branch.md)
+- [Delta-continuation of an algebraic branch at its dominant singularities](algebraic-branch-delta-continuation.md)
+- [Coefficient expansion of an algebraic branch with one dominant singularity](algebraic-branch-coefficients-one-dominant-singularity.md)
+- [Coefficient expansions of an algebraic branch with several dominant singularities](algebraic-branch-coefficients-several-dominant-singularities.md)

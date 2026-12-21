@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/humidity-ratio/vapor-mass-eq-humidity-ratio-mul.md"}], "id": "af_7e7ff36a37679ba7f056bc5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.HumidityRatio.vaporMass_eq_humidityRatio_mul"}}]}

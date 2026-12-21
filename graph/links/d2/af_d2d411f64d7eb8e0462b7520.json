@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/lines-avoiding-a-set-of-blockers/points-b-card.md"}], "id": "af_d2d411f64d7eb8e0462b7520", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LineAvoidingBlockersErdosProblem105Wanted.pointsB_card"}}]}

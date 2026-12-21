@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finset-sum-of-pairwise-mul-eq-zero.md"}], "id": "af_16038996954e9b7d6f5eb672", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsStarProjection.finset_sum_of_pairwise_mul_eq_zero"}}]}

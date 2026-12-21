@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-finite-rank-operators/spectrum-subset-insert-zero-has-eigenval.md"}], "id": "af_c879ca42e3f4b2995c2bf6c2", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.FiniteRankSpectrum.spectrum_subset_insert_zero_hasEigenvalue"}}]}

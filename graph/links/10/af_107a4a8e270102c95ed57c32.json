@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/turing-instability-with-cross-diffusion/keller-segel-turing-iff.md"}], "id": "af_107a4a8e270102c95ed57c32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringCrossDiffusion.kellerSegel_turing_iff"}}]}

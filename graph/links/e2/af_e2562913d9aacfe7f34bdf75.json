@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/discretized-biot-consolidation/satisfies-biot-rate-system.md"}], "id": "af_e2562913d9aacfe7f34bdf75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.SatisfiesBiotRateSystem"}}]}

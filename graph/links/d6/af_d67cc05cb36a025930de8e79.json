@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/u-statistics/tendsto-mul-variance-u-statistic.md"}], "id": "af_d67cc05cb36a025930de8e79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.tendsto_mul_variance_uStatistic"}}]}

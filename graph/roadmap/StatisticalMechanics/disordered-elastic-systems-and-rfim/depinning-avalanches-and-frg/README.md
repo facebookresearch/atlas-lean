@@ -7,4 +7,7 @@ Driven zero-temperature elastic interfaces in random media: overdamped depinning
 - [Critical depinning force and unique steady-state velocity](critical-depinning-force-and-unique-velocity.md)
 - [Brownian Force Model of elastic interface depinning](brownian-force-model-of-depinning.md)
 - [Exact avalanche-size distribution of the Brownian Force Model](bfm-exact-avalanche-size-distribution.md)
-- [One-loop functional RG flow and the disorder-correlator cusp singularity](functional-rg-flow-and-cusp-singularity.md)
+- [One-loop functional RG flow equation for the disorder correlator](one-loop-functional-rg-flow-equation.md)
+- [Blow-up of the force-correlator curvature at the Larkin scale](force-correlator-curvature-blow-up-at-the-larkin-scale.md)
+- [Random-field fixed point of the one-loop functional RG](random-field-fixed-point-of-the-one-loop-frg.md)
+- [One-loop functional RG flow and the disorder-correlator cusp singularity](one-loop-frg-flow-and-cusp-singularity.md)

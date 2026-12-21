@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/capital-asset-pricing-model/security-market-line.md"}], "id": "af_90025fe1d8da990e72255de2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.CAPM.securityMarketLine"}}]}
