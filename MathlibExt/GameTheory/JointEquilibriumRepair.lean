@@ -40,9 +40,9 @@ $u_y-u_x≤2r$. Length-zero paths are included, and entries on directed cycles a
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares equilibrium and deviation
 payoffs, which motivates the model. Q. F. Stout, *Weighted L∞ isotonic regression*, J. Comput.
-System Sci. 91 (2018) 69–81, §3, p. 72, gives this feasibility test and least isotonic function for
-weighted data on a directed acyclic graph; the statement here is the unit-weight case for an
-arbitrary relation $E$ on a finite type. -/
+System Sci. 91 (2018) 69–81, §3, p. 72, gives this feasibility test for weighted data on a
+directed acyclic graph; the statement here is the unit-weight case for an arbitrary relation $E$
+on a finite type. -/
 theorem feasible_iff {X : Type*} [Finite X] (E : X → X → Prop) (u : X → ℝ) (r : ℝ)
     : (∃ v, Repair E u v r) ↔ ∀ i j, Relation.ReflTransGen E i j → u j - u i ≤ 2 * r := by
   classical
