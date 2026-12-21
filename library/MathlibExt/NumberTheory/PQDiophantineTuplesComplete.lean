@@ -1220,8 +1220,7 @@ public theorem not_exists_sDiophantine_quadruple_of_mod_four_eq_three {p q : ℕ
           have hpow_odd : p ^ α₁ % 2 = 1 := by
             rw [Nat.pow_mod, hp_odd, one_pow, Nat.one_mod]
           omega
-        · have hp2 : p ≠ 2 := by omega
-          refine not_exists_sDiophantine_system_four hq hp hq2 hp2 hpq.symm ha hab hbc hcd ?_
+        · refine not_exists_sDiophantine_system_four hq hp hpq.symm ha hab hbc hcd ?_
           refine ⟨α₁, β₃, α₄, β₂, β₅, β₃, α₁, α₆, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · simpa [hβ₁0] using h₁
           · rw [h₄, ← h.2.2.2.2.2.2.2.2.1, mul_comm]
