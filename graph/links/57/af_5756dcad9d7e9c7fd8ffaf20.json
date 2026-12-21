@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/bfs-step.md"}], "id": "af_5756dcad9d7e9c7fd8ffaf20", "object": [{"location": {"declaration": "SimpleGraph.bfsStep"}}]}

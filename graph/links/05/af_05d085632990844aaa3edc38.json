@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/degree-apply.md"}], "id": "af_05d085632990844aaa3edc38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LazySwitchChain.Proposal.degree_apply"}}]}

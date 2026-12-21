@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/end-row.md"}], "id": "af_bd21ca0f45d4944b0c20e487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch.endRow"}}]}

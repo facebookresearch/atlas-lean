@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/restricted-boltzmann-machine-conditionals/cond-visible.md"}], "id": "af_4baebc1f7aa9347da49b9dcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.RBM.condVisible"}}]}

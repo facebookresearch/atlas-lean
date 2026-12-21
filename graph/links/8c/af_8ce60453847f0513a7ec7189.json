@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/square-law-mos-transistor/has-deriv-at-u-triode.md"}], "id": "af_8ce60453847f0513a7ec7189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.IdealSquareLawMOS.hasDerivAt_u_triode"}}]}

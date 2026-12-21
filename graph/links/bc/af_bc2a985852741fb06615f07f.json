@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/from-the-canonical-pair-encoding-to-the-w-y-form/prog.md"}], "id": "af_bc2a985852741fb06615f07f", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.Converter.prog"}}]}

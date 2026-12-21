@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/isosteric-heat-const-mul.md"}], "id": "af_cdc1253d4f044c630a7b680f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.IsostericEnthalpy.isostericHeat_const_mul"}}]}

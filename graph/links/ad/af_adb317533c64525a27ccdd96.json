@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/reach-round.md"}], "id": "af_adb317533c64525a27ccdd96", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.reachRound"}}]}

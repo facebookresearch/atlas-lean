@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/row-arc-separating-set/jsi-monotone-arc-walk.md"}], "id": "af_fb5e3c32f156fc86aabc25ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsi_monotoneArc_walk"}}]}

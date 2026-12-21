@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-word-layer/boundary-include.md"}], "id": "af_02b41a8d387f613d6723bb74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeGenerators.boundaryInclude"}}]}

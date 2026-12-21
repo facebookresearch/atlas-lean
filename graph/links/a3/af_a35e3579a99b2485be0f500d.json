@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/cancel-two-of-graded-algebra.md"}], "id": "af_a35e3579a99b2485be0f500d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.cancel_two_of_gradedAlgebra"}}]}

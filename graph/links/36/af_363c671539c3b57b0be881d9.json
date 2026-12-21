@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/classical-processes-typing/rename.md"}], "id": "af_363c671539c3b57b0be881d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.Proc.rename"}}]}

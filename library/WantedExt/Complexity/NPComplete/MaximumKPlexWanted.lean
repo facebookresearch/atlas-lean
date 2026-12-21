@@ -42,22 +42,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+from SAT (`Cslib.CookLevin.satDec`), `satDec_polyManyOneRed_maximumKPlex`, is proved in
+`CSLibExt.Complexity.NPComplete.MaximumKPlexHardness`.
 -/
 
 /-- **MAXIMUM K-PLEX belongs to NP for every fixed positive integer `k`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted maximumKPlex_mem_NP (k : ℕ) (hk : 1 ≤ k) :
     maximumKPlexDec k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MAXIMUM K-PLEX for every fixed positive integer `k`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Balasundaram, Butenko and Hicks (2011), Theorem 2. -/
-public theorem_wanted satDec_polyManyOneRed_maximumKPlex (k : ℕ) (hk : 1 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (maximumKPlexDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumKPlex

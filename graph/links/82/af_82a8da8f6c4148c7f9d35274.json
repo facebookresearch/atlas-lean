@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/wildcard/match-pattern-iff.md"}], "id": "af_82a8da8f6c4148c7f9d35274", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.Wildcard.matchPattern_iff"}}]}

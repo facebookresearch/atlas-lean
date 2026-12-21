@@ -17,11 +17,13 @@ where $L_d$ is the irreducible $\mathfrak{sl}_2(\mathbb C)$-module of highest we
 
 ## Proof depends on
 
+- [Complete reducibility of finite-dimensional complex $\mathfrak{sl}_2$-modules](../finite-dimensional-modules/complete-reducibility.md)
+- [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](../finite-dimensional-modules/classification-of-irreducibles.md)
 - [Root heights in the principal sl₂ grading](principal-grading.md)
 
 ## Expansion
 
-Still to attach: the adjoint module and the highest-weight classification of finite-dimensional $\mathfrak{sl}_2$-modules.
+- Define the *adjoint module* of $\mathfrak g$ restricted to $\mathfrak s$ as the vector space $\mathfrak g$ with $\mathfrak s$ acting by $x\cdot y=[x,y]$ for $x\in\mathfrak s$ and $y\in\mathfrak g$ (used without definition in Goldin, Mihalcea and Singh, 2024, §7.1(1), p. 25).
 
 ## Sources
 

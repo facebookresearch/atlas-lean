@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/erdos-problem1080/is-bipartition.md"}], "id": "af_66a795269d4542e3fa9ea381", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1080Wanted.IsBipartition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/special-integer-classes/card-smooth-numbers-up-to-eq-one-add-sum.md"}], "id": "af_8657f76f825f684a69f97c39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.card_smoothNumbersUpTo_eq_one_add_sum"}}]}

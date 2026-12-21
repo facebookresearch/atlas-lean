@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/topology-induced-hyperboloid.md"}], "id": "af_2e537790f766ac0f334ab21d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.PoincareBall.topology_induced_hyperboloid"}}]}

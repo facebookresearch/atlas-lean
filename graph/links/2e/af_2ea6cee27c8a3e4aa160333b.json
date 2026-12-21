@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/contents-eq-cons-of-dequeue-eq-some.md"}], "id": "af_2ea6cee27c8a3e4aa160333b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.contents_eq_cons_of_dequeue?_eq_some"}}]}

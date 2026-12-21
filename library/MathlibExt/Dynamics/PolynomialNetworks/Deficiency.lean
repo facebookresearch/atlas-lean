@@ -137,11 +137,8 @@ def IsWeaklyReversible : Prop :=
 
 variable {N}
 
-theorem finite_complexes [Finite ρ] : N.complexes.Finite :=
-  (Set.finite_range _).union (Set.finite_range _)
-
 instance [Finite ρ] : Finite N.complexes :=
-  N.finite_complexes.to_subtype
+  ((Set.finite_range _).union (Set.finite_range _)).to_subtype
 
 end ReactionNetwork
 

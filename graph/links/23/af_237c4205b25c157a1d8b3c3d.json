@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-calculus/finite-image-on.md"}], "id": "af_237c4205b25c157a1d8b3c3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalCalculus.Query.finite_imageOn"}}]}

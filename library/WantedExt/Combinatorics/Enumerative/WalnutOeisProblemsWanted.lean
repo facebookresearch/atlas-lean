@@ -11,16 +11,15 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Data.Nat.Fib.Basic
-public import Mathlib.Data.Nat.Log
 import Mathlib.Data.List.Infix
 public import MathlibExt.Combinatorics.Enumerative.AntiTribonacci
-public import MathlibExt.Combinatorics.Enumerative.AntiFibonacci
 public import MathlibExt.Combinatorics.Enumerative.TernaryCoefficientShape
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumGap
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindromeLimit
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumDigitSums
 public import MathlibExt.Combinatorics.Enumerative.WalnutOeisProblemsMemGreedySubsumfreeIff
+public import MathlibExt.Combinatorics.Enumerative.ZaslavskyAntiFibonacci
 
 /-!
 # Problems from the OEIS settled with Walnut
@@ -30,8 +29,9 @@ Solve Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article
 25.3.8 (arXiv:2503.04122): the theorem of Hajdu, Tijdeman, and Varga on
 `(x-1)^c (x+1)^d` modulo `3`, Kimberling's conjecture on the anti-Tribonacci
 sequence, and the greedy `3`-subsumfree sequences `S_{1,2,3}`, `S_{1,3,4}`,
-`S_{1,4,5}`; the gaps between unsums of upper Wythoff numbers (Section 2, Lemmas 1-9)
-and Zaslavsky's description of the anti-Fibonacci numbers (Theorem 11).
+`S_{1,4,5}`; and the gaps between unsums of upper Wythoff numbers (Section 2, Lemmas 1-9).
+Zaslavsky's description of the anti-Fibonacci numbers (Theorem 11) is proved in
+`MathlibExt.Combinatorics.Enumerative.ZaslavskyAntiFibonacci`.
 The theorem `mem_greedySubsumfree_iff` on the greedy `3`-subsumfree sequences is proved in
 `MathlibExt.Combinatorics.Enumerative.WalnutOeisProblemsMemGreedySubsumfreeIff`, and
 `greedySubsumfreeBelow` is defined there.
@@ -74,155 +74,6 @@ public theorem_wanted upperWythoffUnsumWord_prefix_next {j : ℕ} {V : List ℕ}
     (3 :: V) <+: upperWythoffUnsumWord (j + 1) ∧
       ((upperWythoffUnsumWord (j + 1)).sum = (upperWythoffUnsumWord j).sum →
         upperWythoffUnsumWord (j + 1) = upperWythoffUnsumWord j)
-
-/-- **Iterates of the period-doubling substitution.** Write the period-doubling substitution
-$a \mapsto ab$, $b \mapsto aa$ over the letters $a = 1$ and $b = 0$, so that it sends $1$ to $10$
-and $0$ to $11$. The $n$-th period-doubling iterate is the word obtained by applying this
-substitution $n$ times to the one-letter word $1$; the iterates begin $1$, $10$, $1011$,
-$10111010$, and their limit is the period-doubling word (Walnut's PD).
-
-The source's prose takes $a = 0$ and $b = 1$, but its Walnut definition `antifib`
-(`PD[k]=@1` gives $9 + 10k$) and its displayed anti-Fibonacci numbers $0, 3, 9, 13, \ldots$ need
-the first letter of PD to be $1$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public def periodDoublingWord : ℕ → List ℕ
-  | 0 => [1]
-  | n + 1 => (periodDoublingWord n).flatMap fun c => if c = 1 then [1, 0] else [1, 1]
-
-/-- **The period-doubling word.** For a natural number $k$, the letter at index $k$ (indices start
-at $0$) of the period-doubling word is the letter at index $k$ of the word obtained by applying
-the period-doubling substitution $1 \mapsto 10$, $0 \mapsto 11$ to the one-letter word $1$ a total
-of $\lfloor \log_2 k \rfloor + 1$ times, where $\lfloor \log_2 0 \rfloor$ is taken to be $0$.
-That word has length $2^{\lfloor \log_2 k \rfloor + 1} \le 2k + 2$, so it contains index $k$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public def periodDoubling (k : ℕ) : ℕ := (periodDoublingWord (Nat.log 2 k + 1)).getD k 0
-
-/-- **Length of the period-doubling iterates.** For every natural number $n$, the word obtained by
-applying the period-doubling substitution $1 \mapsto 10$, $0 \mapsto 11$ to the one-letter word
-$1$ a total of $n$ times has length $2^n$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public theorem length_periodDoublingWord (n : ℕ) : (periodDoublingWord n).length = 2 ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have h : ∀ L : List ℕ, (L.flatMap fun c => if c = 1 then [1, 0] else [1, 1]).length =
-        2 * L.length := by
-      intro L
-      induction L with
-      | nil => rfl
-      | cons c L ihL =>
-        rw [List.flatMap_cons, List.length_append, ihL, List.length_cons, Nat.mul_add_one,
-          Nat.add_comm]
-        congr 1
-        split <;> rfl
-    rw [periodDoublingWord, h, ih, Nat.pow_succ, Nat.mul_comm]
-
-public theorem periodDoublingWord_prefix_succ (n : ℕ) :
-    periodDoublingWord n <+: periodDoublingWord (n + 1) := by
-  induction n with
-  | zero => exact ⟨[0], rfl⟩
-  | succ n ih =>
-    obtain ⟨t, ht⟩ := ih
-    refine ⟨t.flatMap fun c => if c = 1 then [1, 0] else [1, 1], ?_⟩
-    change (periodDoublingWord n).flatMap (fun c => if c = 1 then [1, 0] else [1, 1]) ++ _ =
-      (periodDoublingWord (n + 1)).flatMap (fun c => if c = 1 then [1, 0] else [1, 1])
-    rw [← ht, List.flatMap_append]
-
-public theorem periodDoublingWord_prefix {n m : ℕ} (h : n ≤ m) :
-    periodDoublingWord n <+: periodDoublingWord m := by
-  induction h with
-  | refl => exact List.prefix_refl _
-  | step _ ih => exact ih.trans (periodDoublingWord_prefix_succ _)
-
-/-- **Letters of the period-doubling iterates.** Let $w_m$ be the word obtained by applying the
-period-doubling substitution $1 \mapsto 10$, $0 \mapsto 11$ to the one-letter word $1$ a total of
-$m$ times. For all natural numbers $m$ and $k$ with $k < 2^m$, the letter of $w_m$ at index $k$
-(indices start at $0$) equals the letter of the period-doubling word at index $k$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public theorem periodDoublingWord_getD {m k : ℕ} (hk : k < 2 ^ m) :
-    (periodDoublingWord m).getD k 0 = periodDoubling k := by
-  have hk' : k < 2 ^ (Nat.log 2 k + 1) := Nat.lt_pow_succ_log_self (by decide) k
-  unfold periodDoubling
-  have key : ∀ {a b : ℕ}, a ≤ b → k < 2 ^ a →
-      (periodDoublingWord a).getD k 0 = (periodDoublingWord b).getD k 0 := by
-    intro a b hab hka
-    have hp := periodDoublingWord_prefix hab
-    have hla : k < (periodDoublingWord a).length := by
-      rw [length_periodDoublingWord]; exact hka
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hla,
-      List.getElem?_eq_getElem (lt_of_lt_of_le hla hp.length_le), Option.getD_some]
-    exact hp.getElem hla
-  rcases le_total m (Nat.log 2 k + 1) with h | h
-  · exact key h hk
-  · exact (key h hk').symm
-
-/-- **First letters of the period-doubling word.** The letters at indices $0, 1, \ldots, 7$ of the
-period-doubling word (the fixed point of $1 \mapsto 10$, $0 \mapsto 11$ that starts with $1$) are
-$1, 0, 1, 1, 1, 0, 1, 0$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public theorem periodDoubling_small :
-    (List.range 8).map periodDoubling = [1, 0, 1, 1, 1, 0, 1, 0] := by
-  set_option maxRecDepth 100000 in
-  decide
-
-/-- **First anti-Fibonacci and non-anti-Fibonacci numbers.** In the anti-Fibonacci construction
-with triples $(A_n, B_n, C_n)$, the first four anti-Fibonacci numbers are $C_1 = 3$, $C_2 = 9$,
-$C_3 = 13$ and $C_4 = 18$, and $(A_1, B_1) = (1, 2)$, $(A_2, B_2) = (4, 5)$,
-$(A_3, B_3) = (6, 7)$ and $(A_4, B_4) = (8, 10)$.
-
-Since $A_1, B_1, A_2, B_2, \dots$ are the non-anti-Fibonacci numbers, the first eight
-non-anti-Fibonacci numbers are $1, 2, 4, 5, 6, 7, 8, 10$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public theorem antiFibonacci_small :
-    (List.range 4).map (fun n => antiFibonacciC (n + 1)) = [3, 9, 13, 18] ∧
-      (List.range 4).map (fun n => (antiFibonacciA (n + 1), antiFibonacciB (n + 1))) =
-        [(1, 2), (4, 5), (6, 7), (8, 10)] := by
-  set_option maxRecDepth 100000 in
-  decide
-
-/-- **Zaslavsky's formulas for the anti-Fibonacci numbers.** Let $A_1 = 1$, $B_1 = 2$,
-$C_1 = 3$, and for $n \ge 1$ let $A_{n+1} < B_{n+1}$ be the two smallest positive integers not
-among $A_1, B_1, C_1, \ldots, A_n, B_n, C_n$ and $C_{n+1} = A_{n+1} + B_{n+1}$. Let
-$\mathrm{PD}[0], \mathrm{PD}[1], \ldots$ be the letters of the period-doubling word, the fixed
-point of $1 \mapsto 10$, $0 \mapsto 11$ starting with $1$. Then for every $k \ge 0$,
-$C_{2k+1} = 10k + 3$, $C_{2k+2} = 10k + 8 + \mathrm{PD}[k]$, $A_{2k+1} = 5k + 1$,
-$B_{2k+1} = 5k + 2$, $A_{2k+2} = 5k + 3 + \mathrm{PD}[k]$, and $B_{2k+2} = 5(k + 1)$.
-
-In the source's notation the anti-Fibonacci numbers are $X_n = C_n$ and the
-non-anti-Fibonacci numbers are $Y_{2n-1} = A_n$ and $Y_{2n} = B_n$, so the formulas read
-$X_{2k+1} = 10k + 3$, $X_{2k+2} = 10k + 8 + \mathrm{PD}[k]$, $Y_{4k+1} = 5k + 1$,
-$Y_{4k+2} = 5k + 2$, $Y_{4k+3} = 5k + 3 + \mathrm{PD}[k]$ and $Y_{4k+4} = 5(k + 1)$ (the
-source's $Y_{4k} = 5k$ for $k \ge 1$). The source's prose writes the period-doubling word
-over letters $a, b$ with $a = 0$, but its Walnut code and its values $X_2 = 9$ and $Y_3 = 4$
-need $\mathrm{PD}[0] = 1$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Theorem 11 (`jis-2025-25.3.8-thm-11`), due to Zaslavsky. -/
-public theorem_wanted zaslavsky_antiFibonacci (k : ℕ) :
-    antiFibonacciC (2 * k + 1) = 3 + 10 * k ∧
-      antiFibonacciC (2 * k + 2) = 8 + 10 * k + periodDoubling k ∧
-      antiFibonacciA (2 * k + 1) = 5 * k + 1 ∧ antiFibonacciB (2 * k + 1) = 5 * k + 2 ∧
-      antiFibonacciA (2 * k + 2) = 5 * k + 3 + periodDoubling k ∧
-      antiFibonacciB (2 * k + 2) = 5 * (k + 1)
 
 end
 

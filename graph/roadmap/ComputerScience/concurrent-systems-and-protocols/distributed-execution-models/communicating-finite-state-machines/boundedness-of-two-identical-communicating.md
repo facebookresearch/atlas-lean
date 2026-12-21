@@ -1,26 +1,29 @@
 # Boundedness of two identical communicating finite-state machines is undecidable
 
-For a system of two identical finite-state machines that communicate through two perfect unbounded one-way FIFO channels, it is undecidable whether the reachability set or the reachability tree is finite, even when the machines are built from cycles through their initial states, start in the same state and the channels start empty.
+Two copies of one finite-state machine communicate through two perfect unbounded FIFO channels, one in each direction. For initial machines (defined below), neither finiteness of the set of reachable configurations nor finiteness of the tree of executions is decidable, even when the copies start at their common designated state with both channels empty.
 
-**Systems of two machines.** A *communicating finite-state machine* (CFSM) is a finite automaton $A = (Q, q_0, \Sigma, \delta)$ with transitions $\delta \subseteq Q \times (\{+, -\} \times \Sigma) \times Q$, where $-a$ sends $a$ and $+a$ receives $a$. $A$ is *initial* if from every accessible state there is a path of transitions back to $q_0$. A system $S = (A_1, A_2)$ has global states $(q_1, q_2, w_{12}, w_{21})$, where $w_{ij} \in \Sigma^*$ is the content of the channel from $A_i$ to $A_j$; a send $-a$ by $A_i$ appends $a$ to $w_{ij}$, and a receive $+a$ by $A_i$ removes $a$ from the head of $w_{ji}$. For a global state $s_0$, the *reachability set* $RS(S, s_0)$ is the set of global states reachable from $s_0$, and the *reachability tree* $RT(S, s_0)$ is the tree rooted at $s_0$ in which a node labeled $s$ has a child for each successor of $s$. The *boundedness problem* asks whether $RS(S, s_0)$ is finite, and the *finite reachability tree problem* whether $RT(S, s_0)$ is finite.
+**Machines.** A machine $M=(n,k,s,T)$ has $n$ states and $k$ message symbols, each numbered from zero, a designated state $s$ and a finite list $T$ of transitions $(p,(b,a),q)$. Here $p,q$ are states, $a$ is a symbol and $b$ is a bit: $1$ sends $a$ and $0$ receives it. Repeated entries do not change the transition relation. All numbers are natural numbers. The machine is *initial* if $s$ and all entries of $T$ are in range and every state reachable from $s$ by zero or more local transitions can return to $s$ by **one or more** local transitions. This includes $s$ itself, so an empty table cannot qualify. Local reachability ignores channel contents.
 
-**Theorem (Finkel and McKenzie).**
+**Executions.** A valid configuration $c=(p_1,p_2,u,v)$ consists of two in-range states and two finite words over the message alphabet, from copy 1 to copy 2 and from copy 2 to copy 1 respectively. In one step either copy follows a transition in $T$, changing its state from $p$ to $q$. A send appends $a$ to its outgoing word. A receive requires $a$ at the head of its incoming word and removes that head. The other copy's state and the other word do not change.
 
-1. The boundedness problem and the finite reachability tree problem are undecidable for systems of two identical initial CFSMs, with the initial global state part of the input (Theorem 3.9).
-2. Both problems remain undecidable when the two CFSMs are initial and identical, have identical starting states, and both channels are initially empty (Theorem 4.2).
+The reachability set contains exactly the configurations reached from $c$ in zero or more steps. A node of the reachability tree is a finite list of successive configurations after $c$, with each step legal. The empty list is the root. Different histories ending at the same configuration remain distinct nodes.
 
-## Depends on
+**Undecidability.** In each of the following cases no multi-stack Turing machine decides finiteness of the reachability set (boundedness), and none decides finiteness of the reachability tree (see [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)):
 
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+1. The input is a pair $(M,c)$ with $M$ initial and $c$ any valid configuration for $M$.
+2. The input is an initial machine $M$ alone. The starting configuration is $(s,s,\varepsilon,\varepsilon)$, where $\varepsilon$ is the empty word.
 
-## Proof depends on
+**Input convention.** A natural number codes itself. Pair two codes $x,y$ by $y^2+x$ if $x<y$ and $x^2+x+y$ otherwise. Tuples associate to the right, keeping the indicated inner pair in each transition. The empty list has code zero; a nonempty list has code one plus the pairing of its head and tail codes. A decider must compute a total function on natural numbers, with input and output in binary, least significant bit first and zero represented by the empty word. On valid inputs it must output $1$ exactly for a yes answer. Its values on other codes are unrestricted.
 
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+## Remarks
 
-## Expansion
+The source's claims beyond the statement above. Finkel and McKenzie construct the machines from cycles through the designated state (§3.1). In the empty-channel case they add two initialization cycles to each copy (§4). They credit Brand and Zafiropulo for the earlier simulation using two machines that need not be identical (§§1, 3.1).
 
-From a deterministic Turing machine $M$ that halts exactly on the inputs it accepts, and that otherwise moves its head arbitrarily far right, and an input $w$, the proof builds one CFSM $S(M)$ that is used twice and an initial global state whose channels hold the encoded initial configuration. Each copy is made of cycles through its initial state: it reads the current configuration of $M$ from its input channel, copying symbols to its output channel until it reaches the vicinity of the head, where it emits the vicinity after one step of $M$; the two copies advance the simulation in alternation, and blank-insertion cycles extend the tape. $M$ accepts $w$ iff the reachability tree is finite iff the reachability set is finite. For clause 2, extra initialization cycles act as a one-time mutual exclusion that lets either copy write the initial configuration first, without creating new infinite branches. Systems of two arbitrary CFSMs were already known to be Turing powerful (Brand and Zafiropulo).
+## Informally uses
+
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 
-- Alain Finkel and Pierre McKenzie, "Verifying identical communicating processes is undecidable", *Theoretical Computer Science* 174(1–2):217–230, 1997, doi:10.1016/S0304-3975(96)00026-6; read in the authors' open-access preprint at <https://lsv.ens-paris-saclay.fr/Publis/PAPERS/PDF/FMK-TCS97.pdf>: Section 2 (CFSMs, systems, the reachability set and tree, and the two problems) and Theorems 3.9 and 4.2 of that copy.
+- Alain Finkel and Pierre McKenzie, [*Verifying identical communicating processes is undecidable*](https://lsv.ens-paris-saclay.fr/Publis/PAPERS/PDF/FMK-TCS97.pdf), authors' copy dated 8 August 1995: §2.1 (machines, steps and the two problems), Theorem 3.9 (arbitrary starting configuration) and Theorem 4.2 (common start and empty channels); §§1, 3.1 and 4 for the remarks. Published in *Theoretical Computer Science* 174(1–2), 1997, pp. 217–230, [doi:10.1016/S0304-3975(96)00026-6](https://doi.org/10.1016/S0304-3975(96)00026-6) (not read; unverified).
+- The numerical representation and validity convention are those of the linked statement, not assumptions on the paper's machines. See Mathlib's [pairing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Pairing.lean#L37-L38), [list codes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/List.lean#L43-L46) and [binary words](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Encoding.lean#L80-L93).

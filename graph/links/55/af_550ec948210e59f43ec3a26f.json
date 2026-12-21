@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/right-unique-transition-relation.md"}], "id": "af_550ec948210e59f43ec3a26f", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.rightUnique_transitionRelation"}}]}

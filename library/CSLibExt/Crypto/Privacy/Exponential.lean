@@ -65,10 +65,6 @@ theorem sum_expMechWeight_pos (ε Δ : ℝ) (u : X → R → ℝ) (x : X) :
     0 < ∑ r, expMechWeight ε Δ u x r :=
   Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) Finset.univ_nonempty
 
-theorem expMechProb_nonneg (ε Δ : ℝ) (u : X → R → ℝ) (x : X) (r : R) :
-    0 ≤ expMechProb ε Δ u x r :=
-  div_nonneg (Real.exp_pos _).le (sum_expMechWeight_pos ε Δ u x).le
-
 theorem sum_expMechProb (ε Δ : ℝ) (u : X → R → ℝ) (x : X) :
     ∑ r, expMechProb ε Δ u x r = 1 := by
   simp only [expMechProb]
@@ -81,8 +77,9 @@ total probability of its elements. -/
 theorem expMechanism_apply (ε Δ : ℝ) (u : X → R → ℝ) (x : X) (S : Set R) :
     expMechanism ε Δ u x S = ENNReal.ofReal (∑ r, S.indicator (expMechProb ε Δ u x) r) := by
   rw [expMechanism, Measure.coe_finsetSum, Finset.sum_apply,
-    ENNReal.ofReal_sum_of_nonneg fun r _ ↦ Set.indicator_nonneg
-      (fun r _ ↦ expMechProb_nonneg ε Δ u x r) r]
+    ENNReal.ofReal_sum_of_nonneg (f := S.indicator (expMechProb ε Δ u x)) fun r _ ↦
+      Set.indicator_nonneg
+        (fun _ _ ↦ div_nonneg (Real.exp_pos _).le (sum_expMechWeight_pos ε Δ u x).le) r]
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [smul_apply, Measure.dirac_apply, smul_eq_mul]
   by_cases hr : r ∈ S <;> simp [hr]

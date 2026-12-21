@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/decrease-key-valid.md"}], "id": "af_4731ab5ebfa04d54403d604f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.decreaseKey_valid"}}]}

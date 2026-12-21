@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/greibach-normal-form/exists-terminal-head-of-output-ne-nil.md"}], "id": "af_1f838e94f50b6f23f378127f", "object": [{"location": {"declaration": "Cslib.Language.exists_terminal_head_of_output_ne_nil"}}]}

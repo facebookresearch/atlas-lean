@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-boundary-sources/spectrum-boundary.md"}], "id": "af_4179e7d5c6437761be2bac36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumBoundarySources.SpectrumBoundary"}}]}

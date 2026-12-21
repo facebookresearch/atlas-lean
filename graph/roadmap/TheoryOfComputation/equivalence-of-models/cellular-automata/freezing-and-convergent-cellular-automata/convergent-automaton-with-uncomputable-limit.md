@@ -14,7 +14,7 @@ The proof takes the [convergent automaton that marks the halting set](convergent
 ## Proof depends on
 
 - [A convergent automaton that marks the halting set in its limit](convergent-marking-of-the-halting-set.md)
-- [The halting problem is undecidable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 
 ## Sources
 

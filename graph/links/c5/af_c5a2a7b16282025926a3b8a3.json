@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-fixed-pt-replicator-map-iff.md"}], "id": "af_c5a2a7b16282025926a3b8a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CoordinationReplicator.isFixedPt_replicatorMap_iff"}}]}

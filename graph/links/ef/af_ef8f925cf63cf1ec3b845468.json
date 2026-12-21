@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/the-complete-randomization-assignment-law/factorial-designs/ipw-cell-mean-eq-sum.md"}], "id": "af_ef8f925cf63cf1ec3b845468", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Experiment.ipwCellMean_eq_sum"}}]}

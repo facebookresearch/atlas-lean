@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/normalizer-of-a-stabilizer-group-equals-its-centralizer.md"}], "id": "af_fd26c90ab8e63ffc8e554776", "object": [{"location": {"declaration": "Cslib.StabilizerNormalizerWanted.stabilizer_normalizer_eq_centralizer"}}]}

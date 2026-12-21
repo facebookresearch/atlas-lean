@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/finite-class-learning-bounds/ghost-sup-deviation.md"}], "id": "af_c8b5777fd80301578adf014d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ghostSupDeviation"}}]}

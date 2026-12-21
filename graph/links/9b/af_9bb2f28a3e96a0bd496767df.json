@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/exists-shapley-formula-lt-char-fun-singl.md"}], "id": "af_9bb2f28a3e96a0bd496767df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyTwoPlayer.exists_shapleyFormula_lt_charFun_singleton"}}]}

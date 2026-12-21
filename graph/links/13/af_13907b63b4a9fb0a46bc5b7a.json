@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-segment-down-counterexample/ksd-stair-four-thin.md"}], "id": "af_13907b63b4a9fb0a46bc5b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ksd_stair_fourThin"}}]}

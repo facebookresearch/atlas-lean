@@ -1,5 +1,6 @@
 # Separable extensions over separably closed fields
 
+- [Roots and extensions of a separably closed field](root-tests-for-separably-closed-fields/README.md)
 - [Number of embeddings into a separably closed field](alg-hom-card-eq-finrank-of-is-sep-closed.md)
 - [Evaluation of embeddings at an element](sep-closed-eval-alg-hom.md)
 - [Evaluation map on the base change to a separably closed field](sep-closed-tensor-hom.md)
@@ -11,3 +12,4 @@
 - [Bijectivity of the evaluation homomorphism](sep-closed-tensor-hom-bijective.md)
 - [Splitting of a separable extension over a separably closed field](sep-closed-alg-equiv.md)
 - [The splitting isomorphism on pure tensors](sep-closed-alg-equiv-apply.md)
+- [Roots of unity in separably closed fields](roots-of-unity-in-separably-closed-fields/README.md)

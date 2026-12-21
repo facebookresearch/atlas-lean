@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/smith-waterman-local-alignment/next-row-eq.md"}], "id": "af_aec7a4caf0b732f0d0394e63", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.SmithWaterman.nextRow_eq"}}]}

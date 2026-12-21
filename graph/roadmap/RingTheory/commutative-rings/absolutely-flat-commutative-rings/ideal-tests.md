@@ -11,21 +11,21 @@ The square in these tests is an ideal product; the last condition does not ask t
 
 ## Depends on
 
-- [Sum, intersection and product of two ideals](../operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Sum, intersection and product of two ideals](../ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Absolutely flat commutative ring](definition.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideal.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 
 ## Proof depends on
 
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
-- [Ideal of a ring](../ideal.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
 - [Elementwise criterion for pure ideals](../pure-ideals-and-finitely-generated-idempotent-id/pure-iff-forall-exists-eq-mul.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../ideals-and-ideal-operations/quotient-ring.md)
 
 ## Expansion
 

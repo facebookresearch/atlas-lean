@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ring-sheaf-map-operations/completion-naturality.md"}], "id": "af_277685de50e1f951a49b0e35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingSheafMapOperations.CompletionNaturality"}}]}

@@ -29,7 +29,7 @@ The source's claims beyond the statement above. Kurucz states, as Theorem 43, th
 - [The algebras that validate the commutator of n copies of S5 are the diagonal-free cylindric algebras](algebras-of-the-commutator-of-s5.md)
 - [The algebras that validate S5ⁿ are the representable diagonal-free cylindric algebras](algebras-of-s5n.md)
 - [Every normal polymodal logic is complete with respect to Boolean algebras with operators](../../completeness-undecidability/normal-polymodal-logics-are-algebraically-complete.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

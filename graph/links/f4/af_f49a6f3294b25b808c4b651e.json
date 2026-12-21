@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/lintegral-exp-neg-mul-erlang.md"}], "id": "af_f49a6f3294b25b808c4b651e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.lintegral_exp_neg_mul_erlang"}}]}

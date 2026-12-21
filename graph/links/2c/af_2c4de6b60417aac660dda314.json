@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/monotonicity-of-price-in-yield/cash-flow-price.md"}], "id": "af_2c4de6b60417aac660dda314", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.cashFlowPrice"}}]}

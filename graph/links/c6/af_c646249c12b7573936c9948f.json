@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/traversal-of-implicit-binary-trees/total-le-round.md"}], "id": "af_c646249c12b7573936c9948f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryBranching.total_le_round"}}]}

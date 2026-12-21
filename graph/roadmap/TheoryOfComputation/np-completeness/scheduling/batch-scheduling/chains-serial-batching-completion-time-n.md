@@ -16,7 +16,7 @@ The proof has two independent parts: [SERIAL BATCHING WITH CHAINS TO MINIMIZE TO
 - [SERIAL BATCHING WITH CHAINS TO MINIMIZE TOTAL COMPLETION TIME belongs to NP](chains-serial-batching-completion-time-m.md)
 - [SAT reduces to SERIAL BATCHING WITH CHAINS TO MINIMIZE TOTAL COMPLETION TIME](sat-dec-poly-many-one-red-chains-serial.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

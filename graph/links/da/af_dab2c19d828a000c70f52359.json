@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/varadhan-s-integral-lemma/coe-le-inv-mul-log-iff.md"}], "id": "af_dab2c19d828a000c70f52359", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.VaradhanIntegralLemma.coe_le_inv_mul_log_iff"}}]}

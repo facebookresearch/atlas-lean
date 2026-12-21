@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-09/is-poly-time-reduce-col.md"}], "id": "af_823a28af46dfa72b2aeef742", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.isPolyTime_reduceCol"}}]}

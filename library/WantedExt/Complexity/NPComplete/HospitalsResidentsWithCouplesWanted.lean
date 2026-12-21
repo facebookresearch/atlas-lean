@@ -61,19 +61,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hospitalsResidentsWithCouplesDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hospitalsResidentsWithCouplesDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
-NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
-reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+Of the two halves of NP-completeness that `WantedExt/README.md` ("Splitting an NP-completeness
+proof") describes, the module states the polynomial-time many-one reduction
+(`Cslib.Complexity.PolyManyOneRed`) to `hospitalsResidentsWithCouplesDec` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete. Membership of
+`hospitalsResidentsWithCouplesDec` in `Cslib.Complexity.NP`, `hospitalsResidentsWithCouples_mem_NP`,
+is proved in `CSLibExt.Complexity.NPComplete.HospitalsResidentsWithCouplesMemNP`.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
-
-/-- **HOSPITALS/RESIDENTS WITH COUPLES belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted hospitalsResidentsWithCouples_mem_NP :
-    hospitalsResidentsWithCouplesDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HOSPITALS/RESIDENTS WITH COUPLES.** The reduction is polynomial-time and
 preserves the decision on every bit string.

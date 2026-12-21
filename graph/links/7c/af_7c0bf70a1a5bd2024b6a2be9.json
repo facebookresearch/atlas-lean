@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/integrable-const-rpow-gamma-measure.md"}], "id": "af_7c0bf70a1a5bd2024b6a2be9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.integrable_const_rpow_gammaMeasure"}}]}

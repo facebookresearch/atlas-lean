@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/read-unary-length.md"}], "id": "af_1806b8fde6416062436e4342", "object": [{"location": {"declaration": "Cslib.CookLevin.readUnaryLength"}}]}

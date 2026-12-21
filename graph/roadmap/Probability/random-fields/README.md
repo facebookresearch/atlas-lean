@@ -16,3 +16,8 @@ Random fields in discrete and continuous settings: spin and bond configuration s
 - [Gaussian multiplicative chaos and Liouville quantum gravity](gaussian-multiplicative-chaos/README.md)
 - [Brownian loop soups, CLE, and cable-graph isomorphisms](brownian-loop-soups-and-isomorphisms/README.md)
 - [Thick points and Brownian multiplicative chaos](thick-points-and-brownian-chaos/README.md)
+- [Shift-invariant events are tail events up to null sets](ae-tail-invariant/README.md)
+- [Finite Witness Insertion Iteration](finite-event-mass-le-pow-erase-of-insert.md)
+- [Union bounds over witness sets on finite spaces](finite-witness-union-bound/README.md)
+- [Tail specifications and ergodicity of invariant states](tail-specification/README.md)
+- [Independent Bernoulli sampling of a subset](independent-bernoulli-sampling-of-a-subset/README.md)

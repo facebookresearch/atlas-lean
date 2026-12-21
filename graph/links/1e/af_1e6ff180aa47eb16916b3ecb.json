@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/stored-insert.md"}], "id": "af_1e6ff180aa47eb16916b3ecb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.stored_insert"}}]}

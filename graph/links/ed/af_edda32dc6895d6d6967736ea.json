@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parametrized-additive-cochains/cochain-complex-map-f-apply.md"}], "id": "af_edda32dc6895d6d6967736ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SimplicialCochains.cochainComplex_map_f_apply"}}]}

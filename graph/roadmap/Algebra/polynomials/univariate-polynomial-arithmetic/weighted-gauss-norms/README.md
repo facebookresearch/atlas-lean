@@ -10,7 +10,7 @@ A polynomial has only finitely many nonzero coefficients. Weighting its coeffici
 ## Related results
 
 - [Gauss norm log eval](../resultants-linear-factors-and-polynomial-ideals/log-abv-eval-eq-log-gauss-norm-add-sum.md)
-- [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/tate-algebra-and-gauss-norm.md)
+- [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/affinoid-algebras-and-berkovich-spaces/berkovich-spaces/tate-algebra-and-gauss-norm.md)
 
 ## Sources
 

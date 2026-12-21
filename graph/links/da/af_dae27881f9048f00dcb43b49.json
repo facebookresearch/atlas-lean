@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/calculus-of-variations/newton-minimal-resistance/is-newton-resistance-admissible-iff.md"}], "id": "af_dae27881f9048f00dcb43b49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.isNewtonResistanceAdmissible_iff"}}]}

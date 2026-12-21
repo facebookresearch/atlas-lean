@@ -82,7 +82,7 @@ from $a$ to $1$ is $\log(1-\log a)$. For every $t>1$ the Lebesgue mass in $[0,1]
 $f\ge t$, multiplied by $t$, is at most $1/(1+\log t)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
-Exercise 8.5, p. 75, hint p. 431. -/
+Exercise 8.5, p. 75, hint p. 431 (not read; unverified). -/
 theorem reciprocal_log_mass_and_tail :
     (∀ a ∈ Ioc (0 : ℝ) 1, (∫ x in a..1, profile x) = log (1 - log a)) ∧
       ∀ t > (1 : ℝ), t * volume.real (Icc (0 : ℝ) 1 ∩ {x | t ≤ profile x}) ≤ 1 / (1 + log t) :=
@@ -94,7 +94,7 @@ $[0,1]$, although $t\,m(\{x\in[0,1]: f(x)\ge t\})\to0$ as $t\to\infty$, where $m
 measure.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
-Exercise 8.5, p. 75, hint p. 431. -/
+Exercise 8.5, p. 75, hint p. 431 (not read; unverified). -/
 theorem exists_not_integrableOn_unitInterval_scaled_tail_tendsto_zero :
     ∃ f : ℝ → ℝ, Measurable f ∧ (∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ f x) ∧
       ¬IntegrableOn f (Icc 0 1) ∧

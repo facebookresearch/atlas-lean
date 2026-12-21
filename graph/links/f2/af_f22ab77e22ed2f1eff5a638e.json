@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/competitive-exclusion-of-viral-variants/is-asymptotically-stable.md"}], "id": "af_f22ab77e22ed2f1eff5a638e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SIRSCompetitiveExclusionWanted.IsAsymptoticallyStable"}}]}
