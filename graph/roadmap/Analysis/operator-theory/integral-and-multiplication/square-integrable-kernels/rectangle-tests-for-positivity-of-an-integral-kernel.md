@@ -35,4 +35,8 @@ A good expansion links:
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=286), AMS Graduate Studies in Mathematics 157 (2014), §10.5, printed p. 272, for the definition of a positivity-preserving operator.
 
-The main result is derived here.
+
+
+- Teschl, §10.5, Problem 10.12, printed p. 274, poses the equivalence of positivity preservation and kernel nonnegativity for bounded integral operators on $L^2(ℝ^n)$. The hint uses density of rectangular indicators (Problem 0.41, p. 38).
+
+The rectangle test and the extension in the locally integrable setting are derived here.
