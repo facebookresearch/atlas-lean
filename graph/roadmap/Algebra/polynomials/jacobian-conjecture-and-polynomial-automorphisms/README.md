@@ -2,6 +2,7 @@
 
 - [Jacobian determinant of a polynomial endomorphism](jacobian-det.md)
 - [Polynomial quasi-translations](polynomial-quasi-translations/README.md)
+- [Stabilizers of Shamsuddin derivations](stabilizers-of-shamsuddin-derivations/README.md)
 - [Truncated polynomial ring](truncated-polynomial-ring.md)
 - [Generators of finite-field tame automorphisms](generators-of-finite-field-tame-automorphisms/README.md)
 - [Vénéreau's Question 1 (reduction of special automorphisms modulo t^m)](special-automorphism-reduction-surjectiv.md)
