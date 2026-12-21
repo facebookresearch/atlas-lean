@@ -90,7 +90,7 @@ private lemma different (x : ℚ_[p]) (h : ‖x‖ < 1) :
   · have pos := norm_pos_iff.mpr (sub_ne_zero.mpr eq)
     rw [← div_eq_inv_mul,div_le_iff₀ pos,← sq]; exact R
 
-/-- **The derivative of a lacunary series gains the boundary of the p-adic unit ball.**
+/-- **The derivative of $\sum_k x^{p^k}$ gains the boundary of the p-adic unit ball.**
 Over $\mathbb Q_p$, the series $\sum_k x^{p^k}$ converges exactly for $|x|<1$, while its formal
 derivative $\sum_k p^kx^{p^k-1}$ converges exactly for $|x|\le1$ and is the derivative inside the
 open ball. At a boundary point the original terms have norm $1$ and the differentiated terms have
