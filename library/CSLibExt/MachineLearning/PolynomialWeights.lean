@@ -114,7 +114,7 @@ theorem sum_weight_succ (η : ℝ) (ℓ : ℕ → K → ℝ) (t : ℕ) (h : ∑ 
   field_simp
 
 -- `log (1 - y) ≥ -y - y²` for `|y| ≤ 1/2`, from the fourth-order Taylor bound of the logarithm.
-private theorem neg_sub_sq_le_log_one_sub {y : ℝ} (hy : |y| ≤ 1 / 2) :
+theorem le_log_one_minus_of_abs_le_half {y : ℝ} (hy : |y| ≤ 1 / 2) :
     -y - y ^ 2 ≤ Real.log (1 - y) := by
   have hlt : |y| < 1 := hy.trans_lt (by norm_num)
   have h := Real.abs_log_sub_add_sum_range_le hlt 4
@@ -138,11 +138,11 @@ private theorem neg_sub_sq_le_log_one_sub {y : ℝ} (hy : |y| ≤ 1 / 2) :
   have ha4 : a ^ 5 ≤ a ^ 2 / 8 := by nlinarith [pow_nonneg ha0 2, pow_nonneg ha0 3]
   nlinarith
 
--- One expert's weight against the total: `-η Lᵢ - η² Aᵢ ≤ log n - η L` for losses in `[-1, 1]`
--- and `0 < η ≤ 1/2`, where `L` is the algorithm's total expected loss.
-private theorem log_bounds {η : ℝ} (hη : 0 < η) (hη2 : η ≤ 1 / 2) {ℓ : ℕ → K → ℝ} {T : ℕ}
+-- One expert's weight against the total: `-η ∑ₜ ℓₜ(i) - η² ∑ₜ ℓₜ(i)² ≤ log n - η L` for losses in
+-- `[-1, 1]` and `0 < η ≤ 1/2`, where `L` is the algorithm's total expected loss.
+theorem log_bounds_sq {η : ℝ} (hη : 0 < η) (hη2 : η ≤ 1 / 2) {ℓ : ℕ → K → ℝ} {T : ℕ}
     (hℓ : ∀ t < T, ∀ j, ℓ t j ∈ Set.Icc (-1 : ℝ) 1) (i : K) :
-    -η * ∑ t ∈ range T, ℓ t i - η ^ 2 * ∑ t ∈ range T, |ℓ t i| ≤
+    -η * ∑ t ∈ range T, ℓ t i - η ^ 2 * ∑ t ∈ range T, ℓ t i ^ 2 ≤
       Real.log (Fintype.card K) -
         η * ∑ t ∈ range T, ∑ j, polynomialWeights η ℓ t j * ℓ t j := by
   have : Nonempty K := ⟨i⟩
@@ -199,15 +199,10 @@ private theorem log_bounds {η : ℝ} (hη : 0 < η) (hη2 : η ≤ 1 / 2) {ℓ 
     rw [weight_eq_prod, Real.log_prod]
     intro s hs
     exact (sub_pos.2 (hlt s (mem_range.1 hs) i)).ne'
-  have hterm : ∀ t ∈ range T, -η * ℓ t i - η ^ 2 * |ℓ t i| ≤ Real.log (1 - η * ℓ t i) := by
+  have hterm : ∀ t ∈ range T, -η * ℓ t i - η ^ 2 * ℓ t i ^ 2 ≤ Real.log (1 - η * ℓ t i) := by
     intro t ht
-    have ht' := mem_range.1 ht
-    have h1 := neg_sub_sq_le_log_one_sub (hfac t ht' i)
-    have hsq : (η * ℓ t i) ^ 2 ≤ η ^ 2 * |ℓ t i| := by
-      rw [mul_pow, ← sq_abs (ℓ t i)]
-      have habs : |ℓ t i| ≤ 1 := abs_le.2 ⟨(hℓ t ht' i).1, (hℓ t ht' i).2⟩
-      have := abs_nonneg (ℓ t i)
-      exact mul_le_mul_of_nonneg_left (by nlinarith) (sq_nonneg η)
+    have h1 := le_log_one_minus_of_abs_le_half (hfac t (mem_range.1 ht) i)
+    rw [mul_pow] at h1
     linarith
   have hsum := sum_le_sum hterm
   rw [sum_sub_distrib, ← mul_sum, ← mul_sum, ← hlogi] at hsum
@@ -245,7 +240,15 @@ theorem polynomialWeights_regret :
         ∑ t ∈ range T, ℓ t i + η * ∑ t ∈ range T, |ℓ t i| +
           Real.log (Fintype.card K) / η := by
     intro η ℓ T i hη hη2 hℓ
-    have h := log_bounds hη hη2 hℓ i
+    have h := log_bounds_sq hη hη2 hℓ i
+    -- `ℓ² ≤ |ℓ|` for losses in `[-1, 1]`
+    have hsq : ∑ t ∈ range T, ℓ t i ^ 2 ≤ ∑ t ∈ range T, |ℓ t i| :=
+      sum_le_sum fun t ht => by
+        have ht' := mem_range.1 ht
+        have habs : |ℓ t i| ≤ 1 := abs_le.2 ⟨(hℓ t ht' i).1, (hℓ t ht' i).2⟩
+        rw [← sq_abs]
+        nlinarith [abs_nonneg (ℓ t i)]
+    have hsq' := mul_le_mul_of_nonneg_left hsq (sq_nonneg η)
     have key : η * ∑ t ∈ range T, ∑ j, polynomialWeights η ℓ t j * ℓ t j ≤
         η * (∑ t ∈ range T, ℓ t i + η * ∑ t ∈ range T, |ℓ t i| +
           Real.log (Fintype.card K) / η) := by
