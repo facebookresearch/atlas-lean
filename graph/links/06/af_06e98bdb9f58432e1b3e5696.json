@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/evaluate.md"}], "id": "af_06e98bdb9f58432e1b3e5696", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.NormalFunctorData.evaluate"}}]}

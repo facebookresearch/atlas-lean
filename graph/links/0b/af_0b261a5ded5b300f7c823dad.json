@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/chaos-game-representation/cell-closed.md"}], "id": "af_0b261a5ded5b300f7c823dad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.ChaosGameRepresentation.cellClosed"}}]}

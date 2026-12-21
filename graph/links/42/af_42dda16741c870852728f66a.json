@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/instruction-selection-tile-syntax/emit-mk.md"}], "id": "af_42dda16741c870852728f66a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InstructionSelection.Tile.emit_mk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/is-efxpositive-2.md"}], "id": "af_eef6d647f18c8a85a52e8d43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.IsEFX.isEFXPositive"}}]}

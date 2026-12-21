@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/soft-threshold-block-optimization/top-signs.md"}], "id": "af_c41c97707e6e776d68e262cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SoftThresholdBlock.topSigns"}}]}

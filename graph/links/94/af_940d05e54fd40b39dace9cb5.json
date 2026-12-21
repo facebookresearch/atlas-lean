@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/two-term-determinant-functors/inclusion.md"}], "id": "af_940d05e54fd40b39dace9cb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TwoTermDeterminantFunctors.inclusion"}}]}

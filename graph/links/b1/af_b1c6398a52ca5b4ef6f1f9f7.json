@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/sound-optimal-and-complete-abstractions/abstraction-predicates.md"}], "id": "af_b1c6398a52ca5b4ef6f1f9f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbstractInterpretation.AbstractionPredicates"}}]}

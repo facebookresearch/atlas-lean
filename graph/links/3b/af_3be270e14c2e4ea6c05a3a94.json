@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/pattern-counts-under-markov-sources/count-prob.md"}], "id": "af_3be270e14c2e4ea6c05a3a94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.PatternCountPartialRecursion.countProb"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/tanner-expansion-improvement/left-tanner-code.md"}], "id": "af_0bc09eddee240bfc7c9ed18c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.leftTannerCode"}}]}

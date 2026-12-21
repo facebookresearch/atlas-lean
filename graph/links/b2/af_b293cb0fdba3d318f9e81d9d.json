@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-processes/mean-gap-pos.md"}], "id": "af_b293cb0fdba3d318f9e81d9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RenewalProcess.meanGap_pos"}}]}

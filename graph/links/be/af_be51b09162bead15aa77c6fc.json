@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/connes-operator/hochschild-coboundary-eq-bar-coboundary.md"}], "id": "af_be51b09162bead15aa77c6fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.hochschildCoboundary_eq_barCoboundary_add"}}]}

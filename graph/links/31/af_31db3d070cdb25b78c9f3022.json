@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/input-output-automata/not-mem-ext-of-mem-int.md"}], "id": "af_31db3d070cdb25b78c9f3022", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ActionSig.notMem_ext_of_mem_int"}}]}

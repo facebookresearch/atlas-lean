@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/matrix-pass/implicit-correct.md"}], "id": "af_4fac2343c100baf7f1c90444", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuit.MatrixPass.implicit_correct"}}]}

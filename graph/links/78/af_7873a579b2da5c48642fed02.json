@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/to-metric.md"}], "id": "af_7873a579b2da5c48642fed02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.DatalogMTL.Head.toMetric"}}]}

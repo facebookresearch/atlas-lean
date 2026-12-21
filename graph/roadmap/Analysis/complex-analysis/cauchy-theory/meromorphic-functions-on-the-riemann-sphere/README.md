@@ -1,5 +1,7 @@
 # Meromorphic functions on the Riemann sphere
 
+- [Residue matrices of global Fuchs systems](global-fuchs-systems/README.md)
+
 ## Orders of polynomials and rational functions
 
 - [Meromorphic Order At eval](meromorphic-order-at-eval.md)
@@ -30,3 +32,4 @@
 ## Approximation on compact sets
 
 - [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
+- [Runge approximation on open plane sets](runge-exhaustions/README.md)

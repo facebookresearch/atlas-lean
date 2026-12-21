@@ -8,7 +8,7 @@ Given an observed ratio $R$ of the two types among polymorphisms that arose in s
 
 $$(\beta_p^1 - R\beta_p^2)\,G_p + (\beta_m^1 - R\beta_m^2)\,G_m = R(\alpha_p^2 + \alpha_m^2) - (\alpha_p^1 + \alpha_m^1).$$
 
-If paternal and maternal ages co-vary with a fixed ratio $G_p / G_m = \gamma$, the constraint has the unique solution
+If paternal and maternal ages co-vary with a fixed ratio $\gamma$, $G_p = \gamma G_m$, the constraint and $G_p = \gamma G_m$ have the unique solution
 
 $$G_m = \frac{R(\alpha_p^2 + \alpha_m^2) - (\alpha_p^1 + \alpha_m^1)}{\gamma(\beta_p^1 - R\beta_p^2) + (\beta_m^1 - R\beta_m^2)}, \qquad G_p = \gamma G_m,$$
 
@@ -24,4 +24,4 @@ Cross-multiplying the ratio equation by its positive denominator gives the linea
 
 ## Sources
 
-- Z. Gao, Y. Zhang, N. Cramer, M. Przeworski, P. Moorjani, "Limited role of generation time changes in driving the evolution of the mutation spectrum in humans", eLife 12 (2023), e81188, <https://doi.org/10.7554/eLife.81188> (PMC10014080), Results (Figures 3–4) and Methods, "Estimation of parental age effects on DNM counts and ratios" and "Inference of generation time corresponding to the observed polymorphism ratios".
+- Z. Gao, Y. Zhang, N. Cramer, M. Przeworski, P. Moorjani, "Limited role of generation time changes in driving the evolution of the mutation spectrum in humans", eLife 12 (2023), e81188, <https://doi.org/10.7554/eLife.81188> (PMC10014080), Results (Figures 3–4) and Methods, "Quantification of parental age effects on DNM counts and ratios" and "Inference of generation time corresponding to the observed polymorphism ratios".

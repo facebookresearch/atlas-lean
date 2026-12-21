@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/derivable-gl-iff-finite.md"}], "id": "af_4ab8fe7f80462bbb7657b0c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.derivable_GL_iff_finite"}}]}

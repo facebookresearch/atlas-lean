@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/coproduct-initial/coproduct-is-initial-of-each.md"}], "id": "af_e4d574976591ce97a624fd85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.coproductIsInitialOfEach"}}]}

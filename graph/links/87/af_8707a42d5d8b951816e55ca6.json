@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/algorithm-analysis-models/gaussian-expected-cost-zero.md"}], "id": "af_8707a42d5d8b951816e55ca6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SmoothedComplexity.gaussianExpectedCost_zero"}}]}

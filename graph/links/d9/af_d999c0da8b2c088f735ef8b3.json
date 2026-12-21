@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/comap-algebra-map-span-nat-cast.md"}], "id": "af_d999c0da8b2c088f735ef8b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.comap_algebraMap_span_natCast"}}]}

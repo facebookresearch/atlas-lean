@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/kls-le-thin-shell-variance-log-squared.md"}], "id": "af_e18897594c7cf3d8dbcea655", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.kls_le_thinShell_variance_log_squared"}}]}

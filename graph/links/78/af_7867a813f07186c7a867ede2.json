@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/counterflow-hot-temp-sub-counterflow-col.md"}], "id": "af_7867a813f07186c7a867ede2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.counterflowHotTemp_sub_counterflowColdTemp"}}]}

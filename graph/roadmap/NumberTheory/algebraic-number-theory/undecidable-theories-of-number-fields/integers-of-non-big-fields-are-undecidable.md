@@ -25,7 +25,7 @@ Conventions: every number field is non-big, so the theorem contains a uniform ve
 
 ## Proof depends on
 
-- [The first-order theory of the integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
+- [The first-order theory of the integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
 
 ## Expansion
 

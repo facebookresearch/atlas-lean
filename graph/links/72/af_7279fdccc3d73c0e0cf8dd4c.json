@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/quadratic-derivative/quad-form-half-eq-sum.md"}], "id": "af_7279fdccc3d73c0e0cf8dd4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticDerivative.quadForm_half_eq_sum"}}]}

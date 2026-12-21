@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/logistic-function/sigmoid-div-sigmoid-neg.md"}], "id": "af_f50d3be4f1ed1985f03a43b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.sigmoid_div_sigmoid_neg"}}]}

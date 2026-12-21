@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-graded-pairing-homology-laws/pair-homology-assoc-mk-of-pair.md"}], "id": "af_74f2ec677adcaa245e2a2e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainGradedPairing.pairHomology_assoc_mk_of_pair"}}]}

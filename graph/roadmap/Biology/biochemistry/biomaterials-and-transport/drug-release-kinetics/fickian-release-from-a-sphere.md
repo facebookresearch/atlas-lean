@@ -18,7 +18,7 @@ None.
 
 ## Proof depends on
 
-- [Single-mode solution of the Dirichlet heat equation](../../../../Analysis/partial-differential-equations/heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
+- [Single-mode solution of the Dirichlet heat equation](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
 
 ## Expansion
 
