@@ -251,7 +251,10 @@ Source: S. Balakrishnan and R. Sankaranarayanan, *Entangling power and local inv
 of two-qubit gates*, Phys. Rev. A 82 (2010), 034301,
 [DOI](https://doi.org/10.1103/PhysRevA.82.034301), read in
 [arXiv:1005.2467v3, (2)–(3), p. 2](https://arxiv.org/pdf/1005.2467v3#page=2).
-They attribute the definition to Zanardi–Zalka–Faoro [3] and Zanardi [8] (not read). -/
+They attribute the definition to P. Zanardi, C. Zalka and L. Faoro, *Entangling power of
+quantum evolutions*, Phys. Rev. A 62 (2000), 030301(R) (not read; unverified), and to
+P. Zanardi, *Entanglement of quantum evolutions*, Phys. Rev. A 63 (2001), 040304(R) (not read;
+unverified). -/
 public def entanglingPower (U : unitaryGroup (Qubit × Qubit) ℂ) : ℝ :=
   ∫ r, ∫ s, 1 - ((joint U r s).traceRight.m * (joint U r s).traceRight.m).trace.re ∂μ ∂μ
 
