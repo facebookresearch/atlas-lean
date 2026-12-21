@@ -19,7 +19,7 @@ In particular $l_n<0<r_n$ eventually. Thereafter $c+1/l_n$ increases (non-strict
 - [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): $\mu$ is a finite positive measure.
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): $\mu$ is defined on the Borel sets of $\mathbb R$.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the integral defining $F$.
-- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the sign convention $(t-z)^{-1}$; here $\mu$ need not have total mass $1$, and $z$ ranges over $\mathbb C\setminus\operatorname{supp}\mu$ rather than the upper half-plane.
+- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the sign convention $(t-z)^{-1}$; here $\mu$ need not have total mass $1$, and $z$ ranges over $\mathbb C\setminus\operatorname{supp}\mu$ rather than the upper half-plane.
 
 ## Related topics
 
