@@ -23,7 +23,8 @@ distinct even when one is zero. Prefix order is retained rather than just its co
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, Theorem 7.10, p. 122, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-These prefixes separate the pivotal trial from the rest of a majority experiment. -/
+The theorem's majority vote over repeated runs motivates this construction, which is defined
+here; the source does not enumerate such prefixes. -/
 def prefixes (b : Bool) : Nat → Nat → List (List Bool)
   | 0,n => [List.replicate n (!b)] | m+1,0 => [List.replicate (m+1) b]
   | m+1,n+1 => (prefixes b m (n+1)).map (b::·) ++ (prefixes b (m+1) n).map ((!b)::·)
@@ -33,7 +34,8 @@ Bits in the tail can be chosen independently once the decisive result has been r
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, Theorem 7.10, p. 122, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This is a finite expansion over possible remaining outcomes, not a probability law. -/
+The theorem's majority vote over repeated runs motivates this list, which is defined here. It
+is a finite expansion over possible remaining outcomes, not a probability law. -/
 def tails : Nat → List (List Bool)
   | 0 => [[]] | n+1 => (tails n).map (false::·) ++ (tails n).map (true::·)
 
@@ -43,7 +45,8 @@ This last completion is enough to show necessity; adding votes never decreases a
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, Theorem 7.10, p. 122, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This is a stopping criterion for the source's repeated majority decision. -/
+The theorem's majority vote over a fixed number of runs motivates this criterion; the source
+does not stop early, and the criterion is proved here. -/
 theorem forced (b : Bool) (w : List Bool) (h : Nat) (fits : w.length ≤ 2 * h + 1) :
     (∀ v : List Bool, (w++v).length=2*h+1 → h<(w++v).count b) ↔ h<w.count b := by
   constructor
