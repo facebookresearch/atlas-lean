@@ -329,17 +329,20 @@ theorem hasLaw_inner_neg_inverse_apply_sandwich
   exact hasLaw_inner_neg_inverse_apply_sandwich_covarianceOperator hψ_meas hψ_sq D hY t
 
 /-- **The sandwich collapses to the inverse information for a correctly specified score.** With
-`ψ = score p`, data law `lawOf ν p θ₀`, the information identity `E Dscore θ₀ = -I(θ₀)` and
-nonsingular `I(θ₀)`, the sandwich `GEE.sandwichCovariance D V` with `D = E Dscore θ₀` and
-`V = E score scoreᵀ` equals `I(θ₀)⁻¹`: here `V` is `fisherInformation ν p θ₀` by definition,
-`D = -I(θ₀)`, and `I(θ₀)⁻¹` is self-adjoint. -/
+`ψ = score p`, data law `lawOf ν p θ₀` and the information identity `E Dscore θ₀ = -I(θ₀)`, the
+sandwich `GEE.sandwichCovariance D V` with `D = E Dscore θ₀` and `V = E score scoreᵀ` equals
+`I(θ₀)⁻¹`: here `V` is `fisherInformation ν p θ₀` by definition, `D = -I(θ₀)`, and `I(θ₀)⁻¹` is
+self-adjoint. Inverses are `Ring.inverse`, which is `0` at a non-unit, so if `I(θ₀)` is singular
+both sides are `0`. `fisherInformation` and `E Dscore θ₀` are Bochner integrals, `0` when their
+integrands are not integrable, so this case includes a score that is not square integrable
+(infinite information in the usual sense) whenever `E Dscore θ₀` is also `0`. Nonsingularity is
+not assumed, and the theorem also covers these degenerate cases. -/
 theorem sandwich_score_eq_inverse_fisherInformation
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {𝓧 : Type*} [MeasurableSpace 𝓧]
     {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E}
     (h_info : ∫ x, fderiv ℝ (fun t => score p t x) θ₀ ∂(lawOf ν p θ₀) =
-      -fisherInformation ν p θ₀)
-    (hI : IsUnit (fisherInformation ν p θ₀)) :
+      -fisherInformation ν p θ₀) :
     GEE.sandwichCovariance (∫ x, fderiv ℝ (fun t => score p t x) θ₀ ∂(lawOf ν p θ₀))
         (∫ x, InnerProductSpace.rankOne ℝ (score p θ₀ x) (score p θ₀ x) ∂(lawOf ν p θ₀)) =
       Ring.inverse (fisherInformation ν p θ₀) := by
@@ -348,6 +351,11 @@ theorem sandwich_score_eq_inverse_fisherInformation
       ∂(lawOf ν p θ₀)) = fisherInformation ν p θ₀ := rfl
   rw [hV]
   set I : E →L[ℝ] E := fisherInformation ν p θ₀ with hI_def
+  by_cases hI : IsUnit I
+  swap
+  · -- Singular information: both inverses are `0`.
+    have hnI : ¬ IsUnit (-I) := fun h => hI (by simpa using h.neg)
+    simp [Ring.inverse_non_unit _ hI, Ring.inverse_non_unit _ hnI]
   have hinv : Ring.inverse (-I) = -Ring.inverse I := by
     refine ContinuousLinearMap.ext fun v => ?_
     have h := inverse_apply_apply hI.neg (Ring.inverse I v)
