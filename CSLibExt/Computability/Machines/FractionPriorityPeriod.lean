@@ -31,8 +31,7 @@ def pick (program : List (Nat × Nat)) (n : Nat) :=
 
 /-- **A common period for instruction selection.**
 The product of the positive denominators is a convenient period, though not necessarily
-the smallest. The empty program has period one. This period controls instruction choice;
-the actual next counter generally changes when the input is increased by one period.
+the smallest. The empty program has period one.
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.4, p. 5,
