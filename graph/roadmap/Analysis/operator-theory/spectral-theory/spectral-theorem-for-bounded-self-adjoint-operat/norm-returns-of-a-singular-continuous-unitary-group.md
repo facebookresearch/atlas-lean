@@ -12,6 +12,7 @@ Thus a single sequence returns *every* vector to its starting point, uniformly o
 
 ## Depends on
 
+- [Fourier transform of a finite complex Borel measure on the line](../../../harmonic-analysis/oscillatory-integrals-and-restriction/fourier-transform-of-a-complex-borel-measure.md)
 - [Multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md): the operator $A$.
 - [Projection-valued measures on a Hilbert space](../spectral-measures-and-integrals/projection-valued-measures.md): spectral projections.
 - [Scalar spectral measure of a vector](exists-spectral-measure.md): scalar spectral measures.
