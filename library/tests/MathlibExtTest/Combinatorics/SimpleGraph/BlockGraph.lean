@@ -52,3 +52,19 @@ example : ∃ B : {S // (pathGraph 3).IsBlockSet S},
 
 example : (pathGraph 3).blockCutGraph.IsTree :=
   (connected_pathGraph_add_one 2).isTree_blockCutGraph
+
+-- The walk criterion read off `middleCut`: two distinct vertices of the three-vertex path, both
+-- other than `1`, are joined by a walk, and every walk between them passes through `1`.
+example : ∃ v w : Fin 3, v ≠ w ∧ v ≠ 1 ∧ w ≠ 1 ∧ (pathGraph 3).Reachable v w ∧
+    ∀ p : (pathGraph 3).Walk v w, 1 ∈ p.support :=
+  isCutVertex_iff_exists_forall_mem_support.mp middleCut
+
+-- In the triangle two vertices other than `a` are joined by an edge, a walk that avoids `a`, so
+-- no vertex is a cut vertex.
+example (a : Fin 3) : ¬ (⊤ : SimpleGraph (Fin 3)).IsCutVertex a := by
+  rw [isCutVertex_iff_exists_forall_mem_support]
+  rintro ⟨v, w, hvw, hva, hwa, -, hall⟩
+  have h := hall ((top_adj v w).mpr hvw).toWalk
+  simp only [Adj.toWalk, Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
+    or_false] at h
+  exact h.elim (fun h => hva h.symm) (fun h => hwa h.symm)
