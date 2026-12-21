@@ -72,7 +72,8 @@ equations in terms of the canonical decoder.
 
 open MetaMathlibExt.BitstringEncoding Computability
 
-private theorem undelimit_lt {x p r : List Bool} (h : undelimit x = some (p, r)) :
+-- Undelimiting a bitstring produces a strictly shorter remainder.
+theorem undelimit_lt {x p r : List Bool} (h : undelimit x = some (p, r)) :
     r.length < x.length := by
   rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp h]
   simp only [List.length_append, length_delimit]
@@ -190,7 +191,8 @@ open MetaMathlibExt.BitstringEncoding Computability
 abbrev dec (x : List Bool) : Option (List ℕ) := bitDecode (α := List ℕ) x
 abbrev dec2 (x : List Bool) : Option (List (List ℕ)) := bitDecode (α := List (List ℕ)) x
 
-private theorem dec_split {α : Type} [MetaMathlibExt.BitstringEncoding α] {x p r : List Bool}
+-- Splitting a bitstring via `undelimit` splits the list decoder into head and tail.
+theorem dec_split {α : Type} [MetaMathlibExt.BitstringEncoding α] {x p r : List Bool}
     (h : undelimit x = some (p, r)) :
     bitDecode (α := List α) x = (bitDecode (α := α) p).bind fun a =>
       (bitDecode (α := List α) r).map (a :: ·) := by
@@ -201,8 +203,8 @@ private theorem dec_bad {α : Type} [MetaMathlibExt.BitstringEncoding α] {x : L
     (hx : x ≠ []) (h : undelimit x = none) : bitDecode (α := List α) x = none :=
   Cslib.Complexity.PolynomialEncoding.decode_list_none_of_undelimit_none hx h
 
-/-- A nonempty input decodes to no list or to a nonempty list. -/
-private theorem dec_ne_nil {α : Type} [MetaMathlibExt.BitstringEncoding α] {x : List Bool}
+-- A nonempty input decodes to no list or to a nonempty list.
+theorem dec_ne_nil {α : Type} [MetaMathlibExt.BitstringEncoding α] {x : List Bool}
     (hx : x ≠ []) : ∀ l, bitDecode (α := List α) x = some l → l ≠ [] := by
   intro l hl
   cases h : undelimit x with
@@ -269,12 +271,14 @@ private theorem localScan_eq (D : ℕ) (prev : Option ℕ) (rj rs : List Bool) :
           cases h₁ : bitDecode (α := List ℕ) rj' <;> cases h₂ : bitDecode (α := List ℕ) rs' <;>
             simp [localD]
 
-private theorem dec_eq_nil {α : Type} [MetaMathlibExt.BitstringEncoding α] {x : List Bool}
+-- Only the empty bitstring decodes to the empty list.
+theorem dec_eq_nil {α : Type} [MetaMathlibExt.BitstringEncoding α] {x : List Bool}
     (h : bitDecode (α := List α) x = some []) : x = [] := by
   by_contra hx
   exact dec_ne_nil hx [] h rfl
 
-private theorem dec_eq_cons {α : Type} [MetaMathlibExt.BitstringEncoding α] {x : List Bool} {a : α}
+-- Decoding a nonempty list yields the head and tail frames from `undelimit`.
+theorem dec_eq_cons {α : Type} [MetaMathlibExt.BitstringEncoding α] {x : List Bool} {a : α}
     {l : List α} (h : bitDecode (α := List α) x = some (a :: l)) :
     ∃ p r, undelimit x = some (p, r) ∧ bitDecode (α := α) p = some a ∧
       bitDecode (α := List α) r = some l := by
@@ -484,7 +488,8 @@ private theorem outerScan_complete (m D : ℕ) : ∀ (jobs sched : List (List �
       · rename_i hne
         exact absurd (hne _ _ _ _ h₁ h₂) id
 
-private theorem decode_pair {β γ : Type} [MetaMathlibExt.BitstringEncoding β]
+-- Unfolding the canonical bitstring decoder on a product type.
+theorem decode_pair {β γ : Type} [MetaMathlibExt.BitstringEncoding β]
     [MetaMathlibExt.BitstringEncoding γ] (x : List Bool) :
     bitDecode (α := β × γ) x =
       match undelimit x with
