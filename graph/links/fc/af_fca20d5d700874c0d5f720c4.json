@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/polygonal-drawing/ordered-edge.md"}], "id": "af_fca20d5d700874c0d5f720c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PolygonalDrawing.OrderedEdge"}}]}

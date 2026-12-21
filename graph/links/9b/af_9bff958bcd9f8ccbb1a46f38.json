@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bubble-sorting-network/length-bubble.md"}], "id": "af_9bff958bcd9f8ccbb1a46f38", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bubble.length_bubble"}}]}

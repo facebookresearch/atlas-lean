@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/map-em-for-categorical-data-observed-as-sets/complete-likelihood.md"}], "id": "af_a318fbb1f0f3643b046a199e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SetObservedCategorical.completeLikelihood"}}]}

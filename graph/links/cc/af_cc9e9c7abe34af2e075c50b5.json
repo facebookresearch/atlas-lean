@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/pow-count-eq-exp.md"}], "id": "af_cc9e9c7abe34af2e075c50b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.pow_count_eq_exp"}}]}

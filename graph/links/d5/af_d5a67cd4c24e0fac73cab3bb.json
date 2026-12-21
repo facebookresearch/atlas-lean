@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/pooled-lik.md"}], "id": "af_d5a67cd4c24e0fac73cab3bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.HierarchicalCountPooled.pooledLik"}}]}

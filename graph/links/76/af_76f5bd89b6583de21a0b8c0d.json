@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/mutation-selection-balance/moran-model.md"}], "id": "af_76f5bd89b6583de21a0b8c0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KilledAncestralSelectionGraph.moranModel"}}]}

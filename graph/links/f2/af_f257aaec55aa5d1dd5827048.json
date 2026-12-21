@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/anonymous-pricing-benchmark-le-iff.md"}], "id": "af_f257aaec55aa5d1dd5827048", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousPricingBenchmark_le_iff"}}]}

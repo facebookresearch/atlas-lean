@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/finite-transport/is-coupling-mul.md"}], "id": "af_970c7fe59502905feb02dc9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteTransport.isCoupling_mul"}}]}

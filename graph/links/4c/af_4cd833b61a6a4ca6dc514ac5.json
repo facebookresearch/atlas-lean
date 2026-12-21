@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/cauchy-goursat-on-a-filled-triangle.md"}], "id": "af_4cd833b61a6a4ca6dc514ac5", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "RectilinearRectangle.boundaryIntegral_eq_zero", "relation": "variant"}]}}}

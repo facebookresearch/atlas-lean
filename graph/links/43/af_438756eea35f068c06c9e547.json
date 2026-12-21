@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/polygenic-scores/genomic-prediction-from-summary-statistics/snp-heritability.md"}], "id": "af_438756eea35f068c06c9e547", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SBayesRWanted.snpHeritability"}}]}

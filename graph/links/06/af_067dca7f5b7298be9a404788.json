@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/e-one-left.md"}], "id": "af_067dca7f5b7298be9a404788", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.e_one_left"}}]}

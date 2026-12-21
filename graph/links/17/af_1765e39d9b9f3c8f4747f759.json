@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionarily-stable-strategies-in-asymmetric-g/is-evolutionarily-stable.md"}], "id": "af_1765e39d9b9f3c8f4747f759", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EvolutionaryGame.IsEvolutionarilyStable"}}]}

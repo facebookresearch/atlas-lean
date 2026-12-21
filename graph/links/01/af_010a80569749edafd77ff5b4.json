@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-induction-and-invariant-principles-for/always-imp.md"}], "id": "af_010a80569749edafd77ff5b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Satisfies.always_imp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/randomly-matchable/check-iff.md"}], "id": "af_d88d5442bdb6e641ee6c5a2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.RandomMatching.check_iff"}}]}

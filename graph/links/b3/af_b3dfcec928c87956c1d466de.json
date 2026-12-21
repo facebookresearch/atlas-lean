@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-finite-dimensional/brownian-finite-dimensional-pi-law.md"}], "id": "af_b3dfcec928c87956c1d466de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianFiniteDimensionalPiLaw"}}]}

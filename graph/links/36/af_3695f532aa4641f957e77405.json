@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/plonkish-polynomial-iops/eval-eq-polynomial-eq-ite.md"}], "id": "af_3695f532aa4641f957e77405", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.eval_eqPolynomial_eq_ite"}}]}

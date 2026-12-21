@@ -16,11 +16,18 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 
 ## Proof depends on
 
+
 - [Temporally safe HyperLTL with LTL specifications is Σ¹₁-complete](temporally-safe-hyperltl-with-ltl-specifications.md)
+- [Effective reduction of HyperLTL specifications to liveness](hyperltl-specification-liveness-reduction.md)
+- [Folding an LTL requirement into a universal trace block](fold-ltl-into-universal-trace-block.md)
 
 ## Expansion
 
-The proof shows more (Theorem 4.3): every specification $(\psi, \varphi)$ with $\varphi = \forall^n\exists^m.\,\phi$ and $\psi$, $\phi$ satisfiable LTL formulas is equisatisfiable with an effectively computable $(\psi', \varphi')$ in which $\psi'$ is an LTL liveness property and $\varphi'$ a $\forall^n\exists^m$ temporal liveness formula. A fresh proposition $\dagger$ marks a start position: $\varphi'$ and $\psi'$ put the original bodies under $F$ at the last position where $\dagger$ holds, which makes the bodies liveness properties, and a minimal model can be taken in which this position is the same on all traces. By the $\Sigma^1_1$-hardness of specifications $(\psi, \forall\exists^*.\,G)$ (Theorem 3.11), and since a specification with at least one universal quantifier becomes an equivalent HyperLTL formula by moving $\psi$ into the body, satisfiability of $\forall\exists^*$ HyperLTL is $\Sigma^1_1$-hard; the transformation then carries this hardness to the temporal liveness fragment. A good expansion adds a page for the analytical hierarchy, its levels $\Sigma^1_n$ and $\Pi^1_n$ and completeness under many-one reductions, which this statement uses.
+Theorem 4.3 preserves the quantifier prefix by testing each original body at the last occurrence of a fresh marker. For a nonempty universal block, a nonempty class of traces with the same last-marker time is closed under the required existential witnesses: they must share that time with the universal traces. Taking suffixes from that time recovers a model of the original specification. This uses the pointwise synchronization condition rather than an existence claim for inclusion-minimal models.
+
+Theorem 3.11 supplies hardness for specifications with a single universal trace quantifier. Folding the trace requirement into that quantifier's body gives hardness for unrestricted $\forall\exists^*$ HyperLTL satisfiability. On inputs with an LTL-satisfiable folded body, the uniform last-marker transformation gives an equisatisfiable temporal liveness formula without a separate trace requirement. The explicit many-one composition still needs to account for an LTL-unsatisfiable folded body: such an input is a no-instance, whereas Theorem 4.3 assumes a satisfiable body.
+
+A general definition of the analytical hierarchy, including the levels $\Sigma^1_n$ and $\Pi^1_n$ and completeness under computable many-one reductions, remains a separate prerequisite. Section 2.4 gives the first-level quantifier descriptions, not that general definition.
 
 ## Sources
 

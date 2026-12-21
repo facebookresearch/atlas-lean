@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/existence-of-competitive-equilibrium/convex-price-simplex.md"}], "id": "af_69a32246677abe9adc8f6495", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEquilibriumExistence.convex_priceSimplex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/quantity-equation-of-money/quantity-velocity.md"}], "id": "af_a36feea396ec646fb7ee5147", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.QuantityEquation.quantityVelocity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/miller-rabin-primality-test/witness-of-pow-ne-one.md"}], "id": "af_fe91d95c1929dbb1486772dc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MillerRabin.witness_of_pow_ne_one"}}]}

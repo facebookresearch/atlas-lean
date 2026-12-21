@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-compression-marginals/fmarg-le-double-compress-symm.md"}], "id": "af_91c3bd45a6a4a9ed3f5b16bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.fmarg_le_doubleCompress_symm"}}]}

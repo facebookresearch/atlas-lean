@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/lasserre-hierarchy/sos-value-eq-feasible-max-of-unconstrain.md"}], "id": "af_b969411a9611e59de2d6d574", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreHierarchy.sosValue_eq_feasibleMax_of_unconstrained"}}]}

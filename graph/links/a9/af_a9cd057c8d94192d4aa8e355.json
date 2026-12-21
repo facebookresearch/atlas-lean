@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/matched-filter-signal-to-noise-bound/matched-snr.md"}], "id": "af_a9cd057c8d94192d4aa8e355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.MatchedSNRQuotient.matchedSNR"}}]}

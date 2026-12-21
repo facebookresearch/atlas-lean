@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/finiteness-problem-for-programs/halts-within-fun.md"}], "id": "af_6a70c6a64b24d145a784f46a", "object": [{"location": {"declaration": "Cslib.Decidability.haltsWithinFun"}}]}

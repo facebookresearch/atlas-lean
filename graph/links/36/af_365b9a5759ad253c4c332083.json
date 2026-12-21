@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/power-series/the-normalized-differential-equation-determines-the-exponential-series.md"}], "id": "af_365b9a5759ad253c4c332083", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "PowerSeries.exp_unique_of_derivative_eq_self", "relation": "variant"}]}}}

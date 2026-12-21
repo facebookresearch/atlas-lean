@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/identifiability-of-admixture-graph-edge-lengths/of-len.md"}], "id": "af_3c6585fbd2b6c7ef978e4e26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.FStatistics.DriftModel.ofLen"}}]}

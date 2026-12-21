@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/upstream-regulator-inference-on-causal-graphs/labeling-law.md"}], "id": "af_7842471ab05879c5ce386a79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.QuaternaryScoreWanted.labelingLaw"}}]}

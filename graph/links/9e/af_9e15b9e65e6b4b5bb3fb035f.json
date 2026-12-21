@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/two-mul-card-le-table-bit-length.md"}], "id": "af_9e15b9e65e6b4b5bb3fb035f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitGame.two_mul_card_le_tableBitLength"}}]}

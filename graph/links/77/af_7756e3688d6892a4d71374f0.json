@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/quasi-iso/quasi-iso-normalized-map-of-alternating.md"}], "id": "af_7756e3688d6892a4d71374f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.quasiIso_normalizedMap_of_alternatingMap"}}]}

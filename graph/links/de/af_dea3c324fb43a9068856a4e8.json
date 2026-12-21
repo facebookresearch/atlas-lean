@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/monotone-circuit-lower-bound-for-clique/clique-holds.md"}], "id": "af_dea3c324fb43a9068856a4e8", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.RazborovMonotoneClique.cliqueHolds"}}]}

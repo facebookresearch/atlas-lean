@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/one-period-second-fundamental-theorem-as.md"}], "id": "af_eb17c77c93527209e4700b3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.FundamentalTheoremAssetPricing.one_period_second_fundamental_theorem_asset_pricing"}}]}

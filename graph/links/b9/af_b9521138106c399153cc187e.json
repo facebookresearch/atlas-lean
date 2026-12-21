@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/excess-degree-law/excess-degree-eq-self-iff-poisson.md"}], "id": "af_b9521138106c399153cc187e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.excessDegree_eq_self_iff_poisson"}}]}

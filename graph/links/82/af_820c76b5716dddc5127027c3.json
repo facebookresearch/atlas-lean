@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/fair-allocation-of-chores-and-mixed-items/is-chore.md"}], "id": "af_820c76b5716dddc5127027c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.MixedGoodsChoresWanted.IsChore"}}]}

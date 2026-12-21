@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/cotangent-complexes/derived-coefficient-image-models/lift-set.md"}], "id": "af_dbdda687856be871c136b99b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedCoefficientImageModels.liftSet"}}]}

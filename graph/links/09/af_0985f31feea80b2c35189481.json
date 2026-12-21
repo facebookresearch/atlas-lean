@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/compare-key.md"}], "id": "af_0985f31feea80b2c35189481", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.compareKey"}}]}

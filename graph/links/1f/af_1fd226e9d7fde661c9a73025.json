@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rabin-cryptosystem/pow-add-one-div-four-sq.md"}], "id": "af_1fd226e9d7fde661c9a73025", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Rabin.pow_add_one_div_four_sq"}}]}

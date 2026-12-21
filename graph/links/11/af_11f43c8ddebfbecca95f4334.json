@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology/is-zero-sphere-homology-coefficient-func.md"}], "id": "af_11f43c8ddebfbecca95f4334", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.isZero_sphereHomologyCoefficientFunctor_of_ne"}}]}
