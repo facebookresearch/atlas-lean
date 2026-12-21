@@ -115,20 +115,6 @@ public theorem_wanted weakSolution_lipschitz_dependence {d : ℕ} (P : Model d)
       (∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)), 0 ≤ χ'.2 y.1 y.2) →
       P.IsWeakSolution χ s → P.IsWeakSolution χ' s' → P.DifferenceBound C χ χ' s s'
 
-/-- **Strict separation of the damage from 0 and 1** (Cavalleri and Miranville,
-Proposition 2.8). Let the model `P` satisfy the hypotheses (H1)–(H9) (`Model.Hypotheses`). For
-every `R` there are constants `0 < r₁ ≤ r₂ < 1` such that every weak solution `s`
-(`Model.IsWeakSolution`) for a control `χ` with `Model.ControlBound R χ` has
-`r₁ ≤ z ≤ r₂` almost everywhere in `Q`.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), 219–245, arXiv:2503.17049v1,
-Proposition 2.8. -/
-public theorem_wanted weakSolution_damage_separation {d : ℕ} (P : Model d) (hP : P.Hypotheses) :
-    ∀ R : ℝ, ∃ r₁ r₂ : ℝ, 0 < r₁ ∧ r₁ ≤ r₂ ∧ r₂ < 1 ∧
-      ∀ (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) (s : State d),
-        P.ControlBound R χ → P.IsWeakSolution χ s →
-          ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)), r₁ ≤ s.z y.1 y.2 ∧ s.z y.1 y.2 ≤ r₂
-
 /-- **Existence of optimal chemotherapy and lactate-targeting controls** (Cavalleri and
 Miranville, Theorem 3.1). Let the model `P` satisfy the hypotheses (H1)–(H9)
 (`Model.Hypotheses`), the cost data `Cd` the hypotheses (H10)–(H12) (`CostData.Hypotheses`), and
