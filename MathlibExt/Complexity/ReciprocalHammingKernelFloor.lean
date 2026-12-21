@@ -17,12 +17,12 @@ namespace BooleanCube
 open Finset MeasureTheory
 open scoped BigOperators Interval
 
-/-- **The reciprocal Hamming kernel distinguishes cube laws with sharp floor $1/(n+1)$.**
+/-- **Parity eigenvalues of the reciprocal Hamming kernel are at least $1/(n+1)$.**
 On $n$ bits put $K(x,y)=1/(1+d(x,y))$, where $d$ counts differing coordinates. The parity
 on a set of $j$ bits is an eigenvector with eigenvalue the integral from zero to one of
-$(1-t)^j(1+t)^{n-j}$. The full parity attains the least eigenvalue, $1/(n+1)$. The kernel
-quadratic form of any real mass difference dominates its squared Euclidean norm divided by
-$n+1$, so distinct mass tables always have positive discrepancy.
+$(1-t)^j(1+t)^{n-j}$. The full parity attains the least of these eigenvalues, $1/(n+1)$. The
+kernel quadratic form of any real function dominates its squared Euclidean norm divided by
+$n+1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 1.8, p. 25, gives the parity coefficient formula. The
