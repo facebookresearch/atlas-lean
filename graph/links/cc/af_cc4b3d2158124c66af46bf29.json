@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equations-of-state-of-gases/vd-wpressure.md"}], "id": "af_cc4b3d2158124c66af46bf29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.GasEquations.vdWPressure"}}]}

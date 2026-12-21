@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/le-one-of-feasible.md"}], "id": "af_d3d2fdf51dcb24614ba3d29e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.EqualRevenueMass.le_one_of_feasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/collared-walk-crossing/collared-walks-meet-on-original-supports.md"}], "id": "af_3d6e99613bdaaab8e0880b2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.collaredWalks_meet_on_original_supports"}}]}

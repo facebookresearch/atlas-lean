@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md"}], "id": "af_5a86f17c2fb3a4cf43800690", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt"}}]}

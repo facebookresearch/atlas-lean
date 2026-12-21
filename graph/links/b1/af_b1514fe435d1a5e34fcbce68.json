@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/reindex-iso.md"}], "id": "af_b1514fe435d1a5e34fcbce68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.Arena.reindexIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-varieties-and-ample-line-systems/inverse-line.md"}], "id": "af_6edeb32f202aa5677bceb4e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ProjectiveLineSystems.InverseLine"}}]}

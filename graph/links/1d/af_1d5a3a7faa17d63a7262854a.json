@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/trunc-weights-apply-lt.md"}], "id": "af_1d5a3a7faa17d63a7262854a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftCompact.truncWeights_apply_lt"}}]}

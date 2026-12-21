@@ -1,28 +1,15 @@
 # Robinson–Foulds distance via the LCA mapping
 
-Let $T$ be a fully binary rooted tree (every node has zero or two children) and $S$ a rooted tree with no unary node (no node, the root included, has exactly one child), with $\mathcal L(S) \subseteq \mathcal L(T)$. Write $I(\cdot)$ for the non-root internal nodes, $\mathcal C(u) = \mathcal L(S_u)$ for the cluster of node $u$, and $\mathcal H(\cdot)$ for the set of clusters of non-root internal nodes. The (unnormalized) **Robinson–Foulds distance** is
+**Robinson–Foulds distance via the LCA mapping** (Bansal, Burleigh, Eulenstein and Fernández-Baca 2010, Lemmas 1 and 2). Fix a finite set $L$ of leaves. A rooted phylogenetic tree with leaf set $L$ and no unary node (no node, the root included, has exactly one child) is encoded by its clusters, the sets of leaves below its nodes, which form a [hierarchy](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-hierarchy.md) on $L$; a fully binary rooted tree (every node has zero or two children) is encoded by a [binary hierarchy](../../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/is-binary-hierarchy.md) on $L$. For a family $H$ of subsets of $L$, let $I(H)$ be the set of its members $C$ with $|C| \ge 2$ and $C \ne L$; for the hierarchy of a tree, these are the clusters of its non-root internal nodes, one for each such node. For families $H_S$ and $H_T$ of sets of leaves, the (unnormalized) **Robinson–Foulds distance** $\mathrm{RF}(H_S, H_T)$ is the number of sets that lie in exactly one of $I(H_S)$ and $I(\{C \cap L : C \in H_T\})$. For $C \subseteq L$, let $\mathrm{lca}_{H}(C)$ be the set of the leaves of $L$ that lie in every member of $H$ containing $C$; for the cluster $C$ of a node $u$ of a tree $S$, $\mathrm{lca}_{H_T}(C)$ is the set of leaves below the image $\mathcal M_{S,T}(u)$ of $u$ under the LCA mapping from $S$ to $T$.
 
-$$\mathrm{RF}(S, T) = \big|\mathcal H(S)\,\triangle\,\mathcal H(T[\mathcal L(S)])\big|,$$
+Let $S$ be a rooted phylogenetic tree with leaf set $L$ and no unary node and $T$ a fully binary rooted tree with leaf set $L$, given by a hierarchy $H_S$ and a binary hierarchy $H_T$ on $L$, and write $I(S) = I(H_S)$, $I(T) = I(H_T)$ and $\mathcal F_T = \{C \in I(S) : C \notin I(T)\}$. Then:
 
-with $T[\mathcal L(S)]$ the leaf-induced subtree. For a profile $\mathcal P = (T_1, \dots, T_k)$ and a binary supertree $T^*$ on $\bigcup_i \mathcal L(T_i)$, $\mathrm{RF}(\mathcal P, T^*) = \sum_i \mathrm{RF}(T_i, T^*)$; an **RF supertree** minimizes it.
+1. (Lemma 1.) $\mathrm{RF}(H_S, H_T) = |I(T)| - |I(S)| + 2\,|\mathcal F_T|$, an identity of integers;
+2. (Lemma 2.) for every $C \in I(S)$, $C \in I(T)$ if and only if $|C| = |\mathrm{lca}_{H_T}(C)|$.
 
-The **LCA mapping** $\mathcal M_{S,T} : V(S) \to V(T)$ sends $u$ to $\mathrm{lca}_T(\mathcal C(u))$. Let $f_T(u) = 1$ if the cluster $\mathcal C(u)$ of $u \in I(S)$ is the cluster of some node of $I(T)$ (that is, lies in $\mathcal H(T)$) and $0$ otherwise, and $\mathcal F_T = \{u \in I(S) : f_T(u) = 0\}$. Assume $\mathcal L(S) = \mathcal L(T)$ (otherwise restrict $T$ first; $T[\mathcal L(S)]$ is again fully binary).
+## Remarks
 
-**Lemma 1.** $\mathrm{RF}(S, T) = |I(T)| - |I(S)| + 2\,|\mathcal F_T|$.
-
-**Lemma 2.** For $u \in I(S)$, $f_T(u) = 1$ if and only if $|\mathcal C(u)| = |\mathcal L(T_{\mathcal M_{S,T}(u)})|$.
-
-*Source note.* The source prints "Lemma 1. $\mathrm{RF}(S, T) = |I(T)| - |I(S)| + 2\cdot|\mathcal F_T|$" and "Lemma 2. For any $u \in I(S)$, $f_T(u) = 1$ if and only if $|\mathcal C(u)| = |\mathcal C(\mathcal M_{S,T}(u))|$" (its cluster symbol, printed as an image, written $\mathcal C$ here), for a supertree $T$, which it defines as "a fully binary tree", and an input tree $S$, for which "the term tree refers to a rooted tree" (unary nodes are not excluded). The page adds the hypothesis that $S$ has no unary node: then distinct nodes of $S$ have distinct clusters and no node of $I(S)$ has the cluster $\mathcal L(S)$, which the node count of Lemma 1 and the size test of Lemma 2 need. Both lemmas fail without it. If $S$ has root children $c$ and leaf $d$, $c$ has the single child $u$, and $u$ has children $a, b$, then for $T = ((a,b),d)$ we get $\mathrm{RF}(S,T) = 0$ but $|I(T)| - |I(S)| + 2|\mathcal F_T| = 1 - 2 + 0 = -1$. If $S$ is a unary root above $u = (a,b)$ and $T = (a,b)$, then $|\mathcal C(u)| = 2 = |\mathcal L(T_{\mathcal M_{S,T}(u)})|$ although $f_T(u) = 0$.
-
-Consequently $\mathrm{RF}(S, T)$ is computable in $O(n)$ time from the LCA mapping, and minimizing $\mathrm{RF}$ over trees with a fixed node count reduces to minimizing $|\mathcal F_T|$.
-
-## Depends on
-
-- [Robinson–Foulds distance](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
-
-## Expansion
-
-Lemma 1 is counting: shared clusters number $|I(S)| - |\mathcal F_T|$, and the symmetric difference is $|I(T)| + |I(S)| - 2(|I(S)| - |\mathcal F_T|)$. For Lemma 2, $\mathcal C(u) \subseteq \mathcal L(T_{\mathcal M(u)})$ always, with equality exactly when the cluster appears in $T$; a bottom-up pass gives the LCA mapping and the leaf counts in linear time.
+The source's claims beyond the statement above. Bansal et al. state Lemmas 1 and 2 for an input tree $S$ and a fully binary supertree $T$ on the same leaves, where a tree is any rooted tree, so unary nodes in $S$ are not explicitly ruled out (preliminaries section; Definition 6 and Lemmas 1 and 2). For a profile $\mathcal P=(T_1,\dots,T_k)$ with leaf sets $L_i$, the source takes a supertree $T^*$ to be fully binary on $\bigcup_i L_i$. It adds the distances from each $T_i$ to the subtree of $T^*$ induced by $L_i$, and seeks a supertree with the smallest sum (Definition 1 and Problem 1). The paragraph and remark after Lemma 2 describe an $O(n)$ distance calculation using the LCA mapping for a common leaf set labelled $1,\dots,n$.
 
 ## Sources
 

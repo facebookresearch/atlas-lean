@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/lock-sharing-systems/lock-sharing-systems-and-deadlock-avoidance-cont.md"}], "id": "af_54e0a8e0d34bc3d4aa0508aa", "object": [{"location": {"declaration": "Cslib.LockSharingDeadlockAvoidanceWanted.deadlockAvoidanceControl"}}]}

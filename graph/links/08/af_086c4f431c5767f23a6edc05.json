@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/monadic-adversaries-sampling-as-an-operation/msig-forger.md"}], "id": "af_086c4f431c5767f23a6edc05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.MSigForger"}}]}

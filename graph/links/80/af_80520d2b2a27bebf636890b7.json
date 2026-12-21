@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/primes-of-the-form-6k-1/chi-eq-legendre-sym.md"}], "id": "af_80520d2b2a27bebf636890b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.CharModThree.chi_eq_legendreSym"}}]}

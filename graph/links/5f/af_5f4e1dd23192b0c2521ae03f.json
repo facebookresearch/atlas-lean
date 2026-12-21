@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/exists-is-solution-ne-exp-step.md"}], "id": "af_5f4e1dd23192b0c2521ae03f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpStep.ExpStepCounterexample.exists_isSolution_ne_expStep"}}]}

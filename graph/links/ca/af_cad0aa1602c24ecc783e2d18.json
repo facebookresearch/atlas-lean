@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/well-formed-iff.md"}], "id": "af_cad0aa1602c24ecc783e2d18", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.wellFormed_iff"}}]}

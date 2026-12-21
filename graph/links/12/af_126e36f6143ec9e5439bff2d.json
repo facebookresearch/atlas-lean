@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/torus-fhe-and-programmable-bootstrapping/dyadic-messages.md"}], "id": "af_126e36f6143ec9e5439bff2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.TorusLWE.dyadicMessages"}}]}

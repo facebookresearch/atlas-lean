@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/reflection-closed-iff-eq-empty-or-arithm.md"}], "id": "af_16917c59a7aed48bc2175729", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.reflection_closed_iff_eq_empty_or_arithmeticProgression"}}]}

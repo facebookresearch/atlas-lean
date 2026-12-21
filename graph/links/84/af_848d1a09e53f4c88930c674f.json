@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/nested-kingman-coalescent/total-rate-eq.md"}], "id": "af_848d1a09e53f4c88930c674f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.NestedKingman.totalRate_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/is-fin-model-inter-atoms-iff.md"}], "id": "af_3aadb27b5e7b44229add7eb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.isFinModel_inter_atoms_iff"}}]}

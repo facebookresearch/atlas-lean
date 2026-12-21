@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/evaluation-of-products-and-reciprocals-under-geo/geometric-sum-one.md"}], "id": "af_0dd020315a668bd9d9ab9ee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.geometricSum_one"}}]}

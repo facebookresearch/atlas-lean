@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/shortest-paths-under-independent-edge-retention/exponents.md"}], "id": "af_f74789d6c445b6e206cefbbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ShortestPathCount.exponents"}}]}

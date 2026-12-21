@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/apply-eq-sum.md"}], "id": "af_1e6bc5629a2ce4f4c39a287e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsSymplecticBasis.apply_eq_sum"}}]}

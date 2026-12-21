@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/integral-horvitz-thompson-total-div-card.md"}], "id": "af_c0e9240ca4e9c5b451340551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.integral_horvitzThompsonTotal_div_card"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/hadamard-convexity-equality/conjecture.md"}], "id": "af_972a1804e00d373f86c01f4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HadamardConvexityEqualityWanted.conjecture"}}]}

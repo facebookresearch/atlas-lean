@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-11/is-poly-time-reduce-ham.md"}], "id": "af_7814da3d017434ec28934dff", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.isPolyTime_reduceHam"}}]}

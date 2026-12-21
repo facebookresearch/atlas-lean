@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/map/maps-to-map-of-surjective.md"}], "id": "af_e057d9a5c76b61072fa602a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.mapsTo_mapOfSurjective"}}]}

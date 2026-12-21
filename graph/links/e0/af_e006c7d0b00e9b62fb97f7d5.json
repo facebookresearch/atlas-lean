@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/donsker-conditions-under-uniform-bracketing-entr/donsker-conditions.md"}], "id": "af_e006c7d0b00e9b62fb97f7d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.EmpiricalProcess.BracketingDonsker.DonskerConditions"}}]}

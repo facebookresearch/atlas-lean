@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/poisson-mean-measure.md"}], "id": "af_10ae10fcbce4d731a7774dd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RandomFitnessGenerations.poissonMeanMeasure"}}]}

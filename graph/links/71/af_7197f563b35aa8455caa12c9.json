@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/mapper/exists-mem-sl-clusters.md"}], "id": "af_7197f563b35aa8455caa12c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.exists_mem_slClusters"}}]}

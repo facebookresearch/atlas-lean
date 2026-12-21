@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/shifted-gaussian-mass-maximized-at-origin.md"}], "id": "af_23dea9b73e5dd870a8f9a09d", "object": [{"location": {"declaration": "Cslib.Crypto.DiscreteGaussian.shiftedGaussianMass_le"}}]}

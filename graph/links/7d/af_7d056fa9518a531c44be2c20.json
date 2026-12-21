@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/dynamic-programming-principles/heldkarp-dynamic-program-for-the-traveling.md"}], "id": "af_7d056fa9518a531c44be2c20", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HeldKarp.heldKarp_correct"}}]}

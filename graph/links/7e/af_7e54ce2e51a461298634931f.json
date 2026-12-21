@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/relaxed-r1cs-folding-schemes/is-prime-order-cycle-iff.md"}], "id": "af_7e54ce2e51a461298634931f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.isPrimeOrderCycle_iff"}}]}

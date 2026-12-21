@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/norm-completion-eq-sqrt-norm-completion.md"}], "id": "af_dc86b7414ab9807360516cc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.norm_completion_eq_sqrt_norm_completionInnerSL"}}]}

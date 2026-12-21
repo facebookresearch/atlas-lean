@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/transpose-mul-qr-q.md"}], "id": "af_ef118ab1133e51b3e8144d11", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.transpose_mul_qrQ"}}]}

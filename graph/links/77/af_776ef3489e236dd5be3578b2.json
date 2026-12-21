@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/constant-operators/constant-endomorphism-map-rank-one.md"}], "id": "af_776ef3489e236dd5be3578b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.constantEndomorphismMap_rankOne"}}]}

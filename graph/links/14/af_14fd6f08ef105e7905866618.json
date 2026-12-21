@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/categories-of-elements-and-composable-arrows/endpoint-arrows-of-reindexed-nerve-simplices/face-left-hom.md"}], "id": "af_14fd6f08ef105e7905866618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.nerve.faceLeftHom"}}]}

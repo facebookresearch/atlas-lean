@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/next-count-eq-succ.md"}], "id": "af_923ee70094f2aec797acdd92", "object": [{"location": {"declaration": "Cslib.Automata.NA.GenBuchi.nextCount_eq_succ"}}]}

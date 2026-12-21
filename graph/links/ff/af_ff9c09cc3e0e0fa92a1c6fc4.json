@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/odd-independent-sets/is-indep-set.md"}], "id": "af_ff9c09cc3e0e0fa92a1c6fc4", "object": [{"location": {"declaration": "SimpleGraph.IsOddIndependent.isIndepSet"}}]}

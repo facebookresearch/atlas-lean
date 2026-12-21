@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/potential-outcomes-and-causal-identification/pop-var-eq-zero-iff.md"}], "id": "af_cb74f2a05e7b25380009a75e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.popVar_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/maximal-birkhoff/integrable-max-birkhoff-comp.md"}], "id": "af_781d6cea928a75e04ffd16af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Birkhoff.integrable_maxBirkhoff_comp"}}]}

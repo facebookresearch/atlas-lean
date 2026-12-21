@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-representation-functions/sum-conv-apply.md"}], "id": "af_b51c06c6516421e0b1f2d5ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdditiveCombinatorics.sumConv_apply"}}]}

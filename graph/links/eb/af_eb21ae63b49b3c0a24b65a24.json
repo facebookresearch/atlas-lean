@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/has-deriv-at-prob-zero-2.md"}], "id": "af_eb21ae63b49b3c0a24b65a24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousLinearBirthDeath.hasDerivAt_prob_zero"}}]}

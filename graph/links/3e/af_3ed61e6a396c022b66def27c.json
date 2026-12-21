@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/zero-at-infty-reflection/zero-at-infty-neg-generator-aut.md"}], "id": "af_3ed61e6a396c022b66def27c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.zeroAtInftyNeg_generatorAut"}}]}

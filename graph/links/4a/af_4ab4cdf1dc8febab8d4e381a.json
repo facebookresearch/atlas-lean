@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/wilson-quotients/exists-int-eq-wilson-quotient-z-two-mul.md"}], "id": "af_4ab4cdf1dc8febab8d4e381a", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.WilsonQuotientsWanted.exists_int_eq_wilsonQuotientZ_two_mul_sub_one_modEq_zero_iff"}}]}

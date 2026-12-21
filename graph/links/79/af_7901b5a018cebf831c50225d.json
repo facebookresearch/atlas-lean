@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-spaces/the-standard-simplex/convex-range-weights.md"}], "id": "af_7901b5a018cebf831c50225d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights"}}]}

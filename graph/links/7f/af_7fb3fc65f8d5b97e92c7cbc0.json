@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cartesian-monoidal/monoidal-closed.md"}], "id": "af_7fb3fc65f8d5b97e92c7cbc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.monoidalClosed"}}]}

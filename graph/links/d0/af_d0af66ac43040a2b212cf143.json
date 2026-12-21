@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/pseudo-sweep.md"}], "id": "af_d0af66ac43040a2b212cf143", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PseudoExpectationGaussSeidelWanted.pseudoSweep"}}]}

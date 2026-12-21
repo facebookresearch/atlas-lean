@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/predict-valid.md"}], "id": "af_ff129a913e872ac0a069b986", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.KalmanFilter.predict_valid"}}]}

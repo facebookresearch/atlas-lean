@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completion-inner-sl-self-nonneg.md"}], "id": "af_472a50d6297ed0bbafbfa61e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.completionInnerSL_self_nonneg"}}]}

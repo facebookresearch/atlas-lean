@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/seed-mutation-and-the-laurent-phenomenon/rank-two-seq-mem.md"}], "id": "af_18fe5177e0e78ae95de87e05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.LaurentPhenomenonWanted.rankTwoSeq_mem"}}]}

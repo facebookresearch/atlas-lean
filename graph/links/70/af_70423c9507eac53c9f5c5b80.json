@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/chart-collapse/sphere-map-generator.md"}], "id": "af_70423c9507eac53c9f5c5b80", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ChartCollapse.sphereMap_generator"}}]}

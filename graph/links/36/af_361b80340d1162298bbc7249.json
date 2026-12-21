@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/stability-of-linear-policy-models/tendsto-linear-policy-matrix-pow.md"}], "id": "af_361b80340d1162298bbc7249", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.LinearPolicy.tendsto_linearPolicyMatrix_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/exact-categories/morphism-property/of-is-iso.md"}], "id": "af_72f5afc9844a09017e95c306", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.IsAdmissibleEpi.of_isIso"}}]}
