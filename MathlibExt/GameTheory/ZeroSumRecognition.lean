@@ -60,8 +60,7 @@ real payoff tables be a zero-sum table and its negative, with an opponent-depend
 in each and a strictly positive rescaling of the second. For any pair of unit-mass strategies,
 neither player gains by a unilateral switch to another probability distribution exactly when
 the original row strategy maximizes and the column strategy minimizes the expected zero-sum
-payoff against the other. Weak inequalities preserve indifference. The focal profile is an
-equilibrium when its own strategies are nonnegative as well.
+payoff against the other.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.2.1, p. 77, gives the two mixed
