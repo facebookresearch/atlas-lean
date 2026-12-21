@@ -13,8 +13,7 @@ import Mathlib.Tactic
 
 open InformationTheory
 
--- Independent paths from a common state have genuinely different expected lifetimes
--- according to the starting state. For rows 1/2,1/4 these are 19/9 and 7/3 transitions.
+-- The two coordinate sums differ in general: for p = 1/2 and q = 1/4 they are 19/9 and 7/3.
 example :
     let S := Nat.rec (motive := fun _ => ℝ × ℝ) (1,1)
       (fun _ z => ((1-1/2)^2*z.1+(1/2)^2*z.2,(1-1/4)^2*z.1+(1/4)^2*z.2))

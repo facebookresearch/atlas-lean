@@ -14,13 +14,11 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Real
 
-/-- **Mean time to first disagreement of two independent binary Markov paths.**
-The paths start in the same state. The probabilities of moving to one are $p$ from zero
-and $q$ from one. Write $a=(1-p)^2$, $b=p^2$, $c=(1-q)^2$, $d=q^2$ and
-$D=(1-a)(1-d)-bc$. The mean number of transitions up to and including the first mismatch
-is $(1-d+b)/D$ from zero, and $(1-a+c)/D$ from one. For either initial state, agreement
-through $n$ transitions has probability at most $\max(a+b,c+d)^n$. This concerns two
-independent paths, not a choice of coupling.
+/-- **A two-row recursion with entrywise-squared weights and its sums.**
+For $0<p,q<1$ write $a=(1-p)^2$, $b=p^2$, $c=(1-q)^2$, $d=q^2$ and $D=(1-a)(1-d)-bc$.
+Starting from $(1,1)$, define pairs $S_{n+1}=(aS_n^{(1)}+bS_n^{(2)},\,cS_n^{(1)}+dS_n^{(2)})$.
+Then $r=\max(a+b,c+d)<1$, $D>0$, both coordinates of $S_n$ lie in $[0,r^n]$, and the series of
+first and second coordinates sum to $(1-d+b)/D$ and $(1-a+c)/D$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §33.4, pp. 637–638 (Markov transitions).
