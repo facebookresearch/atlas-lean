@@ -20,9 +20,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.8, p. 43, and §7.5.2, Lemma 7.47, p. 249. Problem 2.8 asks for the lower bound at
-degree and variable count n. Lemma 7.47 gives multilinear extension for Boolean outputs over
-finite fields. The adaptive transcript proof and a $2^n$-point test on the field-valued extension
-family are proved here, not an ordinary complexity-class separation.
+degree and variable count n. Lemma 7.47 gives multilinear extension for Boolean outputs over finite
+fields. The adaptive transcript argument follows the proof of Theorem 7.1 in D. Lewin and S. Vadhan,
+*Checking polynomial identities over any field: towards a derandomization?*, STOC 1998, §7, which
+Vadhan's chapter notes (§2.6, p. 47) cite for Problem 2.8. The $2^n$-point test on the field-valued
+extension family is proved here; this is not an ordinary complexity-class separation.
 -/
 
 @[expose] public section
@@ -75,8 +77,10 @@ and its zero branch queries at least
 as many *distinct* points as the dimension. No linearity of the test or its queries is needed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.8, p. 43, asks for an exponential polynomial-query bound; this general
-finite-dimensional transcript bound is proved here. -/
+§2.5, Problem 2.8, p. 43, asks for an exponential polynomial-query bound. The proof is the
+linear-algebra argument in the proof of Theorem 7.1 of D. Lewin and S. Vadhan, *Checking polynomial
+identities over any field: towards a derandomization?*, STOC 1998, §7, which Vadhan's chapter notes
+(§2.6, p. 47) cite for Problem 2.8, here for a linear map from an arbitrary parameter space. -/
 theorem transcript_rank [Field F] [AddCommGroup W] [Module F W]
     [DecidableEq X] (E : W →ₗ[F] (X → F)) (t : Test X F)
     (correct : ∀ a, verdict (E a) t = true ↔ a = 0) :
@@ -133,8 +137,9 @@ the extension has total degree at most $n$. Evaluating at any embedded Boolean w
 that word's table entry, so arbitrary queries do not collapse distinct tables as functions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.5.2, Lemma 7.47, p. 249, states the Boolean-output finite-field extension. The degree and
-evaluation certificates for general field-valued tables are proved here. -/
+§7.5.2, Lemma 7.47, p. 249, states the Boolean-output finite-field extension. Its formula
+$\sum_\alpha f(\alpha)\delta_\alpha$ and the proof of Lemma 7.47 are used here for field-valued
+tables over any field. -/
 theorem polynomial_spec {n : ℕ} (a : (Fin n → Bool) → F) : (polynomial a).totalDegree ≤ n ∧
     ∀ b, eval (fun i ↦ MvPolynomial.bit F (b i)) (polynomial a) = a b := by
   classical
@@ -165,9 +170,11 @@ least $2^n$ distinct field points, though it may choose them using earlier answe
 means equality as functions, so the result also applies over finite fields of small size.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.8, p. 43, asks for the $2^n$ oracle lower bound when the degree bound and number
-of variables equal $n$. The adaptive transcript proof for functional identity and arbitrary
-fields is supplied here, not a complexity-class separation. -/
+§2.5, Problem 2.8, p. 43, asks for the $2^n$ oracle lower bound when the degree bound and number of
+variables equal $n$. The proof is the adaptive argument in the proof of Theorem 7.1 of D. Lewin and
+S. Vadhan, *Checking polynomial identities over any field: towards a derandomization?*, STOC 1998,
+§7, applied to the extensions of Lemma 7.47 (§7.5.2, p. 249); this is not a complexity-class
+separation. -/
 theorem oracle_lower (n : ℕ) [DecidableEq F] (t : Test (Fin n → F) F)
     (correct : ∀ p : MvPolynomial (Fin n) F, p.totalDegree ≤ n →
       (verdict (fun x ↦ eval x p) t = true ↔ ∀ x, eval x p = 0)) :
