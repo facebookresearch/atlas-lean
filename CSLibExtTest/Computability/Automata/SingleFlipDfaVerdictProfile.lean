@@ -13,7 +13,7 @@ public meta import CSLibExt.Computability.Automata.SingleFlipDfaVerdictProfile
 
 open FlipProfile
 private def last : DFA Bool Bool := ⟨fun _ b => b,false,{true}⟩
-private instance : DecidablePred (· ∈ last.accept) :=
+private instance instDecidableLastAccept : DecidablePred (· ∈ last.accept) :=
   fun b => inferInstanceAs (Decidable (b=true))
 #guard scan last false [true,false,true] (suffixes last [true,false,true]).2 == [true,true,false]
 #guard scan last false [] [] == []
