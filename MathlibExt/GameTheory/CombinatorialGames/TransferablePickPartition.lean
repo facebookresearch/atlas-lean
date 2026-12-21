@@ -16,13 +16,14 @@ import Mathlib.Tactic
 @[expose] public section
 namespace MathlibExt.GameTheory.TransferablePickPartition
 
-/-- **Optimal margin of the player holding the next choice.** Coupons have
-nonnegative integer face values and arrive in their listed order. Taking the next
-coupon gives the other player the next choice; giving it away keeps that choice.
-Both maximize their own total. The difference between the holder's two possible
-net margins is resolved in its favor: its value is the absolute difference between
-the current coupon and the remaining priority value. Both truncated subtractions
-are $\max(u-v,0)$ in the indicated argument order. An empty list pays nothing.
+/-- **Priority margin of a coupon list.** For a list of nonnegative integer face values,
+`margin [] = 0`, and `margin (z :: L)` is the absolute difference between $z$ and `margin L`;
+both truncated subtractions are $\max(u-v,0)$ in the indicated argument order.
+
+Read as a draft in which coupons arrive in their listed order, taking the next coupon gives the
+other player the next choice, giving it away keeps that choice, and both players maximize their
+own totals, `margin` is the optimal margin of the player holding the next choice; the module proves
+statements about this recursion, not this game value.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, compares continuation
@@ -31,13 +32,12 @@ def margin : List ℕ → ℕ
   | [] => 0
   | z::L => z - margin L + (margin L - z)
 
-/-- **Agenda choice attains the best unrestricted two-basket discrepancy.** For
-any finite book of nonnegative coupons and any tolerance $t$, some ordering makes
-the priority margin at most $t$ exactly when a partition into two baskets has face
-sums differing by at most $t$. In particular a neutral agenda exists precisely
-when the whole book can be divided equally. With faces one, two and three, simply
-having an equal division does not neutralize every agenda: two orders give different
-strictly ranked priority values. No independent disposal of coupons is allowed.
+/-- **Orderings attain the best unrestricted two-basket discrepancy.** For any finite book of
+nonnegative coupons and any tolerance $t$, some ordering $Q$ of the book has `margin Q ≤ t`
+exactly when a partition into two baskets has face sums differing by at most $t$. In particular
+some ordering has margin zero precisely when the whole book can be divided equally. With faces
+one, two and three, an equal division does not give margin zero for every ordering: the orders
+$(1,2,3)$ and $(2,1,3)$ have margin zero and the order $(3,2,1)$ has margin two.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, supplies backward
