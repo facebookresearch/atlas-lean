@@ -26,10 +26,12 @@ average has mean $(F(+,+)+2F(+,-)+F(-,-))/4$. With $\bar d=2m/n$, its variance e
 $4a^2/n+b^2/m$ if and only if $a=0$ or every vertex has degree $\bar d$, including vertices
 never sampled.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 3.41(a), p. 90, asks about reusing samples in parity
-estimation. The exact graph-dependent variance of pair averages and its degree-imbalance penalty
-are proved here. -/
+Exercise 3.41(a) of the source asks about reusing one batch to estimate low-degree Fourier
+coefficients; this motivates the setting. The exact graph-dependent variance of pair averages
+and its degree-imbalance penalty are derived here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Exercise 3.41(a), p. 90)][odonnell2021boolean]. -/
 theorem pair_observation_graph_variance {n : ℕ} (hn : 0 < n) (F : Bool → Bool → ℝ)
     (sym : ∀ a b, F a b = F b a) (G : Finset (Fin n × Fin n)) (edges : G.Nonempty)
     (simple : ∀ e ∈ G, e.1 < e.2) :
