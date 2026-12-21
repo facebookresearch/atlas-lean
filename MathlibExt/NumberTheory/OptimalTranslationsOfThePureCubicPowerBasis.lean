@@ -142,8 +142,10 @@ and call this product $C(i,j)$. The minimum of $C$ lies strictly between 50 and 
 occurs only for $(i,j)=(1,1)$. For $z=(-t+\mathrm{i}\sqrt{3}\,t)/2$ we have $z^3=2$. The
 unshifted basis gives $56<C(0,0)<57$, and the shift $(1,2)$ gives $61<C(1,2)<62$.
 
-Source: K. Conrad, [*Ideal classes and the Kronecker bound*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/classgroupKronecker.pdf),
-Example 4.6, p. 12. Optimization over both independent integer translations is derived. -/
+The optimization over both independent integer translations is derived here.
+
+Source: [K. Conrad, *Ideal classes and the Kronecker bound*
+(Eq. (2.4), p. 3; Example 4.6, p. 12)][conrad2022kronecker]. -/
 public theorem the_unique_optimal_pair_of_translations_in_the_pure_cubic_kronecker_bound
     (t : ℝ) (ht : 0 < t) (hc : t ^ 3 = 2) :
     let z : ℂ := ⟨-t/2,Real.sqrt 3*t/2⟩
