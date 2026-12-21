@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/cross-monotonic-cost-sharing/subset-weight-and-random-order-formulas-for-the-shapley-value-agree.md"}], "id": "af_4b1adcb26dd9958abbaa30a6", "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_average_marginal"}}]}

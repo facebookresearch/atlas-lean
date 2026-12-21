@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/illumination-of-mirrored-rooms/line-through.md"}], "id": "af_37a9fa3bfa4d82d138ee34b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MirroredRoomIlluminationAMR38Problem0009Wanted.lineThrough"}}]}

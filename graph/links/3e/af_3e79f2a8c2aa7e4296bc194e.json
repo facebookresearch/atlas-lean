@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/interleaved-codes-and-proximity-gaps/sum-smul-rows-mem.md"}], "id": "af_3e79f2a8c2aa7e4296bc194e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.sum_smul_rows_mem"}}]}

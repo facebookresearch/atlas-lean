@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/a-search-algorithm/admissible-of-consistent.md"}], "id": "af_543e766c2f9da1355b7f3d79", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AStar.admissible_of_consistent"}}]}

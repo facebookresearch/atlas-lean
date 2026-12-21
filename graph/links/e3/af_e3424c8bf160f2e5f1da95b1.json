@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/half-pole-system.md"}], "id": "af_e3424c8bf160f2e5f1da95b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.StateSpaceCoeffs.halfPoleSystem"}}]}

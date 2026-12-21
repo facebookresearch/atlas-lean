@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/finite-horizon-adjoint-via-augmented-state-backp/aug-lift.md"}], "id": "af_c359ed2dce90416a61b344d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AugmentedAdjoint.augLift"}}]}

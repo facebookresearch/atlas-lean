@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/constraint-is-semilinear.md"}], "id": "af_f9ed7fb85f354293fc86301e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.ParikhOmega.constraint_isSemilinear"}}]}

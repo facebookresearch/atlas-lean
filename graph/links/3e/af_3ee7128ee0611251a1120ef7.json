@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/floyd-warshall-algorithm/path-weight.md"}], "id": "af_3ee7128ee0611251a1120ef7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloydWarshall.pathWeight"}}]}

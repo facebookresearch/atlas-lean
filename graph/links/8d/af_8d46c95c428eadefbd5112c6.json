@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/muscle/mathematical-biomechanics/numerical-methods/l2-norm.md"}], "id": "af_8d46c95c428eadefbd5112c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WeaklyPenalizedElasticityWanted.l2Norm"}}]}

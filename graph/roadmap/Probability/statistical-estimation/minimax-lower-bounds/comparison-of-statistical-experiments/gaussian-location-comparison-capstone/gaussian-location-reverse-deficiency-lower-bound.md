@@ -50,7 +50,7 @@ Dividing by $2$, applying $\|\mu - \nu\|_1 = 2\,d_{\mathrm{TV}}(\mu, \nu)$, and 
 - [Exact total-variation distance between shifted real Gaussians](gaussian-location-total-variation-identity.md)
 - [Torgersen's zonoid and Lorenz-curve characterization for dichotomies](../le-cam-deficiency-and-torgersen-comparison/torgersen-zonoid-and-lorenz-curve-for-dichotomies.md)
 - [Data-processing inequality for total variation](../../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/total-variation-dist-comp-le-self.md)
-- [Triangle inequality for total variation distance](../../../../convergence-of-measures/total-variation-distance/total-variation-dist-triangle.md)
+- [Triangle inequality for total variation distance](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-triangle.md)
 
 ## Sources
 

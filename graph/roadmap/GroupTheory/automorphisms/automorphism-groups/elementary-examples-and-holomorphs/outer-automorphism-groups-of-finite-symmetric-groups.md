@@ -12,14 +12,13 @@ For a positive integer $n$, let $S_n$ be the group of all permutations of $n$ le
 
 ## Proof depends on
 
+
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md), for the conjugacy classes of involutions
 - [A group of prime order is cyclic](../../../group-basics/cyclic-groups/group-of-prime-order-is-cyclic.md), for the quotient of order two
 - [An exceptional automorphism of the symmetric group on six letters](exceptional-automorphism-of-the-symmetric-group-on-six-letters.md), for existence in degree six
 - [The automorphism group of a cyclic group of order n is the unit group of Z/nZ](../../inner-automorphisms-and-characteristic-subgroups/automorphisms-of-a-cyclic-group.md), for the group of order two
-
-## Expansion
-
-Two proof inputs remain to be attached: an automorphism preserving transpositions is inner, and the only other possible image of their class consists of triple transpositions in degree six (McCammond, §1, Lemmas 1–2).
+- [Transposition-preserving automorphisms are inner](transposition-preserving-automorphisms.md)
+- [Restriction on images of the transposition class](transposition-class-image-restriction.md)
 
 ## Sources
 
