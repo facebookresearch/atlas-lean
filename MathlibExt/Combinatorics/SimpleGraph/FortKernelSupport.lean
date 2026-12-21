@@ -238,8 +238,7 @@ public theorem fort_iff_symmetric_kernel [Fintype V] {K : Type*} [Field K]
 /-- **Binary-field replacement for the fort support criterion.** For a finite simple graph
 and a vector over the two-element field, a symmetric matrix with the graph's off-diagonal
 pattern can kill the vector exactly when every vertex outside its support has an even number
-of neighbors in the support. The zero vector is allowed. In particular, having no outside
-vertex with exactly one inside neighbor is not sufficient over the binary field.
+of neighbors in the support. The zero vector is allowed.
 
 Source: Deaett, Furst, Hutchens and Mitchell, *A matroid characterization of the
 combinatorially symmetric maximum nullity of a graph*, [Theorem 2.3, p. 4](https://arxiv.org/pdf/2611.01102#page=4),

@@ -46,16 +46,14 @@ private theorem unforced_fort {v} (hv : ¬Forced G S v) :
   apply hj; exact Forced.force fi edge (fun w adj ne => by by_contra h; exact no w h ne adj)
 
 /-- **Local fort certificate for an unforced vertex.** A vertex $v$ remains white from a
-seed set $S$ exactly when it lies in a fort disjoint from $S$. If anything remains white,
-the set of all remaining white vertices is itself a fort containing every disjoint fort.
-In particular the initial set forces the whole graph exactly when it meets every fort.
+seed set $S$ exactly when it lies in a fort disjoint from $S$. The whole-graph form is
+`forces_iff_hits_forts`.
 
 Source: Cameron, Hogben, Kenter, Mojallal and Schuerger, *Forts, (fractional) zero forcing,
 and Cartesian products of graphs*, [Theorem 1.3, p. 2](https://arxiv.org/pdf/2310.17904#page=2),
 and Brimkov, Fast and Hicks, *Computational Approaches for Zero Forcing and Related Problems*,
 [§4.2, Theorem 4, p. 12](https://arxiv.org/pdf/1704.02065v2#page=12). The latter proof
-identifies the complement of a stalled closure as the disjoint fort. The pointwise form, and the
-fact that the remaining white region contains every fort disjoint from the seeds, are derived
+identifies the complement of a stalled closure as the disjoint fort. The pointwise form is derived
 here from that proof. -/
 public theorem not_forced_iff_fort (v : Fin n) :
     ¬Forced G S v ↔ ∃ F : Set (Fin n), G.IsForcingFort F ∧ Disjoint (S : Set _) F ∧ v ∈ F := by
@@ -123,8 +121,8 @@ public theorem not_forced_iff_kernel_witness {K : Type*} [Field K] (third : ∃ 
 
 /-- **Nullity bound from a zero forcing set.** If $S$ forces the whole finite graph, then
 every matrix over any field with precisely its off-diagonal pattern has nullity at most
-$|S|$. Numerical symmetry is not required. Restriction of null vectors to the coordinates
-in $S$ is injective, so two null vectors agreeing on those coordinates agree everywhere.
+$|S|$. Numerical symmetry is not required. The proof uses the injective restriction from
+`HasOffDiagPattern.eigenspace_bound` at eigenvalue $0$.
 
 Source: AIM Minimum Rank – Special Graphs Work Group, Proposition 2.4, as restated by
 Barioli et al., *Zero forcing parameters and minimum rank problems*,
