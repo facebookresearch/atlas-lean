@@ -98,7 +98,9 @@ $f:[a,b]\to\mathbb R$ be continuous. Suppose $c_1,\ldots,c_n$ are real numbers s
 $f(x)\prod_{j=1}^n(x-c_j)$ is nonnegative throughout $[a,b]$ and positive somewhere there.
 Then $s\mapsto\int_a^b f(x)e^{sx}\,dx$ has at most $n$ distinct real zeros.
 
-Source: proved here. -/
+Source: This is a classical extension of Descartes' rule of signs to integrals
+of the form $\int_a^b f(x)e^{sx}\,dx$. The proof given here, by Rolle's theorem and induction on
+the sign factors, is our own. -/
 theorem exists_finset_laplace_zeros_of_sign {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) (C : List ℝ)
     (hs : ∀ x ∈ Icc a b, 0 ≤ (C.map (x - ·)).prod * f x)
