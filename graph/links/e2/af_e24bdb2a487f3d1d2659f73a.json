@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/menu-with-outside-eq-of-mem.md"}], "id": "af_e24bdb2a487f3d1d2659f73a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.menuWithOutside_eq_of_mem"}}]}

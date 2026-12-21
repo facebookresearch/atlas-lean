@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/multicommodity-metric-duality/is-semimetric.md"}], "id": "af_eff397d7e5f05884c09b880b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MetricFlow.IsSemimetric"}}]}

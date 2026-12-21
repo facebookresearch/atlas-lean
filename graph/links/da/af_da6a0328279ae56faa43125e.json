@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/extreme-points-finite.md"}], "id": "af_da6a0328279ae56faa43125e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.extremePoints_finite"}}]}

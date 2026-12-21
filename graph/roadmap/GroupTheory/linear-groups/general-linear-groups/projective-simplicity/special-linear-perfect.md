@@ -14,4 +14,4 @@ For every field $F$ and every integer $n\ge 3$, the commutator subgroup of $\mat
 
 ## Sources
 
-- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §4, Theorem 4.2, pp. 6–7; Theorems 4.3 and 4.5 give the conjugacy and generation used in its proof.
+- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), §4, Theorem 4.2, pp. 6–7; Theorems 4.3 and 4.5 give the conjugacy and generation used in its proof.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/orbit-covers-boundary/ocb-on-orbit-index-lt-period.md"}], "id": "af_81ab6a93f3991e346ccdefc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ocb_on_orbit_index_lt_period"}}]}

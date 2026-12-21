@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-delete-contents.md"}], "id": "af_674ac26fd01c3baa7c727b3b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableDelete_contents"}}]}

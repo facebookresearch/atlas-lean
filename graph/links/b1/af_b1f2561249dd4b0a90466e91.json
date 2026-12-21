@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/to-simplicial/to-simplicial-functor.md"}], "id": "af_b1f2561249dd4b0a90466e91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.toSimplicialFunctor"}}]}

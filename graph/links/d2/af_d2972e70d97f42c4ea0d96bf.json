@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/finite-class-learning-bounds/sup-deviation.md"}], "id": "af_d2972e70d97f42c4ea0d96bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.supDeviation"}}]}

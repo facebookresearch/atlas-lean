@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/boyer-moore-matches-ret-eq-occurrences.md"}], "id": "af_7faa2119fc89004749798a02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.boyerMooreMatches_ret_eq_occurrences"}}]}

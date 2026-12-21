@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/is-order-parameter.md"}], "id": "af_736bcd106a8ca9a0d94a5d17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SKBrownianControlValueWanted.IsOrderParameter"}}]}

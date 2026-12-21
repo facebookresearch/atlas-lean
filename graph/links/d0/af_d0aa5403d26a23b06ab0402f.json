@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/holds-2.md"}], "id": "af_d0aa5403d26a23b06ab0402f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.PrenexFormula.Holds"}}]}

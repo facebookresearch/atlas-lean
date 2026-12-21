@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/semidefinite-rounding-for-two-variable-csps/epsilon-optimal-2.md"}], "id": "af_8c5fcd8fbd9079e964ef7e76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation.EpsilonOptimal"}}]}

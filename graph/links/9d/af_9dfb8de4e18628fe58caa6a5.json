@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/tombstones-and-anti-clustering/classical-period.md"}], "id": "af_9dfb8de4e18628fe58caa6a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearProbingTombstones.ClassicalPeriod"}}]}

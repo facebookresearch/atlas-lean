@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/exists-expected-score-self-eq-coe.md"}], "id": "af_46a987d498ba20f67120d354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.ERealScoringRule.exists_expectedScore_self_eq_coe"}}]}

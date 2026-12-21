@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/differentially-private-transfer.md"}], "id": "af_5ee1765d4cced7cf6c2ccd2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.differentiallyPrivate_transfer"}}]}

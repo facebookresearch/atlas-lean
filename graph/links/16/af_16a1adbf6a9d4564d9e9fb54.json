@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/not-denotes-of-two-roots.md"}], "id": "af_16a1adbf6a9d4564d9e9fb54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.RealAlgebraicCode.not_denotes_of_two_roots"}}]}

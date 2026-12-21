@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/coherent-loops-in-bicategories/coherent-evaluation-of-loop-words-in-an-arbitrar/word-functor.md"}], "id": "af_86651494f1e5d6c6f5cc58f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.CoherentLoop.wordFunctor"}}]}

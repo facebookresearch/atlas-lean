@@ -16,7 +16,7 @@ $$Q(s) = \ln\frac{A}{B} + \theta\ln\frac{C}{E}.$$
 ## Proof depends on
 
 - [The natural state space of the core–periphery model](natural-state-space.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

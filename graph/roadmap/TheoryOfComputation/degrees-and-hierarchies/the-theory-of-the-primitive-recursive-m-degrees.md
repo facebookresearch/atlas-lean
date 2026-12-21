@@ -14,8 +14,8 @@ It follows the outline of undecidability results of Downey and Nies for degree s
 - [Complete theory of a first-order structure](../../Logic/first-order-logic/theory-of-structure.md)
 - [Decidability by multi-stack machines](../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Quotient set: the set of equivalence classes](../../SetTheory/sets-functions-relations/quotient-set.md)
-- [Partially ordered set](../../Order/ordered-sets/partial-order.md)
-- [Least upper bound of a subset](../../Order/ordered-sets/supremum.md)
+- [Partially ordered set](../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
+- [Least upper bound of a subset](../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

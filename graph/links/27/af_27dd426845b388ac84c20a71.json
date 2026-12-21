@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quotient-hom-colimit/quotient-hom-diagram-functor-iso-annihil.md"}], "id": "af_27dd426845b388ac84c20a71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.quotientHomDiagramFunctorIsoAnnihilator"}}]}

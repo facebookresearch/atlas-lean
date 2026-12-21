@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/weierstrass-division-theorem/exists-polyradius-l1-norm-lt.md"}], "id": "af_f0f2f5355c2c66fb2e1acdaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.exists_polyradius_l1Norm_lt"}}]}

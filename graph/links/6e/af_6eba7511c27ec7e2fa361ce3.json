@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/zeros-of-positive-semidefinite-ternary-forms/conjecture.md"}], "id": "af_6eba7511c27ec7e2fa361ce3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.TernaryFormZeroThresholdWanted.conjecture"}}]}

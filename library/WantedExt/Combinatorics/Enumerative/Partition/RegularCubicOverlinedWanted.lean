@@ -1,0 +1,246 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlined
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedRegularCubicOverlinedCountThreePrimeModTwelve
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedRegularCubicOverlinedCountFiveModSixteenEight
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedRegularCubicOverlinedCountThreeModEighteenTwelve
+
+/-!
+# Congruences for `ℓ`-regular cubic partitions with odd parts overlined (statements)
+
+Statements from Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular
+Cubic Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101.
+
+Here `a_ℓ(n)` is the coefficient of `qⁿ` in the Euler quotient
+`f_2 f_ℓ² f_{4ℓ} / (f_1² f_4 f_{2ℓ})` of Eq. (2), where `f_k = (q^k; q^k)_∞` is
+`qEulerProduct k`, written `𝔣 k` below. For `ℓ ≥ 1` the denominator has constant term one.
+Ramanujan's `ψ(q^k) = f_{2k}² / f_k` (paper, eq. (3)); congruences between power series are
+stated coefficientwise, with a unit denominator `f_k` cleared by multiplying both sides
+(this preserves congruences, since `f_k` and its inverse have integer coefficients).
+
+Already stated elsewhere in this library: Lemma 1 (Cui–Gu `p`-dissection of `f_1`, with the
+non-congruence) is `eulerProduct_p_dissection`; Lemma 2 (`p`-dissection of `ψ`) is
+`ramanujanPsi_prime_dissection`; Lemma 4 is the case `k = 1` of
+`qEulerProduct_pow_prime_pow_congruence`. Of Lemma 3, identities (5), (6), (7), (8), (11),
+(12), (15) are `one_div_f1_sq_two_dissection`, the first conjunct of
+`one_div_f1_pow_four_eight_twelve_two_dissection`, `f1_sq_two_dissection`,
+`f2_sq_div_f1_dissection`, `f3_div_f1_cube_two_dissection`, `f4_div_f1_dissection` and
+`f9_div_f1_two_dissection`; the remaining (9), (10), (13), (14) are
+`f3_f5_quotients_two_dissection`, proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedF3F5QuotientsTwoDissection`.
+-/
+
+open PowerSeries
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+local notation "𝔣" => qEulerProduct
+
+/-- **Congruences modulo 4 for coefficients of the regular cubic Euler quotient.** Write
+$f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series
+in $q$. For $\ell \ge 1$ let $a_\ell(n)$ be the $n$th coefficient of
+$f_2 f_\ell^2 f_{4\ell} / (f_1^2 f_4 f_{2\ell})$ in Eq. (2). Then for all natural numbers
+$k$ and $n$: (i) if $k > 1$, then $4$ divides $a_{2k}(4n + 3)$; (ii) if $k \ge 1$, then $4$
+divides $a_{2k+1}(4n + 2)$; (iii) if $k > 0$, then $4$ divides $a_{4k}(4n + 2)$; (iv) if
+$k > 0$, then $4$ divides $a_{4k+1}(4n + 3)$.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 5,
+eqs. (17)–(20) (`integers-2024-A101-thm-5`). -/
+public theorem_wanted regularCubicOverlinedCount_mod_four (k n : ℕ) :
+    (1 < k → (4 : ℤ) ∣ regularCubicOverlinedCount (2 * k) (4 * n + 3)) ∧
+      (1 ≤ k → (4 : ℤ) ∣ regularCubicOverlinedCount (2 * k + 1) (4 * n + 2)) ∧
+      (0 < k → (4 : ℤ) ∣ regularCubicOverlinedCount (4 * k) (4 * n + 2)) ∧
+      (0 < k → (4 : ℤ) ∣ regularCubicOverlinedCount (4 * k + 1) (4 * n + 3))
+
+/-- **Congruences modulo 8, 56 and 24 for the regular cubic Euler quotient at $\ell=4$.**
+Let $a_4(n)$ be the $n$th coefficient of $f_2 f_4^2 f_{16} / (f_1^2 f_4 f_8)$, where
+$f_k = \prod_{m \ge 1} (1 - q^{km})$. Then for every $n \ge 0$, $8$ divides $a_4(4n + 3)$, $56$
+divides $a_4(28n + 4j + 3)$ for each $j = 1, \ldots, 6$, and $24$ divides $a_4(36n + 19)$.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Corollary 2,
+eqs. (55)–(57) (`integers-2024-A101-cor-2`). -/
+public theorem_wanted regularCubicOverlinedCount_four_mod_eight_fiftySix_twentyFour (n : ℕ) :
+    (8 : ℤ) ∣ regularCubicOverlinedCount 4 (4 * n + 3) ∧
+      (∀ j ∈ Finset.Icc 1 6, (56 : ℤ) ∣ regularCubicOverlinedCount 4 (28 * n + 4 * j + 3)) ∧
+      (24 : ℤ) ∣ regularCubicOverlinedCount 4 (36 * n + 19)
+
+/-- **Congruences modulo 4 for 5-regular cubic partitions with odd parts overlined.** Write
+$f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series
+in $q$, and $a_5(n)$ for the $n$th coefficient of $f_2 f_5^2 f_{20} / (f_1^2 f_4 f_{10})$, the
+number of $5$-regular cubic partitions of $n$ with odd parts overlined. Let $p \ge 5$ be a prime
+with Legendre symbol $\left(\frac{-15}{p}\right) = -1$, let $s = (p - 1)/6$ if
+$p \equiv 1 \pmod 6$ and $s = (-p - 1)/6$ otherwise, and let $\delta \ge 0$. Then, comparing
+coefficients of power series in $q$,
+$$
+f_{20} \sum_{n \ge 0} a_5\left(16p^{2\delta+2} n + \frac{122p^{2\delta+2} - 2}{3}\right) q^n
+\equiv 2 (-1)^{(\delta+1) s} f_1 f_{40}^2 \pmod{4},
+$$
+and for all $n \ge 0$ and $1 \le t \le p - 1$,
+$$
+a_5\left(16p^{2\delta+2} n + 16p^{2\delta+1} t + \frac{122p^{2\delta+2} - 2}{3}\right) \equiv 0
+\pmod{4}.
+$$
+
+The divisions by $3$ are exact. With $\psi(q^{20}) = f_{40}^2 / f_{20}$, the first congruence is
+the paper's $\sum_n a_5(\ldots) q^n \equiv 2 (-1)^{(\delta+1) s} f_1 \psi(q^{20}) \pmod{4}$
+multiplied by $f_{20}$.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 10,
+eqs. (80), (81) (`integers-2024-A101-thm-10`). -/
+public theorem_wanted regularCubicOverlinedCount_five_prime_mod_four (p : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hleg : legendreSym p (-15) = -1)
+    (s : ℤ) (hs : s = if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6) (δ : ℕ) :
+    (∀ n : ℕ, coeff n (𝔣 20 * PowerSeries.mk fun m =>
+          regularCubicOverlinedCount 5
+            (16 * p ^ (2 * δ + 2) * m + (122 * p ^ (2 * δ + 2) - 2) / 3)) ≡
+        2 * (-1) ^ (((δ : ℤ) + 1) * s).natAbs * coeff n (𝔣 1 * 𝔣 40 ^ 2) [ZMOD 4]) ∧
+      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
+        regularCubicOverlinedCount 5 (16 * p ^ (2 * δ + 2) * n + 16 * p ^ (2 * δ + 1) * t +
+          (122 * p ^ (2 * δ + 2) - 2) / 3) ≡ 0 [ZMOD 4]
+
+/-- **Congruences modulo 4 and 8 for the regular cubic Euler quotient at $\ell=8$.** Write
+$f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series
+in $q$, and $a_8(n)$ for the $n$th coefficient of $f_2 f_8^2 f_{32} / (f_1^2 f_4 f_{16})$
+in Eq. (2). Let $p \ge 5$ be a prime
+with Legendre symbol $\left(\frac{-3}{p}\right) = -1$, let $s = (p - 1)/6$ if $p \equiv 1 \pmod 6$
+and $s = (-p - 1)/6$ otherwise, and let $\delta \ge 0$. Then, comparing coefficients of power
+series in $q$,
+$$
+f_4 \sum_{n \ge 0} a_8\left(4p^{2\delta} n + \frac{13p^{2\delta} - 7}{6}\right) q^n \equiv
+2 (-1)^{\delta s} f_1 f_8^2 \pmod{4},
+$$
+$$
+f_1 \sum_{n \ge 0} a_8\left(4p^{2\delta} n + \frac{19p^{2\delta} - 7}{6}\right) q^n \equiv
+4 (-1)^{\delta s} f_2^2 f_{16} \pmod{8},
+$$
+and for all $n \ge 0$ and $1 \le t \le p - 1$,
+$$
+a_8\left(4p^{2\delta+2} n + 4p^{2\delta+1} t + \frac{13p^{2\delta+2} - 7}{6}\right) \equiv 0
+\pmod{4},
+$$
+$$
+a_8\left(4p^{2\delta+2} n + 4p^{2\delta+1} t + \frac{19p^{2\delta+2} - 7}{6}\right) \equiv 0
+\pmod{8}.
+$$
+
+The divisions by $6$ are exact. With $\psi(q) = f_2^2 / f_1$ and $\psi(q^4) = f_8^2 / f_4$, the
+power series congruences are the paper's $\sum_n a_8(\ldots) q^n \equiv 2 (-1)^{\delta s} f_1
+\psi(q^4) \pmod{4}$ and $\sum_n a_8(\ldots) q^n \equiv 4 (-1)^{\delta s} \psi(q) f_{16} \pmod{8}$,
+multiplied by $f_4$ and by $f_1$.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 11,
+eqs. (93)–(96) (`integers-2024-A101-thm-11`). -/
+public theorem_wanted regularCubicOverlinedCount_eight_prime_mod_four_eight (p : ℕ)
+    [Fact p.Prime] (hp : 5 ≤ p) (hleg : legendreSym p (-3) = -1)
+    (s : ℤ) (hs : s = if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6) (δ : ℕ) :
+    (∀ n : ℕ, coeff n (𝔣 4 * PowerSeries.mk fun m =>
+          regularCubicOverlinedCount 8 (4 * p ^ (2 * δ) * m + (13 * p ^ (2 * δ) - 7) / 6)) ≡
+        2 * (-1) ^ ((δ : ℤ) * s).natAbs * coeff n (𝔣 1 * 𝔣 8 ^ 2) [ZMOD 4]) ∧
+      (∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
+        regularCubicOverlinedCount 8 (4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t +
+          (13 * p ^ (2 * δ + 2) - 7) / 6) ≡ 0 [ZMOD 4]) ∧
+      (∀ n : ℕ, coeff n (𝔣 1 * PowerSeries.mk fun m =>
+          regularCubicOverlinedCount 8 (4 * p ^ (2 * δ) * m + (19 * p ^ (2 * δ) - 7) / 6)) ≡
+        4 * (-1) ^ ((δ : ℤ) * s).natAbs * coeff n (𝔣 2 ^ 2 * 𝔣 16) [ZMOD 8]) ∧
+      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
+        regularCubicOverlinedCount 8 (4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t +
+          (19 * p ^ (2 * δ + 2) - 7) / 6) ≡ 0 [ZMOD 8]
+
+/-- **Congruences modulo 16 for the regular cubic Euler quotient at $\ell=8$.** Write
+$f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series
+in $q$, and $a_8(n)$ for the $n$th coefficient of $f_2 f_8^2 f_{32} / (f_1^2 f_4 f_{16})$
+in Eq. (2). Let $p \ge 5$ be a prime
+with Legendre symbol $\left(\frac{-6}{p}\right) = -1$, let $s = (p - 1)/6$ if $p \equiv 1 \pmod 6$
+and $s = (-p - 1)/6$ otherwise, and let $\delta \ge 0$. Then, comparing coefficients of power
+series in $q$,
+$$
+f_8 \sum_{n \ge 0} a_8\left(4p^{2\delta} n + \frac{25p^{2\delta} - 7}{6}\right) q^n \equiv
+8 (-1)^{\delta s} f_1 f_{16}^2 \pmod{16},
+$$
+and for all $n \ge 0$ and $1 \le t \le p - 1$,
+$$
+a_8\left(4p^{2\delta+2} n + 4p^{2\delta+1} t + \frac{25p^{2\delta+2} - 7}{6}\right) \equiv 0
+\pmod{16}.
+$$
+
+The divisions by $6$ are exact. With $\psi(q^8) = f_{16}^2 / f_8$, the first congruence is
+the paper's $\sum_n a_8(\ldots) q^n \equiv 8 (-1)^{\delta s} f_1 \psi(q^8) \pmod{16}$
+multiplied by $f_8$.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 12,
+eqs. (105), (106) (`integers-2024-A101-thm-12`). -/
+public theorem_wanted regularCubicOverlinedCount_eight_prime_mod_sixteen (p : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hleg : legendreSym p (-6) = -1)
+    (s : ℤ) (hs : s = if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6) (δ : ℕ) :
+    (∀ n : ℕ, coeff n (𝔣 8 * PowerSeries.mk fun m =>
+          regularCubicOverlinedCount 8 (4 * p ^ (2 * δ) * m + (25 * p ^ (2 * δ) - 7) / 6)) ≡
+        8 * (-1) ^ ((δ : ℤ) * s).natAbs * coeff n (𝔣 1 * 𝔣 16 ^ 2) [ZMOD 16]) ∧
+      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
+        regularCubicOverlinedCount 8 (4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t +
+          (25 * p ^ (2 * δ + 2) - 7) / 6) ≡ 0 [ZMOD 16]
+
+/-- **Congruences modulo 4 for 9-regular cubic partitions with odd parts overlined.** Let
+$a_9(n)$ be the number of $9$-regular cubic partitions of $n$ with odd parts overlined, and let
+$f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime with Legendre symbol
+$\left(\frac{-2}{p}\right) = -1$, and let $\delta \ge 0$. Then for every $n \ge 0$,
+$$a_9\left(8p^{2\delta} n + \frac{19p^{2\delta} - 4}{3}\right) \equiv 2c_n \pmod 4,$$
+where $c_n$ is the coefficient of $q^n$ in $f_1 f_{18}$, and for all $n \ge 0$ and all $t$ with
+$1 \le t \le p - 1$,
+$$a_9\left(8p^{2\delta+2} n + 8p^{2\delta+1} t + \frac{19p^{2\delta+2} - 4}{3}\right)
+\equiv 0 \pmod 4.$$
+The divisions by $3$ are exact.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 13, eq. (110)
+and the unnumbered congruence after it (`integers-2024-A101-thm-13`). -/
+public theorem_wanted regularCubicOverlinedCount_nine_prime_mod_four (p : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hleg : legendreSym p (-2) = -1) (δ : ℕ) :
+    (∀ n : ℕ, regularCubicOverlinedCount 9 (8 * p ^ (2 * δ) * n + (19 * p ^ (2 * δ) - 4) / 3) ≡
+        2 * coeff n (𝔣 1 * 𝔣 18) [ZMOD 4]) ∧
+      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
+        regularCubicOverlinedCount 9 (8 * p ^ (2 * δ + 2) * n + 8 * p ^ (2 * δ + 1) * t +
+          (19 * p ^ (2 * δ + 2) - 4) / 3) ≡ 0 [ZMOD 4]
+
+/-- **Congruences modulo 16 for the regular cubic Euler quotient at $\ell=16$.** Let
+$a_{16}(n)$ be the $n$th coefficient of $f_2 f_{16}^2 f_{64} / (f_1^2 f_4 f_{32})$ in Eq. (2),
+where $f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime with Legendre symbol
+$\left(\frac{-2}{p}\right) = -1$, and let $\delta \ge 0$. Then for every $n \ge 0$,
+$$a_{16}\left(4p^{2\delta} n + \frac{11p^{2\delta} - 5}{2}\right) \equiv 8c_n \pmod{16},$$
+where $c_n$ is the coefficient of $q^n$ in $f_1 f_{32}$, and for all $n \ge 0$ and all $t$ with
+$1 \le t \le p - 1$,
+$$a_{16}\left(4p^{2\delta+2} n + 4p^{2\delta+1} t + \frac{11p^{2\delta+2} - 5}{2}\right)
+\equiv 0 \pmod{16}.$$
+The divisions by $2$ are exact.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 14, eq. (119)
+and the unnumbered congruence after it (`integers-2024-A101-thm-14`). -/
+public theorem_wanted regularCubicOverlinedCount_sixteen_prime_mod_sixteen (p : ℕ)
+    [Fact p.Prime] (hp : 5 ≤ p) (hleg : legendreSym p (-2) = -1) (δ : ℕ) :
+    (∀ n : ℕ, regularCubicOverlinedCount 16 (4 * p ^ (2 * δ) * n + (11 * p ^ (2 * δ) - 5) / 2) ≡
+        8 * coeff n (𝔣 1 * 𝔣 32) [ZMOD 16]) ∧
+      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
+        regularCubicOverlinedCount 16 (4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t +
+          (11 * p ^ (2 * δ + 2) - 5) / 2) ≡ 0 [ZMOD 16]
+
+end
+
+end MetaMathlibExt

@@ -15,7 +15,7 @@ Conditional expectations of random variables that need not be integrable are gen
 ## Depends on
 
 - [Discrete-time utility maximization with utility on the whole real line](../utility-maximization-on-the-real-line/discrete-time-utility-maximization-problem.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 

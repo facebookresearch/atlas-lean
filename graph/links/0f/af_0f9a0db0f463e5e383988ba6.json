@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/capped-triangular-secant-bounds.md"}], "id": "af_0f9a0db0f463e5e383988ba6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.capped_triangular_secant_bounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-classes-and-proper-ideal-classes/lattice-of-tau-eq-inv-smul.md"}], "id": "af_9e4c1679a71910674fcaf015", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.lattice_ofTau_eq_inv_smul"}}]}

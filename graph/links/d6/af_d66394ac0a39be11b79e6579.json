@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/eilenberg-moore-algebras-of-an-idempotent-monad/fixed-point-inclusion.md"}], "id": "af_d66394ac0a39be11b79e6579", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.fixedPointInclusion"}}]}

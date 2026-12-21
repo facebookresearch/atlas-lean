@@ -5,7 +5,7 @@ geometrically connected fibres.
 
 ## Remarks
 
-[Abelian scheme](../abelian-scheme.md) defines abelian schemes without asking the group scheme to be commutative, after Mumford and Robert, and also defines their homomorphisms, abelian varieties and isogenies. Conrad defines an abelian scheme over $S$ as "a smooth proper $S$-group with connected (geometric) fibers" and adds: "The commutativity is automatic, but non-trivial; it rests on deformation-theoretic arguments given early in Chapter 6 of Mumford's GIT book" (Section 1, p. 1).
+[Abelian scheme](../abelian-scheme.md) defines abelian schemes without asking the group scheme to be commutative, after Mumford and Robert, and also defines their homomorphisms, abelian varieties and isogenies. Conrad defines an abelian scheme over $S$ to be a proper smooth $S$-group whose (geometric) fibers are connected, and adds that commutativity holds automatically, though not trivially, by arguments from deformation theory in the opening part of Chapter 6 of Mumford's GIT book (Section 1, p. 1).
 
 ## Sources
 

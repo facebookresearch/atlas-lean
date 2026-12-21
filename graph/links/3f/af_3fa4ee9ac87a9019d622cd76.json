@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/russo-seymour-welsh-theory/case-analysis-for-strip-crossings-pigeonhole-and/rsc-pigeonhole-cover.md"}], "id": "af_3fa4ee9ac87a9019d622cd76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.RSW.StripCases.rsc_pigeonhole_cover"}}]}

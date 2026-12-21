@@ -10,7 +10,7 @@ This is an internal direct product of Lie ideals. Each ideal $I$ of $\mathfrak g
 
 ## Depends on
 
-- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Ideal of a Lie algebra](../../lie-algebra-ideal.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
@@ -20,7 +20,7 @@ This is an internal direct product of Lie ideals. Each ideal $I$ of $\mathfrak g
 
 - [Invariance of trace forms and of the Killing form](../../killing-form-associative.md)
 - [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)
-- Cartan's criterion for solvability
+- [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
 - [Simple Lie algebra](../../simple-lie-algebra.md)
 - [Cartan's criterion for a zero solvable radical in characteristic zero](../../semisimplicity-criterion-killing.md)
 

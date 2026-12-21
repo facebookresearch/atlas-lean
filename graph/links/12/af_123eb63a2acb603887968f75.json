@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/code-time-eq-empty.md"}], "id": "af_123eb63a2acb603887968f75", "object": [{"location": {"declaration": "Cslib.Turing.Universal.codeTime_eq_empty"}}]}

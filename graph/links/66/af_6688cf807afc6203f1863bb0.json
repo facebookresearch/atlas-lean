@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/spanning-structures-in-random-graphs/long-path-proportion.md"}], "id": "af_6688cf807afc6203f1863bb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.RandomGraphLongPathErdosProblem900Wanted.longPathProportion"}}]}

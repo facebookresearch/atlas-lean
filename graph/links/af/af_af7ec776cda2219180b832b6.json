@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/cnf-sat-blast-system.md"}], "id": "af_af7ec776cda2219180b832b6", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.cnfSat_blastSystem"}}]}
