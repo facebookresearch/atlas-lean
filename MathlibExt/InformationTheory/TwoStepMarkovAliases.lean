@@ -19,8 +19,6 @@ Let $A,B>0$ be the observed two-step switching probabilities and $A+B\le1$.
 Write $t=\sqrt{1-A-B}$. The one-step switching probabilities are either $(A,B)/(1+t)$
 or $(A,B)/(1-t)$. The first pair always gives a stochastic kernel. The second does
 so exactly when $\max(A,B)\le 1-t$, and coincides with the first exactly at $A+B=1$.
-For any proposed one-step kernel the criterion below is necessary and sufficient, not
-merely a condition on its second eigenvalue.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §33.4 (mixing of Markov chains).
