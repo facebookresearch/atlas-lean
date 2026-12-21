@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/models-iff-language-le.md"}], "id": "af_ec80b5e1ad53b9702014f683", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.ModelChecking.models_iff_language_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/umlauf/exists-eq-append-pair.md"}], "id": "af_b4119e69cd2269c97f9f68a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombSAW.Umlauf.exists_eq_append_pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/kantorovich-inequality.md"}], "id": "af_28dd8e562f78a24014e2414c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.kantorovich_inequality"}}]}

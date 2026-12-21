@@ -34,6 +34,6 @@ $\mathrm{GL}_n(\mathbb{C})$, so the decomposition is the same for the groups.
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0, uses this result, for polynomial functions on matrices and for the groups
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, for polynomial functions on matrices and for the groups
   $\mathrm{GL}_m(\mathbb{C}) \times \mathrm{GL}_n(\mathbb{C})$ and $\mathrm{U}(m) \times \mathrm{U}(n)$,
   as `GlobalTheory.Published.GLHoweDuality`.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/direction-eq-zero-of-mem.md"}], "id": "af_8c13287243a2f29ebf887f02", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.direction_eq_zero_of_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/radial-flow-to-wells-well-sources-and-fractional/upwind-step-mem-icc.md"}], "id": "af_6626ce13bdeab159154f6e4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.upwindStep_mem_Icc"}}]}

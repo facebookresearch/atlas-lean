@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/chi-square-law-of-gaussian-projection-residuals/whitening.md"}], "id": "af_0670aff6800bfc6760c7f384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.whitening"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/norm-bergman-kernel.md"}], "id": "af_338ffa2ac0b4d7e3d3f2c12f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.norm_bergmanKernel"}}]}

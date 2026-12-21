@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/failure-probability-given-a-sensor-reading/sensor-reading.md"}], "id": "af_834bc28f41882ec2f8ad6986", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.sensorReading"}}]}

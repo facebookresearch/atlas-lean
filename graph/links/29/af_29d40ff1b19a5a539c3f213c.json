@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/language-of-nfa.md"}], "id": "af_29d40ff1b19a5a539c3f213c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AlternatingFinite.language_ofNFA"}}]}

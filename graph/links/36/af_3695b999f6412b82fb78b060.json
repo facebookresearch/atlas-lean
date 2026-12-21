@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/exact-up-to-iff-moments.md"}], "id": "af_3695b999f6412b82fb78b060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuadratureRule.exactUpTo_iff_moments"}}]}

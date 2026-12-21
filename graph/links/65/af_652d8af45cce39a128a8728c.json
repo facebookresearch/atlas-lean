@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/binary-counter/reset-to-list.md"}], "id": "af_652d8af45cce39a128a8728c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryCounter.reset_toList"}}]}

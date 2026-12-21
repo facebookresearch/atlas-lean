@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-partial-attachment-insert-pushout/insert-is-pushout.md"}], "id": "af_c8c916d03d6f75e22b4c5b6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FinitePartialAttachment.insert_isPushout"}}]}

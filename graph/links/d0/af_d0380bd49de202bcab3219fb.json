@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/homogeneous-entire-functions/homogeneous-entire-eval.md"}], "id": "af_d0380bd49de202bcab3219fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.homogeneousEntireEval"}}]}

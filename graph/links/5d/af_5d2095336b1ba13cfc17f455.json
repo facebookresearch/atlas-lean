@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/generation/is-countably-generated.md"}], "id": "af_5d2095336b1ba13cfc17f455", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.IsCountablyGenerated"}}]}

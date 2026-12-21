@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/potential-outcomes-and-causal-identification/pop-var-add-const.md"}], "id": "af_f5b42ac2a3db6c62a493278c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.popVar_add_const"}}]}

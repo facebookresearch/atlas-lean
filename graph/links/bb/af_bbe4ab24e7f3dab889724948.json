@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/truncation-error-of-discounted-cash-flow-streams/truncated-value-eq-present-value.md"}], "id": "af_bbe4ab24e7f3dab889724948", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DiscountedSum.truncatedValue_eq_presentValue"}}]}

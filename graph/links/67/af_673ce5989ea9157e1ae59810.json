@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-value-eq-primal-value-of-slater.md"}], "id": "af_673ce5989ea9157e1ae59810", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.dualValue_eq_primalValue_of_slater"}}]}

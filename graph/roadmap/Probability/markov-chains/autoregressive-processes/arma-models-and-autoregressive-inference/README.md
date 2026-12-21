@@ -1,0 +1,13 @@
+# ARMA models and autoregressive inference
+
+Wold decomposition, causality and invertibility of ARMA processes, asymptotics of Yule-Walker and least squares autoregressive estimators in stable, explosive and adaptive regimes, portmanteau tests and GARCH estimation.
+
+- [Asymptotic normality of the GARCH quasi-maximum likelihood estimator](asymptotic-normality-of-garch-qmle.md)
+- [Asymptotic normality of the Yule–Walker estimator](asymptotic-normality-of-the-yule-walker-estimator.md)
+- [Bartlett's formula for sample autocorrelations](bartlett-formula-for-sample-autocorrelations.md)
+- [Box–Pierce and Ljung–Box portmanteau asymptotics](box-pierce-ljung-box-portmanteau-asymptotics.md)
+- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Lai–Wei strong consistency of least squares in stochastic regression](lai-wei-strong-consistency-of-stochastic-regression.md)
+- [Mann–Wald asymptotics of least squares in stochastic difference equations](mann-wald-asymptotics-of-least-squares-autoregression.md)
+- [White–Anderson limit theorem for explosive autoregressions](white-anderson-limit-for-explosive-autoregressions.md)
+- [Wold decomposition of weakly stationary processes](wold-decomposition-of-stationary-processes.md)

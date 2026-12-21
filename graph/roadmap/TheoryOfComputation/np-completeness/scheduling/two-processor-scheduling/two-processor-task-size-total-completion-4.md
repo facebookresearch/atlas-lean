@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME
 - [TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME `P2|size_i|ΣC_i` belongs to NP](two-processor-task-size-total-completion-4-2.md)
 - [SAT reduces to TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME `P2|size_i|ΣC_i`](sat-dec-poly-many-one-red-two-processor-14.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

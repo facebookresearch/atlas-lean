@@ -10,7 +10,7 @@ $$
 \#\{b\in K:d_F(a,b)=2\}=2^{n-1}.
 $$
 
-These are counts of first inputs, not probabilities. Equivalently, cubing is almost perfect nonlinear in binary coordinates. Bijectivity is not a hypothesis or a conclusion; whether the power map permutes the field is a [separate criterion](../../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial-x-pow-iff-copr.md).
+These are counts of first inputs, not probabilities. Equivalently, cubing is almost perfect nonlinear in binary coordinates. Bijectivity is not a hypothesis or a conclusion; whether the power map permutes the field is a [separate criterion](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial-x-pow-iff-copr.md).
 
 ## Depends on
 

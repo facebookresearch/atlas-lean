@@ -4,7 +4,7 @@ A topological embedding of a finite simple graph in the Euclidean plane or real 
 
 ## Depends on
 
-- [Plane arc](../../../../GraphTheory/not-yet-classified/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md) for the Euclidean-plane case. The ambient surface can also be the real projective plane.
+- [Plane arc](../../../../GraphTheory/planar-graphs-and-minors/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md) for the Euclidean-plane case. The ambient surface can also be the real projective plane.
 
 ## Proof depends on
 

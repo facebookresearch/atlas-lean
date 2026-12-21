@@ -13,7 +13,6 @@ import pytest
 
 from literature_links import discovery
 
-from autoform_cli import debrief
 from autoform_cli.__main__ import main
 from autoform_cli.annotations import Drops, _annotations, _walk
 from autoform_cli.graph import UNREAD_FACTS, load_graph
@@ -690,10 +689,7 @@ def test_revisions_cover_the_annotations(tmp_path: Path) -> None:
     assert len({before[1], linked[1], edited[1], renamed[1], unusable[1]}) == 5
 
 
-def test_the_article_revision_covers_its_annotation_and_no_other_line(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # The project sits in a folder of its own, so the debrief store below is outside it.
+def test_the_article_revision_covers_its_annotation_and_no_other_line(tmp_path: Path) -> None:
     blueprint = _blueprint(
         tmp_path / "project",
         {"result": None, "other": None, "plain": "declaration: lemma", "bare": "declaration: lemma"},
@@ -722,16 +718,12 @@ def test_the_article_revision_covers_its_annotation_and_no_other_line(
     bare = hashlib.sha256((blueprint / "roadmap" / "bare.md").read_bytes()).hexdigest()
     assert before["bare"] == hashlib.sha256(f"autoform-article/v1\0{bare}{{}}".encode()).hexdigest()
     # Each command that reports the revision reports this one.
-    monkeypatch.delenv(debrief.DEBRIEF_DIR_ENV, raising=False)
-    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
-    entry, _ = debrief.record(blueprint, "result", '{"nothing_to_report": true}', phase="statement", worker_id="w1")
     projected = json.loads(load_runtime_graph(blueprint).to_json())["nodes"]
     assert {
         load_runtime_graph(blueprint).get("result").article_revision,
         next(node["article_revision"] for node in projected if node["id"] == "result"),
         work_context(blueprint, "result")[1].article_revision,
         {hit.node_id: hit.article_revision for hit in search_blueprint(blueprint, "result").hits}["result"],
-        entry.article_revision,
     } == {edited["result"]}
 
 

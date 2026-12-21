@@ -67,7 +67,8 @@ This node is still to be broken down. A good expansion states and links:
 - [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the decompositions
   $A''$ and $A'''$
 - [Stable Faltings height](../stable-faltings-height/faltings-height.md), for $M$ and $P$
-- [Zarhin's trick](../zarhin-trick.md), for the principal polarizations of $Z(C)$ and $Z(C')$
+- [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), for the principal polarizations of $Z(C)$ and $Z(C')$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 
 ## Proof depends on
 

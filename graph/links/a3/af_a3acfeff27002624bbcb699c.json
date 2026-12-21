@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/is-poly-time-reduction.md"}], "id": "af_a3acfeff27002624bbcb699c", "object": [{"location": {"declaration": "Cslib.Complexity.Host.isPolyTime_reduction"}}]}

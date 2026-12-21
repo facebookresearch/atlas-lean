@@ -25,8 +25,8 @@ The menus for the low items, the high items and each bundle act on disjoint item
 ## Proof depends on
 
 - [Selling disjoint groups of items with separate menus](selling-disjoint-groups-with-separate-menus.md)
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
-- [Variance of a finite sum](../../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Variance of a finite sum](../../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
 
 ## Sources
 

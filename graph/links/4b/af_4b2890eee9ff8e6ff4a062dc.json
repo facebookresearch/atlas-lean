@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/lift-link-path.md"}], "id": "af_4b2890eee9ff8e6ff4a062dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.IsFacetAdjacent.lift_link_path"}}]}

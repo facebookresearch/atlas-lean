@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/enhanced-perf-kmodels/is-exact-perfect-map.md"}], "id": "af_522ce2fbbf601c565a46b2eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EnhancedPerfKModels.IsExactPerfectMap"}}]}

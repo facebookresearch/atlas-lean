@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/ball-tree/search-eq-filter.md"}], "id": "af_c960d15213a0441681615bf8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BallTree.search_eq_filter"}}]}

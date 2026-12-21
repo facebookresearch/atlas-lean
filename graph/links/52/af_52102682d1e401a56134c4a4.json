@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-pair-sequence/reduced-relative-singular-boundary.md"}], "id": "af_52102682d1e401a56134c4a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.reducedRelativeSingularBoundary"}}]}

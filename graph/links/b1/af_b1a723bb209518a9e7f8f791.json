@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/eq-adjoin-of-finrank-eq-two.md"}], "id": "af_b1a723bb209518a9e7f8f791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.eq_adjoin_of_finrank_eq_two"}}]}

@@ -12,7 +12,7 @@ Let $(x(t),y(t))$ be a solution on an interval $I$ of a strictly cooperative $C^
 
 - [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Positive derivative at a point: $f$ is below $f(x_0)$ just left and above it just right](../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/eventually-lt-of-has-deriv-at-pos.md)
-- [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/eq-on-maximal-mintegral-curve.md)
+- [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
 
 ## Sources
 

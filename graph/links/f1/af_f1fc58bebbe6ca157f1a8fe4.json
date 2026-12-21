@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/distribution-sensitive-bst-bounds/bottom-up-search.md"}], "id": "af_f1fc58bebbe6ca157f1a8fe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.bottomUpSearch"}}]}

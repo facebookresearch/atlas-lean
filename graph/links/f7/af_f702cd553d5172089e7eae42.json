@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/oeis-a180017/digit-sum-differences-recur.md"}], "id": "af_f702cd553d5172089e7eae42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA180017Wanted.digitSumDifferencesRecur"}}]}

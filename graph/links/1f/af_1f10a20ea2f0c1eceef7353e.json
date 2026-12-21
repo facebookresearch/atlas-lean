@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/erdos-problem434/ncard-unrepresentable.md"}], "id": "af_1f10a20ea2f0c1eceef7353e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem434Wanted.ncardUnrepresentable"}}]}

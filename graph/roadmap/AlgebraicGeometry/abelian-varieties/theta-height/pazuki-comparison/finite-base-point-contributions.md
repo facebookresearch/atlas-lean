@@ -62,11 +62,11 @@ with $n = r^2$.
   for item 3
 - [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for the
   model with $\overline{\mathcal{L}}^{\otimes r^2}$ (Remark 3.5)
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\rho(L) = 1$
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $\rho(L) = 1$
   and $\rho(L^{\otimes r^2}) = r^{2g}$ by Riemann–Roch
 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Proposition 5.3, p. 40, with its proof and footnote (3),
-  p. 40; the numbering agrees with arXiv:0907.1458v2.
+  p. 40; the numbering agrees with arXiv:0907.1458v2. (not read; unverified)
