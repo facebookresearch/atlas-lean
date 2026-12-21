@@ -24,8 +24,9 @@ of conductor `n`) and `𝒩ₙ = 𝒩 ∩ 𝒪ₙ`.
 * `NumberField.RingOfIntegers.comap_order_quotient_ringEquiv_zmod_and_mul_eq_span`:
   `𝒪ₙ ⧸ 𝒩ₙ ≃+* ℤ ⧸ N ℤ`, and `𝒩ₙ J = N 𝒪ₙ` for an ideal `J` of `𝒪ₙ`, so `𝒩ₙ` is invertible.
 * `NumberField.RingOfIntegers.heegner_isogeny_conductor_isAddCyclic_ker`: for an imaginary
-  quadratic `K` with complex embedding `σ` and for `n ≠ 0`, the images `σ(𝒪ₙ)` and `σ(𝒩ₙ⁻¹)` are
-  lattices in `ℂ`, `σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)` is cyclic of order `N`, and the map
+  quadratic `K` with complex embedding `σ` and for `n ≠ 0` (here `N ≠ 0` follows from
+  cyclicity), the images `σ(𝒪ₙ)` and `σ(𝒩ₙ⁻¹)` are lattices in `ℂ`, `σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)` is
+  cyclic of order `N`, and the map
   `ℂ / σ(𝒪ₙ) → ℂ / σ(𝒩ₙ⁻¹)` is onto with kernel cyclic of order `N`: the cyclic `N`-isogeny that
   defines the Heegner point `xₙ` on `X₀(N)`.
 
@@ -201,13 +202,14 @@ theorem comap_order_quotient_ringEquiv_zmod_and_mul_eq_span {n N : ℕ} (hN : N 
 
 /-- **The Heegner isogeny of conductor `n` is cyclic of degree `N`.** Let `K ⊂ ℂ` be an imaginary
 quadratic field, embedded by `σ : K →+* ℂ`, let `𝒩` be an ideal of `𝓞 K` with `𝓞 K ⧸ 𝒩` cyclic
-of order `N ≠ 0`, and let `n ≠ 0` be prime to `N`. Let `𝒪ₙ = ℤ + n 𝓞 K` (the subring `R` of
+of order `N`, and let `n ≠ 0` be prime to `N`. Let `𝒪ₙ = ℤ + n 𝓞 K` (the subring `R` of
 `𝓞 K`, viewed in `K` as the `ℤ`-submodule `O`), let `𝒩ₙ = 𝒩 ∩ 𝒪ₙ`, and let
 `𝒩ₙ⁻¹ = {x ∈ K : x 𝒩ₙ ⊆ 𝒪ₙ}` (`Ninv`, the quotient `O / 𝒩ₙ` of `ℤ`-submodules of `K`). Then
 `σ(𝒪ₙ)` and `σ(𝒩ₙ⁻¹)` are lattices in `ℂ` (discrete `ℤ`-submodules spanning `ℂ` over `ℝ`) with
 `σ(𝒪ₙ) ⊆ σ(𝒩ₙ⁻¹)`, the quotient `σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)` is cyclic of order `N`, and the map
 `ℂ / σ(𝒪ₙ) → ℂ / σ(𝒩ₙ⁻¹)` induced by the identity of `ℂ` is surjective with kernel
-`σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)`, cyclic of order `N`.
+`σ(𝒩ₙ⁻¹) / σ(𝒪ₙ)`, cyclic of order `N`. Cyclicity forces `N ≠ 0`: `𝓞 K` has rank two, so
+`𝒩 ≠ 0` and `𝓞 K ⧸ 𝒩` is finite. The source assumes `N ≠ 0`; this is derived here.
 
 As for `n = 1` (`NumberField.FractionalIdeal.heegner_isogeny_isAddCyclic_ker`), the isogeny
 `ℂ/𝒪ₙ → ℂ/𝒩ₙ⁻¹` is stated as this surjective homomorphism of quotient groups with finite cyclic
@@ -221,7 +223,7 @@ arithmetic* (Durham, 1989), London Math. Soc. Lecture Note Ser. 153, Cambridge U
 N-isogeny to $\mathbb{C}/\mathcal{N}_n^{-1}$) defines a complex point $x_n$ on $X_0(N)$."); the
 proof is written out here. -/
 theorem heegner_isogeny_conductor_isAddCyclic_ker [IsTotallyComplex K]
-    (hK : Module.finrank ℚ K = 2) (σ : K →+* ℂ) {n N : ℕ} (hn : n ≠ 0) (hN : N ≠ 0)
+    (hK : Module.finrank ℚ K = 2) (σ : K →+* ℂ) {n N : ℕ} (hn : n ≠ 0)
     (hnN : n.Coprime N) {𝒩 : Ideal (𝓞 K)} (hcyc : IsAddCyclic (𝓞 K ⧸ 𝒩))
     (hcard : Nat.card (𝓞 K ⧸ 𝒩) = N) {R : Subring (𝓞 K)}
     (hR : (R : Set (𝓞 K)) = {x | ∃ (a : ℤ) (y : 𝓞 K), x = a + n * y}) :
@@ -237,6 +239,25 @@ theorem heegner_isogeny_conductor_isAddCyclic_ker [IsTotallyComplex K]
       IsAddCyclic (LinearMap.ker (L₀.mapQ L₁ LinearMap.id h)) ∧
       Nat.card (LinearMap.ker (L₀.mapQ L₁ LinearMap.id h)) = N := by
   intro ι O Ninv L₀ L₁
+  -- Cyclicity forces `N ≠ 0`: `𝓞 K` has rank two, so it is not cyclic, hence `𝒩 ≠ ⊥`, and a
+  -- nonzero ideal has finite index.
+  have hN : N ≠ 0 := by
+    have h𝒩 : 𝒩 ≠ ⊥ := by
+      rintro rfl
+      have : IsAddCyclic (𝓞 K) :=
+        isAddCyclic_of_surjective (RingEquiv.quotientBot (𝓞 K)).toAddMonoidHom
+          (RingEquiv.quotientBot (𝓞 K)).surjective
+      obtain ⟨g, hg⟩ := IsAddCyclic.exists_generator (α := 𝓞 K)
+      have htop : Submodule.span ℤ ({g} : Set (𝓞 K)) = ⊤ := by
+        rw [eq_top_iff]
+        intro x _
+        obtain ⟨m, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp (hg x)
+        exact Submodule.smul_mem _ m (Submodule.subset_span rfl)
+      have h1 := finrank_span_le_card ({g} : Set (𝓞 K)) (R := ℤ)
+      rw [htop, finrank_top, RingOfIntegers.rank, hK] at h1
+      simp at h1
+    rw [← hcard, ← Submodule.cardQuot_apply, ← Ideal.absNorm_apply]
+    exact fun h => h𝒩 (Ideal.absNorm_eq_zero_iff.mp h)
   obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hnN
   have huvK : (u : K) * n + (v : K) * N = 1 := by
     have := congrArg (Int.cast : ℤ → K) huv
