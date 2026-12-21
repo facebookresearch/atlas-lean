@@ -265,3 +265,31 @@ example : ducciMaxLength 6 6 = 3 := by
   change ducciMaxLength 6 6 = max (ducciMaxLength 2 6) (ducciMaxLength 3 6) at h
   rw [ducciMaxLength_two_six, ducciMaxLength_three_six] at h
   exact h
+
+-- The cyclic shift reads each coordinate from the next one, wrapping around at the end.
+example : ducciShift 5 3 ![1, 2, 3] = ![2, 3, 1] := by
+  decide
+
+-- Its square reads two places ahead.
+example : (ducciShift 5 3 ^ 2) ![1, 2, 3] = ![3, 1, 2] := by
+  funext i
+  rw [ducciShift_pow_apply]
+  fin_cases i <;> rfl
+
+-- Every multiple of the length is the identity.
+example (x : Fin 4 → ZMod 6) : (ducciShift 6 4 ^ 8) x = x := by
+  rw [show 8 = 4 * 2 from rfl, pow_mul, ducciShift_pow_length, one_pow]
+  rfl
+
+-- Reducing the basic sequence modulo six to modulo two gives the basic sequence modulo two.
+example (r : ℕ) (i : Fin 4) :
+    ZMod.castHom (show 2 ∣ 6 by decide) (ZMod 2) ((ducciMap 6 4)^[r] (ducciBasic 6 4) i) =
+      (ducciMap 2 4)^[r] (ducciBasic 2 4) i :=
+  map_iterate_ducciBasic _ r i
+
+-- Two iterates agree modulo six exactly when they agree modulo two and modulo three.
+example (a b : ℕ) :
+    (ducciMap 6 4)^[a] (ducciBasic 6 4) = (ducciMap 6 4)^[b] (ducciBasic 6 4) ↔
+      (ducciMap 2 4)^[a] (ducciBasic 2 4) = (ducciMap 2 4)^[b] (ducciBasic 2 4) ∧
+        (ducciMap 3 4)^[a] (ducciBasic 3 4) = (ducciMap 3 4)^[b] (ducciBasic 3 4) :=
+  ducci_iterate_eq_mul_iff (p := 2) (d := 3) (by decide)
