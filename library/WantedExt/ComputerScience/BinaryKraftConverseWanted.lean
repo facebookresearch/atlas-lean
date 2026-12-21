@@ -26,7 +26,7 @@ at that depth of the binary tree. The examples below compute this code for the l
 
 ## References
 
-* D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*
+* D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms* (not read; unverified)
 -/
 
 @[expose] public section
@@ -54,7 +54,7 @@ below no earlier codeword.
 Sources:
 - D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
   University Press 2003, online version 7.2 of March 28, 2005, §5.2, p. 95, and the solution to
-  Exercise 5.14, pp. 104–105. Section 5.2 states that codeword lengths
+  Exercise 5.14, pp. 104–105 (not read; unverified). Section 5.2 states that codeword lengths
   satisfying the Kraft inequality are the lengths of a prefix code, attributes this to Kraft, and
   sets its proof as Exercise 5.14. Its solution buys codewords in order of increasing length,
   starting from one side of the "codeword supermarket" of Figure 5.8 and taking each time the
@@ -65,7 +65,7 @@ Sources:
   are extensions made here, not cases taken from the source.
 - L. G. Kraft, *A Device for Quantizing, Grouping, and Coding Amplitude-Modulated Pulses*, MS
   thesis, Massachusetts Institute of Technology, 1949 (not read; unverified), to which MacKay
-  (§5.2, p. 95) attributes the converse. -/
+  (§5.2, p. 95) (not read; unverified) attributes the converse. -/
 theorem_wanted binary_kraft_converse {n : ℕ} (ℓ : Fin n → ℕ) :
     let digits : ℝ → ℕ → List Bool := fun x l =>
       (List.range l).map fun m => decide (⌊(2 : ℝ) ^ (m + 1) * x⌋ % 2 = 1)
