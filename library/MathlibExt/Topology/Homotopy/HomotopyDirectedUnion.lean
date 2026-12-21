@@ -28,10 +28,10 @@ variable {X : Type (max u v)} [TopologicalSpace X] {ι : Type v} [Preorder ι] (
 /-- **The path-component diagram of an increasing family of subspaces.**
 Its objects are sets of path components and its transitions are induced by the given inclusions.
 
-Source: Derived here for the degree-zero case of J. P. May,
-*A Concise Course in Algebraic Topology*
-([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-author's revised online edition, Chapter 9, §4, final lemma on p. 67. -/
+Source: Derived here for the degree-zero case of J. P. May, *A Concise Course in Algebraic Topology*
+([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)), University of
+Chicago Press (1999); page numbers of the author's undated revised online edition, Chapter 9, §4,
+final lemma on p. 67. -/
 @[expose]
 public def componentDiagram : ι ⥤ Type (max u v) :=
   TopCat.subspaceDiagram (X := TopCat.of X) S ⋙ zerothHomotopyFunctor
@@ -47,11 +47,10 @@ variable (x : X) (hx : ∀ i, x ∈ S i)
 Regard each subspace as pointed at the given point of the ambient space. Order relations
 act by inclusions preserving precisely that point.
 
-Source: Follows the based sequence in J. P. May,
-*A Concise Course in Algebraic Topology*
-([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-author's revised online edition, Chapter 9, §4, final lemma on p. 67;
-directed index sets are treated here. -/
+Source: Follows the based sequence in J. P. May, *A Concise Course in Algebraic Topology*
+([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)), University of
+Chicago Press (1999); page numbers of the author's undated revised online edition, Chapter 9, §4,
+final lemma on p. 67; directed index sets are treated here. -/
 @[expose]
 public def basedStages : ι ⥤ PointedTopCat.{max u v} where
   obj i := Under.mk (TopCat.ofHom (ContinuousMap.const PUnit (⟨x, hx i⟩ : S i)))
@@ -85,10 +84,10 @@ For an increasing directed family of subspaces capturing every compact subset, t
 canonical map from the direct limit of the sets of path components to the path components
 of the ambient space is an isomorphism. No common basepoint or separation hypothesis is needed.
 
-Source: Derived from the compact tests in J. P. May,
-*A Concise Course in Algebraic Topology*
-([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-author's revised online edition, Chapter 9, §4, final lemma on p. 67. -/
+Source: Derived from the compact tests in J. P. May, *A Concise Course in Algebraic Topology*
+([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)), University of
+Chicago Press (1999); page numbers of the author's undated revised online edition, Chapter 9, §4,
+final lemma on p. 67. -/
 public def components : colimit (componentDiagram S) ≅ ZerothHomotopy X :=
   (colimit.isColimit _).coconePointUniqueUpToIso (zeroColimit S cap)
 
@@ -122,10 +121,10 @@ family of based subspaces, the inclusions induce a group isomorphism from the di
 limit of their homotopy groups to the ambient homotopy group in every positive degree.
 This includes the generally nonabelian first homotopy group.
 
-Source: Derived from the sequential comparison in J. P. May,
-*A Concise Course in Algebraic Topology*
-([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-author's revised online edition, Chapter 9, §4, final lemma on p. 67. -/
+Source: Derived from the sequential comparison in J. P. May, *A Concise Course in Algebraic
+Topology* ([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
+University of Chicago Press (1999); page numbers of the author's undated revised online edition,
+Chapter 9, §4, final lemma on p. 67. -/
 public def groups (k : ℕ) : GrpCat.FilteredColimits.colimit.{v, u}
     (basedStages S x hx ⋙ PointedTopCat.homotopyGroupFunctor k) ≅
     GrpCat.of (π_ (k + 1) X x) :=
@@ -145,10 +144,9 @@ space, they have a common basepoint, and they induce the weak topology on the un
 canonical comparison is an isomorphism of sets for path components and of groups in every
 positive degree. On each stage it is induced by the actual inclusion.
 
-Source: Follows J. P. May, *A Concise Course in Algebraic Topology*,
-author's revised online edition,
-Chapter 9, §4, final lemma on p. 67
-([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
+Source: Follows J. P. May, *A Concise Course in Algebraic Topology*, University of Chicago Press
+(1999); page numbers of the author's undated revised online edition, Chapter 9, §4, final lemma on
+p. 67 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem sequential {Z : Type u} [TopologicalSpace Z] [T1Space Z] (S : ℕ →o Set Z)
     (cover : ⋃ i, S i = univ) (weak : IsCoherentWith (range S)) (z : Z) (hz : ∀ i, z ∈ S i) :
     (∃ e : colimit (componentDiagram S) ≅ ZerothHomotopy Z, ∀ i a,

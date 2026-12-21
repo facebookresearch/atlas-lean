@@ -66,9 +66,10 @@ containing zero. Their topology does not test the circle topology. The direct li
 first homotopy groups is trivial, although the first homotopy group of the circle is infinite
 cyclic. A set-theoretic increasing cover, even by closed subspaces, is not enough.
 
-Source: Derived here to distinguish the weak-topology hypothesis in J. P. May,
-*A Concise Course in Algebraic Topology*, author's revised online edition,
-Chapter 9, §4, p. 67 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
+Source: Derived here to distinguish the weak-topology hypothesis in J. P. May, *A Concise Course in
+Algebraic Topology*, University of Chicago Press (1999); page numbers of the author's undated
+revised online edition, Chapter 9, §4, p. 67
+([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem closed_arcs : ∃ (S : ℕ →o Set (AddCircle (1 : ℝ))) (hx : ∀ i, (0 : AddCircle
     (1 : ℝ)) ∈ S i),
     (⋃ i, S i) = univ ∧ (∀ i, IsClosed (S i) ∧ IsCompact (S i) ∧ ContractibleSpace (S i) ∧

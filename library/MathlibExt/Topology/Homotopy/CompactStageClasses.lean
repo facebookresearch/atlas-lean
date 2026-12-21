@@ -29,11 +29,10 @@ variable {X ι : Type*} [TopologicalSpace X]
 An increasing sequence of subspaces covers a $T_1$ space and tests its topology by restriction.
 Every compact subset lies in one stage, whether or not the stages themselves are compact or open.
 
-Source: Follows the compact-image argument of J. P. May,
-*A Concise Course in Algebraic Topology*
-([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-author's revised online edition, Chapter 9, §4, final lemma on p. 67.
-The $T_1$ weak-topology formulation is derived here. -/
+Source: Follows the compact-image argument of J. P. May, *A Concise Course in Algebraic Topology*
+([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)), University of
+Chicago Press (1999); page numbers of the author's undated revised online edition, Chapter 9, §4,
+final lemma on p. 67. The $T_1$ weak-topology formulation is derived here. -/
 public theorem capture [T1Space X] (S : ℕ →o Set X) (cover : ⋃ n, S n = univ)
     (weak : IsCoherentWith (range S)) (K : Set X) (hK : IsCompact K) : ∃ n, K ⊆ S n := by
   classical
@@ -59,10 +58,10 @@ Suppose subspaces containing a common marked point capture every compact subset.
 based cubical homotopy class in their union comes from a single stage. This includes the
 empty coordinate set, where the classes describe path components.
 
-Source: Derived from the representative argument in J. P. May,
-*A Concise Course in Algebraic Topology*
-([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-author's revised online edition, Chapter 9, §4, final lemma on p. 67. -/
+Source: Derived from the representative argument in J. P. May, *A Concise Course in Algebraic
+Topology* ([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
+University of Chicago Press (1999); page numbers of the author's undated revised online edition,
+Chapter 9, §4, final lemma on p. 67. -/
 public theorem represented (S : ι → Set X) (x : X) (hx : ∀ i, x ∈ S i) (N : Type*) (cap :
     ∀ K : Set X, IsCompact K → ∃ i, K ⊆ S i)
     (a : HomotopyGroup N X x) : ∃ i, ∃ b : HomotopyGroup N (S i) ⟨x, hx i⟩,
@@ -81,10 +80,10 @@ classes from possibly different stages agree after ambient inclusion exactly whe
 images already agree in one common later stage. A nullhomotopy need not fit in either
 original stage.
 
-Source: Derived here from the compact tests in J. P. May,
-*A Concise Course in Algebraic Topology*
-([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)),
-author's revised online edition, Chapter 9, §4, final lemma on p. 67. -/
+Source: Derived here from the compact tests in J. P. May, *A Concise Course in Algebraic Topology*
+([author’s PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)), University of
+Chicago Press (1999); page numbers of the author's undated revised online edition, Chapter 9, §4,
+final lemma on p. 67. -/
 public theorem eventually_eq [IsDirectedOrder ι] (N : Type*)
     (cap : ∀ K : Set X, IsCompact K → ∃ i, K ⊆ S i) {i j : ι}
     (a : HomotopyGroup N (S i) ⟨x, hx i⟩) (b : HomotopyGroup N (S j) ⟨x, hx j⟩) :
