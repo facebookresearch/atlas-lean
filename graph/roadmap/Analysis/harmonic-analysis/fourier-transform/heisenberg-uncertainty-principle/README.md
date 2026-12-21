@@ -6,6 +6,7 @@
 - [Heisenberg's uncertainty principle in Fourier form](heisenberg-uncertainty-fourier.md)
 - [Equality in one coordinate of Fourier uncertainty](equality-in-one-coordinate-of-fourier-uncertainty.md)
 - [Heisenberg's uncertainty principle about an arbitrary center](heisenberg-uncertainty-shifted.md)
+- [When a chirped Gaussian attains minimum Fourier uncertainty](focusing-time-of-a-chirped-gaussian-wave-packet.md)
 - [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md)
 - [Heisenberg uncertainty principle](integral-sq-mul-norm-sq-mul-integral-sq.md)
 - [Sharp uncertainty bounds in each of the four Fourier eigenspaces](sharp-uncertainty-in-fourier-eigenspaces.md)
