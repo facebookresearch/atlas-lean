@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/curve-integral-dslope-of-not-mem.md"}], "id": "af_353cc95badd6f783c4b1fd89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.curveIntegral_dslope_of_notMem"}}]}

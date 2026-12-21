@@ -28,4 +28,4 @@ Softmax policies and the natural policy gradient iteration, which for softmax po
 
 ## Related topics
 
-- [Hedge algorithm](../../online-learning-and-boosting/hedge-algorithm/README.md)
+- [Hedge algorithm](../../online-learning-and-boosting/prediction-with-expert-advice/hedge-algorithm/README.md)

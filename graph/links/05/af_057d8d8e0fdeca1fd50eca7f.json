@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/test-function-pullbacks/affine-precomp-clm-apply-2.md"}], "id": "af_057d8d8e0fdeca1fd50eca7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TestFunction.affinePrecompCLM_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/simplicial-bar-resolutions-of-a-comonad/resolution-bar-degeneracy-zero.md"}], "id": "af_86c03f6a2bbe973d5fdf0eec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.resolutionBar_degeneracy_zero"}}]}

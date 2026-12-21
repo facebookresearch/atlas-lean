@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/finite-path-lengths.md"}], "id": "af_ed8c82c010010f41ab679e98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.POAGapHeuristic.finite_pathLengths"}}]}

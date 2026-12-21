@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/bool-semiring.md"}], "id": "af_660fce7c4357ee12aa4611d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BucketEliminationCSP.BoolSemiring"}}]}

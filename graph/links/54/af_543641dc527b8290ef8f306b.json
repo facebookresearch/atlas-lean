@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/dynamic-information-flow/no-sensitive-upgrade-monitoring.md"}], "id": "af_543641dc527b8290ef8f306b", "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.UniversalLabelling.universalLabellingSemantics"}}]}

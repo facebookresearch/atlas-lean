@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/tilted-rate-eq-zero-iff.md"}], "id": "af_577a0ba78eb9baef4c94a8ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.tiltedRate_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-accepts-halts.md"}], "id": "af_b827be544d5cb4f3459120a0", "object": [{"location": {"declaration": "Cslib.Decidability.manyOneReducible_accepts_halts"}}]}

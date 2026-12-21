@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/slice-sites-and-their-categories-of-sheaves/lift-op.md"}], "id": "af_9c0f90dc1ce7cce978497220", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Elements.liftOp"}}]}

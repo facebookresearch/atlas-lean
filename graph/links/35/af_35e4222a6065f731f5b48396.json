@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/factorial-prime-power-comparison/pow-factorization-factorial-le-pow-iff-e.md"}], "id": "af_35e4222a6065f731f5b48396", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.pow_factorization_factorial_le_pow_iff_exists"}}]}

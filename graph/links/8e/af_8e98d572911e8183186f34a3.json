@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/exists-code-empty.md"}], "id": "af_8e98d572911e8183186f34a3", "object": [{"location": {"declaration": "Cslib.Decidability.exists_code_empty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/ifft-time-le.md"}], "id": "af_ae73ff5bf5b0411a5e6e6c67", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.ifft_time_le"}}]}

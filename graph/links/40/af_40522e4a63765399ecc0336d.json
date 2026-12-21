@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/duration-and-convexity/macaulay-duration.md"}], "id": "af_40522e4a63765399ecc0336d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.macaulayDuration"}}]}

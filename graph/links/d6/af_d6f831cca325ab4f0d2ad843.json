@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/inv-sqrt-three-lt-of-critical.md"}], "id": "af_d6f831cca325ab4f0d2ad843", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQAux.inv_sqrt_three_lt_of_critical"}}]}

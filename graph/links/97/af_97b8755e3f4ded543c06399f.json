@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/norm-bergman-eval-le.md"}], "id": "af_97b8755e3f4ded543c06399f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.norm_bergmanEval_le"}}]}
