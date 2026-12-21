@@ -16,7 +16,7 @@ When $R = \infty$, the conditions $|z - z_0| < R$ and $r < R$ hold for every $z$
 ## Proof depends on
 
 - [Convergence at one point gives absolute convergence on the smaller disc](absolute-convergence-inside-a-point-of-convergence.md)
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
 
 ## Expansion
 

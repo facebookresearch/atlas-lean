@@ -10,7 +10,7 @@ in the complex variable $z$: its terms are the functions $z \mapsto c_k (z - z_0
 
 ## Depends on
 
-- [Convergence of a series in order](../../convergence/riemann-rearrangement-theorem/ordered-has-sum.md): convergence of the real series of absolute values through its partial sums.
+- [Convergence of a series in order](../../convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md): convergence of the real series of absolute values through its partial sums.
 
 ## Proof depends on
 

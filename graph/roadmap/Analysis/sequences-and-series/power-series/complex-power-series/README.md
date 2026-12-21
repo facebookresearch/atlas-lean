@@ -16,7 +16,7 @@ Power series $\sum_{k \ge 0} c_k (z - z_0)^k$ in one complex variable: the radiu
 
 ## Related topics
 
-- [Root test](../../convergence/root-test/README.md)
-- [Normal convergence of series of functions](../../convergence/normal-convergence-of-series-of-functions/README.md)
+- [Root test](../../convergence/convergence-tests/root-test/README.md)
+- [Normal convergence of series of functions](../../convergence/uniform-convergence/normal-convergence-of-series-of-functions/README.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): the opposite direction, from holomorphy to a particular convergent expansion.
 - [Contour integrals and antiderivatives](../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/README.md)
