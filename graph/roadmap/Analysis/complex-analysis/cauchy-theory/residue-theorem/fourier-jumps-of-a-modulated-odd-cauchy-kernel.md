@@ -34,4 +34,8 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=206), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The three transforms are posed as an exercise in the Problems to §§5.1–5.2, Problem 3(b,e,f), printed p. 196. For symmetric versus independent cutoffs of improper integrals see Appendix 5.1.B, pp. 183–184. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=206), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The three transforms are posed as an exercise in the Problems to §§5.1–5.2, Problem 3(b,e,f), printed p. 196. For symmetric versus independent cutoffs of improper integrals see Appendix 5.1.B, pp. 183–184.
+
+- A. Erdélyi (ed.), W. Magnus, F. Oberhettinger and F. G. Tricomi, *Tables of Integral Transforms*, Vol. I, McGraw–Hill (1954): §2.2(15), p. 65, for the unmodulated sine transform; §2.6(25), p. 81, for cosine modulation; §1.6(3), p. 19, for sine modulation. These entries give the displayed transforms away from exceptional frequencies after adjusting for parity and normalization.
+
+The main result here concerns the exceptional-frequency values, one-sided convergence, midpoint values and the square-integrable transform. The main result is derived here.
