@@ -424,7 +424,7 @@ lemma zeroExcitation_ratio_example :
 
 /-! ## E. Combined relations -/
 
-/-- Headline correctness: for `L, C, omega, Z0 > 0` with `beta = omega * sqrt(L * C)` and
+/-- Headline correctness: for `L, C, Z0 > 0` and real `omega` with `beta = omega * sqrt(L * C)` and
 `Z0 = sqrt(L / C)`, the speed and impedance relations hold, the
 phasor telegrapher equations for both voltage and current hold at
 every position, the load relations imply the
@@ -432,7 +432,7 @@ multiplicative reflection relation, and nonzero excitation alone gives
 both the denominator guard `ZL + Z0 != 0` (`load_sum_ne_zero`) and the
 divided formula. -/
 theorem lineWaveTerminationRelations (Aplus Aminus ZL : ℂ) (L C ω Z0 β : ℝ)
-    (hL : 0 < L) (hC : 0 < C) (hω : 0 < ω) (hZ0 : 0 < Z0)
+    (hL : 0 < L) (hC : 0 < C) (hZ0 : 0 < Z0)
     (hβ : β = phaseConstant L C ω) (hZ : Z0 = characteristicImpedance L C) :
     waveSpeed L C * Real.sqrt (L * C) = 1 ∧
       characteristicImpedance L C ^ 2 = L / C ∧

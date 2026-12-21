@@ -15,7 +15,7 @@ open Real
 -- With `α = 2` and `β = 3` the positive root of `X² - 2X - 3` is `3`, so `M - 2 √M ≤ 3` gives
 -- `M ≤ 9`.
 example (M : ℝ) (hM : 0 ≤ M) (h : M - 2 * √M ≤ 3) : M ≤ 9 := by
-  have key := GaudronRemond.le_of_sub_mul_sqrt_le (by norm_num) (by norm_num) hM h
+  have key := GaudronRemond.le_of_sub_mul_sqrt_le (by norm_num) hM h
   have hs : √(1 + (2 : ℝ) ^ 2 / (4 * 3)) = 2 / √3 := by
     rw [show (1 : ℝ) + 2 ^ 2 / (4 * 3) = 4 / 3 by norm_num, sqrt_div (by norm_num),
       show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]

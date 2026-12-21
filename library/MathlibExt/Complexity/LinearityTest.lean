@@ -420,7 +420,7 @@ theorem blr_complete (a : Fin n → ZMod 2) :
 probability at least `1 - ε`, then `f` is `ε`-close to some
 linear function. -/
 theorem blr_soundness (f : (Fin n → ZMod 2) → ZMod 2) (ε : ℝ)
-    (hε : 0 ≤ ε) (h : 1 - ε ≤ acceptProb f) :
+    (h : 1 - ε ≤ acceptProb f) :
     ∃ a, disagreeProb f (linFun a) ≤ ε := by
   have hNpos : (0:ℝ) < (Fintype.card (Fin n → ZMod 2) : ℝ) :=
     Nat.cast_pos.mpr Fintype.card_pos
