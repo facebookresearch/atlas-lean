@@ -26,16 +26,13 @@ open Finset Filter Topology
 
 private def block (k : ℕ) (f : ℕ → ℝ) (n : ℕ) := ∑ i∈range k,f (n+i)
 
-/-- **Stationary age and residual mass in a pair of unequal inspection bins.**
-Let $p_n$ be the mass of a renewal gap of length $n+1$. Each feasible pair of exact
-age and residual counts summing to $n$ contributes that same mass before normalization.
-Bin the age by width $d$ and the residual by width $d+1$. The cell starting at age $i d$
-and residual $j(d+1)$ has the following unnormalized mass. Dividing by the mean gap
-length, when it is positive and finite, supplies the joint probability table.
+/-- **A cell of the double block sum of a sequence.**
+For a width $d$ and a real sequence $p$, the cell with indices $i,j$ is
+$\sum_{x<d}\sum_{y<d+1}p_{id+j(d+1)+x+y}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan studies independent observations. The binned stationary
-renewal table is constructed here. -/
+§2.2.3, Theorem 2.21, p. 22. Vadhan studies independent observations. The double block sum
+is defined here. -/
 def cell (d : ℕ) (p : ℕ → ℝ) (i j : ℕ) :=
   ∑ x∈range d,∑ y∈range (d+1),p (i*d+j*(d+1)+x+y)
 
@@ -70,18 +67,17 @@ private theorem decay_block (k : ℕ) (f : ℕ → ℝ) (h : Tendsto f atTop (�
   change Tendsto (fun n ↦ ∑ i∈range k,f (n+i)) atTop (𝓝 0)
   simpa using tendsto_finsetSum (a:=fun _ : ℕ ↦ (0:ℝ)) (range k) (fun i _ ↦ each i)
 
-/-- **Independent unequal-width inspection bins force a delayed geometric recurrence.**
-The observer sees only stationary age bins of width $d≥2$ and residual bins of width
-$d+1$. Assume their joint table factors, expressed by the first-row and first-column
-cross identities, with nonzero initial cell. Let $M=d(d+1)$. From index $d(d-1)$ on,
-advancing the gap mass by $M$ multiplies it by a single factor read from the table.
-No independence of the exact age and residual, or even of either unbinned coordinate,
-is assumed. The algebra permits any real mass sequence tending to zero; it need not
-be normalized. No recurrence is claimed below the stated starting index.
+/-- **Cross identities of unequal-width block sums force a delayed geometric recurrence.**
+Let $d\ge2$ and let $p$ be a real sequence tending to zero, with `cell d p 0 0` nonzero.
+Assume the first-row and first-column cross identities
+$\mathrm{cell}(i,j)\,\mathrm{cell}(0,0)=\mathrm{cell}(i,0)\,\mathrm{cell}(0,j)$ for all
+$i,j$. Let $M=d(d+1)$. Then for every $n\ge d(d-1)$,
+$p_{n+M}=\frac{\mathrm{cell}(0,d)}{\mathrm{cell}(0,0)}\,p_n$. The sequence need not be
+nonnegative or normalized. No recurrence is claimed below the stated starting index.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent observations. The tail restriction
-imposed by two mismatched inspection resolutions is proved here. -/
+§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent observations. The recurrence
+forced by the cross identities is proved here. -/
 theorem tail (d : ℕ) (hd : 2 ≤ d) (p : ℕ → ℝ) (decay : Tendsto p atTop (𝓝 0))
     (nz : cell d p 0 0 ≠ 0) (ind : ∀ i j, cell d p i j * cell d p 0 0 = cell d p i 0 * cell d p
         0 j) :
