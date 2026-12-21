@@ -50,7 +50,9 @@ private abbrev Changes := List (ℕ × ℕ)
 
 /-! ### Framed permutations -/
 
-private def order {n : ℕ} (σ : Equiv.Perm (Fin n)) : List Bool :=
+-- The values of a permutation of `Fin n`, in order, as a list of frames. Shared with other
+-- consecutive-ones verifiers.
+@[no_expose] def order {n : ℕ} (σ : Equiv.Perm (Fin n)) : List Bool :=
   ((List.ofFn fun j => encodeNat (σ j).val).map delimit).flatten
 
 -- Only the two index lists in the certificate have to be canonical. Otherwise the same
@@ -58,10 +60,11 @@ private def order {n : ℕ} (σ : Equiv.Perm (Fin n)) : List Bool :=
 private def indexOk (N a : List Bool) : Bool :=
   decide (a.getLast? ≠ some false) && decide (decodeNat a < decodeNat N)
 
-private def isOrder (N xs : List Bool) : Bool :=
+-- Whether `xs` is `order σ` for a permutation `σ` of `Fin (decodeNat N)` (`isOrder_iff`).
+@[no_expose] def isOrder (N xs : List Bool) : Bool :=
   frameCountEq N xs && allF indexOk N xs && FrameCount.countCheck false xs [true, true]
 
-private theorem isOrder_iff {N xs : List Bool} {n : ℕ} (hn : decodeNat N = n) :
+theorem isOrder_iff {N xs : List Bool} {n : ℕ} (hn : decodeNat N = n) :
     isOrder N xs = true ↔ ∃ σ : Equiv.Perm (Fin n), xs = order σ := by
   constructor
   · intro h
@@ -128,7 +131,7 @@ private theorem at_order {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) :
   rw [frameAt, order, undelimitBlocks_flatten_delimit]
   simp [decode_encodeNat, List.getD_eq_getElem?_getD]
 
-private theorem polyOrder {d xs : List Bool → List Bool} (hd : IsPolyTime d)
+theorem polyOrder {d xs : List Bool → List Bool} (hd : IsPolyTime d)
     (hxs : IsPolyTime xs) : IsPolyTime fun s => isOrder (d s) (xs s) := by
   have hlast (a : List Bool) (q : Option Bool) :
       scan (fun _ b => (some b, [])) (fun t => [decide (t ≠ some false)]) q a =
@@ -148,7 +151,9 @@ private theorem polyOrder {d xs : List Bool → List Bool} (hd : IsPolyTime d)
 
 /-! ### Reading the augmented matrix -/
 
-private def filled (i : Instance) (d : Changes) (r : Fin i.2.1.length) (c : Fin i.1) : Bool :=
+-- The matrix `A` with the cells listed in `d` set to one.
+def filled (i : ConsecutiveOnesMatrixAugmentationInstance) (d : List (ℕ × ℕ))
+    (r : Fin i.2.1.length) (c : Fin i.1) : Bool :=
   entry i r c || d.contains (r.val, c.val)
 
 -- The context carries the column permutation, the original row, its index and the changes.
@@ -179,7 +184,8 @@ private def rowCheck (s r : List Bool) : Bool :=
   let U := firstFrame (afterFrame s)
   allF leftEnd (rowData U (frameAt r (firstFrame s)) r (afterFrame (afterFrame s))) U
 
-private def grid (A R U D : List Bool) : Bool :=
+-- Every row of `filled` has consecutive ones in the column order `U` (`grid_iff`).
+@[no_expose] def grid (A R U D : List Bool) : Bool :=
   allF rowCheck (delimit A ++ (delimit U ++ D)) R
 
 private theorem cell_eq {i : Instance} {A D : List Bool} {d : Changes}
@@ -206,8 +212,9 @@ private theorem cell_eq {i : Instance} {A D : List Bool} {d : Changes}
     Option.some.inj hb', Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Prod.mk.injEq]
   simp only [eq_comm]
 
-private theorem grid_iff {i : Instance} {A D : List Bool} {d : Changes}
-    (hw : WellFormed i) (hA : bitDecode A = some i.2.1) (hD : bitDecode D = some d)
+theorem grid_iff {i : ConsecutiveOnesMatrixAugmentationInstance} {A D : List Bool}
+    {d : List (ℕ × ℕ)} (hw : WellFormed i) (hA : bitDecode A = some i.2.1)
+    (hD : bitDecode D = some d)
     (ρ : Equiv.Perm (Fin i.2.1.length)) (σ : Equiv.Perm (Fin i.1)) :
     grid A (order ρ) (order σ) D = true ↔
       ∀ (r : Fin i.2.1.length) (x y z : Fin i.1), x ≤ y → y ≤ z →
@@ -230,7 +237,7 @@ private theorem polyCell {s j : List Bool → List Bool} (hs : IsPolyTime s) (hj
       (combine Bool.and (polyNatEq (F.comp F) (T.comp F)) (polyNatEq (F.comp T) (T.comp T)))
       (polyPack (hrd.comp F) hc) (hrd.comp T))
 
-private theorem polyGrid {A R U D : List Bool → List Bool} (hA : IsPolyTime A)
+theorem polyGrid {A R U D : List Bool → List Bool} (hA : IsPolyTime A)
     (hR : IsPolyTime R) (hU : IsPolyTime U) (hD : IsPolyTime D) :
     IsPolyTime fun s => grid (A s) (R s) (U s) (D s) := by
   have F := polyFirstFrame
@@ -344,7 +351,7 @@ private def pack {n : ℕ} (σ : Equiv.Perm (Fin n)) (d : Changes) (rows : ℕ) 
   delimit (encodeNat rows) ++ (delimit (order (Equiv.refl (Fin rows))) ++
     (delimit (order σ) ++ bitEncode d))
 
-private theorem length_order {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+theorem length_order {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (order σ).length ≤ n * (2 * n + 1) := by
   have he : order σ = bitEncode (List.ofFn fun j => (σ j).val) := by
     change order σ = (((List.ofFn fun j => (σ j).val).map bitEncode).map delimit).flatten
