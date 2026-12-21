@@ -31,7 +31,7 @@ Let $u$ be uniform on $[0,1]$. The centered unit-step rounding error is $e(u)=1/
 A second input differing by fractional step $r\in[0,1]$ has error $e(u+r)$ with wraparound.
 The individual error means vanish and both second moments are $1/12$. Their covariance is
 $1/12-r(1-r)/2$ and the mean squared error of their average is $1/12-r(1-r)/4$.
-Thus the errors need not be independent, and the unique minimizing offset is half a step.
+Thus the unique minimizing offset is half a step.
 The integrals over the two arcs below implement the wrap at $u=1-r$; endpoints have zero mass.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
