@@ -75,10 +75,11 @@ theorem common_shift {I : Type*} [Fintype I] (K : Set (I → ℝ)) (a b p x y : 
     (mul_nonneg (ha i).le (sq_nonneg _)))).resolve_left (ha i).ne'
   exact sub_eq_zero.mp (by simpa using z)
 
-/-- **Sharpness on two parallel routes.** With unit demand and unit slopes, tolling only the
-second route by $t∈[0,1]$ changes its equilibrium load from $1/2$ to $(1-t)/2$. Both flows
-satisfy the exact variational inequalities over the full feasible simplex. The displacement
-sum and the work of the toll change are both $t²/2$.
+/-- **Sharpness on two parallel routes.** With unit demand, two delays $\ell_i(u)=u$ (unit
+slopes, zero intercepts) and zero initial tolls, tolling only the second route by $t∈[0,1]$
+changes its equilibrium load from $1/2$ to $(1-t)/2$. Both flows satisfy the exact variational
+inequalities over the full feasible simplex. The displacement sum and the work of the toll change
+are both $t²/2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 8.1.7, p. 152, concerns equilibrium flows.
