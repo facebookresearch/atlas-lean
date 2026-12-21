@@ -122,18 +122,15 @@ end Glynn
 
 open Glynn in
 /-- **Glynn's sign formula for the permanent.**
-For an $m\times m$ matrix $A$ of positive order, choose signs $\delta_i\in\{-1,1\}$ with
-$\delta_1=1$. Then $2^{m-1}\operatorname{per}(A)$ is the sum of
+Let $A$ be a square matrix of order $m \ge 1$ over a commutative ring. Choose signs
+$\delta_i\in\{-1,1\}$ with $\delta_1=1$. Then $2^{m-1}\operatorname{per}(A)$ is the sum of
 $(\prod_i\delta_i)\prod_j(\sum_i\delta_i A_{ij})$ over the $2^{m-1}$ choices. In Lean,
 $m=n+1$ and the $n$ remaining signs are indexed by Boolean labels. Labels are counted even
 when $1=-1$ in the entry ring.
 
-Source: stated in P. Clifford and R. Clifford, *The Classical Complexity of Boson Sampling*,
-Proceedings of the Twenty-Ninth Annual ACM-SIAM Symposium on Discrete Algorithms (2018),
-146–155 (https://doi.org/10.1137/1.9781611975031.10), read in arXiv:1706.01260v1,
-Eq. (1), p. 4 (https://arxiv.org/pdf/1706.01260v1#page=4), attributing the formula for complex
-matrices to D. G. Glynn (2010); Glynn's paper was not read. The division-free identity for an
-arbitrary commutative ring is proved here. -/
+Source: [P. Clifford and R. Clifford, *The Classical Complexity of Boson Sampling*
+(Eq. (1), p. 4)][clifford2017bosonv1]. They attribute the complex formula to Glynn (2010), whose
+paper was not read here. The division-free extension to commutative rings is proved here. -/
 theorem permanent_glynn_sign_formula {R : Type*} [CommRing R] {n : ℕ}
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     (2 : R) ^ n * A.permanent = ∑ b : Fin n → Bool,
