@@ -61,7 +61,7 @@ private lemma norm_sq_lt {q : ℂ} (h : ‖q‖ < 1) : ‖q ^ 2‖ < 1 := by
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) h two_ne_zero
 
-private lemma euler_ne {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
+public lemma euler_ne {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
   rw [eulerFunction_eq_tprod h]
   simp_rw [sub_eq_add_neg]
   apply tprod_one_add_ne_zero_of_summable
