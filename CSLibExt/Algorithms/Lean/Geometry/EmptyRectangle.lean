@@ -73,8 +73,9 @@ rational coordinates. Compare its width times height, not its perimeter or count
 coordinate-grid cells. `none` denotes malformed bounds, not an obstacle on a boundary.
 
 Source: strip solver developed here for T. M. Chan, *Faster Algorithms for Largest
-Empty Rectangles and Boxes*, §1, p. 1, https://arxiv.org/abs/2103.08043v1 (problem
-statement only; the faster algorithm in that paper is not used). -/
+Empty Rectangles and Boxes*, arXiv:2103.08043v1 (2021), §1, p. 1,
+https://arxiv.org/abs/2103.08043v1 (problem statement only; the faster algorithm in that paper
+is not used). -/
 def largest (B : Frame ℚ) (P : Finset (ℚ × ℚ)) : Option (Frame ℚ) :=
   if B.1.1 ≤ B.1.2 ∧ B.2.1 ≤ B.2.2 then
     ((seed B)::(slabs B P).filterMap (stripWinner B P)).minOn? key

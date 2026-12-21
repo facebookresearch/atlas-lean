@@ -28,7 +28,9 @@ open Finset AxisRectangle
 of supplied points falling in the horizontal extent of the box. Points outside the
 vertical extent may contribute extra coordinates but never a false obstruction.
 
-Source: coordinate-strip enumeration developed here for Chan's planar problem. -/
+Source: coordinate-strip enumeration developed here for the planar problem of T. M. Chan,
+*Faster Algorithms for Largest Empty Rectangles and Boxes*, arXiv:2103.08043v1 (2021), §1,
+p. 1. -/
 def columns (B : Frame ℚ) (P : Finset (ℚ × ℚ)) : Finset ℚ :=
   {B.1.1,B.1.2} ∪ (P.image Prod.fst).filter (fun u => B.1.1 ≤ u ∧ u ≤ B.1.2)
 

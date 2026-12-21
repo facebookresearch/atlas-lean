@@ -19,7 +19,8 @@ import Mathlib.Tactic.Linarith
 A rectangle is a pair of axis intervals, first horizontal and then vertical. Its four
 coordinates are retained even for zero area. Containment refers to the closed bounding
 box; emptiness excludes only points in the *open* interior. This is the planar model in
-T. M. Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*, §1, p. 1.
+T. M. Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*, arXiv:2103.08043v1 (2021),
+§1, p. 1.
 -/
 
 @[expose] public section
@@ -30,7 +31,7 @@ the second `(bottom,top)`. The representation can store a raw input with reverse
 `Ordered` separates such inputs from actual rectangles.
 
 Source: coordinate representation here of the axis-parallel rectangles in T. M. Chan,
-*Faster Algorithms for Largest Empty Rectangles and Boxes*, §1, p. 1,
+*Faster Algorithms for Largest Empty Rectangles and Boxes*, arXiv:2103.08043v1 (2021), §1, p. 1,
 https://arxiv.org/abs/2103.08043v1. -/
 abbrev Frame (α : Type*) := (α × α) × (α × α)
 
@@ -42,22 +43,25 @@ def Ordered {α : Type*} [LE α] (R : Frame α) := R.1.1 ≤ R.1.2 ∧ R.2.1 ≤
 /-- **Endpoint containment of an inner rectangle in an outer rectangle.** For ordered
 sides this is ordinary inclusion of the closed rectangles.
 
-Source: coordinate inequalities for the bounding-box condition in Chan, §1, p. 1. -/
+Source: coordinate inequalities for the bounding-box condition in T. M. Chan, *Faster
+Algorithms for Largest Empty Rectangles and Boxes*, arXiv:2103.08043v1 (2021), §1, p. 1. -/
 def Encloses {α : Type*} [LE α] (B R : Frame α) :=
   B.1.1 ≤ R.1.1 ∧ R.1.2 ≤ B.1.2 ∧ B.2.1 ≤ R.2.1 ∧ R.2.2 ≤ B.2.2
 
 /-- **A point lies strictly inside both axis intervals.** No obstacle situated on a
 side or at a corner is in this set, and a zero-width or zero-height rectangle has none.
 
-Source: Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*, §1, p. 1,
-https://arxiv.org/abs/2103.08043v1; only the problem definition is used. -/
+Source: T. M. Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*,
+arXiv:2103.08043v1 (2021), §1, p. 1, https://arxiv.org/abs/2103.08043v1; only the problem
+definition is used. -/
 def Inside {α : Type*} [LT α] (R : Frame α) (p : α × α) :=
   R.1.1 < p.1 ∧ p.1 < R.1.2 ∧ R.2.1 < p.2 ∧ p.2 < R.2.2
 
 /-- **Area of an ordered rectangle**, as width times height, with its sign unsimplified
 on raw malformed coordinates. Only ordered rectangles are compared in the optimization.
 
-Source: planar area objective of Chan, §1, p. 1. -/
+Source: planar area objective of T. M. Chan, *Faster Algorithms for Largest Empty Rectangles
+and Boxes*, arXiv:2103.08043v1 (2021), §1, p. 1. -/
 def area {α : Type*} [Sub α] [Mul α] (R : Frame α) := (R.1.2-R.1.1)*(R.2.2-R.2.1)
 
 /-- **Real rectangle given by four rational coordinates.** This is the embedding used
@@ -70,8 +74,9 @@ def lift (R : Frame ℚ) : Frame ℝ := (((R.1.1 : ℝ),R.1.2),((R.2.1 : ℝ),R.
 interior tests are on the original points; points outside or on the bounding box do not
 need any perturbation or general-position convention.
 
-Source: Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*, §1, p. 1,
-https://arxiv.org/abs/2103.08043v1; rational input and degeneracies are handled here. -/
+Source: T. M. Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*,
+arXiv:2103.08043v1 (2021), §1, p. 1, https://arxiv.org/abs/2103.08043v1; rational input and
+degeneracies are handled here. -/
 def Feasible (B : Frame ℚ) (P : Finset (ℚ × ℚ)) (R : Frame ℝ) :=
   Ordered R ∧ Encloses (lift B) R ∧ ∀ p ∈ P, ¬Inside R ((p.1 : ℝ),(p.2 : ℝ))
 

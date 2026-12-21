@@ -29,8 +29,8 @@ some scanned rational rectangle contains it. This includes competitors with irra
 does not require unique abscissas, unique ordinates or points in general position.
 
 Source: rational rounding and consecutive-level argument proved here for the planar
-problem in T. M. Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*, §1,
-p. 1, https://arxiv.org/abs/2103.08043v1. -/
+problem in T. M. Chan, *Faster Algorithms for Largest Empty Rectangles and Boxes*,
+arXiv:2103.08043v1 (2021), §1, p. 1, https://arxiv.org/abs/2103.08043v1. -/
 theorem strip_complete {B P R} (ok : Feasible B P R) (width : R.1.1 < R.1.2)
     (height : R.2.1 < R.2.2) : ∃ l ∈ columns B P, ∃ r ∈ columns B P, l < r ∧
       ∃ T ∈ strip B P l r, Encloses (lift T) R := by
