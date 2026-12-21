@@ -348,8 +348,7 @@ public theorem exists_list_commuting_squareZero_prod_iff (T : End K V) (k : ℕ)
 /-- **Maximum number of commuting square-zero factors of a nonzero square-zero map.**
 For a nonzero square-zero endomorphism of a finite-dimensional space over a field, the greatest
 positive number of pairwise commuting square-zero factors is the integer base-two logarithm of
-$\lfloor\dim V/\operatorname{rank}(T)\rfloor$. Zero is excluded: it has factorizations of every
-positive length.
+$\lfloor\dim V/\operatorname{rank}(T)\rfloor$. Zero is excluded.
 
 Source: Derived here from the preceding rank criterion. For the matrix criterion with at least
 two factors see D. Kokol Bukovšek, T. Košir, N. Novak and P. Oblak, *Products of commuting
