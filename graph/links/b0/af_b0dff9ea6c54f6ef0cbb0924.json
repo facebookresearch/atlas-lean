@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/infinite-tree-automata-model/is-recognizable.md"}], "id": "af_b0dff9ea6c54f6ef0cbb0924", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TreeAutomata.IsRecognizable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/scaled.md"}], "id": "af_167c99f2c50b4edace177b4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNLLN.scaled"}}]}

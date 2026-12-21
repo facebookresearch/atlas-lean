@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/integral-fargues-fontaine-models/frobenius.md"}], "id": "af_6d1eee8fe1e7a732bde7976b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IntegralFarguesFontaineModels.frobenius"}}]}

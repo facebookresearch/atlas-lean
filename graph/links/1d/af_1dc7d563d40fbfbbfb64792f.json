@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/lehmer-pierce-realizability/is-realizable-of-forall-is-locally-reali.md"}], "id": "af_1dc7d563d40fbfbbfb64792f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isRealizable_of_forall_isLocallyRealizableAt"}}]}

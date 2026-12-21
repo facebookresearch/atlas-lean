@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/non-unital-commutative/forgetful-functor.md"}], "id": "af_26dd526f5870eb1db5f9d3bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCommCStarAlgCat.forgetfulFunctor"}}]}

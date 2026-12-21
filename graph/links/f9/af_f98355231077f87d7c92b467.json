@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/is-simple-small-voter-game.md"}], "id": "af_f98355231077f87d7c92b467", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVotingVariants.isSimple_smallVoterGame"}}]}

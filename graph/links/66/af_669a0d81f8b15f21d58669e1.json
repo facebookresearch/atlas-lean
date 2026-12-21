@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/alaei-v-sub-alaei-q-nonneg.md"}], "id": "af_669a0d81f8b15f21d58669e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.alaeiV_sub_alaeiQ_nonneg"}}]}

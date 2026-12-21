@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/value-iteration/value-iteration-vec-get.md"}], "id": "af_86f93ca487b5107f9bb5c2e8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.valueIterationVec_get"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/horn-satisfiability/derive.md"}], "id": "af_b4321bededfce021139886de", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Horn.derive"}}]}

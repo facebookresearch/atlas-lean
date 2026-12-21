@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/recursive-least-squares/rls-error-sq-le-log-div-lambda-min.md"}], "id": "af_133df2baae4dba08d10517a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.RecursiveLeastSquaresWanted.rls_error_sq_le_log_div_lambdaMin"}}]}

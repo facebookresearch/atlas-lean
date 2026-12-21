@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/is-coarse-correlated-eq-empirical-iff.md"}], "id": "af_9d67e46f84e83c62d3edd50c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.isCoarseCorrelatedEq_empirical_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/bernoulli-function-along-streamline.md"}], "id": "af_4a33489e95f015b9d180258b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.bernoulliFunction_along_streamline"}}]}

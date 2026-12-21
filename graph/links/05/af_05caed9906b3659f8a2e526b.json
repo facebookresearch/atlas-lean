@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-contracting-homotopy-apply-cone-poi.md"}], "id": "af_05caed9906b3659f8a2e526b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneContractingHomotopy_apply_conePoint"}}]}

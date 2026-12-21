@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/phase-estimation-coefficient-bound/norm-one-sub-exp-ge.md"}], "id": "af_00a335f3603297e6eb4383b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PhaseEstimationAnalytic.norm_one_sub_exp_ge"}}]}

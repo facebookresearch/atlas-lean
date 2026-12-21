@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/one-period-binomial-pricing-by-replication/bond-holding.md"}], "id": "af_641a44592ab2fac86ebe46f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BinomialOneStepPricing.bondHolding"}}]}

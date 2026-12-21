@@ -12,14 +12,14 @@ Consequently, the simple $|S|$-regular Cayley graphs $\mathrm{Cay}(\mathrm{SL}_2
 
 ## Depends on
 
-- [Spectral expander](../../graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral expander](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 
 ## Proof depends on
 
 - [Non-concentration of random walks on proper subgroups of $\mathrm{SL}_2(\mathbb{F}_p)$](non-concentration-proper-subgroups-sl2.md)
 - [Bourgain–Gamburd $\ell^2$-flattening lemma in $\mathrm{SL}_2(\mathbb{F}_p)$](bourgain-gamburd-l2-flattening-lemma.md)
 - [Frobenius representation lower bound and quasirandomness of $\mathrm{SL}_2(\mathbb{F}_p)$](frobenius-quasirandomness-sl2.md)
-- [Spectral expander](../../graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral expander](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 
 ## Expansion
 
@@ -27,7 +27,7 @@ Decompose the Bourgain–Gamburd expansion machine into: (1) verifying distinctn
 
 ## Remarks
 
-Uniform spectral expansion implies rapid pseudorandom edge distribution via the [Expander mixing lemma](../../graph-families-and-operations/expander-graphs/expander-mixing-lemma.md).
+Uniform spectral expansion implies rapid pseudorandom edge distribution via the [Expander mixing lemma](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md).
 
 ## Sources
 

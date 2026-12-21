@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/twisted-convolution-and-regular-representations/convolution-add-right.md"}], "id": "af_15d657ab3042d94c8635ba71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HaarTwistedCore.convolution_add_right"}}]}

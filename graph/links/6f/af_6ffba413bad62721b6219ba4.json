@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/mean-variance-frontier/global-minimum-variance-portfolio.md"}], "id": "af_6ffba413bad62721b6219ba4", "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.MeanVariancePortfolio.global_min_variance_portfolio"}}]}

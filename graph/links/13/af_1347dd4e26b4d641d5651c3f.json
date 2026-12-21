@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-cat/left-unitor-eq-eq-to-iso.md"}], "id": "af_1347dd4e26b4d641d5651c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedCat.leftUnitor_eq_eqToIso"}}]}

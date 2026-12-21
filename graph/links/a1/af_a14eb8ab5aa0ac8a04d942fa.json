@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-mapping-spaces/endpoint-pair.md"}], "id": "af_a14eb8ab5aa0ac8a04d942fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityMappingSpaces.endpointPair"}}]}

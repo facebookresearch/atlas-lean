@@ -12,6 +12,7 @@ import { InlineMarkdown } from '../wiki/WikiMarkdown';
 import { stageOf } from '../wiki/wikiData';
 import wikiStyles from '../wiki/Wiki.module.css';
 import styles from './Search.module.css';
+import useSections from '../../sections';
 
 // Lean status as the data states it: the map's stages (named as on the wiki), and three facts
 // read from the Lean source: `theorem_wanted`, `sorry` and `@[deprecated]`.
@@ -117,6 +118,7 @@ export function DeclItem({ record, site }) {
 }
 
 export function GoalItem({ record, site }) {
+  const { has } = useSections();
   if (record.curated) {
     return (
       <li className={styles.item}>
@@ -139,7 +141,7 @@ export function GoalItem({ record, site }) {
       )}
       <Actions>
         <Link key="m" to={site.map(record.node)}>See it on the map</Link>
-        {record.lean[0] && <Link key="l" to={site.page('/build', record.lean[0])}>In Lean</Link>}
+        {record.lean[0] && has.build && <Link key="l" to={site.page('/build', record.lean[0])}>In Lean</Link>}
       </Actions>
     </li>
   );

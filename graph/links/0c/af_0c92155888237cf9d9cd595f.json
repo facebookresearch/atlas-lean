@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/digit-count-eq-count-add-of-digits-eq-ap.md"}], "id": "af_0c92155888237cf9d9cd595f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.digitCount_eq_count_add_of_digits_eq_append"}}]}

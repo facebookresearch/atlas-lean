@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/advanced-encryption-and-pairings/embedding-degree-and-pairing-attacks/embedding-degree.md"}], "id": "af_8b281730c713a240b8a8ea0d", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.EmbeddingDegree.embeddingDegree"}}]}

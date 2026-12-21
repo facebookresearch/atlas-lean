@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/operators-on-hilbert-tensor-products/star-map-lcompletion.md"}], "id": "af_2fd24dff780512369cf9e99f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.star_mapLCompletion"}}]}

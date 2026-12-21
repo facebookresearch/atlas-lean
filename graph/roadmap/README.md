@@ -1,4 +1,4 @@
-# The Graph of all Maths
+# The Graph of Mathematics
 
 ## Foundations & Logic
 
