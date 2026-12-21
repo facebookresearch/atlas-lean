@@ -272,9 +272,10 @@ positive barycentric coordinates. Radial normalization of the resulting signed v
 bijection from these data to the unit sphere. Both the signed face and the coordinates are
 unique, including when the sphere has dimension zero.
 
-Source: The sphere construction is posed as an exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 3, printed p. 131; the open-simplex condition is given on printed p. 103. -/
+Source: The sphere construction is posed as an exercise in A. Hatcher, [Algebraic
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3, printed
+p. 131 (not read; unverified); the open-simplex condition is given on printed p. 103
+(not read; unverified). -/
 lemma sphere_open_cells (n : ℕ) : Bijective (@openPoint n) :=
   ⟨Face.open_inj, Face.exists_open⟩
 
@@ -344,8 +345,8 @@ In a face with strictly increasing coordinate indices and one sign chosen per in
 sends the $i$th standard vertex to its specified positive or negative coordinate unit vector.
 
 Source: The prescribed vertices are part of the construction posed as an exercise in A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 3, printed p. 131. -/
+[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise
+3, printed p. 131 (not read; unverified). -/
 lemma axis_vertex (F : Face n k) (i : Ax k) :
     (F.chart (.single i)).val =
       (if F.negative i then -(EuclideanSpace.single (F.axes i) (1 : ℝ))
