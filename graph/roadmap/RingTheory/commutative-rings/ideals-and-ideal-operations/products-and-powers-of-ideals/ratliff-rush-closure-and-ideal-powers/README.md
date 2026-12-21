@@ -24,6 +24,7 @@ For an ideal containing a non-zero-divisor, the Ratliff–Rush closure is the la
 
 ## Limits of the closure properties
 
+- [Left ideals of the dual numbers over a division ring](dual-number-ideals.md)
 - [The colon union and eventual powers can differ without regularity](nilpotent-example.md)
 - [Ratliff–Rush closure need not preserve inclusion](failure-of-inclusion.md)
 - [A Ratliff–Rush closed ideal that is not integrally closed](closed-not-integrally-closed.md)
