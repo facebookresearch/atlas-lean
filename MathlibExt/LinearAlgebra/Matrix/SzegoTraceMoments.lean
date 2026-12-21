@@ -164,12 +164,11 @@ trace $\operatorname{tr}(T_n^k)/n$ tends to $(2\pi)^{-1}\int_0^{2\pi} f(\theta)^
 In particular this applies to real trigonometric polynomials and their Hermitian sections;
 the moment identity does not require the coefficients to have conjugate symmetry.
 
-Source: R. M. Gray, *Toeplitz and Circulant Matrices: A Review*, Foundations and Trends in
-Communications and Information Theory 2(3) (2006), 155–239, doi:10.1561/0100000006,
-§4.1, (4.5), (4.8), pp. 39–40 and §4.3, Theorem 4.1, (4.28), p. 47 of the author's copy
-(https://ee.stanford.edu/~gray/toeplitz.pdf). Gray presents the banded case of Szegő’s eigenvalue
-distribution theorem as a power-sum limit for positive exponents. We give its trace form; the
-zeroth moment is derived here. -/
+Gray presents the banded case of Szegő’s eigenvalue distribution theorem as a power-sum limit
+for positive exponents. We give its trace form; the zeroth moment is derived here.
+
+Source: [R. M. Gray, *Toeplitz and Circulant Matrices: A Review* (author's copy, §4.1, (4.5),
+(4.8), pp. 39–40 and §4.3, Theorem 4.1, (4.28), p. 47)][gray2006toeplitz]. -/
 theorem tendsto_normalized_trace_bandToeplitz_pow (a : ℤ →₀ ℂ) (k : ℕ) :
     Tendsto (fun n : ℕ ↦ (n : ℂ)⁻¹ * (bandToeplitz a n ^ k).trace) atTop
       (𝓝 ((2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π,
