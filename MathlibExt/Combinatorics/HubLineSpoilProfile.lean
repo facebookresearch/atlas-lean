@@ -30,10 +30,12 @@ variable {J : Type*} [Fintype J]
 subtract one from each requested line's error threshold, with the result truncated at
 zero. Otherwise all required corruptions must be private to that line.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.5.1, Theorem 7.42 and Algorithm 7.43, pp. 245–246. Vadhan restricts a word to lines through a
-target. This model counts errors on distinct off-center positions, with a separate bit for the
-shared center. -/
+Vadhan's Algorithm 7.43 samples a line through a target and queries it at nonzero parameters;
+this motivates the setting. The model here counts errors on distinct off-center positions, with
+a separate bit for the shared center, and is derived here.
+
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.5.1, Theorem 7.42 and Algorithm 7.43,
+pp. 245–246)][vadhan2012pseudorandomness]. -/
 def need (h : Bool) (t : ℕ) := t-h.toNat
 
 /-- **Least damage for prescribed line failures with a shared center.** Let there
@@ -44,10 +46,12 @@ budget is precisely their sum plus the shared-point charge. The constructed patt
 no private positions on other lines. Allowing either center decision takes the union of
 the two feasibility criteria, including impossible quotas or thresholds equal to zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.5.1, Theorem 7.42 and Algorithm 7.43, pp. 245–246. Vadhan studies a randomized line corrector.
-Here a failure means only that a supplied combinatorial error threshold is reached. Crossing it
-is not identified with actual decoder failure. -/
+Vadhan studies a randomized line corrector, which motivates the setting. The quota model and the
+budget criterion are derived here; the criterion concerns corruption counts, not the decoder's
+output: a failure means only that a supplied combinatorial error threshold is reached.
+
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.5.1, Theorem 7.42 and Algorithm 7.43,
+pp. 245–246)][vadhan2012pseudorandomness]. -/
 theorem profile (s t : J → ℕ) (T : Finset J) (b : ℕ) :
     let feasible := fun h : Bool ↦ (∀ j ∈ T,need h (t j) ≤ s j) ∧
       h.toNat+(∑ j ∈ T,need h (t j)) ≤ b
