@@ -345,7 +345,7 @@ theorem tendstoInDistribution_sqrt_smul_sub_of_score_sandwich
     hs_diff hM_meas hM_int hM hs_meas hs_sq hs_mean hs'_meas hs'_int
     (by rw [h_info]; exact hI.neg) hθ_meas hroot hcons hZ_meas (fun t => ?_)
   rw [covarianceOperator_map_eq_integral_rankOne hs_meas hs_sq,
-    sandwich_score_eq_inverse_fisherInformation h_info hI]
+    sandwich_score_eq_inverse_fisherInformation h_info]
   exact hZ t
 
 open MathlibExtTest.Probability.Statistics.VectorInference in
@@ -368,9 +368,7 @@ theorem hasLaw_inner_neg_inverse_apply_pE
   have h_info : ∫ x, fderiv ℝ (fun t => score pE t x) 0 ∂(lawOf (stdGaussian E) pE 0) =
       -fisherInformation (stdGaussian E) pE 0 := by
     rw [hD, fisherInformation_pE]; simp
-  have hI : IsUnit (fisherInformation (stdGaussian E) pE 0) := by
-    rw [fisherInformation_pE, ← ContinuousLinearMap.one_def]; exact isUnit_one
-  rw [← sandwich_score_eq_inverse_fisherInformation h_info hI]
+  rw [← sandwich_score_eq_inverse_fisherInformation h_info]
   refine hasLaw_inner_neg_inverse_apply_sandwich (by rw [score_pE_zero]; exact measurable_id)
     (memLp_score_pE.integrable_norm_pow two_ne_zero) _ (fun s => ?_) u
   have h := hasLaw_inner_id s
