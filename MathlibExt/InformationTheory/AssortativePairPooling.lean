@@ -25,8 +25,10 @@ compatible order. Swapping the partners of two distinct indices changes the expe
 by twice the product of their two signed probability differences.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, p. 13 (identification by binary questions).
-Proved here: the two-stage pooling cost, optimal matching and swap formula.
+of August 16, 2024, p. 13 (identification by binary questions). The optimal-matching clause and
+the tie clause are the rearrangement inequality and its equality case, as in Mathlib's
+`Monovary.sum_mul_comp_perm_le_sum_mul` and `Monovary.sum_mul_comp_perm_eq_sum_mul_iff`.
+Proved here: the two-stage pooling cost and the swap formula.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem assortative_pair_pooling {I : Type*} [Fintype I] [DecidableEq I]
     (a b : I → ℝ) (order : Monovary a b) :
