@@ -73,7 +73,7 @@ Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 Ja
 draft, §19.3.3, Definition 19.10, p. 391; Chapter 11, decision-tree model, p. 211,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The book defines the long code. The
 counting bound uses the leaf-counting argument of the book's decision-tree lower bounds
-(Chapter 11, p. 211; proof of Lemma 14.16, p. 261). -/
+(proof of Lemma 14.16, p. 261). -/
 theorem identification {X : Type*} [DecidableEq X] (t : Tree X) (S : Finset X) (k : Nat) :
     (S.filter (fun x => output t x=x)).card ≤ 2^(depth t) ∧
     depth (extract (List.range k) [])=k ∧ ∀ w : List Bool, w.length=k →
