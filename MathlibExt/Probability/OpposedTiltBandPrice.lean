@@ -15,9 +15,11 @@ import Mathlib.Tactic
 /-!
 # Joint odds price for opposite tilts of separated score bands
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses tail inequalities for independent observations. The
-two-sided reweighting comparison with unknown common mean is derived here.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §2.2.3, Theorem 2.21, p. 22. Vadhan discusses tail inequalities for
+independent observations. The two-sided reweighting comparison with unknown common mean is derived
+here.
 -/
 
 @[expose] public section
@@ -99,9 +101,11 @@ $(\cosh a/\cosh b)^2$, regardless of the common mean. The inequality below clear
 positive denominators. Equal splits between the two inner and the two outer endpoints
 attain it simultaneously. Scores may already incorporate an arbitrary positive tilt size.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses tail inequalities for independent observations. The
-joint odds loss from opposite exponential reweightings of separated scores is derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.2.3, Theorem 2.21, p. 22. Vadhan discusses tail inequalities
+for independent observations. The joint odds loss from opposite exponential reweightings of
+separated scores is derived here. -/
 theorem joint {I J : Type*} [Fintype I] [Fintype J] (p x : I → ℝ) (q y : J → ℝ)
     (a b m : ℝ) (ha : 0 < a) (ab : a < b) (pp : ∀ i, 0 ≤ p i) (pq : ∀ j, 0 ≤ q j)
     (sp : ∑ i, p i = 1) (sq : ∑ j, q j = 1) (mx : ∑ i, p i * x i = m) (my : ∑ j, q j * y j = m)
