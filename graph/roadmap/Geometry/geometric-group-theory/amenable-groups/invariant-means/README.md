@@ -4,6 +4,10 @@ These articles relate invariant means to the Følner condition and compare examp
 
 - [A finitely generated group admits a left-invariant mean if and only if it satisfies the Følner condition](invariant-means-and-the-folner-condition.md)
 - [Finite groups admit left-invariant means](finite-groups-admit-invariant-means.md)
+- [Extending a proper filter to an ultrafilter](extending-a-filter-to-an-ultrafilter.md)
+- [Ultrafilter convergence in a compact set](ultrafilter-convergence-in-a-compact-set.md)
+- [Symmetric integer intervals form a Følner sequence](symmetric-integer-intervals-are-folner.md)
+- [Finitely generated abelian groups admit left-invariant means](finitely-generated-abelian-invariant-means.md)
 - [Abelian groups admit left-invariant means](abelian-groups-admit-invariant-means.md)
 - [The free group of rank two admits no left-invariant mean](free-group-of-rank-two-admits-no-invariant-mean.md)
 - [Subgroups of groups with a left-invariant mean admit one](invariant-means-pass-to-subgroups.md)
@@ -15,3 +19,9 @@ These articles relate invariant means to the Følner condition and compare examp
 - [Pushing an invariant mean through a surjective homomorphism](map-of-surjective.md)
 - [Averaging over a finite group](of-fintype.md)
 - [The mean induced on a subgroup by right-coset representatives](of-subgroup.md)
+
+## Invariant means on abelian groups
+
+The integer example concerns averages of bounded functions over symmetric intervals. The general abelian case uses limits over finitely generated subgroups. For a related fixed-point result, see the [Markov–Kakutani theorem for norm-compact convex sets](../../../../Analysis/fixed-point-theory/markov-kakutani-common-fixed-point.md).
+
+A finitely additive probability on subsets and a mean on bounded functions are different objects. Mathlib's [`IsFoelner.amenable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Group/FoelnerFilter.lean#L196-L203) gives an invariant finitely additive probability on measurable sets for a group action with an invariant measure and a Følner family along a proper filter. One application is the translation action of a group on itself with counting measure on all subsets. The [comparison with the Følner condition](invariant-means-and-the-folner-condition.md) discusses the passage to a mean.
