@@ -20,7 +20,7 @@ on $C_L$ through its action on the idèles ($\sigma a$ has component $\sigma(a_w
 
 Part 1 comes from the cohomology sequence of $1 \to L^\times \to \mathbb{I}_L \to C_L \to 1$: the
 invariants of $L^\times$ and of $\mathbb{I}_L$ are $K^\times$ and the image of $\mathbb{I}_K$, and
-$H^1(G, L^\times) = 0$ by [Hilbert's Theorem 90](../../../../FieldTheory/galois-theory/multiplicative-hilbert-s-theorem-90.md) for the finite Galois extension $L/K$
+$H^1(G, L^\times) = 0$ by [Hilbert's Theorem 90](../../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md) for the finite Galois extension $L/K$
 (Milne, Proposition II.1.22). Part 3 follows from the snake lemma applied to the
 norm maps between the sequences $1 \to L^\times \to \mathbb{I}_L \to C_L \to 1$ and
 $1 \to K^\times \to \mathbb{I}_K \to C_K \to 1$.
@@ -31,7 +31,7 @@ $1 \to K^\times \to \mathbb{I}_K \to C_K \to 1$.
 
 ## Proof depends on
 
-- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/multiplicative-hilbert-s-theorem-90.md), for $H^1(G, L^\times) = 0$ in part 1
+- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md), for $H^1(G, L^\times) = 0$ in part 1
 - [Cohomology of the idèle group of a Galois extension](cohomology-of-the-idele-group.md), for the invariants $\mathbb{I}_L^G = \mathbb{I}_K$ (its part 1)
 
 ## Sources

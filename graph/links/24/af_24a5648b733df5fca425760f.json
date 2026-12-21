@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/size-eq-card-to-multiset.md"}], "id": "af_24a5648b733df5fca425760f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.size_eq_card_toMultiset"}}]}

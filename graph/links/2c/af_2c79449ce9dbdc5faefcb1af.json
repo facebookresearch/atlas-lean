@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/le-choose-mul-of-reachable.md"}], "id": "af_2c79449ce9dbdc5faefcb1af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.le_choose_mul_of_reachable"}}]}

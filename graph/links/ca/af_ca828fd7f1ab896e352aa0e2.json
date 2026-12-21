@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-regular-contraction/bar-obj-succ-forward.md"}], "id": "af_ca828fd7f1ab896e352aa0e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BarRegularContraction.barObjSuccForward"}}]}

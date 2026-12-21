@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/mean-and-asymptotic-normality-of-tajima-s-d/abs-tajima-d-le.md"}], "id": "af_d76f54ffa7e75904c5b9516f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.abs_tajimaD_le"}}]}

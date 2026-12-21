@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/eventual-ranges/eventual-ranges-inclusion-naturality.md"}], "id": "af_24f1295315126a05c8d7c2d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.eventualRangesInclusion_naturality"}}]}

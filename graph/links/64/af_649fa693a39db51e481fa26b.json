@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/cornacchia/cornacchia-two-squares-spec.md"}], "id": "af_649fa693a39db51e481fa26b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SumSquares.cornacchiaTwoSquares_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator-mul-right-eigen.md"}], "id": "af_bf4ef9506697e7eb9a191163", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanBlockCounting.blockCountingGenerator_mul_rightEigen"}}]}

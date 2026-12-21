@@ -13,7 +13,7 @@ Let $\zeta$ be a finite singularity of a branch of a complex algebraic function 
 ## Proof depends on
 
 - [Continuation away from exceptional values](continuation-off-exceptional-values.md)
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities/riemann-removable-singularity.md)
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Sources

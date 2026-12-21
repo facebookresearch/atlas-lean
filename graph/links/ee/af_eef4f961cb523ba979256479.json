@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/norm-sq-dirichlet-kernel-le-inv.md"}], "id": "af_eef4f961cb523ba979256479", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.norm_sq_dirichletKernel_le_inv"}}]}

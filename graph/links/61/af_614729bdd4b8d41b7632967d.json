@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/ones-complement-sum/swap-bytes.md"}], "id": "af_614729bdd4b8d41b7632967d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OnesComplement.swapBytes"}}]}

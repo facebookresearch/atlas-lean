@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/analytic-adic-spaces-and-their-torsors/affine-adic-spectra/is-continuous.md"}], "id": "af_59adcd0bd2ff16a75214dc45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineAdicSpectra.IsContinuous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/reed-solomon-burst-correction/touched-blocks.md"}], "id": "af_a52f473ed2f657a601b23f4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.touchedBlocks"}}]}

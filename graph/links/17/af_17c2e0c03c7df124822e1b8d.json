@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/manipulating-an-election/greedy-manipulation-sound.md"}], "id": "af_17c2e0c03c7df124822e1b8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.greedyManipulation_sound"}}]}

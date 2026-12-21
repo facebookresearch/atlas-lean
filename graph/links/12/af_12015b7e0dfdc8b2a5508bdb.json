@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/dialgebras-of-two-functors/comp.md"}], "id": "af_12015b7e0dfdc8b2a5508bdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Dialgebra.Hom.comp"}}]}

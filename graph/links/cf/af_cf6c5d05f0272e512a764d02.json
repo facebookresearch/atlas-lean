@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/k-mer-based-assembly-evaluation/completeness-mem-icc.md"}], "id": "af_cf6c5d05f0272e512a764d02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.KmerEvaluation.completeness_mem_Icc"}}]}

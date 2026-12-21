@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/is-linear-solution.md"}], "id": "af_6495f8db2d679656f0384530", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.LogisticDelayEpidemic.IsLinearSolution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/carry-wire-value.md"}], "id": "af_e111dc15b869924c3ee45d5e", "object": [{"location": {"declaration": "Cslib.Circuits.carryWire_value"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/crouzeix-constant/crouzeix-constant-is-least-holds.md"}], "id": "af_8da5c826aeb0f61f11d267de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CrouzeixConstantWanted.CrouzeixConstantIsLeast_holds"}}]}

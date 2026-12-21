@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/quasigeostrophic-energy-and-enstrophy/jacobian-eq-zero-of-x-derivs-eq-zero.md"}], "id": "af_9eb85717b5bb4b67cdcafc6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.jacobian_eq_zero_of_x_derivs_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/query-kind-bounded-sample-then.md"}], "id": "af_e390fedd7b514bdadad9e22d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.queryKindBounded_sampleThen"}}]}

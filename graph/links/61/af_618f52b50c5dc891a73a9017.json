@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/minimum-circuit-size-problem/is-formula.md"}], "id": "af_618f52b50c5dc891a73a9017", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CircuitComplexityWanted.IsFormula"}}]}

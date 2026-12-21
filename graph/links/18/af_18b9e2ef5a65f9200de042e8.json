@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/fixed-point-unique-gl.md"}], "id": "af_18b9e2ef5a65f9200de042e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Derivable.fixedPoint_unique_GL"}}]}

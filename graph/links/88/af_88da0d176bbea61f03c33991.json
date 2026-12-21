@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/semantics-of-key-blind-hash-games/win-prob-collision-game-map.md"}], "id": "af_88da0d176bbea61f03c33991", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.winProb_collisionGame_map"}}]}

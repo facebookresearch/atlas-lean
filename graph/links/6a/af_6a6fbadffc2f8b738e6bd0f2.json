@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-in-a-cost-annotated-programming/decides-comp-reduction.md"}], "id": "af_6a6fbadffc2f8b738e6bd0f2", "object": [{"location": {"declaration": "Cslib.TimeMComplexity.decides_comp_reduction"}}]}

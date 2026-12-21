@@ -19,10 +19,10 @@ Let $T$ be an invertible, bimeasurable, ergodic transformation preserving a prob
 ## Proof depends on
 
 - [Mixing of a probability system implies ergodicity](../mixing/ergodic.md)
-- [A finite stochastic matrix has a stationary probability distribution](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
+- [A finite stochastic matrix has a stationary probability distribution](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
 - [Extending consistent finite window laws to a two-sided path measure](../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
 - [Finite-window probabilities from the initial law and the transitions](../../../Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/markov-chain-finite-dimensional-distribu.md)
-- [Transition powers of a primitive finite Markov chain](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
+- [Transition powers of a primitive finite Markov chain](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
 
 ## Sources
 

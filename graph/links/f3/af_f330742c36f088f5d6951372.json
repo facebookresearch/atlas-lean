@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfsat.md"}], "id": "af_f330742c36f088f5d6951372", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNFSat"}}]}

@@ -12,3 +12,8 @@
 
 - [Euclidean Hausdorff measure as a multiple of `μH`](euclidean-hausdorff-measure-eq-smul-haus.md)
 - [Hausdorff measure on an inner product space](hausdorff-measure-eq-smul-volume-2.md)
+
+## Area of parametrized sets
+
+- [Area formula for locally Lipschitz maps](area-formula-for-locally-lipschitz-maps.md)
+- [Hausdorff measure on an embedded C¹ submanifold](hausdorff-measure-on-an-embedded-c1-submanifold.md)

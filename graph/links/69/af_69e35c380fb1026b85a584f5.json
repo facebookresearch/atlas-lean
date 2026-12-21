@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/eq-side-word-of-derives.md"}], "id": "af_69e35c380fb1026b85a584f5", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.eq_sideWord_of_derives"}}]}

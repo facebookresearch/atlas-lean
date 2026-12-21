@@ -11,4 +11,4 @@
 ## Related topics
 
 - [Untyped lambda terms for the CEK machine](../../../ComputerScience/programming-language-semantics/cek-machine/tm.md): the raw terms used here.
-- [β-substitution](../../../ComputerScience/type-systems-and-lambda-calculi/de-bruijn-and-locally-nameless-terms/instantiate.md): the top substitution used by beta reduction here.
+- [β-substitution](../../../ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/de-bruijn-and-locally-nameless-terms/instantiate.md): the top substitution used by beta reduction here.

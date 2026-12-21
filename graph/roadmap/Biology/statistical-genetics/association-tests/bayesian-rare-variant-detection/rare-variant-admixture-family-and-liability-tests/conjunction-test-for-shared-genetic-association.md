@@ -14,7 +14,7 @@ If null p-values are uniform, $E[\hat\pi_i(\lambda)] \le \pi_i$, the true fracti
 
 ## Depends on
 
-- [Valid p-value](../../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
+- [Valid p-value](../../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 - [Storey's estimator of the null proportion](../../../../../Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/storey-pi0.md)
 
 ## Proof depends on

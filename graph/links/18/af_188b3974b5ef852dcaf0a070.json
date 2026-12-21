@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/first-integrals-of-the-geodesic-flow/add.md"}], "id": "af_188b3974b5ef852dcaf0a070", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.IsFirstIntegralOfGeodesics.add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/raw-domain-erasure-for-found-new-run/erase-found-new-run-traced.md"}], "id": "af_422a38d97c18e3ad45641649", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.erase_foundNewRunTraced"}}]}

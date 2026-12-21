@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/cisnim/losing-count.md"}], "id": "af_a9a2a3efd43016d6ae3656df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.CISNim.losingCount"}}]}

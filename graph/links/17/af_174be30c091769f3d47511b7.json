@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/knapsack-problem/knapsack-np-complete.md"}], "id": "af_174be30c091769f3d47511b7", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Knapsack.knapsack_npComplete"}}]}

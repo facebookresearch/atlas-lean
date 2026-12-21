@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/relative-witt-ind-realizations/bounded-inclusion.md"}], "id": "af_5a7070ce6fab3c3348473984", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations.boundedInclusion"}}]}

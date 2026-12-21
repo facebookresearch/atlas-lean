@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/approx-tsptour.md"}], "id": "af_ab40ab67499650bb24f4b79b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.approxTSPTour"}}]}

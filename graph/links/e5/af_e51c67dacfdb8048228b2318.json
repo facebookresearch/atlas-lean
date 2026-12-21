@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/unit-axioms-for-a-supplied-replacement-of-a-cofi/is-cofibrant-unit-factor.md"}], "id": "af_e51c67dacfdb8048228b2318", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.MonoidalPushoutProductAxiom.isCofibrant_unitFactor"}}]}
