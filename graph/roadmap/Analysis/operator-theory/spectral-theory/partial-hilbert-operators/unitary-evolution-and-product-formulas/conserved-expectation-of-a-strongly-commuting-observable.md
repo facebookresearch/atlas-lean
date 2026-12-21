@@ -12,11 +12,11 @@ Thus a unit vector in $D(A)$ has the same expectation of $A$ at every time. Ther
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of the adjoint domains, not just symmetry on a test space.
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the separability hypothesis is on the ambient Hilbert space.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md): bounded Borel functions of each self-adjoint operator are defined through its spectral resolution. Strong commutation is a condition on the two calculi, not just a formal commutator on a common core.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): bounded Borel functions of each self-adjoint operator are defined through its spectral resolution. Strong commutation is a condition on the two calculi, not just a formal commutator on a common core.
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): use the maximal square-integrability domain and the bounded truncations of the identity symbol. The unitary $U(t)$ commutes with each spectral projection of $A$, hence preserves each vector’s scalar spectral measure; it also commutes with each truncation, so the commutation passes to $A$ on $D(A)$.
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): use the maximal square-integrability domain and the bounded truncations of the identity symbol. The unitary $U(t)$ commutes with each spectral projection of $A$, hence preserves each vector’s scalar spectral measure; it also commutes with each truncation, so the commutation passes to $A$ on $D(A)$.
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md): apply the inclusion at $-t$ as well to get equality of domains. Since $U(t)$ is unitary, pairing its two images gives the original inner product.
 
 ## Sources

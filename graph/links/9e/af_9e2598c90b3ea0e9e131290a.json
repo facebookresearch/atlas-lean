@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/gaussian-smoothing/heat-heat.md"}], "id": "af_9e2598c90b3ea0e9e131290a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.GaussianSmoothing.heat_heat"}}]}

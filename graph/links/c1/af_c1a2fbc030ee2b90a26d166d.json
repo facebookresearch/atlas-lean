@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/to-positive-with-polarity.md"}], "id": "af_c1a2fbc030ee2b90a26d166d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEquationProposition.toPositiveWithPolarity"}}]}

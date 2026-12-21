@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus-of-communicating-systems/parallel-lift-2.md"}], "id": "af_cc87a629bbdceb194f57761e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Recursive.Process.ParallelLift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/mul-cols.md"}], "id": "af_7ee945b6a71f10d4e2195026", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.mul_cols"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/affine-vertex/schedule-precedence-hull-iff.md"}], "id": "af_14395f6e3085155d8aa49cc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineVertex.schedule_precedence_hull_iff"}}]}

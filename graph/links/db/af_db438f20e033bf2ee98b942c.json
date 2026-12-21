@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-tensor-right/tensor-map-mk.md"}], "id": "af_db438f20e033bf2ee98b942c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensorRight.tensorMap_mk"}}]}

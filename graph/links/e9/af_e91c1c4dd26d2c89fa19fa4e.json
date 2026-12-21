@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/upper-hull-time-le.md"}], "id": "af_e91c1c4dd26d2c89fa19fa4e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.upperHull_time_le"}}]}

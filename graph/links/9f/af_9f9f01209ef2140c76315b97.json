@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/bergman-coeff-eq-inner.md"}], "id": "af_9f9f01209ef2140c76315b97", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.bergmanCoeff_eq_inner"}}]}

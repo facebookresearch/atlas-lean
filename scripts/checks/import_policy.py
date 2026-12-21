@@ -132,9 +132,14 @@ def dotted(name: Name) -> str:
     return ".".join(name)
 
 
+def module_path(path: str) -> str:
+    """The path relative to a library's Lake source directory, which does not change its module name."""
+    return path.removeprefix("library/tests/").removeprefix("library/")
+
+
 def module_of(path: str) -> Name | None:
     """The module of the Lean file at `path`, relative to the repository root; None for any other file."""
-    return tuple(path.removesuffix(".lean").split("/")) if path.endswith(".lean") else None
+    return tuple(module_path(path).removesuffix(".lean").split("/")) if path.endswith(".lean") else None
 
 
 # --------------------------------------------------------------------------------------------------
@@ -232,7 +237,7 @@ class Policy:
 
     def holds(self, path: str) -> Name | None:
         """The library whose folder holds the file at `path`, or whose root module it is."""
-        return self.library(tuple(path.removesuffix(".lean").split("/")))
+        return self.library(tuple(module_path(path).removesuffix(".lean").split("/")))
 
     def violations(self, path: str, text: str) -> list[tuple[int, str]]:
         """(line, message) for each import in the header of `text`, the file at `path`, that the policy refuses."""
@@ -488,7 +493,9 @@ def main(argv: list[str] | None = None) -> int:
         policy = parse_policy(decoded(table, POLICY_PATH))
         # Without a list, everything under a root's folder or at a root's own module. Of what a library holds, each Lean
         # file is read, and anything that is not a regular file is a finding.
-        places = [path for name in policy.roots for path in ("/".join(name), "/".join(name) + ".lean")]
+        roots = [("library/tests/" if name[0].endswith("Test") else "library/") + "/".join(name)
+                 for name in policy.roots]
+        places = [path for root in roots for path in (root, root + ".lean")]
         wanted = None if listed is None else [path for path in dict.fromkeys(listed) if policy.holds(path)]
         if commit:
             entries = commit_entries(args.root, commit, places if wanted is None else wanted)

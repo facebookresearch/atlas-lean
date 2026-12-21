@@ -18,7 +18,7 @@ So each test at level $\alpha$ rejects when its statistic exceeds the upper quan
 ## Depends on
 
 - [Asymptotic normality of ordinary least squares](../../../../../../Probability/linear-models-multivariate/asymptotic-normality-of-ols-with-i-i-d-rows/tendsto-in-distribution-sqrt-mul-ols-seq.md): the normal limit of the least-squares estimates behind each Wald statistic
-- [Chi-square distribution](../../../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Remarks
 

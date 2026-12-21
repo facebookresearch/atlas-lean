@@ -25,12 +25,12 @@ Because $\|\tilde{A}_j\| \le 1$ (hence $\|\alpha \tilde{A}_j\| \le \alpha$) and 
 ## Depends on
 
 - [Linear combination of unitaries (LCU): PREPARE and SELECT oracles](linear-combination-of-unitaries-prepare-select.md)
-- [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
+- [Block encoding](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
 
 ## Proof depends on
 
 - [Linear combination of unitaries (LCU): PREPARE and SELECT oracles](linear-combination-of-unitaries-prepare-select.md)
-- [Product of block-encodings under a norm bound](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/mul-of-norm-le.md)
+- [Product of block-encodings under a norm bound](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/mul-of-norm-le.md)
 
 ## Sources
 

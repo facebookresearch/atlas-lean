@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/act-time.md"}], "id": "af_367f9213aca110c4d95ff576", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.actTime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/rank-le-log2-card.md"}], "id": "af_aa362ed2c4c7c7305f23b061", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialTree.Valid.rank_le_log2_card"}}]}

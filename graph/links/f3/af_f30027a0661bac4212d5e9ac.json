@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/minimum-circuit-size-problem/lex-input.md"}], "id": "af_f30027a0661bac4212d5e9ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CircuitComplexityWanted.lexInput"}}]}

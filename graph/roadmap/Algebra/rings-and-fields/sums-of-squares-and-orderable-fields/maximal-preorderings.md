@@ -11,14 +11,14 @@ Let $K$ be a field and $P\subseteq K$. A *proper preordering* of a field is a su
 - [Proper preordering of a commutative ring](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/proper-preordering.md)
 - [Field](../field.md)
 - [Power set of a subset of a fixed set](../../../SetTheory/sets-functions-relations/power-set.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
-- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
+- [Partially ordered set](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 - [Finite sums of squares](sum-of-squares.md)
 
 ## Proof depends on
 
 - [A proper preordering of a field has zero support](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/pointed-over-a-field.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 - [Sums of squares in an ordered semiring are nonnegative](nonnegative.md)
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/ac-power-injections-and-network-losses/total-real-power-nonneg.md"}], "id": "af_399d493789ae36fe1e625e3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACInjectionLossBalance.total_realPower_nonneg"}}]}

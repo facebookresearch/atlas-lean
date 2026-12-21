@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/not-exists-uncoupled-stable-dynamic.md"}], "id": "af_3aa426ee71493a649f1243a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UncoupledDynamicsWanted.not_exists_uncoupled_stable_dynamic"}}]}

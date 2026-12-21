@@ -15,7 +15,7 @@ where $P_T(s,t)$ is the tree path from $s$ to $t$, and the side of the minimizin
 ## Depends on
 
 - [Gomory-Hu trees](gomory-hu-tree.md)
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 
 ## Proof depends on
 
