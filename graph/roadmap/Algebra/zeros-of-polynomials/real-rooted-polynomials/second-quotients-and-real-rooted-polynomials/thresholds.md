@@ -8,12 +8,12 @@ In particular $b_2=4$. The index is twice the number of terms: $b_{2n+2}$ uses t
 
 ## Depends on
 
-- [Real powers](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/README.md)
+- [Real powers](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/README.md)
 
 ## Proof depends on
 
-- [Real powers with a nonpositive exponent reverse the order](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-nonpos.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Real powers with a nonpositive exponent reverse the order](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-le-rpow-of-nonpos.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Expansion
 

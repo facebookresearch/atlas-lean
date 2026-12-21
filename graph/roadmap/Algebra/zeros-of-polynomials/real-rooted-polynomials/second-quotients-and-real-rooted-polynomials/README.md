@@ -28,7 +28,7 @@ For a polynomial in one variable with every coefficient nonzero, three consecuti
 ## Related results
 
 - [Real-rooted polynomials](../is-real-rooted.md) defines the property being tested.
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) compares zero counts when one term dominates the remainder on the boundary.
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md) compares zero counts when one term dominates the remainder on the boundary.
 
 ## Sources
 

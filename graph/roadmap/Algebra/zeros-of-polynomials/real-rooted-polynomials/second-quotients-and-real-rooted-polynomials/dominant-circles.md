@@ -25,7 +25,7 @@ Consequently $Q$ has exactly $k$ zeros in the open disk $|z|<R_k$, counted with 
 
 - [Normalizing the first two coefficients](normalize.md)
 - [Finite thresholds for the second quotients](thresholds.md)
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Expansion
 
