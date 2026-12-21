@@ -25,7 +25,7 @@ example :
     (GenContFract.of testSum).partDens.get? 2 = some 2 ∧
     (GenContFract.of testSum).partDens.get? 4 = some 3 ∧
     (GenContFract.of testSum).partDens.get? 10 = some 4 := by
-  have h := (paperfoldingSum_contFrac_cloitre_ruler (fun k => k + 2) rfl (by intro k; omega) 2).2
+  have h := (paperfoldingSum_contFrac_cloitre_ruler (fun k => k + 2) rfl (by intro k _; omega) 2).2
   have h₁ : padicValNat 2 1 = 0 := by simp [Nat.padicValNat_def]
   have h₂ : padicValNat 2 2 = 1 := by simp [Nat.padicValNat_def]
   have h₄ : padicValNat 2 4 = 2 := by
@@ -36,7 +36,7 @@ example :
 -- With `xₖ = 2 * k + 2`, the integer part of `S` is `1`.
 example : (GenContFract.of (∑' n,
     paperfoldingSumTerm (fun n => 2 * n + 2) n)).h = 1 :=
-  (paperfoldingSum_contFrac_recursion (fun n => 2 * n + 2) rfl (fun k => by omega) 2).1
+  (paperfoldingSum_contFrac_recursion (fun n => 2 * n + 2) rfl (fun k _ => by omega) 2).1
 
 -- At stage `1` the word is `(1, 1, 3, 2)`, so the third partial quotient is `3`.
 example : (GenContFract.of (∑' n,
@@ -44,7 +44,7 @@ example : (GenContFract.of (∑' n,
     = some 3 := by
   have hw : paperfoldingContFracWord (fun n => 2 * n + 2) 1 = [1, 1, 3, 2] := rfl
   have h := (paperfoldingSum_contFrac_recursion (fun n => 2 * n + 2) rfl
-    (fun k => by omega) 1).2 2 (by rw [hw]; decide)
+    (fun k _ => by omega) 1).2 2 (by rw [hw]; decide)
   simp only [hw] at h
   simpa using h
 
@@ -55,7 +55,7 @@ example : (GenContFract.of (∑' n,
   have hw : paperfoldingContFracWord (fun n => 2 * n + 2) 2 =
       [1, 1, 3, 2, 5, 1, 1, 3, 1, 1] := rfl
   have h := (paperfoldingSum_contFrac_recursion (fun n => 2 * n + 2) rfl
-    (fun k => by omega) 2).2 4 (by rw [hw]; decide)
+    (fun k _ => by omega) 2).2 4 (by rw [hw]; decide)
   simp only [hw] at h
   simpa using h
 
@@ -66,7 +66,7 @@ example : (GenContFract.of (∑' n,
   have hw : paperfoldingContFracWord (fun n => 2 * n + 2) 2 =
       [1, 1, 3, 2, 5, 1, 1, 3, 1, 1] := rfl
   have h := (paperfoldingSum_contFrac_recursion (fun n => 2 * n + 2) rfl
-    (fun k => by omega) 2).2 7 (by rw [hw]; decide)
+    (fun k _ => by omega) 2).2 7 (by rw [hw]; decide)
   simp only [hw] at h
   simpa using h
 
