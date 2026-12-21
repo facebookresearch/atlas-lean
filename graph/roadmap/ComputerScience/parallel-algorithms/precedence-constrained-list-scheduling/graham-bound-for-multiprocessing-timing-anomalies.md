@@ -22,19 +22,21 @@ None.
 
 ## Proof depends on
 
-None.
+
+- [A precedence chain covers every idle time](idle-covering-precedence-chain.md)
+- [An idle-covering chain bounds total idle time](idle-time-bound-from-covering-chain.md)
+- [Processor time equals working time plus idle time](processor-time-accounting.md)
+- [A shortened chain fits within the original finishing time](shortened-chain-duration-bound.md)
 
 ## Expansion
 
-Premises, each taken from the source's proof (pp. 1567–1571).
+1. **Idle-covering chain.** The [chain lemma](idle-covering-precedence-chain.md) covers positive processing times, as assumed in Graham (1969), §2, p. 416, and used in the proof of Theorem 1, pp. 419–420. The earlier construction is in the proof of the Proposition for two processors in Graham (1966), p. 1568, with the extension to general processor counts noted on p. 1570. The remaining case is a second run with $\omega'>0$ and some zero-duration tasks. Starting from a latest-finishing task, justify the predecessor choice at the end of the last idle period before the current chain task starts, and verify coverage when instantaneous completions and new starts coincide. If $\omega'=0$, the ratio bound is immediate.
+2. **Idle time.** The [idle-time estimate](idle-time-bound-from-covering-chain.md) gives the factor $n'-1$ once a covering chain is available (Graham 1969, p. 420, inequality (2); Graham 1966, inequality (7), pp. 1570–1571).
+3. **Accounting.** The [processor-time identity](processor-time-accounting.md) splits $n'\omega'$ into working time and idle time (Graham 1969, p. 420, equality in (5)).
+4. **Work comparison.** The separate estimate $\sum_{u\in T}\mu'(u)\le\sum_{u\in T}\mu(u)\le n\omega$ is implicit in Graham (1969), p. 420, inequality (5); see also Graham (1966), pp. 1570–1571, inequalities (7)–(10). Pointwise shortening gives the first inequality, and the first run's processor-time identity and nonnegative idle time give the second.
+5. **Chain comparison.** The [chain-duration bound](shortened-chain-duration-bound.md) bounds the total primed duration of the covering chain by $\omega$ (Graham 1969, p. 420, inequalities (3)–(4)).
 
-1. *Chain lemma.* In the second run there is a chain $T_{j_1} \prec' T_{j_2} \prec' \dots \prec' T_{j_s}$ such that whenever a processor is idle, some other processor is executing one of the $T_{j_k}$. Graham proves this for two processors in the proof of his Proposition (p. 1568) and states that a slight modification of that argument gives it in general (p. 1570). The construction starts from a task with the latest finishing time and walks backwards: it takes the idle period finishing latest but not after the start of the current chain task, and a task finishing at that same moment and started no later than that idle period; that task must precede the current chain task in $\prec'$, since otherwise the scanning rule would have started the current task on the idle processor.
-2. *Idle time.* Write $\sum \mu'(\varphi)$ for the total idle time of the second run, summed over the $n'$ processors. At each idle moment at least one processor runs a chain task, so at most $n' - 1$ are idle, and $\sum \mu'(\varphi) \le (n' - 1)\sum_{k} \mu'(T_{j_k})$ (the source's inequality (7)).
-3. *Accounting.* Every processor is busy or idle throughout $[0, \omega']$, so $n'\omega' = \sum_{T} \mu'(T) + \sum \mu'(\varphi)$.
-4. *Work bound.* $\sum_T \mu'(T) \le \sum_T \mu(T) \le n\omega$, because $\mu' \le \mu$ and the first run completes all the work on $n$ processors by time $\omega$.
-5. *Chain bound.* Because $\prec' \subseteq \prec$, the chain of premise 1 is also a chain for $\prec$, so in the first run its tasks are executed one after another: $\sum_k \mu'(T_{j_k}) \le \sum_k \mu(T_{j_k}) \le \omega$.
-
-Argument: by premises 3, 2, 4 and 5, $n'\omega' \le n\omega + (n' - 1)\omega$, that is $\omega'/\omega \le 1 + (n - 1)/n'$. Nothing in it needs integer times; zero times only shorten work and chains.
+Once a covering chain is available, combining the accounting identity with the idle-time, work, and chain estimates gives $n'\omega'\le n\omega+(n'-1)\omega$. Dividing by $n'\omega>0$ yields the ratio bound.
 
 ## Sources
 
