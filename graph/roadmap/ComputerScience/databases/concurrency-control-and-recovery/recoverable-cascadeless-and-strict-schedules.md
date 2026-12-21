@@ -4,32 +4,25 @@ This node collects recoverability classes of transaction histories with commit a
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Histories.** Finite histories of read, write, commit and abort operations in which every transaction has at
-   most one commit or abort and no operation after it. $T_j$ reads $x$ from $T_i$ ($i \ne j$) when $T_j$ reads $x$
-   after $T_i$ wrote it, $T_i$ has not aborted before the read, and every transaction that wrote $x$ in between
-   has aborted before the read.
-2. **Classes.** Recoverable (RC): whenever $T_j$ reads from $T_i$ and $T_j$ commits, $T_i$ commits before $T_j$
-   does. Avoids cascading aborts (ACA): whenever $T_j$ reads $x$ from $T_i$, $T_i$ has committed before that read.
-   Strict (ST): whenever $T_i$ writes $x$ before an operation of another transaction that reads or writes $x$,
-   $T_i$ has committed or aborted before that operation.
-3. **Inclusions.** ST $\subsetneq$ ACA $\subsetneq$ RC, with witnesses: $w_1[x]\,w_2[x]\,c_1\,c_2$ is ACA but not ST,
-   and $w_1[x]\,r_2[x]\,c_1\,c_2$ is RC but not ACA. Conflict serializability is incomparable with RC:
-   $w_1[x]\,r_2[x]\,c_2\,c_1$ is conflict-serializable but not RC, and $w_1[x]\,w_2[x]\,w_2[y]\,c_2\,w_1[y]\,c_1$ is
-   RC but not conflict-serializable.
-4. **Strict two-phase locking,** with every lock held until its transaction commits or aborts, produces strict,
-   conflict-serializable histories. Conflict serializability follows from the strict two-phase locking theorem for
-   schedules without commit and abort; strictness needs commit and abort in the lock model.
+1. **Abort-aware reads-from.** The finite history records each read's source. Define the rule that supplies these sources from the event order: a read of $x$ by $T_j$ reads from a distinct $T_i$ when it follows a write of $x$ by $T_i$, $T_i$ has not aborted before the read, and every transaction that wrote $x$ between that write and the read has aborted before the read. Apply this rule to the read sources in the RC and ACA definitions.
+2. **Strict schedules.** Define ST on arbitrary histories, without assuming a lock trace: when a write of $x$ precedes another transaction's read or write of $x$, the writer must commit or abort before that later access.
+3. **Inclusions and incomparability.** Prove $\mathrm{ST}\subsetneq\mathrm{ACA}\subsetneq\mathrm{RC}$. Verify that $w_1[x]\,w_2[x]\,c_1\,c_2$ is ACA but not ST and that $w_1[x]\,r_2[x]\,c_1\,c_2$ is RC but not ACA. For incomparability with conflict serializability, verify that $w_1[x]\,r_2[x]\,c_2\,c_1$ is conflict-serializable but not RC and that $w_1[x]\,w_2[x]\,w_2[y]\,c_2\,w_1[y]\,c_1$ is RC but not conflict-serializable, with distinct items $x$ and $y$ in the latter witness. Here $w_i[z]$ and $r_i[z]$ denote a write and a read of item $z$ by $T_i$, and $c_i$ denotes its commit.
+4. **Conflict serializability under strict two-phase locking.** Specify the read/write projection of the termination-aware trace, including how aborted and unfinished transactions are treated, and show that the projected schedule satisfies the hypotheses of the existing strict two-phase locking theorem.
 
 ## Depends on
 
+
 - [Operation of a schedule](../conflict-serializability/op.md)
 - [Strict two-phase schedules](../two-phase-locking/strict-two-phase.md)
+- [Finite transaction history with recorded read sources](history-with-recorded-read-sources.md)
+- [Recoverable schedule](recoverable-schedule.md)
+- [Cascadeless schedule](cascadeless-schedule.md)
 
 ## Proof depends on
 
+
 - [Strict two-phase locking theorem](../two-phase-locking/conflict-serializable-2.md)
+- [Termination lock retention implies strictness](lock-retention-implies-strictness.md)
 
 ## Sources
 

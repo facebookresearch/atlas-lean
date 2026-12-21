@@ -16,3 +16,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Starvation under wait-die without its liveness assumptions](starvation-under-wait-die-without-its-liveness-assumptions.md)
 - [Write-ahead logging and undo/redo crash recovery](write-ahead-logging-and-undo-redo-crash-recovery.md)
 - [View serializability, polygraphs, and multiversion isolation](view-and-multiversion-serializability/README.md)
+- [Finite transaction history with recorded read sources](history-with-recorded-read-sources.md)
+- [Recoverable schedule](recoverable-schedule.md)
+- [Cascadeless schedule](cascadeless-schedule.md)
+- [Termination lock retention implies strictness](lock-retention-implies-strictness.md)
