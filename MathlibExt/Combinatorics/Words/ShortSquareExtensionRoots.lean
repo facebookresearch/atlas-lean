@@ -17,7 +17,8 @@ import Mathlib.Tactic
 @[expose] public section
 namespace SquareTail
 
-/-- **Test whether the input is a prefix of a square of the proposed half length.**
+/-- **Test whether the input is a prefix of a square of the proposed half length $k$, with $k$ at
+most the input length.**
 For $k$ at most the input length, the first $k$ letters must be the root; the remaining
 letters must be its prefix. The test permits the empty root on the empty input.
 
