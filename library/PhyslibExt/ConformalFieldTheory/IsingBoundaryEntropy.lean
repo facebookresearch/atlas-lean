@@ -66,12 +66,24 @@ namespace ConformalFieldTheory.IsingBoundary
 
 /-! ## A. Ising modular and boundary data -/
 
-/-- Let $P=\{0,1,2\}$ be the Ising primary indices, ordered as identity, energy and spin. -/
+/-- Let $P=\{0,1,2\}$ be the Ising primary indices, ordered as identity, energy and spin.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory* (§3.0.1, (42), p.
+13)][cardy2004boundary-v2] supplies the three conformal weights. The finite index encoding
+is prescribed here. -/
 abbrev Primary := Fin 3
 
 /-- The finite type $A=\{\mathrm{fixedPlus},\mathrm{fixedMinus},\mathrm{free}\}$ of formal Ising
-boundary names. Their primary assignment is defined by `boundaryLabel`; no lattice boundary
-state is constructed by this type. -/
+boundary names, with primary assignment $\ell(\mathrm{fixedPlus})=0$,
+$\ell(\mathrm{fixedMinus})=1$, $\ell(\mathrm{free})=2$, where $0,1,2$ denote identity, energy
+and spin. No lattice boundary state is constructed by this type.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory* ((43)–(45), pp.
+13–14)][cardy2004boundary-v2] supplies the coefficients. The boundary-name assignment is
+derived here: the spin-labelled state alone has vacuum coefficient $1$, matching free entropy
+$0$ in [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary
+flow* (§4.3, (52) and the following sentence, p. 13)][konechny2004isingboundary-v1]. The
+fixed-sign assignment is a convention. It differs from the boundary-condition reading on p. 14. -/
 inductive BoundaryCondition
   | fixedPlus
   | fixedMinus
@@ -386,7 +398,11 @@ the formal boundary names and $\ell:A\to P$ satisfy $\ell(\mathrm{fixedPlus})=0$
 $\ell(\mathrm{fixedMinus})=1$, $\ell(\mathrm{free})=2$. For $a\in A$ and $i\in P$, define
 $B_{ai}=S_{\ell(a),i}/\sqrt{S_{0i}}$, with the real square root. The vacuum coefficient of the
 prescribed finite data is $g_a=B_{a0}$. For every $a\in A$, $g_a>0$. This concerns the
-prescribed finite vacuum coefficients. -/
+prescribed finite vacuum coefficients.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory* ((42)–(45), pp.
+13–14)][cardy2004boundary-v2] supplies the matrix and coefficients. Positivity of these
+prescribed finite vacuum coefficients is derived here. -/
 lemma boundaryG_pos (a : BoundaryCondition) : 0 < boundaryG a := by
   cases a <;> simp only [boundaryG_fixedPlus, boundaryG_fixedMinus, boundaryG_free] <;>
     positivity
@@ -403,9 +419,9 @@ $s_{\mathrm{fixedPlus}}=-\frac12\log2$.
 
 Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary
 flow* (§4.3, (52) and the following sentence, p. 13)][konechny2004isingboundary-v1] gives free
-entropy $0$ and fixed entropy $-\frac12\log2$. The identification with the named prescribed
-finite Cardy data uses the convention in `boundaryLabel`; the algebraic computation is derived
-here. -/
+entropy $0$ and fixed entropy $-\frac12\log2$.
+The named-boundary interpretation and algebraic computation for the prescribed finite Cardy
+data are derived here. -/
 theorem boundaryEntropy_fixedPlus : boundaryEntropy .fixedPlus = -Real.log 2 / 2 := by
   rw [boundaryEntropy, boundaryG_fixedPlus]
   rw [one_div, Real.log_inv, Real.log_sqrt (by norm_num : 0 ≤ (2 : ℝ))]
@@ -423,9 +439,9 @@ $s_{\mathrm{fixedMinus}}=-\frac12\log2$.
 
 Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary
 flow* (§4.3, (52) and the following sentence, p. 13)][konechny2004isingboundary-v1] gives free
-entropy $0$ and fixed entropy $-\frac12\log2$. The identification with the named prescribed
-finite Cardy data uses the convention in `boundaryLabel`; the algebraic computation is derived
-here. -/
+entropy $0$ and fixed entropy $-\frac12\log2$.
+The named-boundary interpretation and algebraic computation for the prescribed finite Cardy
+data are derived here. -/
 theorem boundaryEntropy_fixedMinus : boundaryEntropy .fixedMinus = -Real.log 2 / 2 := by
   rw [boundaryEntropy, boundaryG_fixedMinus, one_div, Real.log_inv,
     Real.log_sqrt (by norm_num : 0 ≤ (2 : ℝ))]
@@ -442,9 +458,9 @@ g_a$, with the real natural logarithm. For the free name, $s_{\mathrm{free}}=0$.
 
 Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary
 flow* (§4.3, (52) and the following sentence, p. 13)][konechny2004isingboundary-v1] gives free
-entropy $0$ and fixed entropy $-\frac12\log2$. The identification with the named prescribed
-finite Cardy data uses the convention in `boundaryLabel`; the algebraic computation is derived
-here. -/
+entropy $0$ and fixed entropy $-\frac12\log2$.
+The named-boundary interpretation and algebraic computation for the prescribed finite Cardy
+data are derived here. -/
 theorem boundaryEntropy_free : boundaryEntropy .free = 0 := by
   simp [boundaryEntropy, boundaryG_free]
 
@@ -462,9 +478,9 @@ coefficients and does not construct an RG flow.
 
 Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary
 flow* (§4.3, (52) and the following sentence, p. 13)][konechny2004isingboundary-v1] gives free
-entropy $0$ and fixed entropy $-\frac12\log2$. The identification with the named prescribed
-finite Cardy data uses the convention in `boundaryLabel`; the algebraic computation is derived
-here. The subtraction giving the gap is derived here. -/
+entropy $0$ and fixed entropy $-\frac12\log2$.
+The named-boundary interpretation and algebraic computation for the prescribed finite Cardy
+data are derived here. The subtraction giving the gap is derived here. -/
 theorem boundaryEntropy_gap :
     boundaryEntropy .free - boundaryEntropy .fixedPlus = Real.log 2 / 2 ∧
     boundaryEntropy .free - boundaryEntropy .fixedMinus = Real.log 2 / 2 := by
