@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/ternary-rewrite/eqv-gen-right-comb.md"}], "id": "af_df2bf06393e78b7dbc7daf95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WType.Ternary.eqvGen_rightComb"}}]}

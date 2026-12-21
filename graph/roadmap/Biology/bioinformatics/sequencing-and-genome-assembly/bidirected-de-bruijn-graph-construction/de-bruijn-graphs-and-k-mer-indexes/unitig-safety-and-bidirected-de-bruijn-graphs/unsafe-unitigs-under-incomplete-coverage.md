@@ -15,7 +15,7 @@ Error-free reads induce **sequenced segments** $\mathcal S = \{S_1, \dots\}$: th
 
 ## Remarks
 
-The source ends its Corollary 1 with "Moreover, this can hold for at most one unitig in $G_{\mathrm{basic}}(\mathrm{sp}_k(X))$", and adds that "with perfect coverage, all unitigs, except possibly one, are safe" (Methods, "Safety of unitigs"); this fails, see the Expansion.
+The source ends its Corollary 1 by saying that this can happen for no more than one unitig of $G_{\mathrm{basic}}(\mathrm{sp}_k(X))$, and adds that under perfect coverage every unitig but possibly one is safe (Methods, "Safety of unitigs"); this fails, see the Expansion.
 
 ## Depends on
 

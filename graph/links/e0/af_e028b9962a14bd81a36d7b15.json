@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/matrix-determinant-lemma/is-unit-add-vec-mul-vec-iff.md"}], "id": "af_e028b9962a14bd81a36d7b15", "object": [{"location": {"declaration": "Matrix.isUnit_add_vecMulVec_iff"}}]}

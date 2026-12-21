@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/polynomial-qdegree/q-degree-mod-by-monic-le.md"}], "id": "af_24b00305f74b7771bb7d92c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.qDegree_modByMonic_le"}}]}

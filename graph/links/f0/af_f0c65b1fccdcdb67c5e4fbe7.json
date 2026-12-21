@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/heat-path-dependent.md"}], "id": "af_f0c65b1fccdcdb67c5e4fbe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.heat_pathDependent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/pmatrix-univalence/exists-pos-forall-mem-simplex-le-sup-mul.md"}], "id": "af_251f64a4dc37fba5000d6d0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsPMatrix.exists_pos_forall_mem_simplex_le_sup_mulVec"}}]}

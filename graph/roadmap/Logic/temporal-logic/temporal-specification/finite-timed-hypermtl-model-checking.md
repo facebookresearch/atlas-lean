@@ -20,15 +20,13 @@ The decision problem takes the automaton and the formula as input, with the mode
 
 ## Depends on
 
+
 - [Timed automata over finite timed words](../../../TheoryOfComputation/omega-automata-and-games/timed-automata/decision-problems-for-timed-languages/timed-automata-over-finite-timed-words.md) (final-state acceptance; here the source permits a zero first timestamp and uses the guards specified above)
+- [Pointwise truth of finite HyperMTL matrices](asynchronous-extensions-of-hyperltl/finite-hypermtl-pointwise-matrix-truth.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-A formalization needs the finite-word pointwise matrix-satisfaction clauses, including dual temporal operators in negation normal form, under the event conventions of §2. The infinite, time-divergent word convention is not a substitute.
 
 ## Sources
 

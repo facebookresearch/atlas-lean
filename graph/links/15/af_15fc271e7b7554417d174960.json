@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/exists-has-at-most-orbits-config-of-olig.md"}], "id": "af_15fc271e7b7554417d174960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.exists_hasAtMostOrbits_config_of_oligomorphic"}}]}

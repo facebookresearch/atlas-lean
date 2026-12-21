@@ -1,6 +1,6 @@
 # Equivalence of the isogeny path and endomorphism ring problems
 
-Assuming the generalized Riemann hypothesis, the supersingular $\ell$-isogeny path problem and the endomorphism ring problem are equivalent under probabilistic polynomial-time reductions (in $\log p$). Moreover, both are equivalent to the problem of computing, given $E$, an efficient representation of $\mathrm{End}(E)$ via the maximal order $\mathcal{O}\subseteq B_{p,\infty}$ isomorphic to it, and the endomorphism ring problem is equivalent, under probabilistic polynomial-time reductions, to the one-endomorphism problem (Page–Wesolowski). Consequently the security of isogeny path based schemes rests on the hardness of computing endomorphism rings.
+Assuming the generalized Riemann hypothesis, the supersingular $\ell$-isogeny path problem and the endomorphism ring problem are equivalent under probabilistic polynomial-time reductions (in $\log p$). Moreover, both are equivalent to the problem of computing, given $E$, an efficient representation of $\mathrm{End}(E)$ via the [maximal order](../../../../../Algebra/not-yet-classified/order/is-maximal-order.md) $\mathcal{O}\subseteq B_{p,\infty}$ isomorphic to it, and the endomorphism ring problem is equivalent, under probabilistic polynomial-time reductions, to the one-endomorphism problem (Page–Wesolowski). Consequently the security of isogeny path based schemes rests on the hardness of computing endomorphism rings.
 
 ## Proof sketch
 
@@ -10,6 +10,7 @@ From an endomorphism ring of both curves, find the connecting ideal and convert 
 
 - [The supersingular isogeny path and endomorphism ring problems](isogeny-path-and-endring-problems.md)
 - [The quaternion algebra ramified at p and infinity and its maximal orders](quaternion-algebra-bp.md)
+- [Is Maximal Order](../../../../../Algebra/not-yet-classified/order/is-maximal-order.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/crystalline-prismatic-site/base-frobenius.md"}], "id": "af_ce4efe3cfdab70cffced6ce5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CrystallinePrismaticSite.baseFrobenius"}}]}

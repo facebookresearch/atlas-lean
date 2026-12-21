@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/const-one-mem-differential-hamiltonian-d.md"}], "id": "af_8e37a87cf2de44aba7d2fa95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.const_one_mem_differentialHamiltonian_domain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/maximum-entropy/exists-matching-law-entropy-eq-max.md"}], "id": "af_215fd3c23b37952e22396ee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.exists_matchingLaw_entropy_eq_max"}}]}

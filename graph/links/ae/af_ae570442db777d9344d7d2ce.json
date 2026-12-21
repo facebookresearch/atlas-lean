@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/stationary-mean-workload-eq-of-ae-same-i.md"}], "id": "af_ae570442db777d9344d7d2ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.WorkConservingSchedule.stationaryMean_workload_eq_of_ae_same_inputs"}}]}

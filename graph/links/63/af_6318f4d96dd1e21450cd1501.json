@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/attn-perm.md"}], "id": "af_6318f4d96dd1e21450cd1501", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Attention.attn_perm"}}]}

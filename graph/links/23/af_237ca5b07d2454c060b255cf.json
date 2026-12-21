@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/partial-assignment-tables/consistent-set-of-finset.md"}], "id": "af_237ca5b07d2454c060b255cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.consistentSet_ofFinset"}}]}

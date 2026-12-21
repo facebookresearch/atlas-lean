@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/homotopy-theory/serre-fibrations/comp.md"}], "id": "af_a3079003e5743405a6ad18c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.IsSerreFibration.comp"}}]}
