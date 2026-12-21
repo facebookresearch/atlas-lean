@@ -31,7 +31,11 @@ For an assignment $r$ of Booleans to the variables, an atom takes its assigned v
 is false. Conjunction and disjunction are the Boolean and and or of the two values, and an
 implication is false exactly when its premise is true and its conclusion false.
 
-Source: the evaluation by recursion on Cslib's `Proposition` is defined here. -/
+Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
+§2.3.1, p. 45, <https://theory.cs.princeton.edu/complexity/book.pdf>, defines the value
+$\varphi(z)$ of a Boolean formula when its variables take the values $z$; the proof of
+Theorem 4.11, p. 81, also allows the constants 0 and 1 in the matrix. The recursion over Cslib's
+`Proposition` constructors is defined here. -/
 def val {n} (r : Fin n → Bool) : Proposition (Fin n) → Bool
   | .atom i => r i
   | .falsum => false
@@ -102,9 +106,12 @@ length of $r$ (false, i.e. universal, when that position is out of range), and c
 the recursions on $d-1$ with false and with true put in front of $r$.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
-§4.3, pp. 79–80 (not read; unverified),
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The recursion on assignment lists is defined here. -/
+§4.3, pp. 79–80, and the proof of Theorem 4.11 (algorithm A), p. 81, with its footnote 2,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. Algorithm A is this recursion: for ∃ it
+accepts when at least one of the two recursive calls, with the variable set to 0 and to 1,
+accepts, and for ∀ when both do; footnote 2 runs it over a shared partial assignment. The
+representation of the assignment as a list of bits, newest first, with the flag read at the
+list's length (universal past the end of the prefix), is defined here. -/
 def interp (p : List Bool) (matrix : List Bool → Bool) : ℕ → List Bool → Bool
   | 0,r => matrix r
   | d+1,r => quant (p[r.length]?.getD false) (interp p matrix d (false::r))
