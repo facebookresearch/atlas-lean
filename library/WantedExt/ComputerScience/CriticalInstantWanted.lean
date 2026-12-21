@@ -12,43 +12,14 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Scheduling.RealTime.PeriodicTasks
 public import Mathlib.Data.Fin.VecNotation
 
-/-! # The critical instant theorem for fixed-priority periodic tasks -/
+/-!
+# Feasibility examples for the critical instant theorem
+
+`CSLibExt.Scheduling.RealTime.CriticalInstant` proves `critical_instant_theorem`.
+The two feasibility examples in `critical_instant_feasibility_examples` remain wanted below.
+-/
 
 namespace Cslib.Scheduling.RealTime
-
-/-- Fix the run-times and periods of a finite set of periodic tasks and a fixed priority rule.
-Only periodic tasks run. Time is in slots, phases are arbitrary natural-number release offsets,
-and the priority-driven schedule breaks equal priorities by the task index (smaller comes first).
-Each request's deadline is its task's next release; an unfinished request is dropped then.
-
-If the rule is feasible for every phase vector, then any request for task $i$ released together
-with a request for every task preceding $i$ has a response time that is largest among all
-requests for $i$ over all phase vectors. Precedence compares the fixed priorities first, then
-indices. A missed deadline has no response time in this slot model.
-
-Separately, if every first request in the all-zero phase vector is fulfilled by its deadline,
-then the same rule is feasible for every phase vector. This implication does not assume
-feasibility in advance.
-
-Sources: C. L. Liu and J. W. Layland, *Scheduling algorithms for multiprogramming in a
-hard-real-time environment*, J. ACM 20(1) (1973), 46–61, §4, Theorem 1 and the following remark;
-R. Bettati, *Priority Driven Scheduling*, CPSC 663 lecture slides (2016), p. 12, for the
-completion hypothesis in the response-time claim. The source does not prove this formulation
-for a discrete scheduler that drops jobs at their deadlines. -/
-public theorem_wanted critical_instant_theorem {ι π : Type*} [Fintype ι] [LinearOrder ι]
-    [LinearOrder π] (tasks : TaskSet ι) (rule : PriorityRule ι π)
-    (hfixed : IsFixedPriority ι π rule) :
-    let phased : (ι → ℕ) → TaskSet ι := fun φ i ↦ { tasks i with phase := φ i }
-    let sched := fun φ ↦ produceSchedule (phased φ) rule
-    let zeroPhases : ι → ℕ := fun _ ↦ 0
-    ((∀ φ, Feasible (phased φ) (sched φ)) →
-      ∀ φ i k,
-        (∀ j, (rule j 0 < rule i 0 ∨ (rule j 0 = rule i 0 ∧ j < i)) →
-          ∃ l, release (phased φ) j l = release (phased φ) i k) →
-        ∃ r, responseTime (phased φ) (sched φ) i k = some r ∧
-          ∀ ψ l r', responseTime (phased ψ) (sched ψ) i l = some r' → r' ≤ r) ∧
-    ((∀ i, ¬ RequestOverflow (phased zeroPhases) (sched zeroPhases) i 0) →
-      ∀ φ, Feasible (phased φ) (sched φ))
 
 /-- Two examples distinguishing feasibility for every phase vector from feasibility at a
 single phase vector. Priorities are fixed in the listed order, highest first, and a task triple
