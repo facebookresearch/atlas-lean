@@ -43,8 +43,7 @@ def tally {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] : List 
 
 /-- **The count is exact on each shell, and the shell has binomial size without duplicates.**
 An input belongs to the shell exactly when its length matches and the number of unequal
-zipped bit pairs is the prescribed budget. Hence subtracting the computed acceptance
-count from the binomial coefficient counts the rejecting words of that same distance.
+zipped bit pairs is the prescribed budget.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 finite-state transition semantics, pp. 3–4,
