@@ -72,7 +72,7 @@ Given this history, the distribution for subject `n + 1` assigns arm A probabili
 
 Source: F. Hu and L.-X. Zhang, "Asymptotic properties of doubly adaptive biased coin
 designs for multitreatment clinical trials", The Annals of Statistics 32(1) (2004),
-268–301, Section 2, https://doi.org/10.1214/aos/1079120137.
+268–301, Section 2 (not read; unverified).
 
 Source: F. Hu and W. F. Rosenberger, The Theory of Response-Adaptive Randomization in
 Clinical Trials, Wiley (2006), Chapter 5, https://doi.org/10.1002/047005588X. -/

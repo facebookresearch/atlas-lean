@@ -10,5 +10,5 @@ Fix a burn-in history of $2m_0$ (arm, outcome) pairs, with $m_0 \ge 1$ assignmen
 
 ## Sources
 
-- F. Hu and L.-X. Zhang, "Asymptotic properties of doubly adaptive biased coin designs for multitreatment clinical trials", *The Annals of Statistics* 32(1) (2004), 268–301, Section 2 (allocation function $g_\gamma(x, y)$), <https://doi.org/10.1214/aos/1079120137>.
+- F. Hu and L.-X. Zhang, "Asymptotic properties of doubly adaptive biased coin designs for multitreatment clinical trials", *The Annals of Statistics* 32(1) (2004), 268–301, Section 2 (allocation function $g_\gamma(x, y)$) (not read; unverified).
 - F. Hu and W. F. Rosenberger, *The Theory of Response-Adaptive Randomization in Clinical Trials*, Wiley (2006), Chapter 5, <https://doi.org/10.1002/047005588X>.
