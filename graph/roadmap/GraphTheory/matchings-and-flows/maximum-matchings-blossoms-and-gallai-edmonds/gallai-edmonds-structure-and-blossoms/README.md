@@ -1,6 +1,5 @@
 # Gallai-Edmonds Structure and Blossoms
 
-- [Approximate maximum weight matchings in general graphs](approximate-maximum-weight-matching.md)
 - [Hopcroft–Karp phase bound in finite general graphs](phase-bound-shortest-augmenting-paths.md)
 - [Blossom contraction in Edmonds' matching algorithm](../blossom-contraction/README.md)
 - [Factor-critical graphs and near-perfect matchings](factor-critical-graphs.md)
@@ -16,7 +15,7 @@
 - [Correctness and running time of Edmonds' cardinality blossom algorithm](edmonds-cardinality-blossom-algorithm.md)
 - [Duan-Pettie linear-time approximation for maximum weight matching in general graphs](duan-pettie-linear-time-approximation.md)
 - [Matching Weight](matching-weight.md)
-- [Is Approximate Maximum Weight Matching](is-approximate-maximum-weight-matching.md)
+- [Is Approximate Maximum Weight Matching](approximate-maximum-weight-matching.md)
 - [Is Approximate Maximum Matching](is-approximate-maximum-matching.md)
 - [Bounded integer weights and exactness of sufficiently accurate approximations](integer-weight-approximation-is-optimal.md)
 - [Is Shortest Augmenting Walk](is-shortest-augmenting-walk.md)
