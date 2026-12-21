@@ -9,6 +9,7 @@
 - [Natural cardinality under an injection](natural-cardinality-under-an-injection.md)
 - [When natural cardinality is positive](when-natural-cardinality-is-positive.md)
 - [Cardinality of a union of two finite sets](card-union-le.md)
+- [When the size of a union equals the sum of the sizes](when-union-size-is-additive.md)
 - [Cardinality after inserting a new element](card-insert-of-not-mem.md)
 
 - [Density in a finite ambient type](density-in-a-finite-ambient-type/README.md)
