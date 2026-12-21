@@ -25,17 +25,22 @@ private theorem centered_change_identity (p t a f g : ℝ) :
   dsimp only; constructor; · ring
   constructor <;> ring
 
-/-- **A three-change reading separates false alarms from missed transitions in a two-state log.**
-A stationary binary chain has both transition probabilities $a,b$ strictly between zero
-and one. At each tick a logger has a common false-alarm probability and a larger true-hit
-probability. Its decisions are independent conditional on the chain. Retain the logged
-mean, the centered pair readings at lags one and two, and the centered product on three
-consecutive ticks. If $a\ne b$, these identify the transition rates up to exchanging
-states and identify both logging probabilities. If $a=b$, all three centered readings
-vanish: a rival must also have equal transition rates, and only the logged mean is fixed.
-The algebra allows arbitrary real false-alarm levels and nonzero gains of either sign.
-The regression compares actual interior loggers that match the mean and both pair
-readings but differ on three consecutive reported changes.
+/-- **An explicit four-entry change reading identifies two transition rates and a logger.**
+For $a,b\in(0,1)$ put $m=2ab/(a+b)$, $d=ab-m^2$ and $t=1-a-b$, and for real $f$ and $g$
+let $\mathrm{read}(a,b,f,g)=(f+gm,\ g^2d,\ g^2dt,\ -(gm)(g^2d)(1+t))$. For rates in
+$(0,1)$ and nonzero $g,G$, $\mathrm{read}(a,b,f,g)=\mathrm{read}(A,B,F,G)$ holds exactly
+when either $a=b$, $A=B$ and $f+ga=F+GA$, or $a\ne b$, $f=F$, $g=G$ and $(A,B)$ is $(a,b)$
+or $(b,a)$. So if $a\ne b$ the reading identifies the rates up to exchange and both $f$
+and $g$; if $a=b$ its last three entries vanish and only the first is fixed. The level $f$
+is an arbitrary real and the gain $g$ a nonzero real of either sign.
+
+Read as a logging model, $a,b$ are the transition probabilities of a stationary binary
+chain, a logger whose decisions are independent given the chain has false-alarm
+probability $f$ and hit probability $f+g$, and the four entries are the logged mean, the
+centered pair readings at lags one and two, and the centered product on three consecutive
+ticks. The theorem proves the statement about the explicit map, not this model. The
+regression compares interior loggers that match the mean and both pair readings but differ
+on three consecutive reported changes, without connecting these counts to the map.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent finite-coordinate
