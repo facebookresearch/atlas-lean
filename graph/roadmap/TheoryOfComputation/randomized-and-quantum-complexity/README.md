@@ -12,7 +12,7 @@ Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA,
 - [Adleman's theorem: BPP is contained in P/poly](adleman.md)
 - [Sipser-Gács-Lautemann: BPP is in $\Sigma_2^p$ and $\Pi_2^p$](sipser-gacs-lautemann.md)
 
-- [Deterministic polynomial identity testing](deterministic-polynomial-identity-testing.md)
+- [Polynomial identity testing](polynomial-identity-testing/README.md)
 
 - [Hardness of the planted clique problem](hardness-of-the-planted-clique-problem.md)
 - [Majority-vote error amplification for bounded-error randomized algorithms](bppamplification/README.md)
