@@ -148,8 +148,9 @@ private lemma classify {N p : ℕ} [hp : Fact p.Prime] (hn : N ≠ 0) (div : p �
 Let $N\ge1$, $p\mid N$ and $\operatorname{Im}\tau>0$. In $\mathbb C/(\mathbb Z+\mathbb Z\tau)$
 there are exactly $p$ subgroups $C$ of order $p$ with $C\cap\langle1/N\rangle=0$. The classes of
 $(τ+r)/p$ label them without repetition, and $1/p$ generates the excluded horizontal line.
-Changing the second period by an integer translates the labels. Inside $Γ₁(N)$ the stabilizer of
-the vertical kernel has upper-right entry zero modulo $p$.
+The class of $(r+m+\tau)/p$ generates the subgroup labelled $r+m$. For $\gamma\in\Gamma_1(N)$,
+the class of $(\gamma_{01}+\gamma_{11}\tau)/p$ generates the subgroup labelled $0$ if and only if
+$p\mid\gamma_{01}$.
 
 Source: posed as an exercise in Brian Conrad, Stanford Math 248B, Homework 6, Exercise 1(i),
 p. 1, <https://math.stanford.edu/~conrad/248BPage/homework/hmwk6.pdf#page=1>. The disjoint
