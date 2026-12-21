@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/description-logics-with-cardinality-constraints/query-holds.md"}], "id": "af_7103afff98558d51c64d46d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.Semantics.QueryHolds"}}]}

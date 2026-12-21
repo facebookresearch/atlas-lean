@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-damg-rd-construction/chain-rev.md"}], "id": "af_23a17723367915493edfff0b", "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgard.chainRev"}}]}

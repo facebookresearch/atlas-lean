@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi-rank/choi-rank-kraus-le-nat-card-support.md"}], "id": "af_10aec5e08f1ed775f0a258a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.choiRank_kraus_le_natCard_support"}}]}

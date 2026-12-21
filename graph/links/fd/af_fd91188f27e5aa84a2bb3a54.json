@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/trapezoidal-map-foundations/walls.md"}], "id": "af_fd91188f27e5aa84a2bb3a54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.walls"}}]}

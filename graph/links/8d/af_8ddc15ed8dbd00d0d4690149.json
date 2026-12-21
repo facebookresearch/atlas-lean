@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/lax-monoidal-round-trip-iso-hom-app.md"}], "id": "af_8ddc15ed8dbd00d0d4690149", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Equivalence.laxMonoidalRoundTripIso_hom_app"}}]}

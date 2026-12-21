@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/disguised-toric-locus/toric-steady-states/solves-binomials.md"}], "id": "af_4690260937087336d0b8a3df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.ToricSteadyStatesWanted.SolvesBinomials"}}]}

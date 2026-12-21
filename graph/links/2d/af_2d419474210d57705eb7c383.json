@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/quantified-propositional-formulas/rename-falsum.md"}], "id": "af_2d419474210d57705eb7c383", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.QuantifiedPL.Formula.rename_falsum"}}]}

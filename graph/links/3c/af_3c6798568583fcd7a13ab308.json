@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/excess-pore-pressure-and-effective-stress/excess-pore-pressure-ratio-eq-one-iff.md"}], "id": "af_3c6798568583fcd7a13ab308", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.excessPorePressureRatio_eq_one_iff"}}]}

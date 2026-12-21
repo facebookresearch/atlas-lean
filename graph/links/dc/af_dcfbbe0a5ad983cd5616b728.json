@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cosimplicial-hom-input-equivalence/hom-space.md"}], "id": "af_dcfbbe0a5ad983cd5616b728", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CosimplicialObject.homSpace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/smash-pow/smash-pow-mul-app-smash-mk.md"}], "id": "af_bc1b7df5a5775b9644c3df1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSequence.smashPow_mul_app_smashMk"}}]}

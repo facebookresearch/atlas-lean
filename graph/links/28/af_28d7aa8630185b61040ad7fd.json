@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/decides-integer-distinctness.md"}], "id": "af_28d7aa8630185b61040ad7fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AlignmentFilterLowerBound.DecidesIntegerDistinctness"}}]}

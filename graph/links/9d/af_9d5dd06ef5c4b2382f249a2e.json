@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coefficient-preservation/coefficient-latching-map-equations.md"}], "id": "af_9d5dd06ef5c4b2382f249a2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.coefficientLatchingMap_equations"}}]}

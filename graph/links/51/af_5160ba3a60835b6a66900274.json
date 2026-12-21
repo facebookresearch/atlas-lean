@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/degreewise-split-monomorphisms-iff.md"}], "id": "af_5160ba3a60835b6a66900274", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.degreewiseSplitMonomorphisms_iff"}}]}

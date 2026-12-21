@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-load-balancing/load-le-makespan.md"}], "id": "af_1e037697d8f73af63de2876f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoadBalancing.load_le_makespan"}}]}

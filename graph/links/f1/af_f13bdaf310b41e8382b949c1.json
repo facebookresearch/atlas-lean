@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-responses-and-awareness/susceptible-at-capacity.md"}], "id": "af_f13bdaf310b41e8382b949c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.BehavioralFeedbackSIR.susceptibleAtCapacity"}}]}

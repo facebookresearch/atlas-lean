@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/modular-model-conductor/is-modular-model-of-conductor-level.md"}], "id": "af_71a75828a9d3b0cfb325c342", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.IsModularModelOfConductorLevel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/multiple-testing/combining-p-values/is-asymptotically-precise-family.md"}], "id": "af_7da896efda90061bfecf9bcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.IsAsymptoticallyPreciseFamily"}}]}

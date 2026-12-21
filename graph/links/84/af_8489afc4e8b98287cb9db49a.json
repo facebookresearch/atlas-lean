@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/distances-between-orbits/orbit-dist.md"}], "id": "af_8489afc4e8b98287cb9db49a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsometryEquiv.orbitDist"}}]}

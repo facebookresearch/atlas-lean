@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/module-direct-limits-as-categorical-colimits/direct-limit-cocone-of-functor.md"}], "id": "af_b8819fc1f3feff9bd2d82fbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.directLimitCoconeOfFunctor"}}]}

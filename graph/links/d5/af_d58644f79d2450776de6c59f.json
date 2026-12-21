@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/even-order-misere-quotients/loses-add-two-stars.md"}], "id": "af_d58644f79d2450776de6c59f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MisereQuotient.loses_add_two_stars"}}]}
