@@ -44,6 +44,12 @@ def legacy_line(row: dict) -> str:
     return json.dumps(row, ensure_ascii=False)
 
 
+def clone_env() -> dict[str, str]:
+    """The environment of a test's `git clone`: GIT_ENV over this process's environment, less GIT_NO_LAZY_FETCH, whose
+    1 would refuse the lazy fetch by which the checkout of a blobless clone gets HEAD's blobs."""
+    return {name: value for name, value in {**os.environ, **GIT_ENV}.items() if name != "GIT_NO_LAZY_FETCH"}
+
+
 class Repository:
     """A Git repository in the legacy layout, with this script copied in, as a checkout of main holds them."""
 
@@ -1614,7 +1620,7 @@ class MissingHistory(Untouched):
     def clone(self, *options: str) -> Path:
         clone = self.temp / "clone"
         subprocess.run(["git", "clone", "-q", *options, f"file://{self.repo.root}", str(clone)], check=True,
-                       env={**os.environ, **GIT_ENV})
+                       env=clone_env())
         return clone
 
     def check(self, clone: Path, *options: str) -> subprocess.CompletedProcess:
@@ -2153,7 +2159,7 @@ class ValuesInOtherBytes(Untouched):
         repo.git("config", "uploadpack.allowAnySHA1InWant", "true")
         clone = self.temp / "clone"
         subprocess.run(["git", "clone", "-q", "--filter=blob:none", f"file://{repo.root}", str(clone)], check=True,
-                       env={**os.environ, **GIT_ENV})
+                       env=clone_env())
         mains = repo.git("rev-parse", f"{main}:{fragments.link_path(A2)}").strip()
         command = [sys.executable, "-I", str(clone / "scripts/graph/fragments.py"), "check", "--rev", "HEAD", "--base",
                    self.cutover]
