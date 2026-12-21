@@ -505,7 +505,7 @@ private def unitTimes (u v : UnitO) : UnitO := ⟨times u.val v.val,
 /-- **When common right multiplication preserves an octonionic Hopf fiber.** Start
 at finite slope $q$ with unit second coordinate $u$, and right multiply both entries by
 one unit octonion $v$. The new pair has the same projection if and only if
-$(qu)v=q(uv)$. In particular it is not enough merely to preserve the two norms.
+$(qu)v=q(uv)$.
 
 Source: This criterion is derived here from the charts and nonassociative multiplication
 in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -653,7 +653,7 @@ theorem leftIsometry_symm_apply (u : UnitO) (x : O) :
 /-- **Equatorial clutching for the octonionic Hopf bundle.** On the equator, where
 the finite slope $q$ has norm one, the two coordinate systems have transition
 $(q,u)\mapsto(\bar q,L_q u)$, with $L_q$ the orthogonal transformation of left
-multiplication by $q$. In general $qu$ and $uq$ differ.
+multiplication by $q$.
 
 Source: Derived here from the two charts of A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
