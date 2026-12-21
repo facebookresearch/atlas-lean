@@ -13,7 +13,8 @@ Under isolation the Mulmuley–Vazirani–Vazirani argument identifies $M^k$ edg
 
 ## Depends on
 
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Functions in polynomial-time catalytic logspace (FCLP)](fclp.md)
+- [Polynomial-time catalytic logspace (CLP)](clp.md)
 
 ## Proof depends on
 
