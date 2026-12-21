@@ -39,8 +39,7 @@ for the same law are represented by their combined weight; the weights need not 
 
 Source: R. Vandermeulen and C. Scott, *An Operator Theoretic Approach to Nonparametric Mixture
 Models*, [§3, pp. 4–5](https://arxiv.org/pdf/1607.00071v2#page=4), for the grouped observation
-law $V_n$ of a normalized mixture at positive group size. Here size zero and unnormalized
-weights are allowed as well. -/
+law $V_n$ at positive group size. Here size zero is allowed as well. -/
 @[expose] public def groupLaw (n : ℕ) (p : ProbabilityMeasure Ω →₀ ℝ≥0) : Measure (Fin n → Ω) :=
   p.sum fun μ w ↦ w • Measure.pi (fun _ : Fin n ↦ (μ : Measure Ω))
 
