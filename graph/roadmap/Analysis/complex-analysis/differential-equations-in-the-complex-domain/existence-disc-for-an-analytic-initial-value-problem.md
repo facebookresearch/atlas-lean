@@ -10,11 +10,22 @@ there is exactly one analytic solution of $w'(z)=f(z,w(z))$ with $w(a)=b$.
 
 ## Depends on
 
+- [Open balls in the complex plane](../../../Topology/metric-spaces/metric-open-ball.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
 
 ## Proof depends on
 
+- [Cauchy estimate for the first derivative on a ball](../several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-fderiv-le-of-forall-mem-closed-ball.md)
+- [Chain rule for Fréchet derivatives](../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
+- [Existence of a primitive on an open disc](../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/square-roots-of-meromorphic-functions/primitive-on-an-open-disc.md)
+- [Fundamental theorem of contour integration](../cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md)
+- [ML estimate for contour integrals](../cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
+- [Factorial bound for Picard iterates of two curves](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/factorial-bound-for-picard-iterates-of-two-curves.md)
+- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): summability of $x^n/n!$.
+- [Weierstrass M-test](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
+- [Weierstrass convergence theorem for derivatives](../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/tendsto-locally-uniformly-on-fderiv.md)
 - [Cauchy's theorem for a curve minus small circles](../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [Locally uniform limits of holomorphic functions are holomorphic](../cauchy-theory/locally-uniform-limit-of-holomorphic.md)
 
