@@ -21,10 +21,11 @@ open Finset
 /-- **A draw contains the reported rank and takes the required numbers on either side of it.**
 The positions are named, even when their sorted population values coincide.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite probabilistic computation paths, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source supplies finite random
-choices. The order statistic is local. Defined here. -/
+The source's §7.1 describes finite random binary choices; this order-statistic report is
+defined here.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§7.1,
+p. 116)][arora2007complexity]. -/
 def Reports {n : Nat} (l r : Nat) (S : Finset (Fin n)) (j : Fin n) :=
   j ∈ S ∧ (S ∩ Iio j).card=l ∧ (S ∩ Ioi j).card=r
 
@@ -36,12 +37,11 @@ sorted populations $x,y$ of size $n$, the cumulative reported counts agree at ev
 if and only if $x_j=y_j$ for every zero-based index $j$ with $l\le j$ and $j+r<n$; changes
 elsewhere that preserve sortedness do not affect the counts. Ties inside the visible part cause
 no exception. Read as a uniform draw of $l+r+1$ positions, this needs $l+r+1\le n$; otherwise
-there are no draws and all counts are zero.
+there are no draws and all counts are zero. The source's §7.1 describes finite random binary
+choices; the rank census and the visibility criterion are proved here.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite probabilistic computation paths, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The text gives finite probabilistic
-paths. The rank census and sharp visibility are local. Proved here. -/
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§7.1,
+p. 116)][arora2007complexity]. -/
 theorem visibility {n : Nat} (l r : Nat) {A : Type*} [LinearOrder A] (x y : Fin n → A)
     (sx : Monotone x) (sy : Monotone y) :
     let W := (univ : Finset (Fin n)).powersetCard (l+r+1)
