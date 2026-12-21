@@ -19,12 +19,14 @@ where the limits in $t$ and $m$ can be interchanged. The $W_2$ convergence of $\
 ## Depends on
 
 - [Mean-field representation of two-layer neural networks](mean-field-two-layer-network-representation.md)
+- [Empirical law of the first n terms of a sequence](../../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-mean-clt/empirical-law.md)
 - [Mean-field Wasserstein gradient-flow PDE for two-layer networks](mean-field-wasserstein-gradient-flow-pde.md)
 
 ## Proof depends on
 
 - [Mean-field representation of two-layer neural networks](mean-field-two-layer-network-representation.md)
 - [Mean-field Wasserstein gradient-flow PDE for two-layer networks](mean-field-wasserstein-gradient-flow-pde.md)
+- [Empirical law as an average of point masses](../../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-mean-clt/empirical-law-eq.md)
 
 ## Expansion
 

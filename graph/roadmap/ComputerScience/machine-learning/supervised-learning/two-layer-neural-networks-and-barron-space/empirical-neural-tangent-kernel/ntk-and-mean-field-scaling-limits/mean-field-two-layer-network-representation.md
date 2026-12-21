@@ -1,40 +1,28 @@
 # Mean-field representation of two-layer neural networks
 
-In mean-field ($1/m$) scaling, a width-$m$ two-layer network is written as the expectation $f_\mu(x) = \int \Phi(\theta, x)\, d\mu(\theta)$ under the empirical measure $\mu_m = \frac{1}{m}\sum_{j=1}^m \delta_{\theta_j}$, making the risk convex in $\mu$.
-
-Let $\Theta \subseteq \mathbb{R}^p$ be a neuron parameter space (for instance, $\theta = (a, w) \in \mathbb{R} \times \mathbb{R}^d$), let $\mathcal{X}$ be an input space, and let $\Phi : \Theta \times \mathcal{X} \to \mathbb{R}$ be a measurable single-neuron feature map (such as $\Phi((a, w), x) = a \sigma(\langle w, x \rangle)$).
-
-For any probability measure $\mu \in \mathcal{P}(\Theta)$ such that $\theta \mapsto \Phi(\theta, x)$ is $\mu$-integrable for $\mathcal{D}$-almost every $x$, the **mean-field two-layer network** associated with $\mu$ is
+Let $\Theta$ and $\mathcal X$ be measurable spaces of neuron parameters and inputs, respectively. Given a measure $\mu$ on $\Theta$ and a feature map $\Phi : \Theta \times \mathcal X \to \mathbb R$, the **mean-field network** has output
 
 $$
-f_\mu(x) = \int_{\Theta} \Phi(\theta, x) \, d\mu(\theta).
+f_\mu(x) = \int_\Theta \Phi(\theta,x)\,d\mu(\theta)
 $$
 
-A finite-width network with $m \ge 1$ hidden neurons and parameters $\theta_1, \dots, \theta_m \in \Theta$ in **mean-field ($1/m$) scaling** corresponds to the empirical probability measure $\mu_m = \frac{1}{m} \sum_{j=1}^m \delta_{\theta_j}$:
+at each $x \in \mathcal X$. This is the real Bochner integral, with value zero when $\theta \mapsto \Phi(\theta,x)$ is not $\mu$-integrable. The definition does not require $\mu$ to be a probability measure or $\Phi$ to be jointly measurable.
 
-$$
-f_{\mu_m}(x) = \frac{1}{m} \sum_{j=1}^{m} \Phi(\theta_j, x).
-$$
+For example, take $\Theta = \mathbb R \times \mathbb R^d$ and $\mathcal X = \mathbb R^d$. A neuron with output weight $a$, input weights $w$ and activation $\sigma : \mathbb R \to \mathbb R$ has feature $\Phi((a,w),x) = a\sigma(\langle w,x\rangle)$.
 
-Given a data distribution $\mathcal{D}$ on $\mathcal{X} \times \mathbb{R}$ and squared loss, the page assumes $\mathbb{E}[y^2] < \infty$ and defines the population risk functional for every $\mu$ with $\int_\Theta \mathbb{E}[\Phi(\theta, x)^2]\, d\mu(\theta) < \infty$ by
+## Remarks
 
-$$
-R(\mu) = \frac{1}{2} \mathbb{E}_{(x, y) \sim \mathcal{D}}\bigl[(f_\mu(x) - y)^2\bigr] = \frac{1}{2} \mathbb{E}[y^2] + \int_{\Theta} V(\theta)\, d\mu(\theta) + \frac{1}{2} \int_{\Theta \times \Theta} U(\theta, \theta')\, d\mu(\theta)\, d\mu(\theta'),
-$$
+Other pages state the related results:
 
-where, for $\theta$ and $\theta'$ with $\mathbb{E}[\Phi(\theta, x)^2] < \infty$ and $\mathbb{E}[\Phi(\theta', x)^2] < \infty$, $V(\theta) = -\mathbb{E}[y \Phi(\theta, x)]$ is the linear potential and $U(\theta, \theta') = \mathbb{E}[\Phi(\theta, x) \Phi(\theta', x)]$ is the symmetric interaction kernel.
+- [Is Mean Field Representation](is-mean-field-representation.md) and [Is Mean Field Representation mean Field Network](is-mean-field-representation-mean-field.md) give the probability-measure formulation under almost-everywhere integrability with respect to an input measure.
+- For width $m \ge 1$, see [Empirical law as an average of point masses](../../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-mean-clt/empirical-law-eq.md) and [Mean Field Network empirical Law](mean-field-network-empirical-law.md) for the $1/m$ scaling.
+- [Mean Field Feature Moment](mean-field-feature-moment.md) and [Is Mean Field Admissible](is-mean-field-admissible.md) specify the domain for the squared-loss calculation. [Mean Field Risk](mean-field-risk.md), [Mean Field Potential](mean-field-potential.md) and [Mean Field Interaction](mean-field-interaction.md) define its terms. [Mean-field risk of two-layer networks](mean-field-representation.md) gives the integrability conditions, kernel symmetry, risk decomposition and convexity under mixtures.
 
-## Depends on
-
-- [Barron norm](../../barron-norm.md)
-- [Wasserstein distance of order $p$](../../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
-
-## Proof depends on
-
-- [Barron norm](../../barron-norm.md)
-- [Wasserstein distance of order $p$](../../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
+For related notions, see [Barron norm](../../barron-norm.md) and [Wasserstein distance of order $p$](../../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md).
 
 ## Sources
 
-- S. Mei, A. Montanari, and P.-M. Nguyen, *A mean field view of the landscape of two-layer neural networks*, Proceedings of the National Academy of Sciences 115(33) (2018), E7665–E7671, Section 2. <https://doi.org/10.1073/pnas.1806579115>
-- L. Chizat and F. Bach, *On the global convergence of gradient descent for over-parameterized models using optimal transport*, Advances in Neural Information Processing Systems 31 (NeurIPS 2018), Section 2. <https://proceedings.neurips.cc/paper/2018/hash/a1afc58c6ca9540d057299ec3016d726-Abstract.html>
+- S. Mei, A. Montanari and P.-M. Nguyen, *A Mean Field View of the Landscape of Two-Layer Neural Networks*, arXiv:1804.06561v2 (2018): the finite network, the neuron example with bias set to zero, and the risk and potentials (not read; unverified). [Published version](https://doi.org/10.1073/pnas.1806579115), *PNAS* 115(33) (2018), E7665–E7671, §2 (not read; unverified).
+- L. Chizat and F. Bach, [*On the Global Convergence of Gradient Descent for Over-parameterized Models using Optimal Transport*](https://proceedings.neurips.cc/paper_files/paper/2018/file/a1afc58c6ca9540d057299ec3016d726-Paper.pdf), *NeurIPS* 31 (2018), §§2.1 and 2.2, pp. 3–4, equations (3) and (4): the feature integral and its equal-weight particle form.
+
+The general measurable spaces and the zero value outside the integrable case are conventions of this definition. The linked risk uses half the squared loss of Mei, Montanari and Nguyen (not read; unverified).
