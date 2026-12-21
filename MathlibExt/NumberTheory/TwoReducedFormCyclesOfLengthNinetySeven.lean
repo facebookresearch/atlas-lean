@@ -12,6 +12,7 @@ public import Mathlib.Data.Int.Basic
 public import Mathlib.Data.Int.ModEq
 import Mathlib.RingTheory.Coprime.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic
 
 namespace MetaMathlibExt
@@ -24,10 +25,20 @@ public def disc (q : Q) := q.2.1^2-4*q.1*q.2.2
 public abbrev reduced (s : Bool) (q : Q) := 0<q.1 ∧ -q.1≤q.2.1 ∧ q.2.1≤q.1 ∧
     q.1≤q.2.2 ∧ ((q.2.1= -q.1 ∨ q.1=q.2.2) → 0≤q.2.1) ∧
     Int.gcd (Int.gcd q.1 q.2.1) q.2.2=1 ∧ disc q=D s
-public abbrev M := ℤ × ℤ × ℤ × ℤ
-public def changeVars (q : Q) (g : M) : Q := let (a,b,c):=q; let (u,v,w,z):=g
+private abbrev M := ℤ × ℤ × ℤ × ℤ
+private def changeVarsT (q : Q) (g : M) : Q := let (a,b,c):=q; let (u,v,w,z):=g
   (a*u^2+b*u*w+c*w^2,2*a*u*v+b*(u*z+v*w)+2*c*w*z,a*v^2+b*v*z+c*z^2)
-public def det (g : M) := g.1*g.2.2.2-g.2.1*g.2.2.1
+private def detT (g : M) := g.1*g.2.2.2-g.2.1*g.2.2.1
+private def toMat (g : M) : Matrix (Fin 2) (Fin 2) ℤ := !![g.1, g.2.1; g.2.2.1, g.2.2.2]
+public def changeVars (q : Q) (g : Matrix (Fin 2) (Fin 2) ℤ) : Q :=
+  (q.1*(g 0 0)^2+q.2.1*(g 0 0)*(g 1 0)+q.2.2*(g 1 0)^2,
+    2*q.1*(g 0 0)*(g 0 1)+q.2.1*((g 0 0)*(g 1 1)+(g 0 1)*(g 1 0))+2*q.2.2*(g 1 0)*(g 1 1),
+    q.1*(g 0 1)^2+q.2.1*(g 0 1)*(g 1 1)+q.2.2*(g 1 1)^2)
+private lemma det_toMat (g : M) : (toMat g).det = detT g := by
+  simp [toMat, Matrix.det_fin_two_of, detT]
+private lemma changeVars_toMat (q : Q) (g : M) : changeVars q (toMat g) = changeVarsT q g := by
+  obtain ⟨a, b, c⟩ := q; obtain ⟨u, v, w, z⟩ := g
+  simp [toMat, changeVars, changeVarsT]
 private def mid0at0 : Array ℤ := #[
   1,
   13,
@@ -891,14 +902,15 @@ private def trans1 (k : Fin 97) := ((#[trans1at0,trans1at8,trans1at16,trans1at24
       (k.val%8) (0,0,0,0)
 public def mid (s : Bool) := if s then mid1 else mid0
 public def rep (s : Bool) := if s then reps1 else reps0
-public def witness (s : Bool) := if s then trans1 else trans0
+private def witnessT (s : Bool) := if s then trans1 else trans0
+public def witness (s : Bool) (k : Fin 97) : Matrix (Fin 2) (Fin 2) ℤ := toMat (witnessT s k)
 public def level (s : Bool) (k : Fin 97) := (p s)^(k.val+1)
 public def source (s : Bool) (k : Fin 97) : Q :=
   (level s k,mid s k,((mid s k)^2-D s)/(4*level s k))
 public abbrev rootCond (s : Bool) (k : Fin 97) (b : ℤ) :=
   0≤b ∧ b<2*level s k ∧ b ≡ seed s [ZMOD 2*p s] ∧ b^2 ≡ D s [ZMOD 4*level s k]
 private lemma data (s : Bool) (k : Fin 97) : reduced s (rep s k) ∧ rootCond s k (mid s k) ∧
-    det (witness s k)=1 ∧ changeVars (source s k) (witness s k)=rep s k := by
+    detT (witnessT s k)=1 ∧ changeVarsT (source s k) (witnessT s k)=rep s k := by
   revert s k; decide +kernel
 private lemma prim (s : Bool) : Prime (p s) := by
   cases s <;> norm_num [p,Int.prime_iff_natAbs_prime]
@@ -1243,14 +1255,15 @@ Source: Frank Calegari, *Persiflage: Math Blog Posts*,
 [§85, “The class number 100 problem”, pp. 172–173](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=173). -/
 public theorem two_cycles_of_ninety_seven_reduced_quadratic_forms :
     (∀ s k,rootCond s k (mid s k) ∧ ∀ b,rootCond s k b → b=mid s k) ∧
-    (∀ s k,det (witness s k)=1 ∧ changeVars (source s k) (witness s k)=rep s k) ∧
+    (∀ s k,(witness s k).det=1 ∧ changeVars (source s k) (witness s k)=rep s k) ∧
     (∀ s q,reduced s q ↔ ∃! k,rep s k=q) ∧ (∀ s:Bool,(Finset.univ.image (fun i =>
       (rep s i).1)).card=(if s then 49 else 32)) ∧
     (∀ s:Bool,∀ k : Fin 97,(rep s k).1 ≤ (if s then 683 else 41)) ∧ (∀ s:Bool,∃ k : Fin 97,
       (rep s k).1 = (if s then 683 else 41)) ∧
     (rep false 47,rep false 48,rep false 96)=((22,-17,66),(22,17,66),(1,1,1380)) ∧
     (rep true 47,rep true 48,rep true 96)=((521,485,997),(521,-485,997),(1,1,460631)) := by
-  refine ⟨fun s k => ⟨(data s k).2.1,rootUnique s k⟩,fun s k => (data s k).2.2,?_,
+  refine ⟨fun s k => ⟨(data s k).2.1,rootUnique s k⟩,fun s k => by
+      rw [witness, det_toMat, changeVars_toMat]; exact (data s k).2.2,?_,
     by decide +kernel,by decide +kernel,by decide +kernel,by decide +kernel,by decide +kernel⟩
   intro s q; constructor
   · intro h; obtain ⟨k,rfl⟩:=covers s q h
