@@ -57,12 +57,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted precedenceConstrainedScheduling_mem_NP :
     precedenceConstrainedSchedulingDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS9]; Ullman (1975). -/
-public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedScheduling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec precedenceConstrainedSchedulingDec
-
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling

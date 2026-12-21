@@ -98,21 +98,6 @@ public theorem IsZeckendorfCollection.zero_mem {E : Set (ℕ →₀ ℕ)} (h : I
     0 ∈ E :=
   h.1
 
-/-- **Zeckendorf collections are determined by their immediate predecessors.** Index
-coefficient functions from $0$, and for $m \in \mathbb N$ let $\beta^{(m)}$ be the coefficient
-function with entry $1$ at index $m$ and $0$ elsewhere. Suppose that for each $m \ge 1$ a finitely
-supported coefficient function $\theta^{(m)}$ is given whose entry at index $m - 1$ is nonzero and
-whose entries at all indices $j \ge m$ are $0$. Then there is a unique Zeckendorf collection $E$
-such that, for every $m \ge 1$, $\theta^{(m)}$ is the immediate predecessor of $\beta^{(m)}$ in
-$E$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 3 (`integers-2025-A25-thm-3`; arXiv:2308.12872v1, Section 2.2, quoting Chang 2021). -/
-public theorem_wanted existsUnique_zeckendorfCollection (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → θ m (m - 1) ≠ 0 ∧ ∀ j, m ≤ j → θ m j = 0) :
-    ∃! E : Set (ℕ →₀ ℕ), IsZeckendorfCollection E ∧
-      ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)
-
 /-- **Periodic collections are Zeckendorf collections.** Let $L = (e_1, \dots, e_N)$ be a list of
 natural numbers with $N \ge 2$ and $e_1 \ne 0$, and let $E$ be the periodic Zeckendorf collection
 determined by $L$ (the sums of finitely many $L$-blocks with pairwise disjoint support
@@ -143,40 +128,6 @@ public theorem subcollectionCount_of_nonpos (E : Set (ℕ →₀ ℕ)) (H : ℕ 
   unfold subcollectionCount
   rw [h, Set.ncard_empty]
 
-/-- **Power-law bounds for the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
-numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
-periodic Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let
-$\tilde H$ be a strictly increasing sequence of positive integers such that
-$\mu \mapsto \sum_k \mu_k \tilde H_k$ is a bijection from $\tilde E$ onto $\mathbb N$, and let
-$z(x)$ be the number of natural numbers $n < x$ of the form $\sum_k \mu_k \tilde H_k$ with
-$\mu \in E$. Then there are reals $\gamma$, $a$ and $b$ with $0 < \gamma < 1$, $a > 0$ and $b > 0$
-such that $a < z(x) / x^\gamma < b$ for all sufficiently large real $x$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1 (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1, with the standing
-assumption of Section 3 that `E` is a proper subcollection). -/
-public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {H' : ℕ → ℕ}
-    (hmono : StrictMono H') (hpos : ∀ k, 0 < H' k)
-    (hbij : Set.BijOn (zeckendorfEval H') (periodicZeckendorfCollection L') Set.univ) :
-    ∃ γ a b : ℝ, 0 < γ ∧ γ < 1 ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ x in Filter.atTop,
-      a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
-        (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
-
-/-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
-be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
-adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
-$\liminf_{x \to \infty} z(x) / x^{\gamma} = (3\varphi + 1) / 5$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted liminf_zeckendorfBinaryCount_div_rpow :
-    Filter.liminf (fun x : ℝ =>
-      ({n : ℕ | (n : ℝ) < x ∧ n &&& (n >>> 1) = 0}.ncard : ℝ) /
-        x ^ Real.logb 2 Real.goldenRatio) Filter.atTop =
-      (3 * Real.goldenRatio + 1) / 5
-
 /-- **Asymptotic form of the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
 numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
 periodic Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let
@@ -200,34 +151,6 @@ public theorem_wanted exists_isEquivalent_subcollectionCount (L L' : List ℕ) (
         (fun x : ℝ => (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ))
         (fun x : ℝ => x ^ γ * Φ (Int.fract (Real.logb φ' x))) ∧
       ∀ᵐ t ∂MeasureTheory.volume, t ∈ Set.Ioo (0 : ℝ) 1 → DifferentiableAt ℝ Φ t
-
-/-- **Growth of fundamental sequences.** Let $L$ and $\tilde L$ be lists of natural numbers of
-length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the periodic
-Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let $H$ and
-$\tilde H$ be strictly increasing sequences of positive integers, indexed from $0$, such that
-$\mu \mapsto \sum_k \mu_k H_k$ is a bijection from $E$ onto $\mathbb N$ and
-$\mu \mapsto \sum_k \mu_k \tilde H_k$ is a bijection from $\tilde E$ onto $\mathbb N$. Then there
-are reals $\alpha > 0$, $\tilde\alpha > 0$, $\varphi$, $\tilde\varphi$ and $r$ with
-$1 < \varphi < \tilde\varphi$ and $0 < r < 1$ such that, as $n \to \infty$,
-$H_n - \alpha \varphi^n = O(\varphi^{nr})$, $\tilde H_n - \tilde\alpha \tilde\varphi^n =
-O(\tilde\varphi^{nr})$ and, with $\gamma = \log_{\tilde\varphi} \varphi$,
-$H_n / \tilde H_n^{\gamma} \to \alpha / \tilde\alpha^{\gamma}$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 7 (`integers-2025-A25-thm-7`; arXiv:2308.12872v1, Section 3.1). -/
-public theorem_wanted fundamentalSequence_div_rpow_tendsto (L L' : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {H H' : ℕ → ℕ}
-    (hmono : StrictMono H) (hpos : ∀ k, 0 < H k)
-    (hbij : Set.BijOn (zeckendorfEval H) (periodicZeckendorfCollection L) Set.univ)
-    (hmono' : StrictMono H') (hpos' : ∀ k, 0 < H' k)
-    (hbij' : Set.BijOn (zeckendorfEval H') (periodicZeckendorfCollection L') Set.univ) :
-    ∃ α α' φ φ' r : ℝ, 0 < α ∧ 0 < α' ∧ 1 < φ ∧ φ < φ' ∧ 0 < r ∧ r < 1 ∧
-      (fun n : ℕ => (H n : ℝ) - α * φ ^ n) =O[Filter.atTop] (fun n : ℕ => φ ^ ((n : ℝ) * r)) ∧
-      (fun n : ℕ => (H' n : ℝ) - α' * φ' ^ n) =O[Filter.atTop]
-        (fun n : ℕ => φ' ^ ((n : ℝ) * r)) ∧
-      Filter.Tendsto (fun n : ℕ => (H n : ℝ) / (H' n : ℝ) ^ Real.logb φ' φ) Filter.atTop
-        (nhds (α / α' ^ Real.logb φ' φ))
 
 /-- **The maximal block $\bar\beta^2$ for $L = (2, 3, 0)$.** For $L = (2, 3, 0)$, the maximal
 $L^*$-block starting at index $1$ (indices start at $0$; the paper's $\bar\beta^2$) has entries

@@ -1,1 +1,1 @@
-{"module": "Mathlib/Combinatorics/SimpleGraph/Walk/Counting", "title": "Counting walks of prescribed length", "to": "GraphTheory/paths-cycles-connectivity"}
+{"module": "Mathlib/Combinatorics/SimpleGraph/Walk/Counting", "title": "Enumerating graph walks of a prescribed length", "to": "GraphTheory/paths-cycles-connectivity"}

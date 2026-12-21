@@ -54,7 +54,8 @@ example : ‖cancellationMatrix.mulVec (fun _ => signValue 1)‖ = 1 := by
   rw [hv]
   simp
 
-example : dimensionConstant 0 = 0 := dimensionConstant_zero
+example : dimensionConstant 0 = 0 :=
+  le_antisymm (by simpa using dimensionConstant_le_dimension 0) bot_le
 
 example : discrepancy (0 : Matrix (Fin 2) (Fin 0) ℝ) = 0 := discrepancy_zero 2 0
 

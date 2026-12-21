@@ -277,7 +277,8 @@ theorem mem_nextN {A : FinRA S Q r} {X : Finset (Config Q ℕ r)} {p : S × ℕ}
 theorem nextN_smul (A : FinRA S Q r) (π : Equiv.Perm ℕ) (X : Finset (Config Q ℕ r))
     (p : S × ℕ) : A.nextN (π • X) (p.1, π p.2) = π • A.nextN X p := by
   ext c'
-  rw [← Finset.inv_smul_mem_iff, mem_nextN, mem_nextN, A.nonemptyB_smul]
+  rw [← Finset.inv_smul_mem_iff, mem_nextN, mem_nextN, A.nonemptyB_iff, A.nonemptyB_iff,
+    A.configLang_smul_nonempty_iff]
   refine and_congr ⟨?_, ?_⟩ Iff.rfl
   · rintro ⟨c, hc, hc'⟩
     obtain ⟨d, hd, rfl⟩ := Finset.mem_smul_finset.mp hc

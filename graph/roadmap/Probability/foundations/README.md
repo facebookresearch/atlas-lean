@@ -26,3 +26,4 @@ Probability measures and laws of random variables, expected value and the change
 - [Conditional expectation and Radon–Nikodym derivatives](conditional-expectation-and-radon-nikodym-deriva/README.md)
 - [Conditional independence](conditional-independence/README.md)
 - [Measurability of the Giry monad unit](measurability-of-the-giry-monad-unit/README.md)
+- [Identically distributed random variables](identically-distributed-random-variables/README.md)

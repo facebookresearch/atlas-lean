@@ -133,7 +133,7 @@ public theorem exists_card_colorClass_le_div_minFac_of_rainbowFree_powDiff
   let c' : ℕ → Fin 3 := fun x => c x
   have hrf' : ∀ x y z : ℕ, 0 < x → 0 < y → 0 < z → x = y + z ^ k →
       ¬ (c' x ≠ c' y ∧ c' y ≠ c' z ∧ c' x ≠ c' z) :=
-    fun x y z hx hy hz h => rainbowFree_powDiff_lift_of_zmod n k c hrf x y z hx hy hz h
+    fun x y z _ _ _ h => rainbowFree_powDiff_lift_of_zmod n k c hrf x y z h
   have hpos (e : Fin 3) : ∃ x : ℕ, 0 < x ∧ c' x = e := by
     obtain ⟨a, ha⟩ := hc e
     refine ⟨a.val + n, by omega, ?_⟩

@@ -2,13 +2,13 @@
 
 There is a number N such that no algorithm decides, for lattice identities in at most N variables, whether they hold in every finite modular lattice.
 
-**Theorem (Herrmann).** Let $n$ be the number of generator symbols in a finite group presentation for which the restricted word problem over finite groups is unsolvable (Slobodskoi). Then the set of lattice identities in $n + 6$ variables that are valid in all finite [modular lattices](../modular-lattice.md) is not recursive (Theorem 1.2 of the source).
+**Theorem (Herrmann).** Let $n$ be the number of generator symbols in a finite group presentation for which the restricted word problem over finite groups is unsolvable (Slobodskoi). Then the set of lattice identities in $n + 6$ variables that are valid in all finite [modular lattices](../modularity-of-a-lattice/modular-lattice.md) is not recursive (Theorem 1.2 of the source).
 
 The result adapts to every class of finite modular lattices that contains the particular lattices built in the proof from the finite groups of a class with unsolvable restricted word problem. For modular lattices in general, undecidability of the restricted word problem (with $5$ generators) and of the triviality problem goes back to Hutchinson and Lipshitz and holds for every class containing the subspace lattice of an infinite-dimensional vector space.
 
 ## Depends on
 
-- [Modular lattice](../modular-lattice.md)
+- [Modular lattice](../modularity-of-a-lattice/modular-lattice.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

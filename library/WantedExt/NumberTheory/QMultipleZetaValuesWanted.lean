@@ -107,24 +107,6 @@ public theorem szBlockIndex_cons (k d : ℕ) (kd : List (ℕ × ℕ)) :
     szBlockIndex ((k, d) :: kd) = k :: (List.replicate (d - 1) 0 ++ szBlockIndex kd) :=
   rfl
 
-/-- **Class numbers of finite general linear groups via OOZ-qMZVs.** Let $K$ be a finite field
-with $c$ elements and, for $n \ge 0$, let $a_{n,K}$ be the number of conjugacy classes of
-$\mathrm{GL}_n(K)$, so that $a_{0,K} = 1$ because $\mathrm{GL}_0(K)$ is the trivial group. Write
-$\{1\}^r$ for the index consisting of $r$ ones and $\zeta_q^{\mathrm{OOZ}}$ for the
-Ohno–Okuda–Zudilin qMZV. Then for all natural numbers $N \le R$, $a_{N,K}$ equals the coefficient
-of $q^N$ in $\sum_{r=0}^{R} (c - 1)^r \zeta_q^{\mathrm{OOZ}}(\{1\}^r)$.
-
-Since the summands with $r > N$ have no $q^N$ term, this is the identity of formal power series
-$\sum_{n \ge 0} a_{n,K} q^n = \sum_{r \ge 0} (c - 1)^r \zeta_q^{\mathrm{OOZ}}(\{1\}^r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 20 (`integers-2024-A6-thm-20`). -/
-public theorem_wanted card_conjClasses_GL_eq_coeff_sum_oozQMZV (K : Type*) [Field K]
-    [Fintype K] (N R : ℕ) (hR : N ≤ R) :
-    (Nat.card (ConjClasses (GL (Fin N) K)) : ℚ) =
-      ∑ r ∈ Finset.range (R + 1),
-        ((Fintype.card K : ℚ) - 1) ^ r * coeff N (oozQMZV (List.replicate r 1))
-
 /-- **Nonempty general qMZVs have no constant term.** For every nonempty list
 $(k_1, Q_1), \dots, (k_r, Q_r)$ of natural numbers $k_j$ and polynomials $Q_j \in \mathbb{Q}[X]$,
 the constant coefficient of the general q-multiple zeta value
@@ -165,19 +147,6 @@ public theorem bzBlockIndex_cons (a b : ℕ) (ab : List (ℕ × ℕ)) :
     bzBlockIndex ((a, b) :: ab) = (a + 1) :: (List.replicate (b - 1) 1 ++ bzBlockIndex ab) :=
   rfl
 
-/-- **Spanning set of Bradley–Zhao qMZVs.** Let $\mathcal{Z}_{q,1}$ be the space
-$\mathcal{Z}_{q,d}$ of general qMZVs for $d = 1$. Then $\mathcal{Z}_{q,1}$ is the
-$\mathbb{Q}$-span of the Bradley–Zhao qMZVs $\zeta_q^{\mathrm{BZ}}(k_1, \dots, k_r)$ over all
-admissible indices, that is, all indices of natural numbers with $k_i \ge 1$ for every $i$ and
-$k_1 \ge 2$ when $r \ge 1$ (including the empty index, with
-$\zeta_q^{\mathrm{BZ}}(\varnothing) = 1$).
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 4 (`integers-2024-A6-prop-4`). -/
-public theorem_wanted qMZVSpace_one_eq_span_bzQMZV :
-    qMZVSpace 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ kᵢ ∈ k, 1 ≤ kᵢ) ∧ (∀ k₁ ∈ k.head?, 2 ≤ k₁) ∧ f = bzQMZV k}
-
 /-- **q-Ohno relations for Bradley–Zhao qMZVs.** Let $(a_1, b_1), \dots, (a_r, b_r)$ be pairs of
 positive integers, write $\{1\}^{n}$ for $n$ repetitions of $1$, let
 $\mathbf{k} = (a_1 + 1, \{1\}^{b_1 - 1}, \dots, a_r + 1, \{1\}^{b_r - 1})$ be the admissible
@@ -199,56 +168,6 @@ public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × �
       ∑ cs ∈ Finset.Nat.antidiagonalTuple
           (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
         bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
-
-
-/-- **Coefficients of qMZVs as polynomial functions on partitions.** Let $r \ge 1$ and let
-$(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of a natural number $k_j$ and a polynomial
-$Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every $j$ and $Q_1(0) = 0$. For $s, N \ge 0$
-let $\mathcal{P}_s(N)$ be the set of pairs $(\mathbf{m}, \mathbf{n})$ of tuples
-$\mathbf{m} = (m_1, \dots, m_s)$ and $\mathbf{n} = (n_1, \dots, n_s)$ of positive integers with
-$m_1 > \cdots > m_s$ and $m_1 n_1 + \cdots + m_s n_s = N$ (the partitions of $N$ with $s$
-distinct parts $m_i$, of multiplicities $n_i$). Then there are polynomials
-$f_s \in \mathbb{Q}[X_1, \dots, X_s, Y_1, \dots, Y_s]$, one for each $s \ge 0$, such that for
-every $N \ge 0$ the coefficient of $q^N$ in the general qMZV
-$\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r)$ equals
-
-$$\sum_{s=1}^{r} \sum_{(\mathbf{m}, \mathbf{n}) \in \mathcal{P}_s(N)} f_s(\mathbf{m}, \mathbf{n}),$$
-
-where $f_s(\mathbf{m}, \mathbf{n})$ is the value of $f_s$ at $X_i = m_i$, $Y_i = n_i$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 18 (`integers-2024-A6-thm-18`). -/
-public theorem_wanted exists_mvPolynomial_coeff_qMZV_eq_sum_stanleyPartitions
-    (kQ : List (ℕ × Polynomial ℚ)) (hr : kQ ≠ [])
-    (hdeg : ∀ p ∈ kQ, p.2.natDegree ≤ p.1) (h0 : ∀ p ∈ kQ.head?, p.2.coeff 0 = 0) :
-    ∃ f : (s : ℕ) → MvPolynomial (Fin s ⊕ Fin s) ℚ, ∀ N,
-      coeff N (qMZV kQ) = ∑ s ∈ Finset.Icc 1 kQ.length, ∑ p ∈ stanleyPartitions s N,
-        MvPolynomial.eval (Sum.elim (fun j => (p.1 j : ℚ)) fun j => (p.2 j : ℚ)) (f s)
-
-/-- **Polynomial functions on partitions characterize $\mathcal{Z}_q$.** Let
-$\mathcal{Z}_q = \mathcal{Z}_{q,0}$ be the space of general qMZVs, and for natural numbers $r$
-and $N$ let $\mathcal{P}_r(N)$ be the set of partitions of $N$ of length $r$ in Stanley
-coordinates. A power series $S = \sum_{N \ge 0} a_N q^N \in \mathbb{Q}[[q]]$ lies in
-$\mathcal{Z}_q$ if and only if there are $f_0 \in \mathbb{Q}$, polynomials
-$f_r \in \mathbb{Q}[X_1, \dots, X_r, Y_1, \dots, Y_r]$ for $r \ge 1$ and a natural number $R$
-with $f_r = 0$ for every $r > R$, such that $a_0 = f_0$ and, for every $N \ge 1$,
-
-$$a_N = \sum_{r=1}^{N} \sum_{(\mathbf{m}, \mathbf{n}) \in \mathcal{P}_r(N)}
-f_r(\mathbf{m}, \mathbf{n}),$$
-
-where $f_r(\mathbf{m}, \mathbf{n})$ is the value of $f_r$ at $X_i = m_i$, $Y_i = n_i$.
-
-The sum over $r$ stops at $N$, which loses nothing because $\mathcal{P}_r(N)$ is empty for
-$r > N$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 19 (`integers-2024-A6-thm-19`). -/
-public theorem_wanted mem_qMZVSpace_zero_iff_exists_mvPolynomial (S : ℚ⟦X⟧) :
-    S ∈ qMZVSpace 0 ↔ ∃ (f₀ : ℚ) (f : (r : ℕ) → MvPolynomial (Fin r ⊕ Fin r) ℚ) (R : ℕ),
-      (∀ r, R < r → f r = 0) ∧
-      ∀ N, coeff N S = if N = 0 then f₀ else
-        ∑ r ∈ Finset.Icc 1 N, ∑ p ∈ stanleyPartitions r N,
-          MvPolynomial.eval (Sum.elim (fun j => (p.1 j : ℚ)) fun j => (p.2 j : ℚ)) (f r)
 
 /-- **The empty word is a left unit for the quasi-shuffle product.** For every alphabet, every
 product of letters and every word $w$, the quasi-shuffle product of the empty word $\mathbf{1}$
@@ -293,34 +212,6 @@ public theorem szQMZVWord_szWord_singleton (k : ℕ) :
     List.flatten_nil, List.append_nil]
   rw [szIndexOfWordAux_replicate_append]
   simp [szIndexOfWordAux]
-
-/-- **Analytic properties of general qMZVs.** Let $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of an
-integer $k_j \ge 1$ and a polynomial $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every
-$j$ and $Q_1(0) = 0$, and write the general qMZV as
-$\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r) = \sum_{n \ge 0} c_n q^n$. Then (i) for every complex
-$q$ with $|q| < 1$ the series $\sum_{n \ge 0} c_n q^n$ converges absolutely; (ii) the function
-$\tau \mapsto \sum_{n \ge 0} c_n e^{2 \pi i n \tau}$ is holomorphic on the upper half-plane
-$\{\tau \in \mathbb{C} : \operatorname{Im} \tau > 0\}$; (iii) if $r \ge 1$ and $k_1 \ge 2$, then
-$(1 - q)^{k_1 + \cdots + k_r} \sum_{n \ge 0} c_n q^n$ tends to
-$\zeta(k_1, \dots, k_r) \prod_{j=1}^{r} Q_j(1)$ as the real number $q$ tends to $1$ from below,
-where $\zeta(k_1, \dots, k_r) = \sum_{n_1 > \cdots > n_r > 0} n_1^{-k_1} \cdots n_r^{-k_r}$ is the
-multiple zeta value.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 1 (`integers-2024-A6-prop-1`). -/
-public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × Polynomial ℚ))
-    (hk : ∀ p ∈ kQ, 1 ≤ p.1) (hQ : ∀ p ∈ kQ, p.2.natDegree ≤ p.1)
-    (hQ₁ : ∀ p ∈ kQ.head?, p.2.eval 0 = 0) :
-    (∀ q : ℂ, ‖q‖ < 1 → Summable fun n : ℕ => ((coeff n (qMZV kQ) : ℚ) : ℂ) * q ^ n) ∧
-    DifferentiableOn ℂ
-      (fun τ : ℂ => ∑' n : ℕ, ((coeff n (qMZV kQ) : ℚ) : ℂ) *
-        Complex.exp (2 * Real.pi * Complex.I * τ) ^ n) {τ : ℂ | 0 < τ.im} ∧
-    (∀ p ∈ kQ.head?, 2 ≤ p.1 →
-      Filter.Tendsto (fun q : ℝ => (1 - q) ^ (kQ.map Prod.fst).sum *
-          ∑' n : ℕ, ((coeff n (qMZV kQ) : ℚ) : ℝ) * q ^ n)
-        (nhdsWithin 1 (Set.Iio 1))
-        (nhds (multipleZetaValue (kQ.map Prod.fst) *
-          ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
 
 /-- **Coefficients of the Eulerian q-series.** For natural numbers $k$, $m$ and $n$ with $m > 0$
 and $n > 0$, the coefficient of $q^{mn}$ in the Eulerian $q$-series

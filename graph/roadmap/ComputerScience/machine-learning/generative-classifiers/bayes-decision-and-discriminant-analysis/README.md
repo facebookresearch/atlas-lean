@@ -14,4 +14,7 @@ For the decision problem without rejection, see [The Bayes classifier is optimal
 - [Fisher's linear discriminant maximizes the between-to-within class variance ratio](fisher-linear-discriminant-optimality.md)
 - [Mammen-Tsybakov minimax rates for smooth discrimination analysis](mammen-tsybakov-smooth-discrimination-rates.md)
 - [Ng-Jordan: generative naive Bayes converges in logarithmically many samples](naive-bayes-versus-logistic-regression-sample-complexity.md)
-- [Plug-in classifier excess risk bound](plug-in-classifier-excess-risk-bound.md)
+- [Conditional error of a binary classifier](binary-conditional-error.md)
+- [Binary excess risk as weighted disagreement](binary-excess-risk-identity.md)
+- [Disagreement at the binary classification threshold](binary-threshold-disagreement.md)
+- [Regression error bounds for plug-in classification](plug-in-regression-error-bounds.md)

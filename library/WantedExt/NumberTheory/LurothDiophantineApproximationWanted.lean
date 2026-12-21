@@ -39,21 +39,6 @@ public theorem upperOrderAtInfinity_rpow_inv (τ : ℝ) :
     upperOrderAtInfinity (fun q => ((q : ℝ) ^ τ)⁻¹) = ENNReal.ofReal τ := by
   rw [upperOrderAtInfinity, limsup_congr (orderRatio_rpow_inv τ), limsup_const]
 
-/-- **Khintchine's theorem.** Let $\psi : \mathbb{N} \to \mathbb{R}$ be non-increasing on all of
-$\mathbb{N}$ (including $\psi(0) \ge \psi(1)$) with $0 \le \psi(q) \le 1/2$ for every $q$. If the
-series $\sum_q \psi(q)$ converges, then the set $W(\psi)$ of $\psi$-well approximable numbers has
-Lebesgue measure $0$; if the series diverges, then $W(\psi)$ has Lebesgue measure $1$.
-
-The value $\psi(0)$ affects neither $W(\psi)$ nor the convergence of the series, so the
-condition at $0$ costs nothing: extend by $\psi(0) = \psi(1)$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 1 (Khintchine). -/
-public theorem_wanted volume_wellApproximableSet_khintchine (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 ≤ ψ q) (hψ1 : ∀ q, ψ q ≤ 1 / 2) (hψ : Antitone ψ) :
-    (Summable ψ → volume (wellApproximableSet ψ) = 0) ∧
-      (¬ Summable ψ → volume (wellApproximableSet ψ) = 1)
-
 /-! ### Lüroth expansions -/
 
 /-! The Lüroth map `T(x) = ⌊1/x⌋ ((⌊1/x⌋ + 1) x - 1)` and the digits
@@ -113,22 +98,6 @@ public theorem half_two_two_mem_lurothTripleSet : ((1 / 2 : ℚ), 2, 2) ∈ luro
   refine ⟨1, ⟨one_pos, le_rfl⟩, 0, ?_⟩
   simp [lurothConvergent, lurothDenominator, lurothDigitSeq_one]
 
-/-- **Tan–Zhou theorem (Lüroth analogue of Khintchine's theorem).** Let $\psi$ be a non-increasing
-function from the natural numbers (including $0$) to $(0, 1]$ that is not identically $1$, that
-is, $\psi(q) < 1$ for some $q$, and let $L(\psi)$ be the set of Lüroth $\psi$-well approximable
-numbers. If the series $\sum_{q \ge 1} -\psi(q) \log \psi(q) / q$ converges, then $L(\psi)$ has
-Lebesgue measure $0$; if it diverges, then $L(\psi)$ has Lebesgue measure $1$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 4 (Tan and
-Zhou). -/
-public theorem_wanted volume_lurothWellApproximableSet (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) (hψne : ∃ q, ψ q < 1) (hψ : Antitone ψ) :
-    (Summable (fun q : ℕ => -ψ q * Real.log (ψ q) / q) →
-        volume (lurothWellApproximableSet ψ) = 0) ∧
-      (¬ Summable (fun q : ℕ => -ψ q * Real.log (ψ q) / q) →
-        volume (lurothWellApproximableSet ψ) = 1)
-
 /-- **Cao–Wu–Zhang theorem.** For $x \in (0, 1]$ let $P_n(x)/Q_n(x)$ be the $n$-th Lüroth
 convergent of $x$, with Lüroth denominator $Q_n(x)$. For a real number $\tau \ge 1$ let $L(\tau)$
 be the set of $x \in (0, 1]$ such that $|x - P_n(x)/Q_n(x)| < Q_n(x)^{-\tau}/Q_n(x)$ for
@@ -141,22 +110,6 @@ Zhang). -/
 public theorem_wanted dimH_lurothWellApproximableSet_rpow_of_one_le (τ : ℝ) (hτ : 1 ≤ τ) :
     dimH (lurothWellApproximableSet (fun q => ((q : ℝ) ^ τ)⁻¹)) =
       ENNReal.ofReal (1 / (1 + τ))
-
-/-- **Dimension bounds for Lüroth well approximable sets.** Let $\psi$ be a function from the
-natural numbers to $(0, 1]$. Let $L(\psi)$ be the set of $x \in (0, 1]$ such that
-$|x - P_n(x)/Q_n(x)| < \psi(Q_n(x))/Q_n(x)$ for infinitely many $n$, where $P_n(x)/Q_n(x)$ is the
-$n$-th Lüroth convergent of $x$ and $Q_n(x)$ its Lüroth denominator. Let
-$\tau_\psi = \liminf_{q \to \infty} (-\log \psi(q) / \log q)$ and
-$\bar\tau_\psi = \limsup_{q \to \infty} (-\log \psi(q) / \log q)$, taken in $[0, \infty]$, be the
-lower and upper orders at infinity of $1/\psi$. Then
-$1/(1 + \bar\tau_\psi) \le \dim_H L(\psi) \le 1/(1 + \tau_\psi)$, where $1/\infty = 0$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 7. -/
-public theorem_wanted dimH_lurothWellApproximableSet_bounds (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) :
-    (1 + upperOrderAtInfinity ψ)⁻¹ ≤ dimH (lurothWellApproximableSet ψ) ∧
-      dimH (lurothWellApproximableSet ψ) ≤ (1 + lowerOrderAtInfinity ψ)⁻¹
 
 /-- **Dimension bounds for Lüroth well approximable sets via denominators.** Let $\psi$ be a
 function from the natural numbers to $(0, 1]$. Let $L(\psi)$ be the set of $x \in (0, 1]$ such
@@ -186,34 +139,6 @@ public theorem_wanted dimH_lurothWellApproximableSet_bounds_denominators (ψ : �
     lowerOrderAtInfinity ψ ≤ lowerLam ∧ upperLam ≤ upperOrderAtInfinity ψ ∧
       (1 + upperLam)⁻¹ ≤ dimH (lurothWellApproximableSet ψ) ∧
       dimH (lurothWellApproximableSet ψ) ≤ (1 + lowerLam)⁻¹
-
-/-- **Dimension of Lüroth well approximable sets under a divergence condition.** Let $\psi$ be a
-function from the natural numbers to $(0, 1]$. Let $L(\psi)$ be the set of $x \in (0, 1]$ such
-that $|x - P_n(x)/Q_n(x)| < \psi(Q_n(x))/Q_n(x)$ for infinitely many $n$, where $P_n(x)/Q_n(x)$
-is the $n$-th Lüroth convergent of $x$ and $Q_n(x)$ its Lüroth denominator. Let
-$\tau_\psi = \liminf_{q \to \infty} (-\log \psi(q) / \log q)$, taken in $[0, \infty]$, be the
-lower order at infinity of $1/\psi$, and suppose $\tau_\psi > 1$. Put $t = 1/(1 + \tau_\psi)$,
-with $t = 0$ if $\tau_\psi = \infty$, and $\theta_t(q) = \min\{1, 2^{-t} q^{1-t} \psi(q)^t\}$.
-Suppose that $\theta_t$ is non-increasing on $\{q : q \ge 1\}$ and that the partial sums
-$\sum_{q=1}^{N} -(\psi(q)/q)^t ((1 - t) \log q + t \log(\psi(q)/2))$ tend to $+\infty$ as
-$N \to \infty$. Then the Hausdorff dimension of $L(\psi)$ is $1/(1 + \tau_\psi)$, read as $0$
-when $\tau_\psi = \infty$.
-
-The paper's monotonicity of $\theta_t$ on $\mathbb{N}$ is taken on $q \ge 1$ (at $q = 0$ the
-formula gives $0$). The terms of the series need not be nonnegative, so its divergence to
-$\infty$ is read as the partial sums tending to $+\infty$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 10
-(`integers-2026-A45-thm-10`). -/
-public theorem_wanted dimH_lurothWellApproximableSet_of_tendsto_sum (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) (hτ : 1 < lowerOrderAtInfinity ψ) (t : ℝ)
-    (ht : t = ((1 + lowerOrderAtInfinity ψ)⁻¹).toReal)
-    (hθ : AntitoneOn (fun q : ℕ => min 1 ((2 : ℝ) ^ (-t) * (q : ℝ) ^ (1 - t) * ψ q ^ t))
-      (Set.Ici 1))
-    (hdiv : Tendsto (fun N : ℕ => ∑ q ∈ Finset.Icc 1 N,
-        -((ψ q / q) ^ t * ((1 - t) * Real.log q + t * Real.log (ψ q / 2)))) atTop atTop) :
-    dimH (lurothWellApproximableSet ψ) = (1 + lowerOrderAtInfinity ψ)⁻¹
 
 end
 

@@ -1,1 +1,1 @@
-{"module": "Mathlib/RingTheory/MvPolynomial/Localization", "title": "Localization of polynomial rings", "to": "RingTheory/ideals-and-constructions"}
+{"module": "Mathlib/RingTheory/MvPolynomial/Localization", "title": "Coefficient localization of a multivariate polynomial ring", "to": "RingTheory/ideals-and-constructions/localization-of-rings-and-modules"}

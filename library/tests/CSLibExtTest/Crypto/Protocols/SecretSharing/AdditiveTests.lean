@@ -27,7 +27,7 @@ private def pairView (i j : Fin 3) (z : ZMod 3) (r : Fin 2 → ZMod 3) : ZMod 3 
 -- The nine seed pairs reconstruct all three secrets, computed by finite enumeration.
 example : ∀ (z x y : ZMod 3), ∑ i, shareThree ![x, y] z i = z := by decide
 
--- At the minimum party count, seed share 2 and secret 1 give residual share 2.
+-- With two parties (m = 1), seed share 2 and secret 1 give residual share 2.
 example : (Fin.snoc ![2] (1 - ∑ k : Fin 1, ![2] k) : Fin 2 → ZMod 3) = ![2, 2] := by decide
 
 private theorem pair_mass (f : (Fin 2 → ZMod 3) → ZMod 3 × ZMod 3) (a : ZMod 3 × ZMod 3)
@@ -71,7 +71,7 @@ example :
     viewDistOf (uniformOfFintype (Fin 2 → ZMod 3)) shareThree {0, 2} 1 =
       viewDistOf (uniformOfFintype (Fin 2 → ZMod 3)) shareThree {0, 2} 2 := by
   have hs : ({0, 2} : Finset (Fin 3)) ≠ Finset.univ := by decide
-  exact ((additive_sharing_spec (m := 2) (by decide) (1 : ZMod 3)).2 _ hs).trans
-    ((additive_sharing_spec (m := 2) (by decide) (2 : ZMod 3)).2 _ hs).symm
+  exact ((additive_sharing_spec (m := 2) (1 : ZMod 3)).2 _ hs).trans
+    ((additive_sharing_spec (m := 2) (2 : ZMod 3)).2 _ hs).symm
 
 end Cslib.Crypto.Protocols.SecretSharing

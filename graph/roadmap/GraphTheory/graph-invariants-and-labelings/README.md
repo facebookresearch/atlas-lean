@@ -22,3 +22,4 @@ Numerical and polynomial invariants of graphs such as degree sequences, arborici
 - [Maximum linear arrangements and thistles](linear-arrangement/README.md)
 - [Star-constrained Havel–Hakimi theorem](star-degree-reduction/README.md)
 - [Whitney's chromatic polynomial](whitney-chromatic-polynomial/README.md)
+- [Edge labelings](edge-labelings/README.md)

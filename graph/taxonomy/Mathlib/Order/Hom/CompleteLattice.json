@@ -1,1 +1,1 @@
-{"module": "Mathlib/Order/Hom/CompleteLattice", "title": "Complete lattice homomorphisms", "to": "Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins"}
+{"module": "Mathlib/Order/Hom/CompleteLattice", "title": "Homomorphisms preserving all meets and joins of complete lattices", "to": "Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins"}

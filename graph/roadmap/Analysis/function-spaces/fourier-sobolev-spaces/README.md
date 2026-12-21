@@ -14,3 +14,4 @@ The pages here define $H^s(\mathbb R^n)$ through the Fourier transform and the s
 - [Embedding of $H^s(\mathbb R^n)$ into $C_\infty^k(\mathbb R^n)$](embedding-into-classical-functions-vanishing-at-infinity.md)
 - [Hölder estimate at Sobolev order $n/2+\gamma$](critical-holder-estimate.md)
 - [Embedding of $H^s(\mathbb R^n)$ into $C_\infty^{k,\gamma}(\mathbb R^n)$](holder-regularity-of-highest-derivatives.md)
+- [Sobolev norm bound for derivatives at the critical Hölder order](sobolev-derivative-bound-at-holder-order.md)
