@@ -108,7 +108,7 @@ private lemma span_product (L Y : Matrix n n ℂ) :
 size is a product $PQ$ of two positive semidefinite Hermitian matrices if and only if $A$ is
 similar over the complex numbers to a diagonal matrix with nonnegative real diagonal entries.
 Equivalently, $A$ is diagonalizable with nonnegative real eigenvalues. Both factors may be
-singular; nonnegative eigenvalues without diagonalizability do not suffice.
+singular.
 
 Source: J. Cui, C.-K. Li and N.-S. Sze, *Products of positive semi-definite matrices*, Linear
 Algebra Appl. 528 (2017), 17–24, [DOI](https://doi.org/10.1016/j.laa.2015.09.045); read in
