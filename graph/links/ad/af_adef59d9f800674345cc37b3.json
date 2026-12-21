@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-02/cum-subdist-hazard.md"}], "id": "af_adef59d9f800674345cc37b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.cumSubdistHazard"}}]}

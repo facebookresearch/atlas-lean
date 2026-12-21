@@ -12,8 +12,7 @@ Let $K$, $A$, $g$, $L$, $r$, $A_n(K)$ and $t_x$ be as for a
 
 ## Remarks
 
-The source's claims beyond the statement above. Pazuki: "note that any theta structure on
-$L^{\otimes r^2}$ induces a good choice of the $i_x$'s" (§2.3.1, p. 8).
+The source's claims beyond the statement above. Pazuki (§2.3.1, p. 8).
 
 ## Expansion
 
@@ -30,8 +29,8 @@ from which, with Mumford's theory of theta structures, Pazuki states these remar
 
 ## Proof depends on
 
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../theorem-of-the-cube.md)
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md)
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../rigidity-line-bundles-and-duality/theorem-of-the-cube.md)
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md)
 
 ## Sources
 

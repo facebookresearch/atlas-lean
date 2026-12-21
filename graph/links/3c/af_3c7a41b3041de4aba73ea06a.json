@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/shuffle-bidegree.md"}], "id": "af_3c7a41b3041de4aba73ea06a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialEilenbergZilber.shuffleBidegree"}}]}

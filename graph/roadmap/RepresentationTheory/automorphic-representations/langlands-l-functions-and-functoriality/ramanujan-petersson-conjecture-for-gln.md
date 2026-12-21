@@ -22,7 +22,7 @@ Break into: (1) local temperedness characterization for unramified representatio
 
 - [Jacquet–Shalika bounds on Satake parameters](../automorphic-representations-of-gl-n/jacquet-shalika-bounds.md), for the unconditional Jacquet–Shalika bound $\lvert \alpha_{v,i} \rvert < q_v^{1/2}$
 - [Tempered and unitary representations of GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/tempered-and-unitary-representations-of-gl-n.md), for the classification of tempered representations of $\mathrm{GL}_n$
-- [Satake pairs with a given local exponent](../../../NumberTheory/modular-forms-q-series/modular-forms/ramanujan-petersson-conjecture/is-satake-pair.md), for the classical Satake-pair formulation of the Ramanujan–Petersson bound
+- [Satake pairs with a given local exponent](../../../NumberTheory/modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/ramanujan-petersson-conjecture/is-satake-pair.md), for the classical Satake-pair formulation of the Ramanujan–Petersson bound
 
 ## Proof depends on
 

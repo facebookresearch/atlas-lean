@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/unit-contraction-lp-ae-eq.md"}], "id": "af_3007c6d935bf997368a74753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.unitContractionLp_ae_eq"}}]}

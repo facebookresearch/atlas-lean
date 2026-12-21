@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/categories-of-internal-modules/linear-map-add.md"}], "id": "af_773870f52814bbb34d4f5ec1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.Hom.linearMap_add"}}]}

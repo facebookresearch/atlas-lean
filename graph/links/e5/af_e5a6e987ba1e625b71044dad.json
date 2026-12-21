@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/qr-unique.md"}], "id": "af_e5a6e987ba1e625b71044dad", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.qr_unique"}}]}

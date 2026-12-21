@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/parallel-plate-view-factor.md"}], "id": "af_705929a9821e9c94010bd0bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.parallelPlateViewFactor"}}]}

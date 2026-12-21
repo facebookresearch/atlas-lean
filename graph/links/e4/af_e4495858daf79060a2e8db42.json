@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/finite-power-colimits/function-power-diagram.md"}], "id": "af_e4495858daf79060a2e8db42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Types.functionPowerDiagram"}}]}

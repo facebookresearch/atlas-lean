@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/quotient-ker-range-hom.md"}], "id": "af_1b0cf0f2d08dac8198a24671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.quotientKerRangeHom"}}]}

@@ -13,8 +13,8 @@ The randomized ingredient of the subpolynomial MSF framework is the expander dec
 
 ## Proof depends on
 
-- [Saranurak-Wang expander pruning under online edge deletions](../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/expander-pruning-theorem.md)
-- [Deterministic almost-linear-time balanced cut with high-conductance certificates](../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/deterministic-balanced-cut-theorem.md)
+- [Saranurak-Wang expander pruning under online edge deletions](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/expander-pruning-theorem.md)
+- [Deterministic almost-linear-time balanced cut with high-conductance certificates](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/deterministic-balanced-cut-theorem.md)
 - [Las Vegas dynamic minimum spanning forest with n^{o(1)} worst-case update time](nsw-subpolynomial-msf.md)
 
 ## Sources

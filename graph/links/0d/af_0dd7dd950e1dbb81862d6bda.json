@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-constructions-in-a-monoidal-catego/tensor-monad-mu-app.md"}], "id": "af_0dd7dd950e1dbb81862d6bda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.tensorMonad_mu_app"}}]}

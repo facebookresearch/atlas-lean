@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/total-discrepancy-earliness-and-tardiness/is-schedule.md"}], "id": "af_77b3706f4bd546175876a4d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TotalDiscrepancy.IsSchedule"}}]}

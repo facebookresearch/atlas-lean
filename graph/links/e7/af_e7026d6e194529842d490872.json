@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/he-dev.md"}], "id": "af_e7026d6e194529842d490872", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.GREML.heDev"}}]}

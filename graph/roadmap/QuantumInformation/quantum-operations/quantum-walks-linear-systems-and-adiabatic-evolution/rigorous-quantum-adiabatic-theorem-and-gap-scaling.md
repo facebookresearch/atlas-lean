@@ -22,7 +22,12 @@ Introduce the exact Kato adiabatic intertwiner $W(s)$ solving $\dot{W}(s) = [\do
 
 ## Depends on
 
-- [Quantum adiabatic evolution and instantaneous spectral gap](quantum-adiabatic-evolution-and-instantaneous-spectral-gap.md)
+- [Twice continuously differentiable paths of Hermitian operators](../../not-yet-classified/part-01/adiabatic-evolution/is-hermitian-c2-path.md)
+- [Ground-state projector](../../not-yet-classified/part-01/adiabatic-evolution/ground-projection.md)
+- [Instantaneous spectral gap](../../not-yet-classified/part-01/adiabatic-evolution/spectral-gap.md)
+- [Minimum spectral gap](../../not-yet-classified/part-01/adiabatic-evolution/min-spectral-gap.md)
+- [Rescaled Schrödinger adiabatic evolution](../../not-yet-classified/part-01/adiabatic-evolution/is-adiabatic-evolution.md)
+- [Adiabatic error](../../not-yet-classified/part-01/adiabatic-evolution/adiabatic-error.md)
 - [Time evolution by a Hermitian Hamiltonian is unitary](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
 
 ## Proof depends on

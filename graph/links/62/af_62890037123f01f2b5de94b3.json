@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/nash-williams-arboricity-theorem/is-arboricity-coloring.md"}], "id": "af_62890037123f01f2b5de94b3", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.NashWilliamsWanted.IsArboricityColoring"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/delete-min-sorted-degrees.md"}], "id": "af_7667711358e15bd35884d42b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.deleteMin_sortedDegrees"}}]}

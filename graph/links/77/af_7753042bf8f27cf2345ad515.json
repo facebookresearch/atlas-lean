@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/unit-contraction-operates-iff-resolvent.md"}], "id": "af_7753042bf8f27cf2345ad515", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletFormWanted.unitContractionOperates_iff_resolvent"}}]}

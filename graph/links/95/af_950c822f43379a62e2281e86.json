@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/bfs-fin.md"}], "id": "af_950c822f43379a62e2281e86", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.bfsFin"}}]}

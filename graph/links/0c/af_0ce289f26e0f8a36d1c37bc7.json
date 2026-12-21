@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/sum-ewens-prob-two-le-card.md"}], "id": "af_0ce289f26e0f8a36d1c37bc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SoftSweepMutationSupply.sum_ewensProb_two_le_card"}}]}

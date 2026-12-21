@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/inter-nonempty-of-straddles.md"}], "id": "af_e7b99f5b42713fa1a899a92b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.inter_nonempty_of_straddles"}}]}

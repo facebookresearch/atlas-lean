@@ -14,11 +14,12 @@ Formal division writes a series as a multiple of the divisor plus a polynomial o
 - [Formal Weierstrass preparation over a complete local ring](preparation.md)
 - [Reading the prepared factors from division of a monomial](from-the-monomial.md)
 - [The degree of the prepared polynomial is the residue order](degree.md)
+- [Open-disk resultants](open-disk-resultants/README.md)
 - [Uniqueness of prepared factors over a separated local ring](preparation-uniqueness.md)
 - [Polynomial and formal power series quotients by a distinguished polynomial](quotient.md)
 
 ## Related settings
 
-- [Adically complete modules](../../local-rings/adic-completion/adically-complete-module.md)
+- [Adically complete modules](../../local-rings/adic-and-derived-completion/adic-completion/adically-complete-module.md)
 - [Weierstrass preparation theorem](../../../Analysis/complex-analysis/several-complex-variables/weierstrass-preparation-theorem/README.md)
-- [Weierstrass division and preparation theorems for Tate algebras](../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/weierstrass-division-and-preparation-for-tate-algebras.md)
+- [Weierstrass division and preparation theorems for Tate algebras](../../../AlgebraicGeometry/nonarchimedean-geometry/affinoid-algebras-and-berkovich-spaces/berkovich-spaces/weierstrass-division-and-preparation-for-tate-algebras.md)

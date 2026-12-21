@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/length-type-bflattened-word-list.md"}], "id": "af_2b48742860cf4e5f9625ccd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsTypeBSetPartition.length_typeBFlattenedWordList"}}]}

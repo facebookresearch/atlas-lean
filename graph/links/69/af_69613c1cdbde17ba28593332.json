@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/linear-solution-operator-eq-add-integral.md"}], "id": "af_69613c1cdbde17ba28593332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.linearSolutionOperator_eq_add_integral"}}]}

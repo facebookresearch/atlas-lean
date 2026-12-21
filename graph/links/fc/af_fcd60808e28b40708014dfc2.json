@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/janson-s-inequalities/janson-delta.md"}], "id": "af_fcd60808e28b40708014dfc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.JansonInequalityWanted.jansonDelta"}}]}

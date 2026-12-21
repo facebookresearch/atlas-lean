@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/the-five-typing-rules-of-pure-system-f/ty-instantiate.md"}], "id": "af_62a2a65384a4a7fc5b111273", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Typing.tyInstantiate"}}]}

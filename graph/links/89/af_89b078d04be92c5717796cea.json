@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/arithmetic-positivity-and-volumes/pointwise-norm.md"}], "id": "af_89b078d04be92c5717796cea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Gromov.Section.pointwiseNorm"}}]}

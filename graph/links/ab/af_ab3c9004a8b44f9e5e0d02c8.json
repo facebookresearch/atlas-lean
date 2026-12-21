@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-rlc-networks/stored-energy.md"}], "id": "af_ab3c9004a8b44f9e5e0d02c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkStorageBalance.storedEnergy"}}]}

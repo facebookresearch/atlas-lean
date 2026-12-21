@@ -11,12 +11,12 @@ There is an $A\ge1$ with $N_1(t,t+1)\le A\log(|t|+3)$ for every real $t$. These 
 ## Depends on
 
 - [Riemann xi function](riemann-xi.md)
-- [Count with multiplicity](../zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
+- [Count with multiplicity](../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
 
 ## Proof depends on
 
 - [Zeros of the xi derivative lie in the open critical strip](zeros-of-the-xi-derivative-in-the-open-critical-strip.md)
-- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 
 ## Expansion
 

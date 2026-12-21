@@ -13,14 +13,14 @@ The space of evaluations $(f(\alpha_1), \dots, f(\alpha_n))$ for $\deg f \le t$ 
 ## Depends on
 
 - [Shamir threshold secret sharing](../secret-sharing-schemes/shamir-secret-sharing.md)
-- [Reed-Solomon code](../../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
-- [Berlekamp-Welch corrects every error of weight at most $\lfloor (n-k)/2 \rfloor$](../../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/decode-encode-add.md)
+- [Reed-Solomon code](../../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
+- [Berlekamp-Welch corrects every error of weight at most $\lfloor (n-k)/2 \rfloor$](../../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/decode-encode-add.md)
 
 ## Proof depends on
 
 - [Shamir threshold secret sharing](../secret-sharing-schemes/shamir-secret-sharing.md)
-- [Reed-Solomon code](../../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
-- [Berlekamp-Welch corrects every error of weight at most $\lfloor (n-k)/2 \rfloor$](../../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/decode-encode-add.md)
+- [Reed-Solomon code](../../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
+- [Berlekamp-Welch corrects every error of weight at most $\lfloor (n-k)/2 \rfloor$](../../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/decode-encode-add.md)
 
 ## Sources
 

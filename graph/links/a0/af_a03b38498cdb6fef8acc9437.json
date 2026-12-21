@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/syndrome.md"}], "id": "af_a03b38498cdb6fef8acc9437", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.syndrome"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/invariants-and-logical-atomicity/is-strong-update.md"}], "id": "af_935e3200187f72789ae32621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SeparationLogic.IsStrongUpdate"}}]}

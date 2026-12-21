@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/exists-mismatch-of-not-prefix.md"}], "id": "af_b7e6982332af1d75f75c2083", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.exists_mismatch_of_not_prefix"}}]}

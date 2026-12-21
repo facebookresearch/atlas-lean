@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/exists-adj-adj-succ-of-card-add-card.md"}], "id": "af_901425cf7f68c8c188ff8cbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.exists_adj_adj_succ_of_card_add_card"}}]}

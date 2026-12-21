@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-of-tra.md"}], "id": "af_ee274f149604d53fb33040c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.weakResidual_movingStep_eq_zero_of_trace_eq_zero"}}]}

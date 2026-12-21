@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/inner-cells/minimal-has-lifting-property-iff.md"}], "id": "af_c4e72167c09b44c6f5e98caf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.minimal_hasLiftingProperty_iff"}}]}

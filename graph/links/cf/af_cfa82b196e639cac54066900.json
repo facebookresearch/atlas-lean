@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/exposure-mappings-and-the-horvitz-thompson-expos/exposure-potential.md"}], "id": "af_cfa82b196e639cac54066900", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.exposurePotential"}}]}
