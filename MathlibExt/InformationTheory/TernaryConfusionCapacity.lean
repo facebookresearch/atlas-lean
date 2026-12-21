@@ -15,7 +15,7 @@ namespace InformationTheory
 
 open Finset Real
 
-/-- **A ternary channel loses exactly one bit per use of its confusion symbol.**
+/-- **The ternary confusion channel loses exactly one bit per use of its confusion symbol.**
 Two inputs transmit their respective binary labels without noise, while a third input emits
 a fair bit. Give the third input mass $s\in[0,1]$ and the label-one input mass
 $r\in[0,1-s]$. Mutual information in nats is $h(r+s/2)-s\log 2$, where $h$ denotes binary
