@@ -35,11 +35,16 @@ one-probability $p$, entropy per unit cost is at most $\log\varphi$ nats. Equali
 at exactly $p=1/\varphi^2$. Thus the counting bound has only constant multiplicative slack,
 and its exponential base agrees with the optimum of the normalized entropy problem.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §10.3, (10.12), p. 209, optimizes mean binary prefix length with ordinary
-unit-cost digits. The exact-cost construction and optimization for these two
-integer costs are derived here, not the equal-cost Huffman objective.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Sources:
+- C. E. Shannon, *A Mathematical Theory of Communication*, Bell System Technical Journal 27
+  (1948), Part I: §1, for counting symbol sequences of a given total duration by their last
+  symbol and for their growth like $X_0^t$, where $X_0$ is the largest real root of
+  $\sum_s X^{-t_s}=1$ (here durations $1$ and $2$ give $X_0=\varphi$); and Theorem 8 with
+  Appendix 4, for the symbol probabilities $W^{-t_s}$ that maximize the entropy per unit time
+  and for the maximum $\log W$.
+- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+  August 16, 2024, §10.3, (10.12), p. 209, optimizes mean binary prefix length with ordinary
+  unit-cost digits. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fibonacci_cost_capacity :
     let words : ℕ → List (List Bool) := fun n =>
       (Nat.rec (motive := fun _ => List (List Bool) × List (List Bool))
