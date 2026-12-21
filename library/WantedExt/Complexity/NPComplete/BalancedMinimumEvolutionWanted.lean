@@ -16,7 +16,6 @@ Research Letters 40 (2012), 31-35, doi:10.1016/j.orl.2011.10.003 (arXiv:1104.108
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.BalancedMinimumEvolutionDefs
 
@@ -56,22 +55,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from 3-COLOR (`Cslib.Complexity.Karp.col3Dec`).
+The module states membership in `Cslib.Complexity.NP` (one of the two halves of NP-completeness
+described in `WantedExt/README.md`). The polynomial-time many-one reduction
+`col3Dec_polyManyOneRed_balancedMinimumEvolution` from 3-COLOR is proved in
+`CSLibExt.Complexity.NPComplete.BalancedMinimumEvolutionHardness`.
 -/
 
 /-- **BALANCED MINIMUM EVOLUTION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted balancedMinimumEvolution_mem_NP :
     balancedMinimumEvolutionDec ∈ Cslib.Complexity.NP
-
-/-- **3-COLOR reduces to BALANCED MINIMUM EVOLUTION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Fiorini and Joret (2012), Theorem 3.1. -/
-public theorem_wanted col3Dec_polyManyOneRed_balancedMinimumEvolution :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.col3Dec balancedMinimumEvolutionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BalancedMinimumEvolution
