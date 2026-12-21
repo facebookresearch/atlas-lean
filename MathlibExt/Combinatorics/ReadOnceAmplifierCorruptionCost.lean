@@ -27,10 +27,7 @@ namespace MathlibExt.Combinatorics.ReadOnceAmplifierCorruptionCost
 integer price to flip it. Different leaf occurrences are independently editable. AND and OR
 combine the outcomes of disjoint subtrees. No probabilistic assumption on bits is needed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, independent repetitions and error reduction, pp. 22–23; §3.5.4, pp. 68–69. Vadhan
-amplifies randomized algorithms by repeated calls. This tree describes a deterministic
-combination once the individual outcomes are known. -/
+Source: this model of read-once AND/OR formulas with leaf prices is defined here. -/
 inductive Tree where
   | leaf (bit : Bool) (price : ℕ)
   | both (l r : Tree)
@@ -40,10 +37,7 @@ inductive Tree where
 reverse it. An internal node combines both edited outcomes and adds the amounts spent. This
 relation distinguishes costs actually achieved from a mere numerical lower bound.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, independent repetitions and error reduction, pp. 22–23; §3.5.4, pp. 68–69. The source
-studies error probabilities of repetitions. This cost semantics is for adversarial edits of
-completed leaf outcomes. -/
+Source: this edit semantics is defined here. -/
 inductive Edit : Tree → Bool → ℕ → Prop
   | keep (b c) : Edit (.leaf b c) b 0
   | flip (b c) : Edit (.leaf b c) (!b) c
@@ -53,9 +47,7 @@ inductive Edit : Tree → Bool → ℕ → Prop
 /-- **Original outcome.** Evaluate the tree's Boolean outcome from its stored leaf bits,
 combining by AND and OR.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, independent repetitions and error reduction, pp. 22–23; §3.5.4, pp. 68–69. The book
-distinguishes outcomes of repeated trials. Evaluation of the supplied fixed formula is local. -/
+Source: defined here. -/
 def original : Tree → Bool
   | .leaf b _ => b
   | .both l r => original l && original r
@@ -65,9 +57,7 @@ def original : Tree → Bool
 its flip price for the other bit. To force an AND true, add the children's true-prices; to
 force it false, take the smaller false-price. OR is dual.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, independent repetitions and error reduction, pp. 22–23; §3.5.4, pp. 68–69. The source
-gives high-probability error reduction in a different model. -/
+Source: this recursion is defined here. -/
 def price : Tree → Bool → ℕ
   | .leaf b c,t => if t=b then 0 else c
   | .both l r,true => price l true+price r true
@@ -76,7 +66,9 @@ def price : Tree → Bool → ℕ
   | .either l r,false => price l false+price r false
 
 /-- **The original outcome costs nothing.** Keeping every leaf bit realizes the original
-outcome of the tree at total price zero. -/
+outcome of the tree at total price zero.
+
+Source: derived here. -/
 theorem edit_original (t : Tree) : Edit t (original t) 0 := by
   induction t with
   | leaf x c => exact Edit.keep x c
@@ -88,10 +80,7 @@ Boolean formula built with AND and OR and with fixed bits and integer change pri
 can be reached within a given budget iff its recursively computed price fits that budget.
 In particular a budget below the opposite bit's price is a robustness certificate.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, independent repetitions and error reduction, pp. 22–23; §3.5.4, pp. 68–69. Vadhan
-discusses independent randomized repetitions. This tight threshold with an attaining edit follows
-here from disjointness of leaf occurrences. -/
+Source: the main result is derived here. -/
 theorem threshold (T : Tree) (b : Bool) (budget : ℕ) :
     (∃ c ≤ budget, Edit T b c) ↔ price T b ≤ budget := by
   have keep := edit_original
