@@ -28,8 +28,9 @@ without discovery the only feedback so far is failure. The filing site is not
 revealed when the plan is drawn.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes independent
-randomization. The two repositories and the deadline guarantee are specified here. -/
+authors' 13 December 2016 edition, Definition 4.3.5, p. 83, gives the expected payoff of a
+lottery over pure strategies (the weighted sums in `miss`). The independent per-read misses,
+the two repositories and the deadline guarantee are part of the model specified here. -/
 def miss {I : Type*} [Fintype I] (u v : ℝ) (N : ℕ) (r : I → ℕ) (w : I → ℝ) :=
   max (∑ i, w i * u ^ (r i)) (∑ i, w i * v ^ (N - r i))
 
