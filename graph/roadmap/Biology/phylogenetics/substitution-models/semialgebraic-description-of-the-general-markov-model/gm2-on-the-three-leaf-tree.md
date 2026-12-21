@@ -25,6 +25,10 @@ For strictly positive parameters the same statement holds with positive entries 
 
 - [Edge flattenings have rank at most the number of states](../../phylogenetic-invariants/general-markov-flattening/rank-flatten-leaf-dist-le.md)
 
+## Proof depends on
+
+- The diagonal-orbit theorem for binary three-way tensors: the [complex orbit criterion via Hessian-determinant invariants](../rank-n-tensors-and-the-three-leaf-general-markov-model/hessian-determinant-invariants-of-rank-n-tensors.md) and the real orbit criterion $\Delta(P)>0$.
+
 ## Expansion
 
 A complex $2\times2\times2$ tensor lies in the $GL(2,\mathbb C)^3$-orbit of $D=\mathrm{Diag}(1,1)$ iff $\Delta \neq 0$, and a real one lies in the $GL(2,\mathbb R)^3$-orbit iff $\Delta > 0$; nonsingular parameters give $P = D\cdot(\mathrm{diag}(\boldsymbol\pi)M_1, M_2, M_3)$, so $\Delta(P) > 0$. The orbit condition only produces complex or real nonsingular parameters; recovering them explicitly, the products $P_{+\cdot\cdot}^T\mathrm{adj}(P_{\cdot\cdot+})P_{\cdot+\cdot}$ and their slice versions are congruent to diagonal matrices whose entries are the root weights and the Markov matrix entries, so by Sylvester's law of inertia positive definiteness (positive leading principal minors) is equivalent to positivity of the root distribution and positive semidefiniteness (nonnegative principal minors) to nonnegativity of the Markov entries. In the singular case the orbit classification of $2\times2\times2$ real tensors leaves only the orbit of $\mathrm{Diag}(1,0)$ (tensor rank $1$) and the orbits of tensors with one zero slice (multilinear rank $(2,2,1)$), each of which is realized by explicit families of singular stochastic parameters. The 3-leaf descriptions are the building blocks for the $n$-leaf case, glued through flattening rank conditions on edges.

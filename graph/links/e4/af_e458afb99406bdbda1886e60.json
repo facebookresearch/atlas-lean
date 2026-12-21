@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/semialgebraic-description-of-the-general-markov-model/cayley-delta-transform.md"}], "id": "af_e458afb99406bdbda1886e60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Biology.ThreeLeafMarkov.cayleyDelta_transform"}}]}
