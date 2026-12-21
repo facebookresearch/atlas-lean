@@ -458,8 +458,8 @@ the circle identity) to a specified target point, there is a unique continuous m
 bouquet with these restrictions and this value at the joint. Empty label sets are allowed.
 
 Source: Derived toward A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, Chapter 0, Exercise 21,
-printed p. 19 (not read; unverified). -/
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 21, printed p. 19. -/
 lemma bouquet_maps {Z : Type} [TopologicalSpace Z] (z : Z) (a : L → C(S, Z))
     (b : C → C(Circle, Z)) (ha : ∀ i, a i p = z) (hb : ∀ e, b e 1 = z) :
     ∃! f : C(bouquet L C, Z),
@@ -673,10 +673,10 @@ an interval it first traverses the chosen path on the sheet, then the residual l
 for a tree edge, the parametrized circle for a chord.
 
 Source: Derived toward A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, Chapter 0, Exercise 21,
-printed p. 19 (not read; unverified). The tree contraction and quotient step follow Proposition 1A.1
-(proof), printed p. 84 (not read; unverified), and Proposition 0.17, printed p. 15
-(not read; unverified). -/
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 21, printed p. 19. The tree
+contraction and quotient step follow Proposition 1A.1 (proof), printed p. 84, and Proposition 0.17,
+printed p. 15. -/
 lemma collapse_along_paths (u : ∀ e, Path (m e) p) :
     ∃ f : Y ≃ₕ bouquet L ↥(E \ T),
       (∀ i x, f (P.sheet i x) = sphereArm p i x) ∧
@@ -724,9 +724,10 @@ two-sphere per sheet and one circle per incidence outside the tree. For any chos
 equivalence preserves the sheet parametrizations and sends every junction to the bouquet point.
 
 Source: Derived toward A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, Chapter 0, Exercise 21,
-printed p. 19 (not read; unverified). This is the graph-of-spaces splitting; turning a given union
-into such a presentation is a separate assertion. -/
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 21, printed p. 19. This is
+the graph-of-spaces splitting; turning a given union into such a presentation is a separate
+assertion. -/
 lemma connected_splitting {m : E → S} {Y : Type} [TopologicalSpace Y]
     (P : Presentation E m Y) (c : (SegmentGraph.graph E).Connected) (p : S) :
     ∃ T : Set (L × J),

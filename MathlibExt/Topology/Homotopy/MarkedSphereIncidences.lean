@@ -128,8 +128,8 @@ the parametrized sheets and the hubs. Each old interval traverses its chosen pat
 sheet and then the new interval. The marks need not be distinct.
 
 Source: Derived toward A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, Chapter 0, Exercise 21,
-printed p. 19 (not read; unverified). -/
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 21, printed p. 19. -/
 lemma change_marks :
     ∃ f : Y ≃ₕ Y',
       (∀ i x, f (P.sheet i x) = Q.sheet i x) ∧
