@@ -29,9 +29,8 @@ namespace MathlibExt.Combinatorics.MonochromeTripleColorRisk
 open Finset
 variable {V T : Type*} [Fintype V] [DecidableEq V] [Fintype T]
 
-/-- **Single-color constraint on a vertex set.** All vertices in a marked triple must
-have the same bit, but the bit is not specified. For nonempty sets satisfying this constraint
-the bit is unique, a distinction used when two constraints overlap.
+/-- **Single-color constraint on a vertex set.** `mono S c`: the coloring `c` takes a single
+value on the finite set `S`; the value is not specified.
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
@@ -67,8 +66,7 @@ finite family of three-vertex sets, joint monochromaticity has four feasible col
 for disjoint triples and just two for intersecting triples. All vertices outside their
 union remain free. Summing these joint counts with the products of the signed triple
 weights gives the exact second moment; the first moment follows from a triple paired
-with itself. Division by the total number of colorings gives the uniform expectation.
-Different labels may designate the very same triple and need not have the same weight.
+with itself. Different labels may designate the very same triple and need not have the same weight.
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
