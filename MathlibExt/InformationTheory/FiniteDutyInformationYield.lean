@@ -43,8 +43,10 @@ where $m_t=(1-t)p+tq$. The deficit is positive and at most $t\chi^2(q\Vert p)$. 
 is strictly decreasing in duty, and its unattained supremum is $D(q\Vert p)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §21.2, Theorem 21.4, pp. 414–415 (zero-cost-symbol capacity formula).
-Proved here: the finite-duty deficit, bound and strict yield comparison.
+of August 16, 2024, §21.2, Theorem 21.4, pp. 414–415 (zero-cost-symbol capacity formula). The
+deficit identity is Theorem 4.1, (4.2), p. 67 (golden formula), with the two-point input law
+$(1-t,t)$ and reference law $p$. The bound on the deficit is the proof of Proposition 2.21, p. 38,
+applied to the mixture $m_t$ against $p$. Proved here: the strict yield comparison.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem finite_duty_information_yield {I : Type*} [Fintype I] (p q : I → ℝ)
     (pp : ∀ i, 0 < p i) (qp : ∀ i, 0 < q i) (pm : ∑ i, p i = 1) (qm : ∑ i, q i = 1)
