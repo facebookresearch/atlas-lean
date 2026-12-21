@@ -22,11 +22,14 @@ count-distance observation under two rounds of random swaps is derived here.
 @[expose] public section
 namespace MathlibExt.InformationTheory.RepeatedSwapDistanceMoments
 
-/-- **Two means, a variance and a covariance for repeated random swaps.** The
-baseline mismatch count is $d$; $u$ disjoint swaps would add two mismatches, $v$
-would remove two. Each independent swap toggles with chance $p$ at each round.
-The first round has variance $4(u+v)p(1-p)$ and the signed persistence of its
-random contribution to the second reading is $1-2p$. Inactive pairs are unrestricted.
+/-- **Two means, a variance and a covariance for repeated random swaps.** For natural numbers
+$d,u,v$ and real $p$, the panel is the tuple $(d+2p(u-v),\ d+4p(1-p)(u-v),\ V,\ (1-2p)V)$ with
+$V=4(u+v)p(1-p)$, defined by these formulas on that whole domain. When $p\in[0,1]$ and the
+counts come from a realisable disjoint-pair census (in particular $2v\le d$), with baseline
+mismatch count $d$, $u$ disjoint swaps that would add two mismatches and $v$ that would remove
+two, each toggling independently with chance $p$ at each round, these entries are read as the two
+mean distances, the first-round variance and the covariance of the two readings; that reading
+is not formalized here.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan defines distance by the fraction of differing sites. These
@@ -35,11 +38,11 @@ def panel (d u v : ℕ) (p : ℝ) : ℝ × ℝ × ℝ × ℝ :=
   let s := (u:ℝ)+v; let a := (u:ℝ)-v; let V := 4*s*p*(1-p)
   ((d:ℝ)+2*p*a,(d:ℝ)+4*p*(1-p)*a,V,(1-2*p)*V)
 
-/-- **The fair-swap ambiguity is the only one in a two-pass distance panel.** The
-reference model has an interior swap probability and at least one active pair. Two
-models have the same four moments exactly when the rate and total active count agree
-and either all three counts agree or the common rate is one half and the baseline
-plus the signed swap count agrees. Thus balanced gains do not obstruct rate recovery.
+/-- **The fair-swap ambiguity is the only one in a two-pass distance panel.** The theorem classifies
+equality of these tuples. Only the reference side needs an interior rate $0<p<1$ and a positive
+active count $u+v$. Two panels are equal exactly when the rate and total active count agree and
+either all three counts agree or the common rate is one half and the baseline plus the signed swap
+count agrees. Thus balanced gains do not obstruct rate recovery.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan measures coordinate disagreement. The repeated-swap moment
