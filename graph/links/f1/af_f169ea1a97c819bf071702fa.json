@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/safety-of-sorting-routines-and-merge-memory/merge-at-safety/merge-at-safe.md"}], "id": "af_f169ea1a97c819bf071702fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeAt_safe"}}]}

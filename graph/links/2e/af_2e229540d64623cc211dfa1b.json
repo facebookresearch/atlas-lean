@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/differential-forms-and-de-rham-theory/pairwise-neighbour-simplices/relabel-coord.md"}], "id": "af_2e229540d64623cc211dfa1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairwiseNeighbour.relabel_coord"}}]}

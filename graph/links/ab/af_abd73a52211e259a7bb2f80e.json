@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps-with-arbitrary-dominance/sweep-scale.md"}], "id": "af_abd73a52211e259a7bb2f80e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep.sweepScale"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/merkle-signature-scheme/verify.md"}], "id": "af_bb8edbc8bc128f8d2f46e91d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MerkleSig.verify"}}]}

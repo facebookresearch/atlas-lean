@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/is-split-epi-map-iff-of-nat-iso.md"}], "id": "af_2599b109847a87f9f2b3cc66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isSplitEpi_map_iff_of_natIso"}}]}

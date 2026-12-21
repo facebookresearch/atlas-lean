@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/mac-reduction.md"}], "id": "af_9678fe018b4cf4e3f56cd3f9", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.macReduction"}}]}

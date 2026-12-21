@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/log-rank-test/tied-log-rank-variance-term-eq-variance.md"}], "id": "af_9e79d181d71a6d123e36822f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LogRank.tiedLogRankVarianceTerm_eq_variance"}}]}

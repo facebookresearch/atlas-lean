@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/constrained-control-of-the-seir-model/mem-simplex.md"}], "id": "af_f92a77de1c3afa8b969260ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ConstrainedSEIRControl.IsSolution.mem_simplex"}}]}

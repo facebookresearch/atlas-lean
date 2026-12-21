@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/p-adic-de-rham-comparison-and-period-sheaves/affinoid-period-rings/ainf-to-de-rham.md"}], "id": "af_fa84934fbc5553138e47256d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffinoidPeriodRings.AinfToDeRham"}}]}

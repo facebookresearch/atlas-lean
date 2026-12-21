@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-exit-dart-winds-of-turning-interior.md"}], "id": "af_2e75090ed95a3238cf68b5e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_exitDartWinds_of_turning_interior"}}]}

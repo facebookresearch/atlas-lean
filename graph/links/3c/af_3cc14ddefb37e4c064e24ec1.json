@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/horner-run.md"}], "id": "af_3cc14ddefb37e4c064e24ec1", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.horner_run"}}]}

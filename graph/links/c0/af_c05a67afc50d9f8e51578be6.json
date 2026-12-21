@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/periodic-range-sampling/periodic-sampling-window-iff.md"}], "id": "af_c05a67afc50d9f8e51578be6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.periodic_sampling_window_iff"}}]}

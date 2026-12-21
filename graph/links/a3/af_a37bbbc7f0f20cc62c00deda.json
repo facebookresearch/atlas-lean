@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/erasure-of-occurrence-tags/erase-occurrence-entry.md"}], "id": "af_a37bbbc7f0f20cc62c00deda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.eraseOccurrenceEntry"}}]}

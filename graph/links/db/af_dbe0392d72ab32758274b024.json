@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/nyquist-shannon-sampling-theorem/sinc-sample-term.md"}], "id": "af_dbe0392d72ab32758274b024", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.NyquistShannonL2.sincSampleTerm"}}]}

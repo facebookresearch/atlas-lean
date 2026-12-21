@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/size-build.md"}], "id": "af_8a77920b787759c09bb251e6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.size_build"}}]}

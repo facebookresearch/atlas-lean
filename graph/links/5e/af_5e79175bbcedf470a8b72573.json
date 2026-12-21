@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/artin-conductors/inertia-group.md"}], "id": "af_5e79175bbcedf470a8b72573", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ArtinConductor.inertiaGroup"}}]}

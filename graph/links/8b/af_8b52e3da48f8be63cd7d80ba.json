@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/universal-ctl-and-state-run-semantics/path-sat-release-iff.md"}], "id": "af_8b52e3da48f8be63cd7d80ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.pathSat_release_iff"}}]}

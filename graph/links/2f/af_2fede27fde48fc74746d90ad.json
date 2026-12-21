@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/minkowski-space-and-causal-cones/convex-set-of-is-future-timelike.md"}], "id": "af_2fede27fde48fc74746d90ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.convex_setOf_isFutureTimelike"}}]}

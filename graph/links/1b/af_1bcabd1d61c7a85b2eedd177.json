@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/uniform-continuous-congr-of-forall-eq.md"}], "id": "af_1bcabd1d61c7a85b2eedd177", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.PlaceDecomp.uniformContinuous_congr_of_forall_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/measure-eq-one-of-forall-eventually-mem.md"}], "id": "af_0458133e825f04f9a40175b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.measure_eq_one_of_forall_eventually_mem"}}]}

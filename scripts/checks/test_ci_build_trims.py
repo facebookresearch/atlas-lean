@@ -80,8 +80,20 @@ def repository_files(literal: str, root: Path) -> set[str]:
     candidates = {literal, f"scripts/{literal}", *(f"scripts/{folder}/{literal}" for folder in SCRIPT_FOLDERS)}
     if "/" not in literal:
         candidates.add(literal.replace(".", "/") + ".lean")
+        # A library's module is in its folder: library/<library>, or library/tests/<library> for a test library.
+        library, *rest = literal.split(".")
+        folder = f"library/tests/{library}" if library.endswith("Test") else f"library/{library}"
+        candidates.add("/".join([folder, *rest]) + ".lean")
     return {path for path in candidates
             if not path.startswith(("/", "..")) and (root / path).is_file()}
+
+
+def library_of(path: str) -> str:
+    """The library a file is in: its folder below library/, or below library/tests/ for a test library; else none."""
+    parts = path.split("/")
+    if parts[:2] == ["library", "tests"] and len(parts) > 3:
+        return parts[2]
+    return parts[1] if parts[:1] == ["library"] and len(parts) > 2 else ""
 
 
 def python_modules(name: str, root: Path, packages: tuple[str, ...] = ("", "scripts/")) -> set[str]:
@@ -167,7 +179,7 @@ def native_test_inputs(root: Path = ROOT, tests: tuple[str, ...] = NATIVE_TESTS)
             modules = set(scoped.IMPORT.findall(text)) | set(scoped.IMPORT.findall(scoped.uncommented(text)))
             for module in modules:
                 found |= {file for file in repository_files(module.replace("«", "").replace("»", ""), root)
-                          if file.split("/")[0] in LIBRARIES}
+                          if library_of(file) in LIBRARIES}
         pending.extend(sorted(found - inputs))
     return inputs
 
@@ -274,15 +286,15 @@ class BuildTrims(unittest.TestCase):
                          "scripts/list.sh", "scripts/embedded.py", "scripts/fixtures/sample.txt",
                          "scripts/data/items.json", "scripts/bump/__init__.py", "scripts/bump/pinned.py",
                          "scripts/bump/leaf.py", "scripts/pkg/__init__.py", "scripts/pkg/leaf.py",
-                         ".github/workflows/ci.yml", "MathlibExt/A.lean", "MathlibExt/B.lean",
-                         "graph/priorities.json", "scripts/check.lean", "MathlibExt/Helper.lean"):
+                         ".github/workflows/ci.yml", "library/MathlibExt/A.lean", "library/MathlibExt/B.lean",
+                         "graph/priorities.json", "scripts/check.lean", "library/MathlibExt/Helper.lean"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_text("")
             (root / "scripts/helper.py").write_text('DATA = "data.json"\n')
             (root / "scripts/bump/pinned.py").write_text("from . import leaf\n")
             (root / "scripts/run.sh").write_text(
                 "scripts/list.sh\npython3 - <<'PY'\nimport embedded\nfrom pkg import leaf\nPY\n")
-            (root / "MathlibExt/A.lean").write_text("module\npublic import\n  MathlibExt.B -- why\n")
+            (root / "library/MathlibExt/A.lean").write_text("module\npublic import\n  MathlibExt.B -- why\n")
             (root / "scripts/check.lean").write_text("import Lean\nimport MathlibExt.Helper\n")
             (root / "scripts/test_x_native.py").write_text(
                 'from helper import DATA\nfrom bump import pinned\n'
@@ -298,8 +310,8 @@ class BuildTrims(unittest.TestCase):
                 "scripts/fixtures/sample.txt", "scripts/data/items.json", ".github/workflows/ci.yml",
                 "scripts/bump/__init__.py", "scripts/bump/pinned.py", "scripts/bump/leaf.py",
                 "scripts/run.sh", "scripts/list.sh", "scripts/embedded.py", "scripts/pkg/__init__.py",
-                "scripts/pkg/leaf.py", "MathlibExt/A.lean", "MathlibExt/B.lean", "graph/priorities.json",
-                "scripts/check.lean", "MathlibExt/Helper.lean"})
+                "scripts/pkg/leaf.py", "library/MathlibExt/A.lean", "library/MathlibExt/B.lean", "graph/priorities.json",
+                "scripts/check.lean", "library/MathlibExt/Helper.lean"})
 
     def test_disk_cleanup_runs_unless_60_gib_are_known_to_be_free(self):
         cases = {"62914560": False, "  62914560": False, "62914559": True, "000009": True,

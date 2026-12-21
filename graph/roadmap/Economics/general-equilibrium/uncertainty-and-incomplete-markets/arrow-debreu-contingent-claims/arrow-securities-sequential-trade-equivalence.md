@@ -19,6 +19,7 @@ with asset clearing $\sum_{i \in I} \theta_{i,s} = 0$ and spot clearing $\sum_{i
 
 ## Depends on
 
+- [Date-event contingent-commodity exchange economy](date-event-tree-and-contingent-commodities.md)
 - [Arrow–Debreu contingent-claims equilibrium](arrow-debreu-contingent-claims-equilibrium.md)
 
 ## Proof depends on

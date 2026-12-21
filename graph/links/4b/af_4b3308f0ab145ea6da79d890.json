@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescent-limits-of-genotype-imputation/first-join-prob.md"}], "id": "af_4b3308f0ab145ea6da79d890", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.ClosestReferenceHaplotypes.firstJoinProb"}}]}

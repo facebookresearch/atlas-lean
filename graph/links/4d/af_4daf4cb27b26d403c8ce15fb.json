@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/capacitated-tree-partition/well-formed.md"}], "id": "af_4daf4cb27b26d403c8ce15fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KCapacitatedTreePartition.WellFormed"}}]}

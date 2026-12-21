@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erd-s-szekeres-theorem/decr-len-is-end.md"}], "id": "af_87fa79223769b1671a04d78d", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.ErdosSzekeres.decrLen_isEnd"}}]}

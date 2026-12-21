@@ -6,21 +6,21 @@ $$
 \oint_C\frac{\exp(z)}{\sin(z)}\,dz=2\pi i.
 $$
 
-Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter.
+Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter, where $F(z)=\exp(z)/\sin(z)$.
 
 ## Depends on
 
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): its center and radius specify the circle.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integrate the parametrized integrand over one positive turn.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integrate the parametrized integrand over one positive turn.
 
 ## Proof depends on
 
 - [Laurent coefficients from a log-modulus fibre](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md): in one variable, at radius one and index $-1$, this extracts the reciprocal-term coefficient from the circle integral.
-- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the expansion of the numerator at zero used in the coefficient calculation.
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the expansion of the numerator at zero used in the coefficient calculation.
 
 ## Expansion
 
-Attach the Laurent expansion of the reciprocal sine at zero. Lebl’s Theorem 4.4.2 gives the circle integral formula for a Laurent coefficient, but not the coefficient of $z^{-1}$ for $\exp(z)/\sin(z)$. An independent source for the evaluation on $|z|=1$ is still needed.
+Attach the Laurent expansion of the reciprocal sine at zero. Lebl’s Theorem 4.4.2 gives the circle integral formula for a Laurent coefficient, but not the coefficient of $z^{-1}$ for $\exp(z)/\sin(z)$. A good expansion cites an independent source for the evaluation on $|z|=1$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/hilbert-points-smooth.md"}], "id": "af_b227132eb98af21a5999b818", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.AlgebraicGeometry.SurfaceHilbertSmoothness.hilbertPoints_smooth"}}]}

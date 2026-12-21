@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-and-module-products/tensor-pi-finite-factor-bijective.md"}], "id": "af_83e92e181b6d8d02156d87a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorPiFiniteFactor_bijective"}}]}

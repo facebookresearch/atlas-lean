@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/iid-gaussian-scores.md"}], "id": "af_41fbf9c16c711fc7dfc0e7c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.iidGaussianScores"}}]}

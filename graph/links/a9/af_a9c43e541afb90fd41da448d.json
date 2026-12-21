@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/tree-capture-time/fixed-start-iff.md"}], "id": "af_a9c43e541afb90fd41da448d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.TreeCapture.fixed_start_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/evolutionary-conservation-scores/bls-singleton.md"}], "id": "af_0f88d4ab29578fb73874bfc1", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.BranchLengthScore.bls_singleton"}}]}
