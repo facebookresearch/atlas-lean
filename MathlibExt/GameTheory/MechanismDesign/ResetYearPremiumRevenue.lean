@@ -30,9 +30,7 @@ pays losses below $t$ and reports larger ones, and one expensive year after each
 is the surcharge at which cutoff $t$ is optimal for the insured; the module does not derive
 this indifference characterization.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
-actions. The reporting policy and single-year reset are defined here. -/
+Source: defined here; the reporting policy and single-year reset are not taken from a source. -/
 def policy (d t : ℝ) : ℝ × ℝ :=
   let h := (1 + 1 / d) * t - t ^ 2 / 2; (h, h * (1 - t) / (2 - t))
 
@@ -44,9 +42,7 @@ cutoff strictly between one half and three fifths. Every positive receipt below 
 peak comes from exactly two policies, one on each side; their surcharges differ.
 The charged-class fraction solves the stationary balance equation at every cutoff.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares individual
-payoffs. The surcharge-receipts ambiguity and peak bounds are derived here. -/
+Source: derived here, the surcharge-receipts ambiguity and the peak bounds. -/
 theorem revenue (d : ℝ) (disc : d ∈ Set.Ioo 0 1) :
     let I := Set.Icc (0 : ℝ) 1; let H := fun x => (policy d x).1; let R := fun x => (policy d x).2
     StrictMonoOn H I ∧ (∀ t ∈ I,∀ b : ℝ, b=(1 - b) * (1 - t) ↔ b=(1 - t) / (2 - t)) ∧
