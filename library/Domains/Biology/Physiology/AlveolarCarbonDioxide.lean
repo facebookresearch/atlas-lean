@@ -8,10 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Physiology.MinuteAlveolarVentilation
 
-/-! # Alveolar carbon dioxide and alveolar ventilation -/
+/-!
+# Alveolar carbon dioxide and alveolar ventilation
+
+The steady-state carbon dioxide balance gives the pressure formula, inverse scaling with
+positive ventilation, and doubling of pressure when ventilation is halved.
+
+## Main results
+
+* `WantedExt.Biology.AlveolarCarbonDioxideWanted.alveolar_carbon_dioxide_inverse_proportionality`
+  proves these three conclusions for positive alveolar ventilation, nonnegative elimination,
+  positive corrected pressure, and the carbon dioxide balance, by division and cancellation.
+
+Source: P. J. Peyton, "A modal definition of ideal alveolar oxygen", Physiological Reports
+11(16) (2023), e15787, Appendix 1A, https://doi.org/10.14814/phy2.15787;
+open-access text at https://pmc.ncbi.nlm.nih.gov/articles/PMC10447219/.
+-/
 
 @[expose] public section
 
@@ -33,7 +47,7 @@ No clinical units-conversion constant is included because both volumes use the s
 Source: P. J. Peyton, "A modal definition of ideal alveolar oxygen", Physiological Reports
 11(16) (2023), e15787, Appendix 1A, https://doi.org/10.14814/phy2.15787;
 open-access text at https://pmc.ncbi.nlm.nih.gov/articles/PMC10447219/. -/
-theorem_wanted alveolar_carbon_dioxide_inverse_proportionality
+public theorem alveolar_carbon_dioxide_inverse_proportionality
     (VT VD f VCO₂ PB PH₂O PACO₂ : ℝ)
     (hVA : 0 < alveolarVentilation VT VD f) (hCO₂ : 0 ≤ VCO₂)
     (hP : 0 < PB - PH₂O)
@@ -45,5 +59,26 @@ theorem_wanted alveolar_carbon_dioxide_inverse_proportionality
       (∀ PACO₂' : ℝ,
         ((1 / 2 : ℝ) * alveolarVentilation VT VD f) * PACO₂' = VCO₂ * (PB - PH₂O) →
         PACO₂' = 2 * PACO₂)
+    := by
+  have _ := hCO₂
+  have _ := hP
+  have hscale : ∀ c PACO₂' : ℝ, 0 < c →
+      (c * alveolarVentilation VT VD f) * PACO₂' = VCO₂ * (PB - PH₂O) →
+      PACO₂' = PACO₂ / c := by
+    intro c PACO₂' hc hbalance'
+    apply (eq_div_iff hc.ne').2
+    apply mul_left_cancel₀ hVA.ne'
+    calc
+      alveolarVentilation VT VD f * (PACO₂' * c) =
+          (c * alveolarVentilation VT VD f) * PACO₂' := by
+        rw [mul_comm PACO₂' c, ← mul_assoc, mul_comm (alveolarVentilation VT VD f) c]
+      _ = alveolarVentilation VT VD f * PACO₂ := hbalance'.trans hbalance.symm
+  refine ⟨?_, hscale, ?_⟩
+  · rw [← mul_div_assoc]
+    apply (eq_div_iff hVA.ne').2
+    simpa only [mul_comm] using hbalance
+  · intro PACO₂' hbalance'
+    simpa only [div_div_eq_mul_div, div_one, mul_comm] using
+      hscale (1 / 2) PACO₂' (div_pos zero_lt_one zero_lt_two) hbalance'
 
 end WantedExt.Biology.AlveolarCarbonDioxideWanted
