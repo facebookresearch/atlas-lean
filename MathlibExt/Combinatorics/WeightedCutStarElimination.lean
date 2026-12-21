@@ -27,18 +27,21 @@ namespace MathlibExt.Combinatorics.WeightedCutStarElimination
 Boolean sides. Negative weights are allowed, so replacing a gadget must preserve its value
 on every fixed boundary, not only a particular optimal cut.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Vadhan gives an unweighted edge
-count. This signed edge payoff is used to eliminate a hidden vertex. -/
+Vadhan gives an unweighted edge count. This signed edge payoff is used to eliminate a hidden
+vertex.
+
+Source: [Salil P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational
+Problem 2.38, p. 31)][vadhan2012pseudorandomness]. -/
 noncomputable def edge (w : ℝ) (x y : Bool) := if x=y then 0 else w
 
 /-- **Boundary score of a three-spoke star.** Fix three terminal sides and optimize the
 central vertex by taking the larger of its two possible scores. The terminal labels are not
 optimized; this value can therefore be substituted in a larger graph sharing those terminals.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. The source asks for a maximum cut.
-Exact elimination with fixed external labels is derived here. -/
+The source asks for a maximum cut. Exact elimination with fixed external labels is derived here.
+
+Source: [Salil P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational
+Problem 2.38, p. 31)][vadhan2012pseudorandomness]. -/
 noncomputable def best (u v w : ℝ) (x y z : Bool) :=
   max (edge u false x+edge v false y+edge w false z) (edge u true x+edge v true y+edge w true z)
 
@@ -48,9 +51,11 @@ pair weights on the terminals. The offset is the all-equal boundary score. Each 
 weight is one half the sum of the two incident singleton advantages minus the opposite
 advantage. Thus the identity remains exact under any additional terminal-only objective.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Vadhan analyzes randomized cuts.
-The signed triangle formulas for the optimized star are derived here. -/
+Vadhan analyzes randomized cuts. The signed triangle formulas for the optimized star are
+derived here.
+
+Source: [Salil P. Vadhan, *Pseudorandomness* (§2.3.4, Algorithm 2.39 and its analysis,
+pp. 31–32)][vadhan2012pseudorandomness]. -/
 theorem triangle (u v w : ℝ) :
     let c := best u v w false false false
     let a := best u v w true false false-c; let b := best u v w false true false-c
@@ -71,10 +76,12 @@ No constant and no choice of six real edge weights reproduces that boundary func
 all terminal assignments. This rules out a general reduction on the same four vertices,
 not reductions introducing extra auxiliary vertices.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. The source does not claim a local
-four-terminal obstruction. Here the all-equal boundary fixes the offset at $4$, after which the
-singleton and balanced cut equations are incompatible. -/
+Vadhan gives the unweighted problem. The source does not claim a local four-terminal
+obstruction. Here the all-equal boundary fixes the offset at $4$, after which the singleton and
+balanced cut equations are incompatible.
+
+Source: [Salil P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational
+Problem 2.38, p. 31)][vadhan2012pseudorandomness]. -/
 theorem four : ¬∃ c a b d e f g : ℝ, ∀ x y z t : Bool,
     max (edge 1 false x+edge 1 false y+edge 1 false z+edge 1 false t)
         (edge 1 true x+edge 1 true y+edge 1 true z+edge 1 true t) =
