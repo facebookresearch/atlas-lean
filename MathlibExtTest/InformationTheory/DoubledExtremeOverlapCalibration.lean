@@ -14,7 +14,7 @@ import Mathlib.Tactic
 open InformationTheory MeasureTheory
 
 -- Four by four panels with covariance readings 1/25 and 9/100 have
--- one shared slot before doubling and a gain product of nine.
+-- one shared slot before doubling and a single effective scale of nine.
 example (c : ℕ) (cp : 0 < c) (ca : 2*c ≤ 4) (g : ℝ) :
     let I := fun j : ℕ => ∫ y in (0:ℝ)..1,∫ x in (0:ℝ)..y,x^(4:ℕ)*y^(4-j)
     let V := fun j => I j+I j-1/(5*5)

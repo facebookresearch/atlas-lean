@@ -14,14 +14,16 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Set MeasureTheory
 
-/-- **Doubling shared sampling slots calibrates overlap from two covariances of maxima.**
-Two uniform sampling panels have known sizes $a,b$ and report their maxima. Gains on the
-readouts and the common endpoint are unknown but positive and unchanged across runs. Shared
-slots are identical draws and all other draws are independent. Compare the covariance $X>0$
-at $c>0$ shared slots with $Y$ at $2c$ slots, where $2c\le\min(a,b)$. Write $D=a+b+2$.
-At normalized gain the covariance is $c/[(a+1)(b+1)(D-c)]$. The pair identifies the shared
-slot count as $D(Y-2X)/[2(Y-X)]$ and fixes the product gain. A noninteger inferred count or
-one outside the permitted range cannot fit both measurements.
+/-- **Doubling shared sampling slots calibrates overlap from two values of an integral model.**
+For $a,b\in\mathbb N$, let $V(c)$ be the integral model of the statement: the sum of the two
+triangle integrals at $c$ shared slots minus $1/((a+1)(b+1))$. Write $D=a+b+2$, $K=(a+1)(b+1)$
+and $C=D(Y-2X)/(2(Y-X))$. For a positive integer $c$ with $2c\le\min(a,b)$, $X>0$ and real $g$,
+the single effective scale $g$ is positive and fits both readings $gV(c)=X$ and $gV(2c)=Y$
+exactly when $Y>2X$, $c=C$ and $g=XK(D-C)/C$. In the motivating sampling picture, two uniform
+panels of sizes $a,b$ report their maxima and share $c$ draws; for draws on $[0,\theta]$ with
+readout gains $u,v$ the effective scale is $\theta^2uv$, so the gains themselves are not
+identified. The Lean starts from the two triangle integrals; it does not model random maxima
+or prove that their covariance equals $V$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.18, p. 178, poses sufficiency of a uniform sample maximum.
