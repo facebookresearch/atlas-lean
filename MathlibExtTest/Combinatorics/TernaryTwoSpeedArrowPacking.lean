@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Packing clockwise evidence at two sampling lags
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, pp. 93–94. Vadhan discusses observations along graph walks. This optimization concerns a deterministic tour observed at two speeds with a shared ternary readout. -/
+Source: defined and proved here. This optimization concerns a deterministic tour observed at
+two speeds with a shared ternary readout. -/
 
 namespace TernaryTwoSpeedArrowPackingTest
 open MathlibExt.Combinatorics.TernaryTwoSpeedArrowPacking

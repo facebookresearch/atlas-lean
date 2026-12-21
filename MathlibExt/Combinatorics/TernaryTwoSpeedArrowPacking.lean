@@ -15,9 +15,8 @@ import Mathlib.Tactic
 /-!
 # Packing clockwise evidence at two sampling lags
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, pp. 93–94. Vadhan discusses observations along graph walks. This optimization concerns a
-deterministic tour observed at two speeds with a shared ternary readout.
+Source: defined and proved here. This optimization concerns a deterministic tour observed at
+two speeds with a shared ternary readout.
 -/
 
 @[expose] public section
@@ -29,9 +28,8 @@ In cyclic order on three colors, an advance by one scores $+1$, a retreat by one
 scores $-1$, and observing the same color twice scores zero. This is an oriented
 observation; its absolute value is not the score.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, pp. 93–94. Vadhan samples along walks. This signed observable is specific to the
-three-color tour considered here. -/
+Source: defined here. This signed observable is specific to the three-color tour considered
+here. -/
 def turn (a b : Fin 3) : ℤ := if a=b then 0 else if b=a+1 then 1 else -1
 
 private theorem site : ∀ a b c : Fin 3,
@@ -45,9 +43,7 @@ of phases there is an attaining periodic layout whose stride-one holds occur exa
 there if and only if it has $2m$ phases and no two are cyclically consecutive. In
 particular, the same labeling works at both speeds; separate layouts do not count.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, pp. 93–94. Vadhan discusses observations on a walk. The simultaneous placement and the
-prescription of holding phases are proved here for deterministic tours. -/
+Source: proved here. -/
 theorem packing (m : ℕ) (pos : 0 < m) :
     let n := 5*m; let periodic := fun x : ℕ → Fin 3 ↦ ∀ i,x (i+n)=x i
     let net := fun (x : ℕ → Fin 3) k ↦ ∑ i∈range n,turn (x i) (x (i+k))
