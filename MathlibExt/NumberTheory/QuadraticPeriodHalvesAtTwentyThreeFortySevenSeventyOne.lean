@@ -232,7 +232,7 @@ the maximum absolute coordinates are respectively $4,19,54$. The nonsquare facto
 has the conjugate coordinates, replacing $\theta$ by $-1-\theta$, where
 $\theta^2+\theta+(p+1)/4=0$. Their product is $1+X+\cdots+X^{p-1}$.
 
-Source: Ken Ono, *The Last Words of a Genius*,
+Source: Ken Ono, *The Last Words of a Genius*, Notices of the AMS 57(11), December 2010,
 [Borcherds Products, eq. (2.18), p. 1417](https://uva.theopenscholar.com/files/ken-ono/files/127_7.pdf#page=8). -/
 public theorem quadratic_period_factors_at_twenty_three_forty_seven_and_seventy_one :
     ∀ (i:I) (z:ℂ),IsPrimitiveRoot z (p i) → theta i z^2+theta i z+c i=0 ∧
