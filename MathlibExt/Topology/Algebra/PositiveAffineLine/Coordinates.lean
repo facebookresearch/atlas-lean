@@ -82,8 +82,9 @@ the topologies.
 
 Source: Finding such an example is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.8x, printed p. 147. The affine example is chosen here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
+The affine example is chosen here. -/
 theorem connected_example : ConnectedSpace Aff ∧ ConnectedSpace (ℝ × ℝ) ∧
     Nonempty (Aff ≃ₜ ℝ × ℝ) ∧ IsEmpty (Aff ≃* Multiplicative (ℝ × ℝ)) := by
   refine ⟨plane.symm.surjective.connectedSpace plane.symm.continuous,inferInstance,⟨plane⟩,⟨?_⟩⟩

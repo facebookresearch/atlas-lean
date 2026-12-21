@@ -34,8 +34,9 @@ automorphism but cannot be conjugation by a member of the positive group itself.
 
 Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.8x, printed p. 147. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
+-/
 theorem inner_iff (k : ℝˣ) (d : ℝ) : (frame k d).toMulEquiv ∈ (MulAut.conj (G := Aff)).range ↔
     0 < k.val := by
   constructor

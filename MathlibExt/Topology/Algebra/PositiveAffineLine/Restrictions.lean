@@ -61,8 +61,9 @@ of the image of log-slope one dilation, and $u(t)$ is the translation of the ima
 
 Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.8x, printed p. 147. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
+-/
 theorem image_read (f : Endo) (b t : ℝ) :
     f (pair b t) = pair (weight f*b+drift f t) (rate f*t) := by
   rw [decompose,map_mul,translation_read,dilation_read,mul_pair]; simp

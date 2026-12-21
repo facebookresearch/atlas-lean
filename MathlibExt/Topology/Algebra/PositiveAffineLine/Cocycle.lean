@@ -53,8 +53,9 @@ $d(1-e^{rt})$. Thus the dilation images fix $d$, including those for negative pa
 
 Source: Derived here for the example requested in the problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.8x, printed p. 147. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.8x, printed p. 147.
+-/
 theorem unique_pivot (f : Endo) (h : rate f ≠ 0) :
     ∃! d : ℝ, ∀ t, drift f t = d*(1-exp (rate f*t)) := by
   refine ⟨_,drift_pivot f h,?_⟩; intro d hd
