@@ -16,7 +16,7 @@ import Mathlib.Algebra.Algebra.Hom.Rat
 import Mathlib.Tactic
 
 /-!
-# The trace dual of a biquadratic normal basis
+# The trace dual of a normal basis of ℚ(√2, √3)
 
 ## References
 
@@ -211,7 +211,7 @@ private lemma realModel :
   · intro z; obtain ⟨b, h⟩ := hm z.prop; exact ⟨b, Subtype.ext h⟩
   · intro a b c d; change (a : ℝ) + b * sr + ((c : ℝ) + d * sr) * tr = _; ring
 
-/-- **Normal generators and their trace duals in a real biquadratic field.**
+/-- **Normal generators and their trace duals in ℚ(√2, √3).**
 The conjugates of $a+b\sqrt{2}+c\sqrt{3}+d\sqrt{6}$ form a normal basis exactly when all four
 rational coordinates are nonzero. The trace-dual conjugates have respective coordinates
 $1/(16a),1/(32b),1/(48c),1/(96d)$. No conjugate basis is its own trace dual.
