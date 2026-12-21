@@ -50,7 +50,7 @@ theorem cutoff (N : Nat) :
     | succ n ih => rw [Finset.sum_range_succ,ih]; simp [mass]; field_simp; ring
   · apply Finset.sum_congr rfl; intro j _; simp; field_simp
 
-/-- **Every doubling of the cutoff contributes at least another half unit without splitting.**
+/-- **Unadjusted mass through $2^k-1$ is at least $k/2$.**
 Through total length $2^k-1$, giving each split of the shell of total length $n$ the whole
 unadjusted shell weight $w_n=1/(n(n+1))$ gives total mass at least $k/2$. Thus even though the
 weights of the shells alone sum to one, that same quantity cannot be the individual weight of
