@@ -309,6 +309,11 @@ private def onV : TopCat.of (bd A) ⟶ TopCat.of (Vx A) :=
 private def onE : TopCat.of (bd A) ⟶ TopCat.of (lines A) :=
   TopCat.ofHom ⟨fun p ↦ (p.2, if p.1 then 1 else 0), continuous_of_discreteTopology⟩
 
+/-- **The incidence realization of a sphere family.**
+The pushout in `TopCat` gluing a separate copy of the unit sphere for each sheet, one hub point
+for each junction and one copy of the unit interval for each incidence `(i, p)`. The interval's
+end $0$ is attached to the marked point of the incidence on the copy of sphere `i`, and its end
+$1$ to the hub of `p`. -/
 def realization : TopCat :=
   pushout (onV A) (onE A)
 
@@ -318,21 +323,34 @@ private def verts : C(Vx A, A.realization) :=
 private def wires : C(lines A, A.realization) :=
   (pushout.inr (onV A) (onE A)).hom
 
+/-- **A copied sphere in the realization.**
+The map from the unit sphere onto the copy of sphere `i` in the incidence realization. -/
 def piece (i : Fin n) : C(S, A.realization) :=
   (verts A).comp
     ⟨fun x ↦ .inl (i, x), continuous_inl.comp (continuous_const.prodMk continuous_id)⟩
 
+/-- **The hubs of the realization.**
+The map sending each junction to its hub in the incidence realization. -/
 def hub : C(A.Junction, A.realization) :=
   (verts A).comp ⟨Sum.inr, continuous_inr⟩
 
+/-- **The interval of an incidence in the realization.**
+The map from the unit interval onto the interval of the incidence in the incidence
+realization. -/
 def wire (e : A.Flag) : C(I, A.realization) :=
   (wires A).comp ⟨fun t ↦ (e, t), continuous_const.prodMk continuous_id⟩
 
+/-- **The ends of an incidence interval.**
+The interval of an incidence `(i, p)` is at the marked point of the copy of sphere `i` at time
+$0$, and at the hub of `p` at time $1$. -/
 lemma wire_ends (e : A.Flag) :
     A.wire e 0 = A.piece e.val.1 (A.mark e) ∧ A.wire e 1 = A.hub e.val.2 := by
   have h := ConcreteCategory.congr_hom (pushout.condition (f := onV A) (g := onE A))
   exact ⟨(h (false, e)).symm, (h (true, e)).symm⟩
 
+/-- **The points of the realization.**
+Every point of the incidence realization lies on a copied sphere, is a hub, or lies on an
+incidence interval. -/
 lemma cases_point (p : A.realization) :
     (∃ i x, A.piece i x = p) ∨ (∃ j, A.hub j = p) ∨ ∃ e t, A.wire e t = p := by
   have sq := (IsPushout.of_hasPushout (onV A) (onE A)).map (forget TopCat)
@@ -345,6 +363,12 @@ private def pack {ι Z Y : Type} [TopologicalSpace ι] [DiscreteTopology ι]
     [TopologicalSpace Z] [TopologicalSpace Y] (g : ι → C(Y, Z)) : C(ι × Y, Z) :=
   ⟨fun p ↦ g p.1 p.2, continuous_prod_of_discrete_left.mpr (fun i ↦ (g i).continuous)⟩
 
+/-- **Maps out of the realization.**
+Take continuous maps `s i` from the unit sphere to a space `Z`, a point `j p` of `Z` for each
+junction and a continuous path `e a` in `Z` for each incidence, such that the path of an
+incidence `(i, p)` starts at the image under `s i` of its marked point and ends at `j p`. Then
+there is a unique continuous map from the incidence realization to `Z` that agrees with `s i`
+on the copy of sphere `i`, sends each hub to `j p` and agrees with `e a` on each interval. -/
 lemma assemble {Z : Type} [TopologicalSpace Z] (s : Fin n → C(S, Z)) (j : A.Junction → Z)
     (e : A.Flag → C(I, Z)) (h : ∀ a, e a 0 = s a.val.1 (A.mark a) ∧ e a 1 = j a.val.2) :
     ∃! g : C(A.realization, Z),
@@ -378,15 +402,25 @@ private lemma collapse_data :
   A.assemble A.sheet Subtype.val (fun e ↦ ContinuousMap.const I e.val.2.val)
     (fun a ↦ ⟨(A.at_mark a).symm, rfl⟩)
 
+/-- **The collapse map.**
+The continuous map from the incidence realization to `X` that sends the copy of sphere `i` by
+sheet `i`, the hub of a junction to that junction, and each incidence interval to its
+junction. -/
 def collapse : C(A.realization, X) :=
   A.collapse_data.choose
 
+/-- **The collapse map on a copied sphere.**
+The collapse map sends the point `x` of the copy of sphere `i` to `sheet i x`. -/
 lemma collapse_sheet (i : Fin n) (x : S) : A.collapse (A.piece i x) = A.sheet i x :=
   A.collapse_data.choose_spec.1.1 i x
 
+/-- **The collapse map on a hub.**
+The collapse map sends the hub of a junction to that junction. -/
 lemma collapse_hub (p : A.Junction) : A.collapse (A.hub p) = p.val :=
   A.collapse_data.choose_spec.1.2.1 p
 
+/-- **The collapse map on an incidence interval.**
+The collapse map sends every point of the interval of an incidence `(i, p)` to `p`. -/
 lemma collapse_wire (e : A.Flag) (t : I) : A.collapse (A.wire e t) = e.val.2.val :=
   A.collapse_data.choose_spec.1.2.2 e t
 
@@ -421,6 +455,10 @@ private def last (i : Fin n) : C(S, A.realization) :=
 private lemma last_mark (e : A.Flag) : last A e.val.1 (A.mark e) = A.hub e.val.2 := by
   change travel A _ (1, A.mark e) = _; rw [travel_mark, delay1, (A.wire_ends e).2]
 
+/-- **Open incidence intervals are disjoint and avoid the rest.**
+For a time $t$ other than $0$ and $1$, the point at time $t$ on an incidence interval lies on
+no copied sphere and is no hub, and it equals the point at time $s$ on an incidence interval
+exactly when the two incidences are equal and $s=t$. -/
 lemma open_wire (e : A.Flag) (t : I) (ht : t ≠ 0 ∧ t ≠ 1) :
     (∀ (i : Fin n) (z : S), A.wire e t ≠ A.piece i z) ∧
       (∀ p : A.Junction, A.wire e t ≠ A.hub p) ∧
@@ -471,6 +509,9 @@ lemma junction_fiber (p : A.Junction) : A.collapse ⁻¹' {p.val} =
   · intro h; obtain ⟨⟨a, eq⟩, t, rfl⟩ := mem_iUnion.mp h
     exact (A.collapse_wire a t).trans (congrArg Subtype.val eq)
 
+/-- **The fiber over a point that is no junction.**
+If `sheet i x` is not a junction, its inverse image under the collapse map is the single point
+`x` of the copy of sphere `i`. -/
 lemma ordinary_fiber (i : Fin n) (x : S) (h : ∀ p : A.Junction, p.val ≠ A.sheet i x) :
     A.collapse ⁻¹' {A.sheet i x} = {A.piece i x} := by
   ext z; constructor
@@ -579,12 +620,17 @@ private lemma new_motion :
       rw [stretch_stop, (A.wire_ends a).2]
 
 open ContinuousMap in
+/-- **The collapse map as a homotopy equivalence.**
+For Hausdorff `X`, a homotopy equivalence from the incidence realization to `X` whose forward
+map is the collapse map and whose inverse sends each junction to its hub. -/
 def equivalence : A.realization ≃ₕ X :=
   ⟨A.collapse, fromUnion A, A.new_motion.symm, A.old_motion.symm⟩
 
+/-- **The forward map of `equivalence` is the collapse map.** -/
 lemma equiv_forward (p : A.realization) : A.equivalence p = A.collapse p := by
   unfold equivalence; rfl
 
+/-- **The inverse of `equivalence` sends each junction to its hub.** -/
 lemma equiv_hub (p : A.Junction) : A.equivalence.symm p.val = A.hub p :=
   junction_inverse ..
 

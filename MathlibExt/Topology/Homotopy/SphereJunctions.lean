@@ -21,19 +21,31 @@ public noncomputable section
 open Topology Set Function Metric
 namespace PointGluedSpheres
 local notation "S" => sphere (0:EuclideanSpace ℝ (Fin 3)) 1
+/-- **A finite family of embedded two-spheres covering a space.**
+For `n` indices, each `sheet i` is a continuous map from the unit sphere of $\mathbb R^3$
+to `X` that is a topological embedding. The images of the sheets cover `X`, and the images of
+two different sheets meet in at most one point. -/
 structure Family (n : ℕ) (X : Type) [TopologicalSpace X] where
+  /-- The `i`-th sphere, as a continuous map from the unit sphere of $\mathbb R^3$. -/
   sheet : Fin n → C(S, X)
+  /-- Each sheet is a topological embedding. -/
   embedding : ∀ i, IsEmbedding (sheet i)
+  /-- Every point of the space lies on some sheet. -/
   covers : ∀ x, ∃ i, x ∈ range (sheet i)
+  /-- The images of two different sheets meet in at most one point. -/
   meet : ∀ i j, i ≠ j → (range (sheet i) ∩ range (sheet j)).Subsingleton
 
 namespace Family
 variable {n : ℕ} {X : Type} [TopologicalSpace X] (A : Family n X)
 
+/-- **Junctions of a sphere family.**
+The points of `X` that lie on at least two different sheets. -/
 @[expose]
 def Junction :=
   { x : X // ∃ i j : Fin n, i ≠ j ∧ x ∈ range (A.sheet i) ∧ x ∈ range (A.sheet j) }
 
+/-- **Incidences of a sphere family.**
+The pairs `(i, p)` of a sheet index `i` and a junction `p` lying on sheet `i`. -/
 @[expose]
 def Flag :=
   { ij : Fin n × A.Junction // ij.2.val ∈ range (A.sheet ij.1) }
@@ -47,24 +59,30 @@ private lemma pair_prop (p : A.Junction) :
       p.val ∈ range (A.sheet (pairOf A p).1) ∧ p.val ∈ range (A.sheet (pairOf A p).2) :=
   p.property.choose_spec.choose_spec
 
+/-- A sphere family has finitely many junctions. -/
 instance finiteJunction : Finite A.Junction :=
   Finite.of_injective (pairOf A)
     (by
       intro p q h; have hp := pair_prop A p; have hq := pair_prop A q; rw [← h] at hq
       exact Subtype.ext (A.meet _ _ hp.1 hp.2 hq.2))
 
+/-- A sphere family has finitely many incidences. -/
 instance finiteFlag : Finite A.Flag :=
   inferInstanceAs (Finite { ij : Fin n × A.Junction // ij.2.val ∈ range (A.sheet ij.1) })
 
+/-- Junctions carry the discrete topology. -/
 instance junctionTopology : TopologicalSpace A.Junction :=
   ⊥
 
+/-- The topology on junctions is discrete. -/
 instance junctionDiscrete : DiscreteTopology A.Junction :=
   ⟨rfl⟩
 
+/-- Incidences carry the discrete topology. -/
 instance flagTopology : TopologicalSpace A.Flag :=
   ⊥
 
+/-- The topology on incidences is discrete. -/
 instance flagDiscrete : DiscreteTopology A.Flag :=
   ⟨rfl⟩
 
@@ -72,11 +90,17 @@ private def adjacent : Fin n ⊕ A.Junction → Fin n ⊕ A.Junction → Prop
   | .inl i, .inr p | .inr p, .inl i => p.val ∈ range (A.sheet i)
   | _, _ => False
 
+/-- **The sphere–junction incidence graph.**
+The simple graph whose vertices are the sheet indices and the junctions, in which a sheet `i`
+and a junction `p` are adjacent exactly when `p` lies on sheet `i`. No two sheets and no two
+junctions are adjacent. -/
 def graph : SimpleGraph (Fin n ⊕ A.Junction) where
   Adj := adjacent A
   symm := ⟨by rintro (i | p) (j | q) h <;> exact h⟩
   loopless := ⟨by rintro (i | p) h <;> exact h⟩
 
+/-- **Adjacency in the incidence graph.**
+A sheet `i` and a junction `p` are adjacent in `graph` exactly when `p` lies on sheet `i`. -/
 lemma incident (i : Fin n) (p : A.Junction) :
     A.graph.Adj (.inl i) (.inr p) ↔ p.val ∈ range (A.sheet i) := by unfold graph; rfl
 
@@ -105,6 +129,8 @@ private def flagsEquiv : A.Flag ≃ A.graph.edgeSet :=
     ⟨fun _ _ e ↦ endpoints_inj A (congrArg Subtype.val e), fun e ↦ by
       obtain ⟨a, ha⟩ := endpoints_onto A e; exact ⟨a, Subtype.ext ha⟩⟩
 
+/-- **The edges of the incidence graph are the incidences.**
+The incidence graph has as many edges as the family has incidences. -/
 lemma flags_count : Nat.card A.graph.edgeSet = Nat.card A.Flag :=
   Nat.card_congr (flagsEquiv A).symm
 
@@ -181,17 +207,28 @@ private lemma jointQ [T2Space X] : IsQuotientMap (joint A) := by
   apply IsQuotientMap.of_surjective_continuous _ (joint A).continuous; intro x
   obtain ⟨i, s, rfl⟩ := A.covers x; exact ⟨(i, s), rfl⟩
 
+/-- **The marked point of an incidence.**
+For an incidence `(i, p)`, a chosen point of the unit sphere that sheet `i` sends to `p`. -/
 def mark (a : A.Flag) : S :=
   a.property.choose
 
+/-- **The marked point lies over its junction.**
+Sheet `i` sends the marked point of an incidence `(i, p)` to `p`. -/
 lemma at_mark (a : A.Flag) : A.sheet a.val.1 (A.mark a) = a.val.2.val :=
   a.property.choose_spec
 
+/-- **Incidences on one sheet have distinct marks.**
+Two incidences with the same sheet and the same marked point are equal. -/
 lemma marks_distinct {a b : A.Flag} (h : a.val.1 = b.val.1) (e : A.mark a = A.mark b) :
     a = b := by
   apply Subtype.ext; apply Prod.ext h; apply Subtype.ext
   rw [← A.at_mark a, ← A.at_mark b, h, e]
 
+/-- **Maps out of a Hausdorff union of the spheres.**
+Let `X` be Hausdorff and let `g i` be continuous maps from the unit sphere to a space `Z` such
+that any two incidences with the same junction have marked points with the same image under
+their sheets' maps. Then there is a unique continuous map `u : X → Z` with
+`u (sheet i y) = g i y` for every `i` and `y`. -/
 lemma glue_maps [T2Space X] {Z : Type} [TopologicalSpace Z] (g : Fin n → C(S, Z))
     (h :
       ∀ a b : A.Flag, a.val.2 = b.val.2 → g a.val.1 (A.mark a) = g b.val.1 (A.mark b)) :
@@ -213,9 +250,13 @@ lemma glue_maps [T2Space X] {Z : Type} [TopologicalSpace Z] (g : Fin n → C(S, 
   refine ⟨u, hu, ?_⟩; intro v hv; apply ContinuousMap.ext; intro x
   obtain ⟨i, z, rfl⟩ := A.covers x; exact (hv i z).trans (hu i z).symm
 
+/-- **The multiplicity of a junction.**
+The number of sheets that contain the junction. -/
 def multiplicity (p : A.Junction) : ℕ :=
   Nat.card { i : Fin n // p.val ∈ range (A.sheet i) }
 
+/-- **Every junction lies on at least two sheets.**
+The multiplicity of a junction is at least two. -/
 lemma two_le_multiplicity (p : A.Junction) : 2 ≤ A.multiplicity p := by
   classical
   obtain ⟨i, j, ne, hi, hj⟩ := p.property
@@ -233,10 +274,15 @@ private def flagsByPoint :
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- **Incidences counted by multiplicities.**
+The number of incidences is the sum of the multiplicities of the junctions. -/
 lemma count_flags [Fintype A.Junction] :
     Nat.card A.Flag = ∑ p : A.Junction, A.multiplicity p := by
   rw [Nat.card_congr (flagsByPoint A), Nat.card_sigma]; rfl
 
+/-- **The cycle rank of the incidence graph.**
+The number of incidences plus one, minus the number of sheets plus the number of junctions,
+with truncated subtraction of natural numbers. -/
 def cycleRank : ℕ :=
   Nat.card A.Flag + 1 - (n + Nat.card A.Junction)
 
@@ -254,10 +300,16 @@ private lemma sum_excess [Fintype A.Junction] :
       rw [← Finset.sum_add_distrib]; apply Finset.sum_congr rfl; intro p _
       have := A.two_le_multiplicity p; omega
 
+/-- **The cycle rank from the multiplicities.**
+The cycle rank equals $\sum_p (m_p-1)+1-n$, with truncated subtraction of natural numbers,
+where $n$ is the number of sheets and $m_p$ is the multiplicity of the junction $p$. -/
 lemma cycle_rank_eq [Fintype A.Junction] :
     A.cycleRank = (∑ p : A.Junction, (A.multiplicity p - 1)) + 1 - n := by
   have := sum_excess A; unfold cycleRank; omega
 
+/-- **Edges outside a spanning tree.**
+If a subgraph `T` of the incidence graph, on all of its vertices, is a tree, then the number
+of edges of the incidence graph that are not edges of `T` is the cycle rank. -/
 lemma omitted_edges (T : SimpleGraph (Fin n ⊕ A.Junction)) (hle : T ≤ A.graph)
     (ht : T.IsTree) : (A.graph.edgeSet \ T.edgeSet).ncard = A.cycleRank := by
   have inc : T.edgeSet ⊆ A.graph.edgeSet := SimpleGraph.edgeSet_mono hle
@@ -324,6 +376,8 @@ lemma common_point_tree (x : X) (h : ∀ i, x ∈ range (A.sheet i)) (hn : 2 ≤
       right_inv := fun _ ↦ rfl }
   rw [A.flags_count, Nat.card_congr e]; simp
 
+/-- **An incidence tree has cycle rank zero.**
+If the incidence graph is a tree, its cycle rank is zero. -/
 lemma cycle_rank_tree (h : A.graph.IsTree) : A.cycleRank = 0 := by
   rw [← A.omitted_edges A.graph le_rfl h]; simp
 
