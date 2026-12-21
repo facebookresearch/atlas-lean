@@ -18,3 +18,7 @@
 - [Count Encoded](count-encoded.md)
 - [Count Encoded encode](count-encoded-encode.md)
 - [Counting positive partitioned 2-CNF is #P-complete](count-encoded-sharp-pcomplete.md)
+- [Ranked queries](ranked-queries.md)
+- [Separator variables for Boolean queries](separator-variables.md)
+- [Immediately unsafe queries](immediately-unsafe-queries.md)
+- [Probability formula for eliminating a separator variable](separator-elimination-probability.md)
