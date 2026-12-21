@@ -30,10 +30,9 @@ variable {V : Type*} (G : SimpleGraph V)
 one of the two lies on a shortest path from $w$ to the other. This distance formulation is
 used for connected graphs; a resolving set is required to distinguish only distinct pairs.
 
-Source: A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
-[§2, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
-for the definition: a landmark strongly resolves a pair if one vertex lies on a shortest path
-from the landmark to the other. -/
+Source: [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, p. 386)][sebo2004metric], for
+the definition: a landmark strongly resolves a pair if one vertex lies on a shortest path from the
+landmark to the other. -/
 @[expose] public def strongResolvers (x y : V) : Set V := {w |
   G.dist w x + G.dist x y = G.dist w y ∨ G.dist w y + G.dist x y = G.dist w x}
 
@@ -41,12 +40,11 @@ from the landmark to the other. -/
 adjacent when each is maximally distant from the other: no neighbor of either one is
 farther from the opposite endpoint. Vertices with no such partner are kept as isolates.
 
-Source: Oellermann and Peters-Fransen (2007), as described by Kuziak, Yero and
-Rodríguez-Velázquez,
-[*Strong metric dimension of rooted product graphs*, §1, p. 2, footnote 2](https://arxiv.org/pdf/1309.0643#page=2).
-Oellermann and Peters-Fransen keep all original vertices, including isolates, as does this
-definition.
-Kuziak et al. instead delete the isolates to obtain the graph on the boundary. -/
+Source: [D. Kuziak, I. G. Yero and J. A. Rodríguez-Velázquez, *Strong metric dimension of rooted
+product graphs* (§1, p. 2, footnote 2)][kuziak2013rooted], which describes the graph of Oellermann
+and Peters-Fransen (2007). Oellermann and Peters-Fransen keep all original vertices, including
+isolates, as does this definition. Kuziak et al. instead delete the isolates to obtain the graph on
+the boundary. -/
 @[expose] public def strongResolvingGraph : SimpleGraph V where
   Adj x y := x ≠ y ∧ (∀ u, G.Adj x u → G.dist u y ≤ G.dist x y) ∧
     ∀ v, G.Adj y v → G.dist v x ≤ G.dist y x
@@ -57,10 +55,9 @@ Kuziak et al. instead delete the isolates to obtain the graph on the boundary. -
 set whose two distances differ by the full distance between the pair. Unlike ordinary
 resolution, merely giving the vertices different distance vectors is not sufficient.
 
-Source: A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
-[§2, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
-for a strong metric generator of a connected graph: each distinct pair has a landmark whose
-shortest path to one endpoint passes through the other. -/
+Source: [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, p. 386)][sebo2004metric], for
+a strong metric generator of a connected graph: each distinct pair has a landmark whose shortest
+path to one endpoint passes through the other. -/
 @[expose] public def IsStrongResolvingSet (S : Set V) : Prop :=
   ∀ x y : V, x ≠ y → ∃ w ∈ S, w ∈ G.strongResolvers x y
 
@@ -84,9 +81,9 @@ private lemma unextendible {x y w : V} (hc : G.Connected)
 form an edge of the strong resolving graph of a connected graph, their complete set of
 strong resolvers is exactly $\{u, v\}$. This direction does not require a finite graph.
 
-Source: Cáceres and Pelayo, *Metric Locations in Pseudotrees*,
-[Lemma 21 and proof, p. 16](https://arxiv.org/pdf/2307.13403v2#page=16), for the endpoint
-obstruction. The equality includes the converse that both endpoints work. -/
+Source: [J. Cáceres and I. M. Pelayo, *Metric Locations in Pseudotrees: A survey and new results*
+(Lemma 21 and proof, p. 16)][caceres2024pseudotrees], for the endpoint obstruction. The equality
+includes the converse that both endpoints work. -/
 public theorem strongResolvers_of_maximal (hc : G.Connected) {u v : V}
     (adj : G.strongResolvingGraph.Adj u v) : G.strongResolvers u v = {u, v} := by
   ext w; constructor
@@ -116,9 +113,10 @@ simple graph, for every distinct pair $x, y$ there are endpoints $a, b$ of a geo
 through $x, y$ in that order
 such that $a, b$ are mutually maximally distant. In particular both strongly resolve $x, y$.
 
-Source: Oellermann and Peters-Fransen's vertex-cover reduction, restated by Kuziak, Yero
-and Rodríguez-Velázquez, [Theorem 1, p. 3](https://arxiv.org/pdf/1309.0643#page=3).
-The ordered distance equality here is obtained by maximizing the length of an extension. -/
+Source: [D. Kuziak, I. G. Yero and J. A. Rodríguez-Velázquez, *Strong metric dimension of rooted
+product graphs* (Theorem 1, p. 3)][kuziak2013rooted], restating Oellermann and Peters-Fransen's
+vertex-cover reduction. The ordered distance equality here is obtained by maximizing the length of
+an extension. -/
 public theorem exists_maximal_geodesic_extension [Finite V] (hc : G.Connected) {x y : V}
     (ne : x ≠ y) : ∃ a b : V, G.strongResolvingGraph.Adj a b ∧
       G.dist a b = G.dist a x + G.dist x y + G.dist y b := by
@@ -151,12 +149,12 @@ private lemma extreme (hc : G.Connected) {x y a b : V} (h : spans G x y a b) :
 For every finite connected simple graph the same subsets serve on both sides, not just
 sets of minimum size. Thus this equivalence also preserves arbitrary costs on landmarks.
 
-Source: Oellermann and Peters-Fransen (2007), as restated by Kuziak, Yero and Rodríguez-Velázquez,
-[Theorem 1, p. 3](https://arxiv.org/pdf/1309.0643#page=3), for the equivalence of the sets
-themselves.
-Their [§1, p. 2, footnote 2](https://arxiv.org/pdf/1309.0643#page=2) identifies the full-vertex
-convention used here as Oellermann and Peters-Fransen's; the extra isolates impose no cover
-constraint. -/
+Source: [D. Kuziak, I. G. Yero and J. A. Rodríguez-Velázquez, *Strong metric dimension of rooted
+product graphs* (Theorem 1, p. 3)][kuziak2013rooted], restating Oellermann and Peters-Fransen
+(2007), for the equivalence of the sets themselves; [D. Kuziak, I. G. Yero and J. A.
+Rodríguez-Velázquez, *Strong metric dimension of rooted product graphs* (§1, p. 2, footnote
+2)][kuziak2013rooted] identifies the full-vertex convention used here as Oellermann and
+Peters-Fransen's. The extra isolates impose no cover constraint. -/
 public theorem isStrongResolvingSet_iff_vertexCover [Finite V] (hc : G.Connected) (S : Set V) :
     G.IsStrongResolvingSet S ↔ G.strongResolvingGraph.IsVertexCover S := by
   constructor
@@ -174,9 +172,10 @@ compatible with the order, the least cost of a strong resolving set equals the c
 vertices minus the maximum independent-set weight of the strong resolving graph. Costs may be
 negative, and a least-cost set actually exists.
 
-Source: Oellermann and Peters-Fransen's vertex-cover characterization, restated in
-Kuziak, Yero and Rodríguez-Velázquez, [Theorem 1, p. 3](https://arxiv.org/pdf/1309.0643#page=3).
-The cost identity uses weighted independent-set/vertex-cover complementation. -/
+Source: [D. Kuziak, I. G. Yero and J. A. Rodríguez-Velázquez, *Strong metric dimension of rooted
+product graphs* (Theorem 1, p. 3)][kuziak2013rooted], restating Oellermann and Peters-Fransen's
+vertex-cover characterization. The cost identity uses weighted independent-set/vertex-cover
+complementation. -/
 public theorem least_strong_cost [Fintype V] [DecidableEq V]
     [DecidableRel G.strongResolvingGraph.Adj]
     {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] (hc : G.Connected)
@@ -200,10 +199,10 @@ of landmarks $W$ in a finite connected graph, at least $k$ landmarks strongly re
 distinct pair exactly when at least $k$ endpoints of every edge of the strong resolving
 graph belong to $W$. In a graph with at least two vertices this cannot hold for $k>2$.
 
-Source: Oellermann and Peters-Fransen's one-witness cover theorem, as stated in Kuziak, Yero and
-Rodríguez-Velázquez, [Theorem 1, p. 3](https://arxiv.org/pdf/1309.0643#page=3). The reduction for
-every $k$ is deduced here: only the endpoints strongly resolve a maximal pair, and both strongly
-resolve each pair on its extended geodesic. -/
+Source: [D. Kuziak, I. G. Yero and J. A. Rodríguez-Velázquez, *Strong metric dimension of rooted
+product graphs* (Theorem 1, p. 3)][kuziak2013rooted], stating Oellermann and Peters-Fransen's
+one-witness cover theorem. The reduction for every $k$ is deduced here: only the endpoints strongly
+resolve a maximal pair, and both strongly resolve each pair on its extended geodesic. -/
 public theorem strong_separation_count_iff [Finite V] [DecidableEq V] (hc : G.Connected)
     (W : Finset V) (k : ℕ) :
     (∀ x y, x ≠ y → k ≤ (W.filter (fun w => G.dist w x + G.dist x y = G.dist w y ∨
@@ -231,15 +230,14 @@ of every edge of the strong resolving graph. Thus the union of those endpoints i
 unique inclusion-minimal such deployment.
 
 Sources:
-- Krishnan and Rajan, *Fault-tolerant strong metric dimension of graphs*, as stated by
-  Krishnan and Jose,
-  [Lemma 1.1, p. 2](https://gjom.org/index.php/gjom/article/download/5314/922#page=2), for
+- [S. Krishnan and J. Jose, *Fault-tolerant strong metric dimension of generalized neighborhood
+  corona graphs* (Lemma 1.1, p. 2)][krishnan2026corona], stating a lemma of Krishnan and Rajan, for
   necessity: a deployment surviving each single landmark erasure contains both endpoints of every
   mutually maximally distant pair.
-- Oellermann and Peters-Fransen's cover theorem, as stated in Kuziak, Yero and
-  Rodríguez-Velázquez,
-  [Theorem 1, p. 3](https://arxiv.org/pdf/1309.0643#page=3). The converse is deduced here: when
-  both endpoints are present, deleting one landmark still covers every edge. -/
+- [D. Kuziak, I. G. Yero and J. A. Rodríguez-Velázquez, *Strong metric dimension of rooted product
+  graphs* (Theorem 1, p. 3)][kuziak2013rooted], stating Oellermann and Peters-Fransen's cover
+  theorem. The converse is deduced here: when both endpoints are present, deleting one landmark
+  still covers every edge. -/
 public theorem strong_after_erasure_iff [Finite V] (hc : G.Connected) (S : Set V) :
     (∀ w, G.IsStrongResolvingSet (S \ {w})) ↔
       ∀ u v, G.strongResolvingGraph.Adj u v → u ∈ S ∧ v ∈ S := by
@@ -276,13 +274,12 @@ are distinct and both have degree one. On finite trees the geodesic extension th
 supplies leaf endpoints on both sides of every distinct pair.
 
 Sources:
-- A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
-  [§2, Theorem 3 and proof, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
-  for the leaf-to-leaf path argument.
-- Cáceres and Pelayo, [proof of Theorem 25, p. 17](https://arxiv.org/pdf/2307.13403v2#page=17),
-  identify the mutually maximally distant pairs as pairs of distinct leaves. The adjacency
-  equivalence here only needs local finiteness; the extension to leaf endpoints uses a finite
-  tree. -/
+- [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, Theorem 3 and proof,
+  p. 386)][sebo2004metric], for the leaf-to-leaf path argument.
+- [J. Cáceres and I. M. Pelayo, *Metric Locations in Pseudotrees: A survey and new results* (proof
+  of Theorem 25, p. 17)][caceres2024pseudotrees], which identifies the mutually maximally distant
+  pairs as pairs of distinct leaves. The adjacency equivalence here only needs local finiteness; the
+  extension to leaf endpoints uses a finite tree. -/
 public theorem strongResolvingGraph_tree_adj [G.LocallyFinite] (T : G.IsTree) (x y : V) :
     G.strongResolvingGraph.Adj x y ↔ x ≠ y ∧ G.degree x = 1 ∧ G.degree y = 1 := by
   by_cases ne : x = y
@@ -294,11 +291,10 @@ public theorem strongResolvingGraph_tree_adj [G.LocallyFinite] (T : G.IsTree) (x
 condition is both necessary and sufficient, regardless of the internal vertices selected.
 For a tree with at least two vertices, a minimum set consists of the leaves except one.
 
-Source: A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
-[§2, Theorem 3 and proof, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4).
-Each path between two leaves forces at least one of them to belong to a strong generator;
-conversely every path extends to a leaf pair. These two observations give this criterion for all
-sets, not just the minimum ones. -/
+Source: [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, Theorem 3 and proof,
+p. 386)][sebo2004metric]. Each path between two leaves forces at least one of them to belong to a
+strong generator; conversely every path extends to a leaf pair. These two observations give this
+criterion for all sets, not just the minimum ones. -/
 public theorem tree_strong_iff_missing_leaves_subsingleton [Finite V] [G.LocallyFinite]
     (T : G.IsTree) (S : Set V) :
     G.IsStrongResolvingSet S ↔ ({x | G.degree x = 1} \ S).Subsingleton := by
@@ -314,10 +310,9 @@ is tested by cross-addition, avoiding truncated subtraction of natural distances
 distinct pair of vertices there must exist two landmarks in $S$ passing this test; they may
 depend on the pair.
 
-Source: Cáceres, Hernando, Mora, Pelayo, Puertas, Seara and Wood,
-[*On the metric dimension of Cartesian products of graphs*, §4, p. 4](https://arxiv.org/pdf/math/0507527v3#page=4),
-for the unequal distance differences on a graph with at least two vertices. The cross-addition
-formulation extends vacuously to a singleton. -/
+Source: [J. Cáceres et al., *On the metric dimension of Cartesian products of graphs* (§4,
+p. 4)][caceres2006cartesian], for the unequal distance differences on a graph with at least two
+vertices. The cross-addition formulation extends vacuously to a singleton. -/
 @[expose] public def IsDoublyResolvingSet (S : Set V) : Prop :=
   ∀ x y : V, x ≠ y → ∃ a ∈ S, ∃ b ∈ S, G.dist a x + G.dist b y ≠ G.dist a y + G.dist b x
 
@@ -325,9 +320,9 @@ formulation extends vacuously to a singleton. -/
 distance vectors differing by a fixed offset at every landmark other than the leaf itself.
 This necessity holds in any connected locally finite simple graph, not only in trees.
 
-Source: Cáceres et al., *On the metric dimension of Cartesian products of graphs*,
-[Lemma 9.1 and proof, p. 19](https://arxiv.org/pdf/math/0507527v3#page=19), for the tree case.
-The leaf argument also applies in connected graphs. -/
+Source: [J. Cáceres et al., *On the metric dimension of Cartesian products of graphs* (Lemma 9.1 and
+proof, p. 19)][caceres2006cartesian], for the tree case. The leaf argument also applies in connected
+graphs. -/
 public theorem leaf_mem_of_doublyResolving [G.LocallyFinite] (hc : G.Connected) {S : Set V}
     (hs : G.IsDoublyResolvingSet S) {x : V} (leaf : G.degree x = 1) : x ∈ S := by
   obtain ⟨y, edge, uniq⟩ := degree_eq_one_iff_existsUnique_adj.mp leaf
@@ -342,10 +337,9 @@ set doubly resolves every distinct pair exactly when it contains every degree-on
 distinct pair $x, y$, two leaf landmarks on an extended geodesic give opposite distance differences,
 namely $d(x, y)$ and $-d(x, y)$. Thus the leaf set is the unique minimum doubly resolving set.
 
-Source: Cáceres, Hernando, Mora, Pelayo, Puertas, Seara and Wood,
-[*On the metric dimension of Cartesian products of graphs*, Lemma 9.1 and proof, p. 19](https://arxiv.org/pdf/math/0507527v3#page=19).
-Their proof forces every leaf and shows the leaves suffice, giving the criterion for all sets. The
-one-vertex case here follows vacuously. -/
+Source: [J. Cáceres et al., *On the metric dimension of Cartesian products of graphs* (Lemma 9.1 and
+proof, p. 19)][caceres2006cartesian]. Their proof forces every leaf and shows the leaves suffice,
+giving the criterion for all sets. The one-vertex case here follows vacuously. -/
 public theorem tree_doublyResolving_iff_leaves [Finite V] [G.LocallyFinite] (T : G.IsTree)
     (S : Set V) : G.IsDoublyResolvingSet S ↔ {x | G.degree x = 1} ⊆ S := by
   refine ⟨fun h _ hx => leaf_mem_of_doublyResolving G T.connected h hx, ?_⟩
@@ -369,9 +363,8 @@ connected graph is a strong resolving set precisely when its distance coordinate
 all graph distances in the sup metric. The formula takes the maximum of the absolute
 differences of the landmark coordinates; the supremum over an empty set is zero.
 
-Source: A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
-[§2, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
-for strong resolution by a landmark on an extended shortest path. The displayed maximum-coordinate
+Source: [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, p. 386)][sebo2004metric], for
+strong resolution by a landmark on an extended shortest path. The displayed maximum-coordinate
 identity is deduced here from their criterion and the triangle inequality. -/
 public theorem strong_iff_distance_coordinates (hc : G.Connected) (W : Finset V) :
     G.IsStrongResolvingSet (W : Set V) ↔ ∀ x y : V,
@@ -394,14 +387,13 @@ On a finite tree these two requirements on a landmark set coincide: both are equ
 to containing every leaf. This includes the one-vertex tree, which has no pairs to resolve.
 
 Sources:
-- Cáceres et al., [Lemma 9.1 and proof, p. 19](https://arxiv.org/pdf/math/0507527v3#page=19), for
-  doubly resolving by the leaves.
-- Sebő and Tannier,
-  [§2, Theorem 3 and proof, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
-  for strong generators of trees.
-- Krishnan and Rajan, as stated in Krishnan and Jose,
-  [Lemma 1.1, p. 2](https://gjom.org/index.php/gjom/article/download/5314/922#page=2), for the
-  necessity of including both endpoints of every maximal pair after accounting for failures. The
+- [J. Cáceres et al., *On the metric dimension of Cartesian products of graphs* (Lemma 9.1 and
+  proof, p. 19)][caceres2006cartesian], for doubly resolving by the leaves.
+- [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, Theorem 3 and proof,
+  p. 386)][sebo2004metric], for strong generators of trees.
+- [S. Krishnan and J. Jose, *Fault-tolerant strong metric dimension of generalized neighborhood
+  corona graphs* (Lemma 1.1, p. 2)][krishnan2026corona], stating a lemma of Krishnan and Rajan, for
+  the necessity of including both endpoints of every maximal pair after accounting for failures. The
   equivalence here follows from the two leaf criteria; it does not hold on all graphs. -/
 public theorem tree_doubly_iff_strong_after_erasure [Finite V] [G.LocallyFinite] (T : G.IsTree)
     (S : Set V) : G.IsDoublyResolvingSet S ↔ ∀ w, G.IsStrongResolvingSet (S \ {w}) := by
@@ -443,11 +435,10 @@ vertices, a set is a strong generator of minimum cardinality exactly when it con
 all the leaves but one. Its cardinality is the leaf count minus one, and each choice of
 omitted leaf gives a basis.
 
-Source: A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
-[§2, Theorem 3 and proof, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
-for the minimum strong generators obtained by omitting one leaf. The proof that at most one leaf
-may be missing and that any such leaf choice suffices gives the stated equivalence for all minimum
-sets. -/
+Source: [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, Theorem 3 and proof,
+p. 386)][sebo2004metric], for the minimum strong generators obtained by omitting one leaf. The proof
+that at most one leaf may be missing and that any such leaf choice suffices gives the stated
+equivalence for all minimum sets. -/
 public theorem tree_minimum_strong_iff (T : G.IsTree) (W : Finset V) :
     let L := Finset.univ.filter (fun x => G.degree x = 1)
     (G.IsStrongResolvingSet (W : Set V) ∧ ∀ U : Finset V, G.IsStrongResolvingSet (U : Set V) →
@@ -465,10 +456,10 @@ nonnegative integer landmark costs, a cheapest strong generator is obtained by o
 expensive leaf and taking every other leaf. Its cost plus the cost of the omitted leaf is the total
 leaf cost. Zero costs and ties are allowed, so uniqueness of an optimum is not asserted.
 
-Source: A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
-[§2, Theorem 3 and proof, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
-for the unweighted tree generators. The cost formula is deduced here: costs are nonnegative, and
-omitting a leaf of maximum cost minimizes the cost of the remaining leaves. -/
+Source: [A. Sebő and E. Tannier, *On Metric Generators of Graphs* (§2, Theorem 3 and proof,
+p. 386)][sebo2004metric], for the unweighted tree generators. The cost formula is deduced here:
+costs are nonnegative, and omitting a leaf of maximum cost minimizes the cost of the remaining
+leaves. -/
 public theorem tree_minimum_strong_cost (T : G.IsTree) (cost : V → ℕ) :
     let L := Finset.univ.filter (fun x => G.degree x = 1)
     ∃ r ∈ L, (∀ a ∈ L, cost a ≤ cost r) ∧
