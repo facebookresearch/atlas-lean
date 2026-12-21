@@ -16,7 +16,9 @@ import Mathlib.Tactic
 /-!
 # Global orientation from perturbed fold and distance transforms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3) (2011, © 2012), 1–336,
+published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares distributions through event
 probabilities. The noisy finite-probe inversion with one common orientation is local.
 -/
@@ -59,7 +61,9 @@ differ by at most $e$ on $Z$. Then every coefficient of $P-Q$, or every coeffici
 $P-Q^r$, is at most $C\sqrt{d+e}$ in absolute value. Positive total error is assumed here;
 this is a stability statement, not an exact-data inverse.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3) (2011, © 2012), 1–336,
+published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares event probabilities of finite laws.
 The global orientation bound for two perturbed polynomial surveys is local. -/
 theorem stability (n : ℕ) (Z : Finset ℝ) (many : 2 * n < Z.card) :

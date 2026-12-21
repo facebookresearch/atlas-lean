@@ -13,7 +13,9 @@ import Mathlib.Tactic
 
 /-! # Global orientation from perturbed fold and distance transforms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares distributions through event probabilities. The noisy finite-probe inversion with one common orientation is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3) (2011, © 2012), 1–336,
+published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares distributions through event probabilities. The noisy finite-probe inversion with one common orientation is local. -/
 
 namespace NoisyMirrorGapOrientationTest
 open Polynomial
