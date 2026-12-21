@@ -82,9 +82,9 @@ theorem deters (C P g S d : ℝ) (hd : d ∈ Set.Ico (0 : ℝ) 1) (spread : P �
           linarith [mul_le_mul_of_nonneg_left ((ih k le_rfl).trans (mono le)) hd.1,
             mul_le_mul_of_nonneg_left ps (sub_nonneg.mpr hd.2.le)]
 
-/-- **Finite versus infinite punishment at the boundary.** Suppose $0<d<1$, $P<C$, and a
-positive cooperative temptation $g$. There exists a finite duration satisfying the timer's
-deterrence condition exactly when $(1-d)g<d(C-P)$. Equality in the limiting bound never
+/-- **Finite versus infinite punishment at the boundary.** Suppose $0<d<1$ and $P<C$.
+There exists a finite duration satisfying the timer's deterrence condition exactly when
+$(1-d)g<d(C-P)$. Equality in the limiting bound never
 suffices for a finite timer. Once a duration works, every larger one works.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
