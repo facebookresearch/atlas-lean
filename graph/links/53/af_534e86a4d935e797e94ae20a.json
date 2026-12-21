@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/pebbling-contradictions-of-directed-acyclic-grap/satisfies-literal-iff.md"}], "id": "af_534e86a4d935e797e94ae20a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pebbling.Block.satisfies_literal_iff"}}]}

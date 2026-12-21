@@ -10,11 +10,11 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 
 ## Depends on
 
-- [Residue of a function at a point](../../residue-theorem/residue.md): the residue at the indicated point.
+- [Residue of a function at a point](../../isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md): the residue at the indicated point.
 
 ## Expansion
 
-Attach the simple-zero quotient formula, the sine zeros and derivative, the cosine values $1,-1$ at $0,\pi$, and $\exp(0)=1$. Lebl’s Proposition 5.3.5 gives the quotient formula; an independent source evaluating both residues of $\exp(z)/\sin(z)$ is still needed.
+Attach the simple-zero quotient formula, the sine zeros and derivative, the cosine values $1,-1$ at $0,\pi$, and $\exp(0)=1$. Lebl’s Proposition 5.3.5 gives the quotient formula; a good expansion cites an independent source evaluating both residues of $\exp(z)/\sin(z)$.
 
 ## Sources
 

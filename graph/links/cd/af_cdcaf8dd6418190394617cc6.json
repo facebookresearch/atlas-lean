@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/independent-sets.md"}], "id": "af_cdcaf8dd6418190394617cc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MatroidPrefix.independentSets"}}]}

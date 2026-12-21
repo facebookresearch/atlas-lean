@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/decide-containment-iff.md"}], "id": "af_8eeb33b77420c0c9a9a60c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.NestedEqualityDecision.decideContainment_iff"}}]}

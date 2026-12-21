@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/generation-intensities-of-branching-processes/total-balance.md"}], "id": "af_967cc6f1582115d5af41e7a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkedBranching.DynkinTest.total_balance"}}]}

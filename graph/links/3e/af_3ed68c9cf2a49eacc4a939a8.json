@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/embeddings-truncations-and-shapes/homology-embedding-trunc-le/trunc-le-to-x-zero-d.md"}], "id": "af_3ed68c9cf2a49eacc4a939a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.truncLE'ToX_zero_d"}}]}

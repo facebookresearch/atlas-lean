@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/block-diagonal/projection-comp-inclusion-of-disjoint.md"}], "id": "af_224e71de3cadb1f4401e9bce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.projection_comp_inclusion_of_disjoint"}}]}

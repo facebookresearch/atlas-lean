@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/lattice-reciprocal-relabel.md"}], "id": "af_b5a59661ed147124e05fa21b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.lattice_reciprocal_relabel"}}]}

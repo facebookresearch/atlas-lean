@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/continuation-passing-style-translation/cps-simulation-lam.md"}], "id": "af_b6d4109d37d830e57853735e", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CPS.cps_simulation_lam"}}]}

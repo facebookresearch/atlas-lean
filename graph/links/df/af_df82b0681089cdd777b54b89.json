@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/line-cohomology/generator-coordinate.md"}], "id": "af_df82b0681089cdd777b54b89", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ProjectiveLine.generatorCoordinate"}}]}

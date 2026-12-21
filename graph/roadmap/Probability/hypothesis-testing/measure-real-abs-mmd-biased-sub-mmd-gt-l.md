@@ -15,7 +15,7 @@ Here $\mathrm{MMD}_b$ is the distance between the empirical kernel mean embeddin
 
 ## Background
 
-- [Kernel mean embeddings and maximum mean discrepancy](../convergence-of-measures/kernel-mean-embeddings-and-maximum-mean-discrepa/README.md): the definitions of $\mathrm{MMD}$ and $\mathrm{MMD}_b$ and the identity $\mathrm{MMD}_b = \|\mu_X - \mu_Y\|$.
+- [Kernel mean embeddings and maximum mean discrepancy](../convergence-of-measures/distances-between-probability-measures/kernel-mean-embeddings-and-maximum-mean-discrepa/README.md): the definitions of $\mathrm{MMD}$ and $\mathrm{MMD}_b$ and the identity $\mathrm{MMD}_b = \|\mu_X - \mu_Y\|$.
 
 ## Sources
 

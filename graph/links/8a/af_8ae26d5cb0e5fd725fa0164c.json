@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/graded-ring-object-decompose-add-hom.md"}], "id": "af_8ae26d5cb0e5fd725fa0164c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedModuleCat.gradedRingObjectDecomposeAddHom"}}]}

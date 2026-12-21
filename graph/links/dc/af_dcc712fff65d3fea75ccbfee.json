@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/dense-reflective-presentation/restricted-yoneda.md"}], "id": "af_dcc712fff65d3fea75ccbfee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DenseReflectivePresentation.restrictedYoneda"}}]}

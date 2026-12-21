@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/relates-in-steps-of-tm0.md"}], "id": "af_76443cfe965a22b0c0532f57", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.relatesInSteps_ofTM0"}}]}

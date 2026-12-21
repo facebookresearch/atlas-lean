@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/assignment-value-le-of-forall-perm-value.md"}], "id": "af_b6dc2ac80b27f31b0fc78667", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SquareAssignment.assignmentValue_le_of_forall_permValue_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/det-derivative/derivative-det-eq-trace-adjugate-mul.md"}], "id": "af_a2ea91441700be62d13a86d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.derivative_det_eq_trace_adjugate_mul"}}]}

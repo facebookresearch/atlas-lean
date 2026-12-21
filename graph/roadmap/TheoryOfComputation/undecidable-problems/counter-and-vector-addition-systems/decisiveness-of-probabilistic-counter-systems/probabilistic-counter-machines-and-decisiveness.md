@@ -28,7 +28,7 @@ $s_0$ and $A$. As an input, a pCM is given by its finite sets of states, counter
 
 ## Depends on
 
-- [Discrete-time Markov chains](../../../../Logic/temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Discrete-time Markov chains](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
 
 ## Proof depends on
 

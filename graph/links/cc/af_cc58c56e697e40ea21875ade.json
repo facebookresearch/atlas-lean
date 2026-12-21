@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/the-general-cauchy-theorem-and-integral-formula/holomorphic-integrals-on-homologous-planar-cycles.md"}], "id": "af_cc58c56e697e40ea21875ade", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "Complex.sum_curveIntegral_eq_zero", "relation": "variant"}]}}}

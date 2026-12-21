@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/linear-arrangement/linear-arrangement-cost-eq-neg-sum.md"}], "id": "af_e7ef582d08bcbc657d6e8de8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.linearArrangementCost_eq_neg_sum"}}]}

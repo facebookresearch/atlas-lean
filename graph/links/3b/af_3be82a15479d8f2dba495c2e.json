@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/sub-pow-three-div-three-le-tanh.md"}], "id": "af_3be82a15479d8f2dba495c2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.sub_pow_three_div_three_le_tanh"}}]}

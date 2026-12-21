@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/post-quantum-signatures/decompose-vector-mk-apply.md"}], "id": "af_13ef1a2c8c223a2e1a90eed3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MLDSA.decomposeVector_mk_apply"}}]}

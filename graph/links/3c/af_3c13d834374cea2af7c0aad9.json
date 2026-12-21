@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/boundary-class/is-zero-boundary-pair-homology.md"}], "id": "af_3c13d834374cea2af7c0aad9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.isZero_boundaryPairHomology"}}]}

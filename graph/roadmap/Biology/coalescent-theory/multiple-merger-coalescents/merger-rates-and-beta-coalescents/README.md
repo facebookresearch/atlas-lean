@@ -10,6 +10,9 @@
 - [Consistency unrolls along a row](consistent-eq-iterate-sub-shift.md)
 - [Complete monotonicity of the diagonal rates](completely-monotone-diag-of-consistent.md)
 
+- [Recursive trees on partition blocks](recursive-tree-on-a-partition.md)
+- [Number of recursive trees on partition blocks](number-of-recursive-trees-on-a-partition.md)
+- [Counting recursive-tree reconstruction pairs](recursive-tree-reconstruction-count.md)
 - [Uniformity after lifting an edge of a random recursive tree](lifting-an-edge-of-a-uniform-random-recursive-tr.md)
 - [Exponential edge lifting constructs the finite Bolthausen–Sznitman coalescent](lifting-the-edges-of-a-random-recursive-tree-at.md)
 

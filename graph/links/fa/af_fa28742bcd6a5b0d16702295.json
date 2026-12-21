@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/steady-states-of-post-translational-modification-systems/reaction.md"}], "id": "af_fa28742bcd6a5b0d16702295", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NonsequentialTwoSitePhosphorylationWanted.Reaction"}}]}

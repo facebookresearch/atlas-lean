@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/metric-simplices/tetrahedra-and-simplices/is-orthocentric-tetrahedron.md"}], "id": "af_1e9ae6c7841a019f9557291e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Euclidean.IsOrthocentricTetrahedron"}}]}

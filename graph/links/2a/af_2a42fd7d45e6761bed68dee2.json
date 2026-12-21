@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/mem-feasible-univ-iff.md"}], "id": "af_2a42fd7d45e6761bed68dee2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MixedIntegerLinearProgram.mem_feasible_univ_iff"}}]}

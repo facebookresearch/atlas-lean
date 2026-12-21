@@ -6,6 +6,8 @@ Distributions of statistics of random discrete objects, including quasi-powers, 
 
 - [Large deviations and fractional profiles](large-deviations-and-fractional-profiles/README.md)
 
+- [Component counts in compositions](component-counts-in-compositions/README.md)
+
 ## Related topics
 
 - [Local de Moivre–Laplace theorem for a fair coin](../../../../Probability/central-limit-theorems/local-de-moivre-laplace-theorem/README.md)

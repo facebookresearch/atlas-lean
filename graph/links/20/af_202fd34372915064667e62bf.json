@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/displacement-convexity/mc-cann-condition-porous-medium-of-one-l.md"}], "id": "af_202fd34372915064667e62bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.McCann.mcCannCondition_porousMedium_of_one_lt"}}]}

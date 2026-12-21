@@ -29,7 +29,7 @@ exists, and is finite whenever $P_X(T_0) > 0$ for some $T_0 > 0$.
 ## Proof depends on
 
 - [Persistence probability and persistence exponent of Gaussian processes](stationary-gaussian-persistence-exponent.md)
-- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
+- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
 
 ## Sources
 

@@ -11,13 +11,13 @@ Let $F=\mathbb F_q$ have odd order and let $G=\mathrm{GL}_2(F)$. Fix a character
 
 ## Depends on
 
-- [Borel subgroup of `GL(2)`](../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md)
-- [First diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-fst.md)
+- [Borel subgroup of `GL(2)`](../../automorphic-representations/induced-section/borel-subgroup.md)
+- [First diagonal character of the Borel subgroup](../../automorphic-representations/induced-section/borel-diag-fst.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Character of a representation](../characters-of-representations/representation-character.md)
 - [Conjugacy class](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
-- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md)
+- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 
 ## Expansion
@@ -26,4 +26,4 @@ Attach The representation of finite GL₂ induced from two diagonal characters, 
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, §5.25.4, p. 142; §5.25.3, Theorem 5.25.2(2), p. 139.
+- P. Etingof et al., *Introduction to Representation Theory*, §5.25.4, p. 142; §5.25.3, Theorem 5.25.2(2), p. 139. (not read; unverified)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/regular-representation-with-basis-smul-o.md"}], "id": "af_61130f9408ef83e7ebeeb48b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.regularRepresentationWithBasis_smul_op"}}]}
