@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Rat.Defs
 
@@ -59,13 +58,14 @@ predicate is specified directly, without assuming stability of the transition re
 Source: Michael A. Bender, Alex Conway, Martín Farach-Colton, William Kuszmaul,
 and Guido Tagliavini, "Iceberg Hashing: Optimizing Many Hash-Table Criteria at Once",
 Journal of the ACM 70(6) (2023), arXiv:2109.04548, §1.1. -/
-def_wanted stableHashTable {U V S : Type*} (n : Nat) (table : S → Table U V)
+def stableHashTable {U V S : Type*} (n : Nat) (table : S → Table U V)
     (step : S → Option U → S → Prop) :
     {stable : Prop // stable ↔
       (∀ s : S, keyCount (table s) ≤ n) ∧
       ∀ (before after : S) (label : U), step before (some label) after →
         ∀ (key : U) (value : V) (index : Nat), At (table before) key value index →
           (∃ (value' : V) (index' : Nat), At (table after) key value' index') →
-          ∃ value' : V, At (table after) key value' index}
+          ∃ value' : V, At (table after) key value' index} :=
+  ⟨_, Iff.rfl⟩
 
 end Cslib.Algorithms.Lean.StableHashTable
