@@ -73,9 +73,8 @@ inductive Instr (Q R : Type) where
   | test (r : R) (k : Bool → Q)
   | read (r : R) (k : Option Bool → Q)
 
-/-- **A uniform finite reader directory.**
-One start label and one instruction for each control label specify a program. In the space
-statements both the label set $Q$ and register set $R$ are finite and fixed across input lengths.
+/-- **A reader program.**
+One start label and one instruction for each control label specify a program.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.4, Definition 4.14 and Lemma 4.15, pp. 84–85,
