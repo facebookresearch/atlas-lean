@@ -12,7 +12,7 @@ Let $H_0=-\Delta$ in complex $L^2(\mathbb R^n)$, with domain $H^2(\mathbb R^n)$,
 
 ## Proof depends on
 
-- [Equivalence of input and output tail integrability](equivalence-of-input-and-output-tail-integrability.md): use integrability on the output side at the common point. These tail norms are nonincreasing in radius since the exterior projections are nested.
+- [Testing either resolvent tail at one point](testing-either-resolvent-tail-at-one-point.md): use integrability on the output side at the common point. These tail norms are nonincreasing in radius since the exterior projections are nested.
 - [Bounded inverse theorem](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-inverse-theorem.md): the two self-adjoint graph domains coincide with equivalent graph norms, and their resolvents map boundedly into this domain. The free resolvent maps boundedly into the Sobolev space of order two.
 - [Compactness of products of multiplication and Fourier multipliers](../../../integral-and-multiplication/free-laplacian/products-of-position-and-fourier-multipliers.md): gives compactness of the localized free resolvent.
 - [Compact operators as a closed star ideal](../../calkin/compact-endomorphism-closed-star-ideal.md): the bounded left factor preserves compactness, and a norm limit of compact operators is compact.
