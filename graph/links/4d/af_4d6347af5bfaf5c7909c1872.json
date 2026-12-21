@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/exists-ideal-quotient-ring-equiv-zmod.md"}], "id": "af_4d6347af5bfaf5c7909c1872", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.RingOfIntegers.exists_ideal_quotient_ringEquiv_zmod"}}]}

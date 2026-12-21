@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/bounds-for-the-different/lenstra-s-bound-for-the-different.md"}], "id": "af_e8e2d9ee2de2e2a483bdeeff", "object": [{"location": {"declaration": "IsDiscreteValuationRing.le_addVal_finrank_of_differentIdeal_eq_maximalIdeal_pow"}}]}

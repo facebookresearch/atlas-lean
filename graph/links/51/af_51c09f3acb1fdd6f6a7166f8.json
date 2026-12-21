@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/fixed-fiber-gauge/transition-gauge.md"}], "id": "af_51c09f3acb1fdd6f6a7166f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TrivialBundleWithFiber.transitionGauge"}}]}

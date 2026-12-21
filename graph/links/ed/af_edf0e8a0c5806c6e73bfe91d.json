@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/satisfies-of-ltl.md"}], "id": "af_edf0e8a0c5806c6e73bfe91d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LRV.Formula.satisfies_ofLTL"}}]}

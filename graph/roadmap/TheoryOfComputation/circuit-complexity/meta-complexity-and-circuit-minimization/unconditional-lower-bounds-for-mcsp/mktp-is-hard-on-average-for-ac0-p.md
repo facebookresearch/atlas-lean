@@ -20,8 +20,8 @@ For $p=2$, the remaining steps are to specify the connectivity matrix determinan
 ## Proof depends on
 
 
-- [Razborov: majority is not in AC0(2)](../../razborov-majority-not-in-ac0-mod-two.md)
-- [Smolensky's theorem: MOD_q is not in AC0(p)](../../constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
+- [Razborov: majority is not in AC0(2)](../../lower-bounds-for-restricted-circuits/razborov-majority-not-in-ac0-mod-two.md)
+- [Smolensky's theorem: MOD_q is not in AC0(p)](../../lower-bounds-for-restricted-circuits/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
 - [The parity-block generator](parity-block-generator.md)
 - [KT bound for parity-block generator outputs](parity-block-generator-kt-bound.md)
 - [An abstaining MKTP solver distinguishes parity-block outputs](mktp-distinguishes-parity-generator.md)

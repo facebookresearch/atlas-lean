@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/push-ordered.md"}], "id": "af_63abd9d6454a23529037b232", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.push_ordered"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/norm-sq-le-norm-star-mul-self.md"}], "id": "af_6079185e1e8b6c158989e990", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarSubalgebra.Quotient.norm_sq_le_norm_star_mul_self"}}]}

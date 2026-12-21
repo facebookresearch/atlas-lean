@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/nested-effects-models/graph-prior.md"}], "id": "af_93bbf5f019c245bb71426092", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NestedEffectsLikelihoodWanted.graphPrior"}}]}

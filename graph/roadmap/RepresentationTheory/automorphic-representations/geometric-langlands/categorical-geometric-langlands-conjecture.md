@@ -20,13 +20,22 @@ Why $\mathrm{IndCoh}_{\mathcal{N}}$ is required: Arinkin and Gaitsgory showed th
 
 ## Expansion
 
-Break into: (1) derived algebraic stack $\mathrm{LocSys}_{\widehat{G}}(X)$ and its classical/derived tangent complex and singular support space $\mathrm{Sing}(\mathrm{LocSys}_{\widehat{G}}(X))$; (2) the dg-category $\mathrm{IndCoh}_{\mathcal{N}}(\mathrm{LocSys}_{\widehat{G}}(X))$ of ind-coherent sheaves with nilpotent singular support (Arinkin–Gaitsgory 2015); (3) Gaitsgory's spectral action of $\mathrm{QCoh}(\mathrm{LocSys}_{\widehat{G}}(X))$ on $\mathrm{D\text{-}mod}(\mathrm{Bun}_G)$ via geometric Satake and Hecke functors; (4) construction of the Whittaker / Poincaré sheaf and compatibility with geometric Eisenstein series; and (5) compatibility with parabolic Eisenstein series and constant-term functors.
+1. Establish that the de Rham local-system prestack is a quasi-smooth derived Artin stack. Compute the tangent complexes of the classical truncation and of the derived stack, identifying infinitesimal automorphisms, deformations, and obstructions. Prove the canonical identification of its stack of singularities with the classical stack of flat bundles equipped with a horizontal coadjoint section.
+2. Use that comparison to identify the global nilpotent cone inside the stack of singularities and specialize the chartwise support definition to $\mathrm{IndCoh}_{\mathcal N}(\mathrm{LocSys}_{\widehat G}(X))$.
+3. Construct Gaitsgory’s global spectral action of $\mathrm{QCoh}(\mathrm{LocSys}_{\widehat G}(X))$ on $\mathrm{D\text{-}mod}(\mathrm{Bun}_G)$ via geometric Satake and the Hecke functors.
+4. Construct the Whittaker (Poincaré) sheaf, relate it to the spectral structure sheaf, and account for its compatibility with geometric Eisenstein series.
+5. Describe the geometric and spectral parabolic Eisenstein and constant-term functors and establish their compatibility under the categorical Langlands equivalence.
 
 ## Depends on
+
 
 - [Hecke correspondences, Hecke functors, and Hecke eigensheaves on Bun_G](hecke-correspondences-and-eigensheaves.md), for Hecke functors $H_V$ and Hecke eigensheaves on $\mathrm{Bun}_G$
 - [Geometric Satake equivalence (Mirković–Vilonen)](geometric-satake-equivalence.md), for the geometric Satake equivalence powering the spectral action
 - [Moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization](moduli-stack-bun-g-and-adelic-uniformization.md), for the moduli stack $\mathrm{Bun}_G$
+- [Derived prestack of de Rham local systems](derived-de-rham-local-systems.md)
+- [Stack of singularities of a quasi-smooth derived Artin stack](stack-of-singularities.md)
+- [Global nilpotent cone for de Rham local systems](de-rham-global-nilpotent-cone.md)
+- [Ind-coherent sheaves with global nilpotent singular support](ind-coherent-nilpotent-support.md)
 
 ## Proof depends on
 

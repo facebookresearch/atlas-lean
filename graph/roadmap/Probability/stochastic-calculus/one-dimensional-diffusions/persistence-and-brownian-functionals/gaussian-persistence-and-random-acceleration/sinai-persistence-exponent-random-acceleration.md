@@ -24,7 +24,7 @@ $$
 ## Proof depends on
 
 - [Random acceleration process (integrated Brownian motion)](random-acceleration-process-integrated-brownian-motion.md)
-- [Strong Markov property of Brownian motion](../../../strong-markov-property-and-reflection-principle/strong-markov.md)
+- [Strong Markov property of Brownian motion](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md)
 
 ## Sources
 

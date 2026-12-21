@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrence-theory/linear-recurrences-as-observations-of-matrix-dyn/charpoly-recurrence.md"}], "id": "af_ae2d66954fec22776072b2ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LinearRecurrence.charpolyRecurrence"}}]}

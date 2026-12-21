@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/bits-val-cons.md"}], "id": "af_552a11e0d10ca4695fd42bcf", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.bitsVal_cons"}}]}

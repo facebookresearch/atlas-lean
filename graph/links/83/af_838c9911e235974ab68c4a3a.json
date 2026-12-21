@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/is-fredholm-one-sub-smul-backward.md"}], "id": "af_838c9911e235974ab68c4a3a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.isFredholm_one_sub_smul_backward"}}]}

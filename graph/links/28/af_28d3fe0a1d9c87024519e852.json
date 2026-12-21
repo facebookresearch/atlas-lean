@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/unbounded-fan-in-circuits/ac-interpretation-or.md"}], "id": "af_28d3fe0a1d9c87024519e852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.acInterpretation_or"}}]}

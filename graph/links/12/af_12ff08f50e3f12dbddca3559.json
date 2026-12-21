@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/iterate-left-seed.md"}], "id": "af_12ff08f50e3f12dbddca3559", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsTwoSidedPeriodicPoint.iterate_left_seed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/differences-of-primes/is-kronecker-number.md"}], "id": "af_adffc487c31ea633dfbb2f0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.MailletLargenessWanted.IsKroneckerNumber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/denominators-of-rational-polynomials/polynomial-denominator-dvd-iff.md"}], "id": "af_c2e7d3ff8cdc8538a3858288", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.polynomialDenominator_dvd_iff"}}]}

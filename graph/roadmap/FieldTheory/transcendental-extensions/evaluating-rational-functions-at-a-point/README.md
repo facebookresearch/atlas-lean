@@ -14,7 +14,7 @@ Related reading: [The extension degree given by a reduced rational function](../
 
 ## Statements
 
-- [Point evaluation using a reduced fraction](evaluation.md)
+- [Point evaluation using a reduced fraction](evaluation.md) — `RatFunc.eval`.
 - [The normalized numerator and denominator are coprime](coprime-representatives.md) — specifies the reduced representatives used for evaluation.
 - [The reduced denominator divides the original denominator](reducing-a-denominator.md) — compares the chosen denominator with that of a given representative.
 - [Evaluation of elements mapped through a polynomial ring](polynomial-specialization.md) — recovers ordinary polynomial evaluation.

@@ -4,8 +4,8 @@ Let $V$ be a valuation domain with fraction field $K$ and $\dim V>1$. Then some 
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Prime ideal of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Fraction classes of an integral domain form a field](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [The canonical map into the field of fractions is injective](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
@@ -15,7 +15,7 @@ Let $V$ be a valuation domain with fraction field $K$ and $\dim V>1$. Then some 
 
 ## Proof depends on
 
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 - [Krull dimension of a commutative semiring](../../local-rings/krull-dimension/krull-dimension.md)
 - [Almost integral elements and a common denominator for their powers](almost-integral-element.md)
 - [Completely integrally closed domain](completely-integrally-closed-domain.md)

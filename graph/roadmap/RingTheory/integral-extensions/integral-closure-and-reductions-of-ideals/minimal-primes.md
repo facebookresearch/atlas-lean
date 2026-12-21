@@ -15,12 +15,12 @@ assumed finite, and the ring need not be Noetherian.
 
 - [Integral dependence over an ideal](integral-over-an-ideal.md)
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Proof depends on
 
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Sources
 

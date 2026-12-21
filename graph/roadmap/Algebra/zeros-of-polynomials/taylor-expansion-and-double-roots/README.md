@@ -1,7 +1,13 @@
 # Taylor expansion and double roots
 
+- [Counting sparse multiples of a power of $X+1$](sparse-multiples-with-prescribed-support/README.md)
 - [First-order Taylor expansion of a polynomial](exists-unique-taylor-remainder.md)
 - [Double root criterion](eval-and-derivative-eval-eq-zero-iff.md)
 - [Double root criterion in divisibility form](sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
+- [Order of vanishing at one with a coefficient sum bound](order-of-vanishing-at-one-with-a-coefficient-sum-bound.md)
 - [A nonvanishing derivative excludes a double root](not-sq-dvd-of-derivative-eval-ne-zero.md)
 - [Repeated roots of the new factors in polynomial Pell solutions](repeated-roots-of-new-polynomial-pell-factors/README.md)
+
+## Cards
+
+- [A factor for the difference of two polynomial values](a-factor-for-the-difference-of-two-polynomial-va/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/kaprekar-s-routine/kaprekar-four-digit-step-five-fixed.md"}], "id": "af_03a9467429f13849e00e4772", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.kaprekarFourDigitStep_five_fixed"}}]}

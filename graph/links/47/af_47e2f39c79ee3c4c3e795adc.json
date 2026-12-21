@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/nearby-and-vanishing-cycles/cotangent-transversal-tests/ctransversal.md"}], "id": "af_47e2f39c79ee3c4c3e795adc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CotangentTransversalTests.CTransversal"}}]}

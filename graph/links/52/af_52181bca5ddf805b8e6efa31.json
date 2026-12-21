@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-revenue-programs/interim-irrow-eq-sum-ex-post-irrow.md"}], "id": "af_52181bca5ddf805b8e6efa31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.interimIRRow_eq_sum_exPostIRRow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md"}], "id": "af_1c22f3f6d243a40a64de897a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PhenotypeLikelihoodRatioWanted.conditionalProbability"}}]}

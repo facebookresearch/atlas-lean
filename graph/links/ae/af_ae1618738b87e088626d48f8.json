@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/monte-carlo-tree-search/run-law-visits-root.md"}], "id": "af_ae1618738b87e088626d48f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.UCT.Sampler.runLaw_visits_root"}}]}

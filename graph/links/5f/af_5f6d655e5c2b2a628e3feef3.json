@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/nonmetric-k-center/k-center-mem-np.md"}], "id": "af_5f6d655e5c2b2a628e3feef3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KCenter.kCenter_mem_NP"}}]}

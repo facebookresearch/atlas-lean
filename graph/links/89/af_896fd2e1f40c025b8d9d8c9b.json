@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/saddle-points-of-the-lagrangian.md"}], "id": "af_896fd2e1f40c025b8d9d8c9b", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.lagrangian_saddle_iff_optimal_and_value_eq"}}]}

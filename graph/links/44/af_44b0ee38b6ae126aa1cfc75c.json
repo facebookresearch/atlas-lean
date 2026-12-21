@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/tensor-products-and-base-change-of-algebras/pushouts-of-algebras/base-change-equiv-fun-tmul.md"}], "id": "af_44b0ee38b6ae126aa1cfc75c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.Basis.baseChange_equivFun_tmul"}}]}

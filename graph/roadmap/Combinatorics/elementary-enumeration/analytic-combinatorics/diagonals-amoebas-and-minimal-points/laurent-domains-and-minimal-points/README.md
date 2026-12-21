@@ -27,3 +27,4 @@ Laurent expansions of multivariate rational functions, their domains of converge
 - [A real direction for the logarithmic gradient](real-direction-of-the-log-gradient.md)
 - [Supporting hyperplane from a real logarithmic gradient](supporting-hyperplane-at-a-minimal-point.md)
 - [Logarithmic gradient at a minimal point](log-gradient-and-supporting-hyperplane.md)
+- [Log-modulus tangent image at a smooth zero](log-modulus-tangent-image.md)

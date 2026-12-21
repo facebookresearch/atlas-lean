@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/held-of-done.md"}], "id": "af_7d290ed688bfd12c8cfa3beb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.held_of_done"}}]}

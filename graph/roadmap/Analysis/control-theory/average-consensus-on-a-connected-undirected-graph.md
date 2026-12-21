@@ -11,9 +11,9 @@ Let $G$ be a finite loopless undirected multigraph on the vertices $1, \dots, n$
 
 ## Proof depends on
 
-- [Constants are in the kernel of the Laplacian](../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md): $L\mathbf{1} = 0$
-- [$\lambda_2$ bounds the Rayleigh quotient on vectors orthogonal to the constants](../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity-mul-le.md): $\delta^\top L\delta \ge \lambda_2\|\delta\|^2$ for $\delta \perp \mathbf{1}$
-- [$\lambda_2 > 0$ exactly for connected multigraphs](../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity-pos-iff.md): positivity of the rate
+- [Constants are in the kernel of the Laplacian](../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md): $L\mathbf{1} = 0$
+- [$\lambda_2$ bounds the Rayleigh quotient on vectors orthogonal to the constants](../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity-mul-le.md): $\delta^\top L\delta \ge \lambda_2\|\delta\|^2$ for $\delta \perp \mathbf{1}$
+- [$\lambda_2 > 0$ exactly for connected multigraphs](../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/algebraic-connectivity-pos-iff.md): positivity of the rate
 
 ## Sources
 
