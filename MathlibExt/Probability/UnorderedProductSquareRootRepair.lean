@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Stability after forgetting which source produced each symbol
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan uses statistical distance for finite sources. The effect of
 losing the order of two independent outputs is studied here.
 -/
@@ -30,6 +31,7 @@ fair independent swap. The two ordered copies of an unequal pair receive equal m
 a diagonal entry is the probability of two identical outputs of that label.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan compares finite output distributions in variation
 distance. Here the observation forgets the association of each label with its source. -/
 noncomputable def panel {I : Type*} (p q : I → ℝ) (i j : I) := (p i*q j+q i*p j)/2
@@ -88,6 +90,7 @@ $4t^2$ but whose best matched error is $4t$. All errors here use full absolute s
 not half sums, and the alternative matching swaps entire sources, not individual labels.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan defines distance between finite distributions. The
 dimension-free perturbation bound and the two-label obstruction address a lost ordering of
 independent sources. -/
