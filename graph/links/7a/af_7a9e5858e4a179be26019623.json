@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md"}], "id": "af_7a9e5858e4a179be26019623", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WittVector.frobenius_teichmuller_eq"}}]}

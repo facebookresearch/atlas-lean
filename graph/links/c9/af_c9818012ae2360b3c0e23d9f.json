@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/functoriality-of-finite-matrix-projection-classe/map-zero.md"}], "id": "af_c9818012ae2360b3c0e23d9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.map_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-total-augmentation-quasi-iso/bounded-signed-augmentation-map.md"}], "id": "af_a7740b6ff87c49ab77876ca6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.boundedSignedAugmentationMap"}}]}

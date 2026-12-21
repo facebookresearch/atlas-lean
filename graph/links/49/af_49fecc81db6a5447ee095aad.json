@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-on-a-finite-ct-design/ct-row.md"}], "id": "af_49fecc81db6a5447ee095aad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonCTInstance.ctRow"}}]}

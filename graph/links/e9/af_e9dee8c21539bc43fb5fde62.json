@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/successive-cancellation-source/bit-law.md"}], "id": "af_e9dee8c21539bc43fb5fde62", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.SuccessiveCancellationSource.bitLaw"}}]}

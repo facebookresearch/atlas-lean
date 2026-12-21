@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/has-deriv-at-erfc-deriv.md"}], "id": "af_3d5a0b094905fc7434798d7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.hasDerivAt_erfcDeriv"}}]}

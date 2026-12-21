@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/tur-n-numbers-of-bipartite-graphs/card-succ.md"}], "id": "af_97451f1338667875174a3f5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PairLayer.card_succ"}}]}

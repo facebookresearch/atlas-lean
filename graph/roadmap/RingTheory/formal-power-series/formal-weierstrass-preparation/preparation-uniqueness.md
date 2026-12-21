@@ -9,5 +9,5 @@ nonvanishing assumption on the residue of $g$.
 
 ## Sources
 
-- Jesse Elliott, [*Factoring formal power series over principal ideal domains*](https://arxiv.org/pdf/1107.4860v4), arXiv:1107.4860v4 (2012), Theorem 1.3, p. 3, uniqueness of both factors under completeness for an appropriate filtration. This does not assert the separated-only version for two given factorizations.
+- Jesse Elliott, *Factoring formal power series over principal ideal domains*, Trans. Amer. Math. Soc. 366 (2014), no. 8, 3997–4019. In [arXiv:1107.4860v4](https://arxiv.org/pdf/1107.4860v4), Theorem 1.3, p. 3, gives uniqueness of both factors under completeness for the filtration. The Mathlib theorem below assumes only separation for the two given factorizations.
 - Pinned formal statement: [PowerSeries.IsWeierstrassFactorization.elim](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L793 "PowerSeries.IsWeierstrassFactorization.elim").

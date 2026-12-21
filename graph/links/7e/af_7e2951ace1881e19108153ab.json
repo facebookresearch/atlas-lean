@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-descriptors-and-similarity/coulomb-matrix-pos.md"}], "id": "af_7e2951ace1881e19108153ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.CoulombMatrix.coulombMatrix_pos"}}]}

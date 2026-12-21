@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/fleischner-s-theorem/collapse-outside-surjective.md"}], "id": "af_2d75914f76dd53b98834b9ff", "object": [{"location": {"declaration": "SimpleGraph.collapseOutside_surjective"}}]}

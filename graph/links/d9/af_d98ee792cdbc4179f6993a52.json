@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/exists-finset-subset-mem-acl.md"}], "id": "af_d98ee792cdbc4179f6993a52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.exists_finset_subset_mem_acl"}}]}

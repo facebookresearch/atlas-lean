@@ -7,3 +7,7 @@ Classical algebraic spaces and algebraic stacks over schemes: flat descent, fibe
 - [Algebraic spaces](algebraic-spaces/README.md)
 - [Deligne–Mumford and Artin algebraic stacks](artin-and-deligne-mumford-stacks/README.md)
 - [Coarse moduli spaces, stack cohomology, and Hilbert and Quot representability](moduli-and-stack-cohomology/README.md)
+- [Fppf stacks, atlases and small sites](fppf-stacks-atlases-and-small-sites/README.md)
+- [Quasi-coherent sheaves and vector bundles on stacks](quasi-coherent-sheaves-and-vector-bundles-on-stacks/README.md)
+- [Chow groups of stacks and intrinsic normal cones](chow-groups-of-stacks-and-intrinsic-normal-cones/README.md)
+- [Θ-stacks and lifting criteria](theta-stacks-and-lifting-criteria/README.md)

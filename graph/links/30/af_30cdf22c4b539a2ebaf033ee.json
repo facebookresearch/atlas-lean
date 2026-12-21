@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/deletion-potential/exact-iff-extension.md"}], "id": "af_30cdf22c4b539a2ebaf033ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DeletionPotential.exact_iff_extension"}}]}
