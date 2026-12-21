@@ -9,6 +9,8 @@ Finite support is what makes it possible to sum the components into a single tar
 ## Statements
 
 - [The external direct sum — definition](statement.md) (`DirectSum`)
+- [Inclusion of a summand in an external direct sum](inclusion-of-a-summand.md) (`DirectSum.of`)
+- [Evaluation of an induced additive map on a summand](induced-map-on-a-summand.md) (`DirectSum.toAddMonoid_of`)
 
 ## In Mathlib
 
