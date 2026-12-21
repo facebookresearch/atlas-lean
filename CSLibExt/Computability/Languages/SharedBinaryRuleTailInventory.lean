@@ -17,8 +17,8 @@ import Mathlib.Tactic
 @[expose] public section
 namespace RuleTails
 
-/-- **A rule body needs a helper for each proper suffix with at least two symbols.**
-The list is in decreasing order of suffix length. Here original symbols may themselves
+/-- **The proper suffixes of a rule body with at least two symbols, longest first.**
+`tails s` lists them in decreasing order of suffix length. Here original symbols may themselves
 represent terminals or nonterminals; they are not identified with the new helpers.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
@@ -28,7 +28,7 @@ long production bodies into right chains. Defined here. -/
 def tails {A : Type*} : List A → List (List A)
   | _a::b::c::s => (b::c::s)::tails (b::c::s) | _ => []
 
-/-- **A collection's shared keys are its distinct required helper expansions.**
+/-- **A collection's shared keys are its distinct helper expansions.**
 Separate occurrences from the same or different original rules can request the same key.
 A key names its literal sequence of original symbols, not its generated terminal language.
 
