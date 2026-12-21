@@ -29,13 +29,13 @@ variable {V W : Type*}
 /-- **Closed neighborhood of a prospective center.** This includes the center itself.
 In the square of a tree every two distinct vertices of such a set are adjacent.
 
-Source: A. and M. Adamaszek, [*Uniqueness of graph square roots of girth six*, §1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1), closed neighborhoods. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1), closed neighborhoods. -/
 @[expose] public def ball (T : SimpleGraph V) (c : V) : Set V := insert c (T.neighborSet c)
 
 /-- **Internal vertex of a tree.** The vertex has two distinct neighbors. In a finite tree
 of order at least three, the vertices not satisfying this condition are exactly its leaves.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1), maximal cliques and neighborhoods of root vertices; leaf distinction derived here. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1), maximal cliques and neighborhoods of root vertices; leaf distinction derived here. -/
 @[expose] public def Internal (T : SimpleGraph V) (c : V) := ∃ x y, x ≠ y ∧ T.Adj c x ∧ T.Adj c y
 
 private lemma mb {T : SimpleGraph V} {c x : V} : x ∈ ball T c ↔ x = c ∨ T.Adj c x := Iff.rfl
@@ -133,7 +133,7 @@ private lemma max_center {T : SimpleGraph V} (acy : T.IsAcyclic) {c : V} (h : In
 are exactly the closed neighborhoods of the internal vertices. Maximal means inclusion-maximal,
 not necessarily of largest cardinality.
 
-Source: Ross and Harary, *The square of a tree* (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1, observation after (3)](https://arxiv.org/pdf/0912.2291v1#page=1). -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1, observation after (3)](https://arxiv.org/pdf/0912.2291v1#page=1). -/
 public theorem maximal_iff [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (big :
     2 < Nat.card V) (K : Set V) : Maximal T.square.IsClique K ↔ ∃ c, Internal T c ∧ K =
       ball T c := by
@@ -166,7 +166,7 @@ private lemma int_inj {T : SimpleGraph V} (acy : T.IsAcyclic) {c d : V} (ic : In
 in an acyclic graph the only vertices in both closed neighborhoods are the two centers.
 This explains why the core uses a two-label intersection rather than mere nonemptiness.
 
-Source: Adamaszek and Adamaszek, [§1–2, pp. 1–2](https://arxiv.org/pdf/0912.2291v1#page=1); intersection calculation derived here. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1–2, pp. 1–2](https://arxiv.org/pdf/0912.2291v1#page=1); intersection calculation derived here. -/
 public theorem intersection_eq_pair {T : SimpleGraph V} (acy : T.IsAcyclic) {c d : V} (edge :
     T.Adj c d) : ball T c ∩ ball T d = {c, d} := by
   ext z; constructor
@@ -195,7 +195,7 @@ private lemma two_inter {T : SimpleGraph V} (acy : T.IsAcyclic) {c d : V} (ne : 
 vertices. Two *distinct* cliques are joined when they have at least two common labels.
 Meeting at just one label does not create a core edge.
 
-Source: Ross and Harary (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); core recovery from clique intersections derived here. -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); core recovery from clique intersections derived here. -/
 @[expose] public def core (G : SimpleGraph V) : SimpleGraph {K :
     Set V // Maximal G.IsClique K} where
   Adj K L := K ≠ L ∧ (K.val ∩ L.val).Nontrivial
@@ -210,7 +210,7 @@ private abbrev I (T : SimpleGraph V) := {v : V // Internal T v}
 is a graph isomorphism onto the intersection core of the square. Adjacent centers have
 exactly the two centers in their intersection; nonadjacent distinct centers share at most one.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1, after (3)](https://arxiv.org/pdf/0912.2291v1#page=1); core isomorphism derived from the neighborhood description. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1, after (3)](https://arxiv.org/pdf/0912.2291v1#page=1); core isomorphism derived from the neighborhood description. -/
 public noncomputable def coreIso [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (big :
     2 < Nat.card V) : T.induce {c | Internal T c} ≃g core T.square where
   toEquiv := Equiv.ofBijective (fun c => ⟨ball T c.val, max_center tree.isAcyclic c.property⟩) (by
@@ -234,7 +234,7 @@ public noncomputable def coreIso [Finite V] {T : SimpleGraph V} (tree : T.IsTree
 for its center and one for each adjacent core vertex. For a tree square of order at least
 three, precisely the leaves attached to that center remain.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); leaf multiplicity derived here. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); leaf multiplicity derived here. -/
 @[expose] public noncomputable def slots (G : SimpleGraph V) (K : {S :
     Set V // Maximal G.IsClique S}) := K.val.ncard - 1 - ((core G).neighborSet K).ncard
 
@@ -243,7 +243,7 @@ private abbrev leaves (T : SimpleGraph V) (v : V) : Set V := {w | T.Adj v w ∧ 
 /-- **Leaf multiplicity formula.** At each internal vertex of the root, the multiplicity
 computed from the square alone is equal to the cardinality of its actual set of leaf neighbors.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite cardinal form of the reconstruction. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite cardinal form of the reconstruction. -/
 public theorem slots_eq [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (big : 2 < Nat.card V)
     (c : {v // Internal T v}) : slots T.square (coreIso tree big c) = {w | T.Adj c.val w ∧
       ¬Internal T w}.ncard := by
@@ -271,7 +271,7 @@ public theorem slots_eq [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (big : 
 specified leaf slots at a particular label. Only the latter's own core vertex is adjacent
 to it; on core vertices the original adjacency is unchanged.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); canonical tree construction from the square. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); canonical tree construction from the square. -/
 @[expose] public def attach (H : SimpleGraph W) (k : W → ℕ) : SimpleGraph (W ⊕ (Σ w, Fin
     (k w))) where
   Adj
@@ -286,7 +286,7 @@ Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#p
 construct its clique intersection core, then attach the prescribed number of leaves at each
 clique. This is a candidate, not a claim that every input graph has a tree square root.
 
-Source: Ross–Harary (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); reconstruction by maximal cliques. -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); reconstruction by maximal cliques. -/
 @[expose] public noncomputable def candidate (G : SimpleGraph V) := attach (core G) (slots G)
 
 private lemma buildIso [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (big : 2 < Nat.card V) :
@@ -347,7 +347,7 @@ private lemma buildIso [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (big : 2
 at least three vertices, the clique-and-leaf candidate constructed from that square alone
 is isomorphic to the original tree. Only the names of indistinguishable leaf slots are chosen.
 
-Source: Ross and Harary (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1, (1) and the observation after (3)](https://arxiv.org/pdf/0912.2291v1#page=1). -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1, (1) and the observation after (3)](https://arxiv.org/pdf/0912.2291v1#page=1). -/
 public theorem reconstructs [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (big :
     2 < Nat.card V) : Nonempty (candidate T.square ≃g T) := buildIso tree big
 
@@ -386,7 +386,7 @@ squares, then the trees are isomorphic. The converse follows by squaring a tree 
 The two vertex types may differ. This does not assert that the given isomorphism of the
 squares preserves the original edges, even when the vertex labels are the same.
 
-Source: D. J. Ross and F. Harary, *The square of a tree* (not read; unverified); A. and M. Adamaszek, [§1, statement (1), p. 1](https://arxiv.org/pdf/0912.2291v1#page=1). -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, statement (1), p. 1](https://arxiv.org/pdf/0912.2291v1#page=1). -/
 public theorem square_iso_iff [Finite V] {T : SimpleGraph V} {U : SimpleGraph W} (t : T.IsTree)
     (u : U.IsTree) : Nonempty (T.square ≃g U.square) ↔ Nonempty (T ≃g U) := by
   refine ⟨?_, fun ⟨f⟩ => ⟨lift_square f⟩⟩
@@ -400,7 +400,7 @@ tree square root on its own labels exactly when its reconstructed candidate is a
 the square of that candidate is isomorphic to the input. Requiring the final square check
 prevents a non-square with plausible clique sizes from being accepted.
 
-Source: Ross and Harary (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); recognition certificate derived here. -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); recognition certificate derived here. -/
 public theorem root_iff_candidate [Finite V] (G : SimpleGraph V) (big : 2 < Nat.card V) : (∃ T :
     SimpleGraph V, T.IsTree ∧ T.square = G) ↔ (candidate G).IsTree ∧
       Nonempty ((candidate G).square ≃g G) := by
@@ -422,7 +422,7 @@ private def cliques (G : SimpleGraph V) [DecidableRel G.Adj] := Finset.univ.filt
 then remove each clique properly contained in another clique. The resulting labels do not
 use a supplied root or a labeling of its centers.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1), neighborhood correspondence; exhaustive inventory. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1), neighborhood correspondence; exhaustive inventory. -/
 @[expose] public def inventory (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Finset V) :=
   let all := Finset.univ.filter (fun K : Finset V => ∀ a ∈ K, ∀ b ∈ K, a ≠ b → G.Adj a b)
   all.filter (fun K => ∀ L ∈ all, K ⊆ L → L ⊆ K)
@@ -450,7 +450,7 @@ private abbrev TableK (G : SimpleGraph V) [DecidableRel G.Adj] := {K // K ∈ in
 adjacent if and only if their finite intersection has more than one element. For actual
 tree squares every such intersection has exactly two elements.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite realization of the reconstructed core. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite realization of the reconstructed core. -/
 @[expose] public def tableCore (G : SimpleGraph V) [DecidableRel G.Adj] : SimpleGraph
     {K // K ∈ inventory G} where
   Adj a b := a ≠ b ∧ 1 < (a.val ∩ b.val).card
@@ -478,7 +478,7 @@ private noncomputable def tableIso (G : SimpleGraph V) [DecidableRel G.Adj] :
 of its core neighbors from its size. This is a candidate count even for an input that fails
 the final test; only for a tree square does it assert a number of actual leaves.
 
-Source: Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite leaf assignment derived here. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite leaf assignment derived here. -/
 @[expose] public def leafCount (G : SimpleGraph V) [DecidableRel G.Adj] (K :
     {S // S ∈ inventory G}) := K.val.card - 1 - ((inventory G).filter (fun L => L ≠ K.val ∧
       1 < (K.val ∩ L).card)).card
@@ -511,7 +511,7 @@ private def liftAttach {X Y : Type*} {H : SimpleGraph X} {J : SimpleGraph Y} (f 
 vertex labels are maximal finite cliques and numbered slots, so no vertex identification
 with the original input is assumed.
 
-Source: Ross and Harary (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite candidate derived here. -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite candidate derived here. -/
 @[expose] public def rebuild (G : SimpleGraph V) [DecidableRel G.Adj] := attach (tableCore G)
     (leafCount G)
 
@@ -522,7 +522,7 @@ private noncomputable def rebuildIso (G : SimpleGraph V) [DecidableRel G.Adj] :
 three, the graph built from the enumerated cliques of its square is isomorphic to the tree.
 In particular the slot multiplicities recover all vertices, not just the internal skeleton.
 
-Source: Ross–Harary (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); finite reconstruction derived here. -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); finite reconstruction derived here. -/
 public theorem rebuild_correct {T : SimpleGraph V} [DecidableRel T.square.Adj]
     (tree : T.IsTree) (big : 2 < Fintype.card V) : Nonempty (rebuild T.square ≃g T) := by
   obtain ⟨e⟩ := reconstructs tree (by simpa using big)
@@ -531,7 +531,7 @@ public theorem rebuild_correct {T : SimpleGraph V} [DecidableRel T.square.Adj]
 /-- **Finite tree check.** Test connectivity and the edge count `m+1=n`. In particular the
 empty graph on no vertices is not accepted as a tree.
 
-Source: Mathlib, `SimpleGraph.isTree_iff_connected_and_card`; used in the recognition test for Ross–Harary as stated in [Adamaszek and Adamaszek, §1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1). -/
+Source: Mathlib, `SimpleGraph.isTree_iff_connected_and_card`; used in the recognition test for Ross–Harary as stated in A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1). -/
 @[expose] public def treeCheck (G : SimpleGraph V) [DecidableRel G.Adj] : Bool := decide
     (G.Connected ∧ G.edgeFinset.card + 1 = Fintype.card V)
 
@@ -544,7 +544,7 @@ private lemma tree_ok (G : SimpleGraph V) [DecidableRel G.Adj] : treeCheck G = t
 candidate labels to the input labels carrying adjacency-or-a-common-neighbor between
 distinct vertices to input adjacency, in both directions. This is not a complexity bound.
 
-Source: Adamaszek and Adamaszek, [definition of graph square, §1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite certificate check. -/
+Source: A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [definition of graph square, §1, p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); finite certificate check. -/
 @[expose] public def squareFits [Fintype W] [DecidableEq W] (H : SimpleGraph V) (G :
     SimpleGraph W) [DecidableRel H.Adj] [DecidableRel G.Adj] : Bool := decide (∃ f : V →
       W, (∀ a b, f a = f b → a = b) ∧ (∀ w, ∃ v, f v = w) ∧ ∀ a b, G.Adj (f a) (f b) ↔ a ≠ b ∧
@@ -563,7 +563,7 @@ private lemma fits_ok [Fintype W] [DecidableEq W] (H : SimpleGraph V) (G :
 itself for being a tree. At larger orders rebuild from the maximal-clique inventory and
 check both treeness and the square against the input up to a bijection.
 
-Source: Ross and Harary (not read; unverified); Adamaszek and Adamaszek, [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); exhaustive finite recognition derived here. -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, p. 1, (1)](https://arxiv.org/pdf/0912.2291v1#page=1); exhaustive finite recognition derived here. -/
 @[expose] public def recognize (G : SimpleGraph V) [DecidableRel G.Adj] : Bool := by
   let _ : DecidableRel (rebuild G).Adj := fun a b => by
     cases a <;> cases b <;> first
@@ -584,7 +584,7 @@ private lemma small_square [Finite V] {T : SimpleGraph V} (tree : T.IsTree) (sma
 there is an actual tree on the input vertex labels whose square equals the given graph.
 The constructed core and multiplicities do not assume such a tree in advance.
 
-Source: Ross–Harary (not read; unverified); Adamaszek and Adamaszek, [§1, statement (1), p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); certificate equivalence derived here. -/
+Source: D. J. Ross and F. Harary, *The square of a tree*, Bell System Tech. J. 39 (1960), 641–647 (not read; unverified); A. Adamaszek and M. Adamaszek, *Uniqueness of graph square roots of girth six*, arXiv:0912.2291v1 (2009), [§1, statement (1), p. 1](https://arxiv.org/pdf/0912.2291v1#page=1); certificate equivalence derived here. -/
 public theorem recognize_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
     recognize G = true ↔ ∃ T : SimpleGraph V, T.IsTree ∧ T.square = G := by
   unfold recognize; dsimp only; split
