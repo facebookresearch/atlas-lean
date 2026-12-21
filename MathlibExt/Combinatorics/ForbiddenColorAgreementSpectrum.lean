@@ -15,9 +15,8 @@ import Mathlib.Tactic
 /-!
 # Agreement spectra with a forbidden ordered color pair
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64. Vadhan defines pairwise independence of hash values. The fixed
-inventories, forbidden ordered pair and integer disagreement spectrum are local.
+Source: the fixed inventories and forbidden ordered pair are defined here, and the integer
+disagreement spectrum is derived here.
 -/
 
 @[expose] public section
@@ -30,9 +29,7 @@ records the number of positions of each ordered color pair and has those row and
 totals. The cell from the first to the second color must vanish. The count $k$ is the
 sum outside the diagonal, not the chance of a match under independent draws.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64. Vadhan defines independence of two hash outputs. This
-fixed-inventory assignment predicate is defined here. -/
+Source: this fixed-inventory assignment predicate is defined here. -/
 def admits (A B C k : ℕ) : Prop := ∃ T : Fin 3 → Fin 3 → ℕ,
   (∀ i, ∑ j, T i j = ![A,B,C] i) ∧ (∀ j, ∑ i, T i j = ![A,B,C] j) ∧
   T 0 1 = 0 ∧ k + (∑ i, T i i) = A + B + C
@@ -61,9 +58,7 @@ a table exists exactly when $q≤A,B$, $3q≤k$, $k≤2C+q$, and $k+q≤2(A+B)$,
 with $k$ and $q$ of the same parity. The totals for the incoming and outgoing inventories
 are fixed separately.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64. Vadhan specifies joint hash output probabilities. The attainable
-integer traffic with an excluded direction is proved here. -/
+Source: the attainable integer traffic with an excluded direction is derived here. -/
 theorem reverseTraffic (A B C k q : ℕ) :
     (∃ T : Fin 3 → Fin 3 → ℕ, (∀ i, ∑ j, T i j = ![A,B,C] i) ∧
       (∀ j, ∑ i, T i j = ![A,B,C] j) ∧ T 0 1 = 0 ∧ T 1 0 = q ∧
@@ -91,9 +86,7 @@ $M=W+\min(A,W)+\min(B,W)$. In a ternary assignment with those multiplicities on 
 sides and with no first-to-second assignment, exactly zero and the integers from two
 through $M$ are achievable disagreement counts.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Definition 3.21, p. 64. Vadhan defines pairwise independence of hash outputs. The
-spectrum under the missing assignment is proved here. -/
+Source: the spectrum under the missing assignment is derived here. -/
 theorem spectrum (A B C k : ℕ) (ha : 0 < A) (hb : 0 < B) :
     let W := min C (A+B)
     admits A B C k ↔ k = 0 ∨ (2 ≤ k ∧ k ≤ W + min A W + min B W) := by

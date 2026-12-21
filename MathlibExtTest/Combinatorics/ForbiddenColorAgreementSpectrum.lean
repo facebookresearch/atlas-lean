@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Agreement spectra with a forbidden ordered color pair
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2, Definition 3.21, p. 64. Vadhan defines pairwise independence of hash values. The fixed inventories, forbidden ordered pair and integer disagreement spectrum are local. -/
+Source: the fixed inventories and forbidden ordered pair are defined here, and the integer
+disagreement spectrum is derived here. -/
 
 namespace ForbiddenColorAgreementSpectrumTest
 open MathlibExt.Combinatorics.ForbiddenColorAgreementSpectrum
