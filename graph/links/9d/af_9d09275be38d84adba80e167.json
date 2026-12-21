@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/subst.md"}], "id": "af_9d09275be38d84adba80e167", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.RuleAtom.subst"}}]}

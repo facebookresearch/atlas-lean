@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/dynamic-matching-markets/dynamically-stable-matching/is-conjecture.md"}], "id": "af_bafa50f22640179fd8fa898a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicStabilityWanted.IsConjecture"}}]}

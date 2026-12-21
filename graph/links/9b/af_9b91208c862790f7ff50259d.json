@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/the-law-of-the-jump-chain-of-a-finite-continuous/ctmc-jump-prefix.md"}], "id": "af_9b91208c862790f7ff50259d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ctmcJumpPrefix"}}]}

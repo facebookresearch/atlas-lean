@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/bool-dist.md"}], "id": "af_4c034337d4b3e25a7497c36a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.boolDist"}}]}

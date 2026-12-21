@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/ventilation-balance/steady-amount-eq-ventilation-equilibrium.md"}], "id": "af_bbb6a6530f30c405ef61764a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.VentilationBalance.steadyAmount_eq_ventilationEquilibrium"}}]}

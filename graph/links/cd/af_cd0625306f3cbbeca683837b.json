@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/to-bit-vec-to-polynomial.md"}], "id": "af_cd0625306f3cbbeca683837b", "object": [{"location": {"declaration": "BitVec.toBitVec_toPolynomial"}}]}

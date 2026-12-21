@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/diameter-spanning-subgraph/edge-length.md"}], "id": "af_313d23549c7804ed1fc6b4a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DiameterSpanningSubgraph.edgeLength"}}]}

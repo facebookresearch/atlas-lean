@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-and-protein-structure-combinatorics/gen-fun.md"}], "id": "af_f032c62675e5147a90b918e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.TopologicalRNAStructures.genFun"}}]}

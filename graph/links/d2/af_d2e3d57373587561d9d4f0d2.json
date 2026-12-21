@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/no-boolean-solution-2.md"}], "id": "af_d2e3d57373587561d9d4f0d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PolynomialCalculus.PCRRefutable.no_boolean_solution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/laws-of-large-numbers/variance-sample-mean-of-pairwise.md"}], "id": "af_3b0391c06c9efb1edec6aef0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.variance_sample_mean_of_pairwise"}}]}

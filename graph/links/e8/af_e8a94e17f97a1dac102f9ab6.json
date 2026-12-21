@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/is-probability-measure-erlang-measure.md"}], "id": "af_e8a94e17f97a1dac102f9ab6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.isProbabilityMeasure_erlangMeasure"}}]}

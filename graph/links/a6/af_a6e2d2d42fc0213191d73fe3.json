@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/degree-one-differential-eq-sub.md"}], "id": "af_a6e2d2d42fc0213191d73fe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.AlternatingFaceMapComplex.degreeOneDifferential_eq_sub"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/coe-hodge-tate-inclusion.md"}], "id": "af_16fc0a07ed3d1a3b41876c86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.coe_hodgeTateInclusion"}}]}

@@ -13,3 +13,7 @@
 - [Second time derivative of the travelling wave A cos(kx − ckt)](wave-second-deriv-time.md)
 - [Second space derivative of the travelling wave A cos(kx − ckt)](wave-second-deriv-space.md)
 - [The travelling wave A cos(kx − ckt) solves the wave equation](wave-travelling-solves.md)
+
+## Boundary data at a moving endpoint
+
+- [Which boundary data determine a wave at a moving wall?](incoming-wave-profiles-at-a-noncharacteristic-wall.md)

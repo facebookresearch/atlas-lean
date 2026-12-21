@@ -12,11 +12,11 @@ On the event, $\sqrt{\prod q(x_i)/\prod p(x_i)} \ge 1$, so by Markov's inequalit
 
 ## Depends on
 
-- [Hellinger distance](../../../convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance](../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Proof depends on
 
-- [Hellinger distance](../../../convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance](../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Sources
 

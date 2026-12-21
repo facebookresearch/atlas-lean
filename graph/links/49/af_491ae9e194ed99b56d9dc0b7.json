@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-linear-list-witness/entropy-gap.md"}], "id": "af_491ae9e194ed99b56d9dc0b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.RandomLinearListWitness.entropy_gap"}}]}
