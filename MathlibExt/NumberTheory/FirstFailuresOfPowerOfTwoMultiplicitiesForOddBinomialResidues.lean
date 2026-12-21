@@ -2223,13 +2223,15 @@ At modulus 16 the first failures for $r=1,3,5,7,9,11,13,15$ occur at
 $n=59,61,91,87,170,59,59,59$, respectively.
 
 Source: A. Granville, [*Zaphod Beeblebrox's Brain and the Fifty-ninth Row of Pascal's
-Triangle*](https://dms.umontreal.ca/~andrew/PDF/beeb.pdf#page=9), Amer. Math. Monthly 99(4)
-(1992), §1, Fig. 13, p. 325. The multiplicities six at modulus 16 and index 59 appear there;
-the bounded census and the least indices at the other moduli are derived here.
+Triangle*](https://dms.umontreal.ca/~andrew/PDF/beeb.pdf#page=9), Amer. Math. Monthly 99(4) (1992),
+318–331, §1, Fig. 13, p. 325 (not read; unverified). The multiplicities six at modulus 16 and index
+59 appear there; the bounded census and the least indices at the other moduli are derived here.
 
-Source: Andrew Granville, [Correction to the 1992 article](https://dms.umontreal.ca/~andrew/PDF/beebcorrect.pdf#page=2),
-author manuscript pp. 2–4. The correction revises the cases at modulus eight. The finite
-counts here are obtained directly from the coefficient recurrence. -/
+Source: A. Granville, [correction to *Zaphod Beeblebrox's Brain and the Fifty-ninth Row of Pascal's
+Triangle*](https://dms.umontreal.ca/~andrew/PDF/beebcorrect.pdf#page=2), Amer. Math. Monthly 104
+(1997), 848–851, [DOI](https://doi.org/10.1080/00029890.1997.11990728), cited at pp. 2–4 of the
+linked author manuscript (not read; unverified). The correction revises the cases at modulus eight.
+The finite counts here are obtained directly from the coefficient recurrence. -/
 public theorem first_failures_of_power_of_two_multiplicities_for_odd_binomial_residues :
     let count (n m r : ℕ) : ℕ := ((range (n + 1)).filter (fun j ↦ n.choose j % m = r)).card
     let bad (c : ℕ) : Prop := 0 < c ∧ ¬∃ j : ℕ, c = 2 ^ j
