@@ -38,10 +38,7 @@ possible count is $y\mapsto (-(1-q)/q)^y$. For $n>0$ its squared risk is
 $((1-q)/q)^n$. Thus it grows geometrically with the hidden count below half retention,
 remains one at half retention, and decays geometrically above half retention.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise VI.10(a), p. 665 (divergence risk of empirical frequencies).
-Proved here: the zero-count inversion, uniqueness, and its exact squared risk.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: The zero-count inversion, its uniqueness and its exact squared risk are proved here. -/
 public theorem thinned_count_zero_inversion (q : ℝ) (hq : q ∈ Set.Ioo 0 1) :
     let E := fun n (F : ℕ → ℝ) => Nat.rec F
       (fun _ G s => (1-q)*G s+q*G (s+1)) n 0
