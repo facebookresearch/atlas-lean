@@ -133,7 +133,13 @@ converge uniformly along a nontrivial filter, and every target point has a nonem
 fiber for each approximant. The inverse image under the limit of any nonempty connected set is
 nonempty and connected. This includes singletons and sets that are neither open nor closed.
 
-Source: proved here. -/
+Source: the singleton case, that a uniform limit of monotone maps into a locally connected
+space is monotone, is used in D. Meier, N. Vikman and S. Wenger, *Monotone Sobolev extensions in
+metric surfaces and applications to uniformization*, arXiv:2510.26458v1 (2025) (not read;
+unverified), with a reference to G. T. Whyburn, *Analytic Topology*, American Mathematical
+Society Colloquium Publications 28, American Mathematical Society, New York, 1942, Chap. IX,
+Corollary 3.11 (not read; unverified). The formalization and the extension to arbitrary
+connected sets are proved here. -/
 theorem connected_preimage [T2Space X] [LocallyConnectedSpace Y] (hg : ∀ i, Continuous (g i))
     (fib : ∀ i y, IsConnected (g i ⁻¹' {y})) (h : TendstoUniformly g f p)
     {S : Set Y} (hS : IsConnected S) : IsConnected (f ⁻¹' S) := by
