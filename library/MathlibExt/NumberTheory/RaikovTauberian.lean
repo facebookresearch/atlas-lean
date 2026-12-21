@@ -216,38 +216,48 @@ private lemma sum_growth {f : ℕ → ℂ} {r : ℝ} (hr : 0 ≤ r) (hs : LSerie
   simpa only [Real.norm_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) r)]
     using rankin_bound hr hs n
 
-private noncomputable def summatoryProfile (a : ℕ → ℝ) (t : ℝ) : ℂ :=
-  Complex.exp (-(t : ℂ)) * ∑ k ∈ Finset.Icc 1 ⌊Real.exp t⌋₊, (a k : ℂ)
+private noncomputable def summatoryProfile (ρ : ℝ) (a : ℕ → ℝ) (t : ℝ) : ℂ :=
+  Complex.exp (-(t : ℂ)) * ∑ k ∈ Finset.Icc 1 ⌊Real.exp (t / ρ)⌋₊, (a k : ℂ)
 
-private lemma lseries_eq_mul_laplace {a : ℕ → ℝ}
-    (hconv : ∀ s : ℂ, 1 < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
+private lemma lseries_eq_mul_laplace {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ}
+    (hconv : ∀ s : ℂ, ρ < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
     {z : ℂ} (hz : 0 < z.re) :
-    LSeries (fun n => (a n : ℂ)) (1 + z) = (1 + z) * laplace (summatoryProfile a) z := by
-  let s := 1 + z
-  let r := 1 + z.re / 2
-  have hr : 1 < r := by dsimp [r]; linarith
-  have hs : r < s.re := by simp [r, s]; linarith
+    LSeries (fun n => (a n : ℂ)) ((ρ : ℂ) * (1 + z)) =
+      (1 + z) * laplace (summatoryProfile ρ a) z := by
+  let s := (ρ : ℂ) * (1 + z)
+  let r := ρ * (1 + z.re / 2)
+  have hr : ρ < r := by dsimp [r]; nlinarith
+  have hs : r < s.re := by simp [r, s]; nlinarith
   let f (n : ℕ) := (a n : ℂ)
   let J (x : ℝ) := (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, f k) * (x : ℂ) ^ (-(s + 1))
   have hL : LSeries f s = s * ∫ x in Ioi (1 : ℝ), J x :=
-    LSeries_eq_mul_integral f (zero_le_one.trans hr.le) hs (hconv s (hr.trans hs))
-      (sum_growth (zero_le_one.trans hr.le) (hconv (r : ℂ) hr))
+    LSeries_eq_mul_integral f (hρ.le.trans hr.le) hs (hconv s (hr.trans hs))
+      (sum_growth (hρ.le.trans hr.le) (hconv (r : ℂ) hr))
   have hsub := integral_comp_exp_Ioi J 0
   rw [Real.exp_zero] at hsub
+  have hscale := integral_comp_mul_left_Ioi'
+    (fun t : ℝ => Complex.exp (-z * t) * summatoryProfile ρ a t) 0 hρ
+  rw [mul_zero, Complex.real_smul] at hscale
   rw [hL, ← hsub, laplace]
-  congr 1
+  simp only [smul_eq_mul]
+  rw [← hscale]
+  change (ρ : ℂ) * (1 + z) * _ = _
+  rw [mul_comm (ρ : ℂ) (1 + z), mul_assoc]
+  congr 2
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t _
+  simp only [summatoryProfile, mul_div_cancel_left₀ _ hρ.ne']
   have hpow : ((Real.exp t : ℝ) : ℂ) ^ (-(s + 1)) = Complex.exp (t * (-(s + 1))) := by
     rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast (Real.exp_pos t).ne'),
       ← Complex.ofReal_log (Real.exp_pos t).le, Real.log_exp]
-  simp only [J, Complex.real_smul, smul_eq_mul, summatoryProfile, f]
+  simp only [J, Complex.real_smul, f]
   rw [hpow, Complex.ofReal_exp]
   have he : Complex.exp (t : ℂ) * Complex.exp (t * (-(s + 1))) =
-      Complex.exp (-z * (t : ℂ)) * Complex.exp (-(t : ℂ)) := by
+      Complex.exp (-z * ↑(ρ * t)) * Complex.exp (-↑(ρ * t)) := by
     rw [← Complex.exp_add, ← Complex.exp_add]
     congr 1
     dsimp [s]
+    push_cast
     ring
   linear_combination (∑ k ∈ Finset.Icc 1 ⌊Real.exp t⌋₊, (a k : ℂ)) * he
 
@@ -372,29 +382,122 @@ private lemma hasLaplace_model (G : ℂ → ℂ) (β : ℝ) {z : ℂ} (hz : 0 < 
 
 private noncomputable def shiftedNumerator (H : ℂ → ℂ) (z : ℂ) := H (1 + z) / (1 + z)
 
-private lemma transformed_remainder {a : ℕ → ℝ} {β : ℝ} {H : ℂ → ℂ}
-    (hconv : ∀ s : ℂ, 1 < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
-    (hH0 : ∀ s : ℂ, 1 ≤ s.re → H s ≠ 0)
-    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) s = H s / (s - 1) ^ (β : ℂ))
+private lemma norm_sum_terms {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (r : ℝ) :
+    (∑' k, ‖LSeries.term (fun n => (a n : ℂ)) r k‖) = ‖LSeries (fun n => (a n : ℂ)) r‖ := by
+  rw [real_series_value, Complex.norm_real, Real.norm_of_nonneg]
+  · apply tsum_congr
+    intro k
+    rcases eq_or_ne k 0 with rfl | hk
+    · simp
+    · simp only [LSeries.term_of_ne_zero hk, norm_div, Complex.norm_real,
+        Real.norm_of_nonneg (ha k), Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hk),
+        Complex.ofReal_re, ite_eq_right hk]
+  · apply tsum_nonneg
+    intro n
+    have := ha n
+    split_ifs <;> positivity
+
+/-- **Partial sums in logarithmic time.** For scale $r$ and coefficients $a_k$, the value at
+time $t$ is the sum of $a_k$ over positive integers $k\le\exp(t/r)$. -/
+@[expose] public noncomputable def Raikov.logSum (ρ : ℝ) (a : ℕ → ℝ) (t : ℝ) : ℝ :=
+  ∑ k ∈ Finset.Icc 1 ⌊Real.exp (t / ρ)⌋₊, a k
+
+private lemma Raikov.logSum_mono {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) :
+    Monotone (Raikov.logSum ρ a) := by
+  intro x y h
+  exact Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.Icc_subset_Icc_right (Nat.floor_mono (Real.exp_le_exp.mpr (
+      div_le_div_of_nonneg_right h hρ.le))))
+    (fun k _ _ => ha k)
+
+private noncomputable def realProfile (ρ : ℝ) (a : ℕ → ℝ) (t : ℝ) :=
+  Real.exp (-t) * Raikov.logSum ρ a t
+
+private lemma summatory_eq_real {ρ : ℝ} (a : ℕ → ℝ) (t : ℝ) :
+    summatoryProfile ρ a t = ((realProfile ρ a t : ℝ) : ℂ) := by
+  simp [summatoryProfile, realProfile, Raikov.logSum]
+
+private lemma summatory_locallyIntegrable {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) :
+    LocallyIntegrableOn (summatoryProfile ρ a) (Ici 0) := by
+  rw [locallyIntegrableOn_iff isClosed_Ici.isLocallyClosed]
+  intro S hS hc
+  obtain ⟨B, hB⟩ := hc.bddAbove
+  have hmeas : Measurable (realProfile ρ a) :=
+    (Real.measurable_exp.comp measurable_neg).mul (Raikov.logSum_mono hρ ha).measurable
+  have hC : IntegrableOn (fun _ : ℝ => Raikov.logSum ρ a B) S :=
+    integrableOn_const hc.measure_lt_top.ne
+  apply hC.mono' (by simpa only [funext (summatory_eq_real (ρ := ρ) a), Function.comp_def] using
+    (Complex.continuous_ofReal.measurable.comp hmeas).aestronglyMeasurable)
+  filter_upwards [ae_restrict_mem (μ := volume) hc.measurableSet] with t ht
+  rw [summatory_eq_real, Complex.norm_real, Real.norm_of_nonneg (by
+    exact mul_nonneg (Real.exp_pos _).le (Finset.sum_nonneg fun i _ => ha i) :
+      0 ≤ realProfile ρ a t)]
+  exact (mul_le_of_le_one_left (Finset.sum_nonneg fun i _ => ha i) (Real.exp_le_one_iff.mpr
+    (neg_nonpos.mpr (hS ht)))).trans (Raikov.logSum_mono hρ ha (hB ht))
+
+private lemma profile_polynomial_growth {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    {β : ℝ} {H : ℂ → ℂ}
+    (hc : ContinuousAt H 1)
+    (hconv : ∀ s : ℂ, ρ < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
+    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) ((ρ : ℂ) * s) =
+      H s / (s - 1) ^ (β : ℂ)) :
+    summatoryProfile ρ a =O[atTop] fun t : ℝ => t ^ β := by
+  have hl : Tendsto (fun t : ℝ => (1 : ℂ) + ↑t⁻¹) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℂ))).add
+      ((Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero)
+  have hb := (hc.tendsto.comp hl).norm.eventually_le_const (lt_add_one ‖H 1‖)
+  refine IsBigO.of_bound (Real.exp 1 * (‖H 1‖ + 1)) ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ), hb] with t ht hH
+  let r := 1 + t⁻¹
+  have hr : 1 < r := lt_add_of_pos_right _ (inv_pos.mpr ht)
+  have h := rankin_bound (hρ.le.trans (le_mul_of_one_le_right hρ.le hr.le))
+    (hconv ((ρ * r : ℝ) : ℂ) (by simpa using (show ρ < ρ * r by nlinarith))) ⌊Real.exp (t / ρ)⌋₊
+  rw [norm_sum_terms ha, Complex.ofReal_mul, hF (r : ℂ) hr] at h
+  have hr' : (r : ℂ) - 1 = (t⁻¹ : ℝ) := by simp [r]
+  have hnorm : ‖((t⁻¹ : ℝ) : ℂ) ^ (β : ℂ)‖ = (t ^ β)⁻¹ := by
+    rw [← Complex.ofReal_cpow (inv_nonneg.mpr ht.le), Complex.norm_real,
+      Real.norm_of_nonneg (Real.rpow_nonneg (inv_nonneg.mpr ht.le) _), Real.inv_rpow ht.le]
+  rw [hr', norm_div, hnorm, div_inv_eq_mul] at h
+  have hex : Real.exp (-t) * (Real.exp (t / ρ)) ^ (ρ * r) = Real.exp 1 := by
+    rw [← Real.exp_mul, ← Real.exp_add]
+    congr 1
+    dsimp [r]
+    field_simp [hρ]
+    ring
+  have hb' : ‖H (r : ℂ)‖ ≤ ‖H 1‖ + 1 := by simpa [r] using hH
+  rw [summatoryProfile, norm_mul, Complex.norm_exp, Complex.neg_re, Complex.ofReal_re,
+    Real.norm_of_nonneg (Real.rpow_nonneg ht.le _)]
+  calc _ ≤ Real.exp (-t) * ((‖H (r : ℂ)‖ * t ^ β) * (Real.exp (t / ρ)) ^ (ρ * r)) := by
+         gcongr
+         exact h.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _)
+           (Nat.floor_le (Real.exp_pos _).le) (hρ.le.trans (le_mul_of_one_le_right hρ.le hr.le)))
+           (by positivity))
+    _ = Real.exp 1 * ‖H (r : ℂ)‖ * t ^ β := by rw [← hex]; ring
+    _ ≤ _ := by gcongr
+
+private lemma transformed_remainder {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} {β : ℝ} {H : ℂ → ℂ}
+    (hconv : ∀ s : ℂ, ρ < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
+    (ha : ∀ n, 0 ≤ a n) (hcH : ContinuousAt H 1)
+    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) ((ρ : ℂ) * s) = H s / (s - 1) ^ (β : ℂ))
     {z : ℂ} (hz : 0 < z.re) :
-    HasLaplace (summatoryProfile a - modelProfile (shiftedNumerator H) β) z
+    HasLaplace (summatoryProfile ρ a - modelProfile (shiftedNumerator H) β) z
       (remainderQuotient (shiftedNumerator H) ⌈β⌉₊ z * z ^ ((⌈β⌉₊ : ℂ) - β)) := by
   let G := shiftedNumerator H
   have hs : 1 < (1 + z).re := by simpa
   have hz₀ : z ≠ 0 := fun h => by simp [h] at hz
   have hs₀ : 1 + z ≠ 0 := fun h => by norm_num [h] at hs
   have hp : z ^ (β : ℂ) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hz₀)
-  have he := lseries_eq_mul_laplace hconv hz
-  rw [hF _ hs, add_sub_cancel_left] at he
-  have hg : laplace (summatoryProfile a) z = G z / z ^ (β : ℂ) := by
+  have he := lseries_eq_mul_laplace hρ hconv hz
+  rw [hF (1 + z) hs, add_sub_cancel_left] at he
+  have hg : laplace (summatoryProfile ρ a) z = G z / z ^ (β : ℂ) := by
     dsimp [G, shiftedNumerator]
     field_simp [hs₀, hp] at he ⊢
     linear_combination -he
-  have hc : LaplaceConvergent (summatoryProfile a) z := by
-    apply Integrable.of_integral_ne_zero
-    change laplace _ _ ≠ 0
-    rw [hg]
-    exact div_ne_zero (div_ne_zero (hH0 _ hs.le) hs₀) hp
+  have hc : LaplaceConvergent (summatoryProfile ρ a) z := by
+    apply laplaceConvergent_of_isBigO_exp _ (z.re / 2) (summatory_locallyIntegrable hρ ha) _
+      (half_lt_self hz)
+    exact (profile_polynomial_growth hρ ha hcH hconv hF).trans
+      (isLittleO_rpow_exp_pos_mul_atTop β (half_pos hz)).isBigO
   have hm := hasLaplace_model G β hz
   have h := hasLaplace_sub hc hm.1
   rwa [hg, hm.2, singular_expansion G ⌈β⌉₊ β hz₀, add_sub_cancel_left] at h
@@ -537,57 +640,6 @@ private lemma smoothed_remainder_identity {a b : ℝ} (hab : a ≤ b) {k : ℝ �
     filter_upwards with y
     rw [(hL _ (by simpa using (show 0 < x from hx) : 0 < ((x : ℂ) + y * Complex.I).re)).2]
 
-private lemma norm_sum_terms {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (r : ℝ) :
-    (∑' k, ‖LSeries.term (fun n => (a n : ℂ)) r k‖) = ‖LSeries (fun n => (a n : ℂ)) r‖ := by
-  rw [real_series_value, Complex.norm_real, Real.norm_of_nonneg]
-  · apply tsum_congr
-    intro k
-    rcases eq_or_ne k 0 with rfl | hk
-    · simp
-    · simp only [LSeries.term_of_ne_zero hk, norm_div, Complex.norm_real,
-        Real.norm_of_nonneg (ha k), Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hk),
-        Complex.ofReal_re, ite_eq_right hk]
-  · apply tsum_nonneg
-    intro n
-    have := ha n
-    split_ifs <;> positivity
-
-private lemma profile_polynomial_growth {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) {β : ℝ} {H : ℂ → ℂ}
-    (hc : ContinuousAt H 1)
-    (hconv : ∀ s : ℂ, 1 < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
-    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) s = H s / (s - 1) ^ (β : ℂ)) :
-    summatoryProfile a =O[atTop] fun t : ℝ => t ^ β := by
-  have hl : Tendsto (fun t : ℝ => (1 : ℂ) + ↑t⁻¹) atTop (𝓝 1) := by
-    simpa using (tendsto_const_nhds (x := (1 : ℂ))).add
-      ((Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero)
-  have hb := (hc.tendsto.comp hl).norm.eventually_le_const (lt_add_one ‖H 1‖)
-  refine IsBigO.of_bound (Real.exp 1 * (‖H 1‖ + 1)) ?_
-  filter_upwards [eventually_gt_atTop (0 : ℝ), hb] with t ht hH
-  let r := 1 + t⁻¹
-  have hr : 1 < r := lt_add_of_pos_right _ (inv_pos.mpr ht)
-  have h := rankin_bound (zero_le_one.trans hr.le) (hconv (r : ℂ) hr) ⌊Real.exp t⌋₊
-  rw [norm_sum_terms ha, hF _ hr] at h
-  have hr' : (r : ℂ) - 1 = (t⁻¹ : ℝ) := by simp [r]
-  have hnorm : ‖((t⁻¹ : ℝ) : ℂ) ^ (β : ℂ)‖ = (t ^ β)⁻¹ := by
-    rw [← Complex.ofReal_cpow (inv_nonneg.mpr ht.le), Complex.norm_real,
-      Real.norm_of_nonneg (Real.rpow_nonneg (inv_nonneg.mpr ht.le) _), Real.inv_rpow ht.le]
-  rw [hr', norm_div, hnorm, div_inv_eq_mul] at h
-  have hex : Real.exp (-t) * (Real.exp t) ^ r = Real.exp 1 := by
-    rw [← Real.exp_mul, ← Real.exp_add]
-    congr 1
-    dsimp [r]
-    field_simp
-    ring
-  have hb' : ‖H (r : ℂ)‖ ≤ ‖H 1‖ + 1 := by simpa [r] using hH
-  rw [summatoryProfile, norm_mul, Complex.norm_exp, Complex.neg_re, Complex.ofReal_re,
-    Real.norm_of_nonneg (Real.rpow_nonneg ht.le _)]
-  calc _ ≤ Real.exp (-t) * ((‖H (r : ℂ)‖ * t ^ β) * (Real.exp t) ^ r) := by
-         gcongr
-         exact h.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _)
-           (Nat.floor_le (Real.exp_pos _).le) (zero_le_one.trans hr.le)) (by positivity))
-    _ = Real.exp 1 * ‖H (r : ℂ)‖ * t ^ β := by rw [← hex]; ring
-    _ ≤ _ := by gcongr
-
 private lemma cusp_window_bound {T γ : ℝ} (hT : 0 ≤ T) (hγ : 0 ≤ γ)
     {q : ℝ → ℂ} (hq : ContDiff ℝ 1 q) :
     (fun u : ℝ => ∫ y in (-T)..T, q y * ((y : ℂ) * Complex.I) ^ (γ : ℂ) *
@@ -636,16 +688,17 @@ private lemma cusp_window_bound {T γ : ℝ} (hT : 0 ≤ T) (hγ : 0 ≤ γ)
   rw [hneg, intervalIntegral.integral_add_adjacent_intervals ((hc u).intervalIntegrable _ _)
     ((hc u).intervalIntegrable _ _)]
 
-private lemma smoothed_profile_error {a : ℕ → ℝ} {β : ℝ} (hβ : 0 < β)
-    (hconv : ∀ s : ℂ, 1 < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
+private lemma smoothed_profile_error {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} {β : ℝ} (hβ : 0 < β)
+    (hconv : ∀ s : ℂ, ρ < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
     {H : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hUre : {s : ℂ | 1 ≤ s.re} ⊆ U)
-    (hH : DifferentiableOn ℂ H U) (hH0 : ∀ s : ℂ, 1 ≤ s.re → H s ≠ 0)
-    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) s = H s / (s - 1) ^ (β : ℂ))
+    (hH : DifferentiableOn ℂ H U) (ha : ∀ n, 0 ≤ a n) (hcH : ContinuousAt H 1)
+    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) ((ρ : ℂ) * s) = H s / (s - 1) ^ (β : ℂ))
     {T : ℝ} (hT : 0 ≤ T) {k : ℝ → ℂ} (hk : ContDiff ℝ 1 k) (hs : ∀ y ∉ Ioc (-T) T, k y = 0)
     {K : ℝ → ℂ} (hK : ∀ v : ℝ, K v = ∫ y : ℝ, k y * Complex.exp ((v : ℂ) * Complex.I * y))
     (hi : ∀ u : ℝ, IntegrableOn (fun t =>
-      (summatoryProfile a - modelProfile (shiftedNumerator H) β) t * K (u - t)) (Ioi 0)) :
-    (fun u : ℝ => ∫ t in Ioi (0 : ℝ), (summatoryProfile a - modelProfile (shiftedNumerator H) β) t *
+      (summatoryProfile ρ a - modelProfile (shiftedNumerator H) β) t * K (u - t)) (Ioi 0)) :
+    (fun u : ℝ => ∫ t in Ioi (0 : ℝ),
+      (summatoryProfile ρ a - modelProfile (shiftedNumerator H) β) t *
       K (u - t)) =o[atTop] (fun u : ℝ => u ^ (β - 1)) := by
   let G := shiftedNumerator H
   let n := ⌈β⌉₊
@@ -665,7 +718,7 @@ private lemma smoothed_profile_error {a : ℕ → ℝ} {β : ℝ} (hβ : 0 < β)
   apply h.congr_left
   intro u
   have he := smoothed_remainder_identity (neg_le_self hT) hk.continuous hs hD
-    (fun z hz => transformed_remainder hconv hH0 hF hz) u K hK (hi u)
+    (fun z hz => transformed_remainder hρ hconv ha hcH hF hz) u K hK (hi u)
   rw [he]
   apply intervalIntegral.integral_congr
   intro y _
@@ -673,7 +726,7 @@ private lemma smoothed_profile_error {a : ℕ → ℝ} {β : ℝ} (hβ : 0 < β)
   ring
 
 private lemma equiv_of_profile_limit {a : ℕ → ℝ} {α : ℝ} {C : ℂ} (hC : C ≠ 0)
-    (hp : Tendsto (fun t : ℝ => summatoryProfile a t * (t ^ α : ℝ)) atTop (𝓝 C)) :
+    (hp : Tendsto (fun t : ℝ => summatoryProfile 1 a t * (t ^ α : ℝ)) atTop (𝓝 C)) :
     IsEquivalent atTop (fun x : ℕ => ∑ n ∈ Finset.Icc 1 x, (a n : ℂ))
       (fun x : ℕ => C * x / (Real.log x ^ α : ℝ)) := by
   apply isEquivalent_of_tendsto_one
@@ -687,7 +740,7 @@ private lemma equiv_of_profile_limit {a : ℕ → ℝ} {α : ℝ} {C : ℂ} (hC 
   have hn₀ : (n : ℂ) ≠ 0 := by exact_mod_cast (one_pos.trans hn).ne'
   have hw : ((Real.log n ^ α : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos (Real.log_pos h) α).ne'
-  simp only [Function.comp_apply, summatoryProfile, Real.exp_log (zero_lt_one.trans h),
+  simp only [Function.comp_apply, summatoryProfile, div_one, Real.exp_log (zero_lt_one.trans h),
     Nat.floor_natCast, Complex.exp_neg, ← Complex.ofReal_exp, Complex.ofReal_natCast, Pi.div_apply]
   field_simp
 
@@ -869,37 +922,6 @@ private lemma power_window_limit {s : ℝ} (hs : 0 < s) (K : SchwartzMap ℝ ℂ
           simp only [F, powerProfile, p, Complex.ofReal_div]
           ring)
 
-private noncomputable def realSum (a : ℕ → ℝ) (t : ℝ) : ℝ :=
-  ∑ k ∈ Finset.Icc 1 ⌊Real.exp t⌋₊, a k
-
-private lemma realSum_mono {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) : Monotone (realSum a) := by
-  intro x y h
-  exact Finset.sum_le_sum_of_subset_of_nonneg
-    (Finset.Icc_subset_Icc_right (Nat.floor_mono (Real.exp_le_exp.mpr h)))
-    (fun k _ _ => ha k)
-
-private noncomputable def realProfile (a : ℕ → ℝ) (t : ℝ) := Real.exp (-t) * realSum a t
-
-private lemma summatory_eq_real (a : ℕ → ℝ) (t : ℝ) :
-    summatoryProfile a t = ((realProfile a t : ℝ) : ℂ) := by
-  simp [summatoryProfile, realProfile, realSum]
-
-private lemma summatory_locallyIntegrable {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) :
-    LocallyIntegrableOn (summatoryProfile a) (Ici 0) := by
-  rw [locallyIntegrableOn_iff isClosed_Ici.isLocallyClosed]
-  intro S hS hc
-  obtain ⟨B, hB⟩ := hc.bddAbove
-  have hmeas : Measurable (realProfile a) :=
-    (Real.measurable_exp.comp measurable_neg).mul (realSum_mono ha).measurable
-  have hC : IntegrableOn (fun _ : ℝ => realSum a B) S := integrableOn_const hc.measure_lt_top.ne
-  apply hC.mono' (by simpa only [funext (summatory_eq_real a), Function.comp_def] using
-    (Complex.continuous_ofReal.measurable.comp hmeas).aestronglyMeasurable)
-  filter_upwards [ae_restrict_mem (μ := volume) hc.measurableSet] with t ht
-  rw [summatory_eq_real, Complex.norm_real, Real.norm_of_nonneg (by
-    exact mul_nonneg (Real.exp_pos _).le (Finset.sum_nonneg fun i _ => ha i) : 0 ≤ realProfile a t)]
-  exact (mul_le_of_le_one_left (Finset.sum_nonneg fun i _ => ha i) (Real.exp_le_one_iff.mpr
-    (neg_nonpos.mpr (hS ht)))).trans (realSum_mono ha (hB ht))
-
 private noncomputable def windowValue (f : ℝ → ℂ) (K : SchwartzMap ℝ ℂ) (u : ℝ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), f t * K (u - t)
 
@@ -948,23 +970,24 @@ private lemma model_window_limit (G : ℂ → ℂ) {β : ℝ} (hβ : 0 < β) (K 
   simp only [Finset.sum_ite_eq', h₀, ite_true] at hl
   exact hl.congr fun u => by rw [(model_window G K u).2, Finset.sum_div]
 
-private lemma smooth_window_limit {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) {β : ℝ} (hβ : 0 < β)
-    (hconv : ∀ s : ℂ, 1 < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
+private lemma smooth_window_limit {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    {β : ℝ} (hβ : 0 < β)
+    (hconv : ∀ s : ℂ, ρ < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
     {H : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hUre : {s : ℂ | 1 ≤ s.re} ⊆ U)
-    (hH : DifferentiableOn ℂ H U) (hH0 : ∀ s : ℂ, 1 ≤ s.re → H s ≠ 0)
-    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) s = H s / (s - 1) ^ (β : ℂ))
+    (hH : DifferentiableOn ℂ H U)
+    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) ((ρ : ℂ) * s) = H s / (s - 1) ^ (β : ℂ))
     (K : SchwartzMap ℝ ℂ) {T : ℝ} (hT : 0 ≤ T) {k : ℝ → ℂ} (hk : ContDiff ℝ 1 k)
     (hs : ∀ y ∉ Ioc (-T) T, k y = 0)
     (hK : ∀ v : ℝ, K v = ∫ y : ℝ, k y * Complex.exp ((v : ℂ) * Complex.I * y)) :
-    Tendsto (fun u : ℝ => windowValue (summatoryProfile a) K u / (u ^ (β - 1) : ℝ)) atTop
+    Tendsto (fun u : ℝ => windowValue (summatoryProfile ρ a) K u / (u ^ (β - 1) : ℝ)) atTop
       (𝓝 ((H 1 / Complex.Gamma β) * ∫ y, K y)) := by
   let G := shiftedNumerator H
   have hc := hH.continuousOn.continuousAt
     (hU.mem_nhds (hUre (by simp : (1 : ℂ) ∈ {s : ℂ | 1 ≤ s.re})))
-  have hi := integrable_window (summatory_locallyIntegrable ha)
-    (profile_polynomial_growth ha hc hconv hF) K
+  have hi := integrable_window (summatory_locallyIntegrable hρ ha)
+    (profile_polynomial_growth hρ ha hc hconv hF) K
   have hd (u : ℝ) := (hi u).sub (model_window (β := β) G K u).1
-  have he := smoothed_profile_error hβ hconv hU hUre hH hH0 hF hT hk hs hK (fun u => by
+  have he := smoothed_profile_error hρ hβ hconv hU hUre hH ha hc hF hT hk hs hK (fun u => by
     simp only [Pi.sub_apply, sub_mul]
     exact hd u)
   have hl := (window_div_tendsto he).add (model_window_limit G hβ K)
@@ -1101,24 +1124,26 @@ private lemma dilation_data {W : ℝ → ℝ} (hW : HasSpectrum W) {h : ℝ} (hh
     push_cast
     field_simp
 
-private noncomputable def cutoffProfile (a : ℕ → ℝ) : ℝ → ℝ := (Ioi 0).indicator (realProfile a)
+private noncomputable def cutoffProfile (ρ : ℝ) (a : ℕ → ℝ) : ℝ → ℝ :=
+  (Ioi 0).indicator (realProfile ρ a)
 
-private lemma cutoff_nonneg {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (t : ℝ) : 0 ≤ cutoffProfile a t := by
+private lemma cutoff_nonneg {ρ : ℝ} {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (t : ℝ) :
+    0 ≤ cutoffProfile ρ a t := by
   exact indicator_nonneg (fun _ _ => mul_nonneg (Real.exp_pos _).le (Finset.sum_nonneg fun i _ =>
     ha i)) _
 
-private lemma cutoff_mono {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) :
-    Monotone (fun t => Real.exp t * cutoffProfile a t) := by
-  have he (t : ℝ) : Real.exp t * cutoffProfile a t = (Ioi 0).indicator (realSum a) t := by
+private lemma cutoff_mono {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) :
+    Monotone (fun t => Real.exp t * cutoffProfile ρ a t) := by
+  have he (t : ℝ) : Real.exp t * cutoffProfile ρ a t = (Ioi 0).indicator (Raikov.logSum ρ a) t := by
     by_cases ht : t ∈ Ioi (0 : ℝ) <;> simp [cutoffProfile, ht, realProfile, ← mul_assoc,
       ← Real.exp_add]
   intro x y hxy
-  change Real.exp x * cutoffProfile a x ≤ Real.exp y * cutoffProfile a y
+  change Real.exp x * cutoffProfile ρ a x ≤ Real.exp y * cutoffProfile ρ a y
   rw [he, he]
   by_cases hx : 0 < x
   · simp only [indicator_of_mem (show x ∈ Ioi (0 : ℝ) from hx),
     indicator_of_mem (show y ∈ Ioi (0 : ℝ) from hx.trans_le hxy)]
-    exact realSum_mono ha hxy
+    exact Raikov.logSum_mono hρ ha hxy
   · rw [indicator_of_notMem hx]
     exact indicator_nonneg (fun _ _ => Finset.sum_nonneg fun i _ => ha i) _
 
@@ -1128,22 +1153,22 @@ private def WindowTest (g W : ℝ → ℝ) (p c : ℝ) : Prop := Integrable W �
   (∀ u : ℝ, Integrable (fun y => g (u - h * y) * W y)) ∧
     Tendsto (fun u => sample g W h u / u ^ p) atTop (𝓝 (c * ∫ y, W y))
 
-private lemma sample_test {a : ℕ → ℝ} {p c : ℝ} {W : ℝ → ℝ} (hW : HasSpectrum W)
+private lemma sample_test {ρ : ℝ} {a : ℕ → ℝ} {p c : ℝ} {W : ℝ → ℝ} (hW : HasSpectrum W)
     (hi : ∀ (K : SchwartzMap ℝ ℂ) u,
-      IntegrableOn (fun t => summatoryProfile a t * K (u - t)) (Ioi 0))
+      IntegrableOn (fun t => summatoryProfile ρ a t * K (u - t)) (Ioi 0))
     (hl : ∀ (K : SchwartzMap ℝ ℂ) {T : ℝ} {k : ℝ → ℂ}, 0 ≤ T → ContDiff ℝ 1 k →
       (∀ y ∉ Ioc (-T) T, k y = 0) → (∀ v : ℝ, K v = ∫ y : ℝ,
         k y * Complex.exp ((v : ℂ) * Complex.I * y)) →
-      Tendsto (fun u : ℝ => windowValue (summatoryProfile a) K u / (u ^ p : ℝ)) atTop
-        (𝓝 ((c : ℂ) * ∫ y, K y))) : WindowTest (cutoffProfile a) W p c := by
+      Tendsto (fun u : ℝ => windowValue (summatoryProfile ρ a) K u / (u ^ p : ℝ)) atTop
+        (𝓝 ((c : ℂ) * ∫ y, K y))) : WindowTest (cutoffProfile ρ a) W p c := by
   obtain ⟨s, hcs, hs⟩ := hW
   have hWi : Integrable W := by
     have h := ((𝓕 s).integrable (μ := volume)).re
     simpa only [hs, RCLike.re_to_complex, Complex.ofReal_re] using h
   refine ⟨hWi, fun h hh => ?_⟩
   obtain ⟨K, T, k, hT, hk, hS, hF, hK⟩ := dilation_data ⟨s, hcs, hs⟩ hh
-  let g := cutoffProfile a
-  have hfun (u t : ℝ) : (Ioi (0 : ℝ)).indicator (fun z => summatoryProfile a z * K (u - z)) t =
+  let g := cutoffProfile ρ a
+  have hfun (u t : ℝ) : (Ioi (0 : ℝ)).indicator (fun z => summatoryProfile ρ a z * K (u - z)) t =
       ((g t * W ((u - t) / h) : ℝ) : ℂ) := by
     by_cases ht : t ∈ Ioi (0 : ℝ) <;> simp [g, cutoffProfile, ht, summatory_eq_real, hK]
   have hI (u : ℝ) : Integrable (fun t : ℝ => g t * W ((u - t) / h)) := by
@@ -1156,7 +1181,7 @@ private lemma sample_test {a : ℕ → ℝ} {p c : ℝ} {W : ℝ → ℝ} (hW : 
     simp_rw [hK, ← inv_mul_eq_div]
     rw [integral_complex_ofReal, Measure.integral_comp_mul_left, inv_inv, abs_of_pos hh,
       smul_eq_mul]
-  have he (u : ℝ) : windowValue (summatoryProfile a) K u = ((h * sample g W h u : ℝ) : ℂ) := by
+  have he (u : ℝ) : windowValue (summatoryProfile ρ a) K u = ((h * sample g W h u : ℝ) : ℂ) := by
     rw [windowValue, ← integral_indicator measurableSet_Ioi]
     simp_rw [hfun]
     rw [integral_complex_ofReal]
@@ -1316,6 +1341,32 @@ private lemma unsmooth_windows {g W : ℝ → ℝ} {p c : ℝ}
       exact h'.trans_lt hu
     exact lt_of_mul_lt_mul_left hbound hjd.le
 
+/-- **Tauberian limit in logarithmic time.** Let $r,\beta>0$, and let the Dirichlet series
+$F$ of nonnegative coefficients $a_n$ converge absolutely for $\Re s>r$. Suppose
+$F(rs)=H(s)/(s-1)^\beta$ for $\Re s>1$, where $H$ is holomorphic on an open neighborhood
+of $\Re s\ge1$. If $H(1)/\Gamma(\beta)=c$ is real, then
+$e^{-t}t^{1-\beta}\sum_{1\le n\le\exp(t/r)}a_n\to c$ as $t\to\infty$. -/
+public theorem Raikov.tendsto_logSum {ρ : ℝ} (hρ : 0 < ρ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    {β : ℝ} (hβ : 0 < β) {H : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
+    (hUre : {s : ℂ | 1 ≤ s.re} ⊆ U) (hH : DifferentiableOn ℂ H U)
+    (hconv : ∀ s : ℂ, ρ < s.re → LSeriesSummable (fun n => (a n : ℂ)) s)
+    (hF : ∀ s : ℂ, 1 < s.re → LSeries (fun n => (a n : ℂ)) ((ρ : ℂ) * s) =
+      H s / (s - 1) ^ (β : ℂ)) {c : ℝ} (hc : H 1 / Complex.Gamma β = (c : ℂ)) :
+    Tendsto (fun u : ℝ => Real.exp (-u) * Raikov.logSum ρ a u / u ^ (β - 1)) atTop (𝓝 c) := by
+  have hcont : ContinuousAt H 1 := hH.continuousOn.continuousAt
+    (hU.mem_nhds (hUre (by simp : (1 : ℂ) ∈ {s : ℂ | 1 ≤ s.re})))
+  obtain ⟨W, hW, hM, hs⟩ := positive_window
+  have ht {w : ℝ → ℝ} (hw : HasSpectrum w) : WindowTest (cutoffProfile ρ a) w (β - 1) c := by
+    apply sample_test hw (integrable_window (summatory_locallyIntegrable hρ ha)
+      (profile_polynomial_growth hρ ha hcont hconv hF))
+    intro K T k hT hk hS hK
+    rw [← hc]
+    exact smooth_window_limit hρ ha hβ hconv hU hUre hH hF K hT hk hS hK
+  apply (unsmooth_windows (cutoff_nonneg ha) (cutoff_mono hρ ha) hW hM (ht hs)
+    (ht (moment_spectrum hs))).congr'
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with u hu
+  simp [cutoffProfile, hu, realProfile]
+
 /-- **Raikov's Tauberian theorem.** Let $a_1, a_2, \ldots$ be nonnegative real numbers whose
 Dirichlet series $F(s) = \sum_{n \ge 1} a_n n^{-s}$ converges absolutely for $\mathrm{Re}\, s > 1$,
 and let $\alpha < 1$ be real. Suppose that $H$ is a function holomorphic on an open set containing
@@ -1351,21 +1402,13 @@ public theorem isEquivalent_sum_of_LSeries_eq_div_cpow {a : ℕ → ℝ} (ha : �
   have hlead : H 1 / Complex.Gamma (β : ℂ) = (c : ℂ) := by
     rw [hb1, Complex.Gamma_ofReal, Complex.ofReal_div]
   have hlead' : H 1 / Complex.Gamma (1 - α) = (c : ℂ) := by simpa [β] using hlead
-  obtain ⟨W, hW, hM, hs⟩ := positive_window
-  have ht {w : ℝ → ℝ} (hw : HasSpectrum w) : WindowTest (cutoffProfile a) w (β - 1) c := by
-    apply sample_test hw (integrable_window (summatory_locallyIntegrable ha)
-      (profile_polynomial_growth ha hc hconv hF))
-    intro K T k hT hk hS hK
-    rw [← hlead]
-    exact smooth_window_limit ha hβ hconv hU hUre hH hH0 hF K hT hk hS hK
-  have hlim := unsmooth_windows (cutoff_nonneg ha) (cutoff_mono ha) hW hM (ht hs)
-    (ht (moment_spectrum hs))
+  have hlim := Raikov.tendsto_logSum (ρ := 1) zero_lt_one ha hβ hU hUre hH hconv
+    (fun s hs => by simpa only [Complex.ofReal_one, one_mul] using hF s hs) hlead
   rw [hlead']
   apply equiv_of_profile_limit (Complex.ofReal_ne_zero.mpr hc₀.ne')
   apply ((Complex.continuous_ofReal.tendsto _).comp hlim).congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with u hu
-  simp only [Function.comp_apply, cutoffProfile, indicator_of_mem (show u ∈ Ioi (0 : ℝ) from hu),
-    summatory_eq_real,
-    show β - 1 = -α by dsimp [β]; ring, Real.rpow_neg hu.le, div_inv_eq_mul, Complex.ofReal_mul]
+  simp only [Function.comp_apply, summatory_eq_real, realProfile, β,
+    show 1 - α - 1 = -α by ring, Real.rpow_neg hu.le, div_inv_eq_mul, Complex.ofReal_mul]
 
 end MetaMathlibExt
