@@ -17,10 +17,11 @@ open Finset Set Real
 open scoped BigOperators
 
 /-- **Two scenarios certify the minimax constant prediction under squared loss.**
-Each of finitely many scenarios gives a response mean and a nonnegative variance. The
-least worst-case mean squared error of a constant equals the largest variance attainable
-by mixing two scenarios, including singleton mixtures. An attaining mixture mean is the
-unique minimax constant: moving it increases worst risk by at least the squared move.
+There is at least one scenario, and each of finitely many scenarios gives a response mean and
+a nonnegative variance. The least worst-case mean squared error of a constant equals the largest
+variance attainable by mixing two scenarios, including singleton mixtures. There is a pair of
+scenarios and a mixing weight attaining this largest variance whose mixture mean is the unique
+minimax constant: moving it increases worst risk by at least the squared move.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 1.13, p. 27, gives the variance identity. The
