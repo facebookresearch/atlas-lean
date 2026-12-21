@@ -4,18 +4,22 @@ Prescribe a plane along a curve rather than guessing a surface first. A plane th
 
 ## Expansion
 
-- For a smooth unit vector $n(t)$ in three-space with $n'(t)\ne0$, set $E(t)=n(t)^\perp$. As $h\to0$ through nonzero values, the direction lines $E(t)\cap E(t+h)$ tend to $L(t)=E(t)\cap n'(t)^\perp$, spanned by $n(t)\times n'(t)$.
-- Let a smooth curve $c$ satisfy $c'\cdot n=0$ and $c'\cdot n'\ne0$. Take a bounded open interval $I$ with these data smooth and the hypotheses valid on a neighbourhood of its closure, and $c$ injective on the closure. For a smooth choice of unit direction $d$ of $L$, there is $\epsilon>0$ such that $(t,r)\mapsto c(t)+rd(t)$ embeds $I\times(-\epsilon,\epsilon)$ as a regular strip: the two velocities are independent along the central arc, including its ends.
-- At fixed $t$ the entire short segment has the same affine tangent plane $c(t)+E(t)$. Indeed $d'\cdot n=-d\cdot n'=0$, so both velocities lie in $E(t)$. The Gauss map can be taken to be $n(t)$; its differential kills the ruling and the strip is locally isometric to plane domains.
-- In particular, take $n$ from a smooth surface along an embedded arc satisfying the same transversality and interval conditions. Its envelope and the original surface have the same point and affine tangent plane at each parameter on that arc; the two surfaces need not coincide off it.
+- For a smooth unit vector $n(t)$ in $\mathbb R^3$ with $n'(t)\ne0$, show that $E(t)\cap E(t+h)$ is a line for all sufficiently small nonzero $h$ and converges to $L(t)$ as $h\to0$, where convergence means convergence of the orthogonal projections onto the lines. Identify $n(t)\times n'(t)$ as a spanning vector for $L(t)$.
+- Let $I$ be a nonempty bounded open interval, and let $J$ be an open interval containing $\overline{I}$. Suppose $c,n:J\to\mathbb R^3$ are smooth, $c$ is injective on $\overline{I}$, and $\|n(t)\|=1$, $n'(t)\ne0$, $c'(t)\cdot n(t)=0$, and $c'(t)\cdot n'(t)\ne0$ for every $t\in J$. For a smooth unit direction $d$ of $L$ on $J$, the splitting $E(t)=L(t)\oplus\mathbb R c'(t)$ gives independence of $c'(t)$ and $d(t)$ along the central arc, including its endpoints. Show that a single $\epsilon>0$ makes $F(t,r)=c(t)+rd(t)$ a smooth embedding of $I\times(-\epsilon,\epsilon)$, that is, an injective immersion and a homeomorphism onto its image.
+- Show that $d'(t)\cdot n(t)=-d(t)\cdot n'(t)=0$. Deduce that both velocities of $F$ lie in $E(t)$ and that the affine tangent plane is $c(t)+E(t)$ at every point of the short segment with parameter $t$. Show that the Gauss map, the smooth unit normal field given by $N(F(t,r))=n(t)$, has differential zero in the ruling direction. Deduce that the strip with its induced metric is locally isometric to open subsets of the Euclidean plane, without requiring a globally injective planar development.
+- When $c$ is an embedded arc on a smooth surface and $n$ is its smooth unit normal along the arc, retain the same interval and transversality hypotheses. Show that the envelope and the original surface share the point $c(t)$ and its affine tangent plane at every $t\in I$, and that they need not coincide away from the arc.
 
 ## Depends on
 
+
 - [Straight segments and a test for flatness](ruled-patches.md)
+- [The common orthogonal subspace of a moving plane](moving-plane-common-orthogonal.md)
 
 ## Proof depends on
 
+
 - [The local inverse theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
+- [A transverse velocity completes the moving plane](transverse-velocity-spans-plane.md)
 
 ## Sources
 
