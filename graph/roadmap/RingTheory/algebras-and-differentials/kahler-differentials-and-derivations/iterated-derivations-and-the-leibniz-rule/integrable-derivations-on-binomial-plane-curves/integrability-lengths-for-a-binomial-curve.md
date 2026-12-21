@@ -34,6 +34,8 @@ The modules are as follows.
 
 ## Depends on
 
+- [Extending a fixed sequence and integrating a derivation](../hasse-schmidt-integrability-and-leaps/integrals-of-sequences.md)
+- [Logarithmic subgroups and integrable first-component submodules](../hasse-schmidt-integrability-and-leaps/integrable-submodules.md)
 - In the [Quotient ring of a commutative ring by an ideal](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md), the [Ideal of a ring](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md) used here is the principal ideal $(h)$: a vector field on $k[x,y]$ induces one on $A$ when it preserves this ideal.
 - Each $D_j$ is a [Linear map](../../../../../Algebra/modules/linear-map.md) over $k$; it is the coefficient identity, not repeated composition of $D_1$, that defines the higher operators.
 - $k$ is reduced when its [Nilradical of a commutative ring](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md) is zero.
