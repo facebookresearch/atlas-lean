@@ -81,7 +81,9 @@ private lemma monoN {r : L → R → Prop} [DecidableRel r] {S T : Finset L} (su
 /-- **Hall expansion with additive surplus.** A nonempty set of at most `n−k` left
 vertices must have at least `k` more right neighbors than its own cardinality.
 
-Source: Brualdi and Perfect (not read; unverified); Huang–Shi, [Thm. 2, pp. 3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+Source: R. A. Brualdi and H. Perfect, *Extension of partial diagonals of matrices I*, Monatsh. Math.
+75 (1971) (not read; unverified); Huang–Shi, [Thm. 2, pp.
+3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 @[expose] public def Surplus (r : L → R → Prop) [DecidableRel r] (k : ℕ) := ∀ S :
     Finset L, S.Nonempty → S.card + k ≤ Fintype.card L → S.card + k ≤ (neighbors r S).card
 
@@ -349,7 +351,11 @@ graph with `n` vertices on each side and `1 ≤ k < n`, the surplus criterion is
 to both existence of a size-`k` matching and extension of every such matching. The universal
 extension condition alone is vacuous when no size-`k` matching exists.
 
-Source: Brualdi–Perfect and Plummer (not read; unverified); He, [Thm. 2.3(i)–(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi, [Thm. 2, pp. 3–5](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+Source: R. A. Brualdi and H. Perfect, *Extension of partial diagonals of matrices I*, Monatsh. Math.
+75 (1971) (not read; unverified); M. D. Plummer, *Matching extension in bipartite graphs*, Congr.
+Numer. 54 (1986), 245–258 (not read; unverified); He, [Thm. 2.3(i)–(ii), p.
+4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi, [Thm. 2, pp.
+3–5](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 public theorem extendible_iff_surplus {r : L → R → Prop} [DecidableRel r] (conn :
     (graph r).Connected) (size : Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k)
       (hk' : k < Fintype.card L) : Extendible r k ↔ Surplus r k := by
@@ -360,7 +366,9 @@ criterion is equivalent to retaining a perfect matching after every deletion of 
 from each side. The criterion and the deletion test are equivalent even without a separate
 connectedness hypothesis. At `k=0` this is ordinary Hall matching.
 
-Source: Plummer (not read; unverified); He, [Thm. 2.3(ii)–(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi, [Hall argument, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+Source: M. D. Plummer, *Matching extension in bipartite graphs*, Congr. Numer. 54 (1986), 245–258
+(not read; unverified); He, [Thm. 2.3(ii)–(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4);
+Huang–Shi, [Hall argument, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 public theorem surplus_iff_robust {r : L → R → Prop} [DecidableRel r] (size :
     Fintype.card L = Fintype.card R) {k : ℕ} (bound : k ≤ Fintype.card L) : Surplus r k ↔
       Robust r k := by
@@ -385,7 +393,8 @@ order at least `2k+2` and `k≥1`, the extension test for genuine prescribed edg
 to perfect matchability after arbitrary deletions of `k` vertices per part. The deleted
 vertices need not themselves induce a matching.
 
-Source: Plummer (not read; unverified); He, [Thm. 2.3(i)–(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
+Source: M. D. Plummer, *Matching extension in bipartite graphs*, Congr. Numer. 54 (1986), 245–258
+(not read; unverified); He, [Thm. 2.3(i)–(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
 public theorem extendible_iff_robust {r : L → R → Prop} (conn : (graph r).Connected) (size :
     Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k)
       (hk' : k < Fintype.card L) : Extendible r k ↔ Robust r k := by
@@ -560,7 +569,9 @@ connected, both parts have size `n`, and `1 ≤ k < n`. A size-`k` matching subg
 and every such subgraph extends to a perfect matching if and only if the surplus test holds.
 Containment uses the actual edges, not just their endpoints.
 
-Source: Plummer (not read; unverified); He, [Thm. 2.3(i)–(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi, [Thm. 2, pp. 3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+Source: M. D. Plummer, *Matching extension in bipartite graphs*, Congr. Numer. 54 (1986), 245–258
+(not read; unverified); He, [Thm. 2.3(i)–(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4);
+Huang–Shi, [Thm. 2, pp. 3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 public theorem subgraph_extension_iff {r : L → R → Prop} [DecidableRel r] (conn :
     (graph r).Connected) (size : Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k)
       (hk' : k < Fintype.card L) :
