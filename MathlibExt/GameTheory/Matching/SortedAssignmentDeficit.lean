@@ -19,12 +19,9 @@ namespace MathlibExt.GameTheory.SortedAssignmentDeficit
 
 open Finset
 
-/-- **Threshold-bonus value table.** The row and column populations have the same finite
-labels. For each level $k$, give a pair $(i,j)$ a bonus $d_k$ if the row passes test $U_k$
-and the column passes test $V_k$. Intrinsic row and column rewards may also be added.
-For ordered labels, upper sets from two thresholds are nested; more generally the theorem
-only requires nesting separately within each test pair. No common ordering of the different
-bonus levels is required.
+/-- **Threshold-bonus value table.** The row and column populations have the same labels.
+For each level $k$, give a pair $(i,j)$ a bonus $d_k$ if the row passes test $U_k$ and the
+column passes test $V_k$. Intrinsic row and column rewards may also be added.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 17.1.1, p. 299, treats maximum-weight
