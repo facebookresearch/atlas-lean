@@ -22,3 +22,4 @@ Signed, complex and vector-valued measures: construction, Hahn and Jordan decomp
 - [Products of vector measures](products-of-vector-measures/README.md)
 - [Total variation distance for vector measures](total-variation-distance-for-vector-measures/README.md)
 - [Semivariation of vector measures](semivariation-of-vector-measures/README.md)
+- [The Stieltjes vector measure of a function of bounded variation](the-stieltjes-vector-measure-of-a-function-of-bo/README.md)
