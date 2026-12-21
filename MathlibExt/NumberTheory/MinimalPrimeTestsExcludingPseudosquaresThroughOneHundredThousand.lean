@@ -17,6 +17,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Algebra.Group.Even
 import Mathlib
 
 /-! # Minimal prime tests excluding pseudosquares through 100000 -/
@@ -24,25 +26,35 @@ import Mathlib
 namespace MetaMathlibExt
 open Finset
 set_option maxRecDepth 32768
-private def q : Fin 11 → ℕ :=
+namespace PseudosquareTests
+
+/-- The eleven testing primes $3,5,\dots,37$, indexed by `Fin 11`. -/
+@[expose] public def q : Fin 11 → ℕ :=
   ![3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
 
-private def height : Fin 6 → ℕ :=
+/-- The six heights $1000,5000,10000,20000,50000,100000$. -/
+@[expose] public def height : Fin 6 → ℕ :=
   ![1000, 5000, 10000, 20000, 50000, 100000]
 
-private def sizeS : Fin 6 → ℕ :=
+/-- The least number of tests sufficient at each height. -/
+@[expose] public def sizeS : Fin 6 → ℕ :=
   ![3, 5, 6, 7, 7, 8]
 
-private def numS : Fin 6 → ℕ :=
+/-- The number of minimizing choices of tests at each height. -/
+@[expose] public def numS : Fin 6 → ℕ :=
   ![1, 18, 50, 91, 2, 6]
 
-private def pass (n p : ℕ) : Prop :=
-  ∃ x : ℕ, n % p ≠ 0 ∧ x ^ 2 % p = n % p
+/-- `n` passes the test at `p` when it is a nonzero square modulo `p`. -/
+@[expose] public def pass (n p : ℕ) : Prop :=
+  (n : ZMod p) ≠ 0 ∧ IsSquare (n : ZMod p)
 
-private def enough (S : Finset (Fin 11)) (H : ℕ) : Prop :=
-  ∀ n : ℕ, 0 < n → n ≤ H → n % 8 = 1 → (∀ i ∈ S, pass n (q i)) → ∃ x : ℕ, n = x ^ 2
+/-- The tests indexed by `S` are enough at height `H` when every positive `n ≤ H` with
+`n % 8 = 1` that passes all of them is a square. -/
+@[expose] public def enough (S : Finset (Fin 11)) (H : ℕ) : Prop :=
+  ∀ n : ℕ, 0 < n → n ≤ H → n % 8 = 1 → (∀ i ∈ S, pass n (q i)) → IsSquare n
 
-private def opts : Fin 2 → Finset (Finset (Fin 11)) :=
+/-- The minimizing choices of tests at the heights $50000$ and $100000$. -/
+@[expose] public def opts : Fin 2 → Finset (Finset (Fin 11)) :=
   ![{({0, 1, 2, 3, 4, 5, 6} : Finset (Fin 11)), ({0, 1, 2, 3, 4, 5, 7} : Finset (Fin 11))},
     {({0, 1, 2, 3, 4, 5, 6, 9} : Finset (Fin 11)),
       ({0, 1, 2, 3, 4, 5, 7, 8} : Finset (Fin 11)),
@@ -89,7 +101,23 @@ private def rootMask : Fin 11 → ℕ :=
 private def passes (n : ℕ) (i : Fin 11) : Bool :=
   (rootMask i).testBit (n % q i)
 
-private theorem symbol (n : ℕ) (i : Fin 11) : passes n i = true ↔ pass n (q i) := by
+private theorem passIff (n p : ℕ) [NeZero p] :
+    (∃ x : ℕ, n % p ≠ 0 ∧ x ^ 2 % p = n % p) ↔ pass n p := by
+  unfold pass
+  constructor
+  · rintro ⟨x, h0, hx⟩
+    refine ⟨fun h ↦ h0 (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff n p).mp h)), ?_⟩
+    have e := (ZMod.natCast_eq_natCast_iff' (x ^ 2) n p).mpr hx
+    push_cast at e
+    exact ⟨(x : ZMod p), by rw [← e, sq]⟩
+  · rintro ⟨h0, r, hr⟩
+    refine ⟨r.val, fun h ↦ h0 ((ZMod.natCast_eq_zero_iff n p).mpr (Nat.dvd_of_mod_eq_zero h)), ?_⟩
+    apply (ZMod.natCast_eq_natCast_iff' _ _ _).mp
+    push_cast
+    rw [ZMod.natCast_zmod_val, hr, sq]
+
+private theorem symbolOld (n : ℕ) (i : Fin 11) :
+    passes n i = true ↔ ∃ x : ℕ, n % q i ≠ 0 ∧ x ^ 2 % q i = n % q i := by
   have qpos : 0 < q i ∧ q i ≤ 37 := (by
   decide +kernel : ∀ i : Fin 11, 0 < q i ∧ q i ≤ 37) i
   let t : Fin 37 := ⟨n % q i, lt_of_lt_of_le (Nat.mod_lt _ qpos.1) qpos.2⟩
@@ -107,6 +135,11 @@ private theorem symbol (n : ℕ) (i : Fin 11) : passes n i = true ↔ pass n (q 
   · rintro ⟨x, nz, h⟩;
     refine ⟨nz, ⟨x % q i, lt_of_lt_of_le (Nat.mod_lt _ qpos.1) qpos.2⟩, ?_⟩;
     exact (Nat.pow_mod _ _ _).symm.trans h
+
+private theorem symbol (n : ℕ) (i : Fin 11) : passes n i = true ↔ pass n (q i) := by
+  have qpos : 0 < q i := (by decide +kernel : ∀ i : Fin 11, 0 < q i) i
+  have : NeZero (q i) := ⟨qpos.ne'⟩
+  rw [symbolOld, passIff]
 
 private def pack : List ℕ → ℕ :=
   List.foldr (fun x acc ↦ x + 2 ^ 17 * acc) 0
@@ -511,10 +544,10 @@ private theorem bigger (S T : Finset (Fin 11)) (h : S ⊆ T) : F S ≤ F T := by
 private def nsq (n : ℕ) :=
   n.sqrt * n.sqrt != n
 
-private theorem ns (n : ℕ) : nsq n = true ↔ ¬∃ a : ℕ, n = a ^ 2 := by
+private theorem ns (n : ℕ) : nsq n = true ↔ ¬IsSquare n := by
   simp only [nsq, bne_iff_ne]; constructor
-  · rintro ne ⟨a, rfl⟩; apply ne; rw [pow_two, Nat.sqrt_eq]
-  · intro h e; exact h ⟨n.sqrt, by rw [pow_two]; exact e.symm⟩
+  · rintro ne ⟨a, rfl⟩; apply ne; rw [Nat.sqrt_eq]
+  · intro h e; exact h ⟨n.sqrt, e.symm⟩
 
 private def cutoff (k : ℕ) :=
   let n := 8 * k + 1;
@@ -1038,14 +1071,14 @@ private theorem equivS (S : Finset (Fin 11)) (H : ℕ) (h : H ≤ 100000) :
   · intro e; by_contra! v; have f := found (addr S) (le_trans v h); rw [addrEq] at f;
     obtain ⟨pos, mod, non, a⟩ := f;
     exact (ns _).mp non (e _ pos v mod (fun i hi ↦ (symbol _ _).mp (a _ hi)))
-  · intro e n _ hn hh mask; by_contra! ne;
+  · intro e n _ hn hh mask; by_contra ne;
     have incl : S ⊆ acceptance n := by
       intro i hi
       exact mem_filter.mpr ⟨mem_univ _, (symbol _ _).mpr (mask i hi)⟩
     have k : n / 8 < 12500 := by omega
     have bound := floorAll (n / 8) k; have z : 8 * (n / 8) + 1 = n := by omega
     unfold cutoff at bound; rw [z] at bound;
-    have f : F (acceptance n) ≤ n := bound ((ns _).mpr (fun ⟨x, hx⟩ ↦ ne x hx));
+    have f : F (acceptance n) ≤ n := bound ((ns _).mpr ne);
     exact (not_le_of_gt e) ((bigger _ _ incl).trans (f.trans hn))
 
 private def pop (w : B) : ℕ :=
@@ -1098,6 +1131,9 @@ private theorem minS (i : Fin 6) (S : Finset (Fin 11)) (h : enough S (height i))
     by intro i; fin_cases i <;> decide +kernel
   have z := test i (addr S).toFin yes; rw [popOK, addrEq] at z; exact z
 
+end PseudosquareTests
+open PseudosquareTests
+
 set_option maxHeartbeats 1500000 in
 -- Count the minimizing subfamilies and identify the extremizers at the two largest heights.
 open Classical in
@@ -1116,22 +1152,6 @@ Source: Andrew Granville, [On the research contributions of Hugh C. Williams](ht
 author manuscript pp. 7–9, “The generalized sieving problem” and “Pseudosquares”. The minimum
 numbers of tests over all subsets of the fixed prime set are derived here. -/
 public theorem minimal_prime_tests_excluding_pseudosquares_through_one_hundred_thousand :
-    let q : Fin 11 → ℕ := ![3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
-    let height : Fin 6 → ℕ := ![1000, 5000, 10000, 20000, 50000, 100000]
-    let sizeS : Fin 6 → ℕ := ![3, 5, 6, 7, 7, 8]
-    let numS : Fin 6 → ℕ := ![1, 18, 50, 91, 2, 6]
-    let pass (n p : ℕ) : Prop := ∃ x : ℕ, n % p ≠ 0 ∧ x ^ 2 % p = n % p
-    let enough (S : Finset (Fin 11)) (H : ℕ) : Prop :=
-      ∀ n : ℕ, 0 < n → n ≤ H → n % 8 = 1 → (∀ i ∈ S, pass n (q i)) → ∃ x : ℕ, n = x ^ 2
-    let opts : Fin 2 → Finset (Finset (Fin 11)) :=
-      ![{({0, 1, 2, 3, 4, 5, 6} : Finset (Fin 11)),
-          ({0, 1, 2, 3, 4, 5, 7} : Finset (Fin 11))},
-        {({0, 1, 2, 3, 4, 5, 6, 9} : Finset (Fin 11)),
-          ({0, 1, 2, 3, 4, 5, 7, 8} : Finset (Fin 11)),
-          ({0, 1, 2, 3, 4, 7, 8, 9} : Finset (Fin 11)),
-          ({0, 1, 2, 5, 6, 7, 9, 10} : Finset (Fin 11)),
-          ({0, 1, 3, 4, 5, 6, 7, 8} : Finset (Fin 11)),
-          ({0, 2, 4, 5, 6, 7, 8, 10} : Finset (Fin 11))}]
     (∀ i : Fin 6, ∀ S : Finset (Fin 11), enough S (height i) → sizeS i ≤ S.card) ∧
       (∀ i : Fin 6,
           ((univ : Finset (Finset (Fin 11))).filter
@@ -1141,22 +1161,21 @@ public theorem minimal_prime_tests_excluding_pseudosquares_through_one_hundred_t
           let i : Fin 6 := Fin.ofNat 6 (4 + j.val);
           (univ.filter (fun S : Finset (Fin 11) ↦ enough S (height i) ∧ S.card = sizeS i)) =
             opts j := by
-  intro q height sizeS numS pass enough opts
   have toW (i : Fin 6) :
     ((univ : Finset (Finset (Fin 11))).filter
         (fun S ↦ enough S (height i) ∧ S.card = sizeS i)) =
       (winners i).image decode := by
     rw [winnerOK]; ext S; simp only [mem_filter, mem_univ, true_and]; apply and_congr_left
     intro _;
-    exact equivS _ _ ((by decide +kernel : ∀ j : Fin 6, MetaMathlibExt.height j ≤ 100000) i)
+    exact equivS _ _ ((by decide +kernel : ∀ j : Fin 6, PseudosquareTests.height j ≤ 100000) i)
   refine ⟨minS, ?_, ?_⟩
   · intro i; rw [toW, card_image_of_injective _ dInj];
-    exact (by decide +kernel : ∀ i : Fin 6, (winners i).card = MetaMathlibExt.numS i) i
+    exact (by decide +kernel : ∀ i : Fin 6, (winners i).card = PseudosquareTests.numS i) i
   · intro j i; rw [toW];
     exact
       (by decide +kernel :
           ∀ j : Fin 2,
-            (winners (Fin.ofNat 6 (4 + j.val))).image decode = MetaMathlibExt.opts j)
+            (winners (Fin.ofNat 6 (4 + j.val))).image decode = PseudosquareTests.opts j)
         j
 
 end MetaMathlibExt
