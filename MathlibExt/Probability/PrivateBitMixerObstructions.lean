@@ -14,7 +14,7 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Private mixing of two bit rules across a source family
+# One-parameter affine calibration of finitely many real pairs
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. Vadhan defines
@@ -27,15 +27,13 @@ namespace MathlibExt.Probability.PrivateBitMixerObstructions
 open Finset
 variable {I : Type*} [Finite I]
 
-/-- **Bias of a privately mixed output.** Choose the second of two candidate bit rules
-with probability $t$ independently of the source. Their signed biases from one half combine
-linearly, without requiring independent candidate outputs. The selector is not released.
+/-- **Affine combination of two reals.** The value $(1-t)a+tb$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. Vadhan defines
 statistical distance and seeded extraction. This private two-rule mixture is assessed only by its
 marginal output law. -/
-def bias (a b t : ℝ) := (1-t)*a+t*b
+def mix (a b t : ℝ) := (1-t)*a+t*b
 
 private theorem interval (c d : I → ℝ) (ε : ℝ) :
     (∃ t : ℝ,0 ≤ t ∧ t ≤ 1 ∧ ∀ i,c i+t*d i ≤ ε) ↔
@@ -77,14 +75,14 @@ private theorem interval (c d : I → ℝ) (ε : ℝ) :
           nlinarith [pair i j neg pos])
         linarith [(le_div_iff₀ pos).mp le]
 
-/-- **One or two signed source constraints suffice to reject calibration.** For a
-finite family of sources with two known signed output biases per source, a common private
-mixing probability keeps every absolute bias below or equal to the supplied tolerance iff
-two finite tests pass. Each signed affine bias must be tolerable at some endpoint, and
-each decreasing signed bias must have a lower requirement compatible with every increasing
-one's upper requirement. These latter comparisons are cross-multiplied, so zero slopes
-need no division. The signs of the two tested constraints may refer to the same source.
-For bit probabilities these absolute biases are their distances from a fair bit.
+/-- **One or two one-sided constraints suffice to reject calibration.** For a finite family
+of real pairs $(a_i,b_i)$ and a real $\varepsilon$, some $t\in[0,1]$ satisfies
+$|(1-t)a_i+tb_i|\le\varepsilon$ for every $i$ iff the following holds. Write each bound as the
+two one-sided constraints $c_u+td_u\le\varepsilon$, where $c_{(i,\mathrm{true})}=a_i$,
+$c_{(i,\mathrm{false})}=-a_i$ and $d_u=\pm b_i-c_u$ with the same sign. Then every constraint
+holds at $t=0$ or at $t=1$, and $c_ud_v-c_vd_u\le\varepsilon(d_v-d_u)$ whenever $d_u<0<d_v$. These
+comparisons are cross-multiplied, so zero slopes need no division, and the two tested
+constraints may come from the same pair.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. The book defines
@@ -94,14 +92,14 @@ theorem calibrate (a b : I → ℝ) (ε : ℝ) :
     let sign := fun (h : Bool) (v : ℝ) ↦ if h then v else -v
     let c := fun u : I × Bool ↦ sign u.2 (a u.1)
     let d := fun u : I × Bool ↦ sign u.2 (b u.1)-c u
-    (∃ t : ℝ,0 ≤ t ∧ t ≤ 1 ∧ ∀ i,|bias (a i) (b i) t| ≤ ε) ↔
+    (∃ t : ℝ,0 ≤ t ∧ t ≤ 1 ∧ ∀ i,|mix (a i) (b i) t| ≤ ε) ↔
       (∀ u,min (c u) (c u+d u) ≤ ε) ∧
         ∀ u v,d u<0 → 0<d v → c u*d v-c v*d u ≤ ε*(d v-d u) := by
   intro sign c d; rw [← interval c d ε]; apply exists_congr; intro t
   apply and_congr_right; intro _; apply and_congr_right; intro _; constructor
   · intro h u; obtain ⟨i,s⟩ := u; obtain ⟨lo,hi⟩ := abs_le.mp (h i)
-    cases s <;> dsimp [c,d,sign,bias] at * <;> linarith
+    cases s <;> dsimp [c,d,sign,mix] at * <;> linarith
   · intro h i; have l := h (i,false); have r := h (i,true); dsimp [c,d,sign] at l r
-    rw [abs_le]; dsimp [bias]; constructor <;> linarith
+    rw [abs_le]; dsimp [mix]; constructor <;> linarith
 
 end MathlibExt.Probability.PrivateBitMixerObstructions
