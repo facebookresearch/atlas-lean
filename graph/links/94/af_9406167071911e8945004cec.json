@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/polygons-and-triangulations/backward-chain.md"}], "id": "af_9406167071911e8945004cec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MonotonePolygons.backwardChain"}}]}

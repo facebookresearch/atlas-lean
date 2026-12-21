@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/exists-has-scheme-iff.md"}], "id": "af_aa19ee82b69e77887fe897f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HindleyMilner.exists_hasScheme_iff"}}]}

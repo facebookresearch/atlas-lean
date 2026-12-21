@@ -316,9 +316,6 @@ of a list $M$, then the list obtained from $M$ by moving $x$ to the front is a r
 theorem mtf_perm {M : List α} {x : α} (hx : x ∈ M) : (mtf M x).Perm M :=
   (List.perm_cons_erase hx).symm
 
-theorem mtf_nodup {M : List α} (hnd : M.Nodup) (x : α) : (mtf M x).Nodup :=
-  List.nodup_cons.2 ⟨fun h => (List.Nodup.mem_erase_iff hnd).1 h |>.1 rfl, hnd.erase x⟩
-
 /-! ## Free exchanges -/
 
 /-- **A free move rearranges the list.** Let the items have decidable equality. If $x$ is an item of
@@ -422,7 +419,8 @@ theorem mtfCost_add_inv_le_free : ∀ (σ M : List α) (L : ℕ → List α) (J 
       have hpm := mtf_perm hx
       have hxL : x ∈ L 0 := (hL 0).mem_iff.2 hx
       have ih := mtfCost_add_inv_le_free σ (mtf M x) (fun t => L (t + 1)) (fun t => J (t + 1))
-        (mtf_nodup hnd x) (fun t => (hL (t + 1)).trans hpm.symm)
+        (List.nodup_cons.2 ⟨fun h => (List.Nodup.mem_erase_iff hnd).1 h |>.1 rfl, hnd.erase x⟩)
+        (fun t => (hL (t + 1)).trans hpm.symm)
         (fun y hy => hpm.symm.mem_iff.1 (hσ y (List.mem_cons_of_mem _ hy)))
       have hstep := mtf_step hnd (hL 0) hx
       have hF : (freeMove (L 0) x (J 0)).Perm (mtf M x) :=

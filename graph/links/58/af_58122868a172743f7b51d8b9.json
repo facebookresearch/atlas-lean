@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/exists-test-weak-residual-eq-zero-not-ra.md"}], "id": "af_58122868a172743f7b51d8b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.exists_test_weakResidual_eq_zero_not_rankineHugoniot"}}]}

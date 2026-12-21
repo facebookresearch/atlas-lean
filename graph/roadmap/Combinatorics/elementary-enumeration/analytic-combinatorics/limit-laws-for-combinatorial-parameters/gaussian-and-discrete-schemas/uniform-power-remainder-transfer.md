@@ -13,14 +13,14 @@ Missing: a comparison by a single real-power bound with a uniform constant on th
 ## Depends on
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
-- [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
+- [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 
 ## Proof depends on
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](../../../../../Analysis/complex-analysis/cauchy-theory/the-general-cauchy-theorem-and-integral-formula/curve-integral-dslope-eq-zero-and-cauchy.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
-- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/local-transfer-contour-bound.md)
+- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/local-transfer-contour-bound.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ More precisely, for this fixed spectral measure there is a modulus $\varepsilon(
 
 ## Depends on
 
-- [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): with inner product linear in the second variable, $\phi(h)=\langle v,U(h)v\rangle=\int e^{-ih\lambda}\,d\mu(\lambda)$. By [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md), $Px=v\langle v,x\rangle$, hence $PU(h)P=\phi(h)P$ and, using $P^2=P$ and $\|P\|=1$, $\|S\|^2=\prod_j|\phi(h_j)|^2$. In particular no expression involving $Av$ is needed.
+- [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): with inner product linear in the second variable, $\phi(h)=\langle v,U(h)v\rangle=\int e^{-ih\lambda}\,d\mu(\lambda)$. By [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md), $Px=v\langle v,x\rangle$, hence $PU(h)P=\phi(h)P$ and, using $P^2=P$ and $\|P\|=1$, $\|S\|^2=\prod_j|\phi(h_j)|^2$. In particular no expression involving $Av$ is needed.
 
 ## Proof depends on
 

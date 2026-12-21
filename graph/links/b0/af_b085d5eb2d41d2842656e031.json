@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/sparre-andersen/sparre-andersen-survival.md"}], "id": "af_b085d5eb2d41d2842656e031", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sparre_andersen_survival"}}]}

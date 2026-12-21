@@ -14,12 +14,12 @@ $$\rho_X : G_k \longrightarrow \operatorname{Out}\bigl(\pi_1^{\mathrm{\acute{e}t
 
 ## Depends on
 
-- [The étale fundamental group and first étale cohomology with finite coefficients](../../grothendieck-topologies/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
+- [The étale fundamental group and first étale cohomology with finite coefficients](../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
 
 ## Proof depends on
 
-- [The étale fundamental group and first étale cohomology with finite coefficients](../../grothendieck-topologies/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
-- [A Galois category is equivalent to finite continuous Aut(F)-sets](../../grothendieck-topologies/etale-fundamental-group/galois-category-of-finite-etale-coverings/galois-category-equivalence.md)
+- [The étale fundamental group and first étale cohomology with finite coefficients](../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
+- [A Galois category is equivalent to finite continuous Aut(F)-sets](../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/galois-category-of-finite-etale-coverings/galois-category-equivalence.md)
 
 ## Sources
 

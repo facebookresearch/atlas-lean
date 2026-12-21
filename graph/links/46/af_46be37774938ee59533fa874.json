@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/heq-transport/components-heq-of-rows-eq.md"}], "id": "af_46be37774938ee59533fa874", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.Hom.components_heq_of_rows_eq"}}]}

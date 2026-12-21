@@ -23,7 +23,7 @@ local notation "F" => fun n : ℕ => aeval (1 : ℝ) (generalizedFibonacciPolyno
 -- instance sums to `(1 - √5) / 2`.
 example : ∑' n : ℕ, (-1 : ℝ) / (F (2 * (n + 1)) ^ 2 + 1) = (1 - √5) / 2 := by
   have h := (hasSum_fibPoly_sq_family (x := 1) zero_lt_one (k := 1) (p := 1) (r := 1) (t := 1)
-    (by decide) (by decide) (by decide) (by decide)).tsum_eq
+    (by decide) (by decide) (by decide)).tsum_eq
   norm_num [generalizedFibonacciPolynomial] at h
   rw [h]
   ring

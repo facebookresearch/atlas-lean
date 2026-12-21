@@ -22,13 +22,13 @@ which is minimized at $\rho^\star = 1/\sqrt{\mu_d L_d} = \frac{\sqrt{\mu L}}{\si
 
 - [Equivalence of ADMM and dual Douglas–Rachford splitting](admm-as-dual-douglas-rachford-splitting.md)
 - [Tight PEP contraction factor of Douglas–Rachford splitting](tight-douglas-rachford-pep-contraction-rate.md)
-- [Fenchel–Moreau theorem](../../../fenchel-moreau-theorem/fenchel-moreau.md)
+- [Fenchel–Moreau theorem](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md)
 
 ## Proof depends on
 
 - [Equivalence of ADMM and dual Douglas–Rachford splitting](admm-as-dual-douglas-rachford-splitting.md)
 - [Tight PEP contraction factor of Douglas–Rachford splitting](tight-douglas-rachford-pep-contraction-rate.md)
-- [Fenchel conjugate](../../../fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 
 ## Sources
 

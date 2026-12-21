@@ -25,7 +25,7 @@ which is the proportional response rule; the update satisfies the optimality con
 
 - [The prox step of the entropy is the multiplicative-weights update](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/entropy-prox-multiplicative.md)
 - [The Bregman divergence of the entropy is the Kullback–Leibler divergence](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman-entropy-eq.md)
-- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 

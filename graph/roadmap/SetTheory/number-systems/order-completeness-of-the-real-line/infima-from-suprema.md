@@ -10,7 +10,7 @@ Let $F$ be an ordered field with the least-upper-bound property. Every nonempty 
 
 ## Proof depends on
 
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Sources
 

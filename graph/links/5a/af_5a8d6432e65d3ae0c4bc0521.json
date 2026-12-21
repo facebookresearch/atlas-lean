@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/plonkish-polynomial-iops/exists-unique-degree-of-le-one-eval-eq.md"}], "id": "af_5a8d6432e65d3ae0c4bc0521", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.existsUnique_degreeOf_le_one_eval_eq"}}]}

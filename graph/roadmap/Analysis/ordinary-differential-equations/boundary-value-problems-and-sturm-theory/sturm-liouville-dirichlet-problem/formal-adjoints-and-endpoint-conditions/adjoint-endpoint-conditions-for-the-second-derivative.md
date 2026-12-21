@@ -15,7 +15,7 @@ For $A u=u''$ on the unit interval take $u,v\in C^2([0,1];\mathbb C)$. The adjoi
 ## Proof depends on
 
 - [Green boundary form for a second-order expression on an interval](green-boundary-form-for-a-second-order-interval-expression.md): for $A=D^2$ the boundary expression reduces to $[\overline v u'-\overline{v'}u]_0^1$.
-- [Hermite interpolant in Lagrange form](../../../../numerical-analysis/polynomial-and-spline-interpolation/eval-hermite-interpolant.md): two-node Hermite interpolation allows the unrestricted endpoint values and derivatives to vary independently, componentwise over the reals.
+- [Hermite interpolant in Lagrange form](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/eval-hermite-interpolant.md): two-node Hermite interpolation allows the unrestricted endpoint values and derivatives to vary independently, componentwise over the reals.
 
 ## Sources
 

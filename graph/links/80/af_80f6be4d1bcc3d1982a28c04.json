@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/unpredictable-bit-obstruction/first-bit-error.md"}], "id": "af_80f6be4d1bcc3d1982a28c04", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.UnpredictableBits.first_bit_error"}}]}

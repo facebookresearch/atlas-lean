@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/differentiable-on-physical-velocity.md"}], "id": "af_bd2cb9b2aa5fdd29cbfa2424", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.JoukowskiBranch.differentiableOn_physicalVelocity"}}]}

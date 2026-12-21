@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/lookup-eq-some-of-mem-entries.md"}], "id": "af_b2acdeb72be2fef5a18b8aa7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.lookup_eq_some_of_mem_entries"}}]}

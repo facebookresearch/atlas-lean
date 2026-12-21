@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/card-linear-extensions-eq-sum-maximal.md"}], "id": "af_68c5d13fb35f89442eedbff2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.card_linearExtensions_eq_sum_maximal"}}]}

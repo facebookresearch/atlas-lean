@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/finite-basic.md"}], "id": "af_7a6ca74c958fd55f1ccf32af", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPBasic.finite_basic"}}]}

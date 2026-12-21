@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-change/right-action-pow-restrict-along-hom.md"}], "id": "af_6ed97c414247ac06eea0ab3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.rightActionPow_restrictAlongHom"}}]}

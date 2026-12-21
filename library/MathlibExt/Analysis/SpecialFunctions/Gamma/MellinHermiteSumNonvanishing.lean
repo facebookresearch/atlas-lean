@@ -265,10 +265,11 @@ public theorem exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio
     simp only [hMf, hcst_j]
     push_cast
     ring_nf
-  have hAdiv : Tendsto (fun y : ℝ => A / (y : ℂ)) atTop (𝓝 0) := by
+  have hcdiv : ∀ C : ℂ, Tendsto (fun y : ℝ => C / (y : ℂ)) atTop (𝓝 0) := by
+    intro C
     rw [tendsto_zero_iff_norm_tendsto_zero]
-    have : Tendsto (fun y : ℝ => ‖A‖ * y⁻¹) atTop (𝓝 0) := by
-      simpa using tendsto_inv_atTop_zero.const_mul ‖A‖
+    have : Tendsto (fun y : ℝ => ‖C‖ * y⁻¹) atTop (𝓝 0) := by
+      simpa using tendsto_inv_atTop_zero.const_mul ‖C‖
     refine this.congr' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hy, div_eq_mul_inv]
@@ -276,7 +277,7 @@ public theorem exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio
     b) ((y : ℂ) + 2)) atTop (𝓝 0) := by
     intro j b
     have h1 := (hρ j b).inv₀ one_ne_zero
-    have h2 := hAdiv.mul h1
+    have h2 := (hcdiv A).mul h1
     rw [inv_one, zero_mul] at h2
     refine h2.congr' ?_
     filter_upwards [hNZ j b, eventually_gt_atTop (0 : ℝ), (tendsto_atTop_add_const_right _ (2 : ℝ)
@@ -291,21 +292,6 @@ public theorem exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio
     simp only [hMf, hcst_r]
     push_cast
     ring_nf
-  have hTp' : ∀ p r j : ℕ, Tendsto (fun s : ℝ => Mf (p + 1) r j s / Mf p r j s) atTop (𝓝 0) := by
-    intro p r j
-    have h := hshift _ ((lS : ℝ) - 1 - 2 * p - 2 * r - j - 2) _ (hdown j (bS + (j : ZMod 2)))
-    refine h.congr' (Eventually.of_forall fun s => ?_)
-    simp only [hMf, hcst_p]
-    push_cast
-    ring_nf
-  have hcdiv : ∀ C : ℂ, Tendsto (fun y : ℝ => C / (y : ℂ)) atTop (𝓝 0) := by
-    intro C
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    have : Tendsto (fun y : ℝ => ‖C‖ * y⁻¹) atTop (𝓝 0) := by
-      simpa using tendsto_inv_atTop_zero.const_mul ‖C‖
-    refine this.congr' ?_
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
-    rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hy, div_eq_mul_inv]
   have hlin : ∀ (α : ℂ) (β : ℝ), Tendsto (fun s : ℝ => ((s : ℂ) + α) / (((s + β : ℝ)) : ℂ)) atTop
     (𝓝 1) := by
     intro α β
@@ -357,16 +343,14 @@ public theorem exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio
     ring
   have hD_ne : ∀ᶠ s : ℝ in atTop, Γf 0 s * Mf 0 0 0 s ≠ 0 := by
     filter_upwards [hΓf_ne 0, hMf_ne 0 0 0] with s h1 h2 using mul_ne_zero h1.1 h2
-  have hEj : ∀ p r j : ℕ, ∀ᶠ s : ℝ in atTop, Rf p r (j + 1) s = Rf p r j s * (Mf p r (j + 1) s / Mf
-    p r j s) := by
-    intro p r j
-    filter_upwards [hD_ne, hMf_ne p r j] with s hD hM
-    simp only [hRf]
-    field_simp
-  have hEr : ∀ p r j : ℕ, ∀ᶠ s : ℝ in atTop, Rf p (r + 1) j s = Rf p r j s * (Mf p (r + 1) j s / Mf
-    p r j s) := by
-    intro p r j
-    filter_upwards [hD_ne, hMf_ne p r j] with s hD hM
+  have hzero : ∀ r j r' j' : ℕ, Tendsto (Rf 0 r j) atTop (𝓝 (κf 0 r j)) →
+      Tendsto (fun s : ℝ => Mf 0 r' j' s / Mf 0 r j s) atTop (𝓝 0) →
+      Tendsto (Rf 0 r' j') atTop (𝓝 0) := by
+    intro r j r' j' hR hT
+    have h := hR.mul hT
+    rw [mul_zero] at h
+    refine h.congr' ?_
+    filter_upwards [hD_ne, hMf_ne 0 r j] with s hD hM
     simp only [hRf]
     field_simp
   have hEp : ∀ p r j : ℕ, ∀ᶠ s : ℝ in atTop, Rf (p + 1) r j s = Rf p r j s * ((Γf (p + 1) s / Γf p
@@ -381,22 +365,18 @@ public theorem exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio
     induction j with
     | zero => exact hC0
     | succ j ih =>
-      have h := ih.mul (hTj 0 0 j)
-      rw [mul_zero] at h
       have hk : κf 0 0 (j + 1) = 0 := by simp [hκf]
       rw [hk]
-      exact h.congr' ((hEj 0 0 j).mono fun s hs => hs.symm)
+      exact hzero 0 j 0 (j + 1) ih (hTj 0 0 j)
   have hRr : ∀ r j : ℕ, Tendsto (Rf 0 r j) atTop (𝓝 (κf 0 r j)) := by
     intro r
     induction r with
     | zero => exact hRj
     | succ r ih =>
       intro j
-      have h := (ih j).mul (hTr 0 r j)
-      rw [mul_zero] at h
       have hk : κf 0 (r + 1) j = 0 := by simp [hκf]
       rw [hk]
-      exact h.congr' ((hEr 0 r j).mono fun s hs => hs.symm)
+      exact hzero r j (r + 1) j (ih j) (hTr 0 r j)
   have hRp : ∀ p r j : ℕ, Tendsto (Rf p r j) atTop (𝓝 (κf p r j)) := by
     intro p
     induction p with
@@ -408,24 +388,29 @@ public theorem exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio
         simp only [hκf]; split_ifs <;> ring
       rw [hk]
       exact h.congr' ((hEp p r j).mono fun s hs => hs.symm)
+  have hGTS : ∀ s : ℝ, G TS s = Γf 0 s * Mf 0 0 0 s := by
+    intro s
+    simp only [hG, hΓf, hMf, hTS, hbS]
+    congr 1
+    · congr 1; push_cast; ring
+    · congr 1
+      · simp
+      · push_cast; ring
   have hG₀ : ∀ᶠ s : ℝ in atTop, G TS s ≠ 0 := by
     filter_upwards [hD_ne] with s hD
-    have : G TS s = Γf 0 s * Mf 0 0 0 s := by
-      simp only [hG, hΓf, hMf, hTS, hbS]
-      congr 1
-      · congr 1; push_cast; ring
-      · congr 1
-        · simp
-        · push_cast; ring
-    rw [this]; exact hD
-  have hlim : ∀ T ∈ Adm, Tendsto (fun s : ℝ => G T s / G TS s) atTop (𝓝 (κ T)) := by
+    rw [hGTS]; exact hD
+  have hdecomp : ∀ T ∈ Adm, ∃ p, T.1.2 = iS + 2 * p := by
     intro T hT
-    obtain ⟨-, hsum, hpar⟩ := Finset.mem_filter.1 hT
+    obtain ⟨-, -, hpar⟩ := Finset.mem_filter.1 hT
     have hpar' : T.1.2 % 2 = iS := by
       have h1 : ((T.1.2 : ℕ) : ZMod 2) = ((iS : ℕ) : ZMod 2) := by rw [hpar, hiSpar]
       have := (ZMod.natCast_eq_natCast_iff' T.1.2 iS 2).1 h1
       rw [this]; exact (Nat.mod_eq_of_lt hiS2)
-    obtain ⟨p, hp⟩ : ∃ p, T.1.2 = iS + 2 * p := ⟨T.1.2 / 2, by omega⟩
+    exact ⟨T.1.2 / 2, by omega⟩
+  have hlim : ∀ T ∈ Adm, Tendsto (fun s : ℝ => G T s / G TS s) atTop (𝓝 (κ T)) := by
+    intro T hT
+    obtain ⟨-, hsum, -⟩ := Finset.mem_filter.1 hT
+    obtain ⟨p, hp⟩ := hdecomp T hT
     have hl : T.2.2 + 2 * p + 2 * T.1.1 + T.2.1 = lS := by omega
     have h2 : (T.1.2 - iS) / 2 = p := by omega
     have hκT : κ T = κf p T.1.1 T.2.1 := by simp only [hκ, hκf, h2]
@@ -443,35 +428,28 @@ public theorem exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio
       push_cast at hc
       linarith
     have hiC : ((T.1.2 : ℕ) : ℂ) = (iS : ℂ) + 2 * (p : ℂ) := by rw [hp]; push_cast; ring
-    simp only [hG, hRf, hΓf, hMf, hTS, hbS] at *
+    show Rf p T.1.1 T.2.1 s = G T s / G TS s
+    rw [hGTS s]
+    simp only [hG, hRf, hΓf, hMf, hbS] at *
     congr 1
-    · rw [hiC, hsheet]
-      congr 1
-      · congr 1; ring
-      · congr 1
-        push_cast
-        rw [show ((T.2.2 : ℕ) : ℂ) = ((((T.2.2 : ℕ) : ℝ)) : ℂ) by norm_cast, hlR]
-        push_cast; ring
+    rw [hiC, hsheet]
+    congr 1
+    · congr 1; ring
     · congr 1
-      · congr 1; push_cast; ring
-      · congr 1
-        · simp
-        · push_cast; ring
+      push_cast
+      rw [show ((T.2.2 : ℕ) : ℂ) = ((((T.2.2 : ℕ) : ℝ)) : ℂ) by norm_cast, hlR]
+      push_cast; ring
   have hL : ∑ T ∈ Adm, d T * κ T ≠ 0 := by
     have hterm : ∀ T ∈ Adm, d T * κ T =
         ((-1 : ℂ) ^ lS * (m.factorial : ℂ) * (a : ℂ) ^ lS) *
           (if T.1.1 = 0 ∧ T.2.1 = 0 then (1 / ((T.1.2.factorial : ℂ) * (T.2.2.factorial : ℂ))) else
             0) := by
       intro T hT
-      obtain ⟨-, hsum, hpar⟩ := Finset.mem_filter.1 hT
+      obtain ⟨-, hsum, -⟩ := Finset.mem_filter.1 hT
       simp only [hd, hκ, hermiteCoeff]
       split_ifs with h
       · obtain ⟨hr, hj⟩ := h
-        have hpar' : T.1.2 % 2 = iS := by
-          have h1 : ((T.1.2 : ℕ) : ZMod 2) = ((iS : ℕ) : ZMod 2) := by rw [hpar, hiSpar]
-          have := (ZMod.natCast_eq_natCast_iff' T.1.2 iS 2).1 h1
-          rw [this]; exact (Nat.mod_eq_of_lt hiS2)
-        obtain ⟨p, hp⟩ : ∃ p, T.1.2 = iS + 2 * p := ⟨T.1.2 / 2, by omega⟩
+        obtain ⟨p, hp⟩ := hdecomp T hT
         have hl : T.2.2 + 2 * p = lS := by omega
         have h2 : (T.1.2 - iS) / 2 = p := by omega
         rw [h2, hr, hj]
