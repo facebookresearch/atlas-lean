@@ -25,7 +25,7 @@ $$
     T_U = \frac{a}{2\pi} \qquad \Big(= \frac{\hbar a}{2\pi c\, k_B} \text{ in SI units}\Big).
     $$
 
-Item 1 is equivalent, by Tomita–Takesaki theory, to the identification $\Delta^{it} = U(\Lambda(-2\pi t))$ of the modular group of $(\mathcal{R}(W_R), \Omega)$, since the modular group satisfies the KMS condition at $\beta = 1$ for the flow $t \mapsto \Delta^{-it} \cdot \Delta^{it}$. The wedge $W_R$ and the accelerated worldlines are those of [Rindler coordinates](../../classical-mechanics/special-relativity/rindler-coordinates-of-uniform-acceleration.md), in which the boosts act as translations of the Rindler time.
+In Tomita–Takesaki theory, the modular group of $(\mathcal{R}(W_R), \Omega)$ is $\Delta^{it} = U(\Lambda(-2\pi t))$. The wedge $W_R$ and the accelerated worldlines are those of [Rindler coordinates](../../classical-mechanics/special-relativity/rindler-coordinates-of-uniform-acceleration.md), in which the boosts act as translations of the Rindler time.
 
 ## Depends on
 

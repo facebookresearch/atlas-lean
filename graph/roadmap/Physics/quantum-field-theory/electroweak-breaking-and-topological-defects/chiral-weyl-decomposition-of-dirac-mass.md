@@ -8,7 +8,7 @@ $$
 \gamma_5 = i \gamma^0 \gamma^1 \gamma^2 \gamma^3, \qquad P_L = \tfrac12 (I - \gamma_5), \qquad P_R = \tfrac12 (I + \gamma_5).
 $$
 
-Then $\gamma_5^2 = I$, $\gamma_5^\dagger = \gamma_5$ and $\gamma_5 \gamma^\mu = -\gamma^\mu \gamma_5$, so $P_L, P_R$ are complementary orthogonal projections of rank $2$ with $\gamma^\mu P_L = P_R \gamma^\mu$. For a finite-dimensional complex inner-product space $V$ and a smooth field $\psi : \mathbb{R}^{1,3} \to \mathbb{C}^4 \otimes V$, write $\bar\psi = \psi^\dagger (\gamma^0 \otimes I_V)$, $\psi_L = P_L \psi$, $\psi_R = P_R \psi$, and $\bar\psi_L = \overline{(\psi_L)} = \bar\psi P_R$, $\bar\psi_R = \bar\psi P_L$ (projections acting on the $\mathbb{C}^4$ factor). The components $\psi_L$, $\psi_R$ correspond to the two two-spinor fields of [the two-spinor Dirac equation](../../relativity-and-mathematical-physics/lorentz-spinors-and-celestial-sphere/two-spinor-dirac-equation.md).
+Here $\gamma_5^2 = I$, $\gamma_5^\dagger = \gamma_5$, $\gamma_5 \gamma^\mu = -\gamma^\mu \gamma_5$, and $P_L, P_R$ are complementary orthogonal projections of rank $2$ with $\gamma^\mu P_L = P_R \gamma^\mu$. For a finite-dimensional complex inner-product space $V$ and a smooth field $\psi : \mathbb{R}^{1,3} \to \mathbb{C}^4 \otimes V$, write $\bar\psi = \psi^\dagger (\gamma^0 \otimes I_V)$, $\psi_L = P_L \psi$, $\psi_R = P_R \psi$, and $\bar\psi_L = \overline{(\psi_L)} = \bar\psi P_R$, $\bar\psi_R = \bar\psi P_L$ (projections acting on the $\mathbb{C}^4$ factor). The components $\psi_L$, $\psi_R$ correspond to the two two-spinor fields of [the two-spinor Dirac equation](../../relativity-and-mathematical-physics/lorentz-spinors-and-celestial-sphere/two-spinor-dirac-equation.md).
 
 **Theorem (as stated in Peskin and Schroeder, §§3.2 and 20.2 (not read; unverified)).**
 
@@ -19,7 +19,7 @@ Then $\gamma_5^2 = I$, $\gamma_5^\dagger = \gamma_5$ and $\gamma_5 \gamma^\mu = 
     $$
 
     so the massless Dirac Lagrangian is the sum of two independent Weyl Lagrangians.
-2. **Mass term:** for $m \in \mathbb{R}$, $m \bar\psi \psi = m (\bar\psi_L \psi_R + \bar\psi_R \psi_L)$, since $\bar\psi_L \psi_L = \bar\psi_R \psi_R = 0$; the mass couples opposite chiralities.
+2. **Mass term:** for $m \in \mathbb{R}$, $m \bar\psi \psi = m (\bar\psi_L \psi_R + \bar\psi_R \psi_L)$ with $\bar\psi_L \psi_L = \bar\psi_R \psi_R = 0$; the mass couples opposite chiralities.
 3. **Gauge invariance:** let $G$ be a compact Lie group with unitary representations $\rho_L$ on $V_L$ and $\rho_R$ on $V_R$, and let $\psi_L$, $\psi_R$ take values in $P_L\mathbb{C}^4 \otimes V_L$ and $P_R\mathbb{C}^4 \otimes V_R$. A gauge transformation is a smooth $g : \mathbb{R}^{1,3} \to G$ acting by $\psi_L \mapsto \rho_L(g) \psi_L$, $\psi_R \mapsto \rho_R(g) \psi_R$.
     - Each kinetic term $\bar\psi_X\, i \gamma^\mu D^X_\mu \psi_X$ ($X = L, R$) with $D^X_\mu = \partial_\mu + d\rho_X(A_\mu)$ is gauge invariant when the $\mathfrak{g}$-valued gauge field transforms by $A_\mu \mapsto g A_\mu g^{-1} - (\partial_\mu g) g^{-1}$.
     - For a linear map $M : V_R \to V_L$, the mass term $\bar\psi_L M \psi_R + \bar\psi_R M^\dagger \psi_L$ is invariant under all gauge transformations if and only if $\rho_L(h) M = M \rho_R(h)$ for every $h \in G$.

@@ -8,13 +8,13 @@ $$
 T[\phi] = \frac12 \int_{\mathbb{R}^d} |\nabla \phi(x)|^2\, dx, \qquad U[\phi] = \int_{\mathbb{R}^d} V(\phi(x))\, dx, \qquad E[\phi] = T[\phi] + U[\phi] \in [0, \infty],
 $$
 
-where $|\nabla\phi|^2 = \sum_{i=1}^d \sum_{A=1}^N (\partial_i \phi^A)^2$. Call $\phi$ of **finite energy** if $E[\phi] < \infty$. For $\lambda > 0$ let $\phi_\lambda(x) = \phi(\lambda x)$; the change of variables $y = \lambda x$ gives
+where $|\nabla\phi|^2 = \sum_{i=1}^d \sum_{A=1}^N (\partial_i \phi^A)^2$. Call $\phi$ of **finite energy** if $E[\phi] < \infty$. For $\lambda > 0$ let $\phi_\lambda(x) = \phi(\lambda x)$; for finite-energy $\phi$,
 
 $$
 T[\phi_\lambda] = \lambda^{2-d}\, T[\phi], \qquad U[\phi_\lambda] = \lambda^{-d}\, U[\phi],
 $$
 
-so $\lambda \mapsto E[\phi_\lambda]$ is differentiable on $(0, \infty)$ for finite-energy $\phi$. Call such $\phi$ **stationary under dilations** if $\frac{d}{d\lambda} E[\phi_\lambda] \big|_{\lambda = 1} = 0$.
+and $\lambda \mapsto E[\phi_\lambda]$ is differentiable on $(0, \infty)$. Call such $\phi$ **stationary under dilations** if $\frac{d}{d\lambda} E[\phi_\lambda] \big|_{\lambda = 1} = 0$.
 
 **Theorem (as stated in Manton and Sutcliffe, Chapter 4 (not read; unverified)).** Let $\phi \in C^1(\mathbb{R}^d; \mathbb{R}^N)$ be of finite energy and stationary under dilations. Then
 
@@ -28,7 +28,7 @@ Consequently:
 2. If $d = 2$, then $U[\phi] = 0$, so $V(\phi(x)) = 0$ for every $x \in \mathbb{R}^2$: $\phi$ takes values in the zero set of $V$ (and is constant when $V$ vanishes only at $0$).
 3. If $d = 1$, then $T[\phi] = U[\phi]$ (equipartition).
 
-The hypothesis holds in particular for every finite-energy $\phi$ that minimizes $E$ among finite-energy $C^1$ fields, since each $\phi_\lambda$ is a competitor. Hence for $d \ge 3$ the only minimizers are constant fields.
+Every finite-energy $C^1$ minimizer of $E$ is stationary under dilations; for $d \ge 3$, every finite-energy $C^1$ minimizer is constant.
 
 ## Depends on
 

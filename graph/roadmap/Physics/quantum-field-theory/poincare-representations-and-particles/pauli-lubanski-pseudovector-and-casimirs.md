@@ -16,7 +16,7 @@ $$
 W^\mu = -\tfrac12\, \varepsilon^{\mu\nu\rho\sigma} M_{\nu\rho} P_\sigma ,
 $$
 
-and the order of $M_{\nu\rho}$ and $P_\sigma$ does not matter, because $\varepsilon^{\mu\nu\rho\sigma} [M_{\nu\rho}, P_\sigma] = 0$.
+where $\varepsilon^{\mu\nu\rho\sigma} [M_{\nu\rho}, P_\sigma] = 0$ (the order of $M_{\nu\rho}$ and $P_\sigma$ is immaterial).
 
 **Theorem (as stated in Maggiore, Chapter 2, and Weinberg, Vol. I, §2.5 (not read; unverified)).** On $\mathcal{D}_G$:
 
@@ -34,7 +34,7 @@ and the order of $M_{\nu\rho}$ and $P_\sigma$ does not matter, because $\varepsi
    - on the massive representation of mass $m > 0$ and spin $s \in \{0, \tfrac12, 1, \tfrac32, \dots\}$, $C_1 = m^2$ and $C_2 = -m^2 s(s+1)$ (as multiples of the identity);
    - on the massless representation of helicity $h \in \tfrac12 \mathbb{Z}$, $C_1 = C_2 = 0$ and $W^\mu = h P^\mu$ for $\mu = 0, 1, 2, 3$.
 
-By items 5 and 6, on the helicity-$h$ representation $\sum_j J^j P^j = h P^0$, so $h$ is the component of angular momentum along the direction of motion.
+On the helicity-$h$ representation, $\sum_j J^j P^j = h P^0$ (helicity as the component of angular momentum along the direction of motion).
 
 ## Depends on
 

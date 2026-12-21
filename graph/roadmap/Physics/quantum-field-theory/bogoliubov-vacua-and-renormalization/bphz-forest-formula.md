@@ -33,7 +33,7 @@ A good breakdown separates:
 - the combinatorics of Feynman graphs, 1PI subgraphs, renormalization parts and forests, with Zimmermann's choice of loop and subgraph momenta;
 - Taylor operators on rational integrands and their composition along nested subgraphs;
 - equivalence of the forest formula with Bogoliubov's recursive $\bar R$-operation;
-- the convergence proof: decomposition of the integration domain into Hepp sectors or Zimmermann's sectors, the effect of the subtractions on the degree of each sector, and an application of Weinberg's power-counting theorem to the subtracted integrand;
+- Hepp and Zimmermann sector decompositions, degree bounds on subtracted sector integrands, and absolute integrability of $R_\Gamma$;
 - the algebraic reformulation: in dimensional regularization with minimal subtraction, the counterterm map is the Birkhoff factorization of the regularized Feynman rules as a character of the [Connes–Kreimer Hopf algebra](connes-kreimer-hopf-algebra-of-feynman-graphs.md), whose antipode recursion reproduces the forest formula.
 
 A good breakdown of this node includes pages for Feynman graph integrands with momentum routing, Taylor subtraction operators, Hepp sectors, and the Birkhoff decomposition of Hopf-algebra characters.

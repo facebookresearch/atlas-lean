@@ -19,7 +19,7 @@ $$
 1. $V \Omega_1 = c\, \Omega_2$ for some $c \in \mathbb{C}$ with $|c| = 1$;
 2. the Wightman functions $\mathcal{W}^{(j)}_n(x_1, \dots, x_n) = \langle \Omega_j, \phi_j(x_1) \cdots \phi_j(x_n) \Omega_j \rangle$ agree for $n \le 4$: $\mathcal{W}^{(2)}_n = \mathcal{W}^{(1)}_n$ as tempered distributions on $(\mathbb{R}^{1,3})^n$, for $n = 1, 2, 3, 4$.
 
-In particular the two-point function of $\phi_2$ is the free two-point function of mass $m$ and its four-point function is the free (Gaussian) one, given by the sum over the three pairings of free two-point functions. Hence, if the two-point or four-point function of $\phi_2$ differs from the free one, no unitary $V$ as above exists: the interaction picture, which posits such a $V$ between the free and the interacting field at a fixed time, is not available in that theory.
+In particular, the two-point function of $\phi_2$ is the free two-point function of mass $m$ and its four-point function is the free (Gaussian) sum over pairings; no unitary $V$ as above exists when the two-point or four-point function of $\phi_2$ differs from the free one.
 
 ## Depends on
 
@@ -38,9 +38,9 @@ In particular the two-point function of $\phi_2$ is the free two-point function 
 A good breakdown separates:
 
 - the free scalar Wightman field of mass $m$ on the Fock space over the positive-frequency one-particle space, with its sharp-time fields and the canonical commutation relations they satisfy;
-- uniqueness of the Euclidean-invariant vector: in a Wightman theory, a vector invariant under all spatial translations is a multiple of the vacuum, which gives item 1;
+- uniqueness of the spatially translation-invariant vector in a Wightman theory (scalar multiples of the vacuum);
 - equality of the equal-time vacuum expectation values $\langle \Omega_j, \phi_j(0, \mathbf{x}_1) \cdots \phi_j(0, \mathbf{x}_n) \Omega_j \rangle$ for all $n$, transported by $V$;
-- the Hall–Wightman argument: for $n \le 4$ the analytic continuations of the Wightman functions (Bargmann–Hall–Wightman) are determined by their values at real equal-time Jost points, because the complex Lorentz invariants of up to four points can be reached from configurations at equal time; this fails for $n \ge 5$.
+- the Hall–Wightman theorem for $n \le 4$: determination of analytic continuations of Wightman functions (Bargmann–Hall–Wightman) by their values at real equal-time Jost points.
 
 A good breakdown of this node includes pages for the free scalar Wightman field with sharp-time restrictions, uniqueness of the spatially translation-invariant vector, and the Hall–Wightman analysis of invariant analytic functions of up to four points.
 

@@ -40,10 +40,10 @@ When $V$ is not Hilbert–Schmidt, the representation $f \mapsto b(f)$ is not un
 
 A good breakdown separates:
 
-- the construction of symmetric and antisymmetric Fock spaces with closed creation and annihilation operators, and the irreducibility of the Fock representation (which gives uniqueness up to a phase);
+- the construction of symmetric and antisymmetric Fock spaces with closed creation and annihilation operators, and the irreducibility of the Fock representation;
 - the Hilbert–Schmidt theory of antilinear operators and the polar and Takagi-type normal forms of $U$ and $V$ for symplectic and orthogonal transformations;
 - the sufficiency direction: the explicit Gaussian vacuum $\exp\big(-\tfrac12 \sum_{m,n} K_{mn}\, a^*(e_m) a^*(e_n)\big)\Omega$, normalized, with $K$ built from $V$ and $U^{-1}$, and its normalizability exactly when $V$ is Hilbert–Schmidt;
-- the necessity direction: the expected number of $a$-particles in a $b$-vacuum equals $\operatorname{Tr}(V^*V)$, which must be finite, together with the fermionic Pfaffian variant;
+- the necessity direction: finiteness of $\operatorname{Tr}(V^*V)$ for a $b$-vacuum in Fock space, together with the fermionic Pfaffian variant;
 - the dichotomy that non-implementable transformations give representations disjoint from the Fock one.
 
 A good breakdown of this node includes pages for Fock spaces with their creation and annihilation operators, and for Hilbert–Schmidt operators on an abstract separable Hilbert space, including antilinear ones.

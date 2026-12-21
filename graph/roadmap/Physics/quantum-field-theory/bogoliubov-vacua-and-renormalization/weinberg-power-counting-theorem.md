@@ -14,8 +14,6 @@ $$
 \omega(S) = \dim S - 2\, n(S).
 $$
 
-Each propagator that depends on $S$ decays like $|s|^{-2}$ as $s \to \infty$ in $S$, and the others are constant along $S$, so $\omega(S)$ is the power-counting degree of $f$ along $S$.
-
 **Theorem (as stated in Itzykson and Zuber, Chapter 8 (not read; unverified)).** If $\omega(S) < 0$ for every nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, then $\int_{\mathbb{R}^{DL}} f(k)\, dk$ converges absolutely.
 
 **Graph form.** Let $\Gamma$ be a connected Feynman graph with internal edges $1, \dots, n$, loop number $L$, positive masses $m_e$, and $\ell_e$ the edge momenta of a momentum routing, so $f = I_\Gamma$ is its Euclidean integrand. Then the hypothesis of the theorem holds if and only if
@@ -38,9 +36,9 @@ None.
 
 A good breakdown separates:
 
-- the asymptotic-coefficient calculus of functions of several variables (Weinberg's classes of functions with prescribed power behaviour along every subspace) and the induction on the dimension of the integration space that proves convergence;
+- Weinberg's asymptotic-coefficient classes of functions with prescribed power behaviour along every subspace, and absolute integrability of functions in those classes;
 - the special case of products of massive Euclidean propagators, where only the high-momentum (ultraviolet) behaviour matters;
-- the reduction of the subspace condition to the subgraph condition: the worst subspaces for a graph are the loop-momentum spaces of its 1PI subgraphs, whose degrees are $D\, L(\gamma) - 2 I(\gamma)$;
+- equivalence of the subspace power-counting condition for a graph integrand with the 1PI subgraph condition $D\, L(\gamma) - 2 I(\gamma) < 0$;
 - Hahn and Zimmermann's elementary proof by sector decomposition, which is the form used in the convergence proof of the forest formula.
 
 A good breakdown of this node includes pages for Feynman graph integrands with momentum routing and for the asymptotic classes of functions on which Weinberg's induction runs.

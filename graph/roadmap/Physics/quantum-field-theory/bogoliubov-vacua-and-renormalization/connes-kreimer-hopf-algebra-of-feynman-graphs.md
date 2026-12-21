@@ -15,7 +15,7 @@ $$
 where the sum runs over all proper admissible subgraphs $\gamma = \gamma_1 \cup \cdots \cup \gamma_r \subsetneq \Gamma$ and all admissible external-structure multi-indices $i$, with $\gamma_{(i)}$ read as the product of its components in $\mathcal{H}$. Then:
 
 1. $(\mathcal{H}, \Delta, \varepsilon)$ is a graded, connected, commutative bialgebra: $\Delta$ is coassociative, $\varepsilon$ is a counit, $\Delta$ preserves the loop grading, and the degree-$0$ part is $\mathbb{C} \cdot 1$.
-2. Hence $(\mathcal{H}, \Delta)$ is a Hopf algebra (Theorem 1), whose antipode $S$ is the algebra homomorphism determined recursively on 1PI generators by equations (35)–(37):
+2. $(\mathcal{H}, \Delta)$ is a Hopf algebra (Theorem 1), whose antipode $S$ is the algebra homomorphism determined recursively on 1PI generators by equations (35)–(37):
 
     $$
     S(\Gamma) = -\Gamma - \sum_{\gamma,\, i} S(\gamma_{(i)})\, \Gamma/\gamma_{(i)} ,
