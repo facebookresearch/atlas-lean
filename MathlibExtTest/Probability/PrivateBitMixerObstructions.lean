@@ -13,7 +13,9 @@ import Mathlib.Tactic
 
 /-! # One-parameter affine calibration of finitely many real pairs
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. Vadhan defines statistical extraction error and seeded extraction. The private selector is sampled independently and not revealed; the finite simultaneous bias certificate is not a strong extractor assertion. -/
+Source: Mikhail Lavrov, *Lecture 20: Fourier–Motzkin Elimination*, Math 482: Linear Programming,
+University of Illinois at Urbana-Champaign, March 13, 2020, §2.1 (pp. 1–2),
+<https://misha.fish/archive/docs/482-spring-2020/lecture20.pdf>. -/
 
 open MathlibExt.Probability.PrivateBitMixerObstructions
 namespace PrivateBitMixerObstructionsTest

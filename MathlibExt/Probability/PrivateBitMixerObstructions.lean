@@ -16,10 +16,11 @@ import Mathlib.Tactic
 /-!
 # One-parameter affine calibration of finitely many real pairs
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. Vadhan defines
-statistical extraction error and seeded extraction. The private selector is sampled independently
-and not revealed; the finite simultaneous bias certificate is not a strong extractor assertion.
+The feasibility criterion is one-variable Fourier–Motzkin elimination.
+
+Source: Mikhail Lavrov, *Lecture 20: Fourier–Motzkin Elimination*, Math 482: Linear Programming,
+University of Illinois at Urbana-Champaign, March 13, 2020, §2.1 (pp. 1–2),
+<https://misha.fish/archive/docs/482-spring-2020/lecture20.pdf>.
 -/
 
 @[expose] public section
@@ -29,10 +30,7 @@ variable {I : Type*} [Finite I]
 
 /-- **Affine combination of two reals.** The value $(1-t)a+tb$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. Vadhan defines
-statistical distance and seeded extraction. This private two-rule mixture is assessed only by its
-marginal output law. -/
+Defined here. -/
 def mix (a b t : ℝ) := (1-t)*a+t*b
 
 private theorem interval (c d : I → ℝ) (ε : ℝ) :
@@ -84,10 +82,12 @@ holds at $t=0$ or at $t=1$, and $c_ud_v-c_vd_u\le\varepsilon(d_v-d_u)$ whenever 
 comparisons are cross-multiplied, so zero slopes need no division, and the two tested
 constraints may come from the same pair.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. The book defines
-extraction against a source class. The simultaneous affine feasibility certificate concerns two
-fixed rules and one unrevealed selector, with no independence required between rules. -/
+This is one-variable Fourier–Motzkin elimination: a value exists iff every lower bound is at
+most every upper bound.
+
+Source: Mikhail Lavrov, *Lecture 20: Fourier–Motzkin Elimination*, Math 482: Linear Programming,
+University of Illinois at Urbana-Champaign, March 13, 2020, §2.1 (pp. 1–2),
+<https://misha.fish/archive/docs/482-spring-2020/lecture20.pdf>. -/
 theorem calibrate (a b : I → ℝ) (ε : ℝ) :
     let sign := fun (h : Bool) (v : ℝ) ↦ if h then v else -v
     let c := fun u : I × Bool ↦ sign u.2 (a u.1)
