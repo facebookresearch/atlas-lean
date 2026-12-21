@@ -30,4 +30,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=234), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.3.4, (6.3.10) and the description of the confocal level curves, printed p. 224, for the elliptic coordinates and their confocal ellipses. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=234), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.3.4, (6.3.10) and the description of the confocal level curves, printed p. 224, for the elliptic coordinates and their confocal ellipses.
+
+- M. Younsi and T. Ransford, *Computation of analytic capacity and applications to the subadditivity problem*, Comput. Methods Funct. Theory 13 (2013), 337–382, §2, p. 3 of arXiv:1209.3326v2. The normalized extremal function exists and is unique on the unbounded complementary component for positive capacity; for a connected compact set of positive capacity it is the normalized conformal map to the disk. In particular a segment has capacity one quarter of its length. The mapping property of the explicit exterior coordinate for the ellipse and the resulting half-sum of the semiaxes are derived here.
