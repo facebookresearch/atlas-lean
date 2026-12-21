@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/convex-feasible.md"}], "id": "af_d121fd6ff3f21a73c28d0e15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.RateNetwork.convex_feasible"}}]}

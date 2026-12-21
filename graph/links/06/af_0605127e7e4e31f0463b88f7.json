@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-locality/coind-restrict-smul.md"}], "id": "af_0605127e7e4e31f0463b88f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.coindRestrict_smul"}}]}

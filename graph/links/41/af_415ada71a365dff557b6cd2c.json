@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-eilenberg-moore/em-postcomp-action-app.md"}], "id": "af_415ada71a365dff557b6cd2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.emPostcomp_action_app"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/enzyme-inhibition-mechanisms/mixed-prod.md"}], "id": "af_b83cbbfe47d09ba59d89cf8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MixedInhibitionWanted.mixedProd"}}]}

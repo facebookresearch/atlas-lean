@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/lucas-sequences-primitive-divisors/lucas-sequences/lucas-number-add-one-eq-fib-add-fib.md"}], "id": "af_a14e11ca0f2cc934f0323877", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasNumber_add_one_eq_fib_add_fib"}}]}

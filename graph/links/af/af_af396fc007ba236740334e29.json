@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/purification-overlap-and-the-bhattacharyya-coeff/purification-overlap-le.md"}], "id": "af_af396fc007ba236740334e29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PurificationOverlap.purification_overlap_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/empirical-bayes-batch-effect-adjustment/adjust-update-affine.md"}], "id": "af_3c893f28b2948e27f88aa734", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ComBat.adjust_update_affine"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-01/sat-dec-mem-np-of-is-poly-time.md"}], "id": "af_d86b94fff1e61871caebffc7", "object": [{"location": {"declaration": "Cslib.CookLevin.satDec_mem_NP_of_isPolyTime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/finite-real-wishart-matrices/matrix-law.md"}], "id": "af_7d9ee0c2e234aa933111cfc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Wishart.matrixLaw"}}]}

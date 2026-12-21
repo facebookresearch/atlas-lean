@@ -12,12 +12,12 @@ Isometric conjugation preserves spectra and maps kernels to kernels within the r
 ## Depends on
 
 - [Support inclusion and Umegaki relative entropy](umegaki-relative-entropy.md)
-- [Finite-family Kraus linear map](../../../Analysis/not-yet-classified/kraus/kraus-linear-map.md)
+- [Finite-family Kraus linear map](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/kraus/kraus-linear-map.md)
 
 ## Proof depends on
 
 - [Monotonicity of quantum relative entropy under partial trace](relative-entropy-partial-trace-monotonicity.md)
-- [Stinespring dilation theorem](../../../Analysis/operator-algebras/stinespring-dilation.md)
+- [Stinespring dilation theorem](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/stinespring-dilation.md)
 
 ## Sources
 

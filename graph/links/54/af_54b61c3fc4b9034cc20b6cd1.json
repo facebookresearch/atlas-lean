@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-tensor-affine-families/affine-product.md"}], "id": "af_54b61c3fc4b9034cc20b6cd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedTensorAffineFamilies.affineProduct"}}]}

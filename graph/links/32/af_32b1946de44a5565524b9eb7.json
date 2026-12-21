@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/prophet-and-secretary-stopping-rules/iid-quantile-acceptance-set.md"}], "id": "af_32b1946de44a5565524b9eb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.iidQuantileAcceptanceSet"}}]}

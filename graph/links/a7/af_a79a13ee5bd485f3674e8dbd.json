@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/configuration-spaces-for-motion-planning/planar-placement.md"}], "id": "af_a79a13ee5bd485f3674e8dbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.planarPlacement"}}]}

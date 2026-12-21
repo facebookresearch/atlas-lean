@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/maximum-subarray-problem/max-subarray-sum-ret-eq-some-iff.md"}], "id": "af_81c86ad1f44ac2ad73efaa99", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.maxSubarraySum_ret_eq_some_iff"}}]}

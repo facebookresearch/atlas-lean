@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/wright-fisher-markov-chain/wright-fisher-kernels/nonlinear-step.md"}], "id": "af_dd7b581044c2418bc342a8fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.WrightFisherKernel.nonlinearStep"}}]}

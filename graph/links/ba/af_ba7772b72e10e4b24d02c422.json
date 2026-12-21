@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/vehicle-and-routing-scheduling/feasible-pair.md"}], "id": "af_ba7772b72e10e4b24d02c422", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MultipleDepotVehicleScheduling.FeasiblePair"}}]}

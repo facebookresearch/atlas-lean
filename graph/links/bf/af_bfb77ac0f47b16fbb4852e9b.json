@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/determinant-inequalities/fischer-s-determinant-inequality/det-le-det-of-pos-semidef-le.md"}], "id": "af_bfb77ac0f47b16fbb4852e9b", "object": [{"location": {"declaration": "Matrix.det_le_det_of_posSemidef_le"}}]}

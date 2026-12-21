@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/hopf-ker/hopf-ker-val.md"}], "id": "af_8b247db5540439fc779de443", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.HopfKerHopf.hopfKerVal"}}]}

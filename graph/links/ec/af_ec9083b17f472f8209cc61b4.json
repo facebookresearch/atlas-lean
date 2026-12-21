@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/function-unit/source-pre-unit-adjoint.md"}], "id": "af_ec9083b17f472f8209cc61b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctionUnitAdjunction.sourcePre_unit_adjoint"}}]}

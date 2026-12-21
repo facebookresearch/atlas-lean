@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/uniform-deviation.md"}], "id": "af_6c7c20bc41824700c4ea4ed0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.UniformLawsWanted.uniformDeviation"}}]}

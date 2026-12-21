@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-groups/proper-and-properly-discontinuous-group-actions/tfae-proper-smul.md"}], "id": "af_2797ed44c3f6703da39f75c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.tfae_properSMul"}}]}

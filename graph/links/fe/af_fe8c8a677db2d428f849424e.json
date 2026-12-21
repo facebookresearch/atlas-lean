@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/autotetraploid-pair-ancestry/transition-matrix.md"}], "id": "af_fe8c8a677db2d428f849424e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.AutotetraploidPair.transitionMatrix"}}]}

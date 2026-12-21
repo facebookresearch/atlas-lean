@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/extensions-and-closure/nat-degree-aeval-symm-minpoly-adjoin-coe.md"}], "id": "af_9149605e993beb9e88d741b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.natDegree_aeval_symm_minpoly_adjoin_coeff_le_of_transcendental"}}]}

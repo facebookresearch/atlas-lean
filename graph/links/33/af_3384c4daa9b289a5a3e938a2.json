@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/self-convolutions-of-m-step-fibonacci-numbers/fib-walk-counts-even-length-eq.md"}], "id": "af_3384c4daa9b289a5a3e938a2", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Recurrences.HigherFibonacciWalksWanted.fibWalkCounts_even_length_eq"}}]}

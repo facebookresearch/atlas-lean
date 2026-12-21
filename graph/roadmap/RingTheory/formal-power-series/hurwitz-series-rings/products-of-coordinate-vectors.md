@@ -16,7 +16,7 @@ The binomial coefficient acts through its image in $A$.
 
 ## Proof depends on
 
-- [Integration by prepending zero in the Hurwitz algebra](integration-by-prepending-zero.md)
+- [Integration by prepending zero in the Hurwitz algebra](weight-zero-integration.md)
 - [Pascal's rule for binomial coefficients](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md)
 - [Coefficients of the binomial product](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/coeff-binomial-product.md)
 
