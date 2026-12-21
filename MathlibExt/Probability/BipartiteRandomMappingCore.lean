@@ -48,11 +48,9 @@ The exact connected masses become a Riemann sum on this scale. A Gaussian bound 
 the step functions permits integration on the entire half-line, giving the constant
 $\sqrt{\pi/2}$ and the conditional half-normal law.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[Exercise 21.3.12, printed p. 489](https://www.math.cmu.edu/~af1p/Book.pdf#page=499), for
-the model and bipartite Burtin–Ross problem;
-[Lemma 21.7](https://www.math.cmu.edu/~af1p/Book.pdf#page=495)
-is its one-type analogue. The rectangular core laws and limits are derived here.
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, authors' version of 1 September
+2025, Exercise 17.3.13, p. 376, for the model and bipartite Burtin–Ross problem; Lemma 17.7 is its
+one-type analogue. The rectangular core laws and limits are derived here.
 -/
 
 noncomputable section
@@ -61,7 +59,7 @@ namespace MathlibExt.Probability.BipartiteRandomMappingCore
 
 /-- **A two-map outcome.** One function is sampled in each direction.
 
-Source: Frieze–Karoński [Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: Frieze–Karoński (authors' version of 1 September 2025) Exercise 17.3.13. -/
 public abbrev Draw (L R : Type*) := (L → R) × (R → L)
 
 private def H {L R} (p : Draw L R) := p.2 ∘ p.1
@@ -74,7 +72,7 @@ open scoped Classical in
 labels carried bijectively onto themselves by a two-step turn inside the specified
 sides. A mutual pair is a directed cycle even if it gives only one undirected edge.
 
-Source: Frieze–Karoński [Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499)
+Source: Frieze–Karoński (authors' version of 1 September 2025) Exercise 17.3.13
 for the bipartite mapping model and the acyclicity question. -/
 public def leftCore {L R : Type*} [DecidableEq L] (p : Draw L R) (A : Finset L)
     (B : Finset R) := (A.powerset.filter (Good p A B)).biUnion id
@@ -139,8 +137,8 @@ private lemma injFirst {L R} [DecidableEq L] {p : Draw L R} {A B C} (h : Good p 
 set; the second map carries it back. Thus periodic labels occur equally on both sides.
 
 Source: derived here for the
-[Exercise 21.3.12 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=499)
-of Frieze–Karoński. -/
+Exercise 17.3.13 model
+of Frieze–Karoński (authors' version of 1 September 2025). -/
 public def rightCore {L R} [DecidableEq L] [DecidableEq R] (p : Draw L R) (A : Finset L)
     (B : Finset R) := (leftCore p A B).image p.1
 
@@ -560,7 +558,7 @@ private lemma core_period {L R} [DecidableEq L] (p : Draw L R) (A B x) : x ∈ l
 its image on the other side. Weak connectivity is reachability in this graph, not
 connectedness of the graph induced solely by the cyclic labels.
 
-Source: Frieze–Karoński [Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499)
+Source: Frieze–Karoński (authors' version of 1 September 2025) Exercise 17.3.13
 for the two-type mapping model. -/
 @[expose] public def graph {L R : Type*} (p : Draw L R) :=
     SimpleGraph.fromRel (fun x y : L ⊕ R ↦ Sum.elim (Sum.inr ∘ p.1) (Sum.inl ∘ p.2) x = y)
@@ -825,8 +823,8 @@ private lemma joint_exact {m n} (mm : 0 < m) (nn : 0 < n) {k} (kk : 0 < k) :
 /-- **Effective scale for the two birthdays.** The inverse squared scale adds the
 collision rates $1/m$ and $1/n$, even for very different side sizes.
 
-Source: derived here for Frieze–Karoński's
-[Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived here for Frieze–Karoński's (authors' version of 1 September 2025)
+Exercise 17.3.13. -/
 public def scale (m n : ℕ) := Real.sqrt ((m : ℝ) * n / (m + n : ℝ))
 
 private lemma spos {m n} (mm : 0 < m) (nn : 0 < n) : 0 < scale m n := by
@@ -1239,15 +1237,15 @@ private lemma scaled_tail_lim {M N : ℕ → ℕ} (mi : Tendsto M atTop atTop)
 /-- **Uniform two-map law.** All ordered pairs of functions between the fixed
 sides are equally likely. In particular, the two-step map is not sampled uniformly.
 
-Source: Frieze–Karoński [Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: Frieze–Karoński (authors' version of 1 September 2025) Exercise 17.3.13. -/
 public def probability {m n : ℕ} (P : ((Fin m → Fin n) × (Fin n → Fin m)) → Prop) := pr P
 
 /-- **Directed-cycle test.** Starting from a left label, completing a positive
 number of two-step turns inside the rectangle is precisely membership in its core.
 All the intervening right labels, not just the left return locations, are tested.
 
-Source: derived for the Frieze–Karoński
-[Exercise 21.3.12 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived for the Frieze–Karoński (authors' version of 1 September 2025)
+Exercise 17.3.13 model. -/
 public theorem mem_leftCore {L R} [DecidableEq L] (p : Draw L R) (A : Finset L)
     (B : Finset R) (x : L) :
     x ∈ leftCore p A B ↔ ∃ t : ℕ, 0 < t ∧ (p.2 ∘ p.1)^[t] x = x ∧
@@ -1270,8 +1268,8 @@ private lemma swap_good {L R} [DecidableEq L] [DecidableEq R] (p : Draw L R) {A 
 /-- **Cores on the two sides.** The right image is the left core of the reversed
 pair in the transposed rectangle. There are exactly as many cyclic labels of each type.
 
-Source: derived here for Frieze–Karoński
-[Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+Exercise 17.3.13. -/
 public theorem right_core_eq {L R} [DecidableEq L] [DecidableEq R] (p : Draw L R)
     (A : Finset L) (B : Finset R) : rightCore p A B = leftCore p.swap B A ∧
       (rightCore p A B).card = (leftCore p A B).card := by
@@ -1287,9 +1285,9 @@ public theorem right_core_eq {L R} [DecidableEq L] [DecidableEq R] (p : Draw L R
 of having no directed cycle is $1-ab/(mn)$. In particular a mutual pair is forbidden,
 although forgetting orientation merges its arcs into one undirected edge.
 
-Source: Frieze–Karoński [Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499),
+Source: Frieze–Karoński (authors' version of 1 September 2025) Exercise 17.3.13,
 which asks for the bipartite extension of
-[Lemma 21.7](https://www.math.cmu.edu/~af1p/Book.pdf#page=495).
+Lemma 17.7.
 The explicit rectangular formula and its proof are given here. -/
 public theorem rectangle_acyclic {m n : ℕ} (mm : 0 < m) (nn : 0 < n) (A : Finset (Fin m))
     (B : Finset (Fin n)) : probability (fun p ↦ leftCore p A B = ∅) = 1 - (A.card : ℝ) * B.card /
@@ -1298,8 +1296,8 @@ public theorem rectangle_acyclic {m n : ℕ} (mm : 0 < m) (nn : 0 < n) (A : Fins
 /-- **Core-size survival.** For $K$ cyclic labels on each side, the two falling
 factorials give $P(K\ge k)$. The formula applies to $k=0$ and vanishes beyond the smaller side.
 
-Source: derived here for Frieze–Karoński's
-[Exercise 21.3.12 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived here for Frieze–Karoński's (authors' version of 1 September 2025)
+Exercise 17.3.13 model. -/
 public theorem core_tail {m n} (mm : 0 < m) (nn : 0 < n) (k : ℕ) :
     probability (fun p : Draw (Fin m) (Fin n) ↦ k ≤ (leftCore p univ univ).card) =
     (m.descFactorial k : ℝ) * (n.descFactorial k : ℝ) / ((m : ℝ) * n) ^ k := cut_law mm nn k
@@ -1308,8 +1306,8 @@ public theorem core_tail {m n} (mm : 0 < m) (nn : 0 < n) (k : ℕ) :
 two cyclic left labels communicate in the undirected graph exactly when they lie in
 the same cycle of the composed permutation. Every label reaches such a cyclic label.
 
-Source: derived here for Frieze–Karoński
-[Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+Exercise 17.3.13. -/
 public theorem component_cycles {L R} [Fintype L] [Fintype R] [DecidableEq L] (p : Draw L R)
     {D : Finset R} (e : leftCore p univ univ ≃ D) (u : D ≃ leftCore p univ univ)
     (f : ∀ x : leftCore p univ univ, p.1 x = (e x).val) (g : ∀ y : D, p.2 y = (u y).val) :
@@ -1342,8 +1340,8 @@ the alternating cyclic restrictions form a uniform pair of independent bijection
 The denominator is $(k!)^2$, and the test on the pair is arbitrary.
 
 Source: derived here for the
-[Exercise 21.3.12 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=499)
-of Frieze–Karoński. -/
+Exercise 17.3.13 model
+of Frieze–Karoński (authors' version of 1 September 2025). -/
 public theorem conditional_restrictions {m n} (mm : 0 < m) (nn : 0 < n) (C : Finset (Fin m))
     (D : Finset (Fin n)) (pos : 0 < C.card) (sz : C.card = D.card) (P : (C ≃ D) × (D ≃ C) → Prop) :
     probability (fun p : Draw (Fin m) (Fin n) ↦ leftCore p univ univ = C ∧
@@ -1392,9 +1390,9 @@ public theorem conditional_restrictions {m n} (mm : 0 < m) (nn : 0 < n) (C : Fin
 /-- **Connectivity given the core size.** Exactly one in $k$ permutations of
 the cyclic left labels consists of a single cycle, including the case $k=1$.
 
-Source: derived here for Frieze–Karoński
-[Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499);
-[Theorem 21.5](https://www.math.cmu.edu/~af1p/Book.pdf#page=493) is the one-type comparison. -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+Exercise 17.3.13;
+Theorem 17.5 is the one-type comparison. -/
 public theorem connected_given_size {m n k} (mm : 0 < m) (nn : 0 < n) (kk : 0 < k)
     (km : k ≤ m) (kn : k ≤ n) :
     probability (fun p : Draw (Fin m) (Fin n) ↦
@@ -1431,9 +1429,9 @@ private lemma conn0 {m n} (mm : 0 < m) :
 core sizes. Each size contributes its probability divided by that size; expanding the difference
 of successive core-size survival probabilities gives the displayed sum.
 
-Source: derived for Frieze–Karoński's
-[Exercise 21.3.12 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=499);
-[Theorem 21.5](https://www.math.cmu.edu/~af1p/Book.pdf#page=493) treats one type. -/
+Source: derived for Frieze–Karoński's (authors' version of 1 September 2025)
+Exercise 17.3.13 model;
+Theorem 17.5 treats one type. -/
 public theorem connectivity_sum {m n} (mm : 0 < m) (nn : 0 < n) :
     probability (fun p : Draw (Fin m) (Fin n) ↦ (graph p).Connected) = ∑ i ∈ range (min m n),
     let k := i + 1
@@ -1463,8 +1461,8 @@ private lemma event_grid {m n} (mm : 0 < m) (nn : 0 < n) (x : ℝ) (hx : 0 ≤
 labels on either side divided by the effective scale has survival $e^{-x^2/2}$.
 No convergence of the aspect ratio is assumed.
 
-Source: this rectangular limit is derived here for Frieze–Karoński
-[Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: this rectangular limit is derived here for Frieze–Karoński (authors' version of 1 September
+2025) Exercise 17.3.13. -/
 public theorem core_rayleigh (M N : ℕ → ℕ) (mi : Tendsto M atTop atTop) (ni : Tendsto N atTop atTop)
     (x : ℝ) (hx : 0 ≤ x) :
     Tendsto (fun i ↦ probability (fun p : Draw (Fin (M i)) (Fin (N i)) ↦
@@ -1504,7 +1502,7 @@ connectivity probability is asymptotic to $\sqrt{\pi/2}/s$, including arbitraril
 unbalanced growing sides.
 
 Source: the two-type constant is derived here for the uniform bipartite maps of
-Frieze–Karoński [Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Frieze–Karoński (authors' version of 1 September 2025) Exercise 17.3.13. -/
 public theorem connectivity_limit (M N : ℕ → ℕ) (mi : Tendsto M atTop atTop)
     (ni : Tendsto N atTop atTop) :
     Tendsto (fun i ↦ scale (M i) (N i) *
@@ -1522,8 +1520,8 @@ weights each core size by its reciprocal. The conditional survival limit is the
 Gaussian tail from $x$ to infinity divided by its half-line integral, written with
 the integration origin translated to $x$.
 
-Source: the conditional limit is derived here for Frieze–Karoński
-[Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: the conditional limit is derived here for Frieze–Karoński (authors' version of 1 September
+2025) Exercise 17.3.13. -/
 public theorem connected_core_halfNormal (M N : ℕ → ℕ) (mi : Tendsto M atTop atTop)
     (ni : Tendsto N atTop atTop) (x : ℝ) (hx : 0 ≤ x) :
     Tendsto (fun i ↦ probability (fun p : Draw (Fin (M i)) (Fin (N i)) ↦
@@ -1544,8 +1542,8 @@ public theorem connected_core_halfNormal (M N : ℕ → ℕ) (mi : Tendsto M atT
 core iff it lies in a left subset permuted by the two-step return map and using only
 allowed right labels. This tests actual cycles without deciding an unbounded return time.
 
-Source: derived here for Frieze–Karoński's
-[Exercise 21.3.12 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived here for Frieze–Karoński's (authors' version of 1 September 2025)
+Exercise 17.3.13 model. -/
 public theorem mem_core_set {L R} [DecidableEq L] (p : Draw L R) (A : Finset L) (B : Finset R)
     (x : L) : x ∈ leftCore p A B ↔ ∃ C ∈ A.powerset, x ∈ C ∧ (∀ v ∈ C, p.1 v ∈ B) ∧
     C.image (p.2 ∘ p.1) = C := by
@@ -1561,8 +1559,8 @@ public theorem mem_core_set {L R} [DecidableEq L] (p : Draw L R) (A : Finset L) 
 Membership in a union of weak components is unchanged by a two-step turn. Both the
 empty and full subsets must be excluded when searching for a separating cut.
 
-Source: derived here for Frieze–Karoński
-[Exercise 21.3.12](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+Exercise 17.3.13. -/
 public theorem connected_iff_no_cut {L R} [Fintype L] [Nonempty L] (p : Draw L R) :
     (graph p).Connected ↔ ¬ ∃ C : Finset L, C.Nonempty ∧ C ≠ univ ∧
       ∀ v, p.2 (p.1 v) ∈ C ↔ v ∈ C := by
@@ -1599,8 +1597,8 @@ public theorem connected_iff_no_cut {L R} [Fintype L] [Nonempty L] (p : Draw L R
 one full two-step turn on the left has its uniform permutation probability. The
 one-step bijection in each direction is not itself an endofunction on the left.
 
-Source: derived here for Frieze–Karoński's
-[Exercise 21.3.12 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+Source: derived here for Frieze–Karoński's (authors' version of 1 September 2025)
+Exercise 17.3.13 model. -/
 public theorem conditional_return {m n} (mm : 0 < m) (nn : 0 < n) (C : Finset (Fin m))
     (D : Finset (Fin n)) (pos : 0 < C.card) (sz : C.card = D.card) (P : Perm C → Prop) :
     probability (fun p : Draw (Fin m) (Fin n) ↦ leftCore p univ univ = C ∧
