@@ -22,7 +22,7 @@ public def period (a d k : ℕ) : Prop := 0<k ∧ ∃ c:ℕ,c<10^k ∧ a*(10^k-1
 public def least (a d : ℕ) : Prop := period a d 12 ∧ ∀ k:Fin 12,0<k.val → ¬period a d k.val
 public def block (a d : ℕ) := a*repunit/d
 public def midy (a d : ℕ) := block a d/radix+block a d%radix=radix-1
-private lemma periodIff {a d k : ℕ} (_ha : 0 < a) (hd : a < d) (hk : 0 < k)
+private lemma periodIff {a d k : ℕ} (hd : a < d) (hk : 0 < k)
     (co : a.Coprime d) : period a d k
     ↔ d∣10^k-1 := by
   constructor
@@ -36,10 +36,10 @@ private lemma leastIff {a d : ℕ} (ha : 0 < a) (hd : a < d)
     (co : a.Coprime d) : least a d ↔ exact12 d := by
   unfold least exact12 repunit; constructor
   · rintro ⟨z,h⟩
-    exact ⟨by omega,(periodIff ha hd (by decide) co).mp z,fun k hk => mt (periodIff ha hd hk
+    exact ⟨by omega,(periodIff hd (by decide) co).mp z,fun k hk => mt (periodIff hd hk
       co).mpr (h k hk)⟩
   · rintro ⟨_,z,h⟩
-    exact ⟨(periodIff ha hd (by decide) co).mpr z,fun k hk => mt (periodIff ha hd hk co).mp
+    exact ⟨(periodIff hd (by decide) co).mpr z,fun k hk => mt (periodIff hd hk co).mp
       (h k hk)⟩
 private lemma halves {a d : ℕ} (ha : 0 < a) (hd : a < d)
     (co : a.Coprime d) (h : exact12 d) : midy a d ↔
@@ -105,7 +105,7 @@ private lemma exactIff (d : ℕ) : exact12 d ↔ d ∈ denoms := by
 private lemma comp (d : ℕ)
     (h : d ∈ denoms) : (d ∣ radix + 1 ↔ d = 9901 ∨ d = 1000001) ∧ 707 ≤ d ∧ d ≤ repunit := by
   exact (by decide +kernel : ∀ d∈denoms,(d∣radix+1 ↔ d=9901 ∨ d=1000001) ∧ 707≤d ∧ d≤repunit) d h
-private lemma expansion {a d : ℕ} (ha : 0 < a) (hd : a < d) (_co : a.Coprime d) (h : d ∈ denoms) :
+private lemma expansion {a d : ℕ} (ha : 0 < a) (hd : a < d) (h : d ∈ denoms) :
     HasSum (fun j:ℕ => (block a d:ℝ)*(10:ℝ)^(-(12*(j+1):ℤ))) ((a:ℝ)/d) := by
   have eb : block a d*d=a*repunit := Nat.div_mul_cancel (dvd_mul_of_dvd_right
     ((exactIff d).mpr h).2.1 a)
@@ -144,5 +144,5 @@ public theorem twelve_digit_decimal_periods_and_complementary_half_periods :
   refine ⟨fun a d ha hd co => (leastIff ha hd co).trans (exactIff d),by decide +kernel,
     by decide +kernel,by decide +kernel,fun d hd => (comp d hd).2,?_⟩
   intro d h a ha hd co
-  exact ⟨expansion ha hd co h,(halves ha hd co ((exactIff d).mpr h)).trans (comp d h).1⟩
+  exact ⟨expansion ha hd h,(halves ha hd co ((exactIff d).mpr h)).trans (comp d h).1⟩
 end MetaMathlibExt
