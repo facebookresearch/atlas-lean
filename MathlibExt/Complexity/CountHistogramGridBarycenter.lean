@@ -31,7 +31,7 @@ its ticket at rank $l$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, uses laws of bit counts. The grid-constrained
-squared-transport barycenter formula and its regret decomposition are proved here. -/
+squared-transport barycenter formula is proved here. -/
 theorem count_histogram_grid_barycenter {I : Type*} [Fintype I] (k : ℕ)
     (w : I → ℝ) (pos : ∀ i, 0 < w i) (unit : ∑ i, w i = 1)
     (a : I → Fin (k + 1) → ℝ) (sorted : ∀ i, Monotone (a i)) :
