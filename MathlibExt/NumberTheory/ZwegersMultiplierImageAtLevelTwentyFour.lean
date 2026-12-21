@@ -1227,7 +1227,7 @@ exponents $a\equiv b\equiv c\pmod6$. All 24 scalars occur, giving 96 projective 
 Orders $1,2,3,4,6,8,12,24$ occur $1,31,98,128,158,352,448,1088$ times. This is a
 statement about the constant matrices, not a new analytic transformation law.
 
-Source: Ken Ono, *The Last Words of a Genius*,
+Source: Ken Ono, *The Last Words of a Genius*, Notices of the AMS 57 (2010), no. 11, 1410–1419,
 [Zwegers’s Thesis, transformation matrices following eq. (1.8), p. 1414](https://uva.theopenscholar.com/files/ken-ono/files/127_7.pdf#page=5). -/
 public theorem the_finite_matrix_group_of_the_third_order_mock_theta_multipliers :
     ∀ (z:ℂ),IsPrimitiveRoot z 24 → (∀ a b:M,mat z (times a b)=mat z a*mat z b) ∧
