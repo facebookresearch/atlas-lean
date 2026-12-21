@@ -38,7 +38,12 @@ Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 Ja
 draft, §7.4.2, expected versus worst-case time, p. 124,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The section motivates stopping a
 machine at a time cutoff; it does not contain the fallback-coin error model, the clipped
-equalizer or its optimality. -/
+equalizer or its optimality. Read the two fallback answers as the pure strategies of a
+$2\times2$ zero-sum game against the two input classes. The equalizing principle is in
+A. R. Karlin and Y. Peres, *Game Theory, Alive*, authors' draft of 13 December 2016, §2.4.2
+"Equalizing payoffs", p. 39: when both optimal strategies are fully mixed, each makes the
+opponent's two pure payoffs equal; their Exercise 2.b says that every $2\times2$ game has an
+optimal pair that is either pure or fully mixed. The clipped closed formula is derived here. -/
 def bias (a b s t : ℚ) := if b+t≤a then 0 else if a+s≤b then 1 else (b+t-a)/(s+t)
 
 /-- **The clipped equalizer attains minimum worst-class error and tests every target risk.**
@@ -51,7 +56,11 @@ Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 Ja
 draft, §7.4.2, expected versus worst-case time, p. 124,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The section motivates stopping a
 machine at a time cutoff; it does not contain the fallback-coin error model, the clipped
-equalizer or its optimality. -/
+equalizer or its optimality. Read the two fallback answers as the pure strategies of a
+$2\times2$ zero-sum game against the two input classes. A. R. Karlin and Y. Peres, *Game Theory,
+Alive*, authors' draft of 13 December 2016, Proposition 2.5.3, pp. 43–44, characterize optimal
+strategies by equal payoffs on the actions used together with inequalities on the unused ones.
+The optimality of this clipped equalizer and the target test are derived here. -/
 theorem optimal (a b s t : ℚ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     let q := bias a b s t
     q ∈ Set.Icc (0:ℚ) 1 ∧ (∀ p ∈ Set.Icc (0:ℚ) 1, risk a b s t q≤risk a b s t p) ∧
