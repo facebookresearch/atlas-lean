@@ -25,6 +25,8 @@ The starting index may depend on the requested accuracy, but it must work for th
 - [Limits along subsequences](subsequence-convergence.md)
 - [Convergence criterion for monotone real sequences](monotone-convergence.md)
 - [Limit superior and limit inferior of a bounded real sequence](limsup-liminf.md)
+- [Least upper bounds under inclusion](least-upper-bounds-under-inclusion.md) — comparison of tail suprema.
+- [Greatest lower bounds under inclusion](greatest-lower-bounds-under-inclusion.md) — comparison of tail infima.
 - [Existence of the limit superior and limit inferior](limsup-liminf-existence.md)
 - [Subsequences attaining the limit superior and limit inferior](limsup-liminf-subsequences.md)
 - [Convergence criterion using the limit superior and limit inferior](limsup-liminf-convergence.md)
