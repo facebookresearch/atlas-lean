@@ -61,8 +61,7 @@ weights, pair a row score with its resampled value in the row-mass inner product
 is the column-weighted sum of squared conditional means. Its shortfall from initial energy
 is exactly the within-column squared error. Thus the form vanishes precisely when every
 positive-mass column has zero mean; there is no dissipation precisely when all incident
-positive-weight rows take the conditional mean on each column. On positive-mass rows these
-bounds in particular put every real eigenvalue of the sweep between zero and one.
+positive-weight rows take the conditional mean on each column.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite transition rows, pp. 35–37; §4.1.2, spectral expansion, pp. 84–85. Vadhan uses
