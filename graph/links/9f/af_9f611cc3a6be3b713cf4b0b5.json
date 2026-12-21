@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/integral-abs-right-slope-le.md"}], "id": "af_9f611cc3a6be3b713cf4b0b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_abs_rightSlope_le"}}]}

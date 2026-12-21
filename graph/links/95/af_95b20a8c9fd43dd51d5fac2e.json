@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/endofunctor-cone/cofiber-target-map.md"}], "id": "af_95b20a8c9fd43dd51d5fac2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalScalarCone.cofiberTarget_map"}}]}

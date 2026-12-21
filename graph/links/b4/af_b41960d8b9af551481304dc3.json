@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/non-unital-vector/nonunital-gnsvector-action.md"}], "id": "af_b41960d8b9af551481304dc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.nonunitalGNSVector_action"}}]}

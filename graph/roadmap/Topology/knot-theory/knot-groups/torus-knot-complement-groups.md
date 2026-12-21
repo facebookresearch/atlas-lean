@@ -22,7 +22,7 @@ Separate the standard torus embedding, the two mapping cylinders and their commo
 - [Seifert–van Kampen for an open two-set cover (groupoid form)](../../not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
 - [Fundamental group of the circle](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Fundamental groups under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
-- [A mapping cylinder retracts onto its target](../../algebraic-topology/homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
+- [A mapping cylinder deformation retracts onto its target](../../algebraic-topology/homotopy-theory/mapping-cylinders/deformation-retraction.md)
 
 ## Sources
 

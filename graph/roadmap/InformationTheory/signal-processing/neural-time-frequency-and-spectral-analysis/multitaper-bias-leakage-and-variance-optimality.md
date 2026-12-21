@@ -30,13 +30,13 @@ For real white Gaussian noise $x_n \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,
 
 - [Thomson's multitaper spectral estimator](thomson-multitaper-spectral-estimator.md)
 - [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](slepian-spectral-concentration-optimality.md)
-- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Proof depends on
 
 - [Thomson's multitaper spectral estimator](thomson-multitaper-spectral-estimator.md)
 - [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](slepian-spectral-concentration-optimality.md)
-- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Sources
 

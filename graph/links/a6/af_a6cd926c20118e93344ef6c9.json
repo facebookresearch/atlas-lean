@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/direct-connect/holds.md"}], "id": "af_a6cd926c20118e93344ef6c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.DirectConnect.holds"}}]}

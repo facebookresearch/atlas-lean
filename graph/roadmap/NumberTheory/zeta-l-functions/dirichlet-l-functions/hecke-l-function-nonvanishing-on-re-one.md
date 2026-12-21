@@ -72,5 +72,5 @@ gives a singularity of $F$ there, contradicting that $F$ is entire. (This sketch
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0, uses this result, in this form with the continuation supplied, as
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, in this form with the continuation supplied, as
   `GroundTheory.Global.HeckeCharacter.continuation_ne_zero_of_one_le_re`.

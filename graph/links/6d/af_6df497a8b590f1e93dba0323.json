@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/le-card-of-covers.md"}], "id": "af_6df497a8b590f1e93dba0323", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.AlonFurediCover.le_card_of_covers"}}]}

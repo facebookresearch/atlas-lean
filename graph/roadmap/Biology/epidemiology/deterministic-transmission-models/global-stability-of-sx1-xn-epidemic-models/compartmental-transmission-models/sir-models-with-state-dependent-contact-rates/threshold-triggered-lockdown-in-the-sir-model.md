@@ -16,7 +16,7 @@ $$m(\epsilon,\rho,\bar\rho) = \begin{cases} 1 - \bar\rho + \rho\ln\dfrac{\bar\rh
 
 $$y^{\max} = M(\epsilon,\bar\rho) + (\bar\rho - \rho)\ln\frac{1-\epsilon}{x(k)},$$
 
-where $x(k)$, the susceptible fraction at which the orbit first crosses $y = k$, is the root in $(\rho, 1-\epsilon)$ of $x(k) - \rho\ln x(k) + \rho\ln(1-\epsilon) + k - 1 = 0$, obtained from the first integral $x + y - \rho\ln x$ of the uncontrolled orbit. (The source\'s equation (10) has the signs of the two logarithmic terms reversed.)
+where $x(k)$, the susceptible fraction at which the orbit first crosses $y = k$, is the root in $(\rho, 1-\epsilon]$ of $x(k) - \rho\ln x(k) + \rho\ln(1-\epsilon) + k - 1 = 0$ (the root is $1-\epsilon$ when $k = \epsilon$), obtained from the first integral $x + y - \rho\ln x$ of the uncontrolled orbit. (The source\'s equation (10) has the signs of the two logarithmic terms reversed.)
 4. If $\bar\rho > 1-\epsilon$ and $k = m(\epsilon,\rho,\bar\rho) = \epsilon$, the initial point lies on the sliding segment: the solution slides along $y = \epsilon$ from $t = 0$ until $x$ reaches $\rho$, then decreases to $0$, and $y^{\max} = \epsilon$ (a plateau, not a single peak). The source's Theorem 2(c) applies the formula of item 3 to this case too, which would give $M(\epsilon,\bar\rho) > \epsilon$.
 
 So a threshold policy can cap the epidemic peak at exactly $k$ only in the intermediate regime; for low thresholds the lockdown is triggered while $x > \bar\rho$ and the reduced epidemic still grows past $k$.

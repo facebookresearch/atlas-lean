@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/map-em-for-categorical-data-observed-as-sets/pi-weight-law-alignable.md"}], "id": "af_6bb2a2da848216ffd166f351", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SetObservedCategorical.pi_weightLaw_alignable"}}]}

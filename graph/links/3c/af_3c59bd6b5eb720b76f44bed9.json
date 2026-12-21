@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/metric-on-the-orbit-space-of-an-isometric-action/inf-dist-orbit-lt-iff.md"}], "id": "af_3c59bd6b5eb720b76f44bed9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.infDist_orbit_lt_iff"}}]}

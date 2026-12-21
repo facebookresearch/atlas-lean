@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/endpoint-eigenfunctions/periodic-endpoint-orthogonality.md"}], "id": "af_6f4f1644a3116027bc57bfcd", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "LinearMap.IsSymmetric.orthogonalFamily_eigenspaces", "relation": "variant"}]}}}

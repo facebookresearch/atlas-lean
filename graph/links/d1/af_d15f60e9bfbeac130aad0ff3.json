@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/wire-earliests.md"}], "id": "af_d15f60e9bfbeac130aad0ff3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Program.wireEarliests"}}]}

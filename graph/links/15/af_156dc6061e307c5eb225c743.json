@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/triangles-thin-2.md"}], "id": "af_156dc6061e307c5eb225c743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.IsDeltaHyperbolic.trianglesThin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-periodicity-cochains/cochain-periodicity-mk-pi-ring.md"}], "id": "af_e1a8d64f25a15727f00da0ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cochainPeriodicity_mkPiRing"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/functor-category/forget-ordinary-map-app.md"}], "id": "af_cbb232b4f3ac21e3c833cb0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.forgetOrdinary_map_app"}}]}

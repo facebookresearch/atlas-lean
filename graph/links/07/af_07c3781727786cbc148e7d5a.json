@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/log-posterior-kernel-eq.md"}], "id": "af_07c3781727786cbc148e7d5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LogNormalDispersionShrinkage.logPosteriorKernel_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/degree-zero/matching-p-is-iso-at-bot.md"}], "id": "af_7ba7f8d2181077d9ce6d5a25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageFactory.matchingP_isIso_at_bot"}}]}

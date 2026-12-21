@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/golden-rule-of-capital-accumulation/golden-rule-condition.md"}], "id": "af_febece5c4b929c4071caf16d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGoldenRule.goldenRule_condition"}}]}

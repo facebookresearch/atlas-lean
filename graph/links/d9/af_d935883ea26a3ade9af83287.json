@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/frisch-waugh-lovell-theorem/frisch-waugh-lovell-block-residual.md"}], "id": "af_d935883ea26a3ade9af83287", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.frischWaughLovell_block_residual"}}]}

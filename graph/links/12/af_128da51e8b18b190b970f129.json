@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/of-parity-check.md"}], "id": "af_128da51e8b18b190b970f129", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.ofParityCheck"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/gaussian-domination-of-exponential-growth/const-mul.md"}], "id": "af_a48cfc82c058c47f9da6af4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HasExpGrowth.const_mul"}}]}

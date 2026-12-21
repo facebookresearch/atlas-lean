@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/chinese-wall-policy/at-most-one-company-dataset-per-conflict-class.md"}], "id": "af_d0fe6d745adfb733d9cff9e0", "object": [{"location": {"declaration": "Cslib.Security.AccessControl.ChineseWall.company_eq_of_canReach_of_coi_eq"}}]}

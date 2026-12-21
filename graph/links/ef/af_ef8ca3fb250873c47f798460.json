@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/post-selection-inference-for-changepoints/lower-bound.md"}], "id": "af_ef8ca3fb250873c47f798460", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TruncatedGaussianPivotWanted.lowerBound"}}]}

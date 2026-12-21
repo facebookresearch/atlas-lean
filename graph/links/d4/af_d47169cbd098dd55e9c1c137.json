@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/forest-segment-spaces/exists-seminorm-eq-one.md"}], "id": "af_d47169cbd098dd55e9c1c137", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ClosedFiniteCodimensionalSubmodule.exists_seminorm_eq_one"}}]}

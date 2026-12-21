@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/computable-oracle-code-of-nat.md"}], "id": "af_3c30e35307c3739ff20a8440", "object": [{"location": {"declaration": "Cslib.Decidability.computable_oracleCodeOfNat"}}]}

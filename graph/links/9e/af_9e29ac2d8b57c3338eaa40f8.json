@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/iteration/cost-mul-one-sub-up-prob-le.md"}], "id": "af_9e29ac2d8b57c3338eaa40f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KahnKalai.cost_mul_one_sub_upProb_le"}}]}

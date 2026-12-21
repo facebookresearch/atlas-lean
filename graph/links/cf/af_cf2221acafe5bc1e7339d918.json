@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/sharp-threshold/kst-theta-eq-zero-iff.md"}], "id": "af_cf2221acafe5bc1e7339d918", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kst_theta_eq_zero_iff"}}]}

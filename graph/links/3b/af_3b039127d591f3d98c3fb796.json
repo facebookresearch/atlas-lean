@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/unification-and-subsumption/well-formed-4-2.md"}], "id": "af_3b039127d591f3d98c3fb796", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FirstOrderSubsumptionFixedTargets.WellFormed"}}]}

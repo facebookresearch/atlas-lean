@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-source-type-colimit/source-type-colimit-iso-inv-naturality.md"}], "id": "af_aff4a9ccf01e99c61372d3e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.sourceTypeColimitIso_inv_naturality"}}]}

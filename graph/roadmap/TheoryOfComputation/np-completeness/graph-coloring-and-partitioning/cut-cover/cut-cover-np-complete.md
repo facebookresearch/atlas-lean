@@ -16,7 +16,7 @@ The proof has two independent parts: [CUT COVER belongs to NP](cut-cover-mem-np.
 - [CUT COVER belongs to NP](cut-cover-mem-np.md)
 - [SAT reduces to CUT COVER](sat-dec-poly-many-one-red-cut-cover.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
