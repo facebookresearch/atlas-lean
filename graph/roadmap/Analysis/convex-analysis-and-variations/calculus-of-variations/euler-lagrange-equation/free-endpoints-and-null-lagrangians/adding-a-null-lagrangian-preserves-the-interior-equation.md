@@ -13,4 +13,4 @@ Let $L(x,y,v)$ and $\widetilde L(x,y,v)$ be smooth real functions of $x\in[0,1]$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=40), §13.7, text immediately before Example 13.40, p. 417, with (13.72), p. 416 (not read; unverified).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, §13.7, text immediately before Example 13.40, p. 417, with (13.72), p. 416 (not read; unverified).

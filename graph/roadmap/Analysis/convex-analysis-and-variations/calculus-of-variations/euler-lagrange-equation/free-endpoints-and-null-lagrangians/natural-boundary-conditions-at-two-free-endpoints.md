@@ -31,6 +31,6 @@ In the interior equation the two gradients are evaluated along $(x,u(x),u'(x))$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=39), §13.7, (13.66)–(13.68), printed pp. 410–412, and (13.72) with the independent endpoint variations, p. 416 (not read; unverified).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, §13.7, (13.66)–(13.68), printed pp. 410–412, and (13.72) with the independent endpoint variations, p. 416 (not read; unverified).
 - Hunter–Nachtergaele, §13.7, first variation p. 411 and Lemma 13.34, p. 412 (not read; unverified). Pinned Mathlib’s [IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.lean#L205 "IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero") yields almost-everywhere vanishing; continuity of the residual and positivity of Lebesgue measure on every nonempty open interval give pointwise vanishing in the interior.
 - [intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivWithinAt](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.lean#L122 "intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivWithinAt"): scalar interval integration by parts, with derivatives within the closed interval.

@@ -22,4 +22,4 @@ if $u\in C^2([0,1])$ and $\left.\frac{d}{d\varepsilon}I_\alpha(u+\varepsilon h)\
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.7, Example 13.40, p. 417](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=40), for the interior equation and the shifted conditions at both ends, in the smooth-Lagrangian setting of (13.66), p. 410 (not read; unverified).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, §13.7, Example 13.40, p. 417, for the interior equation and the shifted conditions at both ends, in the smooth-Lagrangian setting of (13.66), p. 410 (not read; unverified).

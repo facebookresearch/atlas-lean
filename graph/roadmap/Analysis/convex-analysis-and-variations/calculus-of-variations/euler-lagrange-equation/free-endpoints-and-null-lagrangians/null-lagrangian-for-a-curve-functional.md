@@ -18,4 +18,4 @@ The integrand is a null Lagrangian if $E_N(u)$ vanishes identically for every sm
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=38), §13.7, Definition 13.39, p. 415, and the definition spanning pp. 416–417 (not read; unverified).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 13, §13.7, Definition 13.39, p. 415, and the definition spanning pp. 416–417 (not read; unverified).
