@@ -5,6 +5,12 @@ The roots of a trinomial with nonzero constant term can come in whole multiplica
 - [A coset bound for the roots of a finite-field trinomial](coset-bound.md)
 - [A trinomial attaining the bound over square fields of odd characteristic](square-field-example.md)
 
+## Tools for counting the fiber
+
+- [Strict dimension bound for nested subspaces](strict-dimension-bound-for-subspaces.md)
+- [Size of a finite vector space](size-of-a-finite-vector-space.md)
+- [Translation between an additive fiber and the kernel](additive-fiber-and-kernel.md)
+
 ## Related results
 
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
