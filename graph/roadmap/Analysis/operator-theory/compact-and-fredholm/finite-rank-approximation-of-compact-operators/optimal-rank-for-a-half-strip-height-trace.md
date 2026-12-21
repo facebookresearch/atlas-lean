@@ -39,4 +39,8 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=225), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2.1, Example 4.2.1, (4.2.3)–(4.2.4), printed p. 132, for the Dirichlet interval modes, and §6.2.3, (6.2.18)–(6.2.25), printed pp. 215–216, for the half-strip Dirichlet problem with zero side values and bounded solutions that defines $T_h$. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=225), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2.1, Example 4.2.1, (4.2.3)–(4.2.4), printed p. 132, for the Dirichlet interval modes, and §6.2.3, (6.2.18)–(6.2.25), printed pp. 215–216, for the half-strip Dirichlet problem with zero side values and bounded solutions that defines $T_h$.
+
+- D. Krieg, E. Novak and M. Ullrich, *On the power of adaption and randomization*, arXiv:2406.07108v2, §§2–4, Propositions 4 and 10. The Bernstein-number lower bound applies to adaptive linear measurements with arbitrary reconstruction; for the Hilbert ball the corresponding width is the next singular value. Truncating the singular expansion realizes this value and gives the rank bound.
+
+The identification of the half-strip trace operator on the sine basis, its singular values and the resulting numerical thresholds are derived here.
