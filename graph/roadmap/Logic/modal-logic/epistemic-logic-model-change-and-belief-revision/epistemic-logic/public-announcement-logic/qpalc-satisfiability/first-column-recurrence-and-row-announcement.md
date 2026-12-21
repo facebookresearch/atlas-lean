@@ -15,9 +15,9 @@ The page assumes, as the source does throughout its Section 3, that the designat
 
 ## Remarks
 
-The statement is Theorem 1 of the source (Section 3.2, p. 268), for the recurring tiling problem of its Definition 3.2: given finitely many tiles and a designated one among them, $\tau^*$, whether some solution of the tiling problem places $\tau^*$ infinitely often in the first column (p. 263). Right after that definition the source assumes, and says that it loses no generality in doing so, that $\tau^*$ occurs in the first column only (p. 263). The page adds that assumption to the statement of the theorem.
-
 The source's claims beyond the statement above. The source says that the construction of $\Psi_{\mathrm T}$ and the proofs of Lemmas 1 and 2, which use the APALC quantifier $[!]$, give the corresponding results for the GALC and CALC quantifiers once $[!]$ is replaced by $[\{h, v, s\}]$ and by $[\langle\{h, v, s\}\rangle]$ respectively, and PALC by $\mathrm{PALC}^{\{h,v,s\}}$ (Section 3.2, p. 269).
+
+The grid formula here keeps the conjunction in $\mathit{state\_col}$ specified on the linked page; the displayed formula in §3.1 of the source has a disjunction there.
 
 ## Depends on
 
@@ -30,14 +30,16 @@ The source's claims beyond the statement above. The source says that the constru
 
 - [A tiling of the quadrant in which the designated tile stays in the first column gives a model of the grid formula](tiling-gives-model-of-grid-formula.md)
 - [A model of the grid formula gives a tiling of the quadrant](model-of-grid-formula-gives-tiling.md)
+- [Grid points and their coordinate labels](labels-of-grid-points.md), for the initial labelling from a satisfying state.
+- [PALC indistinguishability of grid points](palc-indistinguishability-of-grid-points.md), for the comparison used in extending the labels.
+- [North paths of equal length from one grid point have PALC-indistinguishable endpoints](north-paths-from-one-grid-point.md), for the vertical part of Claim 1.
 
 ## Expansion
 
-The source proves the theorem from Lemmas 1 and 2 and two steps that no page states:
-
-- The structure of a model of $\Psi_T$: the labelling of grid points from the proof of Lemma 2 (p. 267), under which grid points with the same label are indistinguishable by formulas of PALC (Claims 1 and 2, pp. 267–268), extended by $\mathit{no\_change}$ so that the grid points reachable through $h$, $v$ and $s$ are labelled by the points of $\mathbb N \times \mathbb N$ (proof of Theorem 1, pp. 268–269).
-- In the half where $\tau^*$ occurs only finitely often in the first column: after the announcement of $\blacksquare_{\{h,s\}}\neg p^*$, the grid points above the last row that contains $p^*$ still form a tiled copy of $\mathbb N \times \mathbb N$ at which $\Psi_T$ holds. The source asserts this without checking the conjuncts of $\Psi_T$ that contain $[!]$ (p. 269).
+- Complete the comparison of points with the same label, including right steps and the interchange of a north step with a right step. For the extended labelling in §3.2, pass a label between classes if two states with the same position atom are related by $\sim_h$ or $\sim_v$. Justify the extension using $\mathit{no\_change}$, the choice of origin relative to $\mathit{init}$ and coverage of the reachable classes. Do not assume coordinates are unique.
+- For finitely many designated rows, find a witness reachable through $v,s$ in the original model that survives the announcement of $\blacksquare_{\{h,s\}}\neg p^*$. Treat the case of no designated rows separately. If there is a last designated row, check the witness above it, not in it. Prove that the surviving tail satisfies the full grid formula, including its $[!]$ clauses, rather than only the matching of edge colours.
+- In the recurring case, check on the constructed model that deleting the designated rows prevents the grid formula at each surviving state required by the common knowledge clause.
 
 ## Sources
 
-- R. Galimullin and L. B. Kuijer, "Satisfiability of arbitrary public announcement logic with common knowledge is Σ¹₁-hard", in *Proceedings of the Conference on Theoretical Aspects of Rationality and Knowledge (TARK 2023)*, Electronic Proceedings in Theoretical Computer Science 379, 2023, pp. 260–271, <https://doi.org/10.4204/EPTCS.379.21>; read as arXiv:2307.05060v1, <https://arxiv.org/abs/2307.05060v1>, the published typeset version with the proceedings' page numbers: Definitions 3.1 and 3.2, p. 263, and Section 3.2, Theorem 1 with its proof and the paragraph after it, pp. 268–269.
+- R. Galimullin and L. B. Kuijer, [*Satisfiability of Arbitrary Public Announcement Logic with Common Knowledge is Σ¹₁-hard*](https://arxiv.org/pdf/2307.05060v1), TARK 2023, *Electronic Proceedings in Theoretical Computer Science* **379** (2023), 260–271, arXiv:2307.05060v1, the published typeset version with the proceedings' page numbers: §3, Definitions 3.1–3.2 and the first-column convention; §3.1, the grid formula and the proof of Lemma 2; §3.2, Theorem 1, its proof and the following paragraph.

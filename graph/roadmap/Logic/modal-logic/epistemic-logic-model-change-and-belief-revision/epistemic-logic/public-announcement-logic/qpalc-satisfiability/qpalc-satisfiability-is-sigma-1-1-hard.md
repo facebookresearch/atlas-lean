@@ -18,7 +18,7 @@ The statement is Theorem 2 of the source, which says that satisfiability is $\Si
 
 ## Proof depends on
 
-- [A tiling with the designated tile infinitely often and only in the first column exists exactly when an APALC formula is satisfiable](recurring-tiling-iff-apalc-satisfiability.md)
+- [A tiling with the designated tile infinitely often and only in the first column exists exactly when an APALC formula is satisfiable](first-column-recurrence-and-row-announcement.md)
 - [The recurring tiling problem for the quadrant is Σ¹₁-complete](../../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/recurring-quadrant-tiling-is-sigma-1-1-complete.md)
 
 ## Expansion
