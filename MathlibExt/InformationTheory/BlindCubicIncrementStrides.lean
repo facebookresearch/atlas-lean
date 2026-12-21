@@ -23,13 +23,13 @@ shifts and six increment readings are the model proved here.
 namespace MathlibExt.InformationTheory.BlindCubicIncrementStrides
 
 /-- **Three cubic increments with one hidden signed stride.** For real $a,b,c,h$, put
-$f(x)=ax^3+bx^2+cx$. The reader subtracts the value of $f$ at each base point from its value
-at the translate by $h$; the base points are zero, one, and minus one, in that order. A
-vertical offset cancels in this report.
+$f(x)=ax^3+bx^2+cx$. The reader subtracts the value of $f$ at each base point from its value at the
+translate by $h$; the base points are zero, one, and minus one, in that order. A vertical offset
+cancels in this report. Vadhan encodes polynomial messages by their values. This three-increment
+reader is defined here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Construction 5.14, p. 139. Vadhan encodes polynomial messages by their values. This
-three-increment reader is defined here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1, Construction 5.14,
+p. 139)][vadhan2012pseudorandomness]. -/
 def readout (a b c h : ℝ) : ℝ × ℝ × ℝ :=
   let f := fun x ↦ a*x^3+b*x^2+c*x
   (f h-f 0,f (1+h)-f 1,f (-1+h)-f (-1))
@@ -39,11 +39,11 @@ $A,B,C,D,H,K$ be real numbers with $a\ne0$, $h\ne0$, $k\ne0$ and $h\ne k$. The r
 $ax^3+bx^2+cx+d$ is observed at the two strides $h,k$, and the real candidate $Ax^3+Bx^2+Cx+D$ at
 the real strides $H,K$, via three increments per stride. Equality of the two ordered readouts and of
 the values at zero is equivalent to equality of the four coefficients and both signed strides,
-without any a priori lower bound on the candidate's degree or strides.
+without any a priori lower bound on the candidate's degree or strides. Vadhan defines a polynomial
+evaluation code. The blind-stride inverse for cubic increment observations is proved here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Construction 5.14, p. 139. Vadhan defines a polynomial evaluation code. The blind-stride
-inverse for cubic increment observations is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1, Construction 5.14,
+p. 139)][vadhan2012pseudorandomness]. -/
 theorem identify (a b c d h k A B C D H K : ℝ) (pa : a ≠ 0) (ph : h ≠ 0)
     (pk : k ≠ 0) (sep : h ≠ k) :
     (readout a b c h=readout A B C H ∧ readout a b c k=readout A B C K ∧ d=D) ↔
