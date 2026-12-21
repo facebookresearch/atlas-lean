@@ -31,11 +31,6 @@ private abbrev pilot (p : ℝ) : ℂ := ⟨1-p,p⟩
 For a finite set $S$, weights $a,b$ and $k$, the sum over $p\in S$ of $a(p)$ times the real part
 and $b(p)$ times the imaginary part of $(1-p+ip)^{4k+1}$.
 
-Motivation, not formalized here: for a coin of bias $p$ tossed $4k+1$ times, scoring one for a
-success count divisible by four, minus one at residue two and zero otherwise, the real part is the
-expected score, and reflecting the bias to $1-p$ gives the imaginary part. The module does not
-prove these identities; the definitions and the theorem concern the complex powers only.
-
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies independent repetitions of a random experiment. This
 four-residue count readout with a hidden panel bias is local. -/
