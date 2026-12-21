@@ -33,8 +33,7 @@ def utility {I : Type*} (v : Finset I → ℝ) (p : I → ℝ) (S : Finset I) :=
 The realized winning set $S$ pays rival prices between zero and bid, with ties won; losing
 prices are at least one positive tick $d$ above bid. For an alternative $T$, the greatest
 possible utility gain from receiving $T$ instead is its value-minus-bid residual minus that
-of $S$, less $d|T\setminus S|$. It is attained by quoting bid on each winning item and bid
-plus a tick on each lost item. This single profile attains the bounds for all alternatives.
+of $S$, less $d|T\setminus S|$, and some admissible price profile attains it.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 8.9, p. 167, asks about equilibria under
