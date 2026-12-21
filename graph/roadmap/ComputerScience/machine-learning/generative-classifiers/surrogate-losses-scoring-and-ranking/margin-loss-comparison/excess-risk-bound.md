@@ -34,7 +34,7 @@ $$
 - [Symmetry of the optimal risks](../../../supervised-learning/classification-calibrated-losses/opt-risk-one-sub.md)
 - [Symmetry of the wrong-sign risks](../../../supervised-learning/classification-calibrated-losses/wrong-sign-risk-one-sub.md)
 - [The biconjugate lies below the function](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/biconj-le.md)
-- [Plug-in classifier excess risk bound](../../bayes-decision-and-discriminant-analysis/plug-in-classifier-excess-risk-bound.md): the excess-risk identity with the negative label encoded as $0$ and the binary prediction used as the plug-in estimate.
+- [Binary excess risk as weighted disagreement](../../bayes-decision-and-discriminant-analysis/binary-excess-risk-identity.md): the excess-risk identity, with the negative label encoded as $0$.
 - [Jensen's inequality](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md) in its closed-interval form for continuous convex functions (`ConvexOn.map_integral_le`), rather than just the linked whole-line form.
 - For $\eta(X)=\mathbb P(Y=1\mid X)$, the optimal surrogate risk is $\mathbb E[H(\eta(X))]$. The transform is continuous and $\psi(0)=0$.
 
