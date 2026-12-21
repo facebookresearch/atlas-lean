@@ -14,14 +14,14 @@ and $m'(t)=-2\|(H-m(t)I)w_t\|^2$ for $t>0$. The direction of the heat flow has t
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Heat evolution for a nonpositive self-adjoint operator](spectral-heat-evolution.md)
-- [Weak convergence gives convergence under every functional](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/forall-tendsto-of-tendsto-weak-space.md)
+- [Weak convergence gives convergence under every functional](../../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/forall-tendsto-of-tendsto-weak-space.md)
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Smoothing bound for the spectral heat semigroup](smoothing-bound-for-the-spectral-heat-semigroup.md)
 
 ## Expansion
@@ -30,8 +30,8 @@ A good expansion links:
 
 - a page defining the support of a finite Borel measure on $\mathbb R$ and stating that its complement is null (Teschl, §3.2, (3.61) and the paragraph following it);
 - a page stating that for a vector $y$ and a Borel function $\varphi$ of a self-adjoint operator, $\|\varphi(H)y\|^2$ and $\langle y,\varphi(H)y\rangle$ are the integrals of $|\varphi|^2$ and $\varphi$ against $B\mapsto\|P(B)y\|^2$;
-- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for the derivatives of $\|e^{-tH}v\|^2$;
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the norm limit in the atom case;
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for the derivatives of $\|e^{-tH}v\|^2$;
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the norm limit in the atom case;
 - a page stating the exponential decay rate of the Laplace transform $\int e^{-2t\lambda}\,d\mu(\lambda)$ at the bottom of the support of $\mu$.
 
 ## Sources
