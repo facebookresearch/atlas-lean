@@ -27,11 +27,11 @@ public import MathlibExt.Computability.Complexity
 /-!
 # JOB-SHOP SCHEDULING: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.JobShopSchedulingWanted`,
+The definitions that the statements of the former WantedExt module for this problem,
 and of the wanted modules built on it, use, moved here unchanged so that their proofs can import
 them.
 
-Kept word for word from `WantedExt.Complexity.NPComplete.JobShopSchedulingWanted`: the comments
+Kept word for word from the former WantedExt module for this problem: the comments
 before `module` and the module documentation below. They describe that module; any statement they
 record as deferred there is not proved here.
 -/
