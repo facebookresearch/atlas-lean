@@ -21,10 +21,10 @@ The initial state is supplied separately. On the empty input the certificate has
 successors and the current state must be final. This model distinguishes state paths,
 not different labels for parallel edges with the same endpoints.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-§§4.1–4.2, nondeterministic paths, pp. 1–3,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This records one
-nondeterministic accepting computation in the lecture's model. -/
+This records one nondeterministic accepting computation in the model of the source's Lecture 4.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 4, §§4.1–4.2,
+pp. 1–3)][erickson2018models]. -/
 def valid {A Q : Type*} (M : NFA A Q) : Q → List A → List Q → Prop
   | q,[],[] => q ∈ M.accept
   | q,a::w,r::s => r ∈ M.step q a ∧ valid M r w s
@@ -35,10 +35,10 @@ Start both paths at the single designated state with the flag clear. A step may 
 their successors independently. Once the flag is set it stays set even if the paths meet
 again. Both endpoints must be final for this detector to accept.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-§§4.1–4.2, nondeterministic paths, pp. 1–3,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This product
-refines existential path semantics to detect two different runs. -/
+This product refines the source's existential path semantics to detect two different runs.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 4, §§4.1–4.2,
+pp. 1–3)][erickson2018models]. -/
 def detector {A Q : Type*} [DecidableEq Q] (M : NFA A Q) (start : Q) : NFA A (Q × Q × Bool) where
   start := {(start,start,false)}
   accept := {z | z.1 ∈ M.accept ∧ z.2.1 ∈ M.accept ∧ z.2.2=true}
@@ -52,11 +52,12 @@ when two distinct accepting successor-state lists exist for the same word. Keepi
 rather than testing just the final states for inequality, is essential: two accepting paths
 may reconverge before the end of the word.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-§§4.1–4.2, nondeterministic paths, pp. 1–3,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The text accepts
-using one successful run. This recognizes words admitting two unequal accepting runs, without
-assuming that the original state space is deterministic. -/
+The source accepts using one successful run; this detector, a product with a persistent
+disagreement flag, and its equivalence are developed here, without assuming that the original
+state space is deterministic.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 4, §§4.1–4.2,
+pp. 1–3)][erickson2018models]. -/
 theorem detects {A Q : Type*} [DecidableEq Q] (M : NFA A Q) (q : Q) (w : List A) :
     w ∈ (detector M q).accepts ↔ ∃ u v, valid M q w u ∧ valid M q w v ∧ u≠v := by
   let D := detector M q
