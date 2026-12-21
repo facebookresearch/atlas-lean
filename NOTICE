@@ -88,7 +88,7 @@ Additional source notices
   no copyright holder. The modules whose header says that they adapt parts of
   it at that commit, about 90 on 10 December 2026, carry those parts, and each
   header names the source file it adapts;
-  `library/WantedExt/Probability/ComplementaryPermutationCosetCapsWanted.lean` does the
+  `library/MathlibExt/Probability/ComplementaryPermutationCosetCaps.lean` does the
   same at commit fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb, under the same
   license.
 - `google-deepmind/formal-conjectures`
