@@ -231,16 +231,4 @@ theorem_wanted dupontEisenbergerEtAl2026Upper :
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((2371177 : ℝ) / 1000000)
 
-/-- **The square exponent depends only on the characteristic.** If two infinite fields $F$ and $K$
-have the same characteristic, then the square matrix multiplication exponents of $F$ and $K$ in the
-arithmetic-circuit model are equal.
-
-Source: C15a additional comments and [S1981]: the exponent depends only on
-the field characteristic. This circuit-model transfer is not proved. -/
-theorem_wanted characteristicInvariance :
-    ∀ (F : Type u) (K : Type v) [Field F] [Field K] [Infinite F] [Infinite K],
-      ringChar F = ringChar K →
-      squareMatrixMultiplicationCircuitExponent F =
-        squareMatrixMultiplicationCircuitExponent K
-
 end Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted
