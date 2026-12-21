@@ -52,7 +52,7 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 §2.10, subsequence by deletion, p. 77,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
 The cited section supplies only the definition of a subsequence by deletion; the gap classification,
-the count $1+|\{b\in w : b\ne a\}|$ and the duplicate-free enumeration are derived here. -/
+the count and the duplicate-free enumeration are derived here. -/
 theorem gaps {A : Type*} [DecidableEq A] (a : A) (w : List A) :
     (∀ i j, i≤j → j≤w.length → (w.insertIdx i a=w.insertIdx j a ↔
       ∀ b ∈ (w.drop i).take (j-i), b=a)) ∧ (images a w).Nodup ∧
