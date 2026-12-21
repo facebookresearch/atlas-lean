@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.InformationTheory.HammingBall
+public import MathlibExt.Combinatorics.Coding.PseudolinearCodeLists
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Data.List.MinMax
 import Mathlib.GroupTheory.Coset.Basic
@@ -25,7 +26,7 @@ public section
 
 namespace InformationTheory.GreedyPseudolinear
 
-open Finset Matrix
+open Finset Matrix MathlibExt.Combinatorics.Coding
 
 /-- **Residual suffix volume.**
 For natural numbers $q$ and $e$, define $V(k,u)$ by recursion on $k$: $V(0,u)=1$ if $u\le e$
@@ -250,19 +251,6 @@ theorem evaluations {q : ℕ} (ord : Fin q ≃ F) (H : M → Fin r → F) (n e L
     intro z p; rw [build]; simp only [roster, List.length_ofFn, Nat.succ_mul, Nat.add_comm]
     congr 1; apply ih
 
-/-- **Pseudolinear word selected by a matrix.**
-A nonzero message index $m$ names a feature column $H_m$ of dimension $r$ over $F$. The chosen
-$n$-row matrix sends it to $AH_m$; the extra index `none` names the zero message and always
-produces the zero word. Lists count messages, even when encoded words coincide.
-
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.11(4), p. 154; The exercise describes a parity-check column for each nonzero message and a zero column for zero.
-Here the supplied features are multiplied by the chosen matrix and a separate zero index always
-encodes to zero; lists count indices. -/
-@[expose] def output {n : ℕ} (H : M → Fin r → F) (A : Matrix (Fin n) (Fin r) F) :
-    Option M → Fin n → F
-  | none => 0
-  | some m => A *ᵥ H m
-
 private lemma start_value (F : Type*) [Fintype F] (L e n : ℕ) :
     score (Y := Fin n → F) (M := M) F L e n (fun _ _ ↦ 0) =
     Fintype.card F ^ n * ((Fintype.card M).choose L * volume (Fintype.card F) e n 0 ^ L) := by
@@ -290,12 +278,13 @@ theorem ordinary_lists (H : M → Fin r → F) (n e L : ℕ) (rows : List (Fin r
     (ht : Fintype.card F ^ n *
         ((Fintype.card M).choose L * (Hamming.ball (0 : Fin n → F) e).card ^ L) <
       Fintype.card F ^ (L * n)) (y : Fin n → F) :
-    (univ.filter fun m ↦ hammingDist y (output H (greedy H n e L rows).1 (some m)) ≤ e).card <
+    (univ.filter fun m ↦
+      hammingDist y (PseudolinearCodeLists.encode H (greedy H n e L rows).1 (some m)) ≤ e).card <
       L := by
   classical
   rw [← volume_ball e (0 : Fin n → F)] at ht
   let A := (greedy H n e L rows).1
-  let d (y : Fin n → F) (m : M) := hammingDist y (output H A (some m))
+  let d (y : Fin n → F) (m : M) := hammingDist y (PseudolinearCodeLists.encode H A (some m))
   have h := build_bound H L e hi rows hrows n (fun i (y : Fin n → F) ↦ y i) (fun _ _ ↦ 0)
   have he (y : Fin n → F) (m : M) : ∑ i, miss (H m ⬝ᵥ A i) (y i) = d y m := by
     apply Eq.trans _ (sum_boole (R := ℕ) (fun i ↦ y i ≠ A i ⬝ᵥ H m) univ)
@@ -339,15 +328,16 @@ theorem list_bound {q : ℕ} (ord : Fin q ≃ F) (H : M → Fin r → F) (n e L 
     (ht : q ^ n * ((Fintype.card M).choose L * (Hamming.ball (0 : Fin n → F) e).card ^ L) <
       q ^ (L * n))
     (y : Fin n → F) :
-    (univ.filter fun m ↦ hammingDist y (output H (greedy H n e L (roster ord r)).1 m) ≤ e).card ≤
+    (univ.filter fun m ↦
+      hammingDist y (PseudolinearCodeLists.encode H (greedy H n e L (roster ord r)).1 m) ≤ e).card ≤
       L := by
   classical
   let A := (greedy H n e L (roster ord r)).1
-  let good := univ.filter fun m ↦ hammingDist y (output H A (some m)) ≤ e
+  let good := univ.filter fun m ↦ hammingDist y (PseudolinearCodeLists.encode H A (some m)) ≤ e
   have hq : Fintype.card F = q := by simpa using Fintype.card_congr ord.symm
   have hh : good.card < L := ordinary_lists H n e L _ (roster_mem ord) hi (by
     rw [hq]; exact ht) y
-  have sub : (univ.filter fun m ↦ hammingDist y (output H A m) ≤ e) ⊆
+  have sub : (univ.filter fun m ↦ hammingDist y (PseudolinearCodeLists.encode H A m) ≤ e) ⊆
       insert none (good.image some) := by
     intro m hm; cases m with
     | none => exact mem_insert_self ..
