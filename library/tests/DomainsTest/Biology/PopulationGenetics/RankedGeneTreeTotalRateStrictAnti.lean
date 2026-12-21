@@ -19,7 +19,7 @@ final rate, and the zero-length stretch.
 
 Source: T. Stadler and J. H. Degnan, “A polynomial time algorithm for calculating the
 probability of a ranked gene tree given a species tree”, Algorithms for Molecular Biology
-7, 7 (2012), the distinct-rates condition used in Theorem 3.
+7, 7 (2012), the distinct-rates condition used in Theorem 3 (not read; unverified).
 <https://doi.org/10.1186/1748-7188-7-7>
 -/
 

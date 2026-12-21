@@ -34,9 +34,9 @@ $$
 
 There are no such pairs when $n = 0$ or $\Omega$ is empty.
 
-Source: [John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (§13.8, Hessian hypothesis
+Source: John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001 (§13.8, Hessian hypothesis
 and (13.73), p. 417; segment identities and strict inequality in the proof of Lemma 13.41,
-p. 418) (not read; unverified)][hunter2001applied]. -/
+p. 418) (not read; unverified). -/
 public theorem_wanted gradient_sub_dotProduct_sub_pos_of_hessianMatrix_pos {n : ℕ}
     {Ω : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ} (ho : IsOpen Ω) (hc : Convex ℝ Ω)
     (hf : ContDiffOn ℝ 2 f Ω)

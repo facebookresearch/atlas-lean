@@ -6,4 +6,4 @@ of the simple graph obtained by forgetting arc directions and loops.
 
 ## Sources
 
-- Reinhard Diestel, *Graph Theory*, 6th ed., Theorem 2.5.1, p. 55 (cardinality consequence) ([Chapter 2](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch2.pdf)).
+- Reinhard Diestel, *Graph Theory*, 6th ed., Theorem 2.5.1, p. 55 (cardinality consequence) (Chapter 2) (not read; unverified).

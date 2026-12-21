@@ -18,4 +18,4 @@ in which every quotient $V_i/V_{i-1}$, $1\le i\le n$, is simple.
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.4, Lemma 3.4.2 and its dimension-induction proof, p. 49. (not read; unverified)
+Source: P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, §3.4, Lemma 3.4.2 and its dimension-induction proof, p. 49. (not read; unverified)

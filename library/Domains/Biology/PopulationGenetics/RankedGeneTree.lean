@@ -30,7 +30,7 @@ time. It neither tabulates boundary probabilities nor uses a partial fraction ex
 
 Source: T. Stadler and J. H. Degnan, “A polynomial time algorithm for calculating the
 probability of a ranked gene tree given a species tree”, Algorithms for Molecular Biology
-7, 7 (2012), Table 1, Theorems 1–3, Corollaries 4–5 and Remark 6.
+7, 7 (2012), Table 1, Theorems 1–3, Corollaries 4–5 and Remark 6 (not read; unverified).
 <https://doi.org/10.1186/1748-7188-7-7>
 -/
 

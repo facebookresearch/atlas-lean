@@ -42,7 +42,7 @@ under inclusion subject to the following condition: any two remaining vertices c
 inside the set after deleting at most one vertex.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 64,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=2).
+Chapter 3 (not read; unverified).
 Diestel defines a block as a maximal connected subgraph without a cutvertex; the condition
 here describes the vertex sets of these subgraphs.
 -/
@@ -55,7 +55,7 @@ other consists of its blocks. A cut vertex is adjacent to exactly the blocks tha
 there are no edges within either class.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 65,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=3).
+Chapter 3 (not read; unverified).
 -/
 @[expose] public def blockCutGraph :
     SimpleGraph ({v // G.IsCutVertex v} ⊕ {B // G.IsBlockSet B}) where
@@ -265,7 +265,7 @@ open BlockCut in
 have at most one vertex in common. Any vertex that belongs to both is a cut vertex of $G$.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 64,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=2).
+Chapter 3 (not read; unverified).
 -/
 public theorem IsBlockSet.inter_subsingleton_and_isCutVertex [Finite V] {B C : Set V}
     (hB : G.IsBlockSet B) (hC : G.IsBlockSet C) (hne : B ≠ C) :
@@ -280,7 +280,7 @@ open BlockCut in
 graph, exactly one block has both vertices in its vertex set.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.1, p. 64,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=2).
+Chapter 3 (not read; unverified).
 -/
 public theorem Adj.existsUnique_blockSet [Finite V] {x y : V} (h : G.Adj x y) :
     ∃! B : Set V, G.IsBlockSet B ∧ x ∈ B ∧ y ∈ B := by
@@ -381,7 +381,7 @@ open BlockCut in
 of its cut vertices and its blocks is connected and has no cycle.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., Lemma 3.1.4, p. 66,
-[Chapter 3](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=4).
+Chapter 3 (not read; unverified).
 -/
 public theorem Connected.isTree_blockCutGraph [Finite V] (hg : G.Connected) :
     G.blockCutGraph.IsTree := by

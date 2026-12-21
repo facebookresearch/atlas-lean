@@ -22,4 +22,4 @@ A full proof page must still establish:
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, Chapter 4, Section 3 (change of measure), <https://doi.org/10.1002/9780470316658>
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, Chapter 4, Section 3 (change of measure), <https://doi.org/10.1002/9780470316658> (not read; unverified)
