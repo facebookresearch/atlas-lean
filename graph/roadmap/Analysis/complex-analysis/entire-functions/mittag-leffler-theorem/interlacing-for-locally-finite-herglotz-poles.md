@@ -36,4 +36,6 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §3.4. The form of $F$, with the term $s/(1+s^2)$ in each summand and the condition $\sum_{s\in S}m_s/(1+s^2)<\infty$, follows the representation in Theorem 3.20, p. 121, taken for a measure with mass $m_s$ at each point $s$ of $S$. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §3.4. The form of $F$, with the term $s/(1+s^2)$ in each summand and the condition $\sum_{s\in S}m_s/(1+s^2)<\infty$, follows the representation in Theorem 3.20, p. 121, taken for a measure with mass $m_s$ at each point $s$ of $S$. Theorem 3.20, (3.94)–(3.97), p. 121, gives the representation, integrability condition, holomorphy off the support and formulas for the imaginary part and derivative. Problem 3.28, p. 128, states the simplicity and interlacing of real zeros and poles for isolated point masses.
+
+The main result here is the residue at each support point and the test for an exterior zero from the limit at infinity. The main result is derived here.
