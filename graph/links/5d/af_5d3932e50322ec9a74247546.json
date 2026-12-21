@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/quasi-isometries/dist-le-mul-add.md"}], "id": "af_5d3932e50322ec9a74247546", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.IsQuasiIsometricEmbedding.dist_le_mul_add"}}]}

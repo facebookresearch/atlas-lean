@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/lookahead-scoring-for-pssm-matching/esa-search.md"}], "id": "af_4eb51f3e8bce76677044ed7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.Lookahead.esaSearch"}}]}

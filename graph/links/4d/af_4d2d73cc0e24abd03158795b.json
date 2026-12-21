@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/of-choice.md"}], "id": "af_4d2d73cc0e24abd03158795b", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.KeySolver.ofChoice"}}]}

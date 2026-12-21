@@ -7,6 +7,9 @@ Fix simple roots of a finite, reduced, irreducible crystallographic root system 
 - [Minuscule weights](minuscule-weight.md)
 - [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
 - [Index of a subgroup](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Root lattice of a crystallographic root system](root-lattice.md)
+- [Weight lattice of a crystallographic root system](weight-lattice.md)
+- [The root lattice has finite index in the weight lattice](root-lattice-finite-index.md)
 
 ## Proof depends on
 
@@ -14,7 +17,8 @@ Fix simple roots of a finite, reduced, irreducible crystallographic root system 
 
 ## Expansion
 
-Still to attach: the weight and root lattices.
+
+The root and weight lattices and the finite-index inclusion $Q \subseteq P$ describe the quotient $P/Q$. The root-lattice obstruction still needs expansion, and the proof needs steps establishing existence and uniqueness of a dominant minuscule representative in each nonzero coset.
 
 ## Sources
 

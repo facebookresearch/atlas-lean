@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/complex-analytic-spaces-and-gaga/complex-analytification/mem-basic-set.md"}], "id": "af_477d4a669a663e1d59507f60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ComplexAnalytification.ComplexPoints.mem_basicSet"}}]}

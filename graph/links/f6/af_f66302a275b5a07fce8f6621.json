@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/one-cochain-linear-equiv-symm-apply.md"}], "id": "af_f66302a275b5a07fce8f6621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartAlgebra.Equiv.oneCochainLinearEquiv_symm_apply"}}]}

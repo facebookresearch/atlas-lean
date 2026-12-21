@@ -33,7 +33,7 @@ Restricted to $\mathcal{R}(W_R)$, the vacuum state is a Kubo–Martin–Schwinge
 
 - [Reeh–Schlieder theorem on cyclicity and the separating property of the vacuum](reeh-schlieder-theorem.md)
 - [PCT theorem in axiomatic quantum field theory](pct-theorem.md)
-- [Modular data of a faithful normal semifinite weight](../../../Analysis/operator-algebras/gns-construction/hilbert-cstar-modules-and-weights/normal-semifinite-weight-modular-data.md)
+- [Modular data of a faithful normal semifinite weight](../../../Analysis/operator-algebras/representations-and-states/gns-construction/hilbert-cstar-modules-and-weights/normal-semifinite-weight-modular-data.md)
 
 ## Proof depends on
 

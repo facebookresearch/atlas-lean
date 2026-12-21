@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/functoriality-of-the-two-sided-bar-in-its-module/functor-precomp-outer.md"}], "id": "af_e87d5d33f65e1ba3e328848d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.functorPrecompOuter"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/integral-bum-score.md"}], "id": "af_6e9155755b6b779c8d6df588", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BetaUniformMixture.integral_bumScore"}}]}

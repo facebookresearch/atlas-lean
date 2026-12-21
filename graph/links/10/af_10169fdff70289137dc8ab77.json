@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-quillen-adjunctions-from-pushout-products/ihom-mem-trivial-fibrations.md"}], "id": "af_10169fdff70289137dc8ab77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.MonoidalPushoutProductAxiom.ihom_mem_trivialFibrations"}}]}

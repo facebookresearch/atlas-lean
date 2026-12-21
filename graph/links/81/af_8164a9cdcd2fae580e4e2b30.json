@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/nonneg-of-parabolic-inequality.md"}], "id": "af_8164a9cdcd2fae580e4e2b30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.nonneg_of_parabolic_inequality"}}]}

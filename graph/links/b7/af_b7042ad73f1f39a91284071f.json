@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/config-lang-supported-rel-aut.md"}], "id": "af_b7042ad73f1f39a91284071f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.configLang_supported_relAut"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/append-inv.md"}], "id": "af_97cf422c9515a3565210b717", "object": [{"location": {"declaration": "Cslib.Language.Yields.append_inv"}}]}

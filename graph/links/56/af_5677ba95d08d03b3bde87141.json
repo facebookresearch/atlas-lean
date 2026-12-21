@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/traversal-of-implicit-binary-trees/length-leaves-le.md"}], "id": "af_5677ba95d08d03b3bde87141", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryBranching.length_leaves_le"}}]}

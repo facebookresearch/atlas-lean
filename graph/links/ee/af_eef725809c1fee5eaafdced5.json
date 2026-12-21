@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/oeis-a005258/apery-polynomials-irreducible.md"}], "id": "af_eef725809c1fee5eaafdced5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA005258Wanted.aperyPolynomialsIrreducible"}}]}

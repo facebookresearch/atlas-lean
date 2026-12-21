@@ -18,16 +18,16 @@ for $t = \lceil c k \rceil$ with a sufficiently large absolute constant $c > 0$.
 
 ## Depends on
 
-- [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
+- [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
 
 ## Proof depends on
 
-- [Chernoff bound for expander walks](../../../GraphTheory/graph-families-and-operations/expander-graphs/chernoff-bound-expander-walk.md)
-- [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
+- [Chernoff bound for expander walks](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/chernoff-bound-expander-walk.md)
+- [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
 
 ## Background
 
-- [Hitting property of expander walks](../../../GraphTheory/graph-families-and-operations/expander-graphs/hitting-property-of-expander-walks.md): One-sided $\mathrm{RP}$ error reduction uses the expander-walk hitting property.
+- [Hitting property of expander walks](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/hitting-property-of-expander-walks.md): One-sided $\mathrm{RP}$ error reduction uses the expander-walk hitting property.
 
 ## Sources
 
