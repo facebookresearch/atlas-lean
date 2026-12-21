@@ -24,8 +24,8 @@ open Finset
 /-- **Unnormalized value of an action at a signal.** In a finite normal-form game, a known
 mediator draws a recommendation $i$ and an opponent action $j$ with joint masses $z_{ij}$.
 The contribution from choosing response $a$ after signal $i$ is $\sum_j z_{ij}u(a,j)$,
-without dividing by signal mass. Thus a zero-probability signal ties all responses. The
-algebraic definition allows any real weights, though probability masses are intended.
+without dividing by signal mass. The algebraic definition allows any real weights, though
+probability masses are intended.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 7.2.3 and Remark 7.2.4, pp. 143–144,
