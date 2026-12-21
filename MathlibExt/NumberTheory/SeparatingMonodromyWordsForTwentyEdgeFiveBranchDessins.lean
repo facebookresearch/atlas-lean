@@ -14,6 +14,15 @@ import Mathlib.Tactic
 
 /-!
 # Word lengths distinguishing the monodromy of five-branched plane trees
+
+The module evaluates the monodromy of the 24 trees on short words through precomputed tables:
+the trees and their rotations (`degrees`, `forw`, `back`), the permutations of all words of length
+at most six (`sh0`, …, `sh23`), rotation offsets to necklace representatives (`cuts0`, …,
+`cuts11`), class representatives and conjugating permutations (`rep0`, `rep1`, `cc…`, `cs0`, …,
+`cs6`) and separating witnesses (`ids0`, `ids1`). Each family is described where it is defined,
+together with the lemma that checks it. The tables were computed outside Lean by a program that is
+not part of the library; the kernel checks every entry when the module builds, so no statement
+depends on that program.
 -/
 namespace FiveBranchMonodromy
 open Finset Equiv
@@ -29,6 +38,11 @@ private abbrev N :=
 private def get (a : ℕ) (e : E) : E :=
   Fin.ofNat 20 ((a >>> (5 * e.val)) % 32)
 
+/-- The 24 trees. Row `i` lists `ix i 0, …, ix i 4`, a bijection of $\{0,\dots,4\}$ fixing $0$: the
+white neighbour in position $j$ around the black vertex has valency `ix i j + 2`, so the rows are
+the 24 cyclic orders of the valencies $2,\dots,6$ with valency $2$ first, in lexicographic order.
+`shapes` checks that the rows are exactly these bijections. It was computed outside Lean by a
+program that is not part of the library. -/
 private def degrees : Array (Array ℕ) :=
   #[#[0x0, 0x1, 0x2, 0x3, 0x4], #[0x0, 0x1, 0x2, 0x4, 0x3], #[0x0, 0x1, 0x3, 0x2, 0x4],
     #[0x0, 0x1, 0x3, 0x4, 0x2], #[0x0, 0x1, 0x4, 0x2, 0x3], #[0x0, 0x1, 0x4, 0x3, 0x2],
@@ -39,6 +53,12 @@ private def degrees : Array (Array ℕ) :=
     #[0x0, 0x4, 0x1, 0x2, 0x3], #[0x0, 0x4, 0x1, 0x3, 0x2], #[0x0, 0x4, 0x2, 0x1, 0x3],
     #[0x0, 0x4, 0x2, 0x3, 0x1], #[0x0, 0x4, 0x3, 0x1, 0x2], #[0x0, 0x4, 0x3, 0x2, 0x1]]
 
+/-- The two rotations of each tree, as packed permutations of the 20 edges: entry `b` of row `i` is
+the permutation `rot i b`, packed by `get` (bits $5e$ to $5e+4$ hold the image of edge $e$). Edges
+are numbered white vertex by white vertex, edge $0$ of each white vertex being the one to the black
+vertex. Entry `false` rotates around the black vertex and entry `true` around the white vertices;
+`shapes` checks both against this numbering. It was computed outside Lean by a program that is not
+part of the library. -/
 private def forw : Array (Array ℕ) :=
   #[#[0x9ca30781ac5a9c83992419422, 0x74e5183d2d62d4541cc220c01],
     #[0x9ca30039ac5a9e83992419422, 0x7ce51825cd62d4541cc220c01],
@@ -65,6 +85,9 @@ private def forw : Array (Array ℕ) :=
     #[0x9ca207ba0c5a92d398a41a022, 0x84e516bdc862d4911cc520c01],
     #[0x9c8107ba2c5a92d398a41a022, 0x8ce4d83dc862d4911cc520c01]]
 
+/-- The inverses of the permutations in `forw`, packed and indexed the same way; `undo` checks that
+each entry inverts the corresponding entry of `forw`. It was computed outside Lean by a program that
+is not part of the library. -/
 private def back : Array (Array ℕ) :=
   #[#[0x9ca307a5ac5a8a8398441802e, 0x9460f74d8b525a73150311001],
     #[0x9ca304b9ac5a8a8398441802f, 0x9460f9b58b525c73150311001],
@@ -168,6 +191,17 @@ private lemma acts (n q : ℕ) (i : I) (e : E) : run (word n q) i e = fast n q i
   induction n generalizing q with
   | zero => rfl
   | succ n ih => rw [word, appendR, Equiv.Perm.mul_apply, ih]; rfl
+
+/-! ### Monodromy of all short words
+
+The tables `sh0`, …, `sh23` (one per tree, collected in `shArr`) hold, for each tree `i`, the packed
+permutations `run (word n q) i` of every word of length $n\le6$, in order of length and then of `q`:
+the word `word n q` sits at position $2^n-1+q$, so each table has $127$ entries. `shZero` and
+`shStep` (through the lemmas `next0`, …, `next23`) check each entry against the previous length, and
+`shProof` turns this into the action of the word. Words of length up to twelve are evaluated by
+`half` as a product of two such entries. They were computed outside Lean by a program that is not
+part of the library.
+-/
 
 private def sh0 : Array ℕ :=
   #[0x9ca307b9ac5a928398a418820, 0x9ca30781ac5a9c83992419422, 0x74e5183d2d62d4541cc220c01,
@@ -1412,9 +1446,15 @@ private lemma halfSound (n : N) (w : Fin (2 ^ n.val)) (i : I) (e : E) :
   rw [s, appendR, Equiv.Perm.mul_apply, acts, acts]; unfold half
   rw [← shOK i ⟨a, at7⟩ ⟨_, le⟩, ← shOK i ⟨t, tt⟩ ⟨_, Nat.mod_lt _ z⟩]
 
+/-- The number of rotation classes of binary words of length $n$, for $0\le n\le12$ (the number of
+binary necklaces). It is the length of the corresponding row of `neck`. -/
 private def nc : N → ℕ :=
   ![1, 2, 3, 4, 6, 8, 14, 20, 36, 60, 108, 188, 352]
 
+/-- One representative of each rotation class of binary words of length $n$, encoded as the index
+`q` of the word `word n q`, for $0\le n\le12$. `neckBound` checks that each index is in range, and
+`coverage` proves (through the `cuts` tables) that every word of length $n<12$ is a rotation of a
+listed representative. It was computed outside Lean by a program that is not part of the library. -/
 private def neck (n : N) (a : Fin (nc n)) : ℕ :=
   (![#[0], #[0, 1], #[0, 1, 3], #[0, 1, 3, 7], #[0, 1, 3, 5, 7, 15],
           #[0, 1, 3, 5, 7, 11, 15, 31],
@@ -1470,6 +1510,16 @@ private def neck (n : N) (a : Fin (nc n)) : ℕ :=
             1531, 1535, 1755, 1759, 1775, 1783, 1791, 1911, 1919, 1983, 2015, 2047, 4095]]
         n).getD
     a.val 0
+
+/-! ### Rotation offsets to the necklace representatives
+
+For each length $n\le11$, the table `cuts<n>` (split into chunks `cuts<n>p0`, `cuts<n>p1`, … of at
+most 32 entries) lists one number $c$ for each word index $q<2^n$, read by `position`: $c/16$ is the
+index $a$ of a representative in `neck n` and $c\bmod16$ is an offset $t$ such that rotating
+`word n q` by $t$ letters gives `word n (neck n a)`. The lemmas `cv0`, …, `cv11` check every entry,
+and `coverage` collects them. They were computed outside Lean by a program that is not part of the
+library.
+-/
 
 private def cuts0p0 : Array ℕ :=
   #[0]
@@ -2626,6 +2676,11 @@ private lemma sound (n : N) (a : Fin (nc n)) (i : I) (e : E) :
     run (word n.val (neck n a)) i e = half i n.val (neck n a) e :=
   halfSound n ⟨_, neckBound n a⟩ i e
 
+/-- Cycle-type classes by word length: entry `i` of row `n` is a tree `rep false n i` such that, for
+every representative word of length $n$, the monodromy permutations of trees `i` and `rep false n i`
+are conjugate. Rows $n\le6$ are used. `cycleTest` checks every entry with the conjugating
+permutations of `conjs`. It was computed outside Lean by a program that is not part of the library.
+-/
 private def rep0 : Array (Array ℕ) :=
   #[#[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -2647,6 +2702,10 @@ private def rep0 : Array (Array ℕ) :=
     #[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
       23]]
 
+/-- Fixed-point classes by word length: entry `i` of row `n` is a tree `rep true n i` such that, for
+every representative word of length $n$, trees `i` and `rep true n i` have the same number of fixed
+edges. Rows $n\le11$ are used. `fixTest` checks every entry. It was computed outside Lean by a
+program that is not part of the library. -/
 private def rep1 : Array (Array ℕ) :=
   #[#[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -2665,6 +2724,16 @@ private def rep1 : Array (Array ℕ) :=
 
 private def rep (b : Bool) (n : N) (i : I) : I :=
   Fin.ofNat 24 (((if b then rep1 else rep0).getD n.val #[]).getD i.val 0)
+
+/-! ### Conjugating permutations
+
+For each length $n\le6$ and representative index $a$, the table `cc<n>x<a>` lists, for each of the
+24 trees `i`, a pair of packed permutations $(f,f^{-1})$, packed as in `forw`, such that $f$
+conjugates the monodromy permutation of `word n (neck n a)` at tree `i` to the one at tree
+`rep false n i`. The tables `cs0`, …, `cs6` collect them and `conjs` reads them; `cycleTest`
+(through the lemmas `tc<n>x<a>`) checks every pair. They were computed outside Lean by a program
+that is not part of the library.
+-/
 
 private def cc0x0 : Array (ℕ × ℕ) :=
   #[(0x9ca307b9ac5a928398a418820, 0x9ca307b9ac5a928398a418820),
@@ -5270,6 +5339,13 @@ private lemma eqClass (b : Bool) (n : N) (h : n.val < (if b then 12 else 7))
       congrArg fp (funext (sound n a k))
     rw [H, H]; exact (tfAll n h a i).trans (eq ▸ (tfAll n h a j).symm)
 
+/-- Separating data for cycle types. For trees $i<j$, entry `j` of row `i` packs three numbers:
+`lens` (bits $0$ to $3$) is the first word length at which the cycle types differ, `exponent` (bits
+$4$ to $8$) is a power $t$, and `witness` (the remaining bits) is the index of a word of that length
+on which the $t$-th powers of the two monodromy permutations have different numbers of fixed edges.
+Entries with $i\ge j$ are placeholders. `check`, through `upper`, verifies every entry, including
+that the classes in `rep0` agree at all shorter lengths. It was computed outside Lean by a program
+that is not part of the library. -/
 private def ids0 : Array (Array ℕ) :=
   #[#[16, 2693, 2677, 2661, 2693, 2677, 2645, 2677, 2645, 2677, 2661, 2661, 2677, 2661,
       5702, 2693, 2677, 2693, 5718, 2645, 2677, 2677, 2645, 5687],
@@ -5320,6 +5396,10 @@ private def ids0 : Array (Array ℕ) :=
     #[16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
       16, 16, 16]]
 
+/-- Separating data for fixed-point counts, packed as in `ids0` with exponent $1$: `lens` is the
+first word length at which the numbers of fixed edges differ and `witness` is a word of that length
+on which they differ. `check`, through `upper`, verifies every entry against the classes in `rep1`.
+It was computed outside Lean by a program that is not part of the library. -/
 private def ids1 : Array (Array ℕ) :=
   #[#[16, 128540, 106011, 63003, 106011, 63003, 28186, 28186, 28186, 28186, 28186, 28186,
       28186, 28186, 28186, 28186, 28186, 28186, 28186, 28186, 28186, 28186, 28186, 28186],
