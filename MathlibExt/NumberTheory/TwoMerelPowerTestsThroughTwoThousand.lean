@@ -15,9 +15,13 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace PersiflageMerel
+/-- **Eligible levels.** $N$ is prime and $N\equiv1\pmod p$. -/
 public abbrev eligible (p N : ℕ) := N.Prime ∧ N%p=1
+/-- **The invariant $M_j$.** With $m=(N-1)/p$, the product $\prod_{k=1}^{p-1}((mk)!)^{k^j}$ in
+$\mathbb Z/N$. -/
 public def invariant (p N j : ℕ) : ZMod N := ∏ k ∈ Finset.range (p-1),
   (((N-1)/p*(k+1)).factorial:ZMod N)^((k+1)^j)
+/-- **$p$-th power test.** Some $z$ in $\mathbb Z/N$ has $z^p=a$. -/
 public def power (p N : ℕ) (a : ZMod N) := ∃ z : ZMod N,z^p=a
 private def fp {A : Type*} [Monoid A] (a : A) : ℕ → A
   | 0 => 1
@@ -65,25 +69,34 @@ private lemma test {p N : ℕ} [Fact N.Prime] (x : ZMod N) (root : ZMod N) (hp :
     refine iff_of_false ?_ (by decide); rintro ⟨z,rfl⟩
     have hz : z≠0 := by rintro rfl; exact h.1 (zero_pow hp.ne')
     apply h.2; rw [fp_eq,←pow_mul,hd,ZMod.pow_card_sub_one_eq_one hz]
+/-- **Levels for $p=5$.** The 73 eligible primes up to 2000, in increasing order; the main theorem
+shows that they are exactly the eligible primes up to 2000. -/
 public def q5 : Fin 73 → ℕ := ![11,31,41,61,71,101,131,151,181,191,211,241,251,271,281,311,
     331,401,421,431,461,491,521,541,571,601,631,641,661,691,701,751,761,811,821,881,911,941,
       971,991,1021,1031,1051,1061,1091,1151,1171,1181,1201,1231,1291,1301,1321,1361,1381,1451,
       1471,1481,1511,1531,1571,1601,1621,1721,1741,1801,1811,1831,1861,1871,1901,1931,1951]
+/-- **Values of $M_1$ at $p=5$.** A table; the main theorem shows
+`invariant 5 (q5 i) 1 = vals5 i`. -/
 public def vals5 (i : Fin 73) : ZMod (q5 i) := (#[2,30,30,30,59,78,130,108,180,7,63,46,6,209,
     92,258,237,179,151,255,141,480,501,298,555,
     327,56,205,113,330,127,478,136,86,209,149,33,116,955,89,622,280,832,463,603,479,51,
     524,26,1173,389,1027,272,1158,568,727,501,692,158,206,1172,779,59,1622,121,31,1533,
     1137,541,859,231,18,1380] : Array ℕ).getD i.val 0
+/-- **First root.** The smaller residue among the two roots of $x^2+x-1$ modulo `q5 i`;
+the main theorem shows that `v5_1 i` and `v5_2 i` are all the roots. -/
 public def v5_1 (i : Fin 73) : ZMod (q5 i) := (#[3,12,6,17,8,22,11,27,13,88,32,51,117,16,37,
     58,116,111,110,90,21,73,99,172,273,136,109,
     278,57,221,26,210,91,28,212,326,67,227,173,31,457,106,72,459,211,558,113,533,77,269,
     627,267,452,82,609,282,477,38,345,87,567,605,175,41,320,426,185,778,363,671,97,943,
       146] : Array ℕ).getD i.val 0
+/-- **Second root.** The larger residue among the two roots of $x^2+x-1$ modulo `q5 i`. -/
 public def v5_2 (i : Fin 73) : ZMod (q5 i) := (#[7,18,34,43,62,78,119,123,167,102,178,189,133,
     254,243,252,214,289,310,340,439,417,421,
     368,297,464,521,362,603,469,674,540,669,782,608,554,843,713,797,959,563,924,978,601,
     879,592,1057,647,1123,961,663,1033,868,1278,771,1168,993,1442,1165,1443,1003,995,1445,
     1679,1420,1374,1625,1052,1497,1199,1803,987,1804] : Array ℕ).getD i.val 0
+/-- **Fifth-power flags for $M_1$.** The main theorem shows that `flag5_0 i` is true exactly
+when `vals5 i` is a fifth power modulo `q5 i`. -/
 public def flag5_0 (i : Fin 73) := (#[false,true,false,false,false,false,true,false,true,false,
     true,false,false,false,true,
     false,false,true,false,false,false,false,false,true,true,false,false,false,false,true,
@@ -91,6 +104,8 @@ public def flag5_0 (i : Fin 73) := (#[false,true,false,false,false,false,true,fa
     false,false,false,false,false,true,false,false,false,true,false,true,false,true,true,
     true,false,false,false,false,false,false,true,true,true,false,false,false] : Array
       Bool).getD i.val false
+/-- **Fifth-power flags for the roots.** The main theorem shows that `flag5_1 i` is true exactly
+when `v5_1 i` is a fifth power modulo `q5 i`, and also exactly when `v5_2 i` is. -/
 public def flag5_1 (i : Fin 73) := (#[false,false,false,false,false,false,false,false,false,
     false,true,false,false,false,
     true,false,false,false,true,false,true,false,true,false,false,false,false,false,false,
@@ -257,22 +272,32 @@ private lemma result5 (i : Fin 73) : invariant 5 (q5 i) 1=vals5 i ∧
       v5_2 i≠0 ∧ fp (v5_2 i) ((q5 i-1)/5)≠1) i
     exact ⟨test _ _ (by decide) eq _ eq0,test _ _ (by decide) eq _ eq1,test _ _
       (by decide) eq _ eq2⟩
+/-- **Levels for $p=7$.** The 45 eligible primes up to 2000, in increasing order; the main theorem
+shows that they are exactly the eligible primes up to 2000. -/
 public def q7 : Fin 45 → ℕ := ![29,43,71,113,127,197,211,239,281,337,379,421,449,463,491,547,
     617,631,659,673,701,743,757,827,883,911,953,967,1009,1051,1093,1163,1289,1303,1373,1429,
       1471,1499,1583,1597,1667,1709,1723,1877,1933]
+/-- **Values of $M_1$ at $p=7$.** A table; the main theorem shows
+`invariant 7 (q7 i) 1 = vals7 i`. -/
 public def vals7 (i : Fin 45) : ZMod (q7 i) := (#[14,30,65,52,28,171,177,130,190,29,157,189,
     426,352,19,522,54,345,604,352,635,292,743,
     54,788,429,824,407,981,171,209,778,1238,17,1361,261,439,189,1307,1118,87,471,1059,197,
     975] : Array ℕ).getD i.val 0
+/-- **Values of $M_3$ at $p=7$.** A table; the main theorem shows
+`invariant 7 (q7 i) 3 = v7_1 i`. -/
 public def v7_1 (i : Fin 45) : ZMod (q7 i) := (#[26,34,35,11,101,16,57,119,260,105,181,190,
     222,221,442,228,42,44,645,549,70,689,139,
     512,283,632,535,693,162,577,19,1081,662,5,32,802,533,622,1022,1278,133,653,57,1074,
     1357] : Array ℕ).getD i.val 0
+/-- **Seventh-power flags for $M_1$.** The main theorem shows that `flag7_0 i` is true exactly
+when `vals7 i` is a seventh power modulo `q7 i`. -/
 public def flag7_0 (i : Fin 45) := (#[false,false,false,false,true,false,false,false,false,
     false,false,false,false,false,
     false,false,false,false,false,false,false,false,false,false,false,true,false,false,
     false,false,false,false,true,false,false,false,false,false,false,false,false,false,
     false,false,false] : Array Bool).getD i.val false
+/-- **Seventh-power flags for $M_3$.** The main theorem shows that `flag7_1 i` is true exactly
+when `v7_1 i` is a seventh power modulo `q7 i`. -/
 public def flag7_1 (i : Fin 45) := (#[false,false,false,false,false,false,false,false,false,
     true,false,false,false,false,
     false,false,false,true,true,false,false,false,false,false,false,false,false,false,
@@ -455,6 +480,7 @@ private lemma result7 (i : Fin 45) : invariant 7 (q7 i) 1=vals7 i ∧
     have eq1 := (by decide +kernel : ∀ i:Fin 45,if flag7_1 i then fp (wit7_1 i) 7=v7_1 i else
       v7_1 i≠0 ∧ fp (v7_1 i) ((q7 i-1)/7)≠1) i
     exact ⟨test _ _ (by decide) eq _ eq0,test _ _ (by decide) eq _ eq1⟩
+/-- **Flag counts.** The number of indices $i$ with `f i = a` and `g i = b`. -/
 public def counts {m : ℕ} (f g : Fin m → Bool) (a b : Bool) :=
   (Finset.univ.filter fun i => f i=a ∧ g i=b).card
 end PersiflageMerel
