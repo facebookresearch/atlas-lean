@@ -36653,8 +36653,9 @@ changes of basis modulo $N$ then determine the entire integral cokernel.
 
 Source: Bhargav Bhatt,
 [The Hodge–Tate decomposition via perfectoid spaces](https://swc-math.github.io/aws/2017/2017BhattNotes.pdf#page=23),
-§3.2, Example 3.2.4, printed pp. 21–22. The Kummer action supplies the roots
-of unity. The inversion-invariant transforms and integral quotients are derived here. -/
+Arizona Winter School 2017 lecture notes, 9 March 2017, §3.2, Example 3.2.4, printed pp. 21–22.
+The Kummer action supplies the roots of unity. The inversion-invariant transforms and integral
+quotients are derived here. -/
 public theorem integral_cokernels_of_three_inversion_invariant_kummer_fourier_transforms
     (i : Fin 3) :
     let N := (![8, 24, 26] : Fin 3 → ℕ) i + 1
