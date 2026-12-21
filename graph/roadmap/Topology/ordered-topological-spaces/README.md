@@ -27,3 +27,4 @@ Order topologies and order-closed topologies on ordered sets: the intermediate v
 - [Strictly ordered limits give an eventual strict inequality](eventually-lt.md)
 - [Convergence of an order-reversing map to a greatest lower bound](tendsto-at-top-is-glb.md)
 - [Upper bound for a continuous image of a compact set](upper-bound-for-a-continuous-image-of-a-compact-set.md)
+- [Compact range of a continuous periodic function](compact-range-of-a-continuous-periodic-function.md)
