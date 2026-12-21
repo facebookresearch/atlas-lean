@@ -30,17 +30,27 @@ These are computed trends for the stated parameters, not general theorems; the s
 
 ## Depends on
 
+
 - [Free-swelling equilibrium of a neutral gel (Flory–Rehner)](free-swelling-equilibrium-of-a-neutral-gel.md)
 - [Existence of a positive root of the monoprotic acid equation](../../../../Chemistry/solutions-and-aqueous-equilibria/dissociation-of-a-monoprotic-acid/monoprotic-acid-h-exists.md)
+- [Nominal Helmholtz free energy of a weak-polyacid gel](weak-polyacid-gel-free-energy.md)
+- [Gaussian network stretching free energy](gaussian-network-stretching-free-energy.md)
+- [Flory–Huggins mixing free energy of a swollen network](flory-huggins-mixing-free-energy-of-a-swollen-network.md)
 
 ## Proof depends on
 
-None.
+
+- [Fixed-bath Legendre rewrite of gel equilibrium](weak-polyacid-fixed-bath-transform.md)
+- [Equations for isotropic free swelling of a weak-polyacid gel](weak-polyacid-free-swelling-equations.md)
+- [Neutral free-swelling balance at full acid association](fully-associated-gel-neutral-limit.md)
 
 ## Expansion
 
-Before a theorem: write the full free energy (mobile-ion and dissociation terms with reference activities), carry out the source's Legendre transformation, and derive the free-swelling equations as functions of bath pH and counterion concentration; then prove the two limits as lemmas from the original balances (the low-pH limit should reduce to the neutral equation). Any monotonicity statement must specify the bath variables held fixed and the loading.
+Complete the fixed-bath reduction by eliminating the internal ion concentrations in terms of bath pH, bath counterion concentration, and volume ratio. The paper refers to Part A of its electronic supplement for this elimination. Specify hypotheses for a differentiable stationary concentration branch and show that, at fixed bath composition, the derivative of the branch-restricted energy equals the deformation-gradient partial derivative of the transformed energy evaluated on that branch. Prove the fully dissociated ideal endpoint from the original balances: impose the full fixed-site charge, derive the charged free-swelling balance and strictly positive ionic osmotic pressure, and justify any comparison of solvent uptake with the fully associated endpoint under specified bath and loading conditions. The neutral reduction at full association concerns an imposed ideal endpoint; any claim of convergence to either endpoint as bath pH varies must specify the bath path and justify the limit. For any monotonicity theorem, specify which bath variables are held fixed and the mechanical loading; the trends in Fig. 4 apply to the reported free-swelling calculations.
 
 ## Sources
 
+
 - R. Marcombe, S. Cai, W. Hong, X. Zhao, Y. Lapusta and Z. Suo, "A theory of constrained swelling of a pH-sensitive hydrogel", Soft Matter 6, 784–793 (2010), <https://doi.org/10.1039/b917211d>; author-hosted copy read at <http://zhao.mit.edu/wp-content/uploads/2019/01/25.pdf>: Section 1 (electroneutrality and the Debye-length limitation); Section 2, Eqs. (2.1)–(2.2) (dissociation), the paragraph on the four species of the external solution (water dissociation neglected, monovalent ions), Eq. (2.13) (acid groups), Eqs. (2.14)–(2.15) (electroneutrality), Eq. (2.16) (incompressibility) and the variational statement (2.8); Section 3, Eqs. (3.4)–(3.8) (free energy), the definition of true concentrations $C_a = c_a\det F$, Eqs. (3.10)–(3.12) (stress and osmotic pressures) and (3.13)–(3.14) (Donnan equations), and the parameter paragraph ($Nv$, $\chi$, $f$, $pK_a = 4.3$), journal p. 788; Section 4, Eqs. (4.1)–(4.3) (limiting regimes) and the free-swelling discussion of Fig. 4, including the pH 2 and pH 9 cases, journal pp. 788–789
+- R. Marcombe, S. Cai, W. Hong, X. Zhao, Y. Lapusta and Z. Suo, "A theory of constrained swelling of a pH-sensitive hydrogel", Soft Matter 6, 784–793 (2010), doi:10.1039/b917211d, Section 5, Eqs. (5.1)–(5.3), pp. 790–791.
+
