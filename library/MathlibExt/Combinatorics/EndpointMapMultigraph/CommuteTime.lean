@@ -182,8 +182,9 @@ solves the first-step equations of the expected hitting times of `z` and `v` is 
 unit current from `a` to `z` that vanishes at `z` (`L v = δ_a - δ_z`, `v(z) = 0`), then
 `h(a) = ∑_x π(x) v(x)` (R. Lyons and Y. Peres, *Probability on Trees and Networks*, Cambridge
 University Press 2016, corrected online version of 19 August 2026, Proposition 2.20, due to
-Tetali, with `Z = {z}`). -/
-theorem hitting_time_identity {w : E → ℝ} (hw : ∀ e, 0 < w e) (_hloop : ∀ e, end₁ e ≠ end₂ e)
+Tetali, with `Z = {z}`). Lyons and Peres work on loopless networks; the identity without the
+looplessness hypothesis (loops contribute zero to the Laplacian) is derived here. -/
+theorem hitting_time_identity {w : E → ℝ} (hw : ∀ e, 0 < w e)
     (hconn : (underlyingGraph end₁ end₂).Connected) {a z : V} {h v : V → ℝ}
     (hh : IsHittingTimeSolution end₁ end₂ w hw hconn z h)
     (hv : laplacian end₁ end₂ w *ᵥ v = Pi.single a 1 - Pi.single z 1) (hvz : v z = 0) :

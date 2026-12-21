@@ -204,9 +204,10 @@ theorem neg_gradient_consistencyLoss (π : E → X → Y → ℝ) (r : X → Y �
     -∇ (consistencyLoss π r x y τ θₜ) θₜ = (2 * τ / (1 + τ) ^ 2) • direction π r x y θₜ := by
   rw [(hasGradientAt_consistencyLoss π r x y τ θₜ hπ).gradient, neg_neg]
 
-/-- **Group-relative REINFORCE as a consistency-loss gradient step.** For any group of
-at least two responses to one prompt, with `τ > 0` and strictly positive sampled policy
-values at the current parameter, the negative gradient of the pairwise consistency loss
+/-- **Group-relative REINFORCE as a consistency-loss gradient step.** For any group of `K`
+responses to one prompt with `τ > 0` (Yao et al. assume `K ≥ 2` and positive policy values
+`π θt x (ys i) > 0`; the identity for every `K : ℕ` without those extra hypotheses is derived
+here), the negative gradient of the pairwise consistency loss
 (`consistencyLoss`) equals `2 * τ / (1 + τ) ^ 2` times the group-relative REINFORCE
 direction (`direction`), and this multiplier is strictly positive. The loss sums only
 unordered pairs `i < j`, with normalization `1 / K ^ 2` and denominator `(1 + τ) ^ 2`.
@@ -225,10 +226,9 @@ theorem neg_gradient_pairwiseConsistencyLoss_eq
     {Prompt Response : Type*} {d K : ℕ}
     (r : Prompt → Response → ℝ)
     (π : EuclideanSpace ℝ (Fin d) → Prompt → Response → ℝ)
-    (x : Prompt) (ys : Fin K → Response) (_hK : 2 ≤ K)
+    (x : Prompt) (ys : Fin K → Response)
     (U : Set (EuclideanSpace ℝ (Fin d))) (hU : IsOpen U)
     (θt : EuclideanSpace ℝ (Fin d)) (hθt : θt ∈ U)
-    (_hπ : ∀ i : Fin K, 0 < π θt x (ys i))
     (hlog : ∀ i : Fin K,
       DifferentiableWithinAt ℝ (fun θ => Real.log (π θ x (ys i))) U θt)
     (τ : ℝ) (hτ : 0 < τ) :

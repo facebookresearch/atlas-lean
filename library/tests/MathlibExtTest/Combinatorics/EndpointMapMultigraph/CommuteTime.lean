@@ -74,7 +74,7 @@ theorem laplacian_mulVec_210 :
 /-- Tetali's hitting-time identity on the path: `E_0[τ_2] = 4 = 1 · 2 + 2 · 1 + 1 · 0`. -/
 example : (![4, 3, 0] : Fin 3 → ℝ) 0 =
     ∑ x, weightedDegree e₁ e₂ (fun _ => 1) x * (![2, 1, 0] : Fin 3 → ℝ) x :=
-  hitting_time_identity e₁ e₂ (fun _ => one_pos) (by decide) connected hit2
+  hitting_time_identity e₁ e₂ (fun _ => one_pos) connected hit2
     laplacian_mulVec_210 rfl
 
 /-- The first-step equations have a solution, and it is the one computed above. -/
