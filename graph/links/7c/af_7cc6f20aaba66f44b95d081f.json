@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/weight-functions-and-exactness/exactness-of-a-quadrature-rule.md"}], "id": "af_7cc6f20aaba66f44b95d081f", "object": [{"location": {"declaration": "MetaMathlibExt.QuadratureRule.ExactUpTo"}}]}

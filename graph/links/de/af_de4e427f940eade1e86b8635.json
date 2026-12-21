@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/transfinite-cardinality/mk-elements-strict-prefix-union-le.md"}], "id": "af_de4e427f940eade1e86b8635", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.mk_elements_strictPrefixUnion_le"}}]}

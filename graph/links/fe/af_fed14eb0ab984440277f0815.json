@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-framework/state-from.md"}], "id": "af_fed14eb0ab984440277f0815", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.CompetitiveFramework.StateMachine.stateFrom"}}]}

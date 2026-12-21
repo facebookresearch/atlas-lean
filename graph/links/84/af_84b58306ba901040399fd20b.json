@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/difference-equations-in-sequences/right-shift-action-of-add.md"}], "id": "af_84b58306ba901040399fd20b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidSequences.rightShiftAction_ofAdd"}}]}

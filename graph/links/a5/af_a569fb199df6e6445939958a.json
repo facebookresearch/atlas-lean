@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cylinder-ends/is-zero-relative-zero.md"}], "id": "af_a569fb199df6e6445939958a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CylinderEnds.isZero_relative_zero"}}]}

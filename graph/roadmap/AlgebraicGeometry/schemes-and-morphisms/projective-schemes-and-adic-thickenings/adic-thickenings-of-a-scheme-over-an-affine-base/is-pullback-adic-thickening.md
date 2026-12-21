@@ -1,3 +1,3 @@
-# The defining square of an adic thickening is a pullback
+# Chosen pullback square is a pullback
 
-Let $R$ be a commutative ring, $I \subseteq R$ an ideal, $X$ a scheme and $f : X \to \operatorname{Spec} R$ a morphism. For $n \in \mathbb{N}$, let $X_n$ be the $n$-th adic thickening, with inclusion $X_n \to X$ and structure morphism $X_n \to \operatorname{Spec}(R / I^{n+1})$. The square formed by these two morphisms, $f$, and the closed immersion $\operatorname{Spec}(R / I^{n+1}) \to \operatorname{Spec} R$ is a pullback square.
+Let $\mathcal{C}$ be a category and let $f : X \to Z$ and $g : Y \to Z$ be morphisms in $\mathcal{C}$ that admit a pullback $X \times_Z Y$ with projections $p_1 : X \times_Z Y \to X$ and $p_2 : X \times_Z Y \to Y$. Then the square formed by $p_1$, $p_2$, $f$, and $g$ is a pullback square.

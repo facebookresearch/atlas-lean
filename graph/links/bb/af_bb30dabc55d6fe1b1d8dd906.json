@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/weak-memory-models/latest-write.md"}], "id": "af_bb30dabc55d6fe1b1d8dd906", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.WeakMemory.X86TSO.State.latestWrite"}}]}

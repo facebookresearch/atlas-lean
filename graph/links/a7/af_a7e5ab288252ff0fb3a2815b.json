@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-03/ham-edges-from-hp-r.md"}], "id": "af_a7e5ab288252ff0fb3a2815b", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hamEdges_from_hpR"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/bit-codes-injective.md"}], "id": "af_bcac9a055033b0571f634997", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.bitCodes_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/labeled-bond-percolation/independent-bond-percolation-with-edge-labels/complex-l2.md"}], "id": "af_3b69199870842fbe1b66cb9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LabelledBondPercolation.ComplexL2"}}]}

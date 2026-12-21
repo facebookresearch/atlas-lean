@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-compat/iso-of-representable-by-of-simplex-repre.md"}], "id": "af_5946b49333063f41f45260a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.isoOfRepresentableBy_ofSimplexRepresentableBy_hom"}}]}

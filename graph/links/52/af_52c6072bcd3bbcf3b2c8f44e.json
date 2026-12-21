@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/complementation-lower-bounds/permutation-word-not-mem.md"}], "id": "af_52c6072bcd3bbcf3b2c8f44e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.Michel.permutationWord_not_mem"}}]}

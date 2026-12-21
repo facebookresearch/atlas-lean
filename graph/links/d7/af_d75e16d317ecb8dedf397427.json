@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/finite-tensor-folds-with-independently-sized-coe/iso-at-eq-bifunctor-fold.md"}], "id": "af_d75e16d317ecb8dedf397427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorFold.isoAt_eq_bifunctorFold"}}]}

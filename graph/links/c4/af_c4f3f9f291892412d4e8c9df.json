@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/wythoff-s-game/mem-wythoff-pass-set-c-iff.md"}], "id": "af_c4f3f9f291892412d4e8c9df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_wythoffPassSetC_iff"}}]}

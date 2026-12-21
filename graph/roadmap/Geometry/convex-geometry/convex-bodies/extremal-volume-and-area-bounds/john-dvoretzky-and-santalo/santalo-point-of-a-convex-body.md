@@ -15,12 +15,12 @@ Then:
 ## Depends on
 
 - [Convex set](../../../convex-set.md)
-- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
+- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md)
 
 ## Proof depends on
 
 - [Convex set](../../../convex-set.md)
-- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
+- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/marginal-joint-eq-anc-prod.md"}], "id": "af_3cc37428f8a71e38aa40ce97", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.marginal_joint_eq_ancProd"}}]}

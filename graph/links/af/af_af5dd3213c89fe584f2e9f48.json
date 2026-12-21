@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-s-algorithm/is-min-cut-contract.md"}], "id": "af_af5dd3213c89fe584f2e9f48", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.isMinCut_contract"}}]}
