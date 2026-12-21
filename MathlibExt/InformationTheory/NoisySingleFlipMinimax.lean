@@ -25,11 +25,12 @@ Read as randomized response, a Bernoulli bit with success probability $p$ is fli
 independently with probability $(1-k)/2$; then $q(p)$ is the chance that the reported bit is 1
 and $R(x,y,p)$ is the squared-error risk of the rule reporting $x$ on 0 and $y$ on 1.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise VI.7, pp. 662–663, asks for minimax estimation of a coin bias
-from uncensored tosses. The one-bit randomized-response observation and its change of optimal
-rule with the noise level are derived here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Polyanskiy and Wu's Exercise VI.7 asks for minimax estimation of a coin bias from uncensored tosses.
+The one-bit randomized-response observation and its change of optimal rule with the noise
+level are derived here.
+
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (Exercise VI.7,
+pp. 662–663)][polyanskiy2024itbook]. -/
 public theorem noisy_single_flip_minimax (k : ℝ) (hk : k ∈ Set.Icc (0 : ℝ) 1) :
     let q := fun p : ℝ => 1/2+k*(p-1/2)
     let R := fun x y p => (1-q p)*(x-p)^2 + q p*(y-p)^2
