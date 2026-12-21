@@ -31,9 +31,10 @@ two, each toggling independently with chance $p$ at each round, these entries ar
 mean distances, the first-round variance and the covariance of the two readings; that reading
 is not formalized here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan defines distance by the fraction of differing sites. These
-count-distance moments for disjoint random transpositions are defined here. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§5.1, Definition 5.2,
+p. 133)][vadhan2012pseudorandomness].
+Vadhan defines distance by the fraction of differing sites. These count-based formulas for
+disjoint random transpositions are defined here. -/
 def panel (d u v : ℕ) (p : ℝ) : ℝ × ℝ × ℝ × ℝ :=
   let s := (u:ℝ)+v; let a := (u:ℝ)-v; let V := 4*s*p*(1-p)
   ((d:ℝ)+2*p*a,(d:ℝ)+4*p*(1-p)*a,V,(1-2*p)*V)
@@ -44,9 +45,10 @@ active count $u+v$. Two panels are equal exactly when the rate and total active 
 either all three counts agree or the common rate is one half and the baseline plus the signed swap
 count agrees. Thus balanced gains do not obstruct rate recovery.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Definition 5.2, p. 133. Vadhan measures coordinate disagreement. The repeated-swap moment
-classification, including the fair-rate exception, is derived here. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§5.1, Definition 5.2,
+p. 133)][vadhan2012pseudorandomness].
+Vadhan measures coordinate disagreement. The classification of equal panels, including the
+fair-rate exception, is derived here. -/
 theorem fibers (d u v D U V : ℕ) (p q : ℝ) (live : 0 < u + v) (hp : 0 < p ∧ p < 1) :
     panel d u v p=panel D U V q ↔ p=q ∧ u+v=U+V ∧
       ((d=D ∧ u=U ∧ v=V) ∨ (p=1/2 ∧ (d:ℤ)+u-v=(D:ℤ)+U-V)) := by
