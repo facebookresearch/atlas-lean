@@ -62,8 +62,10 @@ for a dictionary containing the empty word over an empty alphabet.
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 2, Exercises 2.23 and 2.26, p. 88,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source asks about
-finite languages and defines continuation equivalence. The suffix inventory, lower bound and
-dead-state qualification are obtained here. -/
+finite languages and defines continuation equivalence. Exercise 2.28(1), p. 89: words that lead a
+DFA accepting the language to the same state are related by the relation of Exercise 2.26; this
+gives the lower bound. The suffix inventory and the dead-state qualification are obtained here.
+-/
 theorem inventory {A Q : Type*} [DecidableEq A] [Fintype Q] (d : Finset (List A)) (M : DFA A Q)
     (recognizes : ∀ x, x ∈ M.accepts ↔ x ∈ d) :
     (∀ u v, rest d u=rest d v ↔ ∀ x, u++x ∈ d ↔ v++x ∈ d) ∧
