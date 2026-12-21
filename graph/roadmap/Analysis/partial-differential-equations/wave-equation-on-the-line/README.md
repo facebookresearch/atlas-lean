@@ -11,6 +11,10 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
+## Nonlinear waves
+
+- [Nonlinear travelling-wave profiles](nonlinear-travelling-wave-profiles/README.md)
+
 ## Related topics
 
 - [Finite speed of propagation and domain of dependence for the wave equation](../riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md): the domain of dependence in every dimension, by the energy method.
