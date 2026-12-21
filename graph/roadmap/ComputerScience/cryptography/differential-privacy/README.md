@@ -110,6 +110,7 @@ A randomized algorithm (a *mechanism*) is differentially private when changing o
 - [Subset-sum query](subset-sum-query.md)
 - [Distortion](has-distortion.md)
 - [Blatant non-privacy](blatant-non-privacy-and-distortion-of-subset.md)
+- [Dinur–Nissim reconstruction attacks](dinur-nissim/README.md)
 
 ## Related topics
 
