@@ -253,7 +253,7 @@ public theorem lca_optimal (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : 
   by_cases hfM : f = M
   · subst hfM
     exact ⟨le_rfl, ⟨le_rfl, fun _ => rfl⟩, ⟨le_rfl, fun _ => rfl⟩, le_rfl⟩
-  · obtain ⟨hgd, hgl, hdc⟩ := costs_lt_of_le TG TS lab hlab f M hf
+  · obtain ⟨hgd, hgl, hdc⟩ := costs_lt_of_le TG TS lab f M hf
       (lca_reconciliation TG TS lab M hM) hle (Ne.symm hfM)
     exact ⟨hgd, ⟨hgl.le, fun h => absurd h hgl.ne'⟩, ⟨hdc.le, fun h => absurd h hdc.ne'⟩,
       add_le_add hgd hgl.le⟩

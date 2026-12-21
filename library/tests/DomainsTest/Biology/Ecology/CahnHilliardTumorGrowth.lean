@@ -364,13 +364,12 @@ private theorem forced_concrete :
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
   let φ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun t _ => (1 + t) / 4
   let μ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun t x => deriv quartic (φ₁ t x)
-  have hdata := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth
-    unit_domain_divergence 1 1 (by norm_num) (by norm_num) quartic (fun _ => 1)
-    quartic_conditions.1 quartic_conditions.2
+  have hdata := (mass_energy_balances 1 Ω₁ ν₁ unit_domain_smooth
+    unit_domain_divergence 1 1 quartic (fun _ => 1)
+    quartic_conditions.1
     (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).2
-  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ hdata.1 hdata.2.1
-    1 1 (by norm_num) (by norm_num) quartic (fun _ => 1) quartic_conditions.1
-    quartic_conditions.2 (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
+  have hb := (mass_energy_balances 1 Ω₁ ν₁ hdata.1 hdata.2.1
+    1 1 quartic (fun _ => 1) quartic_conditions.1 (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
     φ₁ μ₁ (fun _ _ => 1 / 4) 0 hdata.2.2.1 (1 / 2) (by norm_num)
   have hset : Ω₁ = univ.pi (fun _ : Fin 1 => Ioo (0 : ℝ) 1) := by
     ext x
@@ -392,9 +391,8 @@ private theorem unforced_concrete_with_vanishing_mobility :
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
   let φ₁ : ℝ → (Fin 1 → ℝ) → ℝ := fun _ _ => 1 / 2
   have hsol := stationary_half_solution unit_domain_smooth
-  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
-    1 1 (by norm_num) (by norm_num) quartic (fun _ => 0) quartic_conditions.1
-    quartic_conditions.2 (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
+  have hb := (mass_energy_balances 1 Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
+    1 1 quartic (fun _ => 0) quartic_conditions.1 (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
     φ₁ 0 0 0 hsol (1 / 2) (by norm_num)
   have hu := hb.2.2 ⟨rfl, rfl⟩
   refine ⟨hsol, hu.1, ?_, ?_⟩
@@ -417,9 +415,9 @@ private theorem unforced_concrete_with_positive_dissipation :
   let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
   have hsol := decaying_solution unit_domain_smooth
-  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
-    1 1 (by norm_num) (by norm_num) (fun _ => 0) (fun _ => 1)
-    (fun r hr => contDiffAt_const) (by constructor <;> intro r hr <;> exact le_rfl)
+  have hb := (mass_energy_balances 1 Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
+    1 1 (fun _ => 0) (fun _ => 1)
+    (fun r hr => contDiffAt_const)
     (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
     decayingPhase decayingChemical 0 0 hsol (1 / 2) (by norm_num)
   have hu := hb.2.2 ⟨rfl, rfl⟩
@@ -462,9 +460,9 @@ private theorem advective_concrete :
   let Ω₁ : Set (Fin 1 → ℝ) := {x | x 0 ∈ Ioo (0 : ℝ) 1}
   let ν₁ : (Fin 1 → ℝ) → Fin 1 → ℝ := fun x _ => if x 0 = 0 then -1 else 1
   have hsol := advective_solution unit_domain_smooth
-  have hb := (mass_energy_balances 1 (by norm_num) Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
-    1 1 (by norm_num) (by norm_num) (fun _ => 0) (fun _ => 0)
-    (fun r hr => contDiffAt_const) (by constructor <;> intro r hr <;> exact le_rfl)
+  have hb := (mass_energy_balances 1 Ω₁ ν₁ unit_domain_smooth unit_domain_divergence
+    1 1 (fun _ => 0) (fun _ => 0)
+    (fun r hr => contDiffAt_const)
     (fun r hr => ⟨contDiffAt_const, by norm_num⟩)).1
     (fun _ => cosinePhase) (fun _ => cosineChemical)
     (fun _ => divergence (fun x => cosinePhase x • sineVelocity x)) (fun _ => sineVelocity)

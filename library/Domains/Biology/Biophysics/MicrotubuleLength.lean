@@ -832,11 +832,11 @@ and it has exactly one interior equilibrium.
 
 The parameters satisfy `0 < count`, `count < tubulin` (the source's `T̃ > N ℓ₀` with `ℓ₀ = 1`),
 `0 < halfSaturation`, `0 < growth i`, `0 < shrink i` and `0 < rescue i` for both ends,
-`rescue 0 = 1`, `0 < minimumCatastrophe < catastrophe i` for both ends, and `0 ≤ strength`.
+`0 < minimumCatastrophe`, and `0 ≤ strength`.
 
-The shape function `φ` is continuous and non-decreasing, and locally Lipschitz on [0, ∞), with
-`φ 0 = -1`, `φ 1 = 0`, and derivative `1` at `1`. The remaining assumptions on `φ` and `ψ` are those
-of Definitions 2.1 and 3.1. Here “increasing” for `ψ` is read strictly, as in the positive-shrinkage
+The shape function `φ` is continuous, non-decreasing, and locally Lipschitz on `[0, ∞)`, and `ψ`
+is `C¹`, strictly increasing, takes values in `[0, 1]` on `[0, ∞)`, and satisfies `ψ 0 = 0`.
+Here “increasing” for `ψ` is read strictly, as in the positive-shrinkage
 argument of Proposition 3.3. The local Lipschitz condition on `φ` is an assumption of this
 statement; Definition 2.1 does not include it. No Weibull specialization is imposed.
 
@@ -850,16 +850,13 @@ public theorem exists_unique_global_solution_and_equilibrium
     (hcount : 0 < p.count) (htubulin : (p.count : ℝ) < p.tubulin)
     (hhalfSaturation : 0 < p.halfSaturation)
     (hgrowth : ∀ i, 0 < p.growth i) (hshrink : ∀ i, 0 < p.shrink i)
-    (hrescue : ∀ i, 0 < p.rescue i) (hrescuePlus : p.rescue 0 = 1)
+    (hrescue : ∀ i, 0 < p.rescue i)
     (hminimum : 0 < p.minimumCatastrophe)
-    (hcatastrophe : ∀ i, p.minimumCatastrophe < p.catastrophe i)
     (hstrength : 0 ≤ p.strength)
     (hφcontinuous : ContinuousOn φ (Ici 0)) (hφmono : MonotoneOn φ (Ici 0))
-    (hφzero : φ 0 = -1) (hφone : φ 1 = 0) (hφderiv : HasDerivAt φ 1 1)
     (hφlip : LocallyLipschitzOn (Ici 0) φ)
     (hψsmooth : ContDiffOn ℝ 1 ψ (Ici 0)) (hψmono : StrictMonoOn ψ (Ici 0))
-    (hψrange : ∀ u ∈ Ici 0, ψ u ∈ Icc 0 1) (hψzero : ψ 0 = 0)
-    (hψlimit : Tendsto ψ atTop (𝓝 1)) :
+    (hψrange : ∀ u ∈ Ici 0, ψ u ∈ Icc 0 1) (hψzero : ψ 0 = 0) :
     (∀ x₀ ∈ stateSpace p, ∃ x : ℝ → ℝ × (Fin 2 → ℝ),
       x 0 = x₀ ∧ IsIntegralCurveOn x (fun _ => field p φ ψ) (Ici 0) ∧
       ∀ y : ℝ → ℝ × (Fin 2 → ℝ), y 0 = x₀ →
@@ -869,12 +866,6 @@ public theorem exists_unique_global_solution_and_equilibrium
       x 0 ∈ closure (stateSpace p) → ∀ t ∈ Icc 0 b, x t ∈ closure (stateSpace p)) ∧
     (∃! x : ℝ × (Fin 2 → ℝ), x ∈ stateSpace p ∧ field p φ ψ x = 0)
     := by
-  have _ := hrescuePlus
-  have _ := hcatastrophe
-  have _ := hφzero
-  have _ := hφone
-  have _ := hφderiv
-  have _ := hψlimit
   have hInv := box_invariant p φ ψ hcount htubulin hhalfSaturation hgrowth hshrink hrescue
     hminimum hψrange hψzero
   refine ⟨?_, hInv, unique_equilibrium p φ ψ hcount htubulin hhalfSaturation hgrowth hshrink

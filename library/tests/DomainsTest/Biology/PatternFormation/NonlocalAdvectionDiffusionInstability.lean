@@ -60,13 +60,11 @@ private theorem mixed_sign_modes (K : Space 2 → ℝ)
   dsimp only
   have hL : ∀ h : Fin 2, 0 < (![2, 3] : Fin 2 → ℝ) h := by
     intro h; fin_cases h <;> norm_num
-  have hD : ∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i := by
-    intro i; fin_cases i <;> norm_num
   have hp : ∀ i : Fin 2, 0 < (![3, 4] : Fin 2 → ℝ) i := by
     intro i; fin_cases i <;> norm_num
-  have ht := linear_instability_iff (by norm_num : 0 < 2) (by norm_num : 0 < 2)
-    ![2, 3] hL ![1, 2] ![3, 4] hD hp ![![1, 2], ![-3, 4]] K
-    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1 hK.2.2.2.2
+  have ht := linear_instability_iff
+    ![2, 3] hL ![1, 2] ![3, 4] hp ![![1, 2], ![-3, 4]] K
+    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1
   have hq : (![1, -1] : Fin 2 → ℤ) ≠ 0 := by
     intro h; have := congrFun h 0; norm_num at this
   obtain ⟨_, _, hs, hm, hd, hc⟩ := ht.2.2.2.2.1 ![1, -1]
@@ -88,13 +86,11 @@ private theorem mass_and_linearization (K : Space 2 → ℝ)
       (linearizedRHS L K D ρ γ v x i) 0) := by
   have hL : ∀ h : Fin 2, 0 < (![2, 3] : Fin 2 → ℝ) h := by
     intro h; fin_cases h <;> norm_num
-  have hD : ∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i := by
-    intro i; fin_cases i <;> norm_num
   have hp : ∀ i : Fin 2, 0 < (![3, 4] : Fin 2 → ℝ) i := by
     intro i; fin_cases i <;> norm_num
-  have ht := linear_instability_iff (by norm_num : 0 < 2) (by norm_num : 0 < 2)
-    ![2, 3] hL ![1, 2] ![3, 4] hD hp ![![1, 2], ![-3, 4]] K
-    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1 hK.2.2.2.2
+  have ht := linear_instability_iff
+    ![2, 3] hL ![1, 2] ![3, 4] hp ![![1, 2], ![-3, 4]] K
+    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1
   exact ⟨ht.1, ht.2.1, ht.2.2.1 v hv hc⟩
 
 private theorem symmetric_sign_representatives (K : Space 2 → ℝ)
@@ -113,11 +109,9 @@ private theorem symmetric_sign_representatives (K : Space 2 → ℝ)
     (IsLinearlyUnstable L K D ρ γ ↔ ∃ (q : Fin 2 → ℤ) (μ : ℂ),
       q ≠ 0 ∧ q ∈ R ∧ 0 < μ.re ∧ Module.End.HasEigenvalue
         (Matrix.toLin' ((modalMatrix L K D ρ γ q).map Complex.ofReal)) μ) := by
-  have hD : ∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i := by
-    intro i; fin_cases i <;> norm_num
-  have ht := linear_instability_iff (by norm_num : 0 < 2) (by norm_num : 0 < 2)
-    (fun _ => 1) (by norm_num) ![1, 2] (fun _ => 1) hD (by norm_num)
-    ![![1, 2], ![2, 4]] K hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1 hK.2.2.2.2
+  have ht := linear_instability_iff
+    (fun _ => 1) (by norm_num) ![1, 2] (fun _ => 1) (by norm_num)
+    ![![1, 2], ![2, 4]] K hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1
   have hρ : homogeneousDensity (fun _ : Fin 2 => 1) (fun _ : Fin 2 => 1) =
       fun _ => 1 := by
     ext i; simp [homogeneousDensity, torusVolume]
@@ -152,10 +146,10 @@ private theorem asymmetric_two_roots (K : Space 2 → ℝ)
     Module.End.HasEigenvalue A (-1 + Complex.I / 2) ∧
     Module.End.HasEigenvalue A (-1 - Complex.I / 2) ∧
     (-1 + Complex.I / 2 : ℂ).im ≠ 0 ∧ (-1 - Complex.I / 2 : ℂ).im ≠ 0 := by
-  have ht := linear_instability_iff (by norm_num : 0 < 2) (by norm_num : 0 < 2)
-    (fun _ => 1) (by norm_num) (fun _ => 1) (fun _ => 1) (by norm_num)
+  have ht := linear_instability_iff
+    (fun _ => 1) (by norm_num) (fun _ => 1) (fun _ => 1)
     (by norm_num) ![![0, 1], ![-1, 0]] K
-    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1 hK.2.2.2.2
+    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1
   have hρ : homogeneousDensity (fun _ : Fin 2 => 1) (fun _ : Fin 2 => 1) =
       fun _ => 1 := by
     ext i; simp [homogeneousDensity, torusVolume]
@@ -177,10 +171,10 @@ private theorem growth_criterion (K : Space 2 → ℝ)
       ![![-3, 2], ![2, -3]] ↔ ∃ q : Fin 2 → ℤ, q ≠ 0 ∧
         3 * (kernelFourierCoeff (fun _ => 1) K q).re +
           |2 * (kernelFourierCoeff (fun _ => 1) K q).re| > 1 := by
-  have ht := linear_instability_iff (by norm_num : 0 < 2) (by norm_num : 0 < 2)
-    (fun _ => 1) (by norm_num) (fun _ => 1) (fun _ => 1) (by norm_num)
+  have ht := linear_instability_iff
+    (fun _ => 1) (by norm_num) (fun _ => 1) (fun _ => 1)
     (by norm_num) ![![-3, 2], ![2, -3]] K
-    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1 hK.2.2.2.2
+    hK.1 hK.2.1 hK.2.2.1 hK.2.2.2.1
   have he := (ht.2.2.2.2.2.2.2.2 (Equiv.refl (Fin 2))).2.2
     (by simp) (by simp) (by simp) (by norm_num) (by norm_num)
   have hρ : homogeneousDensity (fun _ : Fin 2 => 1) (fun _ : Fin 2 => 1) =
