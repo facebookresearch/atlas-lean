@@ -18,13 +18,16 @@ open Real Finset
 open scoped BigOperators
 
 /-- **Updating Gaussian centers and their shared variance has an exact likelihood gain.**
-Take a nonempty finite sample with positive probabilities and a finite mixture with positive
-fixed weights. Each new center is the sample mean weighted by its old posterior component
-probabilities, and the new common variance is the resulting pooled residual mean square.
-When both variances are positive, twice the gain in mean log likelihood is the sum of the
-center movement cost divided by the old variance, the variance mismatch $r-1-\log r$ for
-new-to-old variance ratio $r$, and twice the average old-to-new posterior relative entropy.
-There is equality in likelihood precisely when no center or variance changes.
+Take a nonempty finite sample $x_i$ with probabilities $w_i>0$ summing to one, and a finite
+mixture with fixed positive component weights (they need not sum to one) and a common
+variance. Write $R_{ij}$ for the old posterior (responsibility) of component $j$ at $x_i$,
+$m_j$ for the old centers and $v>0$ for the old variance. Put $W_j=\sum_i w_iR_{ij}$. Each new
+center $b_j$ is the mean of the $x_i$ weighted by $w_iR_{ij}$, and the new common variance $s$
+is the pooled residual $\sum_{i,j}w_iR_{ij}(x_i-b_j)^2$. Let $D=\sum_jW_j(m_j-b_j)^2$ be the
+center movement cost. When $s>0$, twice the gain in mean log likelihood is
+$D/v+(r-1-\log r)+2H$, where $r=s/v$ and $H$ is the $w$-average old-to-new posterior relative
+entropy. The likelihood does not decrease, and it is unchanged precisely when no center or
+variance changes.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, gives the standard Gaussian density. The
