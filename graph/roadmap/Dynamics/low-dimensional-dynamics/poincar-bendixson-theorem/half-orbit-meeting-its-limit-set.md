@@ -19,6 +19,7 @@ The return condition includes a stationary solution.
 
 ## Proof depends on
 
+- [Changing the initial point on a maximal orbit](equality-of-maximal-orbits.md)
 - [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
 - [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
 - [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
@@ -26,7 +27,7 @@ The return condition includes a stationary solution.
 
 ## Expansion
 
-Attach invariance of the two limit sets (§6.3, Lemma 6.5, p. 193).
+Invariance of the forward and backward limit sets under the maximal flow (Teschl, §6.3, Lemma 6.5, p. 193).
 
 ## Related topics
 
@@ -34,4 +35,4 @@ Attach invariance of the two limit sets (§6.3, Lemma 6.5, p. 193).
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §7.3, Corollary 7.11, p. 222; §6.3, periodic points, p. 192.
+- Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, author’s preliminary version, §7.3, Corollary 7.11 and its proof, p. 222; §6.3, periodic points after (6.16), p. 192.

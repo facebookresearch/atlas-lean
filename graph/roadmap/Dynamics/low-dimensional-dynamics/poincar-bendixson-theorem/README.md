@@ -9,6 +9,7 @@
 ## Orbits, limit sets and transversal arcs
 
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
+- [Changing the initial point on a maximal orbit](equality-of-maximal-orbits.md)
 - [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
 - [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
 - [Closedness and invariance of limit sets](closed-invariant-limit-sets.md)
