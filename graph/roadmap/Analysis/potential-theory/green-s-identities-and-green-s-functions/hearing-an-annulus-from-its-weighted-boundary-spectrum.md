@@ -35,6 +35,13 @@ The value when $x=y$, $\phi\not\equiv0\pmod{2\pi}$ is the ordinary convergent Fo
 - [Derivative jump of the Green kernel at the diagonal](../../ordinary-differential-equations/sturm-liouville-dirichlet-problem/two-solution-green-kernels-on-the-line/deriv-within-kernel-jump.md)
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- Multiplicity of the radial mode among the angular spectral blocks.
+- The first heat-trace coefficients and their use in recovering the modulus and boundary masses.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.7)–(6.4.9), printed p. 227, and the opening annulus remark on printed p. 228, for the separated angular and radial harmonic modes. The main result is derived here.
