@@ -7,6 +7,8 @@ Herglotz and Cramer spectral representations, the Kolmogorov-Szego prediction fo
 - [Consistency and asymptotic variance of smoothed periodogram estimators](consistency-of-the-smoothed-periodogram.md)
 - [Cramér spectral representation of stationary processes](cramer-spectral-representation-of-stationary-processes.md)
 - [Expected periodogram as a Fejér convolution](expected-periodogram-as-a-fejer-convolution.md)
+- [Inner product of two indicators in $L^2$](inner-product-of-two-indicators-in-l2.md)
+- [Isometric extension along maps with dense range](isometric-extension-along-maps-with-dense-range.md)
 - [Kolmogorov–Szegő formula for the one-step prediction error](kolmogorov-szego-prediction-error-formula.md)
 - [Mean and autocovariance of a two-sided linear process](autocovariance-of-a-two-sided-linear-process.md)
 - [Robinson's local Whittle estimator of long memory](robinson-local-whittle-estimator-of-long-memory.md)
