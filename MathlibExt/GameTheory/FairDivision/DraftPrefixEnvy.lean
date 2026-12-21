@@ -24,7 +24,7 @@ let $D$ mark turns of the rival, and $H$ mark positions at which an item approve
 first captain was taken. If the first captain's turn precedes a later approved pick, that
 captain must also have selected an approved item: the later one was still available.
 This test makes no assumption on how the rival chooses or how ties within either value
-class are resolved. It also holds after thresholding any sincere ordinal draft at a cutoff.
+class are resolved.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 9, pp. 171–172, describes sequential
@@ -36,8 +36,7 @@ private def initial (n k : ℕ) := univ.filter fun i : Fin n => i.val < k
 /-- **Prefix criterion for binary envy up to a given number of items.** Fix any turn order
 between two captains and an integer allowance $e≥0$. In every history consistent with
 sincere approved-item picks by the first captain, the rival gets at most $e$ more approved
-items exactly when the rival leads by at most $e$ turns in every prefix. A maximizing
-prefix is an attainable binary approval history.
+items exactly when the rival leads by at most $e$ turns in every prefix.
 Discarding that many approved rival items suffices; the result concerns binary values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
@@ -69,9 +68,7 @@ theorem prefix_test {n : ℕ} (D : Finset (Fin n)) (e : ℕ) :
 
 /-- **Sharp envy allowance attained by a prefix.** For every finite two-agent turn sequence
 there is a prefix whose positive rival turn lead equals the least uniform binary-envy
-allowance. This bound is sharp even with a common ranking of items.
-In particular, a terminal count tie does not by itself guarantee envy-freeness. Taking the
-empty prefix handles schedules in which the rival never leads.
+allowance. Taking the empty prefix handles schedules in which the rival never leads.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 9, pp. 171–172, provides the sequential
