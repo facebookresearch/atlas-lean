@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/reverse-tail-encode-nat-input-code.md"}], "id": "af_dd30b3a036a62c99fd084eaa", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.reverse_tail_encodeNat_inputCode"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-calculus/sat-push-neg.md"}], "id": "af_4e30b241041fb56e74edf5a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalCalculus.Formula.sat_pushNeg"}}]}

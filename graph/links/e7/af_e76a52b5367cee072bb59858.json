@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/rotor-unicycle/order-check.md"}], "id": "af_e76a52b5367cee072bb59858", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LabeledDigraph.Rotor.orderCheck"}}]}

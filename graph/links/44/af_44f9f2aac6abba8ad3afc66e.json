@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md"}], "id": "af_44f9f2aac6abba8ad3afc66e", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonWeakConvergence.binomialProbMeasure"}}]}

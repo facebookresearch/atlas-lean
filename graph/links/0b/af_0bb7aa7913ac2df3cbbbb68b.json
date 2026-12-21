@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/matched-adversary-le.md"}], "id": "af_0bb7aa7913ac2df3cbbbb68b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MatchingLowerBound.matched_adversary_le"}}]}

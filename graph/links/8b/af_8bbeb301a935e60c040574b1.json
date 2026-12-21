@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-subdivision/de-casteljau-mem-icc.md"}], "id": "af_8bbeb301a935e60c040574b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "bernsteinPolynomial.deCasteljau_mem_Icc"}}]}

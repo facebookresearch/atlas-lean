@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-continuous-modification/brownian-compact-radius.md"}], "id": "af_fdbdab94f6a33db406ef5a00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianCompactRadius"}}]}

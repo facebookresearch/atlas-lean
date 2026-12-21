@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/signals-and-linear-systems/shift.md"}], "id": "af_a9615c7e6f9b112d7ce2fc25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.shiftₗ"}}]}

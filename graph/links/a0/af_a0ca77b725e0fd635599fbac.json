@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-s-algorithm/valid-contract.md"}], "id": "af_a0ca77b725e0fd635599fbac", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.valid_contract"}}]}

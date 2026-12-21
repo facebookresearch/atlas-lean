@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/heuchenne-roots/minimum-order.md"}], "id": "af_b4a99306cbe9ccf79f2359d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.LineRoot.minimum_order"}}]}

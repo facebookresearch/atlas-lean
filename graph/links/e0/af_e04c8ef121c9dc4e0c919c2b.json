@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/dense-reflective-presentation/dense-obj-presentable.md"}], "id": "af_e04c8ef121c9dc4e0c919c2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DenseReflectivePresentation.dense_obj_presentable"}}]}

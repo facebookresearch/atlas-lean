@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/dfs-all-exact-steps.md"}], "id": "af_d5e0d6135cd6a7fff244299b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.dfsAll_exact_steps"}}]}

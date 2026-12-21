@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/column-buckling/column-buckling-explicit-eigenpairs-and-the-pinn/clamped-clamped-mode-zero.md"}], "id": "af_bc6142c972896ded64228498", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.clampedClampedMode_zero"}}]}

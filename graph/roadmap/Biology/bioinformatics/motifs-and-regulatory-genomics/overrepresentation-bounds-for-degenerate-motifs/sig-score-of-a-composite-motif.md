@@ -16,7 +16,7 @@ more generally, for independent $X_1, \dots, X_n$, $\Pr\{\sum_i X_i \ge \sum_i k
 
 ## Depends on
 
-- [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
+- [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
 
 ## Expansion
 

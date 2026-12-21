@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/age-posterior-icc.md"}], "id": "af_5f526b8b29e44fcf6d1409ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.BetaBinomialAncestorDating.agePosterior_Icc"}}]}

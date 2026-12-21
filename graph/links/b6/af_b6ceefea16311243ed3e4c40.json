@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/instance-data/weight-6.md"}], "id": "af_b6ceefea16311243ed3e4c40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimes.weight"}}]}

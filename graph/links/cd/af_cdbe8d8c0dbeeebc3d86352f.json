@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/elasticity-boundary-value-problems/compliance-sensitivity-of-an-end-loaded-bar/axial-stiffness.md"}], "id": "af_cdbe8d8c0dbeeebc3d86352f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.DesignSensitivity.axialStiffness"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/context-accept.md"}], "id": "af_e8c357639d884f6ec6dc3cc2", "object": [{"location": {"declaration": "Cslib.Language.contextAccept"}}]}

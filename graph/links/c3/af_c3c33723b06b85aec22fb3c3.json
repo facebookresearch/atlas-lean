@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/log-lik-le-em-step.md"}], "id": "af_c3c33723b06b85aec22fb3c3", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.BernoulliMixture.logLik_le_emStep"}}]}

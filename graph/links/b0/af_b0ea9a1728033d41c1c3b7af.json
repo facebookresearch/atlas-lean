@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/frechet-banach-product/is-closed-range-diagonal.md"}], "id": "af_b0ea9a1728033d41c1c3b7af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrechetBanachProduct.isClosed_range_diagonal"}}]}

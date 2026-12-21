@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/seq-run-out-eq.md"}], "id": "af_73fa49d2df34559004d2a207", "object": [{"location": {"declaration": "Cslib.Automata.MealyMachine.seq_runOut_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/finite-nonnegative-matrix-rate/exists-common-access-time.md"}], "id": "af_3429e7eda38ffe60620a788b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.exists_common_access_time"}}]}

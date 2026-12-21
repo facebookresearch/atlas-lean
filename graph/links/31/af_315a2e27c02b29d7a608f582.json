@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-code-zero-or-loop.md"}], "id": "af_315a2e27c02b29d7a608f582", "object": [{"location": {"declaration": "Cslib.Decidability.exists_code_zero_or_loop"}}]}

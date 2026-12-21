@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-s-algorithm/adjacency-entry-count.md"}], "id": "af_70a059ed022f38e4cdf82aad", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.adjacencyEntryCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/is-balanced-weights-iff-of-zero-or-one.md"}], "id": "af_505f63559faf89fb919744eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_iff_of_zero_or_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/minimal-solutions/length-minimal-solution.md"}], "id": "af_ae7d264b6b49066222d2502c", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.IsLengthMinimal"}}]}

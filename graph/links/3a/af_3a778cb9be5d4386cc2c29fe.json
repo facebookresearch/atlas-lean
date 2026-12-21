@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/generalized-reed-solomon/dual-multiplier.md"}], "id": "af_3a778cb9be5d4386cc2c29fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GeneralizedReedSolomon.dualMultiplier"}}]}

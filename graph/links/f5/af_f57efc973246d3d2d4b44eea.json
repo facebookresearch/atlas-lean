@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/lcm-upto-le-mul-pow-three.md"}], "id": "af_f57efc973246d3d2d4b44eea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.lcmUpto_le_mul_pow_three"}}]}

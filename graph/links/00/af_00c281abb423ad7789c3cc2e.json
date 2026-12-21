@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/critical-values-of-polynomials/finite-set-of-critical-value.md"}], "id": "af_00c281abb423ad7789c3cc2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.finite_setOf_criticalValue"}}]}

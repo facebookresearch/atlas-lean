@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/interatomic-pair-potentials/born-lande-energy-factor-mem.md"}], "id": "af_7be98f1e8c26684bea210801", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairPotentials.bornLandeEnergy_factor_mem"}}]}

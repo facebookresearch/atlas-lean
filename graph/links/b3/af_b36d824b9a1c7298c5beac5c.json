@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/is-matching-greedy-all.md"}], "id": "af_b36d824b9a1c7298c5beac5c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BipartiteMatching.isMatching_greedyAll"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-complex-augmentation/exact-kernel-lift-augmentation.md"}], "id": "af_7b8012ec6786b3e612ae7cf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.exact_kernelLift_augmentation"}}]}

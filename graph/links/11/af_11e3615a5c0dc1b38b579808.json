@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/walk-touches.md"}], "id": "af_11e3615a5c0dc1b38b579808", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.walk_touches"}}]}

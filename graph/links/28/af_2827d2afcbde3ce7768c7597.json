@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/normed-spaces/finite-dimensional-normed-spaces/is-open-set-of-le-finrank-range.md"}], "id": "af_2827d2afcbde3ce7768c7597", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.isOpen_setOf_le_finrank_range"}}]}

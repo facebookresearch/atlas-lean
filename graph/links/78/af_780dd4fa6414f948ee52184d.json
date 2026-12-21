@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coface-comparison/naturality-mono.md"}], "id": "af_780dd4fa6414f948ee52184d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CosimplicialCup.CofaceComparison.naturality_mono"}}]}

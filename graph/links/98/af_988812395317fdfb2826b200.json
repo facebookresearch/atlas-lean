@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/minimum-circuit-size-problem/circuit-complexity-specification.md"}], "id": "af_988812395317fdfb2826b200", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CircuitComplexityWanted.CircuitComplexitySpecification"}}]}

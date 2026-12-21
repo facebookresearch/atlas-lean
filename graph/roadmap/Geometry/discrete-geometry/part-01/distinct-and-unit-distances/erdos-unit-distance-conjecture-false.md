@@ -8,13 +8,13 @@ with at least $n^{1+\delta}$ unordered pairs of points of $P$ at distance exactl
 
 **The source's claims beyond the statement above.**
 
-OpenAI, *Planar Point Sets with Many Unit Distances* (2026, unrefereed), abstract: "For a finite planar set $P$, let $\nu(P)$ be the number of unordered unit-distance pairs in $P$, and let $\nu(n)$ be the maximum of $\nu(P)$ over all $n$-point planar sets." Theorem 1.1 (Section 1): "There exists an absolute constant $\delta > 0$ and infinitely many positive integers $n$ for which …" (formulas elided; stated below): $\nu(n) \ge n^{1+\delta}$.
+OpenAI, *Planar Point Sets with Many Unit Distances* (2026, unrefereed), abstract. Theorem 1.1 (Section 1).
 
-PNAS Brief Report (Y. Huang, Proc. Natl. Acad. Sci. USA 123(44), issue date 3 November 2026), "The Erdős Unit Distance Conjecture.": "The OpenAI proof (6) refuted the conjecture by showing that there exists an absolute constant $\delta>0$ such that … for infinitely many positive integers $n$" (formulas elided; stated below): $u(n) \ge n^{1+\delta}$. "Performance and Efficiency": "Our agent produced correct or essentially correct proofs in all eight independent trials." "AI Use Statement.": "I independently verified all proofs and take full responsibility for the paper."
+PNAS Brief Report (Y. Huang, Proc. Natl. Acad. Sci. USA 123(44), issue date 3 November 2026), "The Erdős Unit Distance Conjecture.": the OpenAI proof (6) disproved the conjecture, showing that some absolute constant $\delta>0$ gives $u(n) \ge n^{1+\delta}$ for an infinite set of positive integers $n$. "Performance and Efficiency": in each of eight separate trials the agent's proofs were fully correct, or nearly so. "AI Use Statement.": the author checked every proof independently and answers for the paper in full.
 
-Alon et al. (arXiv:2605.20695, submitted 20 May 2026), abstract: "We present a short, digested, human-verified version of the recent OpenAI-generated counterexample to the Erdős unit distance conjecture".
+Alon et al. (arXiv:2605.20695, submitted 20 May 2026), abstract: the paper gives a short version, digested and checked by humans, of the counterexample, recently produced by OpenAI, that disproves the Erdős unit distance conjecture.
 
-Sawin (arXiv:2605.20579, submitted 20 May 2026), abstract: "We show that there are sets of $n$ points in the plane with $n$ arbitrarily large that contain more than $n^{1.014}$ pairs of points separated by a distance exactly $1$."
+Sawin (arXiv:2605.20579, submitted 20 May 2026), abstract: for arbitrarily large $n$, some sets of $n$ points in the plane have over $n^{1.014}$ pairs of points at distance exactly $1$.
 
 ## Sources
 

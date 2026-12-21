@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/right-to-left-stable-merge-transcription/merge-hi-gallop-round.md"}], "id": "af_c42a2d56ce0f56e256755c91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeHiGallopRound?"}}]}

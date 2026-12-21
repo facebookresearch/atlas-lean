@@ -28,7 +28,7 @@ EM is a minorize–maximize (MM) algorithm. For any distribution $q$ on the late
 
 ## Positive-weight EM step for mixture weights
 
-- [Strictly positive probability weights](../../../../Biology/statistical-genetics/gene-constraint-scores-pli-and-loeuf/pos-weights.md)
+- [Strictly positive probability weights](../../../../Biology/statistical-genetics/variant-calling-and-interpretation/gene-constraint-scores-pli-and-loeuf/pos-weights.md)
 - [Posterior-average weight update](weight-update.md)
 - [The posterior-average update is a strictly positive weight vector](weight-update-valid.md)
 - [Weight-times-likelihood joint model](weight-joint.md)
@@ -45,4 +45,4 @@ EM is a minorize–maximize (MM) algorithm. For any distribution $q$ on the late
 - [Mean-field variational inference](../mean-field-variational-inference/README.md): the same evidence lower bound, maximized over a restricted family of distributions when the exact posterior of the E-step is intractable.
 - [Mixture models](../mixture-models/README.md): mixture models, the basic latent-variable models fitted by EM.
 - [Baum–Welch algorithm](../../probabilistic-graphical-models/baum-welch-algorithm/README.md): EM for hidden Markov models, with the E-step computed by forward–backward.
-- [Exponential families](../../../../Probability/statistical-estimation/exponential-families/README.md): when the complete-data model is an exponential family, the M-step is moment matching: $\nabla A(\theta')$ equals the posterior expectation of the sufficient statistic.
+- [Exponential families](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/exponential-families/README.md): when the complete-data model is an exponential family, the M-step is moment matching: $\nabla A(\theta')$ equals the posterior expectation of the sufficient statistic.

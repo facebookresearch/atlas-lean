@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/beta-integrals/interval-integral-pow-mul-one-sub-rpow-l.md"}], "id": "af_66ed858f05abd5ccdb52820b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "intervalIntegral_pow_mul_one_sub_rpow_le"}}]}
