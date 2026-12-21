@@ -12,7 +12,7 @@ Regularity makes the uniform law stationary; if $\pi$ is stationary then $\pi(v)
 
 ## Depends on
 
-- [Rotation map of a regular multigraph](../../graph-families-and-operations/zig-zag-product-and-explicit-expanders/rotation-map.md)
+- [Rotation map of a regular multigraph](../../graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/rotation-map.md)
 
 ## Proof depends on
 

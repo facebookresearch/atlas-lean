@@ -12,14 +12,14 @@ This is a distributional trace; it is not a pointwise limit of the oscillatory k
 
 ## Depends on
 
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real test functions or extend the pairing complex linearly; there is no Hermitian conjugation in the distributional pairing.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real test functions or extend the pairing complex linearly; there is no Hermitian conjugation in the distributional pairing.
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../free-schrodinger-propagator-dispersive-decay.md): take the free propagator at time $kt$ with its signed principal-branch prefactor; the spatial kernel is even.
 
 ## Proof depends on
 
 - [Fourier transform on the Schwartz space](../../fourier-transform/fourier-transform-clm.md): the Fourier transform of a smooth compactly supported spatial test is Schwartz, hence integrable.
 - [Fourier inversion formula](../../fourier-transform/fourier-inv-fourier-eq.md): after passing to the limit in Fourier space, inversion at zero is evaluation of the test at the origin.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): with the linked $2\pi$ Fourier convention the scalar multiplier is $e^{-4\pi^2ikt|\xi|^2}$. Its modulus is one on either time ray, so the transformed test supplies a common integrable majorant.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): with the linked $2\pi$ Fourier convention the scalar multiplier is $e^{-4\pi^2ikt|\xi|^2}$. Its modulus is one on either time ray, so the transformed test supplies a common integrable majorant.
 
 ## Sources
 

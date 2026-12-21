@@ -12,7 +12,7 @@ Despite its weak axioms, $\mathsf{PV}$ formalizes the Cook–Levin theorem, reso
 
 ## Depends on
 
-- [Polynomial time on multi-tape machines](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 - [The polynomial hierarchy](../../../complexity-classes/time-and-space-complexity-classes/ph.md)
 
 ## Proof depends on

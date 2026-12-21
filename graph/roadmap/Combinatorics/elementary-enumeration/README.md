@@ -19,3 +19,4 @@ Counting basic objects under simple constraints: subsets, multisets and function
 - [Symmetric powers as nondecreasing finite tuples](symmetric-powers-as-nondecreasing-finite-tuples/README.md)
 - [Symmetric words containing a fixed multiset](symmetric-words-containing-a-fixed-multiset/README.md)
 - [Exactly `g` of finitely many events](measure-real-set-of-ncard-eq.md)
+- [Common Element Of Dense Sets](exists-sq-card-div-sum-le-card-filter-me.md)

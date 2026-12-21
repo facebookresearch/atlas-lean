@@ -20,7 +20,7 @@ $$
 - The same [Prime number](../../../NumberTheory/primes-primality/prime-number.md) occurs in both hypotheses. In the [Invariant factor decomposition of finite abelian groups](../../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md) each summand here is a [Cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) of prime-power order; we list their orders from largest to smallest.
 - In the additive notation for an [Abelian group](../../../GroupTheory/group-basics/abelian-group.md), exact exponent $p^\beta$ means $p^\beta b=0$ for every $b\in B$ but $p^{\beta-1}b\ne0$ for some $b\in B$ (`AddMonoid.exponent`; §2.2, p. 4).
 - A forward difference (`fwdDiff`) subtracts the original function from its translate; in a mixed difference the direction may change at every step (§2.3, pp. 4–5).
-- The [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md) is taken in the ordered set of nonnegative integers with $-\infty$ and $+\infty$ adjoined, including the degree of the zero function (§§2.1–2.3, pp. 3–6).
+- The [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md) is taken in the ordered set of nonnegative integers with $-\infty$ and $+\infty$ adjoined, including the degree of the zero function (§§2.1–2.3, pp. 3–6).
 
 ## Proof depends on
 

@@ -22,7 +22,7 @@ Each edge is lifted to the epigraph variable $(x, y)$ with the barrier for $\{y 
 
 ## Depends on
 
-- [Self-concordant barrier](../../../../../Analysis/convex-analysis-and-variations/self-concordant-functions-and-barriers/is-self-concordant-barrier.md)
+- [Self-concordant barrier](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/self-concordant-functions-and-barriers/is-self-concordant-barrier.md)
 - [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/oriented-incidence.md)
 
 ## Proof depends on

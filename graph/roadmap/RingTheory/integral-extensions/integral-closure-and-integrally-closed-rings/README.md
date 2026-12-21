@@ -41,6 +41,10 @@ For the definition in a fraction field, see [Normal domain](../krull-cohen-seide
 
 - [Associated primes of a principal ideal in a normal domain have height one](height-eq-one-of-mem-associated-primes.md)
 
+## Positive powers and divisibility
+
+- [When positive powers detect divisibility](positive-powers-and-divisibility/README.md)
+
 ## Absolute integral closedness
 
 - [Absolutely integrally closed rings](absolutely-integrally-closed-rings/README.md)

@@ -20,7 +20,7 @@ where $B_i^{\mathrm{in}}$ is the rate at which individuals are born into class $
 
 ## Proof depends on
 
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 
 ## Expansion
 

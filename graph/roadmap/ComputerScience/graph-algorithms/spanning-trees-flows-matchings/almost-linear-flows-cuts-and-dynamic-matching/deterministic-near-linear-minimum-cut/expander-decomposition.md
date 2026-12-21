@@ -12,11 +12,11 @@ with volumes measured in $G$. A *$(\phi, \epsilon)$-expander decomposition* is a
 
 - [Volume of a vertex set](../../../../../GraphTheory/algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/volume.md)
 - [Edge expansion of a vertex set](../../../../../GraphTheory/algebraic-graph-theory/part-01/grassmann-graphs/untitled.md)
-- [(phi, epsilon)-expander decompositions of an undirected graph](../../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/phi-epsilon-expander-decomposition.md)
+- [(phi, epsilon)-expander decompositions of an undirected graph](../../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/phi-epsilon-expander-decomposition.md)
 
 ## Proof depends on
 
-- [Every graph has a phi-expander decomposition with O(phi m log m) crossing edges](../../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/existence-of-expander-decompositions.md)
+- [Every graph has a phi-expander decomposition with O(phi m log m) crossing edges](../../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/existence-of-expander-decompositions.md)
 
 ## Sources
 

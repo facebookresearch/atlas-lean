@@ -18,7 +18,7 @@ Håstad's switching lemma shows that a random restriction with survival probabil
 
 ## Proof depends on
 
-- [Håstad's switching lemma](../../circuit-complexity/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
+- [Håstad's switching lemma](../../circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
 
 ## Sources
 

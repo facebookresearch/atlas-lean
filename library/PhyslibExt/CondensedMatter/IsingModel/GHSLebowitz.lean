@@ -472,7 +472,7 @@ lemma ghsLFibreMass_pos (β h : ℝ) (q : ConfigSpace V) :
   unfold ghsLFibreMass
   apply Finset.sum_pos
   · intro a _
-    exact mul_pos (isingWeight_pos G β h a) (isingWeight_pos G β h (ghsLMate q a))
+    exact mul_pos (Real.exp_pos _) (Real.exp_pos _)
   · exact Finset.univ_nonempty
 
 lemma ghsLAgreementProb_nonneg (β h : ℝ) :

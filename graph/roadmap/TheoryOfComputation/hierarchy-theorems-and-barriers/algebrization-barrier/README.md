@@ -13,7 +13,7 @@
 
 ## Related topics
 
-- [IP = PSPACE](../../randomized-and-quantum-complexity/ip-eq-pspace.md): the theorem proved by
+- [IP = PSPACE](../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/ip-eq-pspace.md): the theorem proved by
   arithmetization, the technique this barrier was designed to cover.
 
 - [Valid Answer](valid-answer.md)

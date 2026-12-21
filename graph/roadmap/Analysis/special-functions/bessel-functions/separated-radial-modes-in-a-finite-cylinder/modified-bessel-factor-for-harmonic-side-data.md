@@ -9,13 +9,13 @@ $$r^2R''+rR'-(\beta r^2+\ell^2)R=0\quad(0<r<a),\qquad R(r)=C I_\ell(\sqrt\beta\,
 
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Modified Bessel function of the first kind](../../elementary-transcendental-functions/modified-bessel-functions-of-the-first-kind/modified-bessel-i.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 
-- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md): rescale the axial interval to $(0,\pi)$ to identify the positive squared frequencies.
-- [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): rescale the unit-interval sine mode to length $b$; the overall nonzero constant is not fixed by the cap conditions.
-- [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md): with $Z''=-\beta Z$ the harmonic equation requires $\Delta_{r,\theta}(R\Theta)=\beta R\Theta$. Substituting the periodic angular equation $\Theta''=-\ell^2\Theta$ into the polar Laplacian gives the negative signs of both terms in (8.2.13).
+- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/dirichlet-eigenvalues-eq-nat-sq.md): rescale the axial interval to $(0,\pi)$ to identify the positive squared frequencies.
+- [Dirichlet eigenvalues of the Laplacian on the unit interval](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md): rescale the unit-interval sine mode to length $b$; the overall nonzero constant is not fixed by the cap conditions.
+- [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md): with $Z''=-\beta Z$ the harmonic equation requires $\Delta_{r,\theta}(R\Theta)=\beta R\Theta$. Substituting the periodic angular equation $\Theta''=-\ell^2\Theta$ into the polar Laplacian gives the negative signs of both terms in (8.2.13).
 
 ## Expansion
 

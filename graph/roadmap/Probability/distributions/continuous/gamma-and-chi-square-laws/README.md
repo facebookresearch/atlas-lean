@@ -1,0 +1,27 @@
+# Gamma and chi-square laws
+
+The gamma family: gamma laws with moment matching, Poisson–Gamma duality and truncated mixtures; chi-square laws with distribution functions, median, critical values, test size and Davies' formula.
+
+- [Chi-square distribution](chi-square-distribution/README.md)
+- [Davies' p-value formula for a weighted chi-square mixture](davies-p-value-formula-for-a-weighted-chi-square/README.md)
+- [Gamma distribution](gamma-distribution/README.md)
+- [Gamma moment matching](gamma-moment-matching/README.md)
+- [One exponential divided by a sum of independent exponentials](one-exponential-divided-by-a-sum-of-independent/README.md)
+- [Poisson–Gamma duality](poisson-gamma-duality/README.md)
+- [Truncated gamma mixtures](truncated-gamma-mixtures/README.md)
+- [Distribution function of `χ²₁`](cdf-chi-square-measure-one.md)
+- [`χ²₁` puts no mass below `0`](cdf-chi-square-measure-one-of-neg.md)
+- [`(Φ⁻¹(3/4))²` splits `χ²₁` in half](cdf-chi-square-measure-one-sq-cdf-quanti.md)
+- [The distribution function of `χ²₁` is strictly increasing on `(0, ∞)`](strict-mono-on-cdf-chi-square-measure-on.md)
+- [The median of `χ²₁`](is-median-chi-square-measure-one-iff.md)
+- [The median of `χ²₁` lies between `0.4549` and `0.4550`](cdf-quantile-three-quarters-sq-mem-ioo.md)
+- [Upper critical value of a chi-square law](chi-square-critical-value.md)
+- [The chi-square cumulative distribution function is continuous](continuous-cdf-chi-square-measure.md)
+- [A chi-square critical value is exceeded with probability α](chi-square-survival-chi-square-critical.md)
+- [Size of a chi-square test](measure-chi-square-critical-value-lt-of.md)
+- [The chi-square law with two degrees of freedom is exponential](chi-square-measure-two.md)
+- [Cumulative distribution function of the chi-square law with two degrees of freedom](cdf-chi-square-measure-two.md)
+- [Survival function of the chi-square law with two degrees of freedom](chi-square-survival-two.md)
+- [Critical values of the chi-square law with two degrees of freedom](chi-square-critical-value-two.md)
+- [The 5% critical value with two degrees of freedom is 5.99](chi-square-critical-value-two-five-perce.md)
+- [The 1% critical value with two degrees of freedom is 9.21](chi-square-critical-value-two-one-percen.md)

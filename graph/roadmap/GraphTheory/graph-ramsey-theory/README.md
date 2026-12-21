@@ -20,3 +20,7 @@ Ramsey numbers of graphs, their known small values, and Ramsey–Turán problems
 - [Ramsey–Turán theory](ramsey-tur-n-theory/README.md)
 - [Size Ramsey numbers](size-ramsey-numbers/README.md)
 - [Small Ramsey numbers](small-ramsey-numbers/README.md)
+- [Goodman's bound on monochromatic triangles](goodman-multiplicity/README.md)
+- [Ramsey numbers of matchings](matching-ramsey/README.md)
+- [Multicolour Ramsey numbers of stars](multicolor-star-ramsey/README.md)
+- [Ramsey lower bound at the recursive palette sizes](multicolor-triangle-ramsey-number-recurs.md)

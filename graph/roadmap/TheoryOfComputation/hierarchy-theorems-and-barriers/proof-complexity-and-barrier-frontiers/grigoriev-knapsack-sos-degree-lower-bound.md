@@ -42,13 +42,13 @@ For every $0 \le m < n$, the falling-factorial identity $m \mu_m + (n - m) \mu_{
 
 ## Depends on
 
-- [Sums-of-Squares proof system](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
-- [Size-degree trade-off for Sums-of-Squares and Positivstellensatz proofs](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/positivstellensatz-size-degree-tradeoff.md)
+- [Sums-of-Squares proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
+- [Size-degree trade-off for Sums-of-Squares and Positivstellensatz proofs](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/positivstellensatz-size-degree-tradeoff.md)
 
 ## Proof depends on
 
-- [Sums-of-Squares proof system](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
-- [Size-degree trade-off for Sums-of-Squares and Positivstellensatz proofs](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/positivstellensatz-size-degree-tradeoff.md)
+- [Sums-of-Squares proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
+- [Size-degree trade-off for Sums-of-Squares and Positivstellensatz proofs](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/positivstellensatz-size-degree-tradeoff.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ The proof has two independent parts: [UNRELATED PARALLEL MACHINES WITH MAKESPAN 
 - [UNRELATED PARALLEL MACHINES WITH MAKESPAN 2 belongs to NP](unrelated-machines-makespan-two-mem-np.md)
 - [SAT reduces to UNRELATED PARALLEL MACHINES WITH MAKESPAN 2](sat-dec-poly-many-one-red-unrelated-mach.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

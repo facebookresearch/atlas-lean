@@ -14,7 +14,7 @@ The source's natural example (p. 5) is the simple relation algebra of all subset
 
 ## Depends on
 
-- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 
 ## Proof depends on
 

@@ -16,3 +16,4 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [Lifting finite generation from a colon and an enlarged ideal](finite-generation-from-a-colon.md)
 - [Noetherian ring](noetherian-ring.md)
 - [Noetherian modules and rings](noetherian-modules-and-rings-basics/README.md)
+- [Length Decomposition](length-eq-sum-prime-spectrum.md)

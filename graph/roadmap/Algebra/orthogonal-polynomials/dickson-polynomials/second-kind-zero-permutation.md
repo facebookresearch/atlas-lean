@@ -6,13 +6,13 @@ Let $E_n(X;0)$ denote the second-kind Dickson polynomial of index $n\ge 1$ with 
 
 - [Dickson polynomials with a kind and a parameter](recurrence.md)
 - [The second kind at parameter zero gives the monomials](zero-parameter.md), identifying the polynomial in the criterion with $X^n$.
-- [Permutation polynomial over a finite field](../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial.md)
+- [Permutation polynomial over a finite field](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md)
 - [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
 
 ## Proof depends on
 
 - [The second kind at parameter zero gives the monomials](zero-parameter.md)
-- [Monomial permutation polynomials of a finite field](../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial-x-pow-iff-copr.md), applied after substituting $E_n(X;0)=X^n$.
+- [Monomial permutation polynomials of a finite field](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial-x-pow-iff-copr.md), applied after substituting $E_n(X;0)=X^n$.
 
 ## Expansion
 

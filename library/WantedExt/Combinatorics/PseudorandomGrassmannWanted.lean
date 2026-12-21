@@ -43,6 +43,7 @@ public import Mathlib.Data.SetLike.Fintype
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.EdgeExpansion
+public import MathlibExt.Combinatorics.SimpleGraph.GrassmannGraph
 
 @[expose] public section
 
@@ -61,31 +62,6 @@ namespace PseudorandomGrassmann
 open Module Finset Filter
 
 local notation "𝔽₂" => ZMod 2
-
-/-- **Vertices of the Grassmann graph.** For natural numbers $k$ and $\ell$, the vertices of the
-Grassmann graph $\mathrm{Gr}(k, \ell)$ are the $\ell$-dimensional linear subspaces of
-$\mathbb{F}_2^k$. -/
-abbrev GrVertex (k ℓ : ℕ) : Type :=
-  {L : Submodule 𝔽₂ (Fin k → 𝔽₂) // finrank 𝔽₂ L = ℓ}
-
-/-- **Grassmann graph over $\mathbb{F}_2$.** For natural numbers $k$ and $\ell$, the Grassmann
-graph $\mathrm{Gr}(k, \ell)$ has as vertices the $\ell$-dimensional linear subspaces of
-$\mathbb{F}_2^k$, and two distinct such subspaces $L$ and $L'$ are adjacent when
-$\dim(L \cap L') = \ell - 1$. -/
-def Gr (k ℓ : ℕ) : SimpleGraph (GrVertex k ℓ) :=
-  .fromRel (fun L L' ↦ finrank 𝔽₂ (L.val ⊓ L'.val :) = ℓ - 1)
-
-open Classical in
-/-- **Grassmann vertices between two subspaces.** For natural numbers $k$ and $\ell$ and linear
-subspaces $A$ and $B$ of $\mathbb{F}_2^k$, $\mathrm{Gr}(k, \ell)[A, B]$ is the finite set of
-vertices $L$ of the Grassmann graph $\mathrm{Gr}(k, \ell)$, that is of $\ell$-dimensional
-subspaces of $\mathbb{F}_2^k$, with $A \subseteq L \subseteq B$. If $A \not\subseteq B$ the set
-is empty.
-
-This is the set $\mathrm{Gr}_{k,\ell}[A, B]$ on page 13 of Khot, Minzer and Safra, Pseudorandom
-sets in Grassmann graph have near-perfect expansion. -/
-noncomputable def SubGr (k ℓ : ℕ) (A B : Submodule 𝔽₂ (Fin k → 𝔽₂)) : Finset (GrVertex k ℓ) :=
-  {L | A ≤ L ∧ L ≤ B}
 
 open Classical in
 /--

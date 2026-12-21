@@ -12,12 +12,12 @@ For $g$ of mean zero with $|g| \le 1$, the moment generating function $\mathbb{E
 
 ## Depends on
 
-- [Probability of an event for a random walk on a regular graph](../../graph-families-and-operations/expander-graphs/walk-prob.md)
-- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
+- [Probability of an event for a random walk on a regular graph](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/walk-prob.md)
+- [Walk Lambda](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 
-- [Chernoff bound for expander walks](../../graph-families-and-operations/expander-graphs/chernoff-bound-expander-walk.md)
+- [Chernoff bound for expander walks](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/chernoff-bound-expander-walk.md)
 
 ## Sources
 

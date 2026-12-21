@@ -3,6 +3,7 @@
 The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\mathbb{R}$: classical solutions, d'Alembert's formula with its existence and uniqueness, Duhamel's formula for the forced equation $u_{tt} = u_{xx} + h$, and the variable-speed equation $u_{tt} = c\, \partial_x (c\, u_x)$ solved along the flow of $c(x)\, \partial_x$.
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
+- [Energy conservation for a half-line wave with an imaginary boundary coefficient](energy-conservation-for-a-wave-with-imaginary-boundary-law.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
 - [Neumann reflection of sine displacement on a half-line](neumann-reflection-of-sine-displacement-on-a-half-line.md)
 - [Reflected profiles for a Robin half-line wave](reflected-profiles-for-a-robin-half-line-wave.md)

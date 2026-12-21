@@ -1,0 +1,7 @@
+# p-adic valuations, norms and completion
+
+The p-adic valuation on ℕ, ℤ and ℚ, the p-adic norm, the field ℚ_p as the completion of ℚ, and its valuation.
+
+- [Valuation of a finite product](padic-val-rat-finset-prod.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](p-adic-order-integer-additive.md)
+- [The field of p-adic numbers](p-adic-numbers.md)

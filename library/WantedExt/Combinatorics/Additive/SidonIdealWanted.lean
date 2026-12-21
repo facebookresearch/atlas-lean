@@ -66,18 +66,6 @@ public theorem_wanted exists_isSidon_card_gt_cbrt_mul_log :
       ∀ n : ℕ, 1 ≤ n →
         c * ((n : ℝ) * Real.log n) ^ ((1 : ℝ) / 3) < (A ∩ Set.Icc 1 n).ncard
 
-/-- **Ruzsa's lower bound for an infinite Sidon set.** There is a Sidon set $A \subseteq \mathbb{N}$
-such that for every real $\varepsilon > 0$, the inequality
-$|A \cap \{1, \dots, n\}| > n^{\sqrt{2} - 1 - \varepsilon}$ holds for all sufficiently large
-natural numbers $n$; that is, $|A \cap \{1, \dots, n\}| > n^{\sqrt{2} - 1 - o(1)}$.
-
-Source: Andrzej Nowik, *On the Sidon Ideal*, INTEGERS 25 (2025), Article A91,
-Theorem 3 (`integers-2025-A91-thm-3`), item 3, quoting I. Z. Ruzsa, *An infinite
-Sidon sequence*, J. Number Theory 68 (1998). -/
-public theorem_wanted exists_isSidon_card_gt_rpow_sqrt_two_sub_one :
-    ∃ A : Set ℕ, A.IsSidon ∧ ∀ ε : ℝ, 0 < ε →
-      ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ (Real.sqrt 2 - 1 - ε) < (A ∩ Set.Icc 1 n).ncard
-
 end
 
 end MetaMathlibExt

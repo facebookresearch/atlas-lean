@@ -22,12 +22,12 @@ $$
 
 ## Depends on
 
-- [Law of the hitting time of a level](../../../stochastic-calculus/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
+- [Law of the hitting time of a level](../../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
 
 ## Proof depends on
 
-- [Law of the hitting time of a level](../../../stochastic-calculus/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
-- [Reflection principle](../../../stochastic-calculus/strong-markov-property-and-reflection-principle/reflection-principle.md)
+- [Law of the hitting time of a level](../../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
+- [Reflection principle](../../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/reflection-principle.md)
 
 ## Sources
 

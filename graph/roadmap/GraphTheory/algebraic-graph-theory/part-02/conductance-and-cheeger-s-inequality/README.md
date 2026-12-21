@@ -11,5 +11,5 @@ The conductance $\varphi(S) = w(\partial S) / \min(d(S), d(V \setminus S))$ of a
 ## Related topics
 
 - [Graph Laplacians and Cheeger's inequality](../../part-01/graph-laplacians-and-cheeger-s-inequality/README.md): the Laplacian, its quadratic form and the easy direction $\lambda_2/2 \le \theta_G$.
-- [Expander graphs](../../../graph-families-and-operations/expander-graphs/README.md): Cheeger's inequality turns a spectral gap into edge expansion.
-- [Canonical paths and multicommodity flow](../../../../Probability/markov-chains/canonical-paths-and-multicommodity-flow/README.md): the Markov-chain counterpart: conductance and congestion of path systems in a reversible chain, viewed as a graph with edge weights $\pi(u) P(u, v)$.
+- [Expander graphs](../../../graph-families-and-operations/expansion-and-mixing/expander-graphs/README.md): Cheeger's inequality turns a spectral gap into edge expansion.
+- [Canonical paths and multicommodity flow](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/README.md): the Markov-chain counterpart: conductance and congestion of path systems in a reversible chain, viewed as a graph with edge weights $\pi(u) P(u, v)$.

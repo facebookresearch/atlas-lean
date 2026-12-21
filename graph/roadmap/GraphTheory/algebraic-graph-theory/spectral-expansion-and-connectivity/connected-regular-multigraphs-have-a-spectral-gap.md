@@ -14,12 +14,12 @@ For (1), every set of at most half the vertices of a connected graph has a leavi
 
 ## Depends on
 
-- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
+- [Walk Lambda](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 
 - [Cheeger's inequality, hard direction](../part-02/conductance-and-cheeger-s-inequality/exists-threshold-cut-le-sqrt.md)
-- [The lazy graph: spectral expansion from the second eigenvalue and from edge expansion](../../graph-families-and-operations/expander-graph-operations/lazy-graph-spectral-bounds.md)
+- [The lazy graph: spectral expansion from the second eigenvalue and from edge expansion](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/lazy-graph-spectral-bounds.md)
 
 ## Sources
 
