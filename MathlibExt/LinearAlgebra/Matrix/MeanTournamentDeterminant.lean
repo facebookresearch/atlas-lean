@@ -255,8 +255,8 @@ private lemma tour_card (n : ℕ) :
 
 /-- **Mean determinant of a labelled tournament of even order.**
 
-Choose a tournament $T$ uniformly from all $2^{\binom n2}$ orientations on $n$ labelled vertices,
-where $n$ is even. Its skew-adjacency (Seidel) matrix $S(T)$ has zero diagonal, and for $i\ne j$
+There are $2^{\binom n2}$ tournaments on $n$ labelled vertices. Choose one, $T$, uniformly, where
+$n$ is even. Its skew-adjacency (Seidel) matrix $S(T)$ has zero diagonal, and for $i\ne j$
 the entry is $1$ if $i$ beats $j$ and $-1$ otherwise. Then the finite average of $\det S(T)$ is
 $(n-1)!!$, the product of the positive odd integers below $n$. In order zero the empty matrix
 has determinant one and the empty product is one.
@@ -270,8 +270,11 @@ here uses expansion along a row and column and includes the empty case. -/
 public theorem mean_seidel_det {n : ℕ} (hn : Even n) :
     let S (T : Fin n → Fin n → Bool) : Matrix (Fin n) (Fin n) ℚ :=
       Matrix.of fun i j ↦ if i = j then 0 else if T i j then 1 else -1
+    Fintype.card {T : Fin n → Fin n → Bool // IsTournament T} = 2 ^ n.choose 2 ∧
     (∑ T : {T : Fin n → Fin n → Bool // IsTournament T}, (S T.val).det) /
       (2 : ℚ) ^ n.choose 2 = ((n - 1).doubleFactorial : ℚ) := by
+  intro S
+  refine ⟨tour_card n, ?_⟩
   have h := mean_finish hn
   simpa only [detMean, avg, tour_card, Nat.cast_pow, Nat.cast_ofNat, seidel] using h
 

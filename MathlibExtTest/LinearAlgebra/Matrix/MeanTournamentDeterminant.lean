@@ -163,9 +163,13 @@ private theorem avg_det_two : avg (fun T : Tour 2 ↦ (seidel T.val).det) = 1 :=
 
 -- The public formula gives the order-six mean without enumerating its 32768 tournaments.
 example : (∑ T : Tour 6, (seidel T.val).det) / 32768 = 15 := by
-  have h := TournamentMean.mean_seidel_det (n := 6) (by decide)
+  have h := (TournamentMean.mean_seidel_det (n := 6) (by decide)).2
   change (∑ T : Tour 6, (seidel T.val).det) / 2 ^ (6 : ℕ).choose 2 = _ at h
   norm_num [Nat.choose, Nat.doubleFactorial] at h
   exact h
+
+-- The public count of labelled tournaments on six vertices.
+example : Fintype.card {T : Fin 6 → Fin 6 → Bool // IsTournament T} = 32768 :=
+  (TournamentMean.mean_seidel_det (n := 6) (by decide)).1
 
 end TournamentMean.Examples
