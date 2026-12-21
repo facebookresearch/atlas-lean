@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/full-conformal-prediction/abs-residual-score.md"}], "id": "af_7a1c4c6b5f7b0b727a1f1b72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FullConformal.absResidualScore"}}]}

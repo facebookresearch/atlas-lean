@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/change-objects/change-objects-short-exact-iff.md"}], "id": "af_fc76163807f99787b482f13a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.changeObjects_shortExact_iff"}}]}

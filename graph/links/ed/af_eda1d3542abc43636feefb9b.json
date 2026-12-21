@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-roots-of-cubics/eq-or-eq-of-two-pos-roots.md"}], "id": "af_eda1d3542abc43636feefb9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Polynomial.CubicRootsInInterval.eq_or_eq_of_two_pos_roots"}}]}

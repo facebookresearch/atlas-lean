@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits-for-matrix-multiplication/two-le-square-matrix-multiplication-circ.md"}], "id": "af_2fd9d7d01d0c3b74db2515ab", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.two_le_squareMatrixMultiplicationCircuitExponent"}}]}

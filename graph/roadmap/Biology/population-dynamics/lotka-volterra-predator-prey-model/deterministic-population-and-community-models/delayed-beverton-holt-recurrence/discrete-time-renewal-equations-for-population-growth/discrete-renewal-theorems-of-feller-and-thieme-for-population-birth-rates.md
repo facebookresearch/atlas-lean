@@ -45,7 +45,7 @@ where $\Phi$ ($\|\Phi\| = 1$) and $\Psi$ ($\Psi\Phi = 1$) are the right and left
 
 ## Depends on
 
-- [Discrete Euler–Lotka equation](../../../../leslie-matrix-model/sum-fertility-mul-survivorship-div-pow-e.md)
+- [Discrete Euler–Lotka equation](../../../../structured-population-models-and-demography/leslie-matrix-model/sum-fertility-mul-survivorship-div-pow-e.md)
 
 ## Related topics
 

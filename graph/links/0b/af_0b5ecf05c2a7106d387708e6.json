@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/supergenome-coordinate-systems/column-injective.md"}], "id": "af_0b5ecf05c2a7106d387708e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.Supergenome.Assembly.column_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/exists-pow-four-eq-two-iff.md"}], "id": "af_c0bd918b35a4fda235dacff4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ZMod.exists_pow_four_eq_two_iff"}}]}

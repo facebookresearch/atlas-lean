@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtnative-nonconnective-models/nonconnective-exact-square.md"}], "id": "af_4fa6319a5db10dd83c6f6b8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTNativeNonconnectiveModels.NonconnectiveExactSquare"}}]}

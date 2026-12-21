@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/donoho-stark-uncertainty-principle/card-le-mul-card-filter-support.md"}], "id": "af_eaad56f3dee66f317065b36f", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.FiniteAbelianUncertainty.card_le_mul_card_filter_support"}}]}

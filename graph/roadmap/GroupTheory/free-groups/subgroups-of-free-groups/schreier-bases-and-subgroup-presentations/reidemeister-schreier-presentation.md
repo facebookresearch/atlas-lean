@@ -22,6 +22,6 @@ $$
 
 ## Sources
 
-Source: R. Hartung, [*A Reidemeister-Schreier theorem for finitely L-presented groups*](https://arxiv.org/pdf/1108.2403v1), *International Electronic Journal of Algebra* 11 (2012), 125–159; arXiv:1108.2403v1, §3, Theorem 3.2, (3), p. 7, under the hypotheses on p. 6.
+Source: R. Hartung, [*A Reidemeister-Schreier theorem for finitely L-presented groups*](https://arxiv.org/pdf/1108.2403v1), *International Electronic Journal of Algebra* 11 (2012), 125–159; arXiv:1108.2403v1, §3, Theorem 3.2, (3), p. 7, under the hypotheses on p. 6. See also the [journal version](https://www.ieja.net/files/papers/volume-11/Volume-10--2011/10-V11-2012.pdf), pp. 131–132.
 
 Source: A. Hulpke, [*Notes on Computational Group Theory*](https://www.math.colostate.edu/~hulpke/CGT/cgtnotes.pdf), Spring 2010, §III.8, Theorem III.30, pp. 81–82, for a finite set of relators.

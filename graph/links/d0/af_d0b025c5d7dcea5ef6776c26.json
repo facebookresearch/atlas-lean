@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/attack-at-level.md"}], "id": "af_d0b025c5d7dcea5ef6776c26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.RobustDeclassification.AttackAtLevel"}}]}

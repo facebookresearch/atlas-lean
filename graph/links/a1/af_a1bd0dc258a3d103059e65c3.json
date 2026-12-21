@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rigidity-of-bar-joint-frameworks/is-generic-configuration.md"}], "id": "af_a1bd0dc258a3d103059e65c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Rigidity.IsGenericConfiguration"}}]}

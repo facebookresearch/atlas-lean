@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/counter-exec-n-eq-of-halted.md"}], "id": "af_59f328304858adacf56c3773", "object": [{"location": {"declaration": "Cslib.Decidability.counterExecN_eq_of_halted"}}]}

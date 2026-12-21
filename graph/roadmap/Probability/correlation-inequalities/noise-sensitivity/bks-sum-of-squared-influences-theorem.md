@@ -17,7 +17,7 @@ $$
 ## Proof depends on
 
 - [Hypercontractivity Theorem (Bonami–Beckner)](../../concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
-- [KKL inequality at $p = 1/2$ from the conditional statement](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/hypercontractivity-applied-to-discrete-derivativ/bph-kkl.md)
+- [KKL inequality at $p = 1/2$ from the conditional statement](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/hypercontractivity-applied-to-discrete-derivativ/bph-kkl.md)
 - [Influence of a coordinate](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-influence.md)
 - [Influence of a Boolean function as a flip probability](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-influence-eq-expect-ite-ne.md)
 - [Fourier-spectral characterization of noise sensitivity](bks-fourier-characterization-of-noise-sensitivity.md)

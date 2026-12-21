@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/classic-payoff-cooperate.md"}], "id": "af_ccfd3c527530e859ba0e83c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RepeatedPrisonersDilemma.Payoffs.classic_payoff_cooperate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/norm-exp-le-exp-norm.md"}], "id": "af_a525dad7a33c95df36a8db3d", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula.norm_exp_le_exp_norm"}}]}

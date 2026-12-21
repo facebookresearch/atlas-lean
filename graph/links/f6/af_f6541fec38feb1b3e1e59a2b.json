@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-hoeffding.md"}], "id": "af_f6541fec38feb1b3e1e59a2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixConcentrationWanted.matrix_hoeffding"}}]}

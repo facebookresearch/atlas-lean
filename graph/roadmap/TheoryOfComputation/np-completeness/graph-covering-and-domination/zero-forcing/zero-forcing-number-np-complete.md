@@ -16,7 +16,7 @@ The proof has two independent parts: [ZERO FORCING NUMBER belongs to NP](zero-fo
 - [ZERO FORCING NUMBER belongs to NP](zero-forcing-number-mem-np.md)
 - [SAT reduces to ZERO FORCING NUMBER](sat-dec-poly-many-one-red-zero-forcing-n.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
