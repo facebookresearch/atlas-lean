@@ -15,9 +15,7 @@ public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
 /-!
 # TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING (PMPM2||Cmax): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMakespanWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+The NP membership proof and the reduction from SAT use these definitions.
 `MultipurposeParallelMachinesMakespanDefs` and
 `MultipurposeParallelTwoMachinesWeightedCompletionDefs` build on them.
 
