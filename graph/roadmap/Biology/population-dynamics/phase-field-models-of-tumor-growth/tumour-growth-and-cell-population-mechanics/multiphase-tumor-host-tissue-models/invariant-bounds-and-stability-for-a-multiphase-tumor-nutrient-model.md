@@ -30,7 +30,7 @@ Testing the equations with the negative parts $\phi^-$, $c^-$ and the excesses $
 
 ## Proof depends on
 
-- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 

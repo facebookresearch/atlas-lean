@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-eilenberg-moore/em-literal-augmented-hom-zero.md"}], "id": "af_aef667921c39b9efb184be82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.emLiteralAugmented_hom_zero"}}]}

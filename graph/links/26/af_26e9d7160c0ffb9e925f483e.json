@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/corner/matching-corner-with-comparison.md"}], "id": "af_26e9d7160c0ffb9e925f483e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.matchingCornerWith_comparison"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/realize-modal-empty.md"}], "id": "af_f2ba3b9a0c75a97909dc8c9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LFD.Formula.realize_modal_empty"}}]}

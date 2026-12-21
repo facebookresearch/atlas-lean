@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/part-02/walks-and-powers-of-the-adjacency-matrix/pow-succ-apply-eq-sum-prod-cons-snoc.md"}], "id": "af_68be9a3e1253b0e8557a9ad0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.pow_succ_apply_eq_sum_prod_cons_snoc"}}]}

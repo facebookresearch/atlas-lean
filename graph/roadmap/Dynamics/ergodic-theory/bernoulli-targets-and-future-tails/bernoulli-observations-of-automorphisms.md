@@ -21,7 +21,7 @@ If $T$ is an ergodic automorphism of a standard probability space modulo null se
 
 ## Proof depends on
 
-- [Finite joint laws of independent observations](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md) and [extension from a generating π-system](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Finite joint laws of independent observations](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md) and [extension from a generating π-system](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 - [Iteration of an almost-everywhere factor identity](../kolmogorov-sinai-entropy/iterate-comp-ae-eq.md)
 - [Entropy bound for a factor](../kolmogorov-sinai-entropy/ks-entropy-le-of-factor-ae.md), [finite iid shift entropy](../kolmogorov-sinai-entropy/ks-entropy-bernoulli-shift.md) and the [bilateral generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-generato.md)
 - [Mixing](../mixing/is-mixing.md) and [ergodicity of its positive powers](../mixing/ergodic-iterate.md)

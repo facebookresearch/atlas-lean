@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/conv-mul-eq-comp-tensor-component.md"}], "id": "af_e3b55b38814e62221f503c29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.convMul_eq_comp_tensorComponent"}}]}

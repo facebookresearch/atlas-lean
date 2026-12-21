@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/mem-decreasing-finish-iff-reachable.md"}], "id": "af_5cd0e8b061a545ff20c1106f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.mem_decreasingFinish_iff_reachable"}}]}

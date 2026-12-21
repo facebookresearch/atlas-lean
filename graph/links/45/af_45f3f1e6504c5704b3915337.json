@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sir-model-with-leaky-vaccine-reinfection/with-vac-law.md"}], "id": "af_45f3f1e6504c5704b3915337", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.WaningImmunityRecurrentVaccination.Model.withVacLaw"}}]}

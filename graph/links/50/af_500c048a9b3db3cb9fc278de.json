@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/a-search-algorithm/reduced-weight.md"}], "id": "af_500c048a9b3db3cb9fc278de", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AStar.reducedWeight"}}]}

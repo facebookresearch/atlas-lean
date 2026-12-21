@@ -15,8 +15,8 @@ In a commutative ring of prime characteristic $p$, raising elements to the $p$th
 ## Related reading
 
 - [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
-- [Frobenius on a perfect field is bijective](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md)
-- [The elementwise power test for pure inseparability](../../../FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/power-test.md)
+- [Frobenius on a perfect field is bijective](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md)
+- [The elementwise power test for pure inseparability](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/purely-inseparable-extensions-basics/power-test.md)
 
 ## Sources
 

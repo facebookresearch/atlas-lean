@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/constructible-complexes-and-rational-perverse-sh/rational-sheaf.md"}], "id": "af_cf09e5e1bd31205d1a6cbde9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PerverseSheaves.RationalSheaf"}}]}

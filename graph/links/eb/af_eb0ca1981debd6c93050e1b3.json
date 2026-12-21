@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/is-test-function-on-partial-deriv.md"}], "id": "af_eb0ca1981debd6c93050e1b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcySolute.isTestFunctionOn_partialDeriv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-distortion-feasibility/constant-reconstruction.md"}], "id": "af_76391a6d5c513df108df022b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionFeasibility.constantReconstruction"}}]}

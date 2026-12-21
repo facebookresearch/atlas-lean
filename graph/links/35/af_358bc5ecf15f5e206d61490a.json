@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/omega-realizable-2.md"}], "id": "af_358bc5ecf15f5e206d61490a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.OmegaFiniteStateRealizable.omegaRealizable"}}]}

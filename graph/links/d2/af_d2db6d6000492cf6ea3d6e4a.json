@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/mem-vertices-prune-at-of-mem-not-mem.md"}], "id": "af_d2db6d6000492cf6ea3d6e4a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.mem_vertices_pruneAt_of_mem_not_mem"}}]}

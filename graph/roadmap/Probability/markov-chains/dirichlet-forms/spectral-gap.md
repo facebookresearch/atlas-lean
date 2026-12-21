@@ -19,10 +19,10 @@ smallest eigenvalue of $I - P$.
 
 ## Background
 
-- [A Poincaré inequality bounds the spectral gap](../canonical-paths-and-multicommodity-flow/one-le-mul-one-sub-of-poincare.md): Sinclair's eigenvalue form of the same
+- [A Poincaré inequality bounds the spectral gap](../mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/one-le-mul-one-sub-of-poincare.md): Sinclair's eigenvalue form of the same
   inequality; [Sinclair's Poincaré hypothesis is a lower bound on the spectral gap](inv-le-spectral-gap-iff-poincare.md)
   identifies his hypothesis with $1/B \le \lambda$.
-- [Random walks on finite groups](../../random-walks/random-walks-on-finite-groups/README.md): Diaconis's walks, whose spectral gaps are read off
+- [Random walks on finite groups](../../random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/README.md): Diaconis's walks, whose spectral gaps are read off
   representation theory and bound mixing through the same Poincaré inequality.
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/the-right-module-action-on-hom-cochains/hom-group-module.md"}], "id": "af_9d8af63405313935efe7d4ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.homGroupModule"}}]}

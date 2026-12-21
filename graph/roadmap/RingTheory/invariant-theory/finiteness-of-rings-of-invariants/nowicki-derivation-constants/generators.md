@@ -18,7 +18,7 @@ When $n=1$ there are no determinants and the kernel is $K[x_1]$.
 
 - [Field](../../../../Algebra/rings-and-fields/field.md), with characteristic zero: no positive integer multiple of $1_K$ vanishes.
 - The multivariate polynomial algebra (`MvPolynomial`), the Leibniz rule for a `Derivation`, and the formal partial derivatives (`MvPolynomial.pderiv`), for the operator $\Delta=\sum_{i=1}^n x_i\,\partial/\partial y_i$ in the authors' two-variable block convention.
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md), for the meaning of generation: the right-hand side is the smallest $K$-subalgebra of $R$ containing the listed elements.
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md), for the meaning of generation: the right-hand side is the smallest $K$-subalgebra of $R$ containing the listed elements.
 
 ## Proof depends on
 

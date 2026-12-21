@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-leibniz/parameter-mapping-pullback.md"}], "id": "af_cfbe2202f214d6afad363d66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterMappingPullback"}}]}
