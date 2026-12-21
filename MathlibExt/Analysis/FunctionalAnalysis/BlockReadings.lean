@@ -186,7 +186,9 @@ to the supremum of the consecutive block means of that length. The intersection 
 lengths equals the set of values assigned by Banach limits. Block means here start at any
 nonnegative index and may overlap.
 
-Source: proved here. -/
+Source: L. Sucheston, "Banach Limits", *The American Mathematical Monthly* 74, no. 3 (March
+1967), p. 308 ff., DOI `10.2307/2316038` (not read; unverified), for this description of the
+set of Banach-limit values. The formal proof is given here. -/
 theorem readings_eq_intervals (x : ℕ →ᵇ ℝ) : readings x = ⋂ n : ℕ, Set.Icc
     (⨅ k : ℕ, birkhoffAverage ℝ Nat.succ x (n + 1) k)
     (⨆ k : ℕ, birkhoffAverage ℝ Nat.succ x (n + 1) k) := by
