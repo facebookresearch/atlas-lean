@@ -11,3 +11,4 @@ Variances of finite, uncorrelated and stopped sums, covariances of random variab
 - [Variance of a sum of uncorrelated variables with equal variance](variance-sum-eq-card-mul-of-uncorrelated.md)
 - [Variance of stopped sums](variance-stopped-sum-finite.md)
 - [Covariance matrices under finite weights are positive semidefinite](finite-covariance-psd/README.md)
+- [Covariance as a centred product integral](covariance-as-a-centred-product-integral/README.md)
