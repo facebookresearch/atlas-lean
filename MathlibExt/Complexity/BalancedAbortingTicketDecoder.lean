@@ -98,8 +98,7 @@ theorem optimum {K I : Type*} [Fintype I] [Nonempty I] (pool : Finset K)
 
 /-- **The maximum number of accepted tickets is attained, including when it is zero.**
 For $q>0$ labelled outputs, the sharp accepted count is $q\lfloor N/q\rfloor$ on an
-$N$-ticket pool. Consequently no deterministic exact-uniform decoder discards fewer than
-$N\bmod q$ tickets. Tickets not in any output cell are the discards.
+$N$-ticket pool.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.3, biased-coin simulation, Lemmas 7.14–7.15, pp. 124–125,
