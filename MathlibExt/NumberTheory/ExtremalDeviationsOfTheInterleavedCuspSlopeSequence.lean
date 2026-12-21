@@ -356,10 +356,11 @@ $S_n$. Only the prefix $n<2^{96}$ is used.
 
 For $1\le n<2^{96}$ one has $S_n=1+2v_2((3n)!/n!)$. If $r=12,24,48,96$, the minimum of
 $S_n-4n-1$ for $1\le n<2^r$ is $-r$, attained at exactly $r/2+1$ integers. Its maximum is
-$r-2$, attained only at $(2^{r+1}+1)/3$. The stage containing $n$ is $v_2((3n-2)(3n-1))$:
-positions surviving to stage $j$ are ordered by the positive multiples of $2^j$ not
-divisible by three, each rounded up after division by three. This is a statement about the
-numerical sequence defined in the project, not a proof that it gives eigenvalue slopes.
+$r-2$, attained only at $(2^{r+1}+1)/3$. In zero-based form, with $g(n)$ the stage of position
+$n+1$, the theorem states $S_{n+1}=S_n+2g(n)$, $g(4a)=g(4a+3)=1$, $g(4a+1)=1+g(2a)$ and
+$g(4a+2)=1+g(2a+1)$, which encode the placement rule, and $g(n)=v_2((3n+1)(3n+2))$; so the
+stage of position $n\ge1$ is $v_2((3n-2)(3n-1))$. This is a statement about the numerical
+sequence defined in the project, not a proof that it gives eigenvalue slopes.
 
 Source: Kevin Buzzard, [Project for “p-adic modular forms” lectures](https://swc-math.github.io/aws/2001/01BuzzardPD.pdf#page=2), p. 2, “Interlude: a conjecture about weight 0 slopes.” The rule defining the sequence is from the project. The finite extrema, multiplicities and maximizing indices are derived here.
 -/
@@ -372,6 +373,7 @@ public theorem extremal_deviations_of_the_interleaved_cusp_slope_sequence :
                 g (4 * a) = 1 ∧
                   g (4 * a + 1) = 1 + g (2 * a) ∧
                     g (4 * a + 2) = 1 + g (2 * a + 1) ∧ g (4 * a + 3) = 1) ∧
+            (∀ n < 2 ^ 96, g n = multiplicity 2 ((3 * n + 1) * (3 * n + 2))) ∧
             (∀ n < 2 ^ 96,
                 S n = 1 + 2 * multiplicity 2 ((3 * n).factorial / n.factorial)) ∧
               ∀ i : Fin 4,
@@ -383,7 +385,8 @@ public theorem extremal_deviations_of_the_interleaved_cusp_slope_sequence :
                       (2 ^ (r + 1) + 1) / 3 ∈ Ico 1 (2 ^ r) := by
   classical
   refine
-    ⟨gap, slope, by simp [slope], fun n _ => ?_, fun a _ => gapFour a, fun n _ =>
+    ⟨gap, slope, by simp [slope], fun n _ => ?_, fun a _ => gapFour a,
+      fun n _ => (vm (3 * n + 1) (3 * n + 2) (by omega) (by omega)).symm, fun n _ =>
       quotient n, ?_⟩
   · simp only [slope, Finset.sum_range_succ]; ring
   · intro i r D; obtain ⟨hr, lo, hi, lc, hc, hit, lt, pos, non⟩ := numeric i
