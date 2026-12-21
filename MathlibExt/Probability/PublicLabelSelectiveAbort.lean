@@ -41,8 +41,8 @@ def fits (s a b : Y → ℝ) := ∀ y,0 ≤ a y ∧ a y ≤ 1 ∧ 0 ≤ b y ∧ 
 /-- **Joint variation from a fair surviving bit.** Let the label have initial mass
 $w_y$. The returned false and true joint masses before conditioning are $w_y a_y/2$ and
 $w_y b_y/2$. Compare their conditional law with a fair bit independent of the actual
-surviving label, not the initial label distribution. The positive normalization $Z$ is
-the total return probability.
+surviving label, not the initial label distribution. Here $Z$ is a free parameter; `worst`
+instantiates it with $\sum_y w_y s_y$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3(7), p. 169; §6.2.1, Definition 6.16, p. 178. Definition 6.2
