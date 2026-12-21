@@ -21,3 +21,6 @@
 - [Least equational congruence](eq-modulo-is-least.md)
 - [Equality by normal forms](eq-modulo-iff-normal-form-eq.md)
 - [Deduction modulo homeomorphic-embedded convergent rewrite systems is undecidable](deduction-modulo-embedded-convergent-systems.md)
+- [The block-and-unlock rewrite system for binary word pairs](block-and-unlock-rewrite-system.md)
+- [The block-and-unlock system is homeomorphic-embedded and convergent](block-and-unlock-system-converges.md)
+- [A correspondence solution with both prescribed suffixes gives a deduction](prescribed-suffixes-give-deduction.md)
