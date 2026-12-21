@@ -4,6 +4,8 @@ For $n\ge 1$, let $A^2(\mathbb C^n)$ consist of the entire holomorphic functions
 
 ## Depends on
 
+- [The volume Bergman space](../../analytic-function-spaces/bergman-kernels-on-complex-domains/square-integrable-holomorphic-functions.md)
+- [The Bergman kernel and its conjugate-domain convention](../../analytic-function-spaces/bergman-kernels-on-complex-domains/kernel-convention.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy is required on all of complex space.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): use the square norm with unweighted volume. A point evaluation is on the holomorphic representative, not an arbitrary representative of a measure class.
 
