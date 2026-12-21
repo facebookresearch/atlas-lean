@@ -4,6 +4,8 @@ Local nilpotence means that repeated differentiation stops on each individual el
 
 ## Iteration and constants
 
+- [Subalgebras over a commutative semiring](subalgebras.md)
+- [The constants of a derivation form a subalgebra](constants-subalgebra.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
 - [Testing local nilpotence on finitely many algebra generators](generators.md)
 - [The degree measured by a locally nilpotent derivation](degree.md)
