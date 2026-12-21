@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Contrast and pointer-target requirements in WCAG 2.2
@@ -18,22 +18,22 @@ These predicates express the cited version's conformance criteria. Scope and exc
 arguments are facts established under the corresponding success criterion, rather than
 permissions to waive a requirement. They do not model an individual reader's acuity or
 predict an abrupt change in legibility at a contrast threshold.
+
+The main theorem shows the sRGB formula gives luminance in `[0, 1]`, valid luminances
+give contrast in `[1, 21]`, both linearization thresholds select the same branch on
+eight-bit channels, and the AA/AAA text, non-text, and pointer-target predicates unfold
+to their cited ratio or size tests.
+
+Source: W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, Recommendation,
+12 December 2024, https://www.w3.org/TR/2024/REC-WCAG22-20241212/,
+glossary entries relative luminance, contrast ratio, large scale (text), and CSS pixel;
+SC 1.4.3, 1.4.6, 1.4.11, 2.5.5, and 2.5.8. The sRGB linearization is from
+IEC 61966-2-1:1999, *Default RGB colour space — sRGB*.
 -/
 
+public section
+
 namespace WCAG22
-
--- Named proofs of the `Nat.AtLeastTwo` side conditions of the real numerals below, so that the
--- public definitions mention these public theorems rather than private auxiliary proofs.
-public theorem atLeastTwo_three : Nat.AtLeastTwo 3 := ⟨by decide⟩
-public theorem atLeastTwo_seven : Nat.AtLeastTwo 7 := ⟨by decide⟩
-public theorem atLeastTwo_fourteen : Nat.AtLeastTwo 14 := ⟨by decide⟩
-public theorem atLeastTwo_eighteen : Nat.AtLeastTwo 18 := ⟨by decide⟩
-public theorem atLeastTwo_twentyFour : Nat.AtLeastTwo 24 := ⟨by decide⟩
-public theorem atLeastTwo_fortyFour : Nat.AtLeastTwo 44 := ⟨by decide⟩
-public theorem atLeastTwo_twoHundredFiftyFive : Nat.AtLeastTwo 255 := ⟨by decide⟩
-
-attribute [local instance 2000] atLeastTwo_three atLeastTwo_seven atLeastTwo_fourteen
-  atLeastTwo_eighteen atLeastTwo_twentyFour atLeastTwo_fortyFour atLeastTwo_twoHundredFiftyFive
 
 /-- Normalize and linearize one eight-bit sRGB channel (WCAG 2.2, relative luminance): for a
 code $c \in \{0, \dots, 255\}$ with $c_s = c / 255$, the value is $c_s / 12.92$ if
@@ -141,6 +141,76 @@ here as exactly $0.0213$. This is a nominal estimate, not an exact physical angl
 an arbitrary display. -/
 public noncomputable def referencePixelAngleEstimate : ℝ := 0.0213
 
+private theorem threshold_agrees (channel : Fin 256) :
+    (channel.val : ℝ) / 255 ≤ 0.03928 ↔ (channel.val : ℝ) / 255 ≤ 0.04045 := by
+  constructor
+  · intro h
+    linarith
+  · intro h
+    by_contra hc
+    simp only [not_le] at hc
+    have hle : channel.val ≤ 10 ∨ 11 ≤ channel.val := by omega
+    rcases hle with hle | hge
+    · have hcast : (channel.val : ℝ) ≤ 10 := by exact_mod_cast hle
+      have hdiv : (channel.val : ℝ) / 255 ≤ 10 / 255 := by linarith
+      norm_num at hdiv
+      linarith
+    · have hcast : (11 : ℝ) ≤ channel.val := by exact_mod_cast hge
+      have hdiv : (11 : ℝ) / 255 ≤ (channel.val : ℝ) / 255 := by linarith
+      norm_num at hdiv
+      linarith
+
+private theorem linearChannel_mem_Icc (channel : Fin 256) :
+    linearChannel channel ∈ Set.Icc (0 : ℝ) 1 := by
+  have hlt := channel.isLt
+  have hle : channel.val ≤ 255 := by omega
+  have hleR : (channel.val : ℝ) ≤ 255 := by exact_mod_cast hle
+  have hn0 : 0 ≤ (channel.val : ℝ) / 255 := by positivity
+  have hn1 : (channel.val : ℝ) / 255 ≤ 1 := by linarith
+  simp only [linearChannel]
+  split_ifs with h
+  · constructor
+    · exact div_nonneg hn0 (by norm_num)
+    · rw [div_le_one (by norm_num : (0 : ℝ) < 12.92)]
+      linarith
+  · have hb0 : 0 ≤ ((channel.val : ℝ) / 255 + 0.055) / 1.055 := by
+      apply div_nonneg _ (by norm_num)
+      linarith
+    have hb1 : ((channel.val : ℝ) / 255 + 0.055) / 1.055 ≤ 1 := by
+      rw [div_le_one (by norm_num : (0 : ℝ) < 1.055)]
+      linarith
+    exact ⟨Real.rpow_nonneg hb0 2.4, Real.rpow_le_one hb0 hb1 (by norm_num)⟩
+
+private theorem relativeLuminance_mem_Icc (red green blue : Fin 256) :
+    relativeLuminance red green blue ∈ Set.Icc (0 : ℝ) 1 := by
+  have hR := linearChannel_mem_Icc red
+  have hG := linearChannel_mem_Icc green
+  have hB := linearChannel_mem_Icc blue
+  obtain ⟨hR0, hR1⟩ := Set.mem_Icc.mp hR
+  obtain ⟨hG0, hG1⟩ := Set.mem_Icc.mp hG
+  obtain ⟨hB0, hB1⟩ := Set.mem_Icc.mp hB
+  simp only [relativeLuminance]
+  constructor
+  · exact add_nonneg
+      (add_nonneg (mul_nonneg (by norm_num) hR0) (mul_nonneg (by norm_num) hG0))
+      (mul_nonneg (by norm_num) hB0)
+  · linarith
+
+private theorem contrastRatio_mem_Icc (u v : ℝ) (hu : u ∈ Set.Icc (0 : ℝ) 1)
+    (hv : v ∈ Set.Icc (0 : ℝ) 1) : contrastRatio u v ∈ Set.Icc (1 : ℝ) 21 := by
+  obtain ⟨hu0, hu1⟩ := Set.mem_Icc.mp hu
+  obtain ⟨hv0, hv1⟩ := Set.mem_Icc.mp hv
+  have hmax_le : max u v ≤ 1 := max_le hu1 hv1
+  have hmin_ge : 0 ≤ min u v := le_min hu0 hv0
+  have hle : min u v ≤ max u v := min_le_max
+  have hdenom_pos : 0 < min u v + 0.05 := by linarith
+  simp only [contrastRatio]
+  constructor
+  · rw [one_le_div hdenom_pos]
+    linarith
+  · rw [div_le_iff₀ hdenom_pos]
+    linarith
+
 /-- **WCAG 2.2 relative luminance, contrast, and target-size specification.** The sRGB
 formula gives luminance in `[0, 1]`; valid luminances give contrast in `[1, 21]`.
 The remaining clauses characterize the unrounded ratio test and the conditional AA/AAA
@@ -158,7 +228,7 @@ Source: W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, Recommendation,
 glossary entries relative luminance, contrast ratio, large scale (text), and CSS pixel;
 SC 1.4.3, 1.4.6, 1.4.11, 2.5.5, and 2.5.8. The sRGB linearization is from
 IEC 61966-2-1:1999, *Default RGB colour space — sRGB*. -/
-public theorem_wanted luminance_contrast_and_target_size_specification :
+public theorem luminance_contrast_and_target_size_specification :
     (∀ channel : Fin 256,
       ((channel.val : ℝ) / 255 ≤ 0.03928 ↔ (channel.val : ℝ) / 255 ≤ 0.04045)) ∧
     (∀ red green blue : Fin 256, relativeLuminance red green blue ∈ Set.Icc 0 1) ∧
@@ -188,6 +258,32 @@ public theorem_wanted luminance_contrast_and_target_size_specification :
     (∀ (target : PointerTarget) (exceptions : TargetExceptions), TargetAAA target exceptions ↔
       (44 ≤ target.width ∧ 44 ≤ target.height) ∨ exceptions.equivalent ∨ exceptions.inline ∨
         exceptions.userAgentControl ∨ exceptions.essential) ∧
-    (0.505 < 24 * referencePixelAngleEstimate ∧ 24 * referencePixelAngleEstimate < 0.515)
+    (0.505 < 24 * referencePixelAngleEstimate ∧ 24 * referencePixelAngleEstimate < 0.515) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro channel
+    exact threshold_agrees channel
+  · intro red green blue
+    exact relativeLuminance_mem_Icc red green blue
+  · intro u v hu hv
+    exact contrastRatio_mem_Icc u v hu hv
+  · intro u v required
+    rfl
+  · intro text
+    rfl
+  · intro text u v
+    rfl
+  · intro text u v
+    rfl
+  · intro context u adjacent
+    rfl
+  · intro target exceptions
+    rfl
+  · intro target exceptions
+    rfl
+  · refine ⟨?_, ?_⟩
+    · simp only [referencePixelAngleEstimate]
+      norm_num
+    · simp only [referencePixelAngleEstimate]
+      norm_num
 
 end WCAG22
