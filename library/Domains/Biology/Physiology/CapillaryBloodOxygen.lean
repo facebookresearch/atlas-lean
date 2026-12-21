@@ -7,12 +7,37 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 /-!
 # Capillary blood oxygen equation of an alveolated acinus
+
+This file defines the rate of oxygen uptake by whole blood, the capillary transfer factor and the
+law that the oxygen partial pressure of capillary blood obeys during successive red-cell transits
+in a model of oxygen uptake in the pulmonary acinus.
+
+## Main definitions
+
+* `WantedExt.Biology.CapillaryBloodOxygenWanted.wholeBloodUptake` and
+  `WantedExt.Biology.CapillaryBloodOxygenWanted.capillaryTransferFactor`: the rate of oxygen uptake
+  by whole blood and the transfer factor.
+* `WantedExt.Biology.CapillaryBloodOxygenWanted.IsCapillaryBloodOxygenTrajectory`: the law, for any
+  parameters, saturation function and air-side pressures.
+* `WantedExt.Biology.CapillaryBloodOxygenWanted.capillary_blood_oxygen_model`: the law, with its
+  defining condition.
+
+## Implementation notes
+
+The declarations keep the namespace `WantedExt.Biology.CapillaryBloodOxygenWanted`, so their full
+names match the wanted statement's page. `capillary_blood_oxygen_model` keeps the fifteen
+hypotheses of its statement, the restrictions of its page on the parameters, the saturation and the
+air-side pressures. Its value is `IsCapillaryBloodOxygenTrajectory`, which needs none of them.
+
+## References
+
+* [A. J. Swan and M. H. Tawhai, *Evidence for minimal oxygen heterogeneity in the healthy human
+  pulmonary acinus*][swan2011evidence]
 -/
 
 @[expose] public section
@@ -50,6 +75,49 @@ noncomputable def capillaryTransferFactor (Vb σ Hb τh ρ φ SA KcPrime κ : �
     (S : ℝ → ℝ) (P : ℝ) : ℝ :=
   (τh / (ρ * φ * SA) + 1 / (Vb * wholeBloodUptake σ Hb KcPrime κ S P))⁻¹
 
+/-- **Capillary blood oxygen trajectories.** Let $V_b$, $\sigma$, $Hb$, $\tau_h$, $\rho$, $\phi$,
+$S_A$, $K_c'$, $\kappa$, $P_v$ and $t_T$ be real numbers, let $S$ be a real function, and let
+$P_{A,n}(t)$, for $n \in \mathbb{N}$ and real $t$, be the air-side oxygen partial pressures, one
+function for each transit $n$. A family $P_{b,n}(t)$ of blood oxygen partial pressures is a
+trajectory of the capillary blood oxygen law when, for every transit $n$, $P_{b,n}(0) = P_v$ and,
+at every $t \in [0, t_T]$, with $P = P_{b,n}(t)$ and derivatives in $t$ taken within $[0, t_T]$:
+
+- $P_{b,n}$ has derivative
+  $\frac{T_t(P)}{V_b \sigma}\bigl(1 + \frac{4 Hb}{\sigma} S'(P)\bigr)^{-1}(P_{A,n}(t) - P)$ at $t$;
+- the oxygen content $V_b\bigl(\sigma P_{b,n}(s) + 4 Hb\, S(P_{b,n}(s))\bigr)$, as a function of
+  $s$, has derivative $T_t(P)\,(P_{A,n}(t) - P)$ at $t$.
+
+Here $T_t(P) = \bigl(\tau_h / (\rho \phi S_A) + 1 / (V_b \theta(P))\bigr)^{-1}$ is the transfer
+factor, with $\theta(P) = K_c' \sigma (1 - S(P)) \kappa Hb$ the rate of oxygen uptake by whole
+blood. A quotient with zero denominator and the inverse of $0$ are read as $0$, and the derivative
+$S'(P)$ is taken to be $0$ where $S$ is not differentiable. No condition is imposed on the
+parameters, on $S$ or on the air-side pressures. When $t_T \le 0$ the derivative conditions
+impose nothing (for $t_T = 0$, every number counts as a derivative within the one-point set
+$\{0\}$), so the law then asks only $P_{b,n}(0) = P_v$.
+
+Source: introduced here, for the capillary blood oxygen law of [A. J. Swan and M. H. Tawhai,
+*Evidence for minimal oxygen heterogeneity in the healthy human pulmonary acinus* (The
+Computational Model, "Gas Exchange", Equations 2–5 and the paragraph after Equation 2; Appendix A,
+Equations 11–15)][swan2011evidence], which is stated there for the positive parameter values of its
+Table 1, a saturation from the Kelman equations and air-side pressures from its coupled air-side
+advection–diffusion equation (Equation 1). -/
+def IsCapillaryBloodOxygenTrajectory (Vb σ Hb τh ρ φ SA KcPrime κ Pv tT : ℝ)
+    (S : ℝ → ℝ) (PA : ℕ → ℝ → ℝ) (Pb : ℕ → ℝ → ℝ) : Prop :=
+  ∀ n : ℕ,
+    Pb n 0 = Pv ∧
+    ∀ t ∈ Set.Icc (0 : ℝ) tT,
+      HasDerivWithinAt (Pb n)
+        (capillaryTransferFactor Vb σ Hb τh ρ φ SA KcPrime κ S (Pb n t) / (Vb * σ) *
+          (1 + (4 * Hb / σ) * deriv S (Pb n t))⁻¹ * (PA n t - Pb n t))
+        (Set.Icc 0 tT) t ∧
+      HasDerivWithinAt (fun s => Vb * (σ * Pb n s + 4 * Hb * S (Pb n s)))
+        (capillaryTransferFactor Vb σ Hb τh ρ φ SA KcPrime κ S (Pb n t) *
+          (PA n t - Pb n t))
+        (Set.Icc 0 tT) t
+
+-- The value is `IsCapillaryBloodOxygenTrajectory`, which needs none of the hypotheses; the name is
+-- the wanted statement's.
+set_option linter.unusedVariables false in
 /-- The capillary blood oxygen model of an alveolated acinus, specified as a predicate on
 successive blood-pressure trajectories. All physical parameters, the mixed venous pressure
 and the transit time are positive. Saturation is increasing (nondecreasing), continuously
@@ -69,7 +137,8 @@ Source: A. J. Swan and M. H. Tawhai, "Evidence for minimal oxygen heterogeneity 
 human pulmonary acinus", Journal of Applied Physiology 110(2) (2011), 528–537,
 https://doi.org/10.1152/japplphysiol.00888.2010, Methods, "Gas exchange", Equations 2–5 and
 the replacement paragraph after Equation 2; Appendix A, Equations 11–15. -/
-public def_wanted capillary_blood_oxygen_model
+@[nolint unusedArguments defsWithUnderscore]
+public def capillary_blood_oxygen_model
     (Vb σ Hb τh ρ φ SA KcPrime κ Pv tT : ℝ)
     (S : ℝ → ℝ) (PA : ℕ → ℝ → ℝ)
     (hVb : 0 < Vb) (hσ : 0 < σ) (hHb : 0 < Hb) (hτh : 0 < τh)
@@ -89,6 +158,7 @@ public def_wanted capillary_blood_oxygen_model
           HasDerivWithinAt (fun s => Vb * (σ * Pb n s + 4 * Hb * S (Pb n s)))
             (capillaryTransferFactor Vb σ Hb τh ρ φ SA KcPrime κ S (Pb n t) *
               (PA n t - Pb n t))
-            (Set.Icc 0 tT) t }
+            (Set.Icc 0 tT) t } :=
+  ⟨IsCapillaryBloodOxygenTrajectory Vb σ Hb τh ρ φ SA KcPrime κ Pv tT S PA, fun _ => Iff.rfl⟩
 
 end WantedExt.Biology.CapillaryBloodOxygenWanted
