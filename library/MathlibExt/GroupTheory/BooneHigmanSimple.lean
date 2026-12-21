@@ -67,6 +67,6 @@ theorem boone_higman_simple
     WordProblemSolvable φ := by
   have : Group.IsFinitelyPresented G := ⟨n, φ, _hsurj, _hker⟩
   exact BooneHigmanEmbeddingWanted.GroupTheory.BooneHigmanEmbedding.boone_higman_embedding
-    (MonoidHom.id G) Function.injective_id (MonoidHom.id G) Function.injective_id φ _hsurj
+    (MonoidHom.id G) Function.injective_id (MonoidHom.id G) Function.injective_id φ
 
 end MathlibExt.GroupTheory.BooneHigmanSimpleWanted.GroupTheory.BooneHigmanSimpleProblem

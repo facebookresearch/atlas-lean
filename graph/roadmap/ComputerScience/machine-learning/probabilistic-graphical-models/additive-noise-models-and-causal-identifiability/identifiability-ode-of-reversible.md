@@ -3,8 +3,7 @@
 **Reversible additive noise models satisfy the identifiability differential equation**
 (Peters, Mooij, Janzing and Schölkopf, *Causal discovery with continuous additive noise models*,
 JMLR 15 (2014), equation (7), Condition 19 and the proof of Theorem 20 in Appendix A.5, after
-Hoyer et al. 2009). Let $f, g, \nu, \xi, \tilde\nu, \eta : \mathbb{R} \to \mathbb{R}$ be three
-times continuously differentiable, where $\nu, \xi$ are the log-densities of the noise and of the
+Hoyer et al. 2009). Let $f, g, \nu, \xi, \tilde\nu : \mathbb{R} \to \mathbb{R}$ be three times continuously differentiable and $\eta : \mathbb{R} \to \mathbb{R}$ be arbitrary, where $\nu, \xi$ are the log-densities of the noise and of the
 cause of the model $Y = f(X) + N$ and $\tilde\nu, \eta$ those of a backward model
 $X = g(Y) + \tilde N$, and suppose both models give the same joint log-density,
 $\nu(y - f(x)) + \xi(x) = \tilde\nu(x - g(y)) + \eta(y)$ for all $x, y$. Then at every point
