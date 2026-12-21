@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md"}], "id": "af_3803e33c86ef629ae583fddf", "object": [{"location": {"declaration": "Cslib.Decidability.tm2Decidable_iff_computablePred"}}]}

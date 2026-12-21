@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/play-sys-data.md"}], "id": "af_ca66bbd360b8f2694a89f8ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LRV.Game.play_sys_data"}}]}

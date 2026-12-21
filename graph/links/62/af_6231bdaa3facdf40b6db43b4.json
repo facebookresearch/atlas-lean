@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/evaluation-fiber/endomorphism-map-pure.md"}], "id": "af_6231bdaa3facdf40b6db43b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.EvaluationFiber.endomorphismMap_pure"}}]}

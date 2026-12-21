@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/lipschitz-with-body-torque-div.md"}], "id": "af_d0e2a95cba5aad0584c4f7d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.GuidanceTracking.lipschitzWith_bodyTorque_div"}}]}

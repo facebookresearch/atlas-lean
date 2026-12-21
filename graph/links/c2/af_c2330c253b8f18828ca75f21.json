@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/critical-hessian-models/hessian-against.md"}], "id": "af_c2330c253b8f18828ca75f21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CriticalHessianModels.hessianAgainst"}}]}

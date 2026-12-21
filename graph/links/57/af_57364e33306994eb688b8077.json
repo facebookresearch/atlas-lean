@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/oeis-conjectures/lattice-count-eq-two-one-one.md"}], "id": "af_57364e33306994eb688b8077", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisConjecturesWanted.latticeCountEq_two_one_one"}}]}

@@ -23,5 +23,7 @@ Valuation subrings under field extensions and isomorphisms: Galois conjugacy, va
 - [Localizing a valuation subring at a prime inside its field](prime-localization-as-a-valuation-subring.md)
 - [Pulling back a valuation subring along a field homomorphism](restrict-a-valuation-subring.md)
 - [Domain images of semirings with comparable right multiples](domain-images-of-valuation-type-semirings.md)
+- [Extensions of valuations with a given ramification index](extension-index/README.md)
+- [Adjoin Maximality](is-maximal-of-lies-over-adjoin-of-forall.md)
 
 For the order-reversing correspondence between prime ideals and overrings, see [Rank of a Krull valuation and correspondence with convex subgroups](../../../AlgebraicGeometry/nonarchimedean-geometry/valuations-and-milnor-k-theory/krull-valuation-rank-and-convex-subgroups.md).

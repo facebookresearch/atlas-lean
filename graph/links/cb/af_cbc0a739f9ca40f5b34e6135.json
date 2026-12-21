@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/periodic-solution-add-period.md"}], "id": "af_cbc0a739f9ca40f5b34e6135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ImpulsiveLinear.periodicSolution_add_period"}}]}

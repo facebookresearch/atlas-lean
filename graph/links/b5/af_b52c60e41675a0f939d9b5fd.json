@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/codebook.md"}], "id": "af_b52c60e41675a0f939d9b5fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.Fingerprinting.Codebook"}}]}

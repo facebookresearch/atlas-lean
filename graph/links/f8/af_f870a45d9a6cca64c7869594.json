@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/scalar-invariants/invariant-iff.md"}], "id": "af_f870a45d9a6cca64c7869594", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.LensInvariants.invariant_iff"}}]}

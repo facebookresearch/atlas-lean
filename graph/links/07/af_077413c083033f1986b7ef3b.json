@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/inorder-join.md"}], "id": "af_077413c083033f1986b7ef3b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.inorder_join"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cotangent/cotangent-scalar-tower.md"}], "id": "af_fa62d0c9df8a4289db1c3d83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.cotangentScalarTower"}}]}

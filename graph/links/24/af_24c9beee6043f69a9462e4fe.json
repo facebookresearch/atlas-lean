@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded-functor/map-cochain-complex-bounded-hom-app-f.md"}], "id": "af_24c9beee6043f69a9462e4fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatIso.mapCochainComplexBounded_hom_app_f"}}]}

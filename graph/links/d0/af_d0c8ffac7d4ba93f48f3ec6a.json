@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/graph-matching-pennies/value-and-equalizer.md"}], "id": "af_d0c8ffac7d4ba93f48f3ec6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphMatchingPennies.value_and_equalizer"}}]}

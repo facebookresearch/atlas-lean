@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-factorization-and-model-generation/fibrant-factorization-data-2.md"}], "id": "af_481511f310428c3e3c18a8a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.HasCompatibleCofibrantGeneration.fibrantFactorizationData"}}]}

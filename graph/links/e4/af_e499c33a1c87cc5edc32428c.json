@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/dynamic-graph/one-iff.md"}], "id": "af_e499c33a1c87cc5edc32428c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TemporalPath.one_iff"}}]}

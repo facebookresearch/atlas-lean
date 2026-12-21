@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/arndt-compositions/count-by-terminal-block.md"}], "id": "af_8d98cc308bde27ea4638b9e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.arndtLastPart_atMost_atLeast.count_by_terminal_block"}}]}

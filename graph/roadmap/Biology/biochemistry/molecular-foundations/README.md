@@ -16,3 +16,5 @@ Mathematical models of molecular biochemistry from undergraduate to graduate lev
 - [Amino-acid stereochemistry](amino-acid-stereochemistry/README.md)
 - [Co-orientational order of cytoskeletal fibers](co-orientational-order-of-cytoskeletal-fibers/README.md)
 - [Genetic code](genetic-code/README.md)
+- [Aldose Stereoisomer Count Wanted](aldose-stereoisomer-counts.md)
+- [The two-state protein unfolding model](two-state-unfolding-model/README.md)

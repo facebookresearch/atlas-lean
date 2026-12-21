@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/string-constraints-syntax-and-semantics/sat-atom.md"}], "id": "af_f1ccd5d15a918715e30bf231", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.SatAtom"}}]}

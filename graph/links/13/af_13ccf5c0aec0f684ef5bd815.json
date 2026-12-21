@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/horn-round.md"}], "id": "af_13ccf5c0aec0f684ef5bd815", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.horn_round"}}]}

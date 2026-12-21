@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/bertrand-duopoly/bertrand-quantity.md"}], "id": "af_7e17114be7a96628a1efeaa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Bertrand.bertrandQuantity"}}]}

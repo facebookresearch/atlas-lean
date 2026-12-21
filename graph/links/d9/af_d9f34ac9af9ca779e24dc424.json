@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/subst-congr.md"}], "id": "af_d9f34ac9af9ca779e24dc424", "object": [{"location": {"declaration": "Cslib.Logic.FOL.subst_congr"}}]}

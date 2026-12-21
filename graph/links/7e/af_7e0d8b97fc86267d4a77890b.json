@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/correctness-of-one-forward-scan-iteration/list-sort-scan-step-correct.md"}], "id": "af_7e0d8b97fc86267d4a77890b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSortScan_step_correct"}}]}

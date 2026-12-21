@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/social-distancing-game/is-min-on-distancing-loss-iff.md"}], "id": "af_487d190d16c05a4a828ea9bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SocialDistancingGame.isMinOn_distancingLoss_iff"}}]}

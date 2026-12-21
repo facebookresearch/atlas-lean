@@ -28,8 +28,8 @@ Hence, under the condition of item 2, and if the payoff of $q$ against itself is
 
 ## Proof depends on
 
-- [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
-- [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
+- [Existence of a stationary distribution](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
+- [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
 
 ## Remarks
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/equal-share-exchange/is-marshallian-demand-iff.md"}], "id": "af_f33b946ada6a7f15b18efaa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Exchange.EqualShare.isMarshallianDemand_iff"}}]}

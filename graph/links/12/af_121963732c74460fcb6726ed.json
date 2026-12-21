@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/executable-ltl-validity-and-satisfiability/satisfiable-b.md"}], "id": "af_121963732c74460fcb6726ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.ModelChecking.satisfiableB"}}]}

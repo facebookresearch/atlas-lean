@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/strict/is-self-adjoint-of-strict-tendsto.md"}], "id": "af_f8f008fca40b997e93858f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.isSelfAdjoint_of_strictTendsto"}}]}

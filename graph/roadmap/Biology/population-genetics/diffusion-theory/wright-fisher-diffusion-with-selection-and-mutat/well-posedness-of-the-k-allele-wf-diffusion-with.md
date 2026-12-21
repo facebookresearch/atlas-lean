@@ -4,15 +4,15 @@ Let $K \ge 2$, let $w_{ij}$ be symmetric per-generation genotype fitnesses, $i, 
 
 $$x_i\bigl((W x)_i - x^{\top} W x\bigr) = (a \nabla V)_i.$$
 
-1. **Neutral or parent-independent mutation.** Tilting the $K$-allele diffusion of [the $K$-allele realization](../neutral-wright-fisher-martingale-problem/k-allele-realization-solves-the-k-allele-marting.md) by $e^{V}$, with [the tilted path measure](../construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md) and [the martingale problem under an exponential tilt](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md), gives a solution with selection, and the inverse tilt with [the uniqueness in law for the $K$-allele martingale problem](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md) gives uniqueness.
-2. **General bounded mutation matrix $Q$.** The statement is conditional: given any solution of the $K$-allele martingale problem with mutation matrix $Q$, the tilt produces a solution with selection, and uniqueness follows from [the uniqueness in law with general bounded $Q$](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md). Existence for general $Q$ is a separate result.
+1. **Neutral or parent-independent mutation.** Tilting the $K$-allele diffusion of [the $K$-allele realization](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/k-allele-realization-solves-the-k-allele-marting.md) by $e^{V}$, with [the tilted path measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md) and [the martingale problem under an exponential tilt](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md), gives a solution with selection, and the inverse tilt with [the uniqueness in law for the $K$-allele martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md) gives uniqueness.
+2. **General bounded mutation matrix $Q$.** The statement is conditional: given any solution of the $K$-allele martingale problem with mutation matrix $Q$, the tilt produces a solution with selection, and uniqueness follows from [the uniqueness in law with general bounded $Q$](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md). Existence for general $Q$ is a separate result.
 
 ## Depends on
 
-- [Tilted path measure on a canonical space (generic consistent extension)](../construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md)
+- [Tilted path measure on a canonical space (generic consistent extension)](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md)
 - [Martingale problem under exponential tilt (generic)](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md)
-- [K-allele realization solves the K-allele martingale problem](../neutral-wright-fisher-martingale-problem/k-allele-realization-solves-the-k-allele-marting.md)
-- [Uniqueness in law for the K-allele martingale problem with general bounded Q](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md)
+- [K-allele realization solves the K-allele martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/k-allele-realization-solves-the-k-allele-marting.md)
+- [Uniqueness in law for the K-allele martingale problem with general bounded Q](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md)
 
 ## Proof depends on
 

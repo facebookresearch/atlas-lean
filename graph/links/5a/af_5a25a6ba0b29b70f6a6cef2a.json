@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/corner-balance-orbit/euler-char-one-dart-next-sub.md"}], "id": "af_5a25a6ba0b29b70f6a6cef2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.eulerCharOne_dartNextSub"}}]}

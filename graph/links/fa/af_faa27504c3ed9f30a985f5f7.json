@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/has-period.md"}], "id": "af_faa27504c3ed9f30a985f5f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.EquivariantCenterPeriodFunctionAMR46Problem0016Wanted.HasPeriod"}}]}

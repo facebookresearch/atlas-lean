@@ -19,4 +19,4 @@ The proof has two independent parts: [MINIMUM EDGE LENGTH RECTANGULAR PARTITIONI
 - [MINIMUM EDGE LENGTH RECTANGULAR PARTITIONING belongs to NP](minimum-edge-length-rectangular-partitio-4-2.md)
 - [SAT reduces to MINIMUM EDGE LENGTH RECTANGULAR PARTITIONING](sat-dec-poly-many-one-red-minimum-edge-l.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

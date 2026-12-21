@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash-add-const-iff.md"}], "id": "af_ce5d5b2b0e58e47cea4e4374", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LemkeHowsonWanted.isBimatrixNash_add_const_iff"}}]}

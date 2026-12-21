@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/tightness-of-probability-measures/is-tight-family-iff-is-tight-measure-set.md"}], "id": "af_758c39db0d386c54aeb9903b", "object": [{"location": {"declaration": "MathlibExt.Probability.TightnessFamily.isTightFamily_iff_isTightMeasureSet"}}]}

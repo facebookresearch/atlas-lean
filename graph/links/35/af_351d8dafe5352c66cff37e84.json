@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrence-theory/annihilators-and-recursions-of-the-circuit-array/circuit-grid-succ-left.md"}], "id": "af_351d8dafe5352c66cff37e84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.circuitGrid_succ_left"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/coupled-field.md"}], "id": "af_62b4f1d872d8dcf7f5236804", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.DiffusivelyCoupledOscillators.coupledField"}}]}

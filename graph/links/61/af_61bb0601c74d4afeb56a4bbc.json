@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/cut-free-proofs-cut-admissibility-and-cut-elimin/split-cons-add.md"}], "id": "af_61bb0601c74d4afeb56a4bbc", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Sequent.splitConsAdd"}}]}
