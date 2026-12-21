@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/out-prob-cooper-ex-card.md"}], "id": "af_354ce985e95e0a2831cad8ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.outProb_cooperEx_card"}}]}

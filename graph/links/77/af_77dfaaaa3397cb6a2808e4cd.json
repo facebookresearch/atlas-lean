@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/num-matching-histories.md"}], "id": "af_77dfaaaa3397cb6a2808e4cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.CoalescentHistories.numMatchingHistories"}}]}

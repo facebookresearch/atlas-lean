@@ -10,7 +10,7 @@ The universal verifier checks, inside an FHE-based private-verification shell ag
 
 - [Non-interactive batch arguments for NP](batch-argument.md)
 - [Homomorphic encryption: correctness and compactness](../../public-key/homomorphic-encryption/homomorphic-encryption-correctness-and.md)
-- [Succinct arguments and SNARKs](../zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
+- [Succinct arguments and SNARKs](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
 
 ## Proof depends on
 

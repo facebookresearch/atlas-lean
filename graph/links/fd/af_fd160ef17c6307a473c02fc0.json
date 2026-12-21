@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/to-tape-injective-2.md"}], "id": "af_fd160ef17c6307a473c02fc0", "object": [{"location": {"declaration": "Cslib.Turing.BiTape.toTape_injective"}}]}

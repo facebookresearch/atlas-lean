@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/gate-matrix-embedded-gate-omega-h.md"}], "id": "af_c4ad96440705b7fb0afeea1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.gateMatrix_embeddedGate_omegaH"}}]}

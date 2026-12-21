@@ -12,4 +12,4 @@ the injection identifies $L$ with that kernel.
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, Proposition 5.30, p. 29.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 2013 edition, Proposition 5.30, p. 29, for a short exact sequence of modules over a commutative ring with finitely presented end terms.

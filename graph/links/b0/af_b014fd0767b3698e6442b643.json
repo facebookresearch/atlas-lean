@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/choosability/planar-five-choosable.md"}], "id": "af_b014fd0767b3698e6442b643", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.PlanarFiveChoosabilityErdosProblem631Wanted.planarFiveChoosable"}}]}

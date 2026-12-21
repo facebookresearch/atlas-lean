@@ -36,11 +36,11 @@ so $\mathcal{E}_a \not\succeq \mathcal{F}_b$.
 
 - [Blackwell informativeness preorder](../blackwell-sherman-stein-randomization/blackwell-informativeness-preorder.md)
 - [One-sided Le Cam deficiency](le-cam-deficiency.md)
-- [Binomial thinning of a Poisson law](../../../../distributions/discrete/binomial-thinning-poisson-measure.md)
+- [Binomial thinning of a Poisson law](../../../../distributions/discrete/poisson-laws-and-binomial-thinning/binomial-thinning-poisson-measure.md)
 
 ## Proof depends on
 
-- [Binomial thinning of a Poisson law](../../../../distributions/discrete/binomial-thinning-poisson-measure.md)
+- [Binomial thinning of a Poisson law](../../../../distributions/discrete/poisson-laws-and-binomial-thinning/binomial-thinning-poisson-measure.md)
 - [Torgersen's zonoid and Lorenz-curve characterization for dichotomies](torgersen-zonoid-and-lorenz-curve-for-dichotomies.md)
 - [Data-processing inequality for total variation](../../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/total-variation-dist-comp-le-self.md)
 

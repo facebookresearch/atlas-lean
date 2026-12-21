@@ -23,7 +23,7 @@ Read a finite measurable partition $P$ as a random label, discarding null atoms 
 - [Entropy chain rule for a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/shannon-entropy-eq-add-finite-conditiona.md)
 - [Conversion of bits to nats](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/shannon-entropy-mul-log-two.md)
 - [Equality in Gibbs’ inequality](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/cross-entropy-eq-shannon-entropy-iff.md)
-- [Time averages of an integrable observation](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Time averages of an integrable observation](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [Increasing information and conditional expectation](../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md)
 - [One-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 

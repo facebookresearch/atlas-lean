@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/characteristic-invariance.md"}], "id": "af_a2db30b77d63a1affb56909b", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted.characteristicInvariance"}}]}

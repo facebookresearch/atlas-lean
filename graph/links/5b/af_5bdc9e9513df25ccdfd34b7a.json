@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/eulerian-numbers/eulerian-polynomial-coefficients/descent-binomial-polynomial-eq-prod.md"}], "id": "af_5bdc9e9513df25ccdfd34b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentBinomialPolynomial_eq_prod"}}]}

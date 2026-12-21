@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-05/lift-iff.md"}], "id": "af_e0c102d16967474674c9ebec", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.RequestFree.lift_iff"}}]}

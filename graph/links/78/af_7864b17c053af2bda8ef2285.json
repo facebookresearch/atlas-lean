@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/looped-vertex-nim/unit-component.md"}], "id": "af_7864b17c053af2bda8ef2285", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoopedVertexNim.unitComponent"}}]}

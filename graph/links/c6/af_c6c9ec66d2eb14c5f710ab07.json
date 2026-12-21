@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/rooted-extensions-in-finite-directed-graphs/measure-real-prod-fst-eq-and-snd-mem.md"}], "id": "af_c6c9ec66d2eb14c5f710ab07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RootedExtension.measureReal_prod_fst_eq_and_snd_mem"}}]}

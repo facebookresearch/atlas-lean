@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/fence-symbol.md"}], "id": "af_4ccf39bafaffab100d9a1838", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.FenceSymbol"}}]}

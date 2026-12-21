@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/learning-with-errors.md"}], "id": "af_2316c98e22ab4643ba7fda34", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.DecisionLWE"}}]}
