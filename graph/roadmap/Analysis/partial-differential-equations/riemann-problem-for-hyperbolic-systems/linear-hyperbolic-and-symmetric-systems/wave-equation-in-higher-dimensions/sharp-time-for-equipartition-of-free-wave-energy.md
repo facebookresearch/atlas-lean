@@ -45,4 +45,8 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=293), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.2, (9.1.10), printed p. 283, for the Cauchy problem for the three-dimensional wave equation, and §9.2.1, (9.2.2), printed p. 289, for the energy density of the wave equation in its local energy conservation law. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=293), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.2, (9.1.10), printed p. 283, for the Cauchy problem for the three-dimensional wave equation, and §9.2.1, (9.2.2), printed p. 289, for the energy density of the wave equation in its local energy conservation law.
+
+- L. E. Bobisud and J. Calvert, *Energy bounds and virial theorems for abstract wave equations*, Pacific J. Math. 47 (1973), 27–37, corollary attributed to Duffin on p. 36: compactly supported data for the odd-dimensional free wave have equal kinetic and potential energies at sufficiently large times. This credits Duffin’s theorem through the corollary.
+
+The diameter threshold and its sharpness for a fixed datum are derived here.
