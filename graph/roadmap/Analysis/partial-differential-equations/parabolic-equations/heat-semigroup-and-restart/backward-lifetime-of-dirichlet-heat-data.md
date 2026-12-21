@@ -12,27 +12,27 @@ Forward evolution shifts the lifetime exactly: $T_{S_tf}=T_f+t$ for every $t\ge0
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [The sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
-- [Strongly continuous contraction semigroups, generators and cores](../../operator-theory/strongly-continuous-contraction-semigroups.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [The sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
+- [Strongly continuous contraction semigroups, generators and cores](../../../operator-theory/strongly-continuous-contraction-semigroups.md)
 
 ## Proof depends on
 
-- [Picard criterion](../../operator-theory/compact-and-fredholm/regularization-of-ill-posed-linear-equations/picard-criterion.md)
+- [Picard criterion](../../../operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/regularization-of-ill-posed-linear-equations/picard-criterion.md)
 - [Single-mode solution of the Dirichlet heat equation](../heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
 
 ## Related topics
 
-- [Instability of sine modes for the backward heat equation](../../operator-theory/compact-and-fredholm/ill-posed-equations-and-spectral-regularization/unstable-sine-modes-for-the-backward-heat-equation.md): shows loss of continuity by varying the data; the criterion here instead fixes one datum and determines existence at each earlier time.
+- [Instability of sine modes for the backward heat equation](../../../operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/ill-posed-equations-and-spectral-regularization/unstable-sine-modes-for-the-backward-heat-equation.md): shows loss of continuity by varying the data; the criterion here instead fixes one datum and determines existence at each earlier time.
 
 ## Expansion
 
 A good expansion links:
 
-- The rescaled sine Hilbert basis $\sqrt{2/L}\sin(n\pi x/L)$ of $L^2(0,L;\mathbb R)$, obtained from [the sine Hilbert basis of $L^2([0, 1])$](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md) by rescaling (no page yet; Ivrii, §6.1.1, printed pp. 209–210, uses these sine modes).
+- The rescaled sine Hilbert basis $\sqrt{2/L}\sin(n\pi x/L)$ of $L^2(0,L;\mathbb R)$, obtained from [the sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md) by rescaling (no page yet; Ivrii, §6.1.1, printed pp. 209–210, uses these sine modes).
 - Parseval's identity and the Riesz–Fischer theorem for a Hilbert basis of a real Hilbert space: coefficients determine the vector, and every square-summable sequence is a coefficient sequence (no page yet).
-- The Dirichlet heat semigroup on $(0,L)$ as a diagonal operator in the sine coefficients, $(S_tg)_n=e^{-cn^2t}g_n$, and its strong continuity (no page yet), with [Strongly continuous contraction semigroups, generators and cores](../../operator-theory/strongly-continuous-contraction-semigroups.md) and [Single-mode solution of the Dirichlet heat equation](../heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md).
-- [Instability of sine modes for the backward heat equation](../../operator-theory/compact-and-fredholm/ill-posed-equations-and-spectral-regularization/unstable-sine-modes-for-the-backward-heat-equation.md), for the backward problem in the same coefficients.
+- The Dirichlet heat semigroup on $(0,L)$ as a diagonal operator in the sine coefficients, $(S_tg)_n=e^{-cn^2t}g_n$, and its strong continuity (no page yet), with [Strongly continuous contraction semigroups, generators and cores](../../../operator-theory/strongly-continuous-contraction-semigroups.md) and [Single-mode solution of the Dirichlet heat equation](../heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md).
+- [Instability of sine modes for the backward heat equation](../../../operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/ill-posed-equations-and-spectral-regularization/unstable-sine-modes-for-the-backward-heat-equation.md), for the backward problem in the same coefficients.
 
 ## Sources
 
