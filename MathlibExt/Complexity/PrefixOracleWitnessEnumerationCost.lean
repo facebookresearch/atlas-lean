@@ -53,7 +53,7 @@ def bill (test : List Bool → Bool) : Nat → Nat
   | 0 => 1 | k+1 => bill test k+
       (((front test k).image (·++[false])) ∪ ((front test k).image (·++[true]))).card
 
-/-- **A live certificate prefix is charged for both children exactly once.**
+/-- **A live proper certificate prefix is charged for both children exactly once.**
 For a finite set of equal-length binary certificates, the final frontier is exactly that
 set. At every depth up to the certificate length the frontier is the image under prefix
 truncation. The exact call count is one plus twice the sum of the sizes of these images
