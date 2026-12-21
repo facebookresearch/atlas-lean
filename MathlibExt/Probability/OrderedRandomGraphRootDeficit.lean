@@ -178,7 +178,7 @@ private lemma max_deficit {n} (w : W (n + 1)) : deficit n w ≤ n := by
 
 private def miss {n} (w : W (n + 2)) := ∀ i ∈ reached n (previous w), col w i = false
 
-private instance {n} (w : W (n + 2)) : Decidable (miss w) := by
+private instance instDecidableMiss {n} (w : W (n + 2)) : Decidable (miss w) := by
   unfold miss
   infer_instance
 
@@ -264,7 +264,8 @@ noncomputable section
 
 private def law {α : Type*} [Fintype α] (p : I) := randomSubsetLaw (fun _ : α ↦ p)
 
-private instance {α : Type*} [Fintype α] (p : I) : IsProbabilityMeasure (law (α := α) p) := by
+private instance instIsProbabilityMeasureLaw {α : Type*} [Fintype α] (p : I) :
+    IsProbabilityMeasure (law (α := α) p) := by
   unfold law
   infer_instance
 
