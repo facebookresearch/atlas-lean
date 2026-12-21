@@ -21,6 +21,7 @@ Authors: The Formal Conjectures Authors.
 -/
 module
 
+public import MathlibExt.GraphTheory.ErdosProblem1036Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -50,12 +51,6 @@ Status: resolved true (Shelah [Sh98]; Alon–Hajnal [AlHa91];
 Erdős–Hajnal [ErHa89b]; formalized in Lean). The Alon–Hajnal bound is
 proved in `MathlibExt.GraphTheory.ErdosProblem1036`. -/
 
-/-- Neither `G` nor its complement contains a balanced complete bipartite
-graph on more than `m` vertices as a (not necessarily induced) subgraph. -/
-def NoLargeBiclique {V : Type*} (G : SimpleGraph V) (m : ℝ) : Prop :=
-  ∀ k : ℕ, ((completeBipartiteGraph (Fin k) (Fin k)).IsContained G ∨
-    (completeBipartiteGraph (Fin k) (Fin k)).IsContained Gᶜ) → (2 * k : ℝ) ≤ m
-
 /-- Shelah's theorem (established): graphs with no large trivial subgraph
 contain `2 ^ (δn)` many non-isomorphic induced subgraphs. -/
 def mainClaim : Prop :=
@@ -63,13 +58,6 @@ def mainClaim : Prop :=
     ∀ G : SimpleGraph (Fin n),
       (G.cliqueNum : ℝ) ≤ c * Real.log (n : ℝ) →
       (G.indepNum : ℝ) ≤ c * Real.log (n : ℝ) →
-        HasManyNonIsomorphicInducedSubgraphs G ((2 : ℝ) ^ (δ * (n : ℝ)))
-
-/-- Erdős–Hajnal biclique-free form (established). -/
-def erdosHajnal : Prop :=
-  ∀ c : ℝ, 0 < c → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ G : SimpleGraph (Fin n),
-      NoLargeBiclique G (c * Real.log (n : ℝ)) →
         HasManyNonIsomorphicInducedSubgraphs G ((2 : ℝ) ^ (δ * (n : ℝ)))
 
 /--
@@ -88,22 +76,5 @@ https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f6
 Moved from `OpenConjectures/GraphTheory/ErdosProblem1036`.
 -/
 public theorem_wanted mainClaim_holds : mainClaim
-
-/--
-Resolved true: Shelah proved the Erdos-Renyi question: an n-vertex graph with no clique or
-independent set larger than c log n has 2^{Omega_c(n)} pairwise non-isomorphic induced
-subgraphs. mainClaim matches, with natural log since the constant absorbs the base. alonHajnal
-is the weaker exp(n (log n)^{-O(log log n)}) bound and is also implied by mainClaim. erdosHajnal
-assumes no balanced biclique K_{k,k} with 2k > c log n in G or its complement. A clique on 2k
-vertices contains K_{k,k}, so that hypothesis bounds clique and independence numbers by c log n
-+ 2, and mainClaim (with a larger c) implies erdosHajnal as well. This records external
-mathematics; no external Lean proof was replayed or imported by this migration. This target
-holds: Erdos-Hajnal [ErHa89b]; also a corollary of mainClaim via the clique-contains-biclique
-argument. Source: Erdos Problems #1036, https://www.erdosproblems.com/1036; formal-conjectures
-ErdosProblems/1036.lean,
-https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1036.lean.
-Moved from `OpenConjectures/GraphTheory/ErdosProblem1036`.
--/
-public theorem_wanted erdosHajnal_holds : erdosHajnal
 
 end MathlibExt.GraphTheory.ErdosProblem1036Wanted
