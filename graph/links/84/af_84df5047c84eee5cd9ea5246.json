@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching/matching-object-functor.md"}], "id": "af_84df5047c84eee5cd9ea5246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingObjectFunctor"}}]}

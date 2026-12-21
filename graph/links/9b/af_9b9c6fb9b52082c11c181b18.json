@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md"}], "id": "af_9b9c6fb9b52082c11c181b18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.bernoulli_along_streamline"}}]}

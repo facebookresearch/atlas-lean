@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/not-mem-winners-of-lt-los-price.md"}], "id": "af_5a29651bac9711fad91f6a31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.notMem_winners_of_lt_losPrice"}}]}

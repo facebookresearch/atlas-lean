@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/lift-collapse-of-ordered.md"}], "id": "af_b794d8c33d8acfa79d5e6b02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.lift_collapse_of_ordered"}}]}

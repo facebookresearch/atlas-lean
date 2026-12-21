@@ -5,7 +5,7 @@ This node is still to be broken down. It covers the moduli of polarized
 the toroidal and minimal compactifications of the moduli spaces that Faltings and Chai construct from
 the degenerations of polarized abelian varieties into semi-abelian schemes.
 
-For $g \ge 1$, principally [polarized](../polarization.md) abelian schemes of relative dimension $g$ form
+For $g \ge 1$, principally [polarized](../rigidity-line-bundles-and-duality/polarization.md) abelian schemes of relative dimension $g$ form
 an algebraic stack $\mathcal{A}_g$ over $\mathbb{Z}$, with a coarse moduli space; the stack is not
 represented by a scheme carrying a universal family: already for $g = 1$, an elliptic curve and a
 nontrivial quadratic twist have the same $j$-invariant, and every principally polarized abelian
@@ -50,7 +50,7 @@ unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieti
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md)
-- [Polarization](../polarization.md)
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
 
 ## Proof depends on
 

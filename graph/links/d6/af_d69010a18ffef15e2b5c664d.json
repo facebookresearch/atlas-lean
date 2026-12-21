@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/local-level-one/local-mat.md"}], "id": "af_d69010a18ffef15e2b5c664d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.localMat"}}]}

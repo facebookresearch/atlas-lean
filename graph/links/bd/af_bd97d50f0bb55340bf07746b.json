@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/humidity-ratio/humidity-ratio-nonneg.md"}], "id": "af_bd97d50f0bb55340bf07746b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.HumidityRatio.humidityRatio_nonneg"}}]}

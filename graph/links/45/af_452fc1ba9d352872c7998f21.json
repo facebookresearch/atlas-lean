@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pair-sequence-exact/exact-to-relative-boundary.md"}], "id": "af_452fc1ba9d352872c7998f21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.IsExact.exact_toRelative_boundary"}}]}

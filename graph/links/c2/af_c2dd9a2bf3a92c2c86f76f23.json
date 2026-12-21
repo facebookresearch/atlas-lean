@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/peterson-s-mutual-exclusion-algorithm/step.md"}], "id": "af_c2dd9a2bf3a92c2c86f76f23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Peterson.step"}}]}

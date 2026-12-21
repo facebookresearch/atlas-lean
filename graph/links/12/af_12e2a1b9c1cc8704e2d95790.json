@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/conformal-invariance-of-percolation/is-conformal-homeomorph.md"}], "id": "af_12e2a1b9c1cc8704e2d95790", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CardyConformalCrossingWanted.IsConformalHomeomorph"}}]}

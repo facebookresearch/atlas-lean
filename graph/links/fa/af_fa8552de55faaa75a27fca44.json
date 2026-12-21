@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-03/call-s.md"}], "id": "af_fa8552de55faaa75a27fca44", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Check.callS"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/vehicle-and-routing-scheduling/vehicle-scheduling-on-tree/graph.md"}], "id": "af_fa684beb813d392dd2c10226", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree.Graph"}}]}

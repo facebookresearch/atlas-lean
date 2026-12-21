@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/continuation-passing-style-translation/cbn-weaken.md"}], "id": "af_64b5f46437e7f5680e421468", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CPS.cbn_weaken"}}]}

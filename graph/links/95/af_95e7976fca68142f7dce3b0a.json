@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/hermite-interpolation-formula-circles.md"}], "id": "af_95e7976fca68142f7dce3b0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.hermite_interpolation_formula_circles"}}]}

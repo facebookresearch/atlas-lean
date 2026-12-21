@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/plan-exists-iff-result-goal-reachable.md"}], "id": "af_d600d83078d55f5f5f950c61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.planExists_iff_resultGoalReachable"}}]}

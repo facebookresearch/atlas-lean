@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/nisnevich-residue-field-models/residue-field-sections-iso.md"}], "id": "af_318c4f420ad93e424c80e25e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.residueFieldSectionsIso"}}]}

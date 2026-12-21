@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/valid.md"}], "id": "af_673d21a08292f33787405c72", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.Valid"}}]}
