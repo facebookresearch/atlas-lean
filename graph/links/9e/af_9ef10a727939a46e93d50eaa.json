@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-exterior-powers/ext-pow.md"}], "id": "af_9ef10a727939a46e93d50eaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.extPow"}}]}

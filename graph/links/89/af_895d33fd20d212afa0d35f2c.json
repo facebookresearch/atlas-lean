@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/cheeger-coefficient.md"}], "id": "af_895d33fd20d212afa0d35f2c", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.cheegerCoefficient"}}]}

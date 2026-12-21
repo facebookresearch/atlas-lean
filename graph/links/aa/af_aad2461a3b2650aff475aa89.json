@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/grouped-edge-reachability/reaches-empty-iff.md"}], "id": "af_aad2461a3b2650aff475aa89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.AtomTransferPathway.reaches_empty_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/merkle-signature-scheme/forger.md"}], "id": "af_b81a3a7cf5211fc9b844f8c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.MerkleSig.Forger"}}]}

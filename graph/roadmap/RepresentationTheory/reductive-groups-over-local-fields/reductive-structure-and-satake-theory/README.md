@@ -16,3 +16,4 @@ Root data, Langlands dual groups and L-groups, the p-adic Iwasawa decomposition,
 - [Classification of irreducible smooth representations of GL₂ over a non-archimedean local field](gl2-local-classification-and-steinberg.md)
 - [Explicit local Langlands correspondence for GL₂ over a non-archimedean local field](local-langlands-correspondence-for-gl2.md)
 - [Classification of irreducible (𝔤, K)-modules of GL₂(ℝ)](harish-chandra-gk-module-classification-gl2-r.md)
+- [Parabolic induction preserves finite generation under second adjointness](finite-generation-of-parabolic-induction.md)

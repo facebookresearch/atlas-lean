@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/block-input-prob.md"}], "id": "af_b717ee541461c5c820551aa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RandomCodingBound.blockInputProb"}}]}

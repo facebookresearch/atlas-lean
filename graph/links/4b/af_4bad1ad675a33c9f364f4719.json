@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/cons-computer-outputs-within-time.md"}], "id": "af_4bad1ad675a33c9f364f4719", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.consComputer_outputsWithinTime"}}]}

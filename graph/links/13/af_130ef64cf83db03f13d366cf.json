@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/flatten/flatten-fin-equiv-apply.md"}], "id": "af_130ef64cf83db03f13d366cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.flattenFinEquiv_apply"}}]}

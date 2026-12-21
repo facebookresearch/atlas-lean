@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/substitution.md"}], "id": "af_6b5435a7d3f66fa0aff2e93a", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.substitution"}}]}

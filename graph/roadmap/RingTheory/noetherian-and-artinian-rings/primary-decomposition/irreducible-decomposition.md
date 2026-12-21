@@ -15,4 +15,4 @@ meet-irreducibles; the empty meet is the top.
 
 ## Sources
 
-- Alireza Salehi Golsefidy, [*MATH 200C, Lecture 10*](https://mathweb.ucsd.edu/~asalehig/math200c-19-s-lecture10.pdf), Spring 2019 (PDF of May 3, 2019), Lemma 2, p. 1.
+- Alireza Salehi Golsefidy, [*MATH 200C, Lecture 10*](https://mathweb.ucsd.edu/~asalehig/math200c-19-s-lecture10.pdf), Spring 2019, Lemma 2, p. 1 (finite intersections for proper ideals of a Noetherian ring).

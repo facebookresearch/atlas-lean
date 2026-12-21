@@ -1,0 +1,18 @@
+# Effective constants and heights
+
+- [Log two mul pi lt two](log-two-mul-pi-lt-two.md)
+- [Javanpeykar, Lemma 2.4.3](half-add-min-le-sub-mul-log-max-one.md)
+- [The numerical bound by `10 g³`](numerical-bound-le-ten-mul-cube.md)
+- [The constants of the bounds by a non-Weierstrass point](constants-of-the-bounds.md)
+- [Small Rational](small-rational.md)
+- [Small Rational one](small-rational-one.md)
+- [Small Rational of two le](small-rational-of-two-le.md)
+- [Small Rational num of two le](small-rational-num-of-two-le.md)
+- [Small Rational den of two le](small-rational-den-of-two-le.md)
+- [Small Rational mem Icc](small-rational-mem-icc.md)
+- [Log Height₁ small Rational le](log-height-small-rational-le.md)
+- [Small Rational inj On](small-rational-inj-on.md)
+- [The rational numbers `aₙ`](small-rational-spec.md)
+- [The inequality for the height bound](three-mul-log-two-mul-sq-mul-sq-le.md)
+- [The constants of Javanpeykar's Theorem 1.1.1](constants-of-theorem-1-1-1.md)
+- [Height bound for points of a Belyi curve above small rational numbers](height-bound-above-small-rationals.md)

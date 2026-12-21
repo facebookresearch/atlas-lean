@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/nygaard-filtration-and-syntomic-cohomology/prismatic-period-frames/generator.md"}], "id": "af_5a702a8cbfa8a8b90b537923", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrismaticPeriodFrames.Generator"}}]}

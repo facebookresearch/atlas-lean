@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/smul-whisker-right-tensor.md"}], "id": "af_c1dee55dbc55673c2a512d68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.smul_whiskerRight_tensorπ"}}]}

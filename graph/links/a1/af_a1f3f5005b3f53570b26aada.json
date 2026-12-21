@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/capacity-of-catalan-words/cast-add-lt-nat-add.md"}], "id": "af_a1f3f5005b3f53570b26aada", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.catalanCapacityDist_recurrence.castAdd_lt_natAdd"}}]}

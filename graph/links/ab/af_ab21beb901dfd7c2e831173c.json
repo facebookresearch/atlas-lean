@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-pair-sequence/reduced-singular-homology-pair-exact.md"}], "id": "af_ab21beb901dfd7c2e831173c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.reducedSingularHomology_pair_exact"}}]}

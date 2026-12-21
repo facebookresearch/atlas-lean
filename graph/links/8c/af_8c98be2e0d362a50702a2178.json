@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/perfect-torsion-determinants/torsion-matrix.md"}], "id": "af_8c98be2e0d362a50702a2178", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.PerfectTorsionDeterminants.torsionMatrix"}}]}

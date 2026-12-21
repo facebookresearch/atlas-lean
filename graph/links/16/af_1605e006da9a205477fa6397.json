@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/undecidable-outcome-problems/is-p-to-impartial-game-iff.md"}], "id": "af_1605e006da9a205477fa6397", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.RewriteGame.isP_toImpartialGame_iff"}}]}

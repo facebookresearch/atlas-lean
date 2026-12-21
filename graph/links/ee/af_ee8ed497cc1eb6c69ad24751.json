@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-halting-set.md"}], "id": "af_ee8ed497cc1eb6c69ad24751", "object": [{"location": {"declaration": "Cslib.Decidability.rePred_haltingSet"}}]}

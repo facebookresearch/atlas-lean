@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/conv-pow-finrank-eq-one-of-is-cocomm.md"}], "id": "af_6b0559b578ce2c6b4c361037", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.convPow_finrank_eq_one_of_isCocomm"}}]}

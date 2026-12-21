@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/find-edge.md"}], "id": "af_970d71d28dbf6a7ee1887a54", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.findEdge"}}]}

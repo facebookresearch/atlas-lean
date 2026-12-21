@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/prior-eq-zero-of-zero-marginal.md"}], "id": "af_e9d480ba190300b8ca2ca4e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP.prior_eq_zero_of_zero_marginal"}}]}

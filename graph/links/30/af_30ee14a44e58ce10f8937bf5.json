@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/the-commutative-monoid-of-finite-projection-clas/lift-add-monoid-hom-mk.md"}], "id": "af_30ee14a44e58ce10f8937bf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.ProjectionV.liftAddMonoidHom_mk"}}]}

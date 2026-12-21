@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/implication-graph-reachable-iff.md"}], "id": "af_5c318fa6a2d63392829f12e2", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.implicationGraph_reachable_iff"}}]}

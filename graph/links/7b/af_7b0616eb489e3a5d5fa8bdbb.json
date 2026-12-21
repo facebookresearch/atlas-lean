@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/master-theorem-for-divide-and-conquer-recurrence/master-lt.md"}], "id": "af_7b0616eb489e3a5d5fa8bdbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AkraBazziRecurrence.master_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/free-bicategories-strictification-and-coherence/free-bicategory-with-formal-pseudofunctors/atom-hom.md"}], "id": "af_13499b4b6a6ae4fb57600e63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FreeFunctorBicategory.atomHom"}}]}

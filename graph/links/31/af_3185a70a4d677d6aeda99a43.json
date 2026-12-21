@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/mul-prod-sub-mem-pow-of-sub-mem-sq-of-na.md"}], "id": "af_3185a70a4d677d6aeda99a43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.mul_prod_sub_mem_pow_of_sub_mem_sq_of_natCast_mem"}}]}

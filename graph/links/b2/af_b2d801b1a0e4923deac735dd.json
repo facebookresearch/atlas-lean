@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution/lift-restrict.md"}], "id": "af_b2d801b1a0e4923deac735dd", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionDerivable.lift_restrict"}}]}

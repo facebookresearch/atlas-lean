@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/split-and-zero-differential-complexes/split-exact-complexes-and-contracting-homotopies/is-split-exact.md"}], "id": "af_60265e237172181f7b0a86d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.IsSplitExact"}}]}

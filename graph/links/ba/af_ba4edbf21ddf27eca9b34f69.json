@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/encoding-converters-for-the-cook-levin-reduction/computable-2.md"}], "id": "af_ba4edbf21ddf27eca9b34f69", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.DecodeBits.computable"}}]}
