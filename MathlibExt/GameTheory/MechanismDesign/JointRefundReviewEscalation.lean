@@ -25,9 +25,7 @@ If all boards fail the applicant loses the sum of the fees. Board $i$ succeeds
 independently with probability $p_i$ and charges $a_i$. Order inside the subset
 does not change the net gain, since the amount kept on success is always $V$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, specifies independent
-randomization. The review and refund terms are specified here. -/
+Source: the review and refund model is defined here. -/
 def net {I : Type*} (V : ℝ) (p a : I → ℝ) (S : Finset I) :=
   V - (V+∑ i ∈ S, a i)*∏ i ∈ S, (1 - p i)
 
@@ -41,9 +39,7 @@ success probability one half, set the prize to one and each fee to
 $(2^{n+1}-1)/(n+1)$. Empty and full applications break even; every nonempty
 proper subsequence loses strictly.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, concerns randomized
-choices. The cutoff and the length obstruction are derived here. -/
+Source: the model, the cutoff and the length obstruction are derived here. -/
 theorem sequence {I : Type*} (V : ℝ) (p a : I → ℝ)
     (prob : ∀ i, 0 < p i ∧ p i < 1) (fee : ∀ i, 0 < a i) :
     (∀ S : Finset I, (∀ T, net V p a T≤net V p a S) →
