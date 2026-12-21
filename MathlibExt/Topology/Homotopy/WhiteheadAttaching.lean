@@ -281,8 +281,7 @@ theorem extends_iff (f : C(OnePoint E, X)) (g : C(OnePoint F, X)) (h : f ∞ = g
 /-- **Based form of the Whitehead extension obstruction.** Fix any marked point $s$ on
 the boundary of the product disk. The Whitehead representative is freely nullhomotopic
 if and only if it is homotopic to the constant at its value at $s$, fixing $s$ throughout.
-In particular a corner point may be used, where the value is the common basepoint of
-the two input maps. No simple-connectivity condition on the target is imposed.
+In particular a corner point may be used. No simple-connectivity condition on the target is imposed.
 
 Source: Derived here from the product-cell construction in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -483,8 +482,7 @@ private lemma corner_val (f g : C(OnePoint ℝ, X)) (h : f ∞ = g ∞) (i j : I
 
 /-- **The degree-one Whitehead boundary word.** Given loops $p,q$ based at the same
 point, their circle maps send the counterclockwise product-cell boundary circuit to
-$p$ followed by $q$, then $p^{-1}$ and $q^{-1}$. Thus with categorical composition as
-fundamental-group multiplication, its class is $[q]^{-1}[p]^{-1}[q][p]$.
+$p$ followed by $q$, then $p^{-1}$ and $q^{-1}$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.52, p. 381, states the commutator description.
@@ -518,8 +516,7 @@ theorem circuit_word {x : X} (p q : Path x x) :
 
 /-- **A noncommuting loop pair obstructs extension over the torus.** If the Whitehead
 representative of the circle maps of two loops is nullhomotopic, their classes commute
-in the fundamental group at the common basepoint. In particular, if they do not commute,
-the prescribed axis maps cannot extend over the product of circles.
+in the fundamental group at the common basepoint.
 
 Source: Derived here from the degree-one commutator description in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
