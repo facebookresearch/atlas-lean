@@ -27,7 +27,7 @@ In particular, if $A$ is the coefficient of $h$ in the relevant line, then $F(t)
 
 - [Fickian release from a slab into a perfect sink](fickian-release-from-a-slab.md)
 - [Fickian release from a cylinder into a perfect sink](fickian-release-from-a-cylinder.md)
-- [Fickian release from a sphere into a perfect sink](fickian-release-from-a-sphere.md)
+- [Fickian release fraction for a sphere in a perfect sink](fickian-release-fraction-for-a-sphere.md)
 - [Big O along a filter](../../../../Analysis/asymptotic-analysis/big-o-along-a-filter/eventual-domination-by-one-constant.md)
 
 ## Proof depends on
