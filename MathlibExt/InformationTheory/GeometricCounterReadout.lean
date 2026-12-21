@@ -27,17 +27,21 @@ private lemma geometric_quadratic (s x d : ℝ) (hs : 0 < s) (h : s < 1) :
   · congr 1; funext n; ring
   · field_simp [(sub_pos.mpr h).ne']; ring
 
-/-- **For a geometric count, a saturating register beats a residue register of equal size.**
-Let $\Pr[X=n]=(1-q)q^n$, with $0<q<1$. A register with $m\ge2$ states either reports
-$X\bmod m$ or saturates at $m-1$. In each residue class the conditional count is its
-residue plus $m$ times a geometric quotient; only the saturated class is uncertain in
-the second design. The minimum squared reconstruction risks are $m^2q^m/(1-q^m)^2$
-and $q^m/(1-q)^2$, respectively. The latter is strictly smaller. The formulas include
-the excess squared error of an arbitrary reconstruction at each readout.
+/-- **For geometric cell weights, a saturating register beats a residue register of equal size.**
+Fix $0<q<1$ and $m=k+2\ge2$. `M f` sums, over the residues $i<m$ with weights
+$w_i=(1-q)q^i/(1-q^m)$, the geometric series in the errors $i+mj-f(i)$ with ratio $q^m$; `S f`
+sums $(1-q)q^i(i-f(i))^2$ over $i\le k$ and adds $q^{k+1}$ times the geometric series in the
+errors $k+1+j-f(k+1)$ with ratio $q$. The least values of `M` and `S` are $m^2q^m/(1-q^m)^2$
+and $q^m/(1-q)^2$, respectively. The latter is strictly smaller. The formulas include the
+excess squared error of an arbitrary reconstruction at each readout.
+
+Read with a geometric count $\Pr[X=n]=(1-q)q^n$ reported as $X\bmod m$ or saturated at $m-1$,
+`M` and `S` are the squared risks of the two registers; the theorem proves the stated formulas
+for `M` and `S`, not this identification.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.4, p. 175 (geometric law), and §24.1 (scalar quantization).
-Proved here: the two register risks, optimal reconstructions and strict comparison.
+Proved here: the least values of these sums, optimal reconstructions and strict comparison.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem geometric_counter_readout (q : ℝ) (hq : 0 < q) (hq' : q < 1) (k : ℕ) :
     let m := k+2
