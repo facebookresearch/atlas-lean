@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/rel.md"}], "id": "af_447b2ed2a29d09e11eb730fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.HalpernShohamHorn.Comparison.rel"}}]}

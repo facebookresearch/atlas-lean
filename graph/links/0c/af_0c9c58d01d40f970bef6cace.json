@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/integer-coefficients/integer-bernstein.md"}], "id": "af_0c9c58d01d40f970bef6cace", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.integerBernstein"}}]}

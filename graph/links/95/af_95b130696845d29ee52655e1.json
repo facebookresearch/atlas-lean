@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/state-close-iff-sq.md"}], "id": "af_95b130696845d29ee52655e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.stateClose_iff_sq"}}]}

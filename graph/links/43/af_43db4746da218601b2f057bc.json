@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/equiv-matrix-apply.md"}], "id": "af_43db4746da218601b2f057bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.equivMatrix_apply"}}]}

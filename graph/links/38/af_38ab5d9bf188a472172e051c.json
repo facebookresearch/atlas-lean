@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/linear-extensions-of-posets/card-strict-surjections-succ-eq-sum-mini.md"}], "id": "af_38ab5d9bf188a472172e051c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.card_strictSurjections_succ_eq_sum_minimal"}}]}

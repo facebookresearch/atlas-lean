@@ -8,16 +8,16 @@ $$
 \limsup_{x \to \infty} \sup_{\substack{A \subset [x, \infty) \\ A \text{ primitive}}} f(A) \le \frac{e^\gamma \pi}{4},
 $$
 
-where $\gamma$ is the Euler–Mascheroni constant ($e^\gamma \pi / 4 \approx 1.39885 < f(\mathbb{P}) \approx 1.63662$). Since the sets $\mathbb{N}_k = \{n \ge 2 : \Omega(n) = k\} \subset [2^k, \infty)$ satisfy $f(\mathbb{N}_k) = 1 + O_\varepsilon(k^{\varepsilon - 1/2}) \to 1$ as $k \to \infty$ (Lichtman 2023, Section 1, equation (3), p. 3), the limiting supremum lies in $[1, \frac{e^\gamma \pi}{4}]$, bearing on the Erdős–Sárközy–Szemerédi conjecture (Lichtman 2023, Conjecture 1.4; see [Asymptotic primitive set bound](../../additive-number-theory/primitive-sets/conjecture.md) and [Erdős Problem 1196 on primitive sets](../../additive-number-theory/primitive-sets/conjecture-holds.md)).
+where $\gamma$ is the Euler–Mascheroni constant ($e^\gamma \pi / 4 \approx 1.39885 < f(\mathbb{P}) \approx 1.63662$). Since the sets $\mathbb{N}_k = \{n \ge 2 : \Omega(n) = k\} \subset [2^k, \infty)$ satisfy $f(\mathbb{N}_k) = 1 + O_\varepsilon(k^{\varepsilon - 1/2}) \to 1$ as $k \to \infty$ (Lichtman 2023, Section 1, equation (3), p. 3), the limiting supremum lies in $[1, \frac{e^\gamma \pi}{4}]$, bearing on the Erdős–Sárközy–Szemerédi conjecture (Lichtman 2023, Conjecture 1.4; see [Asymptotic primitive set bound](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/conjecture.md) and [Erdős Problem 1196 on primitive sets](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/conjecture-holds.md)).
 
 ## Depends on
 
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
+- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md)
 - [Erdős primitive-set sum $f(A)$ and prime-factor partition](erdos-primitive-set-sum.md)
 
 ## Proof depends on
 
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
+- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md)
 - [Erdős primitive-set sum $f(A)$ and prime-factor partition](erdos-primitive-set-sum.md)
 - [Erdős and Lichtman–Pomerance universal upper bound on $f(A)$](erdos-universal-primitive-set-bound.md)
 - [Lichtman's theorem that every odd prime is Erdős strong](lichtman-erdos-strong-odd-primes.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cochain-homotopies/boundary-collapse.md"}], "id": "af_0dcaac5d881c9176b38c46af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCochainHomotopies.boundary_collapse"}}]}

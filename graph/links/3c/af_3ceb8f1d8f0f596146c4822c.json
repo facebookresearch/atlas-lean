@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/ind-sheaf-coefficient-models/ordinary-realization.md"}], "id": "af_3ceb8f1d8f0f596146c4822c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels.ordinaryRealization"}}]}

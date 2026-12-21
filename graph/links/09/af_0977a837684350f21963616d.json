@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/critical-encounter-prob.md"}], "id": "af_0977a837684350f21963616d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.OptimalDietChoice.DietChoiceParams.criticalEncounterProb"}}]}

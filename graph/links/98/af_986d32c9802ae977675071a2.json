@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/equiv-prod.md"}], "id": "af_986d32c9802ae977675071a2", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.Cfg.equivProd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-time-le-sum-sq.md"}], "id": "af_bc6673dc41f10e523e14cc8f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_time_le_sum_sq"}}]}

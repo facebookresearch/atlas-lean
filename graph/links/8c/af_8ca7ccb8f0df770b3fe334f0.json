@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/groupoids-and-connected-categories/based-functor/based-functor.md"}], "id": "af_8ca7ccb8f0df770b3fe334f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Groupoid.basedFunctor"}}]}

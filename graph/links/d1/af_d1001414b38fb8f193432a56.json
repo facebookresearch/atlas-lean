@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/mem-assign-lists.md"}], "id": "af_d1001414b38fb8f193432a56", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.mem_assignLists"}}]}

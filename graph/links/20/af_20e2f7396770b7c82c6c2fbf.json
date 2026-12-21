@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-gram-domain/raw-hilbert-gram-generator-apply-coe.md"}], "id": "af_20e2f7396770b7c82c6c2fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.rawHilbertGramGenerator_apply_coe"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-weighted-potential-iff-is-exact-poten.md"}], "id": "af_9d6791ec8324cebb87eb2935", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isWeightedPotential_iff_isExactPotential_div"}}]}

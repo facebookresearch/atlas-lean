@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/tendsto-soft-assign.md"}], "id": "af_6166eacc0b7859329348236e", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.HardEM.tendsto_softAssign"}}]}

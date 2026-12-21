@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-convergence-and-positivity/abs-bernstein-coeff-sub-eval-le.md"}], "id": "af_8ab19af6e362b1b7f65bf4ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.abs_bernsteinCoeff_sub_eval_le"}}]}

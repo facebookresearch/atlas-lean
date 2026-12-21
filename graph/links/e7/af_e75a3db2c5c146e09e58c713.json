@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/multigraph-chromatic-index.md"}], "id": "af_e75a3db2c5c146e09e58c713", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ChromaticIndexWanted.chromaticIndex_spec"}}]}

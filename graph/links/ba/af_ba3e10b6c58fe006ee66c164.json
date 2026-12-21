@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/quadratic-pos-of-pos.md"}], "id": "af_ba3e10b6c58fe006ee66c164", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CubicHopf.quadratic_pos_of_pos"}}]}

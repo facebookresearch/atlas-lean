@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/complexity-of-the-permanent/int-cast-permanent-eq-det.md"}], "id": "af_c3daef4c716ff6000afef274", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.PermanentCounting.intCast_permanent_eq_det"}}]}

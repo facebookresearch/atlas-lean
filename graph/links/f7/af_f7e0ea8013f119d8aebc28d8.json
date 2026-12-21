@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/kadison-singer-problem/eval-mixed-det-polynomial.md"}], "id": "af_f7e0ea8013f119d8aebc28d8", "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.KadisonSinger.eval_mixedDetPolynomial"}}]}

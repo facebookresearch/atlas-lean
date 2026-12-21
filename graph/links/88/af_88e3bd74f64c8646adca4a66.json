@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/harmonic-bundles-and-nonabelian-hodge-theory/section-calculus.md"}], "id": "af_88e3bd74f64c8646adca4a66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HarmonicHorizontalSheaves.SectionCalculus"}}]}

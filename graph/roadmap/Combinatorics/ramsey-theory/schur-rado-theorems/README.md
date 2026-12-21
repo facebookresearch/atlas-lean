@@ -15,3 +15,4 @@ Monochromatic solutions of equations: Schur's theorem and Schur and modular Schu
 - [Admissible bounds of a disjunctive Rado problem](disj-rado-set.md)
 - [Monotonicity of the monochromatic-solution property in the bound](rado-good-mono.md)
 - [Schur's theorem](schur-ramsey.md)
+- [Monochromatic Dilates](exists-monochromatic-two-dilates.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/eventual-ranges/eventual-ranges-functor.md"}], "id": "af_33ebaf7564ed0f539633bf2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.eventualRangesFunctor"}}]}

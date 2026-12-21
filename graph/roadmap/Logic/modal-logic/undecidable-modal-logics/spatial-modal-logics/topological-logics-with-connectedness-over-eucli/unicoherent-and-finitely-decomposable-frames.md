@@ -4,9 +4,9 @@ A [topological space](../../../../../Topology/topological-spaces/topological-spa
 
 ## Remarks
 
-The source defines: "The space $T$ is said to be *unicoherent* if, for any closed, connected subsets $X_1$, $X_2$ such that $T = X_1 \cup X_2$, the set $X_1 \cap X_2$ is connected." (p. A:7), and "We call $(T, \mathcal{S})$ *unicoherent* if $T$ is unicoherent, and *finitely decomposible* if, for all $s \in \mathcal{S}$, there exist connected elements $s_1, \dots, s_k$ of $\mathcal{S}$, such that $s = s_1 + \dots + s_k$." (p. A:8).
+The source calls a space $T$ *unicoherent* when, for all closed connected $X_1$, $X_2$ with $T = X_1 \cup X_2$, the intersection $X_1 \cap X_2$ is connected (p. A:7), and it calls a frame $(T, \mathcal{S})$ *unicoherent* when $T$ is, and *finitely decomposible* when every $s \in \mathcal{S}$ is a sum $s = s_1 + \dots + s_k$ of connected elements $s_1, \dots, s_k$ of $\mathcal{S}$ (p. A:8).
 
-The source's claims beyond the statement above. "For all $n \geq 1$, the Euclidean space $\mathbb{R}^n$ is (obviously) locally connected and (much less obviously) unicoherent [Kuratowski 1928]." and "Simple examples of non-unicoherent spaces are the Jordan curve and the torus." (p. A:7); "Evidently, $(\mathbb{R}^n, \mathsf{RCP}(\mathbb{R}^n))$ is finitely decomposible, since any product of half-spaces is connected." (p. A:8). The source does not prove the unicoherence of $\mathbb{R}^n$; it cites Kuratowski (1928) for it.
+The source's claims beyond the statement above. The source remarks that every Euclidean space $\mathbb{R}^n$ with $n \geq 1$ is locally connected, which is obvious, and unicoherent, which is far less so [Kuratowski 1928], and it names the Jordan curve and the torus as simple spaces that are not unicoherent (p. A:7); it notes that $(\mathbb{R}^n, \mathsf{RCP}(\mathbb{R}^n))$ is evidently finitely decomposible, a product of half-spaces being always connected (p. A:8). The source does not prove the unicoherence of $\mathbb{R}^n$; it cites Kuratowski (1928) for it.
 
 ## Depends on
 

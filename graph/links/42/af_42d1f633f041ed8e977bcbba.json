@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/native-ring-k0-models/ring-k0-to-perf.md"}], "id": "af_42d1f633f041ed8e977bcbba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeRingK0Models.ringK0ToPerf"}}]}
