@@ -22,9 +22,7 @@ public use value is drawn uniformly there. The incumbent takes the asset at $b$ 
 that value exceeds the offer. In that event the outside user receives the fraction
 $k$ of its own quote; otherwise it acquires the asset and pays $b$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
-actions. The matching rule and fee are specific to this market. -/
+Source: derived here; the matching rule and fee are specific to this market. -/
 def gain (k v b : ℝ) := b * (v - b) + (1 - b) * k * b
 
 /-- **Dispersion across assignment opportunities determines the best matching compensation.**
@@ -37,9 +35,7 @@ is minimized by the largest fee precisely when $12u²≤1$. Beyond this threshol
 the unique optimal coordinate is $(1-4u²)/(1+4u²)$; at maximal dispersion the
 best fee is zero. All quotes and both optimization domains include their endpoints.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares available
-choices. The efficiency criterion and the optimal fee are derived here. -/
+Source: derived here. -/
 theorem efficient (u : ℝ) (hu : u ∈ Set.Icc 0 (1 / 2)) :
     let I := Set.Icc (0 : ℝ) (1 / 2); let V := Set.Icc (0 : ℝ) 1
     let K := fun s : ℝ => s / (1 - s); let b := fun s v : ℝ => (v + (1 - v) * s) / 2
