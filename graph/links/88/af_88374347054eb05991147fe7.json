@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/integral-backward-rate-const-size.md"}], "id": "af_88374347054eb05991147fe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.AncestralHazards.integral_backwardRate_const_size"}}]}

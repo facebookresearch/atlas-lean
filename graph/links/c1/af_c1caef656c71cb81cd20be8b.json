@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-algebra/eval-of-expr.md"}], "id": "af_c1caef656c71cb81cd20be8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConstExpr.eval_ofExpr"}}]}

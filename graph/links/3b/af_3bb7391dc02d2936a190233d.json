@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prime-field-de-rham/prime-field-scheme.md"}], "id": "af_3bb7391dc02d2936a190233d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrimeFieldDeRham.PrimeFieldScheme"}}]}

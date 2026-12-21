@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/derived-module-scalar-operations/tensor-bifunctor.md"}], "id": "af_68d2d369e28d0535a67a59ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DerivedModuleScalarOperations.tensorBifunctor"}}]}

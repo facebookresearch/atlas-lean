@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/bacon-shor-schedule/detector-support.md"}], "id": "af_62522fd609f36be16627e10e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliXZ.BaconShor.detectorSupport"}}]}

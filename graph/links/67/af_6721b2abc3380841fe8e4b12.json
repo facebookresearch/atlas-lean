@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/katsuno-mendelzon-belief-revision-postulates-and/interp.md"}], "id": "af_6721b2abc3380841fe8e4b12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BeliefRevision.Interp"}}]}

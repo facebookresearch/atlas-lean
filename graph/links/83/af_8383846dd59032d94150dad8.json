@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/tendsto-estimator.md"}], "id": "af_8383846dd59032d94150dad8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.ContextPairHMMConsistencyWanted.tendsto_estimator"}}]}

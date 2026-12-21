@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/has-sum-count-pmf.md"}], "id": "af_b21277da7a9e9d7026dfa11e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RegionalMutationBurden.hasSum_countPMF"}}]}

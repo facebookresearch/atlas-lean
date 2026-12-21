@@ -18,7 +18,7 @@ Since distributed automata are closed under intersection (Lemma 3 of the source)
 
 ## Proof depends on
 
-- [The halting problem is undecidable for multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The halting problem is undecidable for multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

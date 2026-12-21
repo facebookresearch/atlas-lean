@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/poisson-random-field-model/wright-fisher-start.md"}], "id": "af_17b2607c52a44be3d324e23a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.NonEquilibriumSpectrum.WrightFisherStart"}}]}

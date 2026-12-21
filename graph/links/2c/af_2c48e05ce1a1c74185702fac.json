@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/lefschetz/exists-fixed-of-lefschetz-ne-zero.md"}], "id": "af_2c48e05ce1a1c74185702fac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.exists_fixed_of_lefschetz_ne_zero"}}]}

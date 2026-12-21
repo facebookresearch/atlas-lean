@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/preimage-subspace-pullback/is-pullback-preimage-subspace.md"}], "id": "af_df0e9ed99bd62cb8315511d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isPullback_preimageSubspace"}}]}

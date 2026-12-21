@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/impredicative-binary-interpretation-of-system-f/interpret-rename.md"}], "id": "af_a27060a1d9d90b5273eeb56e", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Ty.interpret_rename"}}]}

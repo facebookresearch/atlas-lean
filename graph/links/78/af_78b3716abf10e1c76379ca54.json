@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/two-exp.md"}], "id": "af_78b3716abf10e1c76379ca54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.SharkovskyOrder.twoExp"}}]}
