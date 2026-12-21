@@ -33,6 +33,14 @@ The new $2n$ sampling nodes in disc coordinates are precisely the preimages of $
 
 - [De la Vallée Poussin's theorem](de-la-vallee-poussin.md): polynomial alternation also certifies lower bounds.
 
+## Expansion
+
+- Projection of complex sample nodes onto the real segment in disc coordinates.
+- Existence and uniqueness of nodes with alternating peaks of equal height.
+- The Schur recursion and its value discs after interpolation.
+- The matching lower bound along observations from an adaptive strategy.
+- Composition of extremal Blaschke products and the doubling formula.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=132), §3.4, (3.89), printed p. 120, for the conformal map from the upper half-plane onto the unit disc; the disc coordinate $z=(w-c)/(w+c)$ is its rescaled and rotated form. The main result is derived here.
