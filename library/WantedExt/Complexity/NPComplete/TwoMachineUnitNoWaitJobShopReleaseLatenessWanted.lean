@@ -70,11 +70,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP WITH RELEASE DATES, MAXIMUM LATENESS, belongs to
-NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoMachineUnitNoWaitJobShopReleaseLateness_mem_NP :
-    twoMachineUnitNoWaitJobShopReleaseLatenessDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP WITH RELEASE DATES, MAXIMUM
 LATENESS,.** The reduction is polynomial-time and preserves the decision on every bit string.
 
