@@ -4,3 +4,7 @@ Projecting a traversal onto a line retains some of its motion but can hide a gre
 
 - [Length seen from a random direction](directional-variation.md)
 - [Width, perimeter and taking the convex hull](width-and-perimeter.md)
+- [Orthogonal line projection of a path](line-projected-path.md)
+- [Mean line projection of a planar unit segment](planar-segment-line-average.md)
+- [Mean line projection of a spatial unit segment](spatial-segment-line-average.md)
+- [Mean plane projection of a spatial unit segment](spatial-segment-plane-average.md)
