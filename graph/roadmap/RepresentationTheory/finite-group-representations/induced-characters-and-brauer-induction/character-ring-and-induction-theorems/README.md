@@ -7,6 +7,8 @@
 - [The image of induction is an ideal of the character ring](induction-ideal.md)
 - [Rational and complex spanning tests for induced characters](induction-rational-or-complex-span.md)
 - [Artin’s criterion for a family of inducing subgroups](artin-subgroup-criterion.md)
+- [Möbius inversion for induction of trivial characters from cyclic subgroups](cyclic-induction-coefficients.md)
+- [Lifting compatible virtual characters from cyclic subgroups](compatible-cyclic-characters.md)
 - [The explicit cyclic induction formula for a virtual character](explicit-cyclic-induction.md)
 - [Cyclic permutation characters for representations defined over the rationals](rational-representations-permutation-induction.md)
 - [Brauer’s restriction test for virtual characters](brauer-restriction-test.md)
