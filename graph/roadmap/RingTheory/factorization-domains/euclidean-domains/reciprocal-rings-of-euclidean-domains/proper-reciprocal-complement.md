@@ -11,6 +11,7 @@ For each nonzero $d\in D$, the element $1/d$ of $K$ is a *unit fraction*. Write 
 
 ## Depends on
 
+- [Discrete valuation rings](../../../valuation-rings/discrete-valuation-rings/discrete-valuation-ring.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md) supplies the domain hypothesis, here with commutative multiplication. For [A natural-number Euclidean function on an integral domain](../euclidean-division.md), the nonnegative normalization of the function above is $a\mapsto f(a)-f(1)$, since $f(a)\ge f(1)$.
 - Use [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md) inside $K$ to form $R(D)$; use only the reciprocals as generators, rather than adjoining them to $D$. The [Subfield](../../../../Algebra/rings-and-fields/subfield.md) in the second conclusion is the subset $D^\times\cup\{0\}$ of $K$.
 - [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) defines the field of fractions $K=\operatorname{Frac}(D)$.
