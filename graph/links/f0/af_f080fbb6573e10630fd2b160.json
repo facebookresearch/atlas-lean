@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/trapezoidal-map-foundations/supports.md"}], "id": "af_f080fbb6573e10630fd2b160", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.supports"}}]}

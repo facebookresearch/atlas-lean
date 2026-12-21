@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/min-attributable-count-spec.md"}], "id": "af_48b63037744039fd0a7eb442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MotifEnrichment.minAttributableCount_spec"}}]}

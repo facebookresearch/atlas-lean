@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/flat-tensor-acyclic/original-carrier-all-positive-is-zero.md"}], "id": "af_0d855f659871d8e4045e2160", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.FlatTensorAcyclic.originalCarrier_all_positive_isZero"}}]}

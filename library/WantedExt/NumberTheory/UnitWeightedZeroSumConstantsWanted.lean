@@ -1,0 +1,140 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Additive.ConsecutiveOrthogonal
+public import MathlibExt.Combinatorics.Additive.ConsecutiveZeroSum
+public import MathlibExt.Combinatorics.Additive.DavenportElementaryTwo
+public import MathlibExt.Combinatorics.Additive.DavenportModuleProd
+public import MathlibExt.NumberTheory.EvenIntersectionSubset
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumOfDivPrime
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumOfEvenUnits
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePowerParity
+public import MathlibExt.NumberTheory.WeightedZeroSumCosets
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.Coset.Defs
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.Padics.PadicVal.Defs
+public import MathlibExt.Combinatorics.Additive.ConsecutiveIntervalWeights
+public import MathlibExt.Combinatorics.Additive.ConsecutiveWeightedZeroSumRingProd
+public import MathlibExt.NumberTheory.UnitWeightedConsecutiveExtremalHalves
+public import MathlibExt.NumberTheory.ConsecutiveOddWeights
+public import MathlibExt.NumberTheory.WeightOrthogonal
+public import MathlibExt.NumberTheory.PowerWeightedDavenportPrime
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsExistsUnitWeightedZeroSumCard
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsGaoUnitConstantOfEven
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsUnitEquivProfileOfEExtremal
+
+/-!
+# Unit-weighted zero-sum constants of `ℤ_n`: wishlist
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
+of `ℤ_n`*, INTEGERS 24 (2024), Article A38 (arXiv:2203.02665).
+
+Definitions follow the paper. For an `R`-module `M` and `A ⊆ R`, a subsequence of
+`(x_1, …, x_k)` indexed by a nonempty `I` is `A`-weighted zero-sum if `∑_{i ∈ I} a_i x_i = 0`
+for some `a_i ∈ A`. `D_A(M)` (resp. `C_A(M)`) is the least positive `k` such that every length-`k`
+sequence has such a subsequence (resp. one of consecutive terms); both are stated with
+`IsLeast` on the sets below (local notation), so no new definition is introduced. `D(M)`,
+`C(M)` are the case `A = {1}`. `U(n)` is the unit group of `ℤ_n`, `Ω` is
+`ArithmeticFunction.cardFactors`, `v_2` is `padicValNat 2`, and `f_{n,m}` is the natural map.
+Vectors of `ℤ_2^m` are functions `Fin m → ZMod 2`. Several statements of the Drive extraction
+print `2a` where the paper (arXiv:2203.02665v2) has `2^a`; the exponent is restored (see the
+audit table).
+-/
+
+open scoped ArithmeticFunction.Omega
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+set_option quotPrecheck false in
+/-- The set of positive `k` such that every length-`k` sequence in `M` has an `A`-weighted
+zero-sum subsequence; `D_A(M)` is its least element. -/
+local notation "davenportSet" R:max M:max A:max => {k : ℕ | 0 < k ∧ ∀ x : Fin k → M,
+  ∃ I : Finset (Fin k), I.Nonempty ∧
+    ∃ a : Fin k → R, (∀ i ∈ I, a i ∈ A) ∧ ∑ i ∈ I, a i • x i = 0}
+
+set_option quotPrecheck false in
+/-- The set of positive `k` such that every length-`k` sequence in `M` has an `A`-weighted
+zero-sum subsequence of consecutive terms; `C_A(M)` is its least element. -/
+local notation "consecutiveSet" R:max M:max A:max => {k : ℕ | 0 < k ∧ ∀ x : Fin k → M,
+  ∃ s t : Fin k, s ≤ t ∧
+    ∃ a : Fin k → R, (∀ i ∈ Finset.Icc s t, a i ∈ A) ∧ ∑ i ∈ Finset.Icc s t, a i • x i = 0}
+
+set_option quotPrecheck false in
+/-- `x : Fin k → ZMod n` is a `U(n)`-weighted zero-sum sequence (all terms used). -/
+local notation "IsUnitWeightedZeroSum" n:max x:max =>
+  ∃ a : _ → ZMod n, (∀ i, IsUnit (a i)) ∧ ∑ i, a i * x i = 0
+
+set_option quotPrecheck false in
+/-- `x : Fin k → ZMod n` has a `U(n)`-weighted zero-sum subsequence of length `L`. -/
+local notation "HasUnitWeightedZeroSumOfCard" n:max L:max x:max =>
+  ∃ I : Finset _, I.card = L ∧
+    ∃ a : _ → ZMod n, (∀ i ∈ I, IsUnit (a i)) ∧ ∑ i ∈ I, a i * x i = 0
+
+set_option quotPrecheck false in
+/-- The `ℕ`-indexed sequence `x` of length `L` in `ℤ_n` has no `U(n)`-weighted zero-sum
+subsequence of consecutive terms. -/
+local notation "NoConsecutiveUnitWeightedZeroSum" n:max L:max x:max =>
+  ¬ ∃ s t : ℕ, s ≤ t ∧ t < L ∧ ∃ a : ℕ → ZMod n,
+    (∀ i ∈ Finset.Icc s t, IsUnit (a i)) ∧ ∑ i ∈ Finset.Icc s t, a i * x i = 0
+
+/-- **Consecutive weighted zero-sum constant of a product of modules.** Let $R$ be a ring and
+$A \subseteq R$. For an $R$-module $P$, let $C_A(P)$ be the least positive integer $k$, if one
+exists, such that every sequence $x_1, \dots, x_k$ in $P$ has indices $s \le t$ and weights
+$a_s, \dots, a_t \in A$ with $a_s x_s + \dots + a_t x_t = 0$. If $M$ and $N$ are $R$-modules
+for which $C_A(M)$, $C_A(N)$ and $C_A(M \times N)$ all exist, then
+$C_A(M \times N) \ge C_A(M) \, C_A(N)$.
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
+of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 2.4 (`integers-2024-A38-thm-2-4`). -/
+public theorem_wanted consecutive_prod_ge {R M N : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] [AddCommGroup N] [Module R N] (A : Set R) {cM cN c : ℕ}
+    (hM : IsLeast (consecutiveSet R M A) cM) (hN : IsLeast (consecutiveSet R N A) cN)
+    (h : IsLeast (consecutiveSet R (M × N) A) c) :
+    cM * cN ≤ c
+
+/-- **Weighted zero-sum free pairs for a proper subgroup of $F^\times$.** Let $F$ be a field and
+$A$ a proper subgroup of the multiplicative group $F^\times$. Then some sequence $x_1, x_2$ in
+$F$ has no $A$-weighted zero-sum subsequence: there is no nonempty $I \subseteq \{1, 2\}$ with
+weights $a_i \in A$ for $i \in I$ such that $\sum_{i \in I} a_i x_i = 0$.
+
+Hence the weighted Davenport constant $D_A(F)$, the least positive $k$ such that every sequence
+of length $k$ in $F$ has an $A$-weighted zero-sum subsequence, is at least $3$ when it exists.
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
+of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 7.7 (`integers-2024-A38-cor-7-7`). -/
+public theorem_wanted davenport_proper_subgroup_ge_three {F : Type*} [Field F]
+    (A : Subgroup Fˣ) (hA : A ≠ ⊤) :
+    2 ∉ davenportSet F F (((↑) : Fˣ → F) '' A)
+
+/-- **Weighted zero-sum free pairs for $k$-th power weights modulo a prime.** Let $k \ge 2$, let
+$p$ be a prime with $p \equiv 1 \pmod k$, and let $U(p)^k = \{u^k : u \in \mathbb{Z}_p^\times\}$.
+Then some sequence $x_1, x_2$ in $\mathbb{Z}_p$ has no $U(p)^k$-weighted zero-sum subsequence:
+there is no nonempty $I \subseteq \{1, 2\}$ with weights $a_i \in U(p)^k$ for $i \in I$ such that
+$\sum_{i \in I} a_i x_i = 0$.
+
+Hence the weighted Davenport constant $D_{U(p)^k}(p)$, the least positive $k'$ such that every
+sequence of length $k'$ in $\mathbb{Z}_p$ has a $U(p)^k$-weighted zero-sum subsequence, is at
+least $3$.
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
+of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 7.8 (`integers-2024-A38-cor-7-8`). -/
+public theorem_wanted davenport_unit_pow_ge_three {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime)
+    (hpk : p % k = 1) :
+    2 ∉ davenportSet (ZMod p) (ZMod p) {x : ZMod p | ∃ u : ZMod p, IsUnit u ∧ x = u ^ k}
+
+end
+
+end MetaMathlibExt

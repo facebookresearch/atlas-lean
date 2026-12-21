@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/sheaves-on-spaces/flasque-sheaves/stalk-type.md"}], "id": "af_2bcddbb58b3ac92d2128f51c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Sheaves.stalkType"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md"}], "id": "af_d8381bde2c68a6beb151a541", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.extendRestrictScalarsAdj"}}]}

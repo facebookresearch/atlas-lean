@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/social-distancing-game/infection-hazard.md"}], "id": "af_3d7ec91d77513f70971844e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SocialDistancingGame.DistancingGameParams.infectionHazard"}}]}

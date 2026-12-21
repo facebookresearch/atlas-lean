@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/pseudoconvex-domains/is-pseudoconvex-domain.md"}], "id": "af_b7d5241afe4960a73f709e7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SeveralComplexVariablesShared.IsPseudoconvexDomain"}}]}

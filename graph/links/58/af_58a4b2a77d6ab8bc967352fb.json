@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/hockey-stick-identity/sum-icc-choose-div-eq-choose-div.md"}], "id": "af_58a4b2a77d6ab8bc967352fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_Icc_choose_div_eq_choose_div"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/parameter-estimation-for-dynamic-models/one-step-estimation-in-ode-models/gauss-newton-matrix.md"}], "id": "af_f23d1381a5d64cc5fc913cc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.OneStepODEEfficiencyWanted.gaussNewtonMatrix"}}]}

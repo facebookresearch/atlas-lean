@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/parity-compression/parity-row-insert-linear.md"}], "id": "af_5a52f480a515f1b414c63c4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.parityRowInsertLinear"}}]}

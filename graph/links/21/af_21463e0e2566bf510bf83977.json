@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/rigid-footing-on-a-winkler-foundation/footing-pressure-nonneg-iff.md"}], "id": "af_21463e0e2566bf510bf83977", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.footingPressure_nonneg_iff"}}]}

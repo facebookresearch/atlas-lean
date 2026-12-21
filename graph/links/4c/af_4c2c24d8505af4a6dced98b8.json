@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/third-cuboid-conjecture/second-cuboid-polynomial.md"}], "id": "af_4c2c24d8505af4a6dced98b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ThirdCuboidConjectureWanted.secondCuboidPolynomial"}}]}

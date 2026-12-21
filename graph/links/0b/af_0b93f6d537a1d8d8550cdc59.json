@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/de-bruijn-sequences/exists-bijective-heads.md"}], "id": "af_0b93f6d537a1d8d8550cdc59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.DeBruijnExtension.IsDeBruijn.exists_bijective_heads"}}]}

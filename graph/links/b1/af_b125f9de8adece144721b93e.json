@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/public-key-encryption-notions-and-relations/public-key-distribution-replacement.md"}], "id": "af_b125f9de8adece144721b93e", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubCpaAdvantage_key_replacement"}}]}

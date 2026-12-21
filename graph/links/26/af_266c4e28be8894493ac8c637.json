@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/lookup-eq-some-iff-stored.md"}], "id": "af_266c4e28be8894493ac8c637", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.lookup_eq_some_iff_stored"}}]}

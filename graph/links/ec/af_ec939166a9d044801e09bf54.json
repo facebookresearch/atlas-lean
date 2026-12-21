@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/algebraic-lambda-connections/zero-linear-map.md"}], "id": "af_ec939166a9d044801e09bf54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicLambdaConnections.zeroLinearMap"}}]}

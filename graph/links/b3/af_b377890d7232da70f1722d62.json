@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/tracer-kinetics-and-the-central-volume-principle/pbpk-and-compartmental-identifiability/transfer-eval.md"}], "id": "af_b377890d7232da70f1722d62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MarkovParametersWanted.transferEval"}}]}
