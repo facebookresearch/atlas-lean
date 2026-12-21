@@ -16,19 +16,16 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Real Filter Topology Set
 
-/-- **An indefinitely advancing maximum grade has a sharp exposure floor and a forced tail.**
-A fixed ordered grade law has strictly increasing cumulative probabilities $F_j$ in
-$(0,1)$ tending to one. At each doubling of the number of independent draws, ask that
-the largest observed grade be exactly the next designated grade. For $2^{j+1}$ draws
-the target is grade $j+1$, with mass $F_{j+1}^{2^{j+1}}-F_j^{2^{j+1}}$. The greatest
-probability that can be guaranteed at every doubling is one quarter. Any law meeting
-that floor must have $F_j^{2^j}$ increase weakly to one half from below, and its scaled
-logarithmic upper-tail parameter $-2^j\log F_j$ must tend to $\log 2$. No bounded
-prefix with a strictly higher guarantee $1/4+d$ can have more than $1/d$ transitions.
+/-- **A sharp floor for the doubling increments and a forced tail.** For a real sequence
+$F_j$, put $X_j=F_j^{2^j}$ and $P_j=F_{j+1}^{2^{j+1}}-F_j^{2^{j+1}}$. Over all sequences that
+are strictly increasing in $(0,1)$ and tend to one, the greatest $r$ with $r≤P_j$ for every
+$j$ is one quarter, and some such sequence attains it. If every $F_j$ lies in $(0,1]$ and
+$P_j≥1/4$ for every $j$, then $X_j$ increases weakly, stays at most one half and tends to one
+half, and $-2^j\log F_j$ tends to $\log 2$. If $F_0,\dots,F_n$ lie in $[0,1]$ and
+$P_j≥1/4+d$ for every $j<n$, then $nd≤1$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent grade draws. The sharp
-simultaneous exposure and forced logarithmic tail for doubling panels are proved here. -/
+Source: the doubling-increment problem is stated here, and the sharp floor and the forced
+logarithmic tail are proved here. -/
 theorem doubling_grade_exposure_floor :
     let X := fun (F : ℕ → ℝ) (j : ℕ) => F j^(2^j:ℕ)
     let P := fun (F : ℕ → ℝ) (j : ℕ) => X F (j+1)-F j^(2^(j+1):ℕ)
