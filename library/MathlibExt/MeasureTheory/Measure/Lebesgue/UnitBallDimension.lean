@@ -34,7 +34,7 @@ $\{x\in\mathbb R^n:\|x\|_2<1\}$. For every nonnegative integer $n$,
 $v_{n+2}=\frac{2\pi}{n+2}v_n$.
 
 Source: derived here; compare Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-Section 5C, proof of 5.44, p. 141. -/
+Section 5C, proof of 5.44, p. 141 (not read; unverified). -/
 theorem volume_unitBall_add_two (n : ℕ) : V (n + 2) = (2 * Real.pi / (n + 2)) * V n := by
   simp only [MathlibExt.Geometry.CohnElkies.volume_real_ball_eq_unitBallVolume,
     MathlibExt.Geometry.CohnElkies.unitBallVolume, Nat.cast_add, Nat.cast_ofNat]
@@ -64,7 +64,7 @@ private lemma volume_unitBall_lt_succ {n : ℕ} (hn : n ≤ 4) : V n < V (n + 2)
 Euclidean unit balls in $\mathbb R^n$ converges to zero as $n\to\infty$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Exercises 5C,
-Exercise 12(a), p. 145. -/
+Exercise 12(a), p. 145 (not read; unverified). -/
 theorem tendsto_volume_unitBall_atTop : Tendsto V atTop (𝓝 0) := by
   let M := max (V 16) (V 17)
   have bound (k j : ℕ) (hj : j < 2) : V (16 + 2 * k + j) ≤ M * (1 / 2) ^ k := by
@@ -111,7 +111,7 @@ integer $n\ne5$, the open Euclidean unit ball of $\mathbb R^n$ has strictly smal
 volume than the open Euclidean unit ball of $\mathbb R^5$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Exercises 5C,
-Exercise 12(b), p. 145. -/
+Exercise 12(b), p. 145 (not read; unverified). -/
 theorem volume_unitBall_lt_five {n : ℕ} (hn : n ≠ 5) : V n < V 5 := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
