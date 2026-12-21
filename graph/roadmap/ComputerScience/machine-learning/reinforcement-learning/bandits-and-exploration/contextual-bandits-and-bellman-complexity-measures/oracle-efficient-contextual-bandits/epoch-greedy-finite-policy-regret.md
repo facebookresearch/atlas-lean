@@ -34,8 +34,8 @@ $$
 ## Proof depends on
 
 - [Unbiased reward estimates under uniform exploration](unbiased-reward-under-uniform-exploration.md)
-- [Bernstein's inequality](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
-- [Countable subadditivity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
+- [Bernstein's inequality](../../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
+- [Countable subadditivity of a measure](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 - [Epoch-greedy regret with sample-dependent exploitation counts](epoch-greedy-regret-by-epochs.md)
 - [Epoch-greedy regret with deterministic exploitation counts](epoch-greedy-deterministic-counts.md)
 

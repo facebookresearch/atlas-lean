@@ -20,15 +20,15 @@ Here $Z_1^\ell$ has the law of $\ell$ independent uniform exploration observatio
 - [Expected regret in contextual bandits with side information](expected-regret-with-side-information.md)
 - [The epoch-greedy algorithm](epoch-greedy-algorithm.md)
 - [Exploitation cost of an epoch](epoch-greedy-exploitation-cost.md)
-- [Independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Uniform distribution on a finite type](../../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Uniform distribution on a finite type](../../../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
+- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
-- [Countable subadditivity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [Strong Markov property (independence from the past)](../../../../../Probability/random-walks/strong-markov-property-of-i-i-d-sequences/strong-markov-iid-indep-past.md)
-- [Strong Markov property for i.i.d. sequences: the law after a stopping time](../../../../../Probability/random-walks/strong-markov-property-of-i-i-d-sequences/strong-markov-iid-ident-distrib.md)
+- [Countable subadditivity of a measure](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
+- [Strong Markov property (independence from the past)](../../../../../../Probability/random-walks/strong-markov-property-of-i-i-d-sequences/strong-markov-iid-indep-past.md)
+- [Strong Markov property for i.i.d. sequences: the law after a stopping time](../../../../../../Probability/random-walks/strong-markov-property-of-i-i-d-sequences/strong-markov-iid-ident-distrib.md)
 
 ## Sources
 

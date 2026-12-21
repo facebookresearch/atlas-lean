@@ -12,17 +12,17 @@ $$
 ## Depends on
 
 - [Expected regret in contextual bandits with side information](expected-regret-with-side-information.md)
-- [Independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Uniform distribution on a finite type](../../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
-- [Indicator function of a set](../../../../../Algebra/algebraic-identities/indicator-one.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-- [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Independent random variables](../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Uniform distribution on a finite type](../../../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
+- [Indicator function of a set](../../../../../../Algebra/algebraic-identities/indicator-one.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Conditional expectation given a σ-field](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Almost everywhere](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 
-- [Independent events and random variables](../../../../../Probability/foundations/independent-events-and-random-variables/integral-comp-eq-integral-integral-of-in.md)
-- [Loss Est expectation](../../../../../Probability/moments/exp3-loss-estimator/loss-est-expectation.md)
+- [Independent events and random variables](../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/integral-comp-eq-integral-integral-of-in.md)
+- [Loss Est expectation](../../../../../../Probability/moments/exp3-loss-estimator/loss-est-expectation.md)
 
 ## Sources
 

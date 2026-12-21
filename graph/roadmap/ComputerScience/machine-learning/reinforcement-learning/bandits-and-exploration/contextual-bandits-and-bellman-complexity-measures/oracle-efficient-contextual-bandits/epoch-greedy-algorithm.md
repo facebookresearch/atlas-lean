@@ -14,9 +14,9 @@ where the indicator selects observations on which the policy agrees with the exp
 ## Depends on
 
 - [Expected regret in contextual bandits with side information](expected-regret-with-side-information.md)
-- [Independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Uniform distribution on a finite type](../../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
-- [Indicator function of a set](../../../../../Algebra/algebraic-identities/indicator-one.md)
+- [Independent random variables](../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Uniform distribution on a finite type](../../../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
+- [Indicator function of a set](../../../../../../Algebra/algebraic-identities/indicator-one.md)
 
 ## Proof depends on
 
