@@ -23,11 +23,11 @@ the sum of the two mass-weighted squared report deviations and twice the report 
 times the first moment lost by exchanging the tail for the proposed cell. That moment loss
 is nonnegative, including when the reports coincide.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Notation 11.1, p. 328, specifies the standard Gaussian density and
-distribution. The optimal two ordered reconstruction levels and decision set at prescribed
-upper-cell probability, with a quantitative excess-risk decomposition against any admissible
-measurable cell, are proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Notation 11.1, p. 328)][odonnell2021boolean].
+
+The source supplies the Gaussian convention only; the optimum and the excess-risk identity
+are proved here. -/
 theorem gaussian_fixed_mass_quantizer (t : ℝ) :
     let G := gaussianReal 0 1
     let H := Ioi t
