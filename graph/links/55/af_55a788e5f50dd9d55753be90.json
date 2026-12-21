@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/approximate-and-symmetric-equilibria/player-symmetric-game.md"}], "id": "af_55a788e5f50dd9d55753be90", "object": [{"type": "lean", "location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsPlayerSymmetric", "module": "MathlibExt.GameTheory.SymmetricGame"}}]}

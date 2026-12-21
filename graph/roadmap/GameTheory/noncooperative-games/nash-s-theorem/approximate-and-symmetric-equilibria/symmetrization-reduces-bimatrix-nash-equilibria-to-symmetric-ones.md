@@ -8,7 +8,8 @@ If $x = 0$ then the payoff to every row strategy of the first block would be pos
 
 ## Depends on
 
-- [Player-symmetric game and symmetric equilibrium](player-symmetric-game-and-symmetric-equilibrium.md)
+- [Symmetric bimatrix game](symmetric-bimatrix-game.md)
+- [Symmetric Nash equilibrium of a bimatrix game](symmetric-bimatrix-nash-equilibrium.md)
 - [Nash equilibrium of a bimatrix game](../../bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash.md)
 
 ## Sources

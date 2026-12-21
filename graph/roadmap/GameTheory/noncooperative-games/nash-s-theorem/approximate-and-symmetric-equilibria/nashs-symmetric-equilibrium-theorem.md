@@ -8,7 +8,10 @@ Symmetry makes Nash's improvement map commute with the permutation action, so it
 
 ## Depends on
 
-- [Player-symmetric game and symmetric equilibrium](player-symmetric-game-and-symmetric-equilibrium.md)
+- [Player-symmetric game](player-symmetric-game.md)
+- [Symmetric mixed Nash equilibrium](symmetric-mixed-nash-equilibrium.md)
+- [Symmetric bimatrix game](symmetric-bimatrix-game.md)
+- [Symmetric Nash equilibrium of a bimatrix game](symmetric-bimatrix-nash-equilibrium.md)
 
 ## Proof depends on
 
