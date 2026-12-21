@@ -28,7 +28,7 @@ is injective. For $r=1$ the flag projection is the identity under the canonical 
 - [A CW subcomplex is a cofibration](../../homotopy-theory/cw-pair-cofibration.md)
 - [Homotopy extension for the adjunction pair](../../../not-yet-classified/attaching-space-extension/has-homotopy-extension-property-range-of.md)
 - [Cellular approximation](../../homotopy-theory/cellular-approximation-theorem.md)
-- [The mapping cylinder retracts onto its target](../../homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
+- [The mapping cylinder deformation retracts onto its target](../../homotopy-theory/mapping-cylinders/deformation-retraction.md)
 
 ## Expansion
 
