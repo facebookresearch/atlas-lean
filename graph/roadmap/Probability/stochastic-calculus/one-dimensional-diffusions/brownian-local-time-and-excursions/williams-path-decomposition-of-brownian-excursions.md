@@ -14,7 +14,7 @@ Let $n_+$ denote Itô's Brownian excursion measure restricted to positive excurs
 
 ## Proof depends on
 
-- [Strong Markov property of Brownian motion](../../strong-markov-property-and-reflection-principle/strong-markov.md)
+- [Strong Markov property of Brownian motion](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md)
 - [Itô's theorem on the Poisson point process of Brownian excursions](ito-excursion-theorem-poisson-point-process.md)
 
 ## Expansion

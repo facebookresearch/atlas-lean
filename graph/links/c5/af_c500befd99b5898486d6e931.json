@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/empty-2.md"}], "id": "af_c500befd99b5898486d6e931", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogic.Assignment.empty"}}]}

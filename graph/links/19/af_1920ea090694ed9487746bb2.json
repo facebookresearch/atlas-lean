@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/implicit-runge-kutta-methods/stage-higher-eq.md"}], "id": "af_1920ea090694ed9487746bb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.EmbeddedPair.stage_higher_eq"}}]}

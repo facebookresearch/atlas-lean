@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/oeis-a108866/numerator-prime-criterion.md"}], "id": "af_bda7c51ac993cf7e2f0c6394", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA108866Wanted.numeratorPrimeCriterion"}}]}

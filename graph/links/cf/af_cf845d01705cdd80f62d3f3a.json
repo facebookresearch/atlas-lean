@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-grothendieck-groups/grothendieck-group.md"}], "id": "af_cf845d01705cdd80f62d3f3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityGrothendieckGroups.GrothendieckGroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/first-order-expansion-of-the-determinant/coeff-one-det-add-x-smul.md"}], "id": "af_1f510ef39e5a793f8a43af1d", "object": [{"location": {"declaration": "Matrix.coeff_one_det_add_X_smul"}}]}

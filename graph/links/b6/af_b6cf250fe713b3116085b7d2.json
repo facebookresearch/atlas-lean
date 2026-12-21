@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/j-invariant.md"}], "id": "af_b6cf250fe713b3116085b7d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.jInvariant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/categorical-coefficient-limits/restriction-lift-square.md"}], "id": "af_36cbfdac06788476899e1d69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CategoricalCoefficientLimits.restrictionLift_square"}}]}

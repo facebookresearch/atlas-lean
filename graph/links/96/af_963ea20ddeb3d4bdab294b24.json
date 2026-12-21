@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/quotient-manifolds/is-local-diffeomorph.md"}], "id": "af_963ea20ddeb3d4bdab294b24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsQuotientCoveringMap.isLocalDiffeomorph"}}]}

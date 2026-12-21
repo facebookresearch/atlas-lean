@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/power-root-closure.md"}], "id": "af_020de5f9b12b630f88e8a50f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submonoid.powerRootClosure"}}]}

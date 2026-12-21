@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/convex-corner-cut/sht-cut-witness-nonempty.md"}], "id": "af_901dbd3f06906d3c1ab99a95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sht_cutWitness_nonempty"}}]}

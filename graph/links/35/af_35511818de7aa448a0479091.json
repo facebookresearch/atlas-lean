@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/is-max-on-log-lik-neutral-iff.md"}], "id": "af_35511818de7aa448a0479091", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.isMaxOn_logLik_neutral_iff"}}]}

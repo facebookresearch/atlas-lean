@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/order/is-maximal-order.md"}], "id": "af_1abdfbcceab9835e63b3f27b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.IsMaximalOrder"}}]}

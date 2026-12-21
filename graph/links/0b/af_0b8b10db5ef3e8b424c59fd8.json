@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/basic-log-curve.md"}], "id": "af_0b8b10db5ef3e8b424c59fd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BasicLogCurves.BasicLogCurve"}}]}

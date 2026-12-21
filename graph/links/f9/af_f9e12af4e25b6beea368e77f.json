@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/the-weak-rank-principle/matching-edge-comm.md"}], "id": "af_f9e12af4e25b6beea368e77f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.WeakRank.matchingEdge_comm"}}]}

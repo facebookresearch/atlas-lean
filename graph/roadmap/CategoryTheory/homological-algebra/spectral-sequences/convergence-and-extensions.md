@@ -23,7 +23,7 @@ A sequence *collapses* at a page if all subsequent differentials vanish. This id
 
 ## Depends on
 
-- [Filtered complexes](filtered-complexes.md): the induced filtration on homology comes from the original filtered subcomplexes.
+- [Filtered complexes](spectral-sequences-of-filtered-complexes/filtered-complexes.md): the induced filtration on homology comes from the original filtered subcomplexes.
 - [Spectral sequence pages and indexing](pages-and-indexing.md): the shapes of the complexes specify the possible incoming and outgoing differentials.
 
 ## Proof depends on

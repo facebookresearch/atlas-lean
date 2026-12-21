@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/phylogenetic-models-of-conserved-binding-sites/star-tree.md"}], "id": "af_a6dfcd2d652e0a673b89dca6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.ProximitySubstitution.starTree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/generalized-binomial-coefficients/totienomial-coefficients/generalized-factorial-eq-prod-range.md"}], "id": "af_13685ad8840182f9f8f8c193", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.generalizedFactorial_eq_prod_range"}}]}

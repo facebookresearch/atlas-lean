@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/riesz-bases/norm-tsum-smul-le.md"}], "id": "af_0bd4a2872f5111ba02bcf6cf", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RieszBasisStability.norm_tsum_smul_le"}}]}

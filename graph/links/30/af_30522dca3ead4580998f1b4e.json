@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/star-structures/conjugation-negation/statement.md"}], "id": "af_30522dca3ead4580998f1b4e", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "conjneg", "module": "Mathlib.Algebra.Star.Conjneg"}}]}

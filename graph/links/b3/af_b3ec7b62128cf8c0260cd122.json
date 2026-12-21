@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/brunt-vaisala-sq-pos.md"}], "id": "af_b3ec7b62128cf8c0260cd122", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.brunt_vaisala_sq_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/weighted-jaccard-distance/dist-eq.md"}], "id": "af_9f138e519d6456d47fa54e6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "JaccardLattice.Event.dist_eq"}}]}

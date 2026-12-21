@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/projections-in-internally-graded-algebras/proj-eq-zero-of-ne.md"}], "id": "af_a59b6391d33941da6c34ed73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedAlgebra.proj_eq_zero_of_ne"}}]}

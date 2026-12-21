@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/equiv-prod.md"}], "id": "af_72347494279af710c4ed0509", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.equivProd"}}]}

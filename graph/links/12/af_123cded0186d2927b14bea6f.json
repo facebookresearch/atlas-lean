@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/order-statistic-tree/contains-delete-self.md"}], "id": "af_123cded0186d2927b14bea6f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OrderStatisticTree.contains_delete_self"}}]}
