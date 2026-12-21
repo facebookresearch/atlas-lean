@@ -41,12 +41,12 @@ def pref (h : ℕ → ℝ) (j : ℕ) := ∑ i ∈ range (j + 1), h i
 
 private theorem telescope (n : ℕ) (h a : ℕ → ℝ) :
     margin n h a = a n * pref h n + ∑ j ∈ range n, (a j - a (j + 1)) * pref h j := by
-  induction n with
-  | zero => simp [margin, pref]
-  | succ n ih =>
-    have next : margin (n + 1) h a = margin n h a + a (n + 1) * h (n + 1) := sum_range_succ ..
-    have P : pref h (n + 1) = pref h n + h (n + 1) := sum_range_succ ..
-    rw [next, ih, P, sum_range_succ]; ring
+  have e := Finset.sum_range_by_parts a h (n + 1)
+  simp only [smul_eq_mul, add_tsub_cancel_right] at e
+  simp only [margin, pref]
+  rw [e, sub_eq_add_neg, ← sum_neg_distrib]
+  congr 1
+  exact sum_congr rfl fun j _ => by ring
 
 /-- **Every normalized positional margin is a convex average of prefixes.** With ranks
 zero through $n$, assume the top score is one, the last score zero, and scores do not rise
@@ -65,10 +65,8 @@ theorem representation (n : ℕ) (h : ℕ → ℝ) :
     ∀ w : ℕ → ℝ, (∀ j < n, 0 ≤ w j) → (∑ j ∈ range n, w j)=1 →
       ∃ a : ℕ → ℝ, a 0=1 ∧ a n=0 ∧ (∀ j < n, a (j + 1) ≤ a j) ∧
         (∀ j < n, a j - a (j + 1)=w j) ∧ margin n h a = ∑ j ∈ range n, w j * pref h j := by
-  have drops (a : ℕ → ℝ) (k : ℕ) : (∑ j ∈ range k, (a j - a (j + 1)))=a 0 - a k := by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [sum_range_succ, ih]; ring
+  have drops (a : ℕ → ℝ) (k : ℕ) : (∑ j ∈ range k, (a j - a (j + 1)))=a 0 - a k :=
+    Finset.sum_range_sub' a k
   constructor
   · intro a top bot monotone
     exact ⟨fun j hj => sub_nonneg.mpr (monotone j hj), by rw [drops, top, bot]; norm_num,
