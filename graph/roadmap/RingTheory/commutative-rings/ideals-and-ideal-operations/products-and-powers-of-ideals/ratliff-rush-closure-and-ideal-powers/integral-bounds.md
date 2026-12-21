@@ -14,13 +14,15 @@ In particular, a regular ideal that is integrally closed, or that is radical, is
 - [Ideal of a ring](../../ideal.md)
 - [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Non-zero-divisor](../../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
-- [Ratliff–Rush closure of an ideal](closure.md)
+- [Ratliff–Rush closure as a union of colons](colon-union.md)
+- [Regular ideal](regular-ideal.md)
+- [Ratliff–Rush closed ideal](closed-ideal.md)
 - [Radical of an ideal](../radical-of-ideal.md)
 
 ## Proof depends on
 
 - [A finite-module test for integral dependence over an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/module-test.md)
-- [Ratliff–Rush closure of an ideal](closure.md)
+- [Ratliff–Rush closure as a union of colons](colon-union.md)
 - [Finitely generated module](../../../../modules/finitely-generated-module.md)
 - [Radical of an ideal](../radical-of-ideal.md)
 

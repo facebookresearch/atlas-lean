@@ -15,7 +15,7 @@ Let $R$ be a regular $F$-finite commutative ring of prime characteristic $p$, an
 ## Related results
 
 - [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md)
-- [Ratliff–Rush closure of an ideal](https://github.com/facebookresearch/atlas-lean/blob/4b128f1d4e8bc1d11e222801d5533077a328f990/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/ratliff-rush-closure-and-ideal-powers/closure.md)
+- [Ratliff–Rush closure as a union of colons](../ratliff-rush-closure-and-ideal-powers/colon-union.md)
 
 ## Sources
 
