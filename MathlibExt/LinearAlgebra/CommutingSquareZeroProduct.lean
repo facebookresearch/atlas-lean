@@ -289,8 +289,7 @@ operators*, Electron. J. Linear Algebra 16 (2007), 237–247,
 Proposition 2.2, pp. 239–240
 ([publisher PDF](https://journals.uwyo.edu/index.php/ela/article/download/455/455#page=3)),
 state the matrix criterion in terms of Jordan blocks of sizes one and two. Their number of
-size-two blocks is the rank of the square-zero product. The coordinate-free formulation over
-any field is proved here. -/
+size-two blocks is the rank of the square-zero product. -/
 public theorem exists_commuting_squareZero_product_iff [FiniteDimensional K V] (T : End K V) :
     (∃ B C : End K V, B ^ 2 = 0 ∧ C ^ 2 = 0 ∧ Commute B C ∧ B * C = T) ↔
       T ^ 2 = 0 ∧ 4 * finrank K (range T) ≤ finrank K V := by
