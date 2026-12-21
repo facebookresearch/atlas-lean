@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 ## References
 
-* J. S. Milne, *Modular Functions and Modular Forms*, v1.31, Example 5.7.
+* [J. S. Milne, *Modular Functions and Modular Forms* (v1.31, Example 5.7)][milneModularFunctions]
 -/
 
 namespace ModularForm
@@ -37,7 +37,8 @@ Use the weight-twelve level-one discriminant with first Fourier coefficient one.
 prime $p$, applying the Hecke operator $T_p$ multiplies it by its $p$th Fourier coefficient,
 Ramanujan's $\tau(p)$. The equality below is one of functions on the upper half-plane.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, §5, Example 5.7, p. 69, with the normalized product on p. 67. -/
+Source: [J. S. Milne, *Modular Functions and Modular Forms* (v1.31, §5, Example 5.7, p. 69, with
+the normalized product on p. 67)][milneModularFunctions]. -/
 public theorem discriminant_prime_hecke_eigenvalue (p : ℕ) (hp : p.Prime) :
     heckeT 12 p discriminant = (qExpansion 1 discriminant).coeff p • discriminant := by
   have g0 : (CongruenceSubgroup.Gamma0 1 : Subgroup SL(2,ℤ))=⊤ := by
