@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/rate-shifting-reed-solomon-proximity-tests/oracle-location.md"}], "id": "af_f818aa8998fbcd901a9aa670", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.IOPP.OracleLocation"}}]}

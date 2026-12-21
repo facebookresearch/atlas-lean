@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/arithmetic-of-cyclotomic-integers/int-dvd-coeff-of-dvd-sum.md"}], "id": "af_fd60c8bf3356e0078d092196", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsPrimitiveRoot.int_dvd_coeff_of_dvd_sum"}}]}

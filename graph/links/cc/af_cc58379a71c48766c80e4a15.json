@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/coin-rule-true-profitable-lie.md"}], "id": "af_cc58379a71c48766c80e4a15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange.coinRule_true_profitable_lie"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/subterm-closure.md"}], "id": "af_bd358ef9aa7b2815a1bb08aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CongruenceClosureWanted.subtermClosure"}}]}

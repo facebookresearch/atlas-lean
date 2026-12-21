@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/fourier-computation-of-weighted-linkage-disequil/pair-sum-eq-sum-cell-sum.md"}], "id": "af_6de7449d9661b1170b93f9be", "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationStructure.WeightedLDFFT.pairSum_eq_sum_cellSum"}}]}

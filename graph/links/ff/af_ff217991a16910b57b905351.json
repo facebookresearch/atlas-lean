@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md"}], "id": "af_ff217991a16910b57b905351", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionRotation.rotMatrix_one_eq_rotMatrix_neg_one"}}]}

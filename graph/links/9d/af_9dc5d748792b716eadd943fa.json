@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/killed-by/homology-is-killed-by.md"}], "id": "af_9dc5d748792b716eadd943fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homology_isKilledBy"}}]}

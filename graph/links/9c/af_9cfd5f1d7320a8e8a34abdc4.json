@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/is-asymptotically-flocking.md"}], "id": "af_9cfd5f1d7320a8e8a34abdc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.CuckerSmaleFlockingModel.IsAsymptoticallyFlocking"}}]}

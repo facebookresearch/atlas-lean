@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/binary-polar-transform/polar-bits.md"}], "id": "af_cc1bf7e27383cb7e2d1cbdc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.PolarTransform.polarBits"}}]}

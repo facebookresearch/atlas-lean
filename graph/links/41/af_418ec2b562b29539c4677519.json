@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/ell-adic-cohomology/coefficient-sheaf.md"}], "id": "af_418ec2b562b29539c4677519", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllAdicCohomology.coefficientSheaf"}}]}

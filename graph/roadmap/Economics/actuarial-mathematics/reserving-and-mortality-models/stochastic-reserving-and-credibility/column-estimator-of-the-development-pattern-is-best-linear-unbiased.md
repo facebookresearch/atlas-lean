@@ -14,7 +14,7 @@ $$\operatorname{Var}\Bigl(\sum_{i=1}^m a_i S_{i,k}\Bigr) \ge \operatorname{Var}(
 
 ## Proof depends on
 
-- [Variance of a finite sum](../../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md): the variance of $\sum_i a_i S_{i,k}$ is the sum of all covariances.
+- [Variance of a finite sum](../../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md): the variance of $\sum_i a_i S_{i,k}$ is the sum of all covariances.
 - [Expectation of a product of independent functions factors](../../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md): by (BF1) the covariances between different increments vanish, so the variance is $\sum_i a_i^2 x_i s_k^2$ by (BF3); the mean is $y_k \sum_i a_i x_i$ by (BF2). With $X = x_1 + \dots + x_m$ and $\sum_i a_i x_i = 1$, $\sum_i x_i (a_i - 1/X)^2 = \sum_i a_i^2 x_i - 1/X$, so $\operatorname{Var}(\sum_i a_i S_{i,k})$ $= \operatorname{Var}(\hat y_k) + s_k^2 \sum_i x_i (a_i - 1/X)^2$ $\ge \operatorname{Var}(\hat y_k)$; $a_i = 1/X$ gives $\hat y_k$.
 
 ## Sources

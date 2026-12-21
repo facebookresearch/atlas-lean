@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/mem-faces-cyclic-simplex-iff.md"}], "id": "af_8859ce298c97486edb6c7f9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.mem_faces_cyclicSimplex_iff"}}]}

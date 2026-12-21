@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/deterministic-state-transition-systems/length-of-run-steps.md"}], "id": "af_7a01dceb92133c0a8a325de8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StepFunction.length_of_runSteps"}}]}

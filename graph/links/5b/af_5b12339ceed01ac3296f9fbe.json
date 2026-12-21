@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/congruence-subgroups-for-a-modulus/change-modulus-to-ambient-subgroup.md"}], "id": "af_5b12339ceed01ac3296f9fbe", "object": [{"location": {"declaration": "NumberField.Modulus.changeModulus_toAmbientSubgroup"}}]}

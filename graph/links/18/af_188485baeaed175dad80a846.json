@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/exists-perm-apply-eq.md"}], "id": "af_188485baeaed175dad80a846", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.DeRhamBaseChange.exists_perm_apply_eq"}}]}
