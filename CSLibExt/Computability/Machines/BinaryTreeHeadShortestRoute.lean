@@ -28,8 +28,8 @@ def follow (s : List Bool) : List (Option Bool) → List Bool
   | [] => s | m::w => follow (match m with | none => s.tail | some b => b::s) w
 
 /-- **Remove the longest shared prefix and retain the two unmatched address tails.**
-This function uses ordinary root-first order. Reaching their last common ancestor from
-the first cell requires popping the old unmatched tail; descending uses the new one.
+Strip the longest common prefix of two root-first addresses and return the two remaining
+suffixes, first address first.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 11, pp. 19–20,
@@ -53,8 +53,7 @@ def route (u v : List Bool) :=
 /-- **Cancelling the common prefix gives an attaining shortest motion word.**
 For any source and destination the route uses exactly the sum of the two unmatched
 lengths. No alternative sequence can do better, even with clamped root moves allowed.
-This cost counts head motions on the tree itself and is unrelated to the time required
-to store addresses on a standard linear tape.
+The length counts parent and child moves of the head.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 11, pp. 19–20,
