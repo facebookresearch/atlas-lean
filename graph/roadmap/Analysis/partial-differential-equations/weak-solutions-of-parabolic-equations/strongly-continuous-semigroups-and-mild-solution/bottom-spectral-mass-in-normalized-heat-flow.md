@@ -36,4 +36,6 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.61) and the paragraph following it, printed p. 112, for the support of a scalar measure in terms of its growth points. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.61) and the paragraph following it, printed p. 112, for the support of a scalar measure in terms of its growth points.
+
+- W. Bao and Q. Du, *Computing the ground state solution of Bose–Einstein condensates by a normalized gradient flow*, SIAM J. Sci. Comput. 25 (2004), 1674–1697, §2.1, Theorem 2.1(iii) and (2.9); §2.2, Theorem 2.2, (2.13) and (2.15) (arXiv:cond-mat/0303241). In the linear Schrödinger case, the energy of the normalized flow decreases, with derivative minus twice the squared norm of its time derivative. The general self-adjoint spectral identity and the bottom-mass alternatives here are derived in the description.
