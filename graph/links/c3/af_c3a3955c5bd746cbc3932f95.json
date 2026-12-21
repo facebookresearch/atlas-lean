@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/whisker-left-grp-obj-map-unop-hom.md"}], "id": "af_c3a3955c5bd746cbc3932f95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommHopfAlgCat.Hom.whiskerLeft_grpObjMap_unop_hom"}}]}

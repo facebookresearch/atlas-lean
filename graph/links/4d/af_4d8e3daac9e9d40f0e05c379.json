@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/cofibration-arrow/arrow-has-zero-object.md"}], "id": "af_4d8e3daac9e9d40f0e05c379", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.arrowHasZeroObject"}}]}

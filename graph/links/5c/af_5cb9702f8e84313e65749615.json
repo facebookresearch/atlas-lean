@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/scalar-parabolic-comparison/mass-action-one-sided.md"}], "id": "af_5cb9702f8e84313e65749615", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.ScalarParabolicComparison.massAction_oneSided"}}]}

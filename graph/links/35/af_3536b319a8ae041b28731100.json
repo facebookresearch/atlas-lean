@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/vector-borne-disease-models/sterile-insect-release-feedback-control/observer-order.md"}], "id": "af_3536b319a8ae041b28731100", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Epidemiology.SterileInsectReleaseWanted.observer_order"}}]}

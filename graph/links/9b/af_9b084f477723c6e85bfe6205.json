@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom-adjunction/curry-underlying.md"}], "id": "af_9b084f477723c6e85bfe6205", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.curryUnderlying"}}]}

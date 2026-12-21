@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/euclid-remoteness-swap.md"}], "id": "af_ffa146aaef289a9a78455333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.euclidRemoteness_swap"}}]}

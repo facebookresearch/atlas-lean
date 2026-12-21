@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/markovian-queues/mms-death-rate.md"}], "id": "af_e13ef82d7e480f4757da9f89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.mmsDeathRate"}}]}

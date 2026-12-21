@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/isentropic-mass-flux-lt-sonic.md"}], "id": "af_84af92bb2166ed721b552f9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.isentropicMassFlux_lt_sonic"}}]}

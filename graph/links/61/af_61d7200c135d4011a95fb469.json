@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/generalized-pig/has-deriv-at-response-zero.md"}], "id": "af_61d7200c135d4011a95fb469", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GeneralizedPig.hasDerivAt_response_zero"}}]}

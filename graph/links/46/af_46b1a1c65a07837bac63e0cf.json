@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/surviving-walk-law/uniform-fixed.md"}], "id": "af_46b1a1c65a07837bac63e0cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SurvivingWalk.uniform_fixed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/ambiguity-problem-for-context-free-grammars/left-derivation-start.md"}], "id": "af_e14322c763aa5eb4e0341920", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.leftDerivation_start"}}]}

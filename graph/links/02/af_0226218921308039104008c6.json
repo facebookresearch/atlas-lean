@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/is-banded-length-diff.md"}], "id": "af_0226218921308039104008c6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isBanded_length_diff"}}]}

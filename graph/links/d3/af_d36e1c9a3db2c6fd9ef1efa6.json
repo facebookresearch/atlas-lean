@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/map-em-for-categorical-data-observed-as-sets/prod-rpow-le-prod-map-step-rpow.md"}], "id": "af_d36e1c9a3db2c6fd9ef1efa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SetObservedCategorical.prod_rpow_le_prod_mapStep_rpow"}}]}

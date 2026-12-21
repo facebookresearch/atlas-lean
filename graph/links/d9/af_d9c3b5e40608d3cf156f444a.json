@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-on-the-homotopy-category/cofibrant-comparison-hom.md"}], "id": "af_d9c3b5e40608d3cf156f444a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.cofibrantComparison_hom"}}]}

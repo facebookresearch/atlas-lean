@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/positive-first-order-definability/sentence.md"}], "id": "af_5d8229bf6ac5800e0e7eb053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PositiveFO.FOPlus.Sentence"}}]}

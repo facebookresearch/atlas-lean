@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/is-hermitian-spectral-pseudo-inverse.md"}], "id": "af_fb5d6041a0ee23afa0dcf6ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isHermitian_spectralPseudoInverse"}}]}

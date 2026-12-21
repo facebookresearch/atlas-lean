@@ -12,6 +12,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 ## Reductions and the finite-module test
 
 - [Reduction of an ideal](reduction.md)
+- [Rank-one Sally modules](rank-one-sally-modules/README.md)
 - [The reduction test for adjoining one element to an ideal](one-element.md)
 - [A finite-module test for integral dependence over an ideal](module-test.md)
 - [Reductions in a chain of three ideals](chains.md)
@@ -20,6 +21,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 ## Closure and local tests
 
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
+- [Rational powers of monomial ideals from Newton polyhedra](rational-powers-of-monomial-ideals/README.md)
 - [Integral closure of ideals commutes with localization](localization.md)
 - [Testing integral closure of an ideal modulo minimal primes](minimal-primes.md)
 

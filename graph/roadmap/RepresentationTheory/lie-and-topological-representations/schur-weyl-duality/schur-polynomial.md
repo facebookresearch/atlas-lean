@@ -15,4 +15,4 @@ The **Schur polynomial** $s_\lambda(x_1,\ldots,x_N)$ is the polynomial quotient 
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, definition preceding Proposition 5.21.1, p. 131. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, definition preceding Proposition 5.21.1, p. 131.

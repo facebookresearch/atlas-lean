@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/projective-hilbert-growth/successor-eq-macaulay-pow.md"}], "id": "af_c9cea7817e4dfb9d74f55d9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ProjectiveHilbertGrowth.MacaulayExpansion.successor_eq_macaulayPow"}}]}
