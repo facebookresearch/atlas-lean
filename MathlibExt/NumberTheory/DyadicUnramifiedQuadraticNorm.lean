@@ -187,7 +187,7 @@ In the basis 1,ω with ω²+ω+1=0, every principal unit of level m+1 is the nor
 unit on the line 1+sω with 2ᵐ⁺¹ dividing s. On the first graded quotient the norm reads off
 the coefficient of ω; with n further binary digits each target fiber has 2ⁿ elements.
 
-Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, III, Proposition 1.2 and Lemma 1.3, pp. 98–99. Milne proves unramified unit norm surjectivity by the graded trace. The quadratic model, section and finite fiber counts are derived here.
+Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, III, Proposition 1.2 and Lemma 1.3, pp. 98–99; I, Example 3.13(a), p. 44. Milne proves unramified unit norm surjectivity by the graded trace, and Example 3.13(a) shows that adjoining a primitive cube root of 1 to $\mathbb Q_2$ gives an unramified quadratic extension whose residue field has four elements. The section and finite fiber counts are derived here.
 -/
 public theorem dyadic_unramified_quadratic_norm_on_each_unit_layer :
     let O := ℤ_[2]
