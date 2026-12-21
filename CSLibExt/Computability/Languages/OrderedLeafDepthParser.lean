@@ -29,9 +29,10 @@ def levels : BinaryTree Unit → Nat → List Nat
   | .nil,d => [d] | .node _ l r,d => levels l (d+1) ++ levels r (d+1)
 
 /-- **Consume one tree at a given depth and leave the following depths untouched.**
-The fuel bounds recursive nesting. A depth equal to the expected one makes a leaf;
-a larger next depth starts two children, and a shallower depth cannot start this tree.
-Failure and a successful parse with leftover entries are distinct outcomes.
+The fuel bounds recursive nesting. Zero fuel or an empty input fails. With positive fuel and a
+nonempty input, a first depth equal to the expected one makes a leaf; a larger first depth starts
+two children, each parsed with the predecessor fuel; and a shallower depth fails. Failure and a
+successful parse with leftover entries are distinct outcomes.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §3.8.1, binary parse-tree argument, pp. 125–127,
