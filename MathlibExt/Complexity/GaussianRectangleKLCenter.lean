@@ -22,7 +22,7 @@ The target is normal with mean in $[-a,a]$ and variance in $[l,h]$, $0<l<h$. Amo
 proposals, the unique minimizer of worst forward KL divergence has mean zero and variance
 $v_* = \max(l+a^2,(h-l)/(\log h-\log l))$. The worst target uses a farthest mean and one
 of the two endpoint variances. At $v_*$ both variances are worst if $l+a^2$ does not exceed
-the logarithmic mean; otherwise only $l$ is worst among the endpoints.
+the logarithmic mean.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, specifies the Gaussian density convention. The
