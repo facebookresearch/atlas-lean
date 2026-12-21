@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/star-completion/normed-star-module.md"}], "id": "af_193f5691129c53bc953d6121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniformSpace.Completion.normedStarModule"}}]}

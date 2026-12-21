@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/green-tao-theorem/ap-hypergraph.md"}], "id": "af_9fa85a83ea4d4ffd39e1c866", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.RelativeSzemeredi.apHypergraph"}}]}

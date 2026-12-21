@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/frobenius-and-perfection/global-fp-perfection-models/affine-fp.md"}], "id": "af_e412cca270815d399179f5cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GlobalFpPerfectionModels.affineFp"}}]}

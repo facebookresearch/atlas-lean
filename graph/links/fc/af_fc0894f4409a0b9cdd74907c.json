@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/max-dp-cons-cons.md"}], "id": "af_fc0894f4409a0b9cdd74907c", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.AlignmentAutomaton.maxDP_cons_cons"}}]}

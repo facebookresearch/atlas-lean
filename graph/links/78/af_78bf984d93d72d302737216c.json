@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-map-neg-div-eq-iff.md"}], "id": "af_78bf984d93d72d302737216c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lambertMap_neg_div_eq_iff"}}]}

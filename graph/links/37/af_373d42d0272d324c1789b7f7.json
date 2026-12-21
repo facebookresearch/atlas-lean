@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/superprocesses/solves-forward-equation.md"}], "id": "af_373d42d0272d324c1789b7f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeFellerDiffusion.SolvesForwardEquation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/degree-zero/latching-i-is-iso-at-bot.md"}], "id": "af_8604d2d250e903901ec051bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageFactory.latchingI_isIso_at_bot"}}]}

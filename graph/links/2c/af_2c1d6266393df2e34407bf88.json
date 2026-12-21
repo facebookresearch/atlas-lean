@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/insecurity-of-textbook-rsa/encrypt-mul.md"}], "id": "af_2c1d6266393df2e34407bf88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Key.encrypt_mul"}}]}

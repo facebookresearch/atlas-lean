@@ -14,7 +14,7 @@ A continuous path need not have a tangent, but an ordered sample has edge direct
 
 - [Turning at a joint and refinement of a chain](joints.md)
 - [Variation on an ordered set](../../../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
-- [Length as an integral of speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length as an integral of speed](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 

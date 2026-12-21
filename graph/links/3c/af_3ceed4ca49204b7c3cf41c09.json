@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/binary-tree-partitions/is-triangle.md"}], "id": "af_3ceed4ca49204b7c3cf41c09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryTreePartition.IsTriangle"}}]}

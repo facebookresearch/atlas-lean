@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/endofunctor-cone/canonical-quotient-comparison-nat-trans.md"}], "id": "af_1381b4481720fa1fe5828e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalScalarCone.canonicalQuotientComparisonNatTrans"}}]}

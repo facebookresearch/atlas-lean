@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/basic/resolution-derivable-of-reachable.md"}], "id": "af_371cdf7588638f4c7fbe04d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.CDCL.resolutionDerivable_of_reachable"}}]}

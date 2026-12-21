@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/lattices-of-ancestral-configurations/addr-set.md"}], "id": "af_d440fa3a781caee9cced6db1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.AncestralConfiguration.addrSet"}}]}

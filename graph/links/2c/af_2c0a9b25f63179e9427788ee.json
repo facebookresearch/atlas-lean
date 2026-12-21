@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/epsilon-at-pos-zero-eq.md"}], "id": "af_2c0a9b25f63179e9427788ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.epsilonAtPos_zero_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/continuous-eisenberg-gale-product.md"}], "id": "af_dace6074e29101027eddbbde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.continuous_eisenbergGaleProduct"}}]}

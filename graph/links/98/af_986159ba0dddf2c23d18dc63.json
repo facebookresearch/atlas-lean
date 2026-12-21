@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/next-fit-bin-packing/packings-and-the-volume-bound/is-packing-iff.md"}], "id": "af_986159ba0dddf2c23d18dc63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.isPacking_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/mem-support-ideal-iff.md"}], "id": "af_c0eea0665fd663549cc0c3e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.mem_supportIdeal_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/mem-ramification-group-ceil-iff.md"}], "id": "af_723767cc0e7e32477d95d0f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.mem_ramificationGroup_ceil_iff"}}]}

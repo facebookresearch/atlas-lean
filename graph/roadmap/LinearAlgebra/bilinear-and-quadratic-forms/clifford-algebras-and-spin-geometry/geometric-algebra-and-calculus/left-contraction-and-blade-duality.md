@@ -30,13 +30,13 @@ Over $\mathbb{R}$ with positive-definite metric and positively oriented orthonor
 
 - [Inner and outer decomposition of the geometric product](geometric-product-inner-and-outer-decomposition.md)
 - [Volume element and center of a nondegenerate Clifford algebra](../clifford-structure-and-classification/clifford-volume-element-and-center.md)
-- [Hodge Star spec](../../../multilinear-algebra/hodge-star-operator/hodge-star-spec.md)
+- [Hodge Star spec](../../../multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/hodge-star-and-wedge-pairings/hodge-star-operator/hodge-star-spec.md)
 
 ## Proof depends on
 
 - [Inner and outer decomposition of the geometric product](geometric-product-inner-and-outer-decomposition.md)
 - [Volume element and center of a nondegenerate Clifford algebra](../clifford-structure-and-classification/clifford-volume-element-and-center.md)
-- [Hodge Star spec](../../../multilinear-algebra/hodge-star-operator/hodge-star-spec.md)
+- [Hodge Star spec](../../../multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/hodge-star-and-wedge-pairings/hodge-star-operator/hodge-star-spec.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/mono-factorization/map-elements-obj-injective.md"}], "id": "af_1f2c8e73ec8f80cfb697aa62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.mapElements_obj_injective"}}]}

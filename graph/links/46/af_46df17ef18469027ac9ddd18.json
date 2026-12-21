@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/verification-functors-and-feedback-invariants/unit-iso.md"}], "id": "af_46df17ef18469027ac9ddd18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.PowersetVerification.unitIso"}}]}
