@@ -142,7 +142,7 @@ $d=9901$ or $d=1000001$. The classification of all denominators and the converse
 half-period sum refine the exercise on multiplicative order.
 
 Source: The underlying problem is posed as an exercise in William Stein,
-*Elementary Number Theory: Primes, Congruences, and Secrets*,
+*Elementary Number Theory: Primes, Congruences, and Secrets*, version of January 23, 2017,
 [Exercise 5.7, p. 122](https://wstein.org/ent/ent.pdf#page=129). -/
 public theorem twelve_digit_decimal_periods_and_complementary_half_periods :
     (∀ a d:ℕ,0<a → a<d → a.Coprime d → (least a d ↔ d∈denoms)) ∧
