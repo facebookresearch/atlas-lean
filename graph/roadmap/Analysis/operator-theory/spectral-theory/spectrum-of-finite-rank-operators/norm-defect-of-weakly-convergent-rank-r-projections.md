@@ -15,12 +15,12 @@ In particular a drop of rank gives limiting norm error one. Strong operator conv
 - [Eigenvalues and eigenvectors](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/README.md): the $a_j$ are the nonzero eigenvalues of $A$, counted with multiplicity.
 - [Orthogonal projection](../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md): $P_n=P_n^*=P_n^2$ and its rank is the dimension of its range.
 - [Positive operator on a real or complex inner product space](../../bounded-operators/positive-operator-hilbert.md): $0\le A\le I$ means that $A$ is self-adjoint with quadratic forms between zero and the squared norm.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the error on the left is the supremum over the unit ball, not the error for any particular fixed vector.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the error on the left is the supremum over the unit ball, not the error for any particular fixed vector.
 
 ## Proof depends on
 
 - [Fourier coefficients along an orthonormal sequence tend to $0$](../../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-at-top-zero.md)
-- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
+- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
 - [Weyl's perturbation inequality](../../eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/weyl-eigenvalue-perturbation-le.md)
 
 ## Expansion
@@ -33,7 +33,7 @@ A good expansion links:
 - Exact norm of $P-EPE$ for an orthogonal projection $P$ of rank $r$ and the projection $E$ onto an $r$-dimensional subspace $F$: the maximum of the displayed function over the eigenvalues of $EPE$ on $F$.
 - Strong convergence of projections to $A$ holds exactly when $A=A^2$, through $\|(P_n-A)x\|^2\to\langle(A-A^2)x,x\rangle$.
 - An operator on a complex Hilbert space whose quadratic form vanishes is zero (polarization).
-- [Operator norm of a direct sum is the maximum of the norms](../../bounded-operators/direct-sums-of-operators/norm-prod-map.md)
+- [Operator norm of a direct sum is the maximum of the norms](../../bounded-operators/adjoints-projections-and-block-operators/direct-sums-of-operators/norm-prod-map.md)
 - [Operator norm is at most the Hilbert–Schmidt norm](../../compact-and-fredholm/hilbert-schmidt-operators/norm-hs-operator-le.md)
 
 ## Sources
