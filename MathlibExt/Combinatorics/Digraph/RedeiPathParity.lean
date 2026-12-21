@@ -460,7 +460,7 @@ public theorem tournament_parity_invariant (D E :
 
 private def inc (l : List V) (x y : V) := l.idxOf x < l.idxOf y
 
-private instance (l : List V) : IsTrans V (inc l) := ⟨fun _ _ _ a b => a.trans b⟩
+private instance transInc (l : List V) : IsTrans V (inc l) := ⟨fun _ _ _ a b => a.trans b⟩
 
 private lemma ordered (l : List V) (nd : l.Nodup) : l.Pairwise (inc l) := by
   apply List.isChain_iff_pairwise.mp; exact (respects _ l).mpr (fun _ _ u => uses_lt nd u)
@@ -468,7 +468,7 @@ private lemma ordered (l : List V) (nd : l.Nodup) : l.Pairwise (inc l) := by
 private def reference (D : Digraph V) (l : List V) : Digraph V :=
     ⟨fun x y => if x ∈ l ∧ y ∈ l then inc l x y else D.Adj x y⟩
 
-private instance (D : Digraph V) [DecidableRel D.Adj] (l : List V) : DecidableRel
+private instance decReference (D : Digraph V) [DecidableRel D.Adj] (l : List V) : DecidableRel
     (reference D l).Adj := fun x y => by unfold reference inc; infer_instance
 
 private lemma idx_ne {l : List V} {x y : V} (xm : x ∈ l) (ym : y ∈ l) (ne : x ≠ y) :
