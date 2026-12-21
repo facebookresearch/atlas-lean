@@ -1,12 +1,19 @@
 # Polynomials fixed by a scalar dilation over a finite field
 
-Multiplication of the indeterminate by $a\in\mathbb F_q^\times$ acts by $f(X)\mapsto f(aX)$. A fixed polynomial is unchanged by that substitution as a polynomial, not merely as a function on the finite field. The order of $a$ determines a polynomial through which the fixed polynomials factor by composition. For $a\ne1$, it also enters a count of fixed monic irreducibles in each positive degree.
+Let $a\ne 1$ be a nonzero element of the finite field $\mathbb F_q$, and write $k$ for its multiplicative order. The substitution $X\mapsto aX$ fixes exactly the polynomials in $X^k-1$. Here $f(aX)=f(X)$ means equality of polynomials, not just agreement on the elements of $\mathbb F_q$. The order $k$ also enters the count of fixed monic irreducibles in each positive degree.
 
-- [The fixed polynomials of a scalar dilation](fixed-polynomials.md)
+- [The orbit polynomial of a scalar dilation](orbit-polynomial.md)
+- [The orbit product equals $X^k-1$](orbit-product.md)
+- [A fixed polynomial is constant on the orbit of one](orbit-values.md)
+- [Induction on polynomial degree](degree-induction.md)
+- [Division by a nonconstant polynomial lowers degree](degree-of-quotient.md)
+- [The fixed polynomials of a scalar dilation](composition-with-the-orbit-polynomial.md)
+- [Degrees of polynomials fixed by a scalar dilation](fixed-degrees.md)
 - [Counting irreducible polynomials fixed by a scalar dilation](fixed-irreducibles.md)
 
 ## Related results
 
+- [The polynomial ring fixed by a translation subspace](../translation-invariant-polynomials-over-finite-fi/the-fixed-polynomial-ring.md)
 - [Translation-invariant polynomials over finite fields](https://github.com/facebookresearch/atlas-lean/blob/90be4b5d88069436b2571ab802230baa101a7816/graph/roadmap/RingTheory/invariant-theory/translation-invariant-polynomials-over-finite-fi/README.md), for the different substitutions $X\mapsto X+s$.
 
 ## Sources
