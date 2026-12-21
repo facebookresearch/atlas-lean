@@ -10,7 +10,7 @@ converges in $B_{\mathrm{dR}}^+$. The element $t$ lies in $\operatorname{Fil}^1 
 
 - [The ring B_dR^+ is a complete discrete valuation ring with residue field C](b-dr-plus.md)
 - [The element ε of R and the cyclotomic character](the-element-epsilon.md)
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md)
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md)
 
 ## Proof depends on
 

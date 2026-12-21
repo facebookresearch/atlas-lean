@@ -93,10 +93,6 @@ lemma measurableSet_fkClusterSizeLargeEvent (x : V) (N : ℕ) :
 noncomputable def fkClusterSizeTail (p q : ℝ) (x : V) (N : ℕ) : ℝ :=
   (measOfMass (fkProb G p q)).real (fkClusterSizeLargeEvent G x N)
 
-lemma fkClusterSizeTail_nonneg (p q : ℝ) (x : V) (N : ℕ) :
-    0 ≤ fkClusterSizeTail G p q x N :=
-  measureReal_nonneg
-
 lemma fkClusterSizeLargeEvent_eq_empty_of_card_lt (x : V) {N : ℕ}
     (hN : Fintype.card V < N) : fkClusterSizeLargeEvent G x N = ∅ := by
   ext ω
@@ -161,7 +157,7 @@ noncomputable def fkClusterSizeDomination {p q : ℝ} (hp : 0 < p) (hp1 : p < 1)
     ClusterSizeDomination :=
   clusterSizeDomination_of_geometricTail
     (dist := fun N => fkClusterSizeTail G p q x N) (C := C) (r := r)
-    (fun N => fkClusterSizeTail_nonneg G p q x N) hr0 hr1
+    (fun _ => measureReal_nonneg) hr0 hr1
     (fkClusterSizeTail_geometricTail G hp hp1 hq x hbtail)
 
 @[simp] lemma fkClusterSizeDomination_dist {p q : ℝ} (hp : 0 < p) (hp1 : p < 1)
@@ -180,7 +176,7 @@ lemma fkClusterSizeMoment_lt_top {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 
 
 lemma fkClusterSizeMoment_nonneg (p q : ℝ) (x : V) (d : ℕ) :
     0 ≤ clusterMoment (fun N => fkClusterSizeTail G p q x N) d :=
-  clusterMoment_nonneg (fun N => fkClusterSizeTail_nonneg G p q x N) d
+  clusterMoment_nonneg (fun _ => measureReal_nonneg) d
 
 lemma bernoulliClusterSizeMoment_lt_top {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (x : V) {C r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)

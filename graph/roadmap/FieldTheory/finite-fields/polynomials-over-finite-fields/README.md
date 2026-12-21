@@ -11,3 +11,7 @@ Polynomials and polynomial functions over finite fields: permutation polynomials
 - [Local Permutation Polynomial](exists-local-permutation-polynomial-tota.md)
 - [Permutation Polynomial Roots Of Unity](is-permutation-polynomial-x-pow-mul-comp.md)
 - [Counting monic irreducible polynomials over finite fields](irreducible-alphabet-count/README.md)
+- [Bounded-degree polynomials represent every finite-field function](bounded-degree-polynomials-represent-every-finit/README.md)
+- [Divisibility of the number of common polynomial zeros](divisibility-of-the-number-of-common-polynomial/README.md)
+- [Frobenius powers as variable substitutions](frobenius-powers-as-variable-substitutions/README.md)
+- [Degree of an irreducible cyclotomic factor](degree-of-an-irreducible-cyclotomic-factor/README.md)

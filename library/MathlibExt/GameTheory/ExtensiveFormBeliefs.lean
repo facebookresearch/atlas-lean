@@ -300,10 +300,6 @@ noncomputable def cellPosterior [∀ i h, Fintype (A i h)] (σ : ∀ i, Behavior
     (t : ExtensiveFormGame ι I A) (c : Σ i, I i) : t.Occurrence → ℝ :=
   finitePosterior (t.occurrenceReachReal σ) (t.cellIndicator c)
 
-theorem occurrenceReachReal_nonneg (σ : ∀ i, BehaviorStrategy A i) (t : ExtensiveFormGame ι I A)
-    (o : t.Occurrence) : 0 ≤ t.occurrenceReachReal σ o :=
-  ENNReal.toReal_nonneg
-
 theorem cellIndicator_nonneg (t : ExtensiveFormGame ι I A) (c : Σ i, I i) (o : t.Occurrence) :
     0 ≤ t.cellIndicator c o := by
   unfold cellIndicator
@@ -317,7 +313,7 @@ theorem cellReach_eq_sum [∀ i h, Fintype (A i h)] (σ : ∀ i, BehaviorStrateg
 
 theorem cellReach_nonneg [∀ i h, Fintype (A i h)] (σ : ∀ i, BehaviorStrategy A i)
     (t : ExtensiveFormGame ι I A) (c : Σ i, I i) : 0 ≤ t.cellReach σ c :=
-  finiteEvidence_nonneg (t.occurrenceReachReal_nonneg σ) (t.cellIndicator_nonneg c)
+  finiteEvidence_nonneg (fun _ => ENNReal.toReal_nonneg) (t.cellIndicator_nonneg c)
 
 /-- Without absentmindedness the reach weight of a cell is the probability of entering it. -/
 theorem cellReach_eq_toReal_enterProb [∀ i h, Fintype (A i h)]
@@ -345,7 +341,7 @@ variable [∀ i h, Fintype (A i h)] (σ : ∀ i, BehaviorStrategy A i) (t : Exte
 theorem isBeliefAt_cellPosterior {c : Σ i, I i} (hpos : 0 < t.cellReach σ c) :
     t.IsBeliefAt c (t.cellPosterior σ c) := by
   classical
-  refine ⟨finitePosterior_nonneg (t.occurrenceReachReal_nonneg σ) (t.cellIndicator_nonneg c),
+  refine ⟨finitePosterior_nonneg (fun _ => ENNReal.toReal_nonneg) (t.cellIndicator_nonneg c),
     fun o ho => finitePosterior_eq_zero_of_mul_eq_zero ?_, sum_finitePosterior hpos.ne'⟩
   simp [cellIndicator, ho]
 
@@ -378,7 +374,7 @@ theorem isBayesConsistentAt_of_cellReach_eq_zero {c : Σ i, I i} (h0 : t.cellRea
   intro o ho
   rw [h0, mul_zero]
   rw [cellReach_eq_sum] at h0
-  exact ((Finset.sum_eq_zero_iff_of_nonneg fun o _ => t.occurrenceReachReal_nonneg σ o).1 h0 o
+  exact ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => ENNReal.toReal_nonneg).1 h0 o
     (mem_cellOccurrences.2 ho)).symm
 
 /-- At a cell of zero reach the totalized quotient is the zero function, not a belief. -/

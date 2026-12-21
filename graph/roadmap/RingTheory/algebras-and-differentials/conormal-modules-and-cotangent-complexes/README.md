@@ -9,3 +9,4 @@ The conormal module I/I² of an ideal with its bases and base change, square-zer
 - [Framed extensions, coefficients and algebra pullback](framed-extensions-coefficients-and-algebra-pullb/README.md)
 - [Framed square-zero extensions and Baer addition](framed-square-zero-extensions-and-baer-addition/README.md)
 - [Cotangent complexes from simplicial resolutions](resolution-cotangent/README.md)
+- [Jacobi–Zariski exactness at the base-changed differentials](jacobi-zariski-exactness-at-the-base-changed-dif/README.md)
