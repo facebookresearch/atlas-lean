@@ -21,13 +21,13 @@ open scoped BigOperators
 For the generator with coordinate flip rates $1/2$, the iterated gradient energy minus
 the gradient energy is one sixteenth of the sum of squared mixed differences over ordered
 pairs of distinct coordinates. Equality at an input requires and suffices that every one
-of those differences vanish there.
+of those differences vanish there. Only the cube Laplacian, as a sum of coordinate flip
+differences, comes from the source, with the opposite sign to this generator. The pointwise
+iterated carré-du-champ identity, its nonnegative off-diagonal remainder and the pointwise
+equality criterion are proved here.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 2.37, p. 51, gives the cube Laplacian as a sum of coordinate
-flip differences. For the Markov generator with the opposite sign, the pointwise iterated
-carré-du-champ identity, its nonnegative off-diagonal remainder and the pointwise equality
-criterion are proved here, not stated by the proposition. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Proposition 2.37, p. 51)][odonnell2021boolean]. -/
 theorem cube_bochner_remainder {n : ℕ} (f : BoolCube n → ℝ) (x : BoolCube n) :
     let D := fun (h : BoolCube n → ℝ) i z => h (flipCoord z i)-h z
     let L := fun h z => (∑ i,D h i z)/2
