@@ -14,7 +14,7 @@ open BooleanCube Finset
 open scoped BigOperators
 
 -- The first nontrivial convolution, two draws from the same density, squares the bias bound.
-example {n : ℕ} (φ : BoolCube n → ℝ) {ε : ℝ} (hε : 0 ≤ ε) (hn : ∀ x, 0 ≤ φ x)
+example {n : ℕ} (φ : BoolCube n → ℝ) {ε : ℝ} (hn : ∀ x, 0 ≤ φ x)
     (hm : (𝔼 x, φ x) = 1) (hb : ∀ S : Finset (Fin n), S ≠ ∅ → |boolFourierCoeff n φ S| ≤ ε)
     (S : Finset (Fin n)) (hne : S ≠ ∅) : |boolFourierCoeff n (boolConv φ φ) S| ≤ ε ^ 2 :=
-  (convolution_power_bias φ hε hn hm hb 1).2.2 S hne
+  (convolution_power_bias φ hn hm hb 1).2.2 S hne
