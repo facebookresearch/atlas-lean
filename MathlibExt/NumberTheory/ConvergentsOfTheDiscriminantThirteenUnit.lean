@@ -15,11 +15,17 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace SteinThirteen
+/-- The number $\alpha=(1+\sqrt{13})/2$. -/
 public noncomputable def alpha : ℝ := (1+Real.sqrt 13)/2
+/-- The number $\alpha+1$. -/
 public noncomputable def tail : ℝ := alpha+1
+/-- The map $(p,q)\mapsto(2p+3q,p+q)$ on pairs in a commutative ring. -/
 public def step {A : Type*} [CommRing A] (v : A × A) : A×A := (2 * v.1 + 3 * v.2, v.1 + v.2)
+/-- The quadratic form $p^2-pq-3q^2$ on pairs in a commutative ring. -/
 public def qnorm {A : Type*} [CommRing A] (v : A × A) := v.1 ^ 2 - v.1 * v.2 - 3 * v.2 ^ 2
+/-- `powers j` is the $j$-th iterate of `step` at $(1,0)$ over the integers. -/
 public def powers (j : ℕ) : ℤ×ℤ := step^[j] (1,0)
+/-- The recurrence $x_0=(1,0)$, $x_1=(2,1)$, $x_{j+2}=3x_{j+1}+x_j$, taken coordinatewise. -/
 public def dataQ : ℕ → ℤ×ℤ
   | 0 => (1,0)
   | 1 => (2,1)
@@ -65,10 +71,14 @@ private lemma surj (a b : ℤ) (ha : 0 < a) (hb : 0 ≤ b)
   refine ⟨j+1,?_⟩; rw [rec,hj]; ext <;> dsimp [step] <;> ring
 termination_by a.toNat
 decreasing_by omega
+/-- The modulus $2^{k+1}$ for `k : Fin 7`, that is, $2,4,\ldots,128$. -/
 @[expose] public def level (k : Fin 7) := 2^(k.val+1)
+/-- The period $3\cdot2^k$ for `k : Fin 7`. -/
 public def per (k : Fin 7) := 3*2^k.val
 private instance nonzero (k : Fin 7) : NeZero (level k) := ⟨by unfold level; positivity⟩
+/-- The ring `ZMod (level k)` of integers modulo $2^{k+1}$. -/
 public abbrev RingK (k : Fin 7) := ZMod (level k)
+/-- Reduction of an integer pair modulo `level k`. -/
 public def reduce (k : Fin 7) (v : ℤ × ℤ) : RingK k×RingK k := (v.1, v.2)
 private def powR (k : Fin 7) : ℕ → RingK k×RingK k
   | 0 => (1,0)
@@ -92,6 +102,8 @@ private lemma cycle (k : Fin 7) (j : ℕ) : powR k j=powR k (j%per k) := by
          _ = powR k (j%per k) := by conv_rhs => rw [e,Nat.add_mod_left]
 termination_by j
 decreasing_by omega
+/-- `at128 false j` is the $j$-th iterate of `step` at $(1,0)$ computed in `ZMod 128`, and
+`at128 true j` is its negative. -/
 public def at128 (neg : Bool) (j : Fin 192) : ZMod 128 × ZMod 128 := let v:=powR 6 j.val
   if neg then (-v.1,-v.2) else v
 private def row0 : List (ℕ×ℕ) := []
