@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -17,7 +18,6 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.List.FinRange
@@ -116,7 +116,9 @@ theorem isOrder_iff {N xs : List Bool} {n : ℕ} (hn : decodeNat N = n) :
       rw [List.count_eq_one_of_mem hnd ha]
       rfl
 
-private theorem all_order {n : ℕ} (σ : Equiv.Perm (Fin n))
+-- A check on every frame of `order σ` is a check at every index of `Fin n`. Shared with other
+-- consecutive-ones verifiers.
+theorem all_order {n : ℕ} (σ : Equiv.Perm (Fin n))
     (P : List Bool → List Bool → Bool) (c : List Bool) :
     allF P c (order σ) = true ↔ ∀ j : Fin n, P c (encodeNat j.val) = true := by
   simp only [allF, order, undelimitBlocks_flatten_delimit, List.all_eq_true,
@@ -126,7 +128,8 @@ private theorem all_order {n : ℕ} (σ : Equiv.Perm (Fin n))
     simpa using h (σ.symm j)
   · exact fun h j => h (σ j)
 
-private theorem at_order {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) :
+-- The frame of `order σ` at index `j` is `σ j`. Shared with other consecutive-ones verifiers.
+theorem at_order {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) :
     frameAt (encodeNat j.val) (order σ) = encodeNat (σ j).val := by
   rw [frameAt, order, undelimitBlocks_flatten_delimit]
   simp [decode_encodeNat, List.getD_eq_getElem?_getD]
@@ -305,8 +308,10 @@ private theorem polyVerify : IsPolyTime verify := by
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
     unframeBits_encode, verify, check]
 
-private theorem shape_iff {i : Instance} {N A K : List Bool} (hn : decodeNat N = i.1)
-    (ha : bitDecode A = some i.2.1) (hk : decodeNat K = i.2.2) :
+-- The input fields pass the shape test exactly for a well-formed instance. Shared with other
+-- consecutive-ones verifiers.
+theorem shape_iff {i : ConsecutiveOnesMatrixAugmentationInstance} {N A K : List Bool}
+    (hn : decodeNat N = i.1) (ha : bitDecode A = some i.2.1) (hk : decodeNat K = i.2.2) :
     (allF frameCountEq N A && decide (decodeNat [] < decodeNat K)) = true ↔ WellFormed i := by
   have he : allF frameCountEq N A = i.2.1.all fun a => decide (a.length = i.1) := by
     rw [allF_decode ha]
@@ -362,9 +367,10 @@ theorem length_order {n : ℕ} (σ : Equiv.Perm (Fin n)) :
   rw [List.forall_mem_ofFn_iff]
   exact fun j => (σ j).isLt
 
--- With at least one row, both dimensions and the number of cells are raw-input bounded.
-private theorem dimensions {i : Instance} {x : List Bool} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hm : i.2.1.length ≠ 0) :
+-- With at least one row, both dimensions and the number of cells are raw-input bounded. Shared
+-- with other consecutive-ones verifiers.
+theorem dimensions {i : ConsecutiveOnesMatrixAugmentationInstance} {x : List Bool}
+    (hx : bitDecode x = some i) (hw : WellFormed i) (hm : i.2.1.length ≠ 0) :
     i.2.1.length ≤ x.length ∧ i.1 ≤ x.length ∧ i.2.1.length * i.1 ≤ x.length := by
   obtain ⟨n, rows, k⟩ := i
   have hm' := decoded_middle_list_length_le hx
