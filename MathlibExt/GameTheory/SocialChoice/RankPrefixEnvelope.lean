@@ -60,22 +60,23 @@ authors' 13 December 2016 edition, §13.6, p. 222, gives the positional score ru
 The normalized convex representation and converse realization are proved here. -/
 theorem representation (n : ℕ) (h : ℕ → ℝ) :
     (∀ a : ℕ → ℝ, a 0=1 → a n=0 → (∀ j < n, a (j + 1) ≤ a j) →
-      (∑ j ∈ range n, (a j - a (j + 1)))=1 ∧
+      (∀ j < n, 0 ≤ a j - a (j + 1)) ∧ (∑ j ∈ range n, (a j - a (j + 1)))=1 ∧
         margin n h a = ∑ j ∈ range n, (a j - a (j + 1)) * pref h j) ∧
     ∀ w : ℕ → ℝ, (∀ j < n, 0 ≤ w j) → (∑ j ∈ range n, w j)=1 →
-      ∃ a : ℕ → ℝ, a 0=1 ∧ a n=0 ∧ (∀ j < n, a j - a (j + 1)=w j) ∧
-        margin n h a = ∑ j ∈ range n, w j * pref h j := by
+      ∃ a : ℕ → ℝ, a 0=1 ∧ a n=0 ∧ (∀ j < n, a (j + 1) ≤ a j) ∧
+        (∀ j < n, a j - a (j + 1)=w j) ∧ margin n h a = ∑ j ∈ range n, w j * pref h j := by
   have drops (a : ℕ → ℝ) (k : ℕ) : (∑ j ∈ range k, (a j - a (j + 1)))=a 0 - a k := by
     induction k with
     | zero => simp
     | succ k ih => rw [sum_range_succ, ih]; ring
   constructor
-  · intro a top bot monotone; exact ⟨by rw [drops, top, bot]; norm_num,
+  · intro a top bot monotone
+    exact ⟨fun j hj => sub_nonneg.mpr (monotone j hj), by rw [drops, top, bot]; norm_num,
       by rw [telescope, bot, zero_mul, zero_add]⟩
   · intro w nn mass; let a := fun j => 1-∑ i ∈ range j, w i
     have d (j) : a j - a (j + 1)=w j := by dsimp [a]; rw [sum_range_succ]; ring
     have bot : a n=0 := by dsimp [a]; rw [mass, sub_self]
-    refine ⟨a, by simp [a], bot, fun j _ => d j, ?_⟩
+    refine ⟨a, by simp [a], bot, fun j hj => by linarith [d j, nn j hj], fun j _ => d j, ?_⟩
     rw [telescope, bot, zero_mul, zero_add]; simp_rw [d]
 
 /-- **Sharp score envelope.** In an election with $n+1$ ranks, fix the real histogram
@@ -94,11 +95,11 @@ theorem attainable (n : ℕ) (h : ℕ → ℝ) (l u : ℕ) (hl : l < n) (hu : u 
     P = Set.Icc (pref h l) (pref h u) := by
   intro P; ext z; constructor
   · rintro ⟨a, top, bot, monotone, rfl⟩
-    obtain ⟨mass, eq⟩ := (representation n h).1 a top bot monotone
+    obtain ⟨nonneg, mass, eq⟩ := (representation n h).1 a top bot monotone
     have lo := sum_le_sum (s := range n) (fun j hj => mul_le_mul_of_nonneg_left
-      (extrema j (mem_range.mp hj)).1 (sub_nonneg.mpr (monotone j (mem_range.mp hj))))
+      (extrema j (mem_range.mp hj)).1 (nonneg j (mem_range.mp hj)))
     have hi := sum_le_sum (s := range n) (fun j hj => mul_le_mul_of_nonneg_left
-      (extrema j (mem_range.mp hj)).2 (sub_nonneg.mpr (monotone j (mem_range.mp hj))))
+      (extrema j (mem_range.mp hj)).2 (nonneg j (mem_range.mp hj)))
     rw [← sum_mul, mass, one_mul] at lo hi; rw [eq]; exact ⟨lo, hi⟩
   · rintro ⟨low, high⟩
     let L := pref h l; let H := pref h u
@@ -114,8 +115,8 @@ theorem attainable (n : ℕ) (h : ℕ → ℝ) (l u : ℕ) (hl : l < n) (hu : u 
     let w := fun j : ℕ => (if j=l then t else 0) + (if j=u then 1 - t else 0)
     have pos (j) : 0 ≤ w j := by dsimp [w]; split_ifs <;> linarith [ht.1, ht.2]
     have mass : (∑ j ∈ range n, w j)=1 := by simp [w, sum_add_distrib, hl, hu]
-    obtain ⟨a, top, bot, d, val⟩ := (representation n h).2 w (fun j _ => pos j) mass
-    refine ⟨a, top, bot, fun j hj => by linarith [d j hj, pos j], ?_⟩
+    obtain ⟨a, top, bot, mono, _, val⟩ := (representation n h).2 w (fun j _ => pos j) mass
+    refine ⟨a, top, bot, mono, ?_⟩
     rw [val]; simp [w, add_mul, sum_add_distrib, sum_ite_eq', hl, hu, ite_mul] at *; linarith
 
 end MathlibExt.GameTheory.RankPrefixEnvelope
