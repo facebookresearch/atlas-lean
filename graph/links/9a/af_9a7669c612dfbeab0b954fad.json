@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/straight-walk/sw-horiz-seg-mem-support.md"}], "id": "af_9a7669c612dfbeab0b954fad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sw_horizSeg_mem_support"}}]}

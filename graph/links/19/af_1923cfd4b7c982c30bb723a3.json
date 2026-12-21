@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/is-regular-of-degree-iff.md"}], "id": "af_1923cfd4b7c982c30bb723a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.isRegularOfDegree_iff"}}]}

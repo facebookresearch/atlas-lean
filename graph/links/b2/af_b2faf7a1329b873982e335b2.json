@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cost-function/cost-fn-smul.md"}], "id": "af_b2faf7a1329b873982e335b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.costFn_smul"}}]}

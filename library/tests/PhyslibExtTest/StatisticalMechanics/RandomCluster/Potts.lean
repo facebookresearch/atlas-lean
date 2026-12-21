@@ -81,7 +81,7 @@ example (J : ℝ) (σ : Fin 2 → Fin 3) : pottsProb (⊤ : SimpleGraph (Fin 2))
 
 -- `pottsProb` is positive and sums to one (here `q = 2`, `β = 1`, `J = 1`).
 example (σ : Fin 2 → Fin 2) : 0 < pottsProb (⊤ : SimpleGraph (Fin 2)) 2 1 1 σ :=
-  pottsProb_pos _ 2 1 1 σ
+  div_pos (Real.exp_pos _) (pottsZ_pos _ 2 1 1)
 
 -- The Gibbs probabilities are normalized.
 example : ∑ σ : Fin 2 → Fin 2, pottsProb (⊤ : SimpleGraph (Fin 2)) 2 1 1 σ = 1 :=

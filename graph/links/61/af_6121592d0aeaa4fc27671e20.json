@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/rounded-product.md"}], "id": "af_6121592d0aeaa4fc27671e20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.TwoComplementFIR.roundedProduct"}}]}

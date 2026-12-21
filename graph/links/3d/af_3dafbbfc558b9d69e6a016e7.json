@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/crystalline-prismatic-cohomology/de-rham-fp.md"}], "id": "af_3dafbbfc558b9d69e6a016e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CrystallinePrismaticCohomology.deRhamFp"}}]}

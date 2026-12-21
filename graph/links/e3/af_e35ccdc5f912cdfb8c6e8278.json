@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/eigenanalysis-of-population-structure/fitted-variance.md"}], "id": "af_e35ccdc5f912cdfb8c6e8278", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Wishart.fittedVariance"}}]}

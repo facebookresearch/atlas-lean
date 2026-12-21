@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/fast-van-der-waerden-game/maker-wins-within-of-no-draw.md"}], "id": "af_3af01bee93819367b43d41de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FastVanDerWaerdenGame.makerWinsWithin_of_no_draw"}}]}

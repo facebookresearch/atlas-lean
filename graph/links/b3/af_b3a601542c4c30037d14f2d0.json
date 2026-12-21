@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/contact-and-tribology/contact-and-lubrication/is-admissible-contact-2.md"}], "id": "af_b3a601542c4c30037d14f2d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.ContactAndLubrication.IsCoulombTraction.isAdmissibleContact"}}]}

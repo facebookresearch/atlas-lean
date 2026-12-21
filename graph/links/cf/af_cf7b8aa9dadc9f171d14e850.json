@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/horn-step.md"}], "id": "af_cf7b8aa9dadc9f171d14e850", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.hornStep"}}]}

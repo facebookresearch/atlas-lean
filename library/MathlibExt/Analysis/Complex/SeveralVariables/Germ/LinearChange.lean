@@ -78,8 +78,8 @@ theorem comapFun_ofAnalyticAt (L : (Fin m → ℂ) →L[ℂ] (Fin n → ℂ)) (f
     (hf : AnalyticAt ℂ f 0) :
     comapFun L (ofAnalyticAt f hf) =
       ofAnalyticAt (f ∘ L) (analyticAt_comp_continuousLinearMap hf L) :=
-  (ofAnalyticAt_eq_ofAnalyticAt_iff _ _).2
-    ((analyticRep_ofAnalyticAt f hf).comp_tendsto (tendsto_continuousLinearMap L))
+  Subtype.ext (Filter.Germ.coe_eq.2
+    ((analyticRep_ofAnalyticAt f hf).comp_tendsto (tendsto_continuousLinearMap L)))
 
 /-- Composition with a continuous linear map `L : ℂᵐ → ℂⁿ`, as a ring homomorphism
 `𝒪_{ℂⁿ,0} → 𝒪_{ℂᵐ,0}`. -/

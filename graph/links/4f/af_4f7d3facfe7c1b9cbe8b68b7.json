@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/cofree-complexes-and-limits-of-complexes/colimit-d-eq-zero.md"}], "id": "af_4f7d3facfe7c1b9cbe8b68b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.colimit_d_eq_zero"}}]}

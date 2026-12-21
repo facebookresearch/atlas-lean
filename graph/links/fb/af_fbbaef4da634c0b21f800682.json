@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/one-shot-grim-iff-le.md"}], "id": "af_fbbaef4da634c0b21f800682", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GrimTriggerEquilibrium.oneShot_grim_iff_le"}}]}

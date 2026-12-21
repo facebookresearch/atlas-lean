@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/compact-support/compact-support-inclusion-inner.md"}], "id": "af_870a1e266f141af5e1f90c54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.HaarL2.compactSupportInclusion_inner"}}]}

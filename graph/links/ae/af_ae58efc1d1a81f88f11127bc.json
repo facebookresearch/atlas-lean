@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/planar-first-passage/passage-time-le-walk-cost.md"}], "id": "af_ae58efc1d1a81f88f11127bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PlanarFirstPassage.passageTime_le_walkCost"}}]}

@@ -22,7 +22,7 @@ The exponent of $B$ is negative. Equality corresponds to a double root on $(0,\i
 ## Proof depends on
 
 - [Which positive roots can a sum of real powers have?](positive-root-multiset.md), for the repeated-root construction in the proof of Proposition 1 (§3), as used in §4. Here the coefficients are given; the existence of some coefficients with the same signs is not itself the positivity test.
-- [Iterated derivatives of complex powers at nonzero reals](../../../../Analysis/asymptotic-analysis/asymptotic-expansions-of-power-sums/ch7-entry1-iterated-deriv-cpow.md), for the value and first-derivative conditions at a double root $u>0$. The computation after Proposition 2, p. 5, writes these conditions as $A u^\alpha=B u^\beta=C u^\gamma$.
+- [Iterated derivatives of complex powers at nonzero reals](../../../../Analysis/asymptotic-analysis/asymptotic-expansions-of-series-and-integrals/asymptotic-expansions-of-power-sums/ch7-entry1-iterated-deriv-cpow.md), for the value and first-derivative conditions at a double root $u>0$. The computation after Proposition 2, p. 5, writes these conditions as $A u^\alpha=B u^\beta=C u^\gamma$.
 - [Real power with a product exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-mul.md), for eliminating $u$ from those equalities to obtain the threshold product in §4, p. 5.
 - Monotonicity in $b$ (see PR Notes), using `Real.strictAntiOn_rpow_Ioi_of_exponent_neg`: the product increases strictly with $b$, so the strict inequality selects the positive side.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-darts-orbit/exit-dart-same-orbit-of-far.md"}], "id": "af_0b1001b425e4badd40c4fe2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.exitDart_sameOrbit_of_far"}}]}

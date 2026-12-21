@@ -124,11 +124,13 @@ radius of the transmitting compartments `(E, I, A)` at disease-free susceptibili
 The ratio is less than one exactly when the frozen linearization `F - V` is Hurwitz,
 the linear decline threshold for this subsystem.
 
-The contact and diagnosis-delay intervention formulas are hypotheses, with `cb < c₀` and
-`δI₀ < δIf`. The parameters satisfy `β ∈ [0, 1]`, `q ∈ [0, 1)`, `θ ≥ 0`, `ϱ ∈ [0, 1]`,
-`σ > 0`, `α ≥ 0`, `γI > 0` and `γA > 0`, with `S₀ ≥ 0`, `0 ≤ c t` and `0 < δI t` for
-`t ≥ 0`. The pointwise result needs no sign assumptions on the intervention speeds `r₁`
-and `r₂`. Quarantine and hospital compartments do not transmit in this model.
+The theorem requires only arbitrary time-varying rate functions `c, δI : ℝ → ℝ` satisfying
+`0 ≤ c t` and `0 < δI t` for every `t ≥ 0`, together with `β ∈ [0, 1]`, `q ∈ [0, 1)`, `θ ≥ 0`,
+`ϱ ∈ [0, 1]`, `σ > 0`, `α ≥ 0`, `γI > 0`, `γA > 0`, and `S₀ ≥ 0`; for every `t ≥ 0`, `Rd t`
+equals the spectral radius of the frozen next-generation matrix and `Rd t < 1` iff the frozen
+linearization `F - V` is Hurwitz. The source's exponential intervention laws for `c` and `δI` are
+a special case, not hypotheses of the theorem. Quarantine and hospital compartments do not
+transmit in this model.
 
 Source: B. Tang, N. L. Bragazzi, Q. Li, S. Tang, Y. Xiao and J. Wu,
 "An updated estimation of the risk of transmission of the novel coronavirus
@@ -136,16 +138,12 @@ Source: B. Tang, N. L. Bragazzi, Q. Li, S. Tang, Y. Xiao and J. Wu,
 "Time-dependent dynamic model", https://doi.org/10.1016/j.idm.2020.02.001,
 PMCID PMC7029158. -/
 public theorem effectiveDailyReproductionRatio
-    (β q θ ϱ σ α γI γA c₀ cb r₁ r₂ δI₀ δIf S₀ : ℝ)
+    (β q θ ϱ σ α γI γA S₀ : ℝ)
     (c δI : ℝ → ℝ)
     (hβ : β ∈ Set.Icc 0 1) (hq : q ∈ Set.Ico 0 1)
     (hθ : 0 ≤ θ) (hϱ : ϱ ∈ Set.Icc 0 1)
     (hσ : 0 < σ) (hα : 0 ≤ α) (hγI : 0 < γI) (hγA : 0 < γA)
-    (hS₀ : 0 ≤ S₀) (hfloor : cb < c₀) (hdiagnosisIncrease : δI₀ < δIf)
-    (hcontact : ∀ t : ℝ, 0 ≤ t →
-      c t = (c₀ - cb) * Real.exp (-r₁ * t) + cb)
-    (hdiagnosisDelay : ∀ t : ℝ, 0 ≤ t →
-      (δI t)⁻¹ = (δI₀⁻¹ - δIf⁻¹) * Real.exp (-r₂ * t) + δIf⁻¹)
+    (hS₀ : 0 ≤ S₀)
     (hcontactNonneg : ∀ t : ℝ, 0 ≤ t → 0 ≤ c t)
     (hdiagnosisPos : ∀ t : ℝ, 0 ≤ t → 0 < δI t) :
     let Rd : ℝ → ℝ := fun t =>
@@ -163,10 +161,6 @@ public theorem effectiveDailyReproductionRatio
       R0 (F t) (V t) = Rd t ∧
         (Rd t < 1 ↔ (F t - V t).IsHurwitz)
     := by
-  have _ := hfloor
-  have _ := hdiagnosisIncrease
-  have _ := hcontact
-  have _ := hdiagnosisDelay
   dsimp only
   intro t ht
   let b := β * c t * (1 - q) * S₀

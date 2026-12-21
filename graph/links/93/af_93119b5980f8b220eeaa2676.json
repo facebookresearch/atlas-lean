@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/incorrectness-logic/free-vars.md"}], "id": "af_93119b5980f8b220eeaa2676", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IncorrectnessLogic.Expr.freeVars"}}]}

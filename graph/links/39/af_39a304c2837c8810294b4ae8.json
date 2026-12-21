@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/ordered-copies-and-edits-of-square-binary-matric/removal-pattern.md"}], "id": "af_39a304c2837c8810294b4ae8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrderedBinaryMatrix.removalPattern"}}]}

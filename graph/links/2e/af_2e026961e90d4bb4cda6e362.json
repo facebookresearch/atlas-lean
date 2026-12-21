@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/joint-law.md"}], "id": "af_2e026961e90d4bb4cda6e362", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Measurement.ContinuousLatentTrait.jointLaw"}}]}

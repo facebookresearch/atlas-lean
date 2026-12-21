@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/fuelled-interpreter-for-imp/exec-seq-some.md"}], "id": "af_a1a1994bf24a15381ac80a8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.exec_seq_some"}}]}

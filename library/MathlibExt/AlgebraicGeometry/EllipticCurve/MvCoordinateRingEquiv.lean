@@ -46,21 +46,16 @@ noncomputable def mvCoordinateRingEquiv (W : WeierstrassCurve F) :
   Ideal.quotientEquivAlg _ _ (Polynomial.Bivariate.equivMvPolynomial F).symm
     W.span_polynomial_eq_map
 
-theorem mvCoordinateRingEquiv_mvMk (W : WeierstrassCurve F) (p : MvPolynomial (Fin 2) F) :
-    W.mvCoordinateRingEquiv (W.mvMk p) =
-      AdjoinRoot.mk W.toAffine.polynomial ((Polynomial.Bivariate.equivMvPolynomial F).symm p) :=
-  Ideal.quotientEquivAlg_mk _ _ _ p
-
 /-- The isomorphism sends `x̄` to `X̄` and `ȳ` to `Ȳ`. -/
 theorem mvCoordinateRingEquiv_X (W : WeierstrassCurve F) :
     W.mvCoordinateRingEquiv (W.mvMk (X 0)) =
         AdjoinRoot.mk W.toAffine.polynomial (Polynomial.C Polynomial.X) ∧
       W.mvCoordinateRingEquiv (W.mvMk (X 1)) =
-        AdjoinRoot.mk W.toAffine.polynomial Polynomial.X := by
-  rw [mvCoordinateRingEquiv_mvMk, mvCoordinateRingEquiv_mvMk,
-    Polynomial.Bivariate.equivMvPolynomial_symm_X_0,
-    Polynomial.Bivariate.equivMvPolynomial_symm_X_1]
-  exact ⟨rfl, rfl⟩
+        AdjoinRoot.mk W.toAffine.polynomial Polynomial.X :=
+  ⟨(Ideal.quotientEquivAlg_mk _ _ _ (X 0)).trans
+      (congrArg (AdjoinRoot.mk _) Polynomial.Bivariate.equivMvPolynomial_symm_X_0),
+    (Ideal.quotientEquivAlg_mk _ _ _ (X 1)).trans
+      (congrArg (AdjoinRoot.mk _) Polynomial.Bivariate.equivMvPolynomial_symm_X_1)⟩
 
 /-- The inverse isomorphism is induced by `WeierstrassCurve.toMvCoordinateRing`:
 it sends the class of `p ∈ F[X][Y]` to `p(x̄, ȳ)`. -/
@@ -70,6 +65,7 @@ theorem mvCoordinateRingEquiv_symm_mk (W : WeierstrassCurve F) (p : F[X][Y]) :
   apply W.mvCoordinateRingEquiv.injective
   rw [AlgEquiv.apply_symm_apply]
   change _ = W.mvCoordinateRingEquiv (W.mvMk (Polynomial.Bivariate.equivMvPolynomial F p))
-  rw [mvCoordinateRingEquiv_mvMk, AlgEquiv.symm_apply_apply]
+  exact ((Ideal.quotientEquivAlg_mk _ _ _ _).trans
+    (congrArg (AdjoinRoot.mk _) (AlgEquiv.symm_apply_apply _ p))).symm
 
 end WeierstrassCurve

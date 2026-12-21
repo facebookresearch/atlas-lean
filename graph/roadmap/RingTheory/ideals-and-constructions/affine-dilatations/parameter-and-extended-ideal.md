@@ -11,16 +11,16 @@ The regularity in the first assertion is in $B$; it is not a hypothesis about $a
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Affine dilatation ring](ring.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
-- [Induced map on localizations away from an element](../localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md)
+- [Induced map on localizations away from an element](../localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md)
 
 ## Proof depends on
 
 - [Fractions representing elements of an affine blowup chart](chart-fractions.md)
 - [The fraction g / a in an affine dilatation ring](div-elem.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
 ## Sources

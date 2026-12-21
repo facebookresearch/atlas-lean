@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/is-simplex-iff.md"}], "id": "af_0a6b201f25337024e45a9ead", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.isSimplex_iff"}}]}

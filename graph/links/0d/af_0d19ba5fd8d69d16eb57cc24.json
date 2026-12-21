@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/weighted-negative-cyclic-diagrams/projection.md"}], "id": "af_0d19ba5fd8d69d16eb57cc24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams.NegativeCyclicDiagram.projection"}}]}

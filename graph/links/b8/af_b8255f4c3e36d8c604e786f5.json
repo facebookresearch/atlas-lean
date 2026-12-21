@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/response-coefficient.md"}], "id": "af_b8255f4c3e36d8c604e786f5", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.responseCoefficient"}}]}

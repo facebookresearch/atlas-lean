@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/skat-variance-component-test/ae-dot-product-sub-eq-zero.md"}], "id": "af_602da1c4aee608bb03bba7ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKAT.ae_dotProduct_sub_eq_zero"}}]}

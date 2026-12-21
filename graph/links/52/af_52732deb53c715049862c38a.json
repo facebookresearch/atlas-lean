@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/futures-margin-accounts/futures-margin-gain-eq.md"}], "id": "af_52732deb53c715049862c38a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.FuturesMarginAccount.futuresMarginGain_eq"}}]}

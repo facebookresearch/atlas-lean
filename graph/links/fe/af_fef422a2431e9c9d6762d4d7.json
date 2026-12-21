@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/knill-laflamme-conditions/is-correctable.md"}], "id": "af_fef422a2431e9c9d6762d4d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.KnillLaflamme.IsCorrectable"}}]}

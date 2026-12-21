@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/chi-square-lrtrejects.md"}], "id": "af_e971634df24a1a6fd2994479", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.NestedMixtureLRT.ChiSquareLRTRejects"}}]}

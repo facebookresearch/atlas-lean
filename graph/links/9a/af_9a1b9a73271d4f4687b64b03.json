@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-kresilient-one-cost-iff-is-nash.md"}], "id": "af_9a1b9a73271d4f4687b64b03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isKResilient_one_cost_iff_isNash"}}]}

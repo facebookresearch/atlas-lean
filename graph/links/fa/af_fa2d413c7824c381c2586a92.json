@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/feedback-even-kernel/kernel-reply.md"}], "id": "af_fa2d413c7824c381c2586a92", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FeedbackEvenKernel.kernel_reply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dual-certificates-for-ac-optimal-power-flow/constraint-index.md"}], "id": "af_994f0a632a86ec651f9ff8ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACVoltageCertificate.constraintIndex"}}]}

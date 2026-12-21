@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/i-projections/pythagorean-inequality-for-i-projections.md"}], "id": "af_e038df36afef95b923e0826a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.IProjection.support_and_pythagorean"}}]}

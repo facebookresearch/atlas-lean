@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/interface-connected-singleton/ifc-arc-to-inner-corner.md"}], "id": "af_32300b9db6f3b934271393b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ifc_arc_to_innerCorner"}}]}

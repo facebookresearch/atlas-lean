@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/alpha-beta-pruning/alpha-beta-le-of-minimax-le.md"}], "id": "af_9704ac04b04a1e35b12b3ecc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AlphaBeta.alphaBeta_le_of_minimax_le"}}]}

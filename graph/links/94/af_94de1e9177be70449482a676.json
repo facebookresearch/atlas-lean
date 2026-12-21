@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/graph-coord.md"}], "id": "af_94de1e9177be70449482a676", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RealGrassmannian.graphCoord"}}]}

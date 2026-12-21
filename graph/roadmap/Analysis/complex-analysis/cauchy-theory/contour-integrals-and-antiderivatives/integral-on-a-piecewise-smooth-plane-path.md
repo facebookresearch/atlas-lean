@@ -20,7 +20,7 @@ Each integral on the right integrates the real and imaginary parts separately.
 ## Related topics
 
 - [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md): the circle specialization.
-- [Line integral along a path](../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/path-integral.md): a different construction for a differential with a primitive along the path.
+- [Line integral along a path](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/path-integral.md): a different construction for a differential with a primitive along the path.
 
 ## Sources
 

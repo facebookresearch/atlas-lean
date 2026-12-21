@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic-of-forall-dist-le.md"}], "id": "af_cf41972dab8ff218e13691a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.isDeltaHyperbolic_of_forall_dist_le"}}]}

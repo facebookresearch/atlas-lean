@@ -27,8 +27,8 @@ where $D_{F^*}$ is the Bregman divergence built from the conjugate $F^*$ on $D^*
 
 - [Regret of online mirror descent with a Legendre function](regret-of-online-mirror-descent-with-a-legendre-function.md)
 - [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)
-- [Taking out what is known](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md)
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
+- [Taking out what is known](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md)
+- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
 
 ## Sources
 

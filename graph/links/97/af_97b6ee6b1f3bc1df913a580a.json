@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/counting-solutions-of-congruences/card-filter-sum-mul-eq-mul-val.md"}], "id": "af_97b6ee6b1f3bc1df913a580a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZMod.card_filter_sum_mul_eq_mul_val"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/nonnegative-support-of-under-category-cokernels/under-cokernel-nonnegative-property.md"}], "id": "af_21db0381317d8918a4d84c95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.underCokernelNonnegativeProperty"}}]}

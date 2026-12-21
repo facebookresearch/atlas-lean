@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/list-path-product-nonneg.md"}], "id": "af_57d27bd6e58775b354bdb63a", "object": [{"location": {"declaration": "StochasticMatrix.listPathProduct_nonneg"}}]}

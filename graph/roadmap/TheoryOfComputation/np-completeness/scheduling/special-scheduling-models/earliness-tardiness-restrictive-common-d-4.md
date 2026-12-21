@@ -16,7 +16,7 @@ The proof has two independent parts: [EARLINESS-TARDINESS WITH A RESTRICTIVE COM
 - [EARLINESS-TARDINESS WITH A RESTRICTIVE COMMON DUE DATE belongs to NP](earliness-tardiness-restrictive-common-d-4-2.md)
 - [SAT reduces to EARLINESS-TARDINESS WITH A RESTRICTIVE COMMON DUE DATE](sat-dec-poly-many-one-red-earliness-tard.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

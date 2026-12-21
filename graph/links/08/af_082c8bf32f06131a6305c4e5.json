@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/furthest-in-future-caching/request-mem-of-tr.md"}], "id": "af_082c8bf32f06131a6305c4e5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OfflineCaching.request_mem_of_tr"}}]}

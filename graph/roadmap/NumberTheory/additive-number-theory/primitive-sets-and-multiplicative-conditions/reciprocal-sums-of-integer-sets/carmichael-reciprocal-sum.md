@@ -12,7 +12,7 @@ once, not once per Fermat-test base.
 
 ## Depends on
 
-- [Carmichael numbers](../../../primes-primality/primality-tests-pseudoprimes/carmichael-numbers/is-carmichael-number.md).
+- [Carmichael numbers](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/carmichael-numbers/is-carmichael-number.md).
 
 ## Proof depends on
 

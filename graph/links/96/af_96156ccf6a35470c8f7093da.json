@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/real-distributions-on-a-finite-type-from-weight/normalize-weights.md"}], "id": "af_96156ccf6a35470c8f7093da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Convexity.StdSimplex.normalizeWeights"}}]}

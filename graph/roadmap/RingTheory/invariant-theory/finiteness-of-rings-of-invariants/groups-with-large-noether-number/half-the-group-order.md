@@ -15,7 +15,7 @@ Here $C_r$ denotes a cyclic group of order $r$, $A_4$ the alternating group on f
 
 ## Depends on
 
-- [Field](../../../../Algebra/rings-and-fields/field.md) and [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md), for generation over the fixed coefficient field.
+- [Field](../../../../Algebra/rings-and-fields/field.md) and [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md), for generation over the fixed coefficient field.
 - [Undergraduate ring theory: a reading guide](../../../commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of $F$ in the condition on $|G|$.
 - [Semisimple representation](../../../../RepresentationTheory/representations-of-groups/semisimple-representations/semisimple-representation.md), for the underlying definition of a group representation $G\to\mathrm{GL}(V)$ over $F$; no semisimplicity hypothesis is imposed on $V$ here.
 - [Fixed points of an action](../../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md), applied to the induced action on $F[V]$: the elements of $F[V]^G$ are the polynomials fixed by every $g\in G$.

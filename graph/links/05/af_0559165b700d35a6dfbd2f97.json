@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/radial-variation-of-bounded-analytic-functions/radial.md"}], "id": "af_0559165b700d35a6dfbd2f97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BoundedAnalyticInfiniteRadialLengthWanted.radial"}}]}

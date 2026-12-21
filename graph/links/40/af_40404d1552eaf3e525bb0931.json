@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/searching-for-irreducible-polynomials-over-gf-2/find-irreducible-modulus-minimal.md"}], "id": "af_40404d1552eaf3e525bb0931", "object": [{"location": {"declaration": "BitVec.findIrreducibleModulus_minimal"}}]}

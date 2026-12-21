@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/delete-min-eq-none-iff.md"}], "id": "af_4c1fc0d025fe121d2aebd751", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialHeap.deleteMin_eq_none_iff"}}]}

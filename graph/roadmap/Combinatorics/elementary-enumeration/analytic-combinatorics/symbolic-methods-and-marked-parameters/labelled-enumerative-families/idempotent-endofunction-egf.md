@@ -14,7 +14,7 @@ The empty function gives $i_0=1$.
 ## Proof depends on
 
 - [Exponential generating function for labelled sets](../labelled-symbolic-method/labelled-set-egf.md)
-- [Product rule for exponential generating functions](../../../../../GraphTheory/directed-graphs/tournaments-and-score-sequences/enumeration-by-circular-triads/egf-mul.md)
+- [Product rule for exponential generating functions](../../../../../GraphTheory/directed-graphs/tournaments/tournaments-and-score-sequences/enumeration-by-circular-triads/egf-mul.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/ones-complement-sum/update-checksum-legacy-vs-checksum.md"}], "id": "af_7368c32f65bbe8c5440a801b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OnesComplement.updateChecksumLegacy_vs_checksum"}}]}
