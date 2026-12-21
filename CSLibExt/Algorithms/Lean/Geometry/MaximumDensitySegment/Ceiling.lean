@@ -26,7 +26,7 @@ public section
 namespace Cslib.Algorithms.Lean.MaximumDensitySegment
 
 private def adjusted (t : ℚ) (p : Point) := p.y-t*p.x
-private instance (L U : ℚ) (r p : Point) : Decidable (Eligible L U r p) :=
+private instance instDecidableEligible (L U : ℚ) (r p : Point) : Decidable (Eligible L U r p) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
 /-- **Check a global upper density bound with adjusted prefix heights.** For every right

@@ -32,7 +32,7 @@ for the Maximum-Density Segment Problem*, arXiv:cs/0311020v1 (2003), [§1, p.
 1](https://arxiv.org/pdf/cs/0311020v1#page=1). -/
 @[expose] def Eligible (L U : ℚ) (r p : Point) := 0 < r.x-p.x ∧ L ≤ r.x-p.x ∧ r.x-p.x ≤ U
 
-private instance (L U : ℚ) (r p : Point) : Decidable (Eligible L U r p) :=
+private instance instDecidableEligible (L U : ℚ) (r p : Point) : Decidable (Eligible L U r p) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
 /-- **A range index of labeled starts.** Internal nodes keep a bounding interval and a

@@ -37,7 +37,7 @@ on prefix sums and density. -/
 private def popMiddle (a b c : Point) := a.x < b.x ∧ b.x < c.x ∧
   (c.y-b.y)*(b.x-a.x) ≤ (b.y-a.y)*(c.x-b.x)
 
-private instance (a b c : Point) : Decidable (popMiddle a b c) :=
+private instance instDecidablePopMiddle (a b c : Point) : Decidable (popMiddle a b c) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
 private theorem bypass {a b c r : Point} (turn : popMiddle a b c) (late : c.x < r.x) :
