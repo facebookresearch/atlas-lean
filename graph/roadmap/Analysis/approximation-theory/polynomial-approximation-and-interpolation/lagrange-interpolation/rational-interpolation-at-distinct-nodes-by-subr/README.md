@@ -3,6 +3,7 @@
 Given values at distinct elements of a field, a bound on the numerator and denominator degrees can force uniqueness without guaranteeing existence. The denominator must not vanish at a node. The articles below describe the algebraic test for existence and give an explicit formula from the node values.
 
 - [Uniqueness of a bounded-degree rational interpolant](uniqueness-at-distinct-nodes.md)
+- [The Euclidean criterion for rational interpolation at distinct nodes](euclidean-criterion-for-rational-interpolation.md)
 - [Reconstructing a rational interpolant from a subresultant](subresultant-reconstruction.md)
 - [Subset sums for the numerator and denominator of a rational interpolant](subset-sum-formulas.md)
 
