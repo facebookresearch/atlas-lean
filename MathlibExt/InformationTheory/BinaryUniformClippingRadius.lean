@@ -76,12 +76,17 @@ private theorem clipped_peak {a b : ℝ} (pa : 0 < a) (ab : a < b) :
     exact right ⟨le_rfl,kb⟩ ⟨h.le,hx.2⟩ h
 
 /-- **The optimal clipping radius for a binary signal in uniform noise.**
-An equiprobable sign shifts a uniform observation by $\pm(B-A)/2$; the noise half-width is
-$(A+B)/2$, where $0<A<B$. Estimate the sign by multiplying the observation clipped to $[-t,t]$
-by a freely chosen real gain. Radii beyond $B$ act exactly as $B$, so take $0<t\le B$. With
-quadratic loss the unique optimal radius is $k=\min(2A,B)$. The unique gain there is the
-sign–clipped-observation cross moment divided by the clipped second moment. In particular
-clipping strictly inside the support is optimal precisely when $2A<B$.
+For $0<a<b$ and $0<t\le b$ let $c(t)=(b-a)t$ and $d(t)=(a+b)t^2-4t^3/3$ when $t<a$, and
+$c(t)=bt-t^2/2-a^2/2$ and $d(t)=bt^2-2t^3/3+a^3/3$ otherwise. Put
+$\mathrm{loss}(t,g)=a+b-2g\,c(t)+g^2d(t)$ and $k=\min(2a,b)$. Over $0<t\le b$ and real $g$,
+the pair $(k,c(k)/d(k))$ minimizes the loss, and it is the only minimizer. In particular the
+optimal radius is strictly below $b$ precisely when $2a<b$.
+
+Reading, not proved here: an equiprobable sign shifts a uniform observation by $\pm(b-a)/2$,
+with noise half-width $(a+b)/2$, and the sign is estimated by $g$ times the observation clipped
+to $[-t,t]$. Then $\mathrm{loss}$ is read as $(a+b)$ times the mean squared error, and $c,d$ as
+$(a+b)$ times the cross moment of the sign with the clipped observation and the clipped second
+moment. These moment identities are not formalized here.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §2.4, p. 29, for additive noise independent of the input.
