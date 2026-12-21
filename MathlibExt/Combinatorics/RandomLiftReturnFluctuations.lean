@@ -29,13 +29,16 @@ open Finset
 variable {E W : Type*} [Fintype E] [DecidableEq E] [Fintype W]
 
 /-- **Sheet sign of an odd-edge support.** Use one sign bit per edge label, even if
-the walk traverses that edge repeatedly or backwards. Signs multiply along the walk, so
-a label used an even number of times drops out. The empty support always has sign one.
+the walk traverses that edge repeatedly or backwards: the bit `true` contributes $-1$ (switch
+sheets) and `false` contributes $+1$ (stay). The sign of a support is the product over its
+labels, so a label used an even number of times drops out. The empty support always has sign
+one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walks on graphs, pp. 35–36; §3.5.1, parity labels, pp. 62–63. Vadhan constructs signs
-from parities of independent bits. Here the bits belong to edges of a two-sheet lift and the
-supports come from walk multiplicities. -/
+§2.4.2, walks on graphs, pp. 35–36; §3.5.1, Construction 3.18 and Proposition 3.19, pp. 62–63.
+Vadhan constructs XOR bits of independent bits, proves their pairwise independence, and
+discusses walks on graphs. The sign encoding of edge bits and the two-sheet lift calculation are
+introduced here. -/
 def sign (u : Finset E) (s : E → Bool) : ℝ := ∏ e ∈ u,if s e then (-1:ℝ) else 1
 
 private theorem ortho (u v : Finset E) :
