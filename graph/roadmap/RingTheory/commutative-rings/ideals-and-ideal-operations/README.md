@@ -13,5 +13,6 @@ Ideals and the ideals they generate, sums, products, intersections and colon ide
 - [Products and powers of ideals](products-and-powers-of-ideals/README.md)
 - [Calculating colon ideals](colon-ideals-and-ideal-quotients/README.md)
 - [Ideal of a ring](ideal.md)
+- [Ideals, generation and lattice operations](ideals-generation-and-lattice-operations/README.md)
 - [Quotient ring of a commutative ring by an ideal](quotient-ring.md)
 - [The map of quotient rings induced by a ring homomorphism](induced-map-of-quotient-rings.md)
