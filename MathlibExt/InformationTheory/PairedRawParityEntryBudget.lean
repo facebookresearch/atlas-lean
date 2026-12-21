@@ -40,16 +40,18 @@ private theorem ordered_sum_steps (f : ℕ → ℝ) {i j : ℕ} (h : i ≤ j)
         (adj j (by omega) (by omega))
 
 /-- **When parity first earns a slot in a paired-raw transmission budget.**
-Each of $m>0$ slots sends either both raw bits once or their XOR once. Erasures act independently,
-with probability $q$ on each raw bit and $r$ on parity, where $0<r<q<1$. For $k$ parity slots,
-write $F(k)$ for the probability that the two bits cannot both be recovered. Local comparisons
-with the feasible adjacent allocations characterize every global minimizer. In particular zero
-parity slots minimize failure exactly when $q^{m-1}(1-2r+q^2)\ge2(q-r)$. At equality precisely
-zero and one parity slot minimize failure; at strict inequality zero is the unique minimizer.
+Let $0<r<q<1$ and $m=n+1$, and for $k\le m$ put $u=q^{m-k}$ and $F(k)=u^2+2u(1-u)r^k$. Local
+comparisons with the feasible adjacent values characterize every minimizer of $F$ on
+$\{0,\dots,m\}$. In particular $0$ is a minimizer exactly when $q^{m-1}(1-2r+q^2)\ge2(q-r)$. At
+equality the minimizers are exactly $0$ and $1$; at strict inequality $0$ is the unique
+minimizer. Read probabilistically, each of $m$ slots sends either both raw bits once or their
+XOR once, erasures are independent with probability $q$ on each raw bit and $r$ on parity, and
+$F(k)$ is meant as the probability that the two bits cannot both be recovered with $k$ parity
+slots; this reading is not formalized here.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Figure 19.1, p. 380, for binary transmission with an explicit erasure output.
-Proved here: the global allocation test and exact entry boundary for paired raw sends versus XOR.
+Proved here: the global minimization test and the exact entry boundary for $F$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem paired_raw_parity_entry_budget {q r : ℝ} (hr : 0 < r) (rq : r < q)
     (hq : q < 1) (n : ℕ) :
