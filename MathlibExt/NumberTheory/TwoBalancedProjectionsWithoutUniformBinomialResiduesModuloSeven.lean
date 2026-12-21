@@ -225,9 +225,10 @@ include 3. The three totals over $e$ modulo three are equal exactly when the dig
 Yet the six individual counts are never all equal. The smallest $n$ satisfying both balance
 conditions is $26=3\cdot7+5$, where the counts in order of $e$ are $8,8,4,0,0,4$.
 
-Source: Andrew Granville, [1992 Monthly article on Zaphod Beeblebrox’s brain and Pascal’s triangle](https://dms.umontreal.ca/~andrew/PDF/beeb.pdf#page=14),
-§§3–4, pp. 328–330, on self-similarity modulo a prime. The projection criteria and the
-nonuniformity at seven are derived here from the digit distributions. -/
+Source: A. Granville, [*Zaphod Beeblebrox's Brain and the Fifty-ninth Row of Pascal's Triangle*](https://dms.umontreal.ca/~andrew/PDF/beeb.pdf#page=14),
+American Mathematical Monthly 99(4) (1992), §§3–4, pp. 328–330, on self-similarity modulo a
+prime. The projection criteria and the nonuniformity at seven are derived here from the digit
+distributions. -/
 public theorem two_balanced_projections_without_uniform_binomial_residues_modulo_seven :
     let counts (n : ℕ) (e : Fin 6) : ℕ :=
       ((range (n + 1)).filter (fun j ↦ (n.choose j : ZMod 7) = (3 : ZMod 7) ^ e.val)).card
