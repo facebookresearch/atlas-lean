@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/addable.md"}], "id": "af_4044a65c4a8f7195f2e87060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.Intersection.addable"}}]}

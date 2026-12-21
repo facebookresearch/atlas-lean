@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/nw-rows.md"}], "id": "af_0e5ae32e7c47e1498073c5c4", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.NeedlemanWunsch.nwRows"}}]}

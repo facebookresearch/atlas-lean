@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/scalar-kronecker/scalar-kronecker-fin-star.md"}], "id": "af_1f0e6b15a1b0f5ceadfd2d04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.scalarKroneckerFin_star"}}]}

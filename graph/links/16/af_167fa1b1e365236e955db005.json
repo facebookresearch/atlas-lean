@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/xor-affine/exists-circuit-iff-is-affine.md"}], "id": "af_167fa1b1e365236e955db005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.XorCirc.exists_circuit_iff_isAffine"}}]}

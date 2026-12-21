@@ -1,10 +1,10 @@
 # CSP operators are continuous over the stable failures model
 
-In the [denotational semantics of CSP](denotational-semantics-of-csp.md) over the [stable failures model](the-stable-failures-model.md) $\mathcal{F}$, every CSP operator is monotone and continuous with respect to the subset order and fully distributive: fixing the other arguments, $F(\bigsqcap S) = \bigsqcap \{ F(P) \mid P \in S \}$ for every nonempty set $S$ of processes. No finiteness assumption on $\Sigma$ is needed.
+In the stable failures semantics over $\mathcal{F}$, every CSP operator is monotone and continuous with respect to the subset order and fully distributive: fixing the other arguments, $F(\bigsqcap S) = \bigsqcap \{ F(P) \mid P \in S \}$ for every nonempty set $S$ of processes. No finiteness assumption on $\Sigma$ is needed.
 
 ## Depends on
 
-- [Denotational semantics of CSP](denotational-semantics-of-csp.md)
+- [Stable failures semantics of the CSP operators](stable-failures-semantics-of-the-csp-operators.md)
 - [The stable failures model is a complete lattice](stable-failures-model-is-a-complete-lattice.md)
 - [The stable failures model of CSP](the-stable-failures-model.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/scalar-right/inst-inner.md"}], "id": "af_9a6a5b80e41386bf7e481ca4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.instInner"}}]}

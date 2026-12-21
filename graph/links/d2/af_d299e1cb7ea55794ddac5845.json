@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/differential-forms-and-de-rham-theory/pairwise-neighbour-simplices/alg-hom-ext.md"}], "id": "af_d299e1cb7ea55794ddac5845", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairwiseNeighbour.algHom_ext"}}]}

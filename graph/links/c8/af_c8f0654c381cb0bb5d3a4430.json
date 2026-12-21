@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/minimum-cycle-mean/is-min-cycle-mean.md"}], "id": "af_c8f0654c381cb0bb5d3a4430", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.IsMinCycleMean"}}]}

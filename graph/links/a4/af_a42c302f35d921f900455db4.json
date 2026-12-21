@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/seed-mutation-and-the-laurent-phenomenon/cluster-variables.md"}], "id": "af_a42c302f35d921f900455db4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.clusterVariables"}}]}

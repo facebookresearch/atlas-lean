@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/haar-system/exists-hilbert-basis-haar-system.md"}], "id": "af_fa0dc39137474d1daaea0569", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.HaarBasisWanted.exists_hilbertBasis_haarSystem"}}]}

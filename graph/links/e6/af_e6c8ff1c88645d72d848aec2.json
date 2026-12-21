@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/not-poly-query-cpasecure-stream-cipher.md"}], "id": "af_e6c8ff1c88645d72d848aec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.not_polyQueryCPASecure_streamCipher"}}]}

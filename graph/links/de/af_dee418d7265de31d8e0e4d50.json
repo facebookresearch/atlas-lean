@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/chromosome-partition-to-distinct-spindle-poles/hit-count.md"}], "id": "af_dee418d7265de31d8e0e4d50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultipolarPartition.hitCount"}}]}

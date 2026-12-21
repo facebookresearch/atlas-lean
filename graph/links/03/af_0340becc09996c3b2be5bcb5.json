@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/backward-induction-traversal/evaluate-spec.md"}], "id": "af_0340becc09996c3b2be5bcb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerfectInfoGame.Traversal.evaluate_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/generative-molecular-models/prefix-means-mem-icc.md"}], "id": "af_cf0c6d68b02ca9837b4f6d65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.TopKAggregatedScore.prefixMeans_mem_Icc"}}]}

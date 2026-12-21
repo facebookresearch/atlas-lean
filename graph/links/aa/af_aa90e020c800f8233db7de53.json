@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/lintegral-gamma-pdf-mul-exp.md"}], "id": "af_aa90e020c800f8233db7de53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.lintegral_gammaPDF_mul_exp"}}]}

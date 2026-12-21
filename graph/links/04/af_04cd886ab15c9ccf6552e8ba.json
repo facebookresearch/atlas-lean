@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/ringed-site-log-morphisms/characteristic-map.md"}], "id": "af_04cd886ab15c9ccf6552e8ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RingedSiteLogMorphisms.characteristicMap"}}]}

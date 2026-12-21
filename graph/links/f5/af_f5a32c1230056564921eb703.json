@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/contraction-principle/satisfies-ldp-map.md"}], "id": "af_f5a32c1230056564921eb703", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContractionPrinciple.satisfiesLDP_map"}}]}

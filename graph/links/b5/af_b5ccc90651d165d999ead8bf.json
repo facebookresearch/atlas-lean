@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/collision-statistics-of-iid-samples/iid-repeat-probability.md"}], "id": "af_b5ccc90651d165d999ead8bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PMF.iidRepeatProbability"}}]}

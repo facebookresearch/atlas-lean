@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/rank-grows-along-union-find-parent-chains/rank-iterate.md"}], "id": "af_6e222d62241381c79e4ff207", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Batteries.UnionFind.rank_iterate"}}]}
