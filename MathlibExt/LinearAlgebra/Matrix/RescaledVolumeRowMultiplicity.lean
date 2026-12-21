@@ -293,12 +293,13 @@ weight is positive, and
 the expected multiplicity of row $i$ is $(k-d)q_i+x_i^{\mathsf T}(X^{\mathsf T}X)^{-1}x_i$.
 The law is expressed by a ratio of finite sums, without measure theory.
 
-Source: M. Dereziński, M. K. Warmuth and D. Hsu, *Leveraged volume sampling for linear
-regression*, Advances in Neural Information Processing Systems 31 (NeurIPS 2018), 2505–2514,
-read in [arXiv:1802.06749v3, Proposition 5, p. 7](https://arxiv.org/pdf/1802.06749v3#page=7)
-and Appendix B.3, p. 14 ([preprint DOI](https://doi.org/10.48550/arXiv.1802.06749)). Multiplying
-entry $i$ of their expected diagonal rescaling by $q_i$ gives the count formula. Allowing zero
-rows despite the simplifying convention in §2.1, and the marking proof, are derived here. -/
+Multiplying entry $i$ of the expected diagonal rescaling in the source by $q_i$ gives the count
+formula. Allowing zero rows despite the simplifying convention in §2.1, and the marking proof,
+are derived here.
+
+Source: [M. Dereziński, M. K. Warmuth and D. Hsu, *Leveraged volume sampling for linear
+regression* (arXiv:1802.06749v3, §2.1 footnote 2, §3 (5), Proposition 5 p. 7 and
+Appendix B.3 p. 14)][derezinski2018v3]. -/
 public theorem Matrix.rescaled_volume_expected_row_count {n d k : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (q : Fin n → ℝ) (i : Fin n) (hX : X.rank = d) (hq : ∀ j, 0 < q j) (hs : ∑ j, q j = 1)
     (hk : d ≤ k) :
