@@ -1588,7 +1588,8 @@ private lemma surv {n k} (pos : 0 < k) (le : k ≤ n) (r : ℕ) :
 private def joint {n k} (v : Fin k → ℕ) (s : PASnapshot 1 n) := ∀ i :
     Fin k, oldest s (i.val + 1) = v i + 1
 
-private instance {n k} (v : Fin k → ℕ) (s : PASnapshot 1 n) : Decidable (joint v s) := by
+private instance jointDecidable {n k} (v : Fin k → ℕ) (s : PASnapshot 1 n) :
+    Decidable (joint v s) := by
   unfold joint
   infer_instance
 
