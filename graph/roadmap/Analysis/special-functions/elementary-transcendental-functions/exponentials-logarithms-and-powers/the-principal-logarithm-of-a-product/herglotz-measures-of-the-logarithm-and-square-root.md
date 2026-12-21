@@ -13,13 +13,13 @@ These are Herglotz representations with no linear drift. Their representing meas
 
 - [Principal logarithm](principal-logarithm.md): on the slit plane the argument lies strictly between $-\pi$ and $\pi$.
 - [Principal value of a complex power](principal-value-of-a-complex-power.md): the square root is $\exp(\operatorname{Log}(z)/2)$.
-- [Real-line representing data of a Herglotz–Nevanlinna function](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md): the displays, restricted to the upper half-plane, are such data with $b=0$, with $a=0$ and $a=1/\sqrt2$ respectively, and with the stated densities.
+- [Real-line representing data of a Herglotz–Nevanlinna function](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md): the displays, restricted to the upper half-plane, are such data with $b=0$, with $a=0$ and $a=1/\sqrt2$ respectively, and with the stated densities.
 
 ## Proof depends on
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../principal-logarithm-holomorphic.md)
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-- [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md)
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md)
 
 ## Expansion
 
@@ -28,9 +28,9 @@ A good expansion links:
 - the bound $|K(t,z)|\le C_Q/(1+t^2)$ for $t\le0$ and $z$ in a compact subset $Q$ of $\Omega$;
 - the antiderivative $\tfrac12\log(1+s^2)-\operatorname{Log}(s+z)$ of $K(-s,z)$ on $[0,\infty)$, from [the derivative of the principal logarithm](../principal-logarithm-holomorphic.md);
 - the integrals $\int_0^\infty du/(u^2+w^2)=\pi/(2w)$ for $\operatorname{Re}w>0$, and $\int_0^\infty du/(1+u^4)=\pi/(2\sqrt2)$;
-- the substitution $s=u^2$ by [change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md);
+- the substitution $s=u^2$ by [change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md);
 - uniqueness of the representing data of a Herglotz–Nevanlinna function, through the limit of $\frac1\pi\int_\alpha^\gamma\operatorname{Im}F(x+i\varepsilon)\,dx$ as $\varepsilon\downarrow0$;
-- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for measures agreeing on bounded open intervals.
+- [Dynkin's π–λ theorem](../../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for measures agreeing on bounded open intervals.
 
 ## Sources
 
