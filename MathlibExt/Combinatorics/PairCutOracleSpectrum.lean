@@ -39,7 +39,7 @@ cube is a signed pair-cut function exactly when it vanishes on the all-equal tru
 coloring and has no nonconstant Fourier coefficient except at pairs. Each representing
 pair weight is forced to be minus twice the corresponding coefficient. Nonnegative
 weights are possible precisely when those coefficients are nonpositive in addition to
-the two recognition conditions. Weights on nonpairs are irrelevant.
+the two recognition conditions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Vadhan defines the ordinary cut of
