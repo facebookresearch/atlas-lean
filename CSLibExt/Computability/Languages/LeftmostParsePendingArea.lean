@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import CSLibExt.Computability.Languages.ContextFree.Probabilistic
 import Mathlib.Tactic
 
 /-! # Cumulative stack occupancy in a left-before-right parse -/
@@ -16,17 +17,10 @@ import Mathlib.Tactic
 @[expose] public section
 namespace PendingArea
 
-/-- **A production occurrence has zero or two nonterminal children.**
-A leaf consumes a terminal-producing variable; a fork expands a binary rule. The order
-of the children is fixed, and later calculations use leftmost expansion only.
+open Cslib.Language
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This forgets labels
-from the binary production shapes of the source simulation. -/
-inductive Shape where
-  | leaf | fork (l r : Shape)
-  deriving Repr, DecidableEq
+-- The binary tree shapes used below are `Cslib.Language.CGTree`: `leaf` is a terminal-producing
+-- occurrence and `node l r` a binary rule with ordered children.
 
 /-- **Emit the change in the number of pending variables at each leftmost expansion.**
 True marks a binary rule (one net push) and false a terminal rule (one net pop). This
@@ -36,8 +30,8 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 §3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the stack
 skeleton of a nonempty leftmost derivation in normal form. -/
-def events : Shape → List Bool
-  | .leaf => [false] | .fork l r => true::(events l++events r)
+def events : CGTree → List Bool
+  | .leaf => [false] | .node l r => true::(events l++events r)
 
 /-- **Record the stack size just before each event and return its final size.**
 Each event counts once regardless of its arity. A forest below the current subtree
@@ -59,8 +53,8 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 §3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is a shape
 statistic for leftmost evaluation, not all possible derivation orders. -/
-def turns : Shape → Nat → List Nat
-  | .leaf,k => [k] | .fork l r,k => k::(turns l (k+1)++turns r k)
+def turns : CGTree → Nat → List Nat
+  | .leaf,k => [k] | .node l r,k => k::(turns l (k+1)++turns r k)
 
 /-- **Sum the sizes of the left subtrees over all binary rule occurrences.**
 Every node in such a subtree contributes one extra occupied cell for that right sibling.
@@ -69,8 +63,8 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 §3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This aggregate is
 derived from the pending-symbol simulation. -/
-def extra : Shape → Nat
-  | .leaf => 0 | .fork l r => (events l).length+extra l+extra r
+def extra : CGTree → Nat
+  | .leaf => 0 | .node l r => (events l).length+extra l+extra r
 
 /-- **Stack occupancy equals the ambient base plus one plus the number of left turns.**
 Starting with the root above $k$ pending symbols, the scan leaves exactly those $k$ cells
@@ -83,7 +77,7 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source tracks
 pending variables while deriving leftmost. The per-node and summed area identities are proved
 here for a fixed shape. -/
-theorem area (t : Shape) (k : Nat) :
+theorem area (t : CGTree) (k : Nat) :
     scan (k+1) (events t)=(turns t (k+1),k) ∧
     (scan (k+1) (events t)).1.sum=(k+1)*(events t).length+extra t := by
   have cat (u v : List Bool) (s : Nat) : scan s (u++v)=
@@ -91,14 +85,14 @@ theorem area (t : Shape) (k : Nat) :
     induction u generalizing s with
     | nil => simp [scan]
     | cons a u ih => simp [scan,ih]
-  have one (u : Shape) (s : Nat) : scan (s+1) (events u)=(turns u (s+1),s) := by
+  have one (u : CGTree) (s : Nat) : scan (s+1) (events u)=(turns u (s+1),s) := by
     induction u generalizing s with
     | leaf => simp [events,scan,turns]
-    | fork l r il ir => simp [events,turns,scan,cat,il (s+1),ir s]
-  have sum (u : Shape) (s : Nat) : (turns u s).sum=s*(events u).length+extra u := by
+    | node l r il ir => simp [events,turns,scan,cat,il (s+1),ir s]
+  have sum (u : CGTree) (s : Nat) : (turns u s).sum=s*(events u).length+extra u := by
     induction u generalizing s with
     | leaf => simp [turns,events,extra]
-    | fork l r il ir => simp [events,turns,extra,il,ir]; ring
+    | node l r il ir => simp [events,turns,extra,il,ir]; ring
   exact ⟨one ..,by rw [one]; exact sum ..⟩
 
 end PendingArea
