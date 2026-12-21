@@ -20,5 +20,8 @@ namespace AdversarialTicketChoiceDistanceTest
 -- Two independent fair bits: return a one whenever at least one is available. Exactly
 -- three of four inputs then yield one instead of the unbiased two of four.
 private def pick (u : Fin 2 → Bool) : Fin 2 := if u 0 then 0 else 1
-example : #{u : Fin 2 → Bool | u (pick u)=true} = 3 := by decide +kernel
+example : selected (r := 1) (id : Bool → Bool) pick {true} = 3 := by
+  unfold selected
+  convert (by decide +kernel : #{u : Fin 2 → Bool | u (pick u) = true} = 3) using 2
+  ext u; simp
 end AdversarialTicketChoiceDistanceTest
