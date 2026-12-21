@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/mission-resource-ledgers-and-burn-costs/stage-increment-nonneg.md"}], "id": "af_4be75cbffd5e62e8c7561421", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MissionLedger.stageIncrement_nonneg"}}]}

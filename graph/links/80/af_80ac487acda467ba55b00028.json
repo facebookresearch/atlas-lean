@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/filtered-original-lower-colimit/legs-natural.md"}], "id": "af_80ac487acda467ba55b00028", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.FilteredOriginalLowerColimit.legs_natural"}}]}

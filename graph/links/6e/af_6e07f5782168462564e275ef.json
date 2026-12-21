@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel/regression-weights.md"}], "id": "af_6e07f5782168462564e275ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.Model.regressionWeights"}}]}

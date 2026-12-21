@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/tempered-distributions/definitions-and-examples/delta-distribution.md"}], "id": "af_f60ad82910bf52c7a8a3f782", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "TemperedDistribution.delta", "relation": "stronger"}]}}}

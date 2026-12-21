@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/rectangles-rank-and-deterministic-protocols/fooling-sets-and-rectangle-covers/rect-mono.md"}], "id": "af_d346953e7a86acefd1a90f37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.FoolingSet.RectMono"}}]}

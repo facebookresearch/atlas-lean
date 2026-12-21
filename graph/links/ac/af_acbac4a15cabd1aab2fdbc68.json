@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-corners/arrow-hom-equiv.md"}], "id": "af_acbac4a15cabd1aab2fdbc68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.ScalarLeibniz.arrowHomEquiv"}}]}

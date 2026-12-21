@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/local-markov-for-prod-cpt.md"}], "id": "af_fd30bc1a904ad7932d8b33d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.localMarkovFor_prod_cpt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/formal-causal-differential-equations/solution-agree.md"}], "id": "af_56ea2debaba9e056cef252e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.Causal.solution_agree"}}]}

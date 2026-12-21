@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/ornstein-uhlenbeck-uniqueness/eq-zero-of-ou-real.md"}], "id": "af_3ff8a52760d73d77d7afaa89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.OrnsteinUhlenbeck.eq_zero_of_ou_real"}}]}

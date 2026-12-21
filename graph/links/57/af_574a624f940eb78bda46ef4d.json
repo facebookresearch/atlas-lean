@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/natural-policy-gradient/stoch-value-npg-policy-mono.md"}], "id": "af_574a624f940eb78bda46ef4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochValue_npgPolicy_mono"}}]}

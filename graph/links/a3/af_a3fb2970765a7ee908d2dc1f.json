@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/hidden-action-and-observable-outcomes/exists-optimal-linear-contract.md"}], "id": "af_a3fb2970765a7ee908d2dc1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.BinaryContracts.exists_optimal_linear_contract"}}]}

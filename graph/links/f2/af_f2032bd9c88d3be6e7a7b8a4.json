@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-sets/map-fiber.md"}], "id": "af_f2032bd9c88d3be6e7a7b8a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.mapFiber"}}]}

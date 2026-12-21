@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-forget/mapping-complex-max-to-min-pre.md"}], "id": "af_d32dcfb2d4b02dcad6c7e702", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.mappingComplexMaxToMin_pre"}}]}

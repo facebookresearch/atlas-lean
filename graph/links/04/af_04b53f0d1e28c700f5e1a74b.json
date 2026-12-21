@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/ae-bootstrap-prob-max-eq.md"}], "id": "af_04b53f0d1e28c700f5e1a74b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BootstrapMaximum.ae_bootstrap_prob_max_eq"}}]}

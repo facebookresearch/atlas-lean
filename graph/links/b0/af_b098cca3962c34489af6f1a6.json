@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/best-responses-to-the-history-of-play/empirical-strategy.md"}], "id": "af_b098cca3962c34489af6f1a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CumulativeBestResponse.empiricalStrategy"}}]}

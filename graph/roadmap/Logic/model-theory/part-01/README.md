@@ -19,3 +19,4 @@
 - [Squarelike and discriminating groups](squarelike-and-discriminating-groups/README.md)
 - [Subsemigroup lattices of free groups](subsemigroup-lattices-of-free-groups/README.md)
 - [Elementary equivalence of wreath products](elementary-equivalence-of-wreath-products/README.md)
+- [Axioms for metric Wu planes and origami planes](axioms-for-metric-wu-planes-and-origami-planes/README.md)

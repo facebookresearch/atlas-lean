@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md"}], "id": "af_5521bfe03f8b86ca2b833ca4", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.LocalLyapunov.lyapunov_criteria"}}]}

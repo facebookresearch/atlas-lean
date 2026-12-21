@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/passivity-based-stability-of-gene-regulatory-networks/gene-field.md"}], "id": "af_012682ace8182c5341d10d15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.HillGeneNetworkSmallGainWanted.geneField"}}]}

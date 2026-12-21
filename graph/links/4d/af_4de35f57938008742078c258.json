@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/step-deterministic.md"}], "id": "af_4de35f57938008742078c258", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.step_deterministic"}}]}

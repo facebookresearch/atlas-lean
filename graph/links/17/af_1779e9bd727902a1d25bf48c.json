@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/incorrectness-logic/assigned.md"}], "id": "af_1779e9bd727902a1d25bf48c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IncorrectnessLogic.Command.assigned"}}]}

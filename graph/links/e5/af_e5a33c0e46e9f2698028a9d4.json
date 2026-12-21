@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/choosing-sequence-cost/choosing-sequence-ret-time.md"}], "id": "af_e5a33c0e46e9f2698028a9d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FairDivision.choosingSequence_ret_time"}}]}

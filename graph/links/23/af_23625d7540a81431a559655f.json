@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/structural-and-system-reliability/gaussian-affine-failure/std-gaussian-affine-failure-bracket.md"}], "id": "af_23625d7540a81431a559655f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.stdGaussian_affine_failure_bracket"}}]}

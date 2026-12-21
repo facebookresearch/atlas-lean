@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/order-statistic-tree/rank-delete-eq-bst-rank.md"}], "id": "af_44a02f1f299193e7fbc9a08e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OrderStatisticTree.rank_delete_eq_bstRank"}}]}
