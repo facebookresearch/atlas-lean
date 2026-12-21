@@ -30,7 +30,7 @@ def schedules : Nat → Nat → List (List Bool)
 
 /-- **The inversion number counts cross-source pairs in which the second source comes first.**
 A false letter before a true contributes nothing; a true contributes once for every false
-after it. This is independent of actual terminal labels.
+after it.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 25, p. 15, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
@@ -105,7 +105,7 @@ theorem signed {m n : Nat} :
 
 /-- **The schedule list includes every tag word with the specified two source lengths.**
 The two counts constrain all tag positions, including when one source or both sources
-are empty. Repeated equal letters in the underlying untagged streams are immaterial.
+are empty.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 25, p. 15, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
