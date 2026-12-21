@@ -30,7 +30,8 @@ A continuous map on the square of a space is a weak selection if it is symmetric
 value on each pair is one of the two arguments. Repeating a point selects that point.
 
 Source: E. Michael's weak-selection relation as described in V. Gutev, [*Extension of
-Hyperspace Selections*](https://arxiv.org/pdf/2310.19085v2), §2, p. 3. Here an unordered
+Hyperspace Selections*](https://arxiv.org/pdf/2310.19085v2),
+arXiv:2310.19085v2 (2024), §2, p. 3. Here an unordered
 pair is presented by its two entries, with repetitions allowed. -/
 @[expose]
 def Weak (s : C(X × X, X)) : Prop :=
@@ -66,7 +67,8 @@ $x\le y$ if $s(x, y)=x$ defines a linear order. Its strict upper and lower rays 
 the original space. In the compact case the resulting order topology is the given topology.
 
 Source: Classical Michael–Eilenberg theorem, as reported by V. Gutev, [*Extension of
-Hyperspace Selections*](https://arxiv.org/pdf/2310.19085v2), §2, Theorem 2.2, p. 4:
+Hyperspace Selections*](https://arxiv.org/pdf/2310.19085v2),
+arXiv:2310.19085v2 (2024), §2, Theorem 2.2, p. 4:
 Gutev cites Michael, Lemma 7.2, and attributes uniqueness up to reversal to Eilenberg.
 The compatibility conclusion here is the compact connected specialization. -/
 theorem induced_order [T2Space X] [PreconnectedSpace X] (h : Weak s) :
@@ -101,7 +103,8 @@ If a nonempty connected Hausdorff space admits a continuous weak selection, ever
 involution on the space has a fixed point. Neither compactness nor metrizability is assumed.
 
 Source: Obstruction derived here in the setting of weak selections defined in V. Gutev,
-[*Extension of Hyperspace Selections*](https://arxiv.org/pdf/2310.19085v2), §2, p. 3. -/
+[*Extension of Hyperspace Selections*](https://arxiv.org/pdf/2310.19085v2),
+arXiv:2310.19085v2 (2024), §2, p. 3. -/
 theorem involution_fixed [T2Space X] [ConnectedSpace X] (h : Weak s) (f : C(X, X))
     (hf : Involutive f) : ∃ x, f x = x := by
   by_contra! hn

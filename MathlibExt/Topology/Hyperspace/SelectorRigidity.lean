@@ -125,7 +125,8 @@ Vietoris selections. Every continuous map from this hyperspace that always retur
 of its argument is one of those two maps.
 
 Source: Classical Michael selection theorem, as given by V. Gutev, [*Extension of Hyperspace
-Selections*](https://arxiv.org/pdf/2310.19085v2), §2, Theorems 2.5–2.6 and Corollary 2.7,
+Selections*](https://arxiv.org/pdf/2310.19085v2),
+arXiv:2310.19085v2 (2024), §2, Theorems 2.5–2.6 and Corollary 2.7,
 p. 5; Gutev credits Michael, Lemma 7.5.1 and Propositions 7.6 and 7.8. Here the domain of
 the selections is the compact-set hyperspace and the underlying space is compact. -/
 theorem extrema [CompactSpace X] [PreconnectedSpace X] [Nontrivial X] :
@@ -164,6 +165,7 @@ topology. Extension here means agreement on every unordered pair, including sing
 
 Source: Classical compact connected case of Michael's extension and uniqueness results,
 as reported by V. Gutev, [*Extension of Hyperspace Selections*](https://arxiv.org/pdf/2310.19085v2),
+arXiv:2310.19085v2 (2024),
 §2, Theorems 2.5–2.6 and Corollary 2.7, p. 5. Gutev credits Michael, Lemma 7.5.1 and
 Propositions 7.6 and 7.8. Empty and one-point spaces are also allowed here. -/
 theorem unique_extension [CompactSpace X] [PreconnectedSpace X] [T2Space X]
@@ -185,7 +187,8 @@ continuous weak selection. If it is orderable, its compact hyperspace admits exa
 continuous point selections; otherwise it admits none.
 
 Source: Classical compact connected cases of V. Gutev, [*Extension of Hyperspace
-Selections*](https://arxiv.org/pdf/2310.19085v2), §2, Theorem 2.2, p. 4 and Corollary 2.7,
+Selections*](https://arxiv.org/pdf/2310.19085v2),
+arXiv:2310.19085v2 (2024), §2, Theorem 2.2, p. 4 and Corollary 2.7,
 p. 5, with the attributions there to Michael and Eilenberg. The compact orderability
 criterion of van Mill and Wattel (Theorem 2.3 in the same survey) does not require
 connectedness; the classification of selections here does. -/
