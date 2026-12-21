@@ -20,6 +20,9 @@ it equals $[K(t):K(u)]$. [Lüroth's theorem](../transcendence-bases-and-transcen
 
 - [Common composites of polynomials](common-composites-of-polynomials/README.md)
 - [The indeterminate is algebraic over a nonconstant intermediate field](algebraic-indeterminate.md)
+- [Elements of a simple extension as quotients of polynomial values](simple-extension-fractions.md)
+- [When a Möbius orbit sum generates the fixed field](mobius-orbit-sum.md)
+- [When a weighted rational substitution gives a polynomial](weighted-rational-substitution.md)
 - [Polynomials invariant under a weighted order-three substitution](weighted-order-three-substitution.md)
 - [Elements of least positive height generate their intermediate field](minimum-height.md)
 - [Polynomials invariant under a weighted order-four substitution](weighted-order-four-substitution.md)
