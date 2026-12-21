@@ -1,6 +1,6 @@
 # Head wave equation
 
-Let $a > 0$, $g > 0$ and $A > 0$, and let $h(t, x)$ and $q(t, x)$ have partial derivatives $h_t, h_x, q_t, q_x$ everywhere satisfying the water-hammer pair
+Let $a > 0$, $g > 0$ and $A > 0$, and let fields $h_t, h_x, q_t, q_x$ satisfy everywhere (without requiring underlying potentials $h$, $q$ or first-order slice derivatives) the water-hammer pair
 
 $$h_t + \frac{a^2}{g A}\,q_x = 0, \qquad q_t + g A\,h_x = 0.$$
 
