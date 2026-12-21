@@ -2949,9 +2949,9 @@ $(\mathbf Z/p)^n$. The link from these matrices to $\mathbf Z[\zeta_m]$ is not f
 
 Source: Bhargav Bhatt,
 [The Hodge–Tate decomposition via perfectoid spaces](https://swc-math.github.io/aws/2017/2017BhattNotes.pdf#page=11),
-§2.3, Theorem 2.3.1 and its construction, printed p. 10; also Example 3.1.3,
-p. 16. The cyclotomic logarithmic differential is the input. The finite
-injectivity and quotient calculations are derived here. -/
+Arizona Winter School 2017 lecture notes, March 9, 2017, §2.3, Theorem 2.3.1 and its
+construction, printed p. 10; also Example 3.1.3, p. 16. The cyclotomic logarithmic differential
+is the input. The finite injectivity and quotient calculations are derived here. -/
 public theorem descent_defects_of_logarithmic_differentials_at_six_cyclotomic_steps
     (i : Fin 6) :
     let p := (![1, 1, 2, 2, 4, 6] : Fin 6 → ℕ) i + 1
