@@ -38,7 +38,7 @@ open CochainComplex.HomComplex
 
 universe u
 
-variable (k : Type u) [CommRing k]
+variable (k : Type u) [Ring k]
 
 /-- An actual cohomological graded mixed complex; epsilon has degree -1
 and increases weight by one. -/
