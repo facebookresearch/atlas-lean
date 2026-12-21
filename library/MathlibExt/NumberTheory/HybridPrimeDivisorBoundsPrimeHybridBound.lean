@@ -87,20 +87,18 @@ private theorem natPrime_prime_int {ρ : ℕ} (hρ : ρ.Prime) : Prime (ρ : ℤ
 /-- If `p` is prime, `1 < x` and `(p : ℤ)` divides `Φ_p(x)`, then `p ∣ x - 1`. -/
 private theorem prime_dvd_sub_one_of_dvd_cyclotomic {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
     (h : (p : ℤ) ∣ (cyclotomic p ℤ).eval (x : ℤ)) : p ∣ x - 1 := by
-  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast lt_trans zero_lt_one hx
   have hx1cast : ((x - 1 : ℕ) : ℤ) = (x : ℤ) - 1 := by
     rw [Nat.cast_sub (le_of_lt hx)]
     simp
   have hdvd_pow : (p : ℤ) ∣ (x : ℤ) ^ p - 1 :=
     dvd_trans h ⟨(x : ℤ) - 1, (cyclo_mul_sub_one_eq hp (x : ℤ)).symm⟩
-  have hsubZ : (p : ℤ) ∣ (x : ℤ) - 1 := ((prime_dvd_pow_self_sub_one_iff hp hxpos).mp hdvd_pow).1
+  have hsubZ : (p : ℤ) ∣ (x : ℤ) - 1 := ((prime_dvd_pow_self_sub_one_iff hp).mp hdvd_pow).1
   rw [← hx1cast] at hsubZ
   exact Int.natCast_dvd_natCast.mp hsubZ
 
 private theorem mem_s0_dvd_sub_one {p x ρ : ℕ} (hp : p.Prime) (hx : 1 < x)
     (hρprime : ρ.Prime) (hdvd : ρ ∣ x ^ p - 1) (hnmod : ¬ Nat.ModEq p ρ 1) :
     ρ ∣ x - 1 := by
-  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast lt_trans zero_lt_one hx
   have hxp1 : (1 : ℕ) ≤ x ^ p := le_of_lt (one_lt_pow₀ hx hp.pos.ne')
   have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
     rw [Nat.cast_sub hxp1]
@@ -115,7 +113,7 @@ private theorem mem_s0_dvd_sub_one {p x ρ : ℕ} (hp : p.Prime) (hx : 1 < x)
   · by_cases heq : ρ = p
     · subst heq
       exact prime_dvd_sub_one_of_dvd_cyclotomic hp hx hΦ
-    · exact absurd (prime_modEq_one_of_dvd_cyclotomic_eval hρprime hp heq hxpos hΦ) hnmod
+    · exact absurd (prime_modEq_one_of_dvd_cyclotomic_eval hρprime hp heq hΦ) hnmod
   · rw [← hx1cast] at hsub
     exact Int.natCast_dvd_natCast.mp hsub
 
@@ -221,7 +219,6 @@ private theorem exists_mem_primeFactors_modEq_one_of_dvd_cyclotomic {p x q : ℕ
     (hp : p.Prime) (hx : 1 < x) (hq : q.Prime) (hqp : q ≠ p)
     (h : (q : ℤ) ∣ (cyclotomic p ℤ).eval (x : ℤ)) :
     ∃ ρ ∈ (x ^ p - 1).primeFactors, Nat.ModEq p ρ 1 := by
-  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast lt_trans zero_lt_one hx
   have hxp_gt1 : (1 : ℕ) < x ^ p := one_lt_pow₀ hx hp.pos.ne'
   have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
     rw [Nat.cast_sub (le_of_lt hxp_gt1)]
@@ -234,7 +231,7 @@ private theorem exists_mem_primeFactors_modEq_one_of_dvd_cyclotomic {p x q : ℕ
   have hmem : q ∈ (x ^ p - 1).primeFactors := by
     rw [Nat.mem_primeFactors]
     exact ⟨hq, hqdvd_N, ne_of_gt (Nat.sub_pos_of_lt hxp_gt1)⟩
-  exact ⟨q, hmem, prime_modEq_one_of_dvd_cyclotomic_eval hq hp hqp hxpos h⟩
+  exact ⟨q, hmem, prime_modEq_one_of_dvd_cyclotomic_eval hq hp hqp h⟩
 
 private theorem s1_nonempty_of_not_dvd {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
     (hndvd : ¬ p ∣ x - 1) :
