@@ -550,7 +550,7 @@ $2^m$. At thirteen both divided traces are odd, are inverses modulo $2^m$, and t
 satisfies $u^2\equiv1\pmod{2^{\lceil m/2\rceil}}$. This is recovery of quadratic trace data
 from a finite tensor polynomial, not an assertion about global representations.
 
-Source: Dinakar Ramakrishnan, [Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=3), §2, pp. 2–3, explicit curve and tensor product construction; §3, pp. 3–4, degree-four local polynomial. The companion factors and this finite reconstruction calculation are derived here, not the global lifting proposed in the course.
+Source: Dinakar Ramakrishnan, [Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=3), course description for the Arizona Winter School 2001, §2, pp. 2–3, explicit curve and tensor product construction; §3, pp. 3–4, degree-four local polynomial. The companion factors and this finite reconstruction calculation are derived here, not the global lifting proposed in the course.
 -/
 public theorem
   two_adic_trace_ambiguity_for_tensor_products_of_conjugate_frobenius_polynomials
