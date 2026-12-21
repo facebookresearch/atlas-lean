@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/circle/circle-desc.md"}], "id": "af_e00aee91c86eccc72c87d4c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.circleDesc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/braun-tree-priority-queues/part-05/size-eq-card-mset-tree.md"}], "id": "af_fdcc7b81ca43a25ed5c85134", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.Sorting.size_eq_card_msetTree"}}]}

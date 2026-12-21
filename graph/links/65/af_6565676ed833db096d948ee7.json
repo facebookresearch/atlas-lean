@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/instance-data/pt.md"}], "id": "af_6565676ed833db096d948ee7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SingleMachineChainsTimeLagMakespan.pt"}}]}

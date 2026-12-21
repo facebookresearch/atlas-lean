@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/factorized-groups/exact-factorizations-by-subsets/exact-map.md"}], "id": "af_60c1c5756cb40c88ad846a71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.KourovkaExactFactorizationDivisibilityWanted.exact_map"}}]}

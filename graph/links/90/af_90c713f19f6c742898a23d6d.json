@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/limiting-hodge-structures/truncated-exp.md"}], "id": "af_90c713f19f6c742898a23d6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LimitingHodgeStructures.truncatedExp"}}]}

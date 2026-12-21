@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/hoeffding-s-inequality/measure-pi-le-abs-sum-sub-integral-le.md"}], "id": "af_064c1547895972507c10f4e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.measure_pi_le_abs_sum_sub_integral_le"}}]}

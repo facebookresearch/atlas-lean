@@ -7,15 +7,16 @@ $\lvert \phi^+ \rangle = (\lvert 00 \rangle + \lvert 11 \rangle)/\sqrt 2$, the p
 has eigenvalue $-1/2$, so this state is entangled. The converse of the first statement in dimensions $2 \times 2$ and
 $2 \times 3$ is a separate result, not part of this node.
 
-## Expansion
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Separable states.
-
 ## Depends on
 
+- [Density matrices, pure states and reduced states](density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Tensor products of density matrices](../quantum-foundations/states-and-measurements-on-operator-algebras/density-tensor-product.md)
+- [Separable states](separable-states.md)
 - [Bell basis and maximally entangled states](../quantum-foundations/bell-basis-and-maximally-entangled-states.md)
+
+## Proof depends on
+
+- [Tensor products of density matrices](../quantum-foundations/states-and-measurements-on-operator-algebras/density-tensor-product.md)
 
 ## Sources
 

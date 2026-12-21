@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/standard-brownian-law/standard-brownian-restrict-law.md"}], "id": "af_eb3e58905cae15c4e605ca95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.standardBrownian_restrict_law"}}]}

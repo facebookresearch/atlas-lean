@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/determinantal-ideal-finrank-eq-top-of-in.md"}], "id": "af_5c2ff90a3f4f887f2b35884c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.determinantalIdeal_finrank_eq_top_of_injective"}}]}

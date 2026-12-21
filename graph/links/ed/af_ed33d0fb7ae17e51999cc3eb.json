@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/policy-evaluation-under-stochastic-sird-dynamics/state-history.md"}], "id": "af_ed33d0fb7ae17e51999cc3eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SIRDPolicyUnconfoundednessWanted.stateHistory"}}]}

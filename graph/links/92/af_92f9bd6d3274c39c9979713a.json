@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/touches.md"}], "id": "af_92f9bd6d3274c39c9979713a", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.touches"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-component/path-index-eq.md"}], "id": "af_1a568e2a19b0f653d7888514", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroupoid.SigmaComponent.path_index_eq"}}]}

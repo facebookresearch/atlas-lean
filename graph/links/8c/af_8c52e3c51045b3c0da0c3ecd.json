@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/init-contract-nth-cast-succ.md"}], "id": "af_8c52e3c51045b3c0da0c3ecd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.init_contractNth_castSucc"}}]}

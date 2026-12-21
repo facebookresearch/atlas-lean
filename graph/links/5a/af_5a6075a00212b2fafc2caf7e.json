@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/to-alg-equiv-to-conj-act-apply.md"}], "id": "af_5a6075a00212b2fafc2caf7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.toAlgEquiv_toConjAct_apply"}}]}

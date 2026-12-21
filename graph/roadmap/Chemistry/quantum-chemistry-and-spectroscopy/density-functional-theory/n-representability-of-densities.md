@@ -17,7 +17,7 @@ Graduate. Due to Lieb, following Gilbert and Harriman; it shows that the constra
 ## Depends on
 
 - [Slater determinant](../slater-determinants-and-second-quantization/slater-determinant.md)
-- [Sobolev space $H^1(U)$](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
+- [Sobolev space $H^1(U)$](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Proof depends on
 

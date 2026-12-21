@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/mk-mem-singleton-pair-cover.md"}], "id": "af_6a266021b71015a379a221bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.mk_mem_singletonPairCover"}}]}

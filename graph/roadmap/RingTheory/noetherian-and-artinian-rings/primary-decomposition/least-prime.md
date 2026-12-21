@@ -7,7 +7,7 @@ $\sqrt Q$ is itself prime, not just contained in each of the primes above $Q$.
 ## Depends on
 
 - [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Primary ideals and their specified radicals](primary-ideal.md)
 
 ## Proof depends on
@@ -22,4 +22,4 @@ For a primary ideal $Q$ of a commutative semiring with identity,
 
 ## Sources
 
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), Proposition 19.2, p. 89.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, Proposition 19.2, p. 89.

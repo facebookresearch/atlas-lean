@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/nil-not-mem-mul-of-nil-not-mem-right.md"}], "id": "af_6946bf509b153f496bd30beb", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.nil_notMem_mul_of_nil_notMem_right"}}]}

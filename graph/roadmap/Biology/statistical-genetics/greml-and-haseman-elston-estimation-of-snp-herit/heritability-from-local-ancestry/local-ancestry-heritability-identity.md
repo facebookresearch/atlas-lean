@@ -26,9 +26,9 @@ $$h_\gamma^2 = 2\,\theta(1 - \theta)\, h^2\, F_{STC}.$$
 
 The source's claims beyond the statement above.
 
-- "Although though equation (4) may not be strictly true (e.g. in a population where all individuals have 1 European parent and 1 African parent), it is approximately true for African Americans. Furthermore, $\sigma_\gamma^2$ can be estimated empirically, and we do so in this work." (Online Methods, after Eq. (4))
-- "We included genome-wide ancestry proportion $\theta$ and the top five principal components as fixed effects when fitting the mixed model (see Online Methods). The heritability explained by local ancestry is given by $h_\gamma^2 = \sigma_\gamma^2/(\sigma_\gamma^2+\sigma_\varepsilon^2)$." (main text, paragraph introducing the mixed model)
-- "We then find the parameters $\sigma_\gamma^2$ and $\sigma_\varepsilon^2$ which maximize the likelihood of the mixed model $Y \sim N(0, K_\gamma\sigma_\gamma^2 + I\sigma_\varepsilon^2)$. […] Finally, we use the formula $h_\gamma^2 = h^2\, 2F_{STC}\,\theta(1-\theta)$ to estimate $h^2$." (Online Methods, first paragraph)
+- Equation (4) may not hold exactly (for instance in a population in which every individual has one parent European and the other African) but is close to true among African Americans, and the source estimates $\sigma_\gamma^2$ empirically (Online Methods, after Eq. (4)).
+- When it fits the mixed model, the source enters as fixed effects the genome-wide ancestry proportion $\theta$ and the first five principal components (see Online Methods), and the heritability that local ancestry explains is $h_\gamma^2 = \sigma_\gamma^2/(\sigma_\gamma^2+\sigma_\varepsilon^2)$ (main text, paragraph introducing the mixed model).
+- The source then takes as $\sigma_\gamma^2$ and $\sigma_\varepsilon^2$ the values under which the mixed model $Y \sim N(0, K_\gamma\sigma_\gamma^2 + I\sigma_\varepsilon^2)$ has maximal likelihood, and finally estimates $h^2$ from the formula $h_\gamma^2 = h^2\, 2F_{STC}\,\theta(1-\theta)$ (Online Methods, first paragraph).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/outcomes-best-responses-and-welfare/is-best-response-iff-cost-le.md"}], "id": "af_8a51ab8a879ac4b62f68374f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.isBestResponse_iff_cost_le"}}]}

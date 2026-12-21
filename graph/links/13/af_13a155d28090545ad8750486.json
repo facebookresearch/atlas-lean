@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/galois-descent-data-on-the-adele-ring/continuous-act-symm.md"}], "id": "af_13a155d28090545ad8750486", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IdeleGaloisDescent.continuous_act_symm"}}]}

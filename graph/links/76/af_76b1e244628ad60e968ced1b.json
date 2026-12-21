@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/sampled-data-systems/sampled-stability-of-linear-systems.md"}], "id": "af_76b1e244628ad60e968ced1b", "object": [{"location": {"declaration": "WantedExt.Analysis.ExactSamplingWanted.isHurwitz_iff_isConvergent_exp"}}]}

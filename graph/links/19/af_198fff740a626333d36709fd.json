@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/cayley-graphs-and-graph-symmetry/automorphism-weighted-counts-of-labelled-graph-c/marked-count.md"}], "id": "af_198fff740a626333d36709fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.WeightedCopies.markedCount"}}]}

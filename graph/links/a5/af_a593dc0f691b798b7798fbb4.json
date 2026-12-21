@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/period-mean-eq-interval-average.md"}], "id": "af_a593dc0f691b798b7798fbb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ControlAffineAveraging.periodMean_eq_intervalAverage"}}]}

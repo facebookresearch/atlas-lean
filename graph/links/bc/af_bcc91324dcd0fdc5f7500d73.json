@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/coding/not-mem-prefix-idx-self.md"}], "id": "af_bcc91324dcd0fdc5f7500d73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.notMem_prefixIdx_self"}}]}

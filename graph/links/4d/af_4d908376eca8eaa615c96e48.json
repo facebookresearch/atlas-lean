@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/leibniz-pushout-maps/map-arrow-left-flip.md"}], "id": "af_4d908376eca8eaa615c96e48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.PushoutObjObj.mapArrowLeft_flip"}}]}

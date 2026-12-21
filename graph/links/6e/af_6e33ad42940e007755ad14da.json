@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/cash-flow-matching/cash-flow-surplus.md"}], "id": "af_6e33ad42940e007755ad14da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.CashFlowMatching.cashFlowSurplus"}}]}

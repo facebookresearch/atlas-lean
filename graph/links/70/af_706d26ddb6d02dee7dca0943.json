@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/has-deriv-at-second-order-abequal-sol.md"}], "id": "af_706d26ddb6d02dee7dca0943", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.hasDerivAt_secondOrderABEqualSol"}}]}

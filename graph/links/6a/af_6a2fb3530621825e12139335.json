@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamic-response-models/effect-conc-nonneg.md"}], "id": "af_6a2fb3530621825e12139335", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment.effectConc_nonneg"}}]}

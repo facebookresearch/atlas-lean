@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/map-left/raw-left-map-raw-right-smul.md"}], "id": "af_e762869834f8a49cb058c582", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.rawLeftMap_rawRightSMul"}}]}

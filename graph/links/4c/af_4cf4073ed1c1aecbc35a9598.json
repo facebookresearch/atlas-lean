@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/commute-exp-iff-of-spectrum-im-subset.md"}], "id": "af_4cf4073ed1c1aecbc35a9598", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.commute_exp_iff_of_spectrum_im_subset"}}]}

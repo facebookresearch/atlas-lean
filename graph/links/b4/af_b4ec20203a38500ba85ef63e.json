@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/laplace-distribution/is-probability-measure-laplace-measure.md"}], "id": "af_b4ec20203a38500ba85ef63e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.isProbabilityMeasure_laplaceMeasure"}}]}

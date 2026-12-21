@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-mortality-at-iff-card-and-zero-me.md"}], "id": "af_cd9e5cc1b84af523279589ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.matrixMortalityAt_iff_card_and_zero_mem_closure"}}]}

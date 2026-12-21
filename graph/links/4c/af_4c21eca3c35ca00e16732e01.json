@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/generalized-collatz-problem/cast-eval.md"}], "id": "af_4c21eca3c35ca00e16732e01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GeneralizedCollatz.cast_eval"}}]}

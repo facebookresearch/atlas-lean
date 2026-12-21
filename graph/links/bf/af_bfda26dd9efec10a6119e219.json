@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/linear-quadratic-elliptic-optimal-control/adjoint-state.md"}], "id": "af_bfda26dd9efec10a6119e219", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.EllipticOptimalControl.adjointState"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/product-adjunction/marked-product-bifunctor.md"}], "id": "af_998e643557e4d98a9d94c622", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.markedProductBifunctor"}}]}

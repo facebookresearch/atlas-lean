@@ -1,0 +1,25 @@
+# Turning numbers and the lattice Umlaufsatz
+
+Total turn and rotation index of boundary orbits of finite sets in ℤ²: local turn cases, corner balance, star hulls, extreme cells and convex corners, ear contraction and the total turn ±4; separation results stay in the parent.
+
+- [Discrete Gauss–Bonnet formula for polyominoes](discrete-gauss-bonnet-formula-for-polyominoes/README.md)
+- [Hopf's Umlaufsatz for lattice polygons](hopf-s-umlaufsatz-for-lattice-polygons/README.md)
+- [Removing a convex corner can disconnect a set](convex-corner-cut/README.md)
+- [Corner balance of a boundary orbit](corner-balance-orbit/README.md)
+- [Failure of balance-preserving contraction](corner-balance-unprobed-site/README.md)
+- [Ear contraction and corner balance](ear-contraction/README.md)
+- [Extreme cells and convex corners of finite sets](extreme-cell/README.md)
+- [Quantized total turning and the rotation index](gauss-bonnet/README.md)
+- [Boundary darts of a single site](interface-connected-singleton/README.md)
+- [Left fence orbits and winding witnesses of star hulls](left-fence-anchor/README.md)
+- [Orientation of leftmost vertical boundary steps](lex-min-orientation/README.md)
+- [Faces visited by a boundary orbit](orbit-face-count/README.md)
+- [Finiteness of star hulls](star-hull-finite/README.md)
+- [Periods of boundary orbits of star hulls](star-hull-period/README.md)
+- [Euler characteristic and corner balance for star hulls](star-hull-umlaufsatz/README.md)
+- [Winding witnesses from leftmost vertical steps](star-hull-winding/README.md)
+- [Total turn ±4 for boundary orbits of star hulls](total-turn-four/README.md)
+- [Local turn cases at a boundary dart](umlaufsatz-base-cases/README.md)
+- [Total turns of orbits that agree after a window](umlaufsatz-ear/README.md)
+- [Rotation invariance and the bound on total turn](umlaufsatz-rotation/README.md)
+- [Winding witnesses and the failure of saturating induction](winding-ear-induction/README.md)

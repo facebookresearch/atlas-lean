@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/expectations-augmented-phillips-curve/phillips-recurrence.md"}], "id": "af_c9994e93dc6a8fda16d94cee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PhillipsCurve.phillips_recurrence"}}]}

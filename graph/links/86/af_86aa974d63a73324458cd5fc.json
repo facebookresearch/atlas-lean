@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/spectral-gap-mul-weighted-variance-le.md"}], "id": "af_86aa974d63a73324458cd5fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.spectralGap_mul_weightedVariance_le"}}]}

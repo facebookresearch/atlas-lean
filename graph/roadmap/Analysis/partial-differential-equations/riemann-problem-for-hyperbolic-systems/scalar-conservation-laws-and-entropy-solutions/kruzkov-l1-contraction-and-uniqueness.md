@@ -22,7 +22,7 @@ The proof applies Kružkov's doubling-of-variables method: test the $u$-inequali
 ## Proof depends on
 
 - [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md)
-- [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Sources
 

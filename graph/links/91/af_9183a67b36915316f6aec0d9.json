@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/digit-carry-balance/sum-digits-mul-le.md"}], "id": "af_9183a67b36915316f6aec0d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_digits_mul_le"}}]}

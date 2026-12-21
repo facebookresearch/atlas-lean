@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/models-of-the-untyped-lambda-calculus/app-denote-y.md"}], "id": "af_46eeb892f8401c4aa7be6e16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Untyped.GraphModel.app_denote_Y"}}]}

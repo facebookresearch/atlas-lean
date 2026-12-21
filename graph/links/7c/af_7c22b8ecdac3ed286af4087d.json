@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/fokker-planck-control-of-a-stochastic-sir-model/drift.md"}], "id": "af_7c22b8ecdac3ed286af4087d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.StochasticSIRFokkerPlanckControl.drift"}}]}

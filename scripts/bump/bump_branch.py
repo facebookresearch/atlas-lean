@@ -327,10 +327,28 @@ def merge_main(main_ref: str, commit: bool, adjacent: bool = False) -> int:
 # ---------------------------------------------------------------- breakage
 
 
+def library_module(path: str) -> str:
+    """The module of a Lean file, by its path relative to the repository root: a library's sources are under
+    library/<name>/, or library/tests/<name>/ for a test library (lakefile.toml's srcDir)."""
+    parts = path[:-len(".lean")].split("/")
+    if parts[:2] == ["library", "tests"] and len(parts) > 2:
+        parts = parts[2:]
+    elif parts[:1] == ["library"] and len(parts) > 1:
+        parts = parts[1:]
+    return ".".join(parts)
+
+
+def module_path(module: str) -> str:
+    """The path of *module*'s file relative to the repository root, under its library's folder (see library_module)."""
+    library, *rest = module.split(".")
+    folder = f"library/tests/{library}" if library.endswith("Test") else f"library/{library}"
+    return "/".join([folder, *rest]) + ".lean"
+
+
 def failing_modules(log: str) -> list[str]:
     modules = dict.fromkeys(FAILED_JOB.findall(log))
     for path in ERROR_FILE.findall(log):
-        modules.setdefault(path[:-len(".lean")].replace("/", "."), None)
+        modules.setdefault(library_module(path), None)
     return list(modules)
 
 
@@ -366,7 +384,7 @@ def breakage(log_path: Path, main_ref: str, since: str | None) -> int:
     start, end = span.split("..")
     print(f"candidate pull requests: main commits {start[:12]}..{end[:12]} that changed each failing module")
     for module in modules:
-        path = module.replace(".", "/") + ".lean"
+        path = module_path(module)
         print(module)
         if not (REPO / path).is_file() and git_bytes("cat-file", "-e", f"{end}:{path}") is None:
             print("  not a file of this repository (an upstream module, or a missing import)")

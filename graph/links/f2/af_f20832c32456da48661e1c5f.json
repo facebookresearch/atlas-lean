@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/exists-chomsky-normal-form.md"}], "id": "af_f20832c32456da48661e1c5f", "object": [{"location": {"declaration": "Cslib.Language.exists_chomskyNormalForm"}}]}

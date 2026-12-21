@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/cl-supp-subset-of-is-closed.md"}], "id": "af_5feb0f03472a7131b3ba4194", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.ModClosureSystem.clSupp_subset_of_isClosed"}}]}
