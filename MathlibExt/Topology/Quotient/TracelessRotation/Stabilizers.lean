@@ -54,10 +54,7 @@ In an ordered eigenframe for a real symmetric traceless three-by-three matrix wi
 positive, the stabilizing rotations are the four diagonal matrices with entries $\pm1$ and
 product one.
 
-Source: Computing the isotropy groups is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+Derived here; no outside source is cited.
 -/
 theorem interior_signs (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2) (Q : G) :
     Q ∈ MulAction.stabilizer G (sectionMatrix u) ↔
@@ -89,10 +86,7 @@ For any real symmetric traceless three-by-three matrix, a proper rotation carrie
 diagonal at its gap pair to that matrix. A rotation stabilizes it exactly when, in that same
 frame, the entries between different eigenlevels vanish.
 
-Source: Derived here for the isotropy groups posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+Derived here; no outside source is cited.
 -/
 theorem transported (A : space) : let u := quadrant (Quotient.mk _ A)
     ∃ R : G, R • sectionMatrix u = A ∧ ∀ Q : G, Q ∈ MulAction.stabilizer G A ↔

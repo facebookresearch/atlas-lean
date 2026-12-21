@@ -89,10 +89,7 @@ For real symmetric traceless three-by-three matrices, each rotation orbit contai
 diagonal representative with nonincreasing entries. The consecutive differences of these
 entries are arbitrary nonnegative real numbers and determine the representative uniquely.
 
-Source: Derived here for the orbit classification posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+Derived here; no outside source is cited.
 -/
 theorem unique_gaps (A : space) : ∃! u, A ∈ MulAction.orbit G (sectionMatrix u) := by
   let d := A.property.1.eigenvalues; let s := Tuple.sortDesc d

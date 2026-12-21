@@ -115,11 +115,7 @@ For an ordered traceless symmetric three-by-three representative with exactly tw
 levels, reorder its axes so those two come first. Its stabilizer is isomorphic as a topological
 group to $O(2)$, not just $SO(2)$: a plane isometry $U$ extends on the simple line by $\det U$.
 
-Source: Computing the isotropy groups is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
-The marked plane restriction is derived here. -/
+Derived here; no outside source is cited. -/
 def wall_chart (u : ℝ≥0 × ℝ≥0) (e : Equiv.Perm (Fin 3)) (pair : levels u (e 0) = levels u (e 1))
     (ne : levels u (e 0) ≠ levels u (e 2)) :
     ContinuousMulEquiv O₂ (MulAction.stabilizer G (sectionMatrix u)) where

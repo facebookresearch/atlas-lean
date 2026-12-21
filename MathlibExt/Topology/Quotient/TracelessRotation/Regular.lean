@@ -57,10 +57,7 @@ For a trace-zero symmetric three-by-three matrix in its ordered eigenframe, stri
 consecutive gaps give a stabilizer isomorphic to $C_2\times C_2$. The two signs are the actions
 on the first and second axes; their product is the sign on the third axis.
 
-Source: Derived here for the isotropy groups posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+Derived here; no outside source is cited.
 -/
 def klein_chart (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2) :
     (C₂ × C₂) ≃* MulAction.stabilizer G (sectionMatrix u) := by

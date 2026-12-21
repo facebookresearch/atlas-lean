@@ -41,11 +41,7 @@ With its quotient topology the space of rotation conjugacy classes is homeomorph
 nonnegative real spectral gaps. Its inverse sends the gaps to the orbit of the unique ordered
 trace-zero diagonal with those consecutive differences.
 
-Source: Identifying the orbit space is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
-The marked gap coordinates are derived here. -/
+Derived here; no outside source is cited. -/
 def quadrant : Q ≃ₜ (ℝ≥0 × ℝ≥0) := by
   let e := Equiv.ofBijective orbitSection orbitSection_bijective
   have : ContinuousInv G := ⟨by
@@ -67,11 +63,7 @@ For a real symmetric traceless three-by-three matrix, the orbit as a matrix subs
 homeomorphic to the group of proper rotations modulo its stabilizer. The coset of a rotation
 maps to its actual conjugate of the marked matrix.
 
-Source: Derived here for the orbit and isotropy groups posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, printed p. 158; 29.Jx states
-the compact-group orbit homeomorphism used here, and 29.10x asks for these rotation orbits. -/
+Derived here; no outside source is cited. -/
 def orbit_chart (A : space) : (G ⧸ MulAction.stabilizer G A) ≃ₜ MulAction.orbit G A := by
   let e := (MulAction.orbitEquivQuotientStabilizer G A).symm
   have hc : Continuous e := (QuotientGroup.isQuotientMap_mk _).continuous_iff.mpr

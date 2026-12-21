@@ -74,10 +74,7 @@ $q=\det A$. At its ordered gap pair $(u,v)$ the value $4p^3-27q^2$ is $u^2v^2(u+
 Thus it is positive on the distinct-spectrum stratum and zero precisely where levels coincide,
 including the origin.
 
-Source: Derived here for the orbit and isotropy problems posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+Derived here; no outside source is cited.
 -/
 theorem discriminant (A : space) :
     let g := quadrant (Quotient.mk _ A)

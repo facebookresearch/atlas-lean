@@ -92,10 +92,7 @@ private lemma frame (A : space) : ∃ Q : G,
 Two real symmetric trace-zero matrices of size three lie in the same $SO(3)$ conjugation orbit
 exactly when their characteristic polynomials are equal, with eigenvalue multiplicities retained.
 
-Source: Classifying the orbits is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.10x, printed p. 158.
+Derived here; no outside source is cited.
 -/
 theorem orbit_iff (A B : space) : A ∈ MulAction.orbit G B ↔ A.val.charpoly = B.val.charpoly := by
   constructor
