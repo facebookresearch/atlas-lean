@@ -208,7 +208,8 @@ private lemma notNormal (i : Fin 3) : ∃ σ τ : Equiv.Perm (Fin 3), τ i = i �
   * σ⁻¹) i ≠ i := by
   fin_cases i <;> decide
 
-/-- **The inertia and decomposition groups above twenty-three are the three transposition groups.**
+/-- **Each inertia group above twenty-three equals its decomposition group and is the stabilizer
+of one root.**
 For the splitting field of $X^3-X-1$, each prime singles out the root with residue $3$;
 the two remaining roots both reduce to $10$. Its decomposition and inertia groups coincide
 with the stabilizer of the singled-out root. Each is nonnormal and the residue degree is one.
