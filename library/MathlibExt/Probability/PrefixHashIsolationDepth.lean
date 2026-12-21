@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.InformationTheory.FixedMarginalGuessing
 import Mathlib.Tactic
 
 /-!
@@ -23,18 +24,8 @@ supplied, and the prefix isolation tail and truncated depth are calculated exact
 
 @[expose] public section
 namespace MathlibExt.Probability.PrefixHashIsolationDepth
-open Finset
+open Finset InformationTheory.FixedMarginalGuessing
 variable {H B : Type*} [Fintype H] [DecidableEq B]
-
-/-- **Matched prefix mass.** A finite full-address law gives each target address a
-probability of sharing its current prefix with one independently drawn competitor. Prefixes
-at different levels need not be equally likely or have the same number of continuations.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, pp. 66–67. Vadhan studies
-collisions of finite hash outputs. This bucket mass is conditional on the distinguished full
-address. -/
-noncomputable def bucket (p : H → ℝ) (f : H → B) (a : H) := ∑ h with f h=f a,p h
 
 /-- **A level still needs refinement.** Among $n$ independent competitors at least one
 has the same visible label as the distinguished address. This definition does not assume
@@ -60,11 +51,12 @@ chance of any collision using pair information. The exact target-specific isolat
 fully independent draws here. -/
 theorem levels (p : H → ℝ) (norm : ∑ h, p h = 1) (n L : ℕ) (f : Fin L → H → B) :
     (∑ a, ∑ v : Fin n → H,p a*(∏ i,p (v i))*(∑ k : Fin L,if busy (f k) a v then 1 else 0))=
-      ∑ k : Fin L, (1-∑ a,p a*(1-bucket p (f k) a)^n) := by
+      ∑ k : Fin L, (1-∑ a,p a*(1-bucket (f k) p (f k a))^n) := by
   classical
   have total : (∑ v : Fin n → H,∏ i,p (v i))=1 := by rw [← Fintype.prod_sum]; simp [norm]
   have avoid (k : Fin L) (a : H) :
-      (∑ v : Fin n → H, if busy (f k) a v then 0 else ∏ i,p (v i))=(1-bucket p (f k) a)^n := by
+      (∑ v : Fin n → H, if busy (f k) a v then 0 else ∏ i,p (v i)) =
+        (1-bucket (f k) p (f k a))^n := by
     let w := fun h ↦ if f k h=f k a then 0 else p h
     have eq (v : Fin n → H) : (∏ i,w (v i))=if busy (f k) a v then 0 else ∏ i,p (v i) := by
       by_cases h : busy (f k) a v
@@ -72,12 +64,12 @@ theorem levels (p : H → ℝ) (norm : ∑ h, p h = 1) (n L : ℕ) (f : Fin L �
         exact prod_eq_zero (mem_univ i) (by simp [w,hi])
       · rw [ite_eq_right h]; apply prod_congr rfl; intro i _; exact ite_eq_right (fun e ↦ h ⟨i,e⟩)
     simp_rw [← eq]; rw [← Fintype.prod_sum]
-    have part : (∑ h,w h)=1-bucket p (f k) a := by
-      unfold bucket; rw [← norm,sum_filter,← sum_sub_distrib]; apply sum_congr rfl
+    have part : (∑ h,w h)=1-bucket (f k) p (f k a) := by
+      unfold bucket; rw [← norm,← sum_sub_distrib]; apply sum_congr rfl
       intro h _; dsimp [w]; split_ifs <;> ring
     simp [part]
   have localMass k a : (∑ v : Fin n → H,(∏ i,p (v i))*(if busy (f k) a v then 1 else 0))=
-      1-(1-bucket p (f k) a)^n := by
+      1-(1-bucket (f k) p (f k a))^n := by
     rw [← avoid k a]; conv_rhs => lhs; rw [← total]
     rw [← sum_sub_distrib]; apply sum_congr rfl; intro v _; split_ifs <;> ring
   simp_rw [mul_sum]; rw [sum_comm]; simp_rw [sum_comm (s := (univ : Finset H))
