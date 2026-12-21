@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/inventory-dynamics-with-backlogging/pipeline-apply.md"}], "id": "af_0c65613420dd7d09f1d1cab1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Inventory.pipeline_apply"}}]}

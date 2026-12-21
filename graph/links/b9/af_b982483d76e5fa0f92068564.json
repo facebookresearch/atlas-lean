@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/two-process-bakery-algorithm/wait-measure.md"}], "id": "af_b982483d76e5fa0f92068564", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Bakery.waitMeasure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/is-branching.md"}], "id": "af_ba8890cc08bc63f0bf482b05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.IsBranching"}}]}

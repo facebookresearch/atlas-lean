@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/nonce-respecting.md"}], "id": "af_e09b81a3a3cfbe0ba74f0216", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CounterStatefulMAC.NonceRespecting"}}]}

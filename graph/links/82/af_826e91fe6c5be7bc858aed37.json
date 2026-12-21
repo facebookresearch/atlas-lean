@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/mates-base-change-and-beck-chevalley/leibniz-mate/leibniz-pushout.md"}], "id": "af_826e91fe6c5be7bc858aed37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.leibnizPushout"}}]}

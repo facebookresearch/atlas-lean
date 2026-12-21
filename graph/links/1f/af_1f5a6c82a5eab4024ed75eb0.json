@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/axial-compatibility-unit-transpose-mul-v.md"}], "id": "af_1f5a6c82a5eab4024ed75eb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.axialCompatibilityUnit_transpose_mulVec_apply"}}]}

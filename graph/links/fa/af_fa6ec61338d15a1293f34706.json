@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/fast-van-der-waerden-game/contains-copy-of-image-subset.md"}], "id": "af_fa6ec61338d15a1293f34706", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FastVanDerWaerdenGame.containsCopy_of_image_subset"}}]}

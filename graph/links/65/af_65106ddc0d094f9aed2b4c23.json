@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/string-graph-representations-of-pangenomes/is-path.md"}], "id": "af_65106ddc0d094f9aed2b4c23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.PangenomeRepresentation.StringGraph.IsPath"}}]}

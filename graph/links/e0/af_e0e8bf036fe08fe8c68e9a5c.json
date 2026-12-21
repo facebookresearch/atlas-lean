@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/eq-drop-of-lookup-suffix-tree.md"}], "id": "af_e0e8bf036fe08fe8c68e9a5c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTree.eq_drop_of_lookup_suffixTree"}}]}

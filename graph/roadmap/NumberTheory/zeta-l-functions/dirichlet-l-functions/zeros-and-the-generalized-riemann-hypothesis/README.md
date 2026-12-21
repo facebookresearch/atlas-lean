@@ -10,3 +10,4 @@ Zeros of Dirichlet L-functions: the generalized Riemann hypothesis, zero-free re
 - [Log-free truncated explicit formula for Dirichlet characters](log-free-truncated-explicit-formula.md)
 - [The generalized Riemann hypothesis for Dirichlet L-functions](riemann-hypothesis/README.md)
 - [Existence of Siegel zeros (open question)](siegel-zero-existence/README.md)
+- [Nonvanishing of Dirichlet L-functions on a closed half-plane](nonvanishing-of-dirichlet-l-functions-on-a-close/README.md)

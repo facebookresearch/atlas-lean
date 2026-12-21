@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/quantum-logic/weakly-satisfies.md"}], "id": "af_e5d8806ae4cc4bd2baf76753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.PartialBooleanAlgebra.PartialBooleanStructure.WeaklySatisfies"}}]}

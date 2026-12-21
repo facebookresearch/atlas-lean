@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/not-turing-reducible-halting.md"}], "id": "af_3e20399f6f399421aa886364", "object": [{"location": {"declaration": "Cslib.Decidability.not_turingReducible_halting"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/cycle-invariant-counts-and-best-score-su.md"}], "id": "af_0d0d9545546f8702185289e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.cycleInvariant_counts_and_bestScoreSum_ge"}}]}

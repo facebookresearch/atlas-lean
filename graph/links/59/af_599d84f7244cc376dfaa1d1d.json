@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/layer-operator-is-proj.md"}], "id": "af_599d84f7244cc376dfaa1d1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SignedSpechtSweep.layerOperator_isProj"}}]}

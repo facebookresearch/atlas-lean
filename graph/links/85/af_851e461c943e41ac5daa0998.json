@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/clifford-group/eval-clifford-circuit-append.md"}], "id": "af_851e461c943e41ac5daa0998", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.evalCliffordCircuit_append"}}]}

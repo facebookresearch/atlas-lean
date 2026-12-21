@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/formal-causal-differential-equations/p-integral.md"}], "id": "af_ba9709acb3e0ad150581fede", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.pIntegral"}}]}

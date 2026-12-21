@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-zone-product/level-rook-zone-product-eq-prefix.md"}], "id": "af_6b694688992cdf20ad5320f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRookZoneProduct_eq_prefix"}}]}

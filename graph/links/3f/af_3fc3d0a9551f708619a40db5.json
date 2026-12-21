@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-separations-and-supercritical-tradeoffs/pebbling-formula.md"}], "id": "af_3fc3d0a9551f708619a40db5", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pebbling.pebblingFormula_spec"}}]}

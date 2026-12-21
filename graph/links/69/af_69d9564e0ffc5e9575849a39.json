@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/vertex-covers/max-weight-indep-set-iff-compl-min-weigh.md"}], "id": "af_69d9564e0ffc5e9575849a39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.maxWeightIndepSet_iff_compl_minWeightVertexCover"}}]}

@@ -2,7 +2,7 @@
 
 σ, τ, φ, Jordan and Dedekind ψ, unitary and biunitary divisors, gcd-sums, Ramanujan sums, totient multiplicities and values.
 
-- [Euler's totient function](euler-totient.md)
+- [Euler's totient function](euler-s-totient-function/README.md)
 - [Lower bound $\varphi(n) \ge \sqrt{n/2}$ for Euler's totient](totient-ge-sqrt-half.md)
 - [Euler's totient and related totient functions](totient-functions/README.md)
 - [Gcd sums, Ramanujan sums and unitary divisors](gcd-sums-and-unitary-divisors/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/hahn-series/expansion-and-decimation-of-laurent-series/bdd-below-support-decimate.md"}], "id": "af_7b5b517d791edea5f1c09675", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaurentSeries.bddBelow_support_decimate"}}]}

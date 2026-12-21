@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/factorization/exists-right-factor-of-star-ordered-ring.md"}], "id": "af_070929669f3d8dded5d0a448", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.exists_right_factor_of_starOrderedRing"}}]}

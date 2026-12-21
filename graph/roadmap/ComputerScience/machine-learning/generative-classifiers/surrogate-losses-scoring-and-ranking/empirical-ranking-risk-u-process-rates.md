@@ -22,11 +22,11 @@ Define ranking rules, the ranking risk and its Bayes rule $r^*(x,x')=\operatorna
 
 ## Depends on
 
-- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
+- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
 
 ## Proof depends on
 
-- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
+- [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
 
 ## Sources
 

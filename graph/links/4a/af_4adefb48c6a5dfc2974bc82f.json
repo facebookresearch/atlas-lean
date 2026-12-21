@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/cycle-cover-subdivision/subdivide.md"}], "id": "af_4adefb48c6a5dfc2974bc82f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexityTheory.SplitArc.subdivide"}}]}

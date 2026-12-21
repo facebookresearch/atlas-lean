@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/is-chain-of-mem-tree-paths.md"}], "id": "af_a5572256a18e6f186ce810d0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.isChain_of_mem_treePaths"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/process-streams-amount-flow-rates-and-compositio/zero-total.md"}], "id": "af_33b1098042ebb20aa64258dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Streams.StreamFlow.zero_total"}}]}

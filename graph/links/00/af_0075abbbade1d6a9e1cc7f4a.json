@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/reaction-extent-limiting-reagents-and-yield/le-sum-mul-div-of-mem-reachable-slice.md"}], "id": "af_0075abbbade1d6a9e1cc7f4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.le_sum_mul_div_of_mem_reachableSlice"}}]}

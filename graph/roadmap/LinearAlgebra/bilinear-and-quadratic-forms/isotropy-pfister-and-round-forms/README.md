@@ -11,3 +11,7 @@ Isotropic and anisotropic quadratic forms over a field, totally isotropic subspa
 - [Every diagonal quasi-Pfister form is round](pfister-is-round.md)
 - [Diagonal isotropy descends from the rational function field](diagonal-isotropy-rat-func-iff.md)
 - [Anisotropic ternary and quaternary forms over fields](ternary-anisotropic-extension/README.md)
+
+- [The hyperbolic evaluation quadratic form](the-hyperbolic-evaluation-quadratic-form/README.md)
+- [Translation criterion for a quadratic radical](translation-criterion-for-a-quadratic-radical/README.md)
+- [Equivalence of nonsingular quadratic forms over an algebraically closed field](equivalence-of-nonsingular-quadratic-forms-over/README.md)

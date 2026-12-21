@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/variance-quad-calibration-to-measure.md"}], "id": "af_3e898cb07f373deb8aa92e87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.variance_quadCalibration_toMeasure"}}]}

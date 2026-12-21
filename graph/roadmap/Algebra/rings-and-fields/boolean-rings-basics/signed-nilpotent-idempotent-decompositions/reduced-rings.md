@@ -13,7 +13,7 @@ A Boolean ring here need not be finite. The product case singles out one three-e
 - [Weakly nil clean decompositions in a commutative ring](signed-decompositions.md)
 - [Boolean ring](../boolean-ring.md)
 - [Field](../../field.md)
-- [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for reducedness, which says the radical of zero is zero.
+- [Radical of an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md), for reducedness, which says the radical of zero is zero.
 
 ## Proof depends on
 

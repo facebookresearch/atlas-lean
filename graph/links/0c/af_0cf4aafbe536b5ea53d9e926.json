@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/mem-p-backward-fun.md"}], "id": "af_0cf4aafbe536b5ea53d9e926", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperator.memℓp_backwardFun"}}]}

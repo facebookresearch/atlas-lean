@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/heap-semantics-of-imp/to-heap-iff.md"}], "id": "af_376a962514e72d77035d7ba8", "object": [{"location": {"declaration": "Cslib.IMP.HStep.toHeap_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/free-probability/free-cumulant-one.md"}], "id": "af_88d6b7e5e0961738348140a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FreeProbability.freeCumulant_one"}}]}

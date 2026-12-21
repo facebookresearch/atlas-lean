@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/age-of-the-common-ancestor-of-two-copies-of-an-a/mean-mrca-mixture.md"}], "id": "af_bfdeccd66d3aaf1cdef42b80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.meanMrca_mixture"}}]}

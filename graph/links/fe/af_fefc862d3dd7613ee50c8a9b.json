@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/lexing-and-parsing/is-maximal-munch-token.md"}], "id": "af_fefc862d3dd7613ee50c8a9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.Lexing.IsMaximalMunchToken"}}]}

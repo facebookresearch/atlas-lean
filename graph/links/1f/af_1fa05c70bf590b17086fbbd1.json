@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-representation-functions/sum-conv.md"}], "id": "af_1fa05c70bf590b17086fbbd1", "extensions": {"org.atlas-wiki": {"duplicates": ["ControlTheory.causalConv"]}}, "object": [{"location": {"declaration": "AdditiveCombinatorics.sumConv"}}]}

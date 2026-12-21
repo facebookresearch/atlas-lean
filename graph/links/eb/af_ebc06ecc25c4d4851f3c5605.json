@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/mass-flux-eq-isentropic-mass-flux.md"}], "id": "af_ebc06ecc25c4d4851f3c5605", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.massFlux_eq_isentropicMassFlux"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/symmetric-groups/embedding-extension/align-finite-embeddings-via-embedding.md"}], "id": "af_c47d45a0d9a6ac873f6399a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.alignFiniteEmbeddings_viaEmbedding"}}]}
