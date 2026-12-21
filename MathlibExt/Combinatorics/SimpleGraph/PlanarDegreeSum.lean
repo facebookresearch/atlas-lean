@@ -175,12 +175,12 @@ Sources:
   a connected planar graph with $v\ge3$ vertices has at most $3v-6$ edges;
   [Lemma 13.6.3, p. 589](https://courses.csail.mit.edu/6.042/spring18/mcs.pdf#page=597): every planar graph
   has a vertex of degree at most five. Their drawings use smooth curves, of which straight-line
-  drawings are a special case. The degree-sum and average bounds for possibly disconnected
-  graphs are derived here.
+  drawings are a special case.
 - S. Har-Peled, *Geometric Approximation Algorithms*, online chapter “Planar graphs and testing
-  for planarity”, Lemma 14.1.5, p. 282.
+  for planarity”, Lemma 14.1.5, p. 282, and Lemma 14.1.6 with its proof, p. 283 (the degree
+  sum is at most $6n-12$, and some vertex has degree at most five) (not read; unverified).
 - ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 4, Lemma 4.1 and Exercise 4.3,
-  p. 33. -/
+  p. 33; Question 12, p. 39 (average vertex degree) (not read; unverified). -/
 public theorem IsPlanar.degree_sum_bounds {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hG : G.IsPlanar) (hn : 3 ≤ Fintype.card V) :
     (∑ v, G.degree v) ≤ 6 * Fintype.card V - 12 ∧
