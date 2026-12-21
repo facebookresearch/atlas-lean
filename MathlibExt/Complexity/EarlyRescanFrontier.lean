@@ -29,9 +29,7 @@ $qb+\min(b,|T|)$. Divide both counts by the number of slots for probabilities. T
 columns need not be consecutive, so the last level may have holes. Rotations of selected
 columns attain the bound, even though competing permutations need not preserve columns.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies finite-coordinate sampling; the
-deterministic couplings and sharp deadline tradeoff are local. -/
+Source: The model and the result are defined and proved here. -/
 theorem early_rescan_frontier (d q : ℕ) (width : 0 < d) (height : 0 < q)
     (T : Finset (Fin d)) :
     let h := fun i : Fin d => q+(if i∈T then 1 else 0)
