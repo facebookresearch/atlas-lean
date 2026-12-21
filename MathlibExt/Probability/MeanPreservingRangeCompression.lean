@@ -37,7 +37,7 @@ scores. -/
 def clip (w t z : ℝ) := min (t+w) (max t z)
 
 /-- **Mean-preserving least-square range compression.** Given real scores on a
-nonempty finite set with nonnegative sampling weights of positive total, prescribe a
+nonempty finite set with nonnegative sampling weights, prescribe a
 nonnegative maximum range width. Some translated clipping interval preserves the weighted
 mean. Its clipped score minimizes squared distortion among all tables fitting any interval
 of that width, even if a competitor does not preserve the mean. Excess distortion is at
