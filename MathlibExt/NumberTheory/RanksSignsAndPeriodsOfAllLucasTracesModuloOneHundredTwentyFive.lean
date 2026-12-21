@@ -160,8 +160,11 @@ $(U_n,U_{n+1})$ is $r$ for $s=1$ and $2r$ for $s=-1$.
 The rank and period are $(2,4),(3,3),(3,6)$ once each; $(10,20),(15,15),(15,30)$ four times
 each; $(50,100),(75,75),(75,150)$ twenty times each; and $(125,125),(125,250)$ 25 times each.
 
-Source: Andrew Granville, [On the research contributions of Hugh C. Williams](https://dms.umontreal.ca/~andrew/PDF/HCWilliams.pdf#page=3),
-author manuscript pp. 3–4, “Lucas’ functions”. The ranks and periods for all choices of the
+Source: Andrew Granville, *On the research contributions of Hugh C. Williams*, in *High Primes
+and Misdemeanours: Lectures in Honour of the 60th Birthday of Hugh Cowie Williams*, Fields Inst.
+Commun. 41, AMS, 2004, pp. 197–216, DOI 10.1090/fic/041/16 (not read; unverified), read in the
+[author manuscript](https://dms.umontreal.ca/~andrew/PDF/HCWilliams.pdf#page=3), pp. 3–4,
+“Lucas’ functions”. The ranks and periods for all choices of the
 first coefficient modulo 125 with second coefficient $-1$ are derived here. -/
 public theorem ranks_signs_and_periods_of_all_lucas_traces_modulo_one_hundred_twenty_five :
     let step (t : ZMod 125) (p : ZMod 125 × ZMod 125) : ZMod 125 × ZMod 125 :=
