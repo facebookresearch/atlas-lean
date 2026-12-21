@@ -19,7 +19,9 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition rows and stationary laws, pp. 35–37; §4.1.3, edge boundaries, pp. 88–89. Vadhan
 describes stationary walks and edge expansion. This quantitative directed return-path certificate
-is derived from circulation balance, not a spectral expansion hypothesis.
+is derived from circulation balance, not a spectral expansion hypothesis. For a positive edge
+$u\to v$ on $N$ vertices, the cut condition of `returnPath` holds with $t=F(u,v)/N^2$, since
+$|S|\cdot|S^c|\le N^2$; this example is not stated as a separate theorem.
 -/
 
 @[expose] public section
@@ -54,12 +56,10 @@ theorem cut (F : V → V → ℝ) (bal : ∀ i, (∑ j, F i j) = ∑ j, F j i) (
   rw [sum_comm (s := S) (t := S) (f := fun i j ↦ F j i)] at e
   unfold outflow; rw [compl_compl,sum_comm (s := Sᶜ) (t := S)]; linarith
 
-/-- **Quantitative return path.** In a finite nonnegative circulation with a positive
-edge $u\to v$, take a threshold $t$. For each cut separating $v$ from $u$, assume its
-number of ordered outward vertex pairs times $t$ is at most the flow on $u\to v$. Then $v$
-can return to $u$ using only edges at least the threshold. For instance, on $N$ vertices
-one can take the edge mass divided by $N^2$. Intermediate vertices need not have positive
-mass outside the reached component. The reflexive case also permits a zero-step return.
+/-- **Quantitative return path.** Let $F$ be a finite nonnegative real table whose row and
+column totals agree at each vertex, let $u,v$ be any vertices and $t$ any real number. If
+$|S|\cdot|S^c|\cdot t\le F(u,v)$ for every set $S$ containing $v$ but not $u$, then $v$ reaches
+$u$ by zero or more steps $i\to j$ with $t\le F(i,j)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition rows and stationary laws, pp. 35–37; §4.1.3, edge boundaries, pp. 88–89.
