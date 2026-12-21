@@ -1255,8 +1255,9 @@ $1,1,16$ at nineteen and $1,0,21$ at 23. Off the divisor both ranks are two.
 
 Source: Ana Caraiani,
 [Lecture notes on perfectoid Shimura varieties](https://swc-math.github.io/aws/2017/2017CaraianiNotes.pdf#page=31),
-§4.1, Definition 4.1.5 and Lemma 4.1.7, p. 31. The determinant criterion for
-ordinarity is the motivation. The family and its divisor calculations are derived here. -/
+expanded version of the 2017 Arizona Winter School lecture notes, §4.1, Definition 4.1.5 and
+Lemma 4.1.7, p. 31. The determinant criterion for ordinarity is the motivation. The family and its
+divisor calculations are derived here. -/
 public theorem multiplicity_and_stable_rank_of_three_genus_two_hasse_witt_divisors
     (i : Fin 3) :
     let p := (![12, 18, 22] : Fin 3 → ℕ) i + 1
