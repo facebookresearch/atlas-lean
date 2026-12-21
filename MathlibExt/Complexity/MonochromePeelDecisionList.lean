@@ -21,10 +21,9 @@ open Finset
 Tests are chosen from a supplied Boolean menu. Repeating a guard is allowed but cannot
 reach any additional input once its first occurrence has been passed.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and observed bits, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The text describes Boolean observations
-and decisions. Defined here. -/
+Source: R. L. Rivest, *Learning Decision Lists*, Machine Learning 2 (1987), 229–246,
+<https://people.csail.mit.edu/rivest/pubs/Riv87b.pdf>, §2.6, p. 234, defines decision lists
+with first-match semantics and a final always-true item, which plays the role of the default. -/
 def eval {I X : Type*} (ask : I → X → Bool) (d : Bool) : List (I × Bool) → X → Bool
   | [],_ => d | (i,b)::s,x => if ask i x then b else eval ask d s x
 
@@ -32,10 +31,9 @@ def eval {I X : Type*} (ask : I → X → Bool) (d : Bool) : List (I × Bool) �
 The same test values may occur on distinct identifiers, with no implicit assumption that
 their required labels agree.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and observed bits, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source gives Boolean decisions on
-test inputs. Defined here. -/
+Source: R. L. Rivest, *Learning Decision Lists*, Machine Learning 2 (1987), 229–246,
+<https://people.csail.mit.edu/rivest/pubs/Riv87b.pdf>, §4.1, p. 238, defines consistency of a
+function with a sample. -/
 def Fits {I X : Type*} (ask : I → X → Bool) (v : X → Bool) (S : Finset X) :=
   ∃ (s : List (I × Bool)) (d : Bool),∀ x ∈ S,eval ask d s x=v x
 
@@ -56,10 +54,10 @@ monochromatic true slice leaves a sample that fits exactly when the original one
 the choice of which such guard to peel cannot destroy feasibility. No finite-menu
 assumption or efficiency guarantee is needed.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and observed bits, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source describes Boolean queries
-and terminal verdicts. Proved here. -/
+Source: R. L. Rivest, *Learning Decision Lists*, Machine Learning 2 (1987), 229–246,
+<https://people.csail.mit.edu/rivest/pubs/Riv87b.pdf>, §5.2, pp. 243–244, gives the greedy
+algorithm and shows that it finds a consistent list exactly when one exists, whichever admissible
+first item it picks; §5.3, p. 244, allows an arbitrary family of tests. -/
 theorem criterion {I X : Type*} (ask : I → X → Bool) (v : X → Bool) (S : Finset X) :
     (Fits ask v S ↔ ¬∃ U ⊆ S,Core ask v U) ∧
     (Fits ask v S → ∃ (s : List (I × Bool)) (d : Bool),s.length≤S.card ∧
