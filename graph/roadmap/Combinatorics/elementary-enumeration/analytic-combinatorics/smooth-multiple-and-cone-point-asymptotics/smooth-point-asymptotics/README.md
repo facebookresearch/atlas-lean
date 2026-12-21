@@ -16,6 +16,7 @@ Critical directions at smooth boundary points, residue reduction, and coefficien
 - [Residue localisation at a strictly minimal pole](strictly-minimal-torus-surgery.md)
 - [Saddle-point form of the local residue integral at a simple pole](saddle-form-of-the-local-residue-integral.md)
 - [Real part of the phase at a strictly minimal point](phase-real-part-at-a-strictly-minimal-point.md)
+- [Exponential decay against real powers](exponential-decay-against-real-powers.md)
 - [Coefficient expansion at a strictly minimal simple pole](strictly-minimal-simple-pole-asymptotics.md)
 - [Coefficient expansion at a strictly minimal pole of higher order](strictly-minimal-higher-order-pole-expansion.md)
 - [Finite criticality on a log-modulus fibre](finite-criticality-on-a-fibre.md)
