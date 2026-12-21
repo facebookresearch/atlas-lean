@@ -32,7 +32,6 @@ On the sphere of radius $r(z)$, the allowed conditional laws are precisely the p
 
 - [Hausdorff positivity criterion](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/hausdorff-positivity.md)
 - [Hausdorff moment determinacy on [0, 1]](../../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md)
-- [Weyl's perturbation inequality](../../../operator-theory/eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/weyl-eigenvalue-perturbation-le.md)
 - [Spectral Pseudo Inverse](../../../operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-pseudo-inverse.md)
 
 ## Expansion
