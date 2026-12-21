@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/finite-geometric-sums/sum-range-div-two-pow-succ-eq.md"}], "id": "af_ec5b4af2e70b4a4744dd8af3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.sum_range_div_two_pow_succ_eq"}}]}

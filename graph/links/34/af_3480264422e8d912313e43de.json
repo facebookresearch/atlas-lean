@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/evaluation-fiber/coefficient-action-apply.md"}], "id": "af_3480264422e8d912313e43de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.EvaluationFiber.coefficientAction_apply"}}]}

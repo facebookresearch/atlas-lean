@@ -1,5 +1,6 @@
 # Quantum Shannon theory
 
+- [Binary Fano inequality with zero probabilities](binary-fano-inequality-with-zero-probabilities.md)
 - [Holevo's theorem](holevo-s-theorem.md)
 - [Nayak's bound for quantum random access codes](nayak-s-bound-for-quantum-random-access-codes.md)
 - [Schumacher compression](schumacher-compression.md)

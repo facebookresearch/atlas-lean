@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erdos-problem1026/optimal-constant-one-holds.md"}], "id": "af_e307244950f4bb0dfd049909", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1026Wanted.optimalConstantOne_holds"}}]}

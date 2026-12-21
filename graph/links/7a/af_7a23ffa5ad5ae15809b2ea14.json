@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/evaluates-basis.md"}], "id": "af_7a23ffa5ad5ae15809b2ea14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Homomorphic.EvaluatesBasis"}}]}

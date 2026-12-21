@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/exact-independence/quantifier-orders.md"}], "id": "af_bd3c43b1fc7c8fe2fe209f69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ExactIndependence.quantifier_orders"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/due-date.md"}], "id": "af_8b7a69e74fc4ec9224c62717", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.OutTreeTimeLagLateness.dueDate"}}]}

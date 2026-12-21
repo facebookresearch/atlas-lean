@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/chow-groups-and-intersection-degrees/geometric-chow/affine-point.md"}], "id": "af_fd42e2815dd468455625cb70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricChow.affinePoint"}}]}

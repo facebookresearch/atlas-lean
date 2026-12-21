@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/winning-reports-nonempty.md"}], "id": "af_04507eaba8d15329e9737071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.KnapsackGreedyAuction.winningReports_nonempty"}}]}

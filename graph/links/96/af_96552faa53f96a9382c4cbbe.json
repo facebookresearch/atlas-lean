@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/map-pow-principal-units-le-mul.md"}], "id": "af_96552faa53f96a9382c4cbbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.map_pow_principalUnits_le_mul"}}]}

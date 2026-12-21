@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/confounded-exponential-family-glms/is-direct-effect-feasible.md"}], "id": "af_4be906b9999b80a4b06c626c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ConfoundedGLM.IsDirectEffectFeasible"}}]}

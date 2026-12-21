@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/write-level.md"}], "id": "af_a05b3473c17eb9f8872cc6d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.RobustDeclassification.writeLevel"}}]}

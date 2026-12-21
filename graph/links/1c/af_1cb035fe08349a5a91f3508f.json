@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-mul-vec.md"}], "id": "af_1cb035fe08349a5a91f3508f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionRotation.rotMatrix_mulVec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/integral-tmrca.md"}], "id": "af_c1313679e1ca34a844022c2b", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanTimes.integral_tmrca"}}]}

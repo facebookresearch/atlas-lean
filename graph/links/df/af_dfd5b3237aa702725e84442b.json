@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/the-language-of-pairs-of-models/realize-in-pred.md"}], "id": "af_dfd5b3237aa702725e84442b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.WithPred.realize_inPred"}}]}

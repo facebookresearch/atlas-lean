@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/shapley-formula-eq-of-are-interchangeabl.md"}], "id": "af_1184490ab01175d0b78fd7e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_of_areInterchangeable"}}]}

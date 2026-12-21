@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/r-nyi-divergence/gaussian-pdfreal-rpow-mul-rpow.md"}], "id": "af_f6a187d33e7536d53b3bdb64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RenyiDivergence.gaussianPDFReal_rpow_mul_rpow"}}]}

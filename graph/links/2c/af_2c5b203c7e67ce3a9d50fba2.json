@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/slices-of-presheaf-categories/total-functor.md"}], "id": "af_2c5b203c7e67ce3a9d50fba2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Elements.totalFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/eulerian-numbers/eulerian-polynomial-coefficients/descent-binomial-polynomial-nat-degree-l.md"}], "id": "af_de7c3014080c8d34d9c9669a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentBinomialPolynomial_natDegree_le"}}]}

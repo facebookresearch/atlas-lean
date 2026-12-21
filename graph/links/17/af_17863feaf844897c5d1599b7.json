@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/international-economics/real-exchange-rate/real-exchange-rate-eq-nominal-div-price.md"}], "id": "af_17863feaf844897c5d1599b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.RealExchangeRate.realExchangeRate_eq_nominal_div_priceRatio"}}]}

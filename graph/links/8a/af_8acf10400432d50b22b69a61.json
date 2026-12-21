@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/canonical-pinned-api-for-the-upstream-cll-cut-el/cut-elim-list.md"}], "id": "af_8acf10400432d50b22b69a61", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.cut_elim_list"}}]}

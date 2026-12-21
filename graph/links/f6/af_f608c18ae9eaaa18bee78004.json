@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/lie-rinehart-algebras/two-cochain-linear-equiv.md"}], "id": "af_f608c18ae9eaaa18bee78004", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRinehartAlgebra.Equiv.twoCochainLinearEquiv"}}]}

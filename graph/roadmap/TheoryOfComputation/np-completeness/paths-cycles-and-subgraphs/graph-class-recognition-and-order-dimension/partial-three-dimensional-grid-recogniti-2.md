@@ -16,7 +16,7 @@ The proof has two independent parts: [PARTIAL 3D GRID GRAPH RECOGNITION belongs 
 - [PARTIAL 3D GRID GRAPH RECOGNITION belongs to NP](part-02/partial-three-dimensional-grid-recogniti-2-2.md)
 - [SAT reduces to PARTIAL 3D GRID GRAPH RECOGNITION](part-02/sat-dec-poly-many-one-red-partial-three.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

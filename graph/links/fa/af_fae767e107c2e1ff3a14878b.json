@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/average-consensus-for-weighted-undirected-multig/is-laplacian-flow.md"}], "id": "af_fae767e107c2e1ff3a14878b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.IsLaplacianFlow"}}]}

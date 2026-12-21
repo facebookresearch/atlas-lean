@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/bool-satisfiable.md"}], "id": "af_5273ea3c6a1838bcb466f06e", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BoolSatisfiable"}}]}

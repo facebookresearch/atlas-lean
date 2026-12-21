@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/waves-and-acoustics/frequency-wavenumber-and-wavelength/frequency.md"}], "id": "af_eb0bd2cd78d803cf745cc3f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.ClassicalMechanics.WaveEquation.WaveConventions.frequency"}}]}

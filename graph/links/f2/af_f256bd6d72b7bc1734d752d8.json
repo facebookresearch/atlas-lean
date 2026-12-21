@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/smooth-group-schemes/nilradical-le-ker-of-is-reduced.md"}], "id": "af_f256bd6d72b7bc1734d752d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.nilradical_le_ker_of_isReduced"}}]}

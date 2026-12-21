@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/crossing-number-lt-top-of-isotopic-of-is.md"}], "id": "af_4afdb1795dee6e72732c23c8", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.crossingNumber_lt_top_of_isotopic_of_isRegularProjection"}}]}

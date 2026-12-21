@@ -20,7 +20,7 @@ Consequently the large deviation rate function $I$ of the empirical currents $j(
 
 ## Informally uses
 
-- [Perron–Frobenius theorem](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): the source identifies $-Q(\lambda)$ with the leading (Perron) eigenvalue of $L_\lambda$ (their Eq. (47)); Perron–Frobenius applies to the nonnegative matrix $L_\lambda + cI$ for large $c$, whose Perron root is $c - Q(\lambda)$.
+- [Perron–Frobenius theorem](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md): the source identifies $-Q(\lambda)$ with the leading (Perron) eigenvalue of $L_\lambda$ (their Eq. (47)); Perron–Frobenius applies to the nonnegative matrix $L_\lambda + cI$ for large $c$, whose Perron root is $c - Q(\lambda)$.
 
 ## Sources
 

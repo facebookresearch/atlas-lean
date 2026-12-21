@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/natural-policy-gradient/lse-npg-logits-succ-sub-le.md"}], "id": "af_5187ecfb64ab2ddcaa896aac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.lse_npgLogits_succ_sub_le"}}]}

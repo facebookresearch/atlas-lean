@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/leaky-integrate-and-fire-neuron/lif-event-gap.md"}], "id": "af_1c22a411b3e16ba342f15690", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.IntegrateAndFire.Trajectory.lif_event_gap"}}]}

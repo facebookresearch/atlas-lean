@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/diagonal-operator-apply-basis.md"}], "id": "af_b520ac27476e615917179dd5", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertBasisDiagonal.diagonalOperator_apply_basis"}}]}

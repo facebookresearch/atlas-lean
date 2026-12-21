@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/pos-def-mul-diagonal-mul-transpose-iff.md"}], "id": "af_8f577cc60e554c19eb41f4a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.posDef_mul_diagonal_mul_transpose_iff"}}]}

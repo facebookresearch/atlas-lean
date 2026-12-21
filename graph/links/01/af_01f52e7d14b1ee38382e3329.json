@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/least-domains-le.md"}], "id": "af_01f52e7d14b1ee38382e3329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.EssentiallyUninterpreted.leastDomains_le"}}]}

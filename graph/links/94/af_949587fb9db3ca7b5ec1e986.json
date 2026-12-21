@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/spectral-structure-of-boolean-functions/bool-dist-le-expect-sq-sub.md"}], "id": "af_949587fb9db3ca7b5ec1e986", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.boolDist_le_expect_sq_sub"}}]}

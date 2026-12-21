@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/kripke-lts.md"}], "id": "af_2452dc7fa84d5068f20cb9f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.LTLPSPACEComplete.kripkeLTS"}}]}

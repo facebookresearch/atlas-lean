@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/sealed-end-iff.md"}], "id": "af_46e9d03b969ed5d6d700286d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.MembraneCable.sealed_end_iff"}}]}

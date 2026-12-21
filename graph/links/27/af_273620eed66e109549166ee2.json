@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/groupoids-and-connected-categories/free-path-completion/path-to-quiver-to-path.md"}], "id": "af_273620eed66e109549166ee2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FreePathCompletion.pathToQuiver_toPath"}}]}

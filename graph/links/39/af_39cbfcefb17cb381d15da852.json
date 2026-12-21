@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variance-and-skewness-of-log-1-x/variance-log-one-add-poisson-measure-pos.md"}], "id": "af_39cbfcefb17cb381d15da852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.variance_log_one_add_poissonMeasure_pos"}}]}

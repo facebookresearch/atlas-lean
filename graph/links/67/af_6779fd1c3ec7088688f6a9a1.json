@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/norm-cheb-coeff-le-of-analytic.md"}], "id": "af_6779fd1c3ec7088688f6a9a1", "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted.norm_chebCoeff_le_of_analytic"}}]}

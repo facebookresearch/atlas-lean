@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/consistency-of-minimum-distance-gtr-estimators/empirical-freq.md"}], "id": "af_064885ead9a0b11d19a58c14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRInference.empiricalFreq"}}]}

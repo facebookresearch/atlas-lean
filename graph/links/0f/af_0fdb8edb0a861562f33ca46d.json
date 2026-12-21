@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/contractible/cancel-precomp-homotopy-equiv.md"}], "id": "af_0fdb8edb0a861562f33ca46d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.Nullhomotopic.cancel_precomp_homotopyEquiv"}}]}

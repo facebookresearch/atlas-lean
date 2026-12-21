@@ -12,7 +12,7 @@ where the integral inside the conditional expectation is integrable as a functio
 
 ## Remarks
 
-The source's claims beyond the statement above. It defines the reciprocal pair type: “For any $X$–$Y \in P$, we refer to $Y$–$X$ as the reciprocal pair type of $X$–$Y$.” (§2.1, p. 375). At the start of Section 3 it defines two-way matchings: “A two-way exchange is an exchange involving only two pairs. A matching is a two-way matching if all exchanges in the matching are two-way exchanges.” (§3, p. 378). It writes the present and future exchange surplus with the expectation inside the integral: “We focus on the present and future exchange surplus, which is given as”
+The source's claims beyond the statement above. It defines the reciprocal pair type: for $X$–$Y \in P$, the type $Y$–$X$ is called the reciprocal pair type of $X$–$Y$ (§2.1, p. 375). At the start of Section 3 it defines two-way matchings: an exchange is two-way when it involves just two pairs, and a matching is two-way when each of its exchanges is (§3, p. 378). It writes the present and future exchange surplus, the quantity it concentrates on, with the expectation inside the integral:
 
 $$\frac{c\, n_\varphi(t, A)}{\rho} + \int_{t^+}^\infty c\, \big(E_t[|\varphi(\tau, A)| - |\varphi(t, A)|]\big)\, e^{-\rho(\tau - t)}\, d\tau \qquad (6)$$
 

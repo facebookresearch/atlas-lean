@@ -14,11 +14,11 @@ fitness (phenotypic robustness) is $1/e$, and the **evolvability** $e_o$ is the 
 
 $$A^\top P + P A - P P + \frac{1}{\bar e} P B B^\top P + Q + \lambda_2 \sum_{k=1}^{N_{2p}} A_k^\top P A_k \le 0,$$
 
-then the minimax strategy and the worst-case disturbance are
+then the strategy
 
-$$u^*(t) = -P x(t), \qquad v^*(t) = \frac{1}{\bar e} B^\top P x(t),$$
+$$u^*(t) = -P x(t)$$
 
-and the evolution level is at most $\bar e$; decreasing $\bar e$ while the inequality stays feasible approaches $e_o$. By the Schur complement the inequality is equivalent to a linear matrix inequality in $X = P^{-1}$.
+achieves evolution level at most $\bar e$; decreasing $\bar e$ while the inequality stays feasible approaches $e_o$. The source also calls $v^*(t) = \frac{1}{\bar e} B^\top P x(t)$ the worst-case disturbance; it maximizes the integrand of the completed square but neither the payoff nor the gain ratio, because the end-point term $-E\,\tilde x(t_p)^\top P\,\tilde x(t_p)$ also depends on the disturbance. By the Schur complement the inequality is equivalent to a linear matrix inequality in $X = P^{-1}$.
 
 ## Expansion
 
