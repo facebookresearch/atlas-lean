@@ -164,16 +164,17 @@ theorem regimes (h l : ℕ) (H L : ℝ) (hL : 0 < L) (hH : L < H) :
   dsimp [u, v, k]; split_ifs <;> push_cast at * <;> nlinarith
 
 /-- **Unbounded benchmark ratio with only two high bidders.** For $m≥2$ take two bids equal
-to $m$ and $m$ bids equal to one. The best posted price selling at least two units earns
-$2m$ whereas leave-one-out pricing earns two. Thus the benchmark divided by receipts is
-exactly $m$, with no growth in the number of high bids needed.
+to $m$ and $m$ bids equal to one (`bids 0 (m - 1) m 1`). The benchmark
+`DigitalGoods.F2` of this bid vector, the best revenue of a posted price selling at least two
+units, is $2m$, whereas leave-one-out optimal pricing earns two. Thus the benchmark divided by
+the auction revenue is exactly $m$, with no growth in the number of high bids needed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 15.6.4, p. 281, states unbounded weakness
 relative to the two-sale benchmark. The two-high-bid family and exact ratio are proved here. -/
 theorem two_high (m : ℕ) (hm : 2 ≤ m) :
     let r := auctionRevenue 0 (m - 1) m 1
-    let benchmark := max (2 * (m : ℝ)) ((m : ℝ) + 2)
+    let benchmark := MechanismDesign.DigitalGoods.F2 (bids 0 (m - 1) m 1)
     r=2 ∧ benchmark=2 * m ∧ benchmark / r=m := by
   intro r benchmark
   have h := regimes 0 (m - 1) (m : ℝ) 1 (by norm_num) (by exact_mod_cast (by omega : 1 < m))
@@ -181,7 +182,27 @@ theorem two_high (m : ℕ) (hm : 2 ≤ m) :
   change r = _ at h; rw [cast] at h
   have m2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have eq : r=2 := by norm_num at h; split_ifs at h <;> nlinarith
-  have be : benchmark=2 * m := max_eq_left (by linarith)
+  open MechanismDesign.DigitalGoods in
+  have win (p : ℝ) : (winners (bids 0 (m - 1) m 1) p : ℝ) =
+      (if p ≤ m then 2 else 0) + (if p ≤ 1 then (m : ℝ) else 0) := by
+    have e : ((m - 1 + 1 : ℕ) : ℝ) = m := by rw [Nat.sub_add_cancel (by omega : 1 ≤ m)]
+    rw [winners_eq_sum, Fintype.sum_sum_type]
+    by_cases h1 : p ≤ m <;> by_cases h2 : p ≤ 1 <;> simp [bids, h1, h2, e]
+  have be : benchmark=2 * m := by
+    apply MechanismDesign.DigitalGoods.benchmark_eq_of (by positivity)
+    · rintro (i | i) hi
+      · simp only [MechanismDesign.DigitalGoods.priceRevenue, bids, win, le_refl, ite_true]
+        have : ¬ (m : ℝ) ≤ 1 := by linarith
+        simp [this]; linarith
+      · simp only [MechanismDesign.DigitalGoods.priceRevenue, bids, win]
+        simp [show (1 : ℝ) ≤ m by linarith]; linarith
+    · refine Or.inr ⟨.inl 0, ?_, ?_⟩
+      · have w := win (m : ℝ); have : ¬ (m : ℝ) ≤ 1 := by linarith
+        simp only [le_refl, ite_true, this, ite_false, add_zero] at w
+        simp only [bids]; exact_mod_cast w.ge
+      · simp only [MechanismDesign.DigitalGoods.priceRevenue, bids, win]
+        have : ¬ (m : ℝ) ≤ 1 := by linarith
+        simp [this]; ring
   exact ⟨eq, be, by rw [be, eq]; ring⟩
 
 end MathlibExt.GameTheory.TwoTierExclusionPricing
