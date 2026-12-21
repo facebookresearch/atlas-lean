@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-cell-biology-transport-and-inference/shock-iff.md"}], "id": "af_514aabe7059ca369e3d44243", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MFALK.MotorDensity.shock_iff"}}]}
