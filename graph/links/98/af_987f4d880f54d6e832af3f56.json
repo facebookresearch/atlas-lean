@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-fills-winding/orbit-winding-rev-match.md"}], "id": "af_987f4d880f54d6e832af3f56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.OrbitWindingRevMatch"}}]}

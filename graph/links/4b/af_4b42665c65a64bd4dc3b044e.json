@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/tendsto-card-fixed-points-eq-div-factori.md"}], "id": "af_4b42665c65a64bd4dc3b044e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.tendsto_card_fixedPoints_eq_div_factorial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/neyman-pearson-lemma/hinge-risk-likelihood-ratio-rule-le.md"}], "id": "af_d7e54c0ee0ad34764d2e7eb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioHingeRisk.hingeRisk_likelihoodRatioRule_le"}}]}

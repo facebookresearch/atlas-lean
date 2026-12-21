@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-column-quasi-iso-reduction/boundary-cycles-homology-augmentation.md"}], "id": "af_ff472acdee5ee9b9a62ed5f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.boundaryCyclesHomologyAugmentation"}}]}

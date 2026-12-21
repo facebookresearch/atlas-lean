@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/torus-fhe-and-programmable-bootstrapping/torus-polynomial-mk.md"}], "id": "af_03162e06075e61dd05de9770", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.TorusLWE.torusPolynomialMk"}}]}

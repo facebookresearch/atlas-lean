@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/run-pairwise-le.md"}], "id": "af_378040ed7b3103c0f9df6508", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.run_pairwise_le"}}]}

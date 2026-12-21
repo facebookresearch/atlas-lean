@@ -10,7 +10,7 @@ Since $c_1, c_2, c_3 > 0$, the parameters satisfy $0 < a < b$ and $b - a = c_2 /
 
 **Theorem.** As $N \to \infty$, $Y_N^{(i)} \xrightarrow{\mathcal{D}} \mathcal{Z}_i$ in distribution for $i = 1, 2, 3$, where
 
-1. $\mathcal{Z}_1 \sim LIG(a, b)$ (the [saturated gamma mixture law](../../../../../Probability/distributions/continuous/truncated-gamma-mixtures/law.md));
+1. $\mathcal{Z}_1 \sim LIG(a, b)$ (the [saturated gamma mixture law](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/law.md));
 2. $1 - \mathcal{Z}_2 \sim LIG(b - a, b)$;
 3. $\mathcal{Z}_3 \sim \mathrm{Beta}(a,\, b - a)$.
 
@@ -19,14 +19,14 @@ In every case the limiting mean equals the deterministic Langmuir steady state $
 ## Depends on
 
 - [Langmuir birth–death process](langmuir-birth-death-process-and-lig-distribution.md)
-- [Law](../../../../../Probability/distributions/continuous/truncated-gamma-mixtures/law.md)
+- [Law](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/law.md)
 - [Stationary law of a finite birth–death chain](../../../../../Probability/markov-chains/birth-death-processes/stationary-law-of-a-finite-birth-death-chain.md)
 
 ## Proof depends on
 
 - [Stationary law of a finite birth–death chain](../../../../../Probability/markov-chains/birth-death-processes/stationary-law-of-a-finite-birth-death-chain.md)
-- [Moment recursion of the saturated gamma mixture](../../../../../Probability/distributions/continuous/truncated-gamma-mixtures/moment-succ.md)
-- [Moments of the saturated gamma mixture law](../../../../../Probability/distributions/continuous/truncated-gamma-mixtures/integral-pow-law.md)
+- [Moment recursion of the saturated gamma mixture](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/moment-succ.md)
+- [Moments of the saturated gamma mixture law](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/integral-pow-law.md)
 - [Gamma-sum asymptotic for Langmuir birth–death weights](gamma-sum-asymptotic-for-langmuir-birth-death-weights.md)
 
 ## Sources

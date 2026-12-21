@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/canonical-projection-of-lists-of-binary-nat-pair/pair-emb.md"}], "id": "af_6911e95f8bca28879d12abc5", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.ListNatPair.pairEmb"}}]}

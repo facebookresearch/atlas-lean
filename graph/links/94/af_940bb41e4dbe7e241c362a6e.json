@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/satisfies-all.md"}], "id": "af_940bb41e4dbe7e241c362a6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Universal.satisfies_all"}}]}

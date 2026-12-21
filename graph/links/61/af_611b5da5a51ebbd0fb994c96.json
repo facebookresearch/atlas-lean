@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/von-neumann-s-trace-inequality/overlap-mem-doubly-stochastic.md"}], "id": "af_611b5da5a51ebbd0fb994c96", "object": [{"location": {"declaration": "MetaMathlibExt.overlap_mem_doublyStochastic"}}]}

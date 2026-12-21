@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/sum-prod-site-weight-eq-prod-likelihood.md"}], "id": "af_cfdb32bedde0ebc235d64cae", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning.sum_prod_siteWeight_eq_prod_likelihood"}}]}

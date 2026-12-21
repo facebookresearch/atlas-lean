@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/distance/mul-le-sum-hamming-norm.md"}], "id": "af_43bc00f4d3376969bc6c8cf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.IsExpander.mul_le_sum_hammingNorm"}}]}

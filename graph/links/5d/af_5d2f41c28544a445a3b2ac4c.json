@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/is-finite-iff-finite-tagged-rows.md"}], "id": "af_5d2f41c28544a445a3b2ac4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.RelationalSchema.Instance.isFinite_iff_finite_tagged_rows"}}]}

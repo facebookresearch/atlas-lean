@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/crossing-number-le-self-of-is-regular-pr.md"}], "id": "af_f9c6eab40c18df98b326810f", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.crossingNumber_le_self_of_isRegularProjection"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/coeff-rho.md"}], "id": "af_e6a754e9d8cd77a9891b3f6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.LinearMultistepData.coeff_rho"}}]}

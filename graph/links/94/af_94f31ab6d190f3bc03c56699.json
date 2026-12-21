@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/merge-weight.md"}], "id": "af_94f31ab6d190f3bc03c56699", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.CompactCoalescentHistories.mergeWeight"}}]}

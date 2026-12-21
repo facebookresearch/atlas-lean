@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/scott-s-graph-model/continuous-of-is-open-set-of-mem.md"}], "id": "af_0f2e2e3468bcd91db0975391", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.ScottContinuity.GraphModel.continuous_of_isOpen_setOf_mem"}}]}

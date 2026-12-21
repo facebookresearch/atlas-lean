@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/get-d-scan-list-eq-prefix.md"}], "id": "af_e774cf7137be5eded0e21f17", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.getD_scanList_eq_prefix"}}]}

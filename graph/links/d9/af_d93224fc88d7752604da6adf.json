@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/cofibrant-tensor-products-and-finite-tensor-powe/is-cofibrant-tensor-obj-of-pushout-produ.md"}], "id": "af_d93224fc88d7752604da6adf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.isCofibrant_tensorObj_of_pushoutProduct"}}]}

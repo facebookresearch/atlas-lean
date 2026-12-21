@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/nondegenerate-standard-symplectic-form.md"}], "id": "af_e15fcb37e1a945211aba1332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.nondegenerate_standardSymplecticForm"}}]}

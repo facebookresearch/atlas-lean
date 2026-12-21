@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/shtuka-partial-frobenius/rotation-t-cokernel.md"}], "id": "af_941e7f7b0a1d7fad87bf7dcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ShtukaPartialFrobenius.Shtuka.rotationT_cokernel"}}]}

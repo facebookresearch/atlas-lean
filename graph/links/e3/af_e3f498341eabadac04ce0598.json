@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/elementary-chains-and-their-unions/is-union-limit.md"}], "id": "af_e3f498341eabadac04ce0598", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.ElementaryChain.isUnion_limit"}}]}

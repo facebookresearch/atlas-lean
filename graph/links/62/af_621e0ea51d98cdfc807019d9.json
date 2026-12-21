@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/finite-square-retractions-of-stable-matrix-modul/truncate-of-finite.md"}], "id": "af_621e0ea51d98cdfc807019d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.StableModule.truncate_ofFinite"}}]}

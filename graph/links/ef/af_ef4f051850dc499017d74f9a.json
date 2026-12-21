@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/all-but-nim/nim-value-singleton.md"}], "id": "af_ef4f051850dc499017d74f9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.AllButNim.nimValue_singleton"}}]}

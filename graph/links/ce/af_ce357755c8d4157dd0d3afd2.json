@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/inverse-homomorphic-images-of-regular-languages/recognizes-alphabet-preimage-morphism.md"}], "id": "af_ce357755c8d4157dd0d3afd2", "object": [{"location": {"declaration": "Cslib.Language.recognizes_alphabetPreimageMorphism"}}]}

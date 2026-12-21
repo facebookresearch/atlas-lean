@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/css-codes/add-self-eq-zero.md"}], "id": "af_8ded476f15610eb9baafc35c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CSS.add_self_eq_zero"}}]}

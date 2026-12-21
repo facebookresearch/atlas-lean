@@ -16,7 +16,7 @@ The argument is a divide and conquer on the DAG measured by its number of edges,
 
 Proof prerequisites:
 
-- [Deterministic time classes on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/dtime.md)
+- [Deterministic time classes on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
 
 ## Sources
 

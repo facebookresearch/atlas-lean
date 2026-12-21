@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/encode.md"}], "id": "af_f4504669e263949a1288dea2", "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.encode"}}]}

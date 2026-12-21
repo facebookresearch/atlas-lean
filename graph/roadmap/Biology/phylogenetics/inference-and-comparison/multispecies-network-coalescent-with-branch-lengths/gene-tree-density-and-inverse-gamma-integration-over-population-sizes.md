@@ -20,7 +20,7 @@ and the posterior of each $N_b$ given the gene trees is inverse-gamma$(\alpha + 
 
 ## Proof depends on
 
-- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md)
+- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md)
 
 ## Expansion
 

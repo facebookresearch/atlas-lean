@@ -14,5 +14,5 @@ Check the fixed block and bit orientations against the pattern in the comparator
 
 ## Sources
 
-- [Comparator statement: `OAI.Problem348.no_polynomial_removal_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixRemoval.lean#L63-L72)
+- [Claimed statement: `OAI.Problem348.no_polynomial_removal_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixRemoval.lean#L63-L72)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/190.md)

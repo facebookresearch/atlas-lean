@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/eq-of-append-cons-eq.md"}], "id": "af_6b0acd3b99b359b9b4659558", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.eq_of_append_cons_eq"}}]}

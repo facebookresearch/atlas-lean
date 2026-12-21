@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/product-form-laws-on-stoichiometric-compatibilit/has-sum-conditioned-law.md"}], "id": "af_539938a4d148ab372d88ce51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNConditioned.hasSum_conditionedLaw"}}]}

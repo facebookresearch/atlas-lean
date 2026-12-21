@@ -24,16 +24,19 @@ The source also relates the SNOB to diffusions with a thin layer around the barr
 
 ## Depends on
 
-None.
+- [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
 
 ## Proof depends on
 
-None.
+- [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Expansion
 
-Missing prerequisites are elastic (partially reflected) Brownian motion on a half-line and the piecing-out theorem
-for Markov processes (the source's Theorem 1, from earlier work). [Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
+- Define the piecing-out of a right-continuous strong Markov process with lifetime $k$ and an instantaneous distribution $\mu$ for rebirth: on a countable product of copies of its [probability space](../../../../Probability/foundations/probability-measures/is-probability-measure.md) and state space, the new process follows the first copy on $[0,k)$, is then reborn at a point drawn from $\mu$ and follows the next copy from there until that copy's lifetime, and so on (Lejay, 2016, Section 3, pp. 5–6).
+- Prove that piecing out elastic Brownian motion with rebirth at $0^+$ and $0^-$ yields a strong Markov process on $G$ (used without proof in Lejay, 2016, Section 3, Theorem 1, p. 6, citing Ikeda, Nagasawa and Watanabe, 1966; Lejay's Definition 1, p. 6, applies it to elastic Brownian motion).
+
+[Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
 provides a related local-time construction for real Brownian motion, not by itself the boundary-local-time
 normalization or elastic process used here. The characterization uses the strong Markov property and the source's
 resolvent computation.

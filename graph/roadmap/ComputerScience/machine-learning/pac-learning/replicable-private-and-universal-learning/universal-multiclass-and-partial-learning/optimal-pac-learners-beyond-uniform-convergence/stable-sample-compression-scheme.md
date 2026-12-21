@@ -4,7 +4,7 @@ A sample compression scheme of size $k$ for a class $H \subseteq \{0,1\}^X$ cons
 
 ## Depends on
 
-- [Labelled sample compression scheme](../../../sample-compression-schemes/labelled-sample-compression-scheme.md)
+- [Labelled sample compression scheme](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-compression-schemes/labelled-sample-compression-scheme.md)
 
 ## Sources
 
