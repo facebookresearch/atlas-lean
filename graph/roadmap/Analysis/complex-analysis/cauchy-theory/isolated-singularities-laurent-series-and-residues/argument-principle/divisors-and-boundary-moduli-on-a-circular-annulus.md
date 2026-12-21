@@ -24,10 +24,13 @@ A good expansion links:
 - the existence of a holomorphic logarithm of a zero-free holomorphic function on a simply connected domain;
 - the residue theorem for a cycle whose winding number is zero about every point outside the domain, applied to the two boundary circles of an annulus;
 - the homotopy invariance of the winding of a nonvanishing function along a circle;
-- a page defining proper maps between open subsets of the plane and the degree of a proper holomorphic map.
+- the degree of a proper holomorphic map between plane domains.
 
 ## Depends on
 
+- [Properness by compact inverse images](../../../proper-holomorphic-maps-from-products/proper-map-by-compact-preimages.md)
+- [Winding number and null homology for a planar cycle](weights-and-signed-winding/null-homologous-plane-cycle.md)
+- [Order of a meromorphic function at a point](../isolated-singularities/meromorphic-order-at.md)
 - [Meromorphic function on a region](../isolated-singularities/meromorphic-function-on-a-region.md)
 - [Holomorphic function](../../cauchy-riemann-equations/holomorphic-function.md)
 
