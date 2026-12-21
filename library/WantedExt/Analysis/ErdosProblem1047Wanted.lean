@@ -36,6 +36,7 @@ public import Mathlib.Order.Bounds.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Connected.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.ErdosProblem1047Defs
 public import MathlibExt.Analysis.NonconvexPolynomialSublevelComponent
 
 @[expose] public section
@@ -57,9 +58,6 @@ negation is the unregistered companion `disprovedConjecture`. The four
 recorded examples are the targets `pommerenke`, `goodman`,
 `goodmanSimpleRoots`, and `referee`. -/
 
-/-- The strict sublevel set `{ z: |f(z)| < c }` of a polynomial `f ∈ ℂ[x]`. -/
-def strictSublevelSet (f : ℂ[X]) (c : ℝ) : Set ℂ := {z : ℂ | ‖f.eval z‖ < c}
-
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
 
@@ -74,22 +72,6 @@ def pommerenke : Prop :=
         (componentsIn (sublevelSet (X ^ k * (X - C (a : ℂ))) 1)).ncard = 2 ∧
         ¬ Convex ℝ
           (connectedComponentIn (sublevelSet (X ^ k * (X - C (a : ℂ))) 1) 0)
-
-/-- **Goodman's non-convex sublevel set.**
-The statement that the strict sublevel set
-
-$$\Big\{ z \in \mathbb{C} : \big|(z^2 + 1)(z - 2)^2\big| < \frac{5^{3/2}}{4} \Big\}$$
-
-has exactly $3$ connected components, and at least one of them is not convex.
-
-Source: Per Erdős Problems #1047 (erdosproblems.com/1047, https://www.erdosproblems.com/1047,
-read 28 November 2026), A. W. Goodman [Go66] proved that one of the three components of
-$\{ z : |(z^2 + 1)(z - 2)^2| < 5^{3/2}/4 \}$ is not convex. -/
-def goodman : Prop :=
-  (componentsIn (strictSublevelSet ((X ^ 2 + 1) * (X - C 2) ^ 2)
-      ((5 : ℝ) ^ ((3 : ℝ) / 2) / 4))).ncard = 3 ∧
-    ∃ t ∈ componentsIn (strictSublevelSet ((X ^ 2 + 1) * (X - C 2) ^ 2)
-      ((5 : ℝ) ^ ((3 : ℝ) / 2) / 4)), ¬ Convex ℝ t
 
 /-- The statement that some monic polynomial `f` of degree `4` with `4` distinct roots and some
 `c > 0` give a closed sublevel set `{z : ‖f z‖ ≤ c}` with exactly `4` connected components, at least
@@ -118,15 +100,6 @@ erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
 `OpenConjectures/Analysis/ErdosProblem1047`.
 -/
 public theorem_wanted pommerenke_holds : pommerenke
-
-/-- **Goodman's sublevel set has a non-convex component.**
-The strict sublevel set $\{ z \in \mathbb{C} : |(z^2 + 1)(z - 2)^2| < 5^{3/2}/4 \}$ has exactly $3$
-connected components, and at least one of them is not convex.
-
-Source: Per Erdős Problems #1047 (erdosproblems.com/1047, https://www.erdosproblems.com/1047,
-read 28 November 2026), A. W. Goodman [Go66] proved that one of the three components of
-$\{ z : |(z^2 + 1)(z - 2)^2| < 5^{3/2}/4 \}$ is not convex. -/
-public theorem_wanted goodman_holds : goodman
 
 /--
 **Goodman's non-convex example with simple roots.** This is the statement that some monic polynomial
