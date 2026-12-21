@@ -15,13 +15,16 @@ namespace InformationTheory
 open Real
 
 /-- **Four caliper bearings separate a rectangular outline from a constant width bias.**
-A rectangle has a longer and a shorter side, with lengths $a>b>0$, and lies strictly between
-orientations zero and $45$ degrees. Write $r,s$ for the cosine and sine of its orientation.
-Add the same unknown offset $g$ to each measured width in the horizontal, vertical and two
-diagonal directions. Matching all four readings forces the same orientation and side-length
-difference. Away from $s=(\sqrt2-1)r$ it fixes both lengths and the offset separately. At
-that exceptional bearing two fits agree precisely when their side differences and the
-quantity $2g+(a+b)(r+s)$ agree at the common orientation.
+For real $a,b,g$ with $b<a$ and real $r,s$ with $r^2+s^2=1$, consider the four readings
+$g+ar+bs$, $g+as+br$, $g+(a(r+s)+b(r-s))/\sqrt2$ and $g+(a(r-s)+b(r+s))/\sqrt2$. For a second
+choice $A,B,G,R,S$ with $B<A$ and $R^2+S^2=1$, the two quadruples agree exactly when $r=R$,
+$s=S$ and $a-b=A-B$, and either $a=A$, $b=B$ and $g=G$, or $s=(\sqrt2-1)r$ and
+$2g+(a+b)(r+s)=2G+(A+B)(r+s)$. No sign conditions are needed.
+
+Read geometrically, $a>b>0$ are the side lengths of a rectangle whose orientation lies strictly
+between zero and $45$ degrees, with cosine $r$ and sine $s$ (so $0<s<r$), and $g$ is a common
+offset; the readings are then its measured widths in the horizontal, vertical and two diagonal
+directions. The theorem proves the algebraic equivalence, not this reading.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.3, p. 660, asks about linear estimation for a specified design.
