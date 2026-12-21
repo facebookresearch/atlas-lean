@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/callcc-and-type-safety/final-or-step.md"}], "id": "af_b0a467b1fc5974217a2304e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Callcc.final_or_step"}}]}

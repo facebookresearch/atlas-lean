@@ -67,7 +67,7 @@ $K\subseteq U\subseteq\mathbb R$, $K$ is compact, and $U$ is open, there is a fi
 $G$ of disjoint bounded open intervals with $K\subseteq G\subseteq U$.
 
 Source: proved here by compactness. See also R. F. Bass, *Real Analysis for Graduate Students*,
-v5.0, Proposition 1.5, p. 5.
+v5.0, Proposition 1.5, p. 5 (not read; unverified).
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_finiteDisjointOpenIntervalUnion_between {K U : Set ℝ} (hk : IsCompact K)
     (ho : IsOpen U) (hKU : K ⊆ U) : ∃ G, IsFiniteDisjointOpenIntervalUnion G ∧ K ⊆ G ∧ G ⊆ U := by

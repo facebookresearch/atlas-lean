@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/has-trilinear-border-rank-at-most.md"}], "id": "af_ecdddc91e2076eb4b5a38a7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CoppersmithWinogradBorderRankWanted.HasTrilinearBorderRankAtMost"}}]}

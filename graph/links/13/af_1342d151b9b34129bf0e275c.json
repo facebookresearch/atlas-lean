@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-to-cochain-homology/chain-to-cochain-homology-iso-naturality.md"}], "id": "af_1342d151b9b34129bf0e275c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.chainToCochainHomologyIso_naturality"}}]}

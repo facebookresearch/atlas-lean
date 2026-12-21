@@ -2,7 +2,7 @@
 
 Deciding whether a bimodal formula is satisfiable in a product of the natural numbers $\langle\omega, <\rangle$ with a difference frame is $\Sigma^1_1$-complete.
 
-**Theorem (Hampson and Kurucz).** $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiability, whether a given bimodal formula is true at some point of some model whose frame is the [product](../products-of-linear-orders-and-difference-frames.md) of $\langle\omega, <\rangle$ with a difference frame $\langle W, \neq\rangle$, is [$\Sigma^1_1$-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md): it is in the analytical class $\Sigma^1_1$, and every decision problem in $\Sigma^1_1$ [many-one reduces](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to it.
+**Theorem (Hampson and Kurucz).** $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiability, whether a given bimodal formula is true at some point of some model whose frame is the [product](../products-of-linear-orders-and-difference-frames.md) of $\langle\omega, <\rangle$ with a difference frame $\langle W, \neq\rangle$, is [$\Sigma^1_1$-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md): it is in the analytical class $\Sigma^1_1$, and every decision problem in $\Sigma^1_1$ [many-one reduces](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to it.
 
 The page assumes that the propositional variables are $P_0, P_1, \dots$, and that bimodal formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. The decision problem is the predicate on $\mathbb N$ that holds at $m$ exactly when $m$ codes a formula that is $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiable.
 
@@ -14,7 +14,7 @@ The source's claims beyond the statement above. From Theorems 3.1 and 3.2 and Pr
 
 - [Products of linear orders and difference frames](../products-of-linear-orders-and-difference-frames.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

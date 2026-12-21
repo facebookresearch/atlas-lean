@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/two-processor-scheduling/well-formed-5.md"}], "id": "af_31974088f40127dcae91894c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopChains.WellFormed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/is-greatest-success-prob.md"}], "id": "af_f375db5982fbcf9563a81300", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PCP.TwoProverGame.isGreatest_successProb"}}]}

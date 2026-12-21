@@ -18,8 +18,8 @@ Failure of the witness condition is used together with the lower bound on the ni
 - [Common annihilators lie in every separating vertex cut](vertices-required-in-a-cut.md)
 - [The common-annihilator lower bound on vertex connectivity](local-connectivity-bounds.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
-- [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stvertex-cut.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stvertex-cut.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

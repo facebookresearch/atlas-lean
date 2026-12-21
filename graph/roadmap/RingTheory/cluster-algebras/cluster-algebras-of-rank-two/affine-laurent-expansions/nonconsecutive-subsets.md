@@ -25,7 +25,7 @@ In particular every $s_n$ and every cluster variable $x_m$ has a Laurent expansi
 
 - Zelevinsky, §3, (9)–(10), p. 2: separate subsets according to whether they contain the last position. If it is present, its predecessor is absent, so the two smaller sums are $F_{N-1}$ and $w_N F_{N-2}$.
 - Equations (11)–(13), pp. 2–3: the exchange relation gives $x_{m+1}=s_1x_m-x_{m-1}$. Together with the recurrence for $s_n$, this gives $x_1x_{n+3}=s_n+x_2x_{n+2}$ and $x_2s_n=x_{n+2}+x_1s_{n-1}$, using $s_{-1}=0$ in the latter at $n=0$.
-- [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md), for comparing the two recurrences, starting with $f_0=1$, $f_1=x_3$ and $f_2=s_1$ as in (5).
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), for comparing the two recurrences, starting with $f_0=1$, $f_1=x_3$ and $f_2=s_1$ as in (5).
 
 ## Expansion
 

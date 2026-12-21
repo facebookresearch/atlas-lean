@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/best-responses-to-the-history-of-play/le-sum-weights-mul.md"}], "id": "af_62f0fb6cde9c7f0324f19c9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CumulativeBestResponse.le_sum_weights_mul"}}]}

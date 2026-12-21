@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/assoc-r-tensor-l-tensor-comp.md"}], "id": "af_fc71e841b712e7396bda772e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.assoc_rTensor_lTensor_comp"}}]}

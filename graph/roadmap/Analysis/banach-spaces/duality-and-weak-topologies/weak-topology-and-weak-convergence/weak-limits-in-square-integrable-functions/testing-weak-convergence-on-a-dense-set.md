@@ -15,7 +15,7 @@ Weak convergence means that this pairing converges for every $y\in H$.
 
 ## Proof depends on
 
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../../operator-theory/bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md): boundedness of the pointwise pairings bounds the norms of the representing functionals.
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md): boundedness of the pointwise pairings bounds the norms of the representing functionals.
 - [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): replacing an arbitrary test vector by a nearby vector in $D$ gives an error controlled by the uniform norm bound.
 

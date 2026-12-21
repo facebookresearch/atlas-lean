@@ -20,7 +20,8 @@ including the choice of an output from among the inputs and computed wires. The 
 specializes that bound to one binary operation and keeps track of the exponents explicitly.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+S. Arora and B. Barak, *Computational
 Complexity: A Modern Approach*, 8 January 2007 draft, Theorem 6.15 and Remark 6.16, p. 107,
 <https://theory.cs.princeton.edu/complexity/book.pdf>, compare a circuit count with the number of
 Boolean functions and interpret the ratio for a uniform function. The finite bound for binary
@@ -41,7 +42,8 @@ at most $2^{-100}$ under uniform sampling. Size counts binary NAND operations; d
 input or gate wire as output is free.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. S. Arora and B. Barak, *Computational
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+S. Arora and B. Barak, *Computational
 Complexity: A Modern Approach*, 8 January 2007 draft, Theorem 6.15 and Remark 6.16, p. 107,
 <https://theory.cs.princeton.edu/complexity/book.pdf>, give the circuit-counting argument and its
 random-function interpretation. The bound $2^{-100}$ for the stated width and NAND gate budget

@@ -14,7 +14,7 @@ module
 public import Mathlib.ModelTheory.Basic
 
 /-!
-# First-order vocabulary for words with order
+# The first-order language of ordered words
 
 The language has no function symbols. It has a strict-order symbol of arity two and a
 letter symbol of arity one for each element of the alphabet. Equality is logical equality,

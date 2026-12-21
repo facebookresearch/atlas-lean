@@ -38,7 +38,7 @@ so the mode $k$ is unstable when one of these fails with a root of positive real
 ## Proof depends on
 
 - [Cell–ECM mechanical model with a linear viscoelastic constitutive law](cell-ecm-mechanical-model-with-viscoelastic-matrix.md)
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Expansion
 

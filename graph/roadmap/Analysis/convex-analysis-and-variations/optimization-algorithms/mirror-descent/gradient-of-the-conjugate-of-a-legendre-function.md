@@ -2,7 +2,7 @@
 
 Let $F : \bar D \to \mathbb R$ be a [Legendre function](legendre-function.md) on the closure of a nonempty open convex set
 $D \subseteq \mathbb R^d$, with dual space $D^* = \nabla F(D)$, and let
-$F^*(u) = \sup_{x \in \bar D} \big(u^{\top} x - F(x)\big)$ be its [Fenchel conjugate](../../fenchel-moreau-theorem/fenchel-conj.md) (with $F = +\infty$ outside
+$F^*(u) = \sup_{x \in \bar D} \big(u^{\top} x - F(x)\big)$ be its [Fenchel conjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md) (with $F = +\infty$ outside
 $\bar D$). Then:
 
 1. $F^{**}$ agrees with $F$ on $\bar D$;
@@ -20,16 +20,16 @@ $F^*$.
 ## Depends on
 
 - [Legendre function](legendre-function.md)
-- [Fenchel conjugate](../../fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 
 ## Proof depends on
 
 - [Legendre function](legendre-function.md)
-- [Fenchel conjugate](../../fenchel-moreau-theorem/fenchel-conj.md)
-- [Fenchel–Moreau theorem](../../fenchel-moreau-theorem/fenchel-moreau.md)
+- [Fenchel conjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel–Moreau theorem](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md)
 - [Fenchel–Young inequality and its equality case](../../../../Economics/general-equilibrium/existence-of-competitive-equilibrium/variational-inequalities-and-walrasian-equilibrium/fenchel-young-inequality-and-its-equality-case.md)
-- [First-order condition for convexity](../../first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
-- [Optimality criterion for convex problems](../../first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
+- [First-order condition for convexity](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [Optimality criterion for convex problems](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
 
 ## Expansion
 

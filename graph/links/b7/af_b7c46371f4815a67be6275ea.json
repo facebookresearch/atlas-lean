@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/travelling-waves-fronts-and-excitable-pulses/fisher-kpp-travelling-waves/strict-anti-az-wave.md"}], "id": "af_b7c46371f4815a67be6275ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FisherKPP.strictAnti_azWave"}}]}

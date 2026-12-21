@@ -1,13 +1,13 @@
 # Tangent spaces at a smooth minimal point
 
-Let $A,H$ be real polynomials in $n\ge 1$ variables, relatively prime when viewed over $\mathbb C$, with $H\ne 0$, and fix a Laurent expansion of $A/H$ with nonempty open [convergence domain](laurent-convergence-domain.md) $\ell^{-1}(U)$, where $\ell$ is the log-modulus map of [log-modulus fibres](log-modulus-fibre.md). Let $w\in(\mathbb C\setminus\{0\})^n$ be [minimal](minimal-point-of-a-laurent-expansion.md) for this expansion, with $H(w)=0$ and $\nabla H(w)\ne 0$. Let $K\subseteq\mathbb C^n$ be the [tangent space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-of-algebraic-sets/tangent-space-poly.md) at $w$ of the hypersurface $H=0$, with $H$ viewed as a polynomial over $\mathbb C$: the complex subspace of vectors $\xi$ with $\sum_{j=1}^n\partial_jH(w)\,\xi_j=0$. Let $L=\{(it_1w_1,\dots,it_nw_n):t\in\mathbb R^n\}$. Then $K$ and $L$, viewed as real subspaces of $\mathbb C^n\cong\mathbb R^{2n}$, do not together span $\mathbb C^n$.
+Let $A,H$ be real polynomials in $n\ge 1$ variables, relatively prime when viewed over $\mathbb C$, with $H\ne 0$, and fix a Laurent expansion of $A/H$ with nonempty open [convergence domain](laurent-convergence-domain.md) $\ell^{-1}(U)$, where $\ell$ is the log-modulus map of [log-modulus fibres](log-modulus-fibre.md). Let $w\in(\mathbb C\setminus\{0\})^n$ be [minimal](minimal-point-of-a-laurent-expansion.md) for this expansion, with $H(w)=0$ and $\nabla H(w)\ne 0$. Let $K\subseteq\mathbb C^n$ be the [tangent space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/tangent-spaces-of-algebraic-sets/tangent-space-poly.md) at $w$ of the hypersurface $H=0$, with $H$ viewed as a polynomial over $\mathbb C$: the complex subspace of vectors $\xi$ with $\sum_{j=1}^n\partial_jH(w)\,\xi_j=0$. Let $L=\{(it_1w_1,\dots,it_nw_n):t\in\mathbb R^n\}$. Then $K$ and $L$, viewed as real subspaces of $\mathbb C^n\cong\mathbb R^{2n}$, do not together span $\mathbb C^n$.
 
 ## Depends on
 
 - [Log-modulus fibres](log-modulus-fibre.md)
 - [Domain of absolute convergence of a Laurent series](laurent-convergence-domain.md)
 - [Minimal points of a Laurent expansion](minimal-point-of-a-laurent-expansion.md)
-- [Tangent space of a hypersurface](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-of-algebraic-sets/tangent-space-poly.md)
+- [Tangent space of a hypersurface](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/tangent-spaces-of-algebraic-sets/tangent-space-poly.md)
 
 ## Proof depends on
 

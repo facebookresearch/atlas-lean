@@ -331,10 +331,6 @@ https://doi.org/10.48550/arXiv.2407.08345. -/
 noncomputable def floorPenalty (sMinus x : ℝ) : ℝ :=
   max (sMinus - x) 0 ^ 2
 
-theorem ceilingPenalty_nonneg (sPlus x : ℝ) : 0 ≤ ceilingPenalty sPlus x := sq_nonneg _
-
-theorem floorPenalty_nonneg (sMinus x : ℝ) : 0 ≤ floorPenalty sMinus x := sq_nonneg _
-
 /-- **The ceiling penalty vanishes exactly below the ceiling.** For all real `s₊` and `x`,
 `f₁(x) = 0 ↔ x ≤ s₊`. -/
 theorem ceilingPenalty_eq_zero_iff {sPlus x : ℝ} : ceilingPenalty sPlus x = 0 ↔ x ≤ sPlus := by
@@ -419,8 +415,8 @@ noncomputable def windowPenalty (sPlus sMinus t₀ T : ℝ) (s : ℝ → ℝ) : 
 /-- **The window penalty is nonnegative.** For all parameters and every profile `s`. -/
 theorem windowPenalty_nonneg (sPlus sMinus t₀ T : ℝ) (s : ℝ → ℝ) :
     0 ≤ windowPenalty sPlus sMinus t₀ T s :=
-  add_nonneg (setIntegral_nonneg measurableSet_Ioo fun _ _ => ceilingPenalty_nonneg _ _)
-    (setIntegral_nonneg measurableSet_Ioo fun _ _ => floorPenalty_nonneg _ _)
+  add_nonneg (setIntegral_nonneg measurableSet_Ioo fun _ _ => sq_nonneg _)
+    (setIntegral_nonneg measurableSet_Ioo fun _ _ => sq_nonneg _)
 
 /-- **The window penalty vanishes on the window.** For all parameters, if `s` lies in the
 therapeutic window then its penalty is `0`. -/
@@ -453,14 +449,18 @@ theorem windowPenalty_eq_zero_iff {sPlus sMinus t₀ T : ℝ} {s : ℝ → ℝ} 
   have hi2 : IntegrableOn (fun t => floorPenalty sMinus (s t)) (Ioo t₀ T) :=
     (hc2.integrableOn_compact isCompact_Icc).mono_set hsub
   have h1 : 0 ≤ ∫ t in Ioo 0 T, ceilingPenalty sPlus (s t) :=
-    setIntegral_nonneg measurableSet_Ioo fun _ _ => ceilingPenalty_nonneg _ _
+    setIntegral_nonneg measurableSet_Ioo fun _ _ => sq_nonneg _
   have h2 : 0 ≤ ∫ t in Ioo t₀ T, floorPenalty sMinus (s t) :=
-    setIntegral_nonneg measurableSet_Ioo fun _ _ => floorPenalty_nonneg _ _
+    setIntegral_nonneg measurableSet_Ioo fun _ _ => sq_nonneg _
   unfold windowPenalty at h
+  have h10 : ∫ t in Ioo 0 T, ceilingPenalty sPlus (s t) = 0 := by linarith
+  have h20 : ∫ t in Ioo t₀ T, floorPenalty sMinus (s t) = 0 := by linarith
   have z1 := (setIntegral_eq_zero_iff_of_nonneg_ae
-    (ae_of_all _ fun _ => ceilingPenalty_nonneg _ _) hi1).1 (by linarith)
+    (f := fun t => ceilingPenalty sPlus (s t))
+    (ae_of_all _ fun _ => sq_nonneg _) hi1).1 h10
   have z2 := (setIntegral_eq_zero_iff_of_nonneg_ae
-    (ae_of_all _ fun _ => floorPenalty_nonneg _ _) hi2).1 (by linarith)
+    (f := fun t => floorPenalty sMinus (s t))
+    (ae_of_all _ fun _ => sq_nonneg _) hi2).1 h20
   have q1 := Measure.eqOn_open_of_ae_eq z1 isOpen_Ioo (hc1.mono Ioo_subset_Icc_self)
     continuousOn_const
   have q2 := Measure.eqOn_open_of_ae_eq z2 isOpen_Ioo (hc2.mono hsub) continuousOn_const

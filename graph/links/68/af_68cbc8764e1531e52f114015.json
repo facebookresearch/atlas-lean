@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/e-pow.md"}], "id": "af_68cbc8764e1531e52f114015", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.e_pow"}}]}

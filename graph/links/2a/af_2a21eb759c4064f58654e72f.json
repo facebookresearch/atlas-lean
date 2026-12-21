@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/left-nfa.md"}], "id": "af_2a21eb759c4064f58654e72f", "object": [{"location": {"declaration": "Cslib.Language.RegularQuotient.leftNFA"}}]}

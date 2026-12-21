@@ -6,12 +6,12 @@ Let $H_0=-\Delta$ on $L^2(\mathbb R^n)$ with domain $H^2(\mathbb R^n)$. For $t>0
 
 - [Preserving and improving positivity in $L^2$](preserving-and-improving-positivity-in-l2.md)
 - [Self-adjointness of the free Laplacian](../integral-and-multiplication/free-laplacian/self-adjointness-of-the-free-laplacian.md)
-- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Proof depends on
 
 - [The free resolvent as a Laplace transform](../integral-and-multiplication/free-laplacian/laplace-transform-formula-for-the-free-resolvent.md)
-- [The heat kernel is positive](../../partial-differential-equations/heat-equation/heat-kernel-pos.md): the free heat operator is convolution with the strictly positive Gaussian; its Laplace integral at a negative parameter has a strictly positive kernel off the diagonal.
+- [The heat kernel is positive](../../partial-differential-equations/parabolic-equations/heat-equation/heat-kernel-pos.md): the free heat operator is convolution with the strictly positive Gaussian; its Laplace integral at a negative parameter has a strictly positive kernel off the diagonal.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/resource-constrained-project-scheduling/rcpsp-mem-np.md"}], "id": "af_1d907c85747fd7ddff01fb48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RCPSP.rcpsp_mem_NP"}}]}

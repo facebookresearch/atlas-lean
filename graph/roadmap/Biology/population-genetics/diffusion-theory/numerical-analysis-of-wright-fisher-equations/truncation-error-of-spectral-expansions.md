@@ -1,6 +1,6 @@
 # Truncation error of spectral expansions of Wright–Fisher transition densities
 
-This page covers a research target: tail and error bounds for truncations of spectral expansions of Wright–Fisher transition densities, neutral or with selection, such as [the Jacobi series with mutation](../transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md), stated with the times, the parameter ranges and the norm for which they hold.
+This page covers a research target: tail and error bounds for truncations of spectral expansions of Wright–Fisher transition densities, neutral or with selection, such as [the Jacobi series with mutation](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md), stated with the times, the parameter ranges and the norm for which they hold.
 
 ## Expansion
 
@@ -8,11 +8,11 @@ Fix the expansion and the norm, then state and prove the truncation bounds, each
 
 Prerequisites:
 
-- [Jacobi series of the Wright–Fisher transition density with mutation](../transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md)
+- [Jacobi series of the Wright–Fisher transition density with mutation](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md)
 
 ## Proof depends on
 
-- [Jacobi series of the Wright–Fisher transition density with mutation](../transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md)
+- [Jacobi series of the Wright–Fisher transition density with mutation](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md)
 
 ## Sources
 

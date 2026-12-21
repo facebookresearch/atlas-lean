@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/degree-zero/coefficient-map-is-iso-at-bot.md"}], "id": "af_9341c273562be368ce5a5311", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.StageFactory.coefficientMap_isIso_at_bot"}}]}

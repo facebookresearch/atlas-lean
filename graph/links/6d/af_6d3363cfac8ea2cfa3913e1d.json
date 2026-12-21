@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/restricted-n-color-compositions/cco-allowed-z-zero.md"}], "id": "af_6d3363cfac8ea2cfa3913e1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.NColorCompositionsWanted.ccoAllowedZ_zero"}}]}

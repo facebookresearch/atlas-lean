@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/free-spanning-forest-results/forest-branch-conditioning/partition-univ.md"}], "id": "af_cec1c17c9f2f2a0ad9d31db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ForestBranch.partition_univ"}}]}

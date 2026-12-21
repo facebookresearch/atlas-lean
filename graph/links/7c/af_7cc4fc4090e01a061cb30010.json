@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-flat-target-tensor/projective-coefficient-augmentation.md"}], "id": "af_7cc4fc4090e01a061cb30010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.projectiveCoefficientAugmentation"}}]}

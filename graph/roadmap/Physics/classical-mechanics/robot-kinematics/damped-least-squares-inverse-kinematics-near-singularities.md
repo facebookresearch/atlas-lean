@@ -44,7 +44,7 @@ and similarly $J J^\top + \lambda^2 I_m \succ 0$. The identity $(J^\top J + \lam
 
 - [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 - [Body Jacobian and the space-body Jacobian relation](body-jacobian-and-space-body-relation.md)
-- [Existence and uniqueness of the Tikhonov minimizer](../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
+- [Existence and uniqueness of the Tikhonov minimizer](../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
 
 ## Sources
 

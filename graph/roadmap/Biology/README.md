@@ -63,10 +63,6 @@ compatibility class.
 - [Population and evolutionary dynamics](population-dynamics/README.md)
 - [Mathematical epidemiology](epidemiology/README.md)
 
-## Unclassified
-
-- [Unsorted yet](not-yet-classified/README.md)
-
 ## Field reading routes
 
 These articles explain what is being estimated, computed or proved. Their dependencies are mathematical prerequisites; the presence of a paper in a bibliography is not a proof claim.
@@ -85,7 +81,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Pattern formation](pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-and-wave-instabilities-in-n-component-systems/pattern-formation-reading-guide.md): From a Turing band to a pattern: what linear diffusion-driven instability decides.
 - [Statistical pharmacokinetics](pharmacokinetics/pharmacokinetics-reading-guide.md): Identifiability in pharmacokinetic models: structural, population and practical.
 - [Phylogenetics](phylogenetics/principal-loci-of-frechet-means-in-tree-space/phylogenetics-reading-guide.md): Averaging trees depends on the geometry of tree space.
-- [Population dynamics](population-dynamics/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md): Long-run growth, invasion rates and stochastic persistence in fluctuating environments.
+- [Population dynamics](population-dynamics/structured-population-models-and-demography/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md): Long-run growth, invasion rates and stochastic persistence in fluctuating environments.
 - [Population genetics](population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md): Genealogies conditioned on a pedigree.
 - [Population structure](population-structure/eigenanalysis-of-population-structure/population-structure-reading-guide.md): What a leading eigenvalue detects in population structure.
 - [Quantitative genetics](quantitative-genetics/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md): Pedigree expectations, realized sharing and marker covariance.

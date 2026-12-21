@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/mechanochemical-models-and-angiogenesis/mechanochemical-models-of-pattern-formation/space-deriv2.md"}], "id": "af_e2e12e723e08df04779cc68d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CellECMViscoelasticWanted.spaceDeriv2"}}]}

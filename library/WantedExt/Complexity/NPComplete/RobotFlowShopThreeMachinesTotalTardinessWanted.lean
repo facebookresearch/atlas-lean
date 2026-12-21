@@ -51,21 +51,16 @@ Encoding. This is `F3;R1|p_ij=1;t_ik|Σw_iT_i`
 (`RobotFlowShopThreeMachinesWeightedTardinessWanted`) with every weight `w_i = 1`: its instance
 (jobs listed one per entry as `(t_i1, t_i2, d_i, w_i)`, the bound `K`), schedules
 (`IsRobotSchedule`) and question are reused, and well-formedness asks for unit weights.
-Membership in NP is that module's certificate argument.
+Membership in NP is proved in `RobotFlowShopThreeMachinesTotalTardinessMemNP`. The certificate
+records operation and transport starts and cumulative tardiness. In a schedule meeting the bound
+with unit weights, each job finishes by its due date plus `K`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module asks for the hardness reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted robotFlowShopThreeMachinesTotalTardiness_mem_NP :
-    robotFlowShopThreeMachinesTotalTardinessDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i`.** The reduction is
 polynomial-time and preserves the decision on every bit string.

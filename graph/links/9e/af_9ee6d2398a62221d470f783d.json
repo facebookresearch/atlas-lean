@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/mechanochemical-models-and-angiogenesis/mechanochemical-models-of-pattern-formation/ecm-flux.md"}], "id": "af_9ee6d2398a62221d470f783d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CellECMViscoelasticWanted.ecmFlux"}}]}

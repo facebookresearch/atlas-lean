@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/strand-spaces/subterm-text-iff.md"}], "id": "af_9a33f3a14bd6703acea61099", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.StrandSpaces.Term.subterm_text_iff"}}]}

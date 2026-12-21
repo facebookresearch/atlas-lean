@@ -2,6 +2,7 @@
 
 Convergence tests (root test, rearrangement theorem, Stolz–Cesàro), normal and uniform convergence of series of functions, and specific limits of sequences and partial sums.
 
+- [Decomposition by residue-class indicators](decomposition-by-residue-class-indicators/README.md)
 - [Alternating harmonic series](alternating-harmonic-series/README.md)
 - [Averaged Cauchy products of convergent sequences](averaged-cauchy-products-of-convergent-sequences/README.md)
 - [Averaging recursions with divergent gains](averaging-recursions-with-divergent-gains/README.md)

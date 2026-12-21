@@ -15,7 +15,7 @@ If $v$ attains its maximum over $\bar\Omega_h$ at an interior point, then $4 v(x
 
 ## Related topics
 
-- [Monotone explicit schemes as convex combinations (discrete maximum principle)](../remaining-clauses-of-monotone-explicit-schemes-as-convex-com.md): the corresponding principle for explicit time stepping.
+- [Monotone explicit schemes as convex combinations (discrete maximum principle)](../finite-difference-and-finite-volume-schemes/remaining-clauses-of-monotone-explicit-schemes-as-convex-com.md): the corresponding principle for explicit time stepping.
 
 ## Sources
 

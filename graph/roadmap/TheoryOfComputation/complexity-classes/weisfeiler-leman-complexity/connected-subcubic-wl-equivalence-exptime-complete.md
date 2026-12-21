@@ -1,11 +1,11 @@
 # Connected subcubic WL equivalence is EXPTIME-complete
 
-The [connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md) is complete for the exponential-time class of the [finite multitape model](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md) under polynomial-time many-one reductions in that model: it belongs to the exponential-time class, and every language of that class has a polynomial-time many-one reduction to it.
+The [connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md) is complete for the exponential-time class of the [finite multitape model](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md) under polynomial-time many-one reductions in that model: it belongs to the exponential-time class, and every language of that class has a polynomial-time many-one reduction to it.
 
 ## Depends on
 
 - [The connected subcubic WL equivalence language](connected-subcubic-wl-equivalence-language.md)
-- [Finite multitape computations with full-tape binary output](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
+- [Finite multitape computations with full-tape binary output](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
 
 ## Proof depends on
 

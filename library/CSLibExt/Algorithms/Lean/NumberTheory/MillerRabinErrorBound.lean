@@ -481,10 +481,6 @@ theorem card_millerRabin_errors_le {n : ℕ} (hn : 1 < n) (hodd : n % 2 = 1) (hc
   rw [millerRabin_errors_eq, Fintype.card_piFinset_const]
   exact Nat.pow_le_pow_left (card_nonwitnesses_le hn hodd hcomp) s
 
-theorem card_bases (n s : ℕ) :
-    (Fintype.piFinset fun _ : Fin s => Finset.Ioo 0 n).card = (n - 1) ^ s := by
-  rw [Fintype.card_piFinset_const, Nat.card_Ioo, Nat.sub_zero]
-
 /-! ## The `1/4` bound -/
 
 /-- A subgroup of a finite commutative group has index at least `4` if `g₁`, `g₂`, `g₁ g₂` and
