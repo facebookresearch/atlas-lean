@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Collision feasibility for three keys
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2, Definition 3.21, p. 64; §3.5.3, collision example, pp. 66–67. Vadhan defines pairwise independent hash functions. This feasible region allows arbitrary joint hash laws and is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2, Definition 3.21, p. 64; §3.5.3, collision example, pp. 66–67. Vadhan defines pairwise independent hash functions. This feasible region is proved here. -/
 
 open MathlibExt.Combinatorics.CollisionTriangleFeasibility
 namespace CollisionTriangleFeasibilityTest
