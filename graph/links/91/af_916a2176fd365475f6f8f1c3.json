@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-locality/is-linear-section-restrict.md"}], "id": "af_916a2176fd365475f6f8f1c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.isLinearSection_restrict"}}]}

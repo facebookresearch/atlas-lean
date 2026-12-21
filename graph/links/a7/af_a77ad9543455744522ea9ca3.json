@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-by-reversals/exists-init-last.md"}], "id": "af_a77ad9543455744522ea9ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.SortingByReversals.exists_init_last"}}]}

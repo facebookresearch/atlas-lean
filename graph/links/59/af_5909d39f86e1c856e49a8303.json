@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/synchronization-moves.md"}], "id": "af_5909d39f86e1c856e49a8303", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.synchronizationMoves"}}]}

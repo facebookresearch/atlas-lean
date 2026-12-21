@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/two-word-support-pencil/unique-direction.md"}], "id": "af_46594b25c5c45fbec5328bd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.TwoWordSupportPencil.unique_direction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-insert-frame.md"}], "id": "af_e5ff1c700355fa18e82d872b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listInsert_frame"}}]}

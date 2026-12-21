@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/tendsto-artanh-nhds-lt-one.md"}], "id": "af_bba7b808aa902ed235abfb06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendsto_artanh_nhdsLT_one"}}]}

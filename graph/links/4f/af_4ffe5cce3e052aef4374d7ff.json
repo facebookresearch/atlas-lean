@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/cuntz-fold/fold.md"}], "id": "af_4ffe5cce3e052aef4374d7ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CuntzFamily.fold"}}]}

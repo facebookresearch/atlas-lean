@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md"}], "id": "af_702df42fdfbcb22056d45c94", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.canonicalLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/is-scalar-tower-normed-limit.md"}], "id": "af_b191e4bdb0876e3216bbafc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.isScalarTowerNormedLimit"}}]}

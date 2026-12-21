@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtcontravariant-presheaves/omit-final-vertex-append.md"}], "id": "af_413d6b1d6f5d669b8a1d1484", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTContravariantPresheaves.omitFinalVertex_append"}}]}

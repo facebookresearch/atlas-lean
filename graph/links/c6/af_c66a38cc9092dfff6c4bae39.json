@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/genomic-control/lam-pos.md"}], "id": "af_c66a38cc9092dfff6c4bae39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl.CommonInflationModel.lam_pos"}}]}

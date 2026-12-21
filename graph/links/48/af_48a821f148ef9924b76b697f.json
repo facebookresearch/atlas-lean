@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/sum-norm-sum-of-real-mul-mul-sq-le.md"}], "id": "af_48a821f148ef9924b76b697f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.sum_norm_sum_ofReal_mul_mul_sq_le"}}]}

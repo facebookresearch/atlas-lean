@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/exact-covering-system-digraphs/is-digraph-cycle-map-iff.md"}], "id": "af_7eec8839071d268602721b51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isDigraphCycle_map_iff"}}]}

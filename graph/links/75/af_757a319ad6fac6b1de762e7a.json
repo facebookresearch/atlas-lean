@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/kazhdan-property-t/has-property-t-spec.md"}], "id": "af_757a319ad6fac6b1de762e7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.KazhdanPropertyTWanted.hasPropertyT_spec"}}]}

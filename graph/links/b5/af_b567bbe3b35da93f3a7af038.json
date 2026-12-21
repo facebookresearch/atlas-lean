@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/threshold-matrix.md"}], "id": "af_b567bbe3b35da93f3a7af038", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ActivityDrivenSIS.Parameters.thresholdMatrix"}}]}

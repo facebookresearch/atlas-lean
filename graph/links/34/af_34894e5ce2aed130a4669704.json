@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-module-curve-extension/hodge-filtration.md"}], "id": "af_34894e5ce2aed130a4669704", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension.hodgeFiltration"}}]}

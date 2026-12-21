@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/poisson-integral-eq-re-herglotz-integral.md"}], "id": "af_0dc80df0be5749c95b19bf23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.poissonIntegral_eq_re_herglotzIntegral"}}]}

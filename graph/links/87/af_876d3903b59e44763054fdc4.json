@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/highest-and-second-highest-order-statistics/second-cdf-eq.md"}], "id": "af_876d3903b59e44763054fdc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.OrderStatistics.secondCDF_eq"}}]}

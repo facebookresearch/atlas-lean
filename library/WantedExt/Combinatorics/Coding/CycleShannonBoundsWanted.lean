@@ -1,0 +1,206 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import MathlibExt.Combinatorics.Coding.CycleShannonBounds
+public import MathlibExt.Combinatorics.Coding.CycleFifteenProfileCode
+public import MathlibExt.Combinatorics.Coding.PolakSchrijver
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleElevenConstruction
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyThreeConstruction
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsLovasz1979UpperBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsMathewOstergard2017LowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
+
+/-!
+# Known cycle-capacity construction and rate requests
+
+These are private unproved requests, not proofs or conjectures about newly open results.
+The actual modular code and capacity model comes from `CycleGraphCode`. The paper-specific
+integer profiles below perform only arithmetic, using `BPZProfile`, `BPZProfile.star` and
+`bpzProfileSquareIter`, which are now defined in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction`; they do
+not supply independent sets or prove that a profile comes from a valid tuple. The
+twenty-one-cycle lower bound `bpz2026CycleTwentyOneLowerBound` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound`. The
+nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction`, and the
+nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there; the nineteen-cycle
+lower bound `bpz2026CycleNineteenLowerBound` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`. The
+Itty–Rosin–Carstensen–Reichman lower bound `ittyRosinCarstensenReichman2026LowerBound` is proved
+in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound`.
+`ittyRosinCarstensenReichman2026Construction` is proved in the same module.
+`bpz2026CycleSevenLowerBound` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
+`bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
+defined there.
+
+Source: Optimization Problems, constant 9a, pinned at
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15`; Gao arXiv:2607.27869;
+Buys--Polak--Zuiddam arXiv:2607.29681; Tandon arXiv:2608.30273.
+Approximate decimal displays are not asserted as equalities or rational bounds.
+-/
+
+@[expose] public section
+
+namespace MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
+
+open MathlibExt.Combinatorics.Coding.CycleGraphCode
+
+set_option linter.style.longLine false in
+/-- **Gao's code size in dimension 200.** $M_{40}$ is the natural number
+$4085567963379990282748597333793399773399910167372462
+112610203714626938509773125898252337545387866277249$,
+the cardinality Gao prints for a code of length $200$ for the $7$-cycle.
+
+Source: Gao, arXiv:2607.27869, the printed M40 value. -/
+def gao2026M40 : ℕ :=
+  4085567963379990282748597333793399773399910167372462112610203714626938509773125898252337545387866277249
+
+/-- **Gao's code of dimension 200 for the 7-cycle.** Let $M_{40}$ be Gao's printed dimension-200
+cardinality, a natural number with 103 decimal digits. There is a finite set $A$ of words of
+length $200$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the $7$-cycle and has
+exactly $M_{40}$ elements.
+
+Source: Gao, arXiv:2607.27869, exact dimension-200 construction. -/
+theorem_wanted gao2026Construction :
+  ∃ A : Finset (Fin 200 → ZMod 7), IsCycleCode 7 A ∧ A.card = gao2026M40
+
+/-- **Gao's lower bound for the capacity of the 7-cycle.** Let $M_{40}$ be Gao's printed
+dimension-200 cardinality, a natural number with 103 decimal digits. The Shannon capacity of the
+$7$-cycle is at least $M_{40}^{1/200}$, as an inequality in $[0, \infty]$.
+
+Source: Gao, arXiv:2607.27869, exact dimension-200 root rate. -/
+theorem_wanted gao2026LowerBound :
+  ENNReal.rpow (gao2026M40 : ENNReal) ((200 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
+
+set_option linter.style.longLine false in
+/-- **Code coordinate of the forty-block BPZ seven-cycle profile.** The code coordinate (the
+first of the four integer coordinates) of the forty-block seven-cycle profile $\pi_{40}$ of
+Buys–Polak–Zuiddam equals
+$4089635995108338053456272492117641008738901835089431264388780413340766441486608
+118807897325023935704961$.
+
+Source: BPZ, arXiv:2607.29681, forty-block seven-cycle recursion. -/
+theorem bpzC7Pi40_code :
+    bpzC7Pi40.code =
+      4089635995108338053456272492117641008738901835089431264388780413340766441486608118807897325023935704961 := by
+  rfl
+
+/-- **Buys–Polak–Zuiddam code for the 7-cycle in length 200.** Let $c$ be the code coordinate
+of BPZ's final forty-block seven-cycle profile, and let $M = \max(c, 0)$. There is a finite set
+of words of length $200$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
+$7$-cycle and has exactly $M$ elements.
+
+Source: BPZ, arXiv:2607.29681, the exact forty-block dimension-200 construction. -/
+theorem_wanted bpz2026CycleSevenConstruction :
+  ∃ A : Finset (Fin 200 → ZMod 7), IsCycleCode 7 A ∧ A.card = bpzC7Pi40.code.toNat
+
+set_option linter.style.longLine false in
+/-- **Tandon's dimension-500 code size.** Tandon's dimension-500 code size is the natural number
+$M^*$ with $257$ decimal digits given by
+$$
+M^* = 33964672918117456943408517573718333225317390754651100605971152590324909277046876400440
+35395842835926298962152039473727668119665577675838633047083277330855915999031707610213
+1413374061066595834823529274560988950698158729501949866486079791784996498585401881281
+$$
+
+Source: Tandon, arXiv:2608.30273, the printed Mstar value. -/
+def tandon2026Mstar : ℕ :=
+  33964672918117456943408517573718333225317390754651100605971152590324909277046876400440353958428359262989621520394737276681196655776758386330470832773308559159990317076102131413374061066595834823529274560988950698158729501949866486079791784996498585401881281
+
+/-- **Tandon's dimension-500 code for the 7-cycle.** Let $M^*$ be Tandon's dimension-500 code
+size. There is an independent code for the $7$-cycle consisting of words of length $500$ over
+$\mathbb{Z}/7\mathbb{Z}$ with exactly $M^*$ codewords.
+
+Source: Tandon, arXiv:2608.30273, exact dimension-500 construction. -/
+theorem_wanted tandon2026Construction :
+  ∃ A : Finset (Fin 500 → ZMod 7), IsCycleCode 7 A ∧ A.card = tandon2026Mstar
+
+/-- **Tandon's lower bound for the capacity of the 7-cycle.** Let $M^*$ be Tandon's
+dimension-500 code size. The Shannon capacity of the $7$-cycle is at least $(M^*)^{1/500}$.
+
+Source: Tandon, arXiv:2608.30273, exact dimension-500 root rate. -/
+theorem_wanted tandon2026LowerBound :
+  ENNReal.rpow (tandon2026Mstar : ENNReal) ((500 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
+
+/-- **One-block BPZ profile of the thirteen-cycle.** The one-block BPZ profile of the
+thirteen-cycle is the BPZ profile with code coordinate $62530$, pairs coordinate $1014$,
+auxiliary coordinate $62530$ and neutral coordinate $60502$.
+
+BPZ describe it as their one-block six-dimensional thirteen-cycle profile.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
+def bpzC13Pi1 : BPZProfile := ⟨62530, 1014, 62530, 60502⟩
+/-- **Two-block BPZ profile of the thirteen-cycle.** The two-block BPZ profile of the
+thirteen-cycle is $\pi_1 \star \pi_1$, where $\pi_1$ is the one-block BPZ profile of the
+thirteen-cycle and $\star$ is the BPZ profile product.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
+def bpzC13Pi2 : BPZProfile := bpzC13Pi1.star bpzC13Pi1
+/-- **Three-block BPZ profile of the thirteen-cycle.** The three-block BPZ profile of the
+thirteen-cycle is $\pi_1 \star \pi_2$, where $\pi_1$ and $\pi_2$ are the one-block and two-block
+BPZ profiles of the thirteen-cycle and $\star$ is the BPZ profile product.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
+def bpzC13Pi3 : BPZProfile := bpzC13Pi1.star bpzC13Pi2
+/-- **Four-block BPZ profile of the thirteen-cycle.** The four-block BPZ profile of the
+thirteen-cycle is $\pi_2 \star \pi_2$, where $\pi_2$ is the two-block BPZ profile of the
+thirteen-cycle and $\star$ is the BPZ profile product.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
+def bpzC13Pi4 : BPZProfile := bpzC13Pi2.star bpzC13Pi2
+/-- **Five-block BPZ profile of the thirteen-cycle.** The five-block BPZ profile of the
+thirteen-cycle is $\pi_2 \star \pi_3$, where $\pi_2$ and $\pi_3$ are the two-block and three-block
+BPZ profiles of the thirteen-cycle and $\star$ is the BPZ profile product.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
+def bpzC13Pi5 : BPZProfile := bpzC13Pi2.star bpzC13Pi3
+/-- **Nine-block BPZ profile of the thirteen-cycle.** The nine-block BPZ profile of the
+thirteen-cycle is $\pi_4 \star \pi_5$, where $\pi_4$ and $\pi_5$ are the four-block and five-block
+BPZ profiles of the thirteen-cycle and $\star$ is the BPZ profile product.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
+def bpzC13Pi9 : BPZProfile := bpzC13Pi4.star bpzC13Pi5
+/-- **Seventy-two-block BPZ profile of the thirteen-cycle.** Let $\pi_9$ be the nine-block BPZ
+profile of the thirteen-cycle, and let $\star$ be the BPZ profile product. Set
+$\sigma_0 = \pi_9$ and $\sigma_{k+1} = \sigma_k \star \sigma_k$. The seventy-two-block BPZ profile
+of the thirteen-cycle is $\sigma_3$, the result of squaring $\pi_9$ three times.
+
+This is the final profile of BPZ's thirteen-cycle construction.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction. -/
+def bpzC13Pi72 : BPZProfile := bpzProfileSquareIter 3 bpzC13Pi9
+
+/-- **Buys–Polak–Zuiddam code for the 13-cycle in length 432.** Let $c$ be the code coordinate
+of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$. There is a
+finite set of words of length $432$ over $\mathbb{Z}/13\mathbb{Z}$ that is an independent code
+for the $13$-cycle and has exactly $M$ elements.
+
+Source: BPZ, arXiv:2607.29681, thirteen-cycle construction in dimension 432. -/
+theorem_wanted bpz2026CycleThirteenConstruction :
+  ∃ A : Finset (Fin 432 → ZMod 13), IsCycleCode 13 A ∧ A.card = bpzC13Pi72.code.toNat
+
+/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 13-cycle.** Let $c$ be the code
+coordinate of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$.
+Then $M^{1/432}$ is at most the Shannon capacity of the $13$-cycle, as an inequality in
+$[0, \infty]$.
+
+Source: BPZ, arXiv:2607.29681, exact thirteen-cycle root rate. -/
+theorem_wanted bpz2026CycleThirteenLowerBound :
+  ENNReal.rpow (bpzC13Pi72.code.toNat : ENNReal) ((432 : ℝ)⁻¹) ≤ shannonCapacityCycle 13
+
+end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

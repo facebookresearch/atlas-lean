@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regrets-and-cycling-in-matrix-games/real-matrix-matching-pennies-a-apply.md"}], "id": "af_f2112ffdd96cfcc5538b18b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MatrixGameCycling.realMatrix_matchingPenniesA_apply"}}]}

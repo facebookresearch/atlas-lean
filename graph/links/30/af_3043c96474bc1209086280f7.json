@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/match-at.md"}], "id": "af_3043c96474bc1209086280f7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.MatchAt"}}]}

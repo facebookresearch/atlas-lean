@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/spatial-lambda-fleming-viot-pair-coalescence/gaussian-impact.md"}], "id": "af_0ea8ac2a68fa610528f0c8b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SpatialLFVPairwiseCoalescence.gaussianImpact"}}]}

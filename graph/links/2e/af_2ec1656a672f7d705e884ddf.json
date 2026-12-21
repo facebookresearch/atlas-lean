@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/to-eav-coins-uniform.md"}], "id": "af_2ec1656a672f7d705e884ddf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.PubOracleCPAAdversary.toEav_coins_uniform"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/node-score-pos-iff.md"}], "id": "af_9935a2d7918c3708e1687e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.InteractionModuleScore.GeneTests.nodeScore_pos_iff"}}]}

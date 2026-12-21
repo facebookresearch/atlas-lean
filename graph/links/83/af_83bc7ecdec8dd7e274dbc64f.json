@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/var-finset-left-on-term.md"}], "id": "af_83bc7ecdec8dd7e274dbc64f", "object": [{"location": {"declaration": "Cslib.Logic.FOL.varFinsetLeft_onTerm"}}]}

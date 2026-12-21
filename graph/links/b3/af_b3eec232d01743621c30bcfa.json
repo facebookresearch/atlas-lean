@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-maps-for-the-original-passive-n/lookup-of-finite.md"}], "id": "af_b3eec232d01743621c30bcfa", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lookup_ofFinite"}}]}

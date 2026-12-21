@@ -15,7 +15,7 @@ By the XOR lemma, $\delta(q_0, q_1)$ lies between the direct-product lower bound
 ## Depends on
 
 - [XOR construction of two distributions](xor-construction.md)
-- [Total variation distance between finite measures](../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

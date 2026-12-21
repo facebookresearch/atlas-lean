@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/line-points.md"}], "id": "af_33bdd92bb2dea40ef11c8e4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.linePoints"}}]}

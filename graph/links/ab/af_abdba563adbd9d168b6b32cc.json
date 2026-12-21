@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/order-and-stability-algebra-for-reverse-mode/reverse-entries-3.md"}], "id": "af_abdba563adbd9d168b6b32cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ListSortInput.reverseEntries"}}]}

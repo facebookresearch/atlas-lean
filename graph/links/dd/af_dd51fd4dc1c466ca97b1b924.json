@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/dom-eval-iff-exists-is-some-eval-steps.md"}], "id": "af_dd51fd4dc1c466ca97b1b924", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.dom_eval_iff_exists_isSome_evalSteps"}}]}

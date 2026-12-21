@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/map-ker-pow-le-ker-pow.md"}], "id": "af_1fc8618b55e915ddc10d74ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.map_ker_pow_le_ker_pow"}}]}

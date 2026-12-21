@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/taylor-shifts-of-power-series-under-coefficient/taylor-shift-mul.md"}], "id": "af_0f3116ea6b7c34695a34f989", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.taylorShift_mul"}}]}
