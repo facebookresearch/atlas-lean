@@ -114,13 +114,6 @@ theorem featureMatrix_one_apply (X : Matrix (Fin p) (Fin n) ℝ) (i j : Fin p) :
 local notation:max "spec " h:arg => LinearMap.IsSymmetric.eigenvalues
   (isSymmetric_toEuclideanLin_iff.mpr h) finrank_euclideanSpace_fin
 
-/-- For any real `p × n` matrix `X` and positive semidefinite real `n × n` matrix `L`, every
-eigenvalue `λᵢ` of `Q = X H L H Xᵀ` satisfies `0 ≤ λᵢ` (`0 ≤ i < p`, nonincreasing order). -/
-theorem featureMatrix_eigenvalue_nonneg (X : Matrix (Fin p) (Fin n) ℝ)
-    {L : Matrix (Fin n) (Fin n) ℝ} (hL : L.PosSemidef) (i : Fin p) :
-    0 ≤ spec (featureMatrix_isHermitian X hL.isHermitian) i :=
-  (isPositive_toEuclideanLin_iff.mpr (featureMatrix_posSemidef X hL)).nonneg_eigenvalues _ i
-
 /-- For real `X : p × n`, symmetric real `L : n × n` and `d ≤ p`, let `V` be the leading
 `d`-frame of `Q = X H L H Xᵀ`. Then `HSIC(K_V, L) = (∑_{j < d} λⱼ) / (n - 1)²`, counting the
 eigenvalues of `Q` in nonincreasing order from zero. Division is totalized at `n = 1`. -/
