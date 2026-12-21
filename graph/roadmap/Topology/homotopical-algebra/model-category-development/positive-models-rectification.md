@@ -10,19 +10,19 @@ Positive stable model structures on symmetric R-spectra support transferred mode
 - [A concrete E-infinity operad and algebra model](concrete-e-infinity.md)
 - [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
+## Proof depends on
+
+- [Cancelling an isomorphism from an invertible composite](../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/isomorphisms-between-objects/isomorphism-of-the-second-factor.md)
+- [A lift makes an arrow a retract of its first factor](../../../CategoryTheory/morphism-and-object-properties/lifting-properties-and-factorization-systems/weak-factorization-systems-and-the-retract-argum/retract-of-the-first-factor.md)
+
 ## Expansion
 
-- **10.1** Construct the positive and ordinary stable R-module structures under one of the two published source hypotheses, with their identity Quillen comparison.
-
-- **10.2** Transfer strict commutative R-algebra models and rectify the concrete E-infinity operad under the stated symmetric orbit conditions.
-
-- **10.3** Give the change-of-operad Quillen equivalence when every profile of the operad map is a stable weak equivalence.
-
-- **10.4** Keep tensor-operadic algebras and strict commutative objects, and their actual comparison adjunction, explicit.
-
-- **10.5** Retain the degree-zero cofibration rule, positive Omega/internal-Hom tests, full symmetric-power/orbit conditions and both replacement-unit maps.
-
-- **10.6** The positive tensor unit need not be cofibrant; use its cofibrant replacement in the unit law.
+- **10.1** Ordinary and positive stable $R$-module models under either published hypothesis and their identity Quillen equivalence
+- **10.2** Transfer to strict commutative $R$-algebras and rectification of the concrete $E_\infty$ operad under the symmetric orbit conditions
+- **10.3** Change-of-operad Quillen equivalence for a stable weak equivalence on every profile, including nullary profiles
+- **10.4** Comparison adjunction between tensor-operadic algebras and strict commutative objects
+- **10.5** Degree-zero cofibration rule, positive Omega and internal Hom tests, full symmetric power and orbit conditions, and both replacement-unit maps
+- **10.6** Unit law for a cofibrant replacement of the possibly noncofibrant positive tensor unit
 
 ## Source-specific criteria
 
