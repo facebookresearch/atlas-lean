@@ -27,8 +27,9 @@ their cost strictly by using the common link. Since all players start on private
 any strict joint improvement must have exactly this form after dropping nonparticipants.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Remark 8.2.1, p. 157, discusses equal splitting
-of construction costs. This restricted route model and strict-block convention are defined here. -/
+authors' 13 December 2016 edition, §8.2, pp. 156–157: the definition opening the section,
+before Remark 8.2.1, gives the equal cost shares. This restricted route model and strict-block
+convention are defined here. -/
 def Blocks (n : ℕ) (F : ℝ) (c : ℕ → ℝ) (S : Finset ℕ) :=
   S.Nonempty ∧ S ⊆ range n ∧ ∀ i ∈ S, F / (S.card : ℝ) < c i
 
@@ -39,8 +40,9 @@ all-private profile is strongly stable exactly when $c_i≤F/(i+1)$ for each $i<
 strict comparisons for a block matter: a member indifferent to joining does not qualify.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Remark 8.2.1, p. 157, describes the cost shares.
-The prefix test for joint deviations from the private profile is proved here. -/
+authors' 13 December 2016 edition, §8.2, pp. 156–157: the definition opening the section,
+before Remark 8.2.1, gives the cost shares. The prefix test for joint deviations from the
+private profile is proved here. -/
 theorem prefix_test (n : ℕ) (F : ℝ) (c : ℕ → ℝ) (hc : Antitone c) :
     ((∀ S, ¬ Blocks n F c S) ↔ ∀ j < n, c j ≤ F / ((j : ℝ) + 1)) ∧
     ∀ k < n, (∃ S, Blocks n F c S ∧ S.card=k + 1) ↔ Blocks n F c (range (k + 1)) := by
