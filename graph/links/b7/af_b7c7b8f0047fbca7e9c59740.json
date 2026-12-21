@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/discordant-item-slope-order.md"}], "id": "af_b7c7b8f0047fbca7e9c59740", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.discordant_item_slope_order"}}]}

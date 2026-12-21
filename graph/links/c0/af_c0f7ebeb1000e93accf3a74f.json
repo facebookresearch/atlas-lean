@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/node-count-build.md"}], "id": "af_c0f7ebeb1000e93accf3a74f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.nodeCount_build"}}]}

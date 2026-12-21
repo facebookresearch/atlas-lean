@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/map-gain.md"}], "id": "af_9a4bdd08e1de10541f94b524", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.mapGain"}}]}

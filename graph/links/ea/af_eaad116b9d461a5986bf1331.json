@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/is-closed-ker-to-gns.md"}], "id": "af_eaad116b9d461a5986bf1331", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.isClosed_ker_toGNS"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/seir-epidemic-model/ngm-f-nonneg.md"}], "id": "af_edf59076d34698d8f2c1c22d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIR.ngmF_nonneg"}}]}

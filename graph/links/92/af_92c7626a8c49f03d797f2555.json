@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/complex-network-structure-and-cascades/pa-degree.md"}], "id": "af_92c7626a8c49f03d797f2555", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.BarabasiAlbertWanted.paDegree"}}]}

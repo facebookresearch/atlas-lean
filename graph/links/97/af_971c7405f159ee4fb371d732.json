@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/from-the-canonical-pair-encoding-to-the-w-y-form/enc-fst.md"}], "id": "af_971c7405f159ee4fb371d732", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.Converter.encFst"}}]}

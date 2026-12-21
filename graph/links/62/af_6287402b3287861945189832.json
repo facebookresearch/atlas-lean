@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-radiator-temperature-bounds-and-batte/stock-battery-flow-succ.md"}], "id": "af_6287402b3287861945189832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalPowerPorts.stock_batteryFlow_succ"}}]}

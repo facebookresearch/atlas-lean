@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/summable-string-weight.md"}], "id": "af_68269e1cda16c7f0fdfedb79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.summable_stringWeight"}}]}

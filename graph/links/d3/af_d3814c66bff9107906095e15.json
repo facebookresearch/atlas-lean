@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/semialgebraic-motion-planning/to-tokens.md"}], "id": "af_d3814c66bff9107906095e15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SemialgebraicInstance.Formula.toTokens"}}]}

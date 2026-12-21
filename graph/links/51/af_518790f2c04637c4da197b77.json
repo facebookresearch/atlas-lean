@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-erasure-and-scan-event-bounds/buckets-erase-selected.md"}], "id": "af_518790f2c04637c4da197b77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.buckets_erase_selected"}}]}

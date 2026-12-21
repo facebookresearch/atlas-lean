@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/is-norm-lower-semicontinuous.md"}], "id": "af_6c9646f2d6c473437aeea2d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.Weight.IsNormLowerSemicontinuous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-stein-recursive-contraction/is-cut-terminal-cut.md"}], "id": "af_bd5dc916cb57597003c7c7ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.isCut_terminalCut"}}]}

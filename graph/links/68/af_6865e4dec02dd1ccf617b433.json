@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/quotient/mk.md"}], "id": "af_6865e4dec02dd1ccf617b433", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalSubalgebra.Quotient.mk"}}]}

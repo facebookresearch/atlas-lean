@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-inactivation-kinetics/rate.md"}], "id": "af_b1afdfec42e274b98ba4fe3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.ThermalInactivation.rate"}}]}

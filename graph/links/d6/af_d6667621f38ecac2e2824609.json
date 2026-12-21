@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/get-qc-succ.md"}], "id": "af_d6667621f38ecac2e2824609", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.get_Qc_succ"}}]}

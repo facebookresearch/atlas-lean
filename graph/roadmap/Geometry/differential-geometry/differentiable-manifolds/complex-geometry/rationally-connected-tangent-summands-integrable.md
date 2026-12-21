@@ -4,7 +4,7 @@ Let $X$ be a compact connected Hausdorff second-countable complex manifold of di
 
 ## Depends on
 
-- [Complex atlas](../../../../AlgebraicGeometry/not-yet-classified/hyperkahler-complex-structures/complex-atlas.md)
+- [Complex atlas](../../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/hyperkahler-complex-structures/complex-atlas.md)
 - Projective immersion with holomorphic affine coordinate ratios, projective rational curves, holomorphic tangent projections and brackets.
 
 ## Proof depends on

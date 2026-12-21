@@ -8,7 +8,7 @@ In Freund and Schapire's notation $e^{-\eta} = \beta_t = \varepsilon_t/(1-\varep
 
 ## Background
 
-- [Hedge algorithm](../hedge-algorithm/README.md): the multiplicative-weights algorithm over experts whose update this is.
+- [Hedge algorithm](../prediction-with-expert-advice/hedge-algorithm/README.md): the multiplicative-weights algorithm over experts whose update this is.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/infinite-beam-on-a-winkler-foundation-under-a-point-load.md"}], "id": "af_14249e1691e677119d8685d6", "object": [{"location": {"declaration": "Mechanics.WinklerBeam.isPointLoadSolution_iff"}, "role": "states"}]}

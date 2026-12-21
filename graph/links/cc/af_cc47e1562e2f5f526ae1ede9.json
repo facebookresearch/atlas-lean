@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/limits/is-zero-of-components.md"}], "id": "af_cc47e1562e2f5f526ae1ede9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pi.isZero_of_components"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/right-iso-comparison/inverse.md"}], "id": "af_906f03afc7d9ef3c578e89a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.RightIsoComparison.inverse"}}]}

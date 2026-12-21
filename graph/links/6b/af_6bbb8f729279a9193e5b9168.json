@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/indexed-cyk-primitives/mem-cell.md"}], "id": "af_6bbb8f729279a9193e5b9168", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.mem_cell"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/weight-balanced-tree/num-nodes-empty.md"}], "id": "af_62df6746c9d09a918bf9e269", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightBalancedTree.numNodes_empty"}}]}

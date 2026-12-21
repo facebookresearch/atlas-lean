@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/replicator-and-lotka-volterra-equivalence/exists-rep-time-change-eq.md"}], "id": "af_6fb387e388a508f4c0244566", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra.exists_repTimeChange_eq"}}]}

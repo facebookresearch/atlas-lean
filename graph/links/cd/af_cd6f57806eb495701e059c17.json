@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hypothesis-testing-characterization-of-different/pmf-bind-to-real.md"}], "id": "af_cd6f57806eb495701e059c17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.HypothesisTesting.pmf_bind_toReal"}}]}

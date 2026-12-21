@@ -3,7 +3,7 @@
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
 [abelian variety](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
 $A$ that is [symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md),
-$[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
+$[-1]^* L \cong L$, and defines a principal [polarization](../rigidity-line-bundles-and-duality/polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Let $h_\Theta(A, L)$ be the [theta height](theta-height.md) of level
 $r$ of the base change of $(A, L)$ to $\overline{\mathbb{Q}}$ along an embedding $K \to
 \overline{\mathbb{Q}}$; it does not depend on the embedding, as Galois conjugation preserves the
@@ -55,7 +55,7 @@ $C_2(g, r)$.
   $h_F(A)$
 - [Is Symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
-- [Polarization](../polarization.md), for principal polarizations
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [C₂](../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c-3.md), for $C_2(g, r)$
 
@@ -72,7 +72,7 @@ $C_2(g, r)$.
   <https://doi.org/10.24033/bsmf.2623>: Corollary 1.3, pp. 21–22; Definition 2.1, §2.2, p. 26 (the
   stable Faltings height, with the metric of Deligne's normalization); Definition 2.6, p. 30 (the
   theta height); the proof of Corollary 1.3 in §5.2.1, pp. 42–43, with Lemma 5.7. The numbering
-  agrees with arXiv:0907.1458v2.
+  agrees with arXiv:0907.1458v2. (not read; unverified)
 - É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment.
   Math. Helv. 89 (2014), 343–403, §2.3, p. 352, <https://doi.org/10.4171/CMH/322>, for
   $h_F(A) = h(A) - \frac{g}{2} \log \pi$.

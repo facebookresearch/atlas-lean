@@ -30,17 +30,17 @@ $$
 \frac{d}{dt} \mathcal{U}(x(t)) = \sum_{r \in R} \frac{\partial \mathcal{U}}{\partial x_r} \frac{dx_r}{dt} = \kappa \sum_{r \in R} \frac{1}{x_r(t)} \left( w_r - x_r(t) \sum_{j \in r} \mu_j(t) \right)^2 \ge 0,
 $$
 
-with equality if and only if $\nabla \mathcal{U}(x(t)) = 0$, i.e., $x(t) = \bar{x}$. By [Lyapunov's direct method](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md), $\bar{x}$ is globally asymptotically stable.
+with equality if and only if $\nabla \mathcal{U}(x(t)) = 0$, i.e., $x(t) = \bar{x}$. By [Lyapunov's direct method](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md), $\bar{x}$ is globally asymptotically stable.
 
 ## Depends on
 
 - [Kelly network utility maximization primal and dual decomposition](network-utility-maximization-primal-and-dual.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
+- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
 
 ## Proof depends on
 
 - [Kelly network utility maximization primal and dual decomposition](network-utility-maximization-primal-and-dual.md)
-- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
+- [Lyapunov's direct method and Lyapunov's instability theorem](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
 
 ## Sources
 

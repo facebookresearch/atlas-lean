@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/information-theoretic-channels/joint-map-fst.md"}], "id": "af_28bf1d487bf2d57b7c4626e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.joint_map_fst"}}]}

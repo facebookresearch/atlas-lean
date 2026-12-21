@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/selection-migration-and-transmission/spatial-wright-fisher-spde/drift-series.md"}], "id": "af_69b0b4a845b0e2bcd11bc5b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WrightFisherSPDEWanted.driftSeries"}}]}

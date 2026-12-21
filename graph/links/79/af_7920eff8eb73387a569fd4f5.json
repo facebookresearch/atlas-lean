@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/invariant-theory/invariant-localization/exists-mem-forall-smul-not-mem.md"}], "id": "af_7920eff8eb73387a569fd4f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.exists_mem_forall_smul_notMem"}}]}

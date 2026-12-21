@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavior-structured-covid-19-model/is-admissible.md"}], "id": "af_32ce8b1c67dd6cfc87f9e110", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.HomeQuarantineCOVID.Parameters.IsAdmissible"}}]}

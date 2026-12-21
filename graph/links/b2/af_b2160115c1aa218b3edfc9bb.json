@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/difference-bases/exists-min-basis.md"}], "id": "af_b2160115c1aa218b3edfc9bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.diffBasisNumber_le_succ_mul.exists_min_basis"}}]}

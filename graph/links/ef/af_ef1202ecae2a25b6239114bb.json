@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/norm-sq-det-add-i-smul-eq-det-from-block.md"}], "id": "af_ef1202ecae2a25b6239114bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.normSq_det_add_I_smul_eq_det_fromBlocks"}}]}
