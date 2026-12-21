@@ -1013,7 +1013,7 @@ private lemma connected {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) :
 
 private def avoid (r : E) (p : F) := ∀ e ∈ p, ¬ e ⊆ r
 
-private instance (r p) : Decidable (avoid r p) := by
+private instance instDecidableAvoid (r p) : Decidable (avoid r p) := by
   unfold avoid
   infer_instance
 
