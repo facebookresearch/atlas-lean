@@ -21,3 +21,7 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [Projective coresolutions over an affine Gorenstein ring](gorenstein-projective-coresolution.md)
+- [Morphisms into modules in an affine Gorenstein singularity category](affine-singularity-category-morphisms.md)
+- [Module representatives in an affine Gorenstein singularity category](affine-singularity-representatives.md)
+- [Periodic projective coresolution of a matrix-factorization cokernel](matrix-factorization-periodic-resolution.md)
