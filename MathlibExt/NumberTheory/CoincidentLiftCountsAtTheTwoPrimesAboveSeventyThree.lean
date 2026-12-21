@@ -352,11 +352,11 @@ $71\cdot73^{n-1}$ affine points for every $2\le n\le12$, despite the different f
 
 Source: Dinakar Ramakrishnan,
 [Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=2),
-course and project description (2001), §2, p. 2, explicit curve over $\mathbf Q(\sqrt{-3})$,
-which it introduces as an example from R. Taylor, "$\ell$-adic representations associated to
-modular forms over imaginary quadratic fields. II", Invent. Math. 116 (1994) (not read;
-unverified). The two lifting problems and their coincidence from the second level onward are
-derived here.
+course and project description for the Arizona Winter School 2001, §2, p. 2, explicit curve over
+$\mathbf Q(\sqrt{-3})$, which it introduces as an example from R. Taylor, "$\ell$-adic
+representations associated to modular forms over imaginary quadratic fields. II", Invent. Math. 116
+(1994) (not read; unverified). The two lifting problems and their coincidence from the second level
+onward are derived here.
 -/
 public theorem coincident_lift_counts_at_the_two_primes_above_seventy_three :
     (∀ (R : Type) [CommRing R] (w : R),
