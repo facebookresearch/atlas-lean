@@ -185,12 +185,10 @@ In particular no ordering of the eigenvalues or choice within a repeated eigensp
 $P$. For $a=b$, every clipped eigenvalue equals $a$.
 
 Source: N. Gillis, M. Karow and P. Sharma, *Approximating the nearest stable discrete-time
-system*, Linear Algebra and its Applications 573 (2019), 37–53,
-[DOI](https://doi.org/10.1016/j.laa.2019.03.014), read in
-[arXiv:1802.08033v3](https://arxiv.org/pdf/1802.08033v3#page=6), §3.1, Proposition 1,
-p. 6, proof and (3.1), p. 7, specialized to finite endpoints. The authors describe the
-nonsymmetric result as extending P.-A. Absil and J. Malick [1, Lemma 10] (as attributed,
-not read). The minimum value above is obtained from (3.1) at its stated minimizer. -/
+system*, [arXiv:1802.08033v3](https://arxiv.org/pdf/1802.08033v3#page=6) (2019), §3.1,
+Proposition 1, p. 6 and its proof, (3.1), p. 7, specialized to finite endpoints; published in
+Linear Algebra Appl. 573 (2019), 37–53 ([DOI](https://doi.org/10.1016/j.laa.2019.03.014)). The
+minimum value above is obtained from (3.1) at its stated minimizer. -/
 public theorem exists_unique_nearest_clipped (X : Matrix ι ι ℝ) (a b : ℝ) (ab : a ≤ b) :
     let S := (1 / 2 : ℝ) • (X + Xᵀ)
     let K := (1 / 2 : ℝ) • (X - Xᵀ)
