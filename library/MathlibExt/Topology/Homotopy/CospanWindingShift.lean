@@ -74,8 +74,13 @@ private lemma joined_path {Z : Type*} [TopologicalSpace Z] {x y : Z}
   · rintro ⟨h⟩; exact ⟨⟨⟨h.eval, continuous_induced_rng.mpr h.toHomotopy.curry.continuous⟩,
       h.eval_zero, h.eval_one⟩⟩
 
+/-- **The winding-`k` track of the constant point map into the circle.** It is the homotopy from
+the constant map at `0` of the circle to itself whose track is the loop `t ↦ k t` at `0`, of
+winding number `k`. -/
 public def circleTrack (k : ℤ) : (mark).hom.Homotopy (mark).hom := (loop k).toHomotopyConst
 
+/-- **The winding number of a point of the homotopy pullback.** It is the winding number of the
+stored loop of `z` at `0` of the circle. -/
 public def winding (z : F) : ℤ := wind (pointPaths B 0 0 z)
 
 public theorem circleTrack_eval (k : ℤ) (x : PUnit) :

@@ -40,6 +40,9 @@ private lemma lower_zero (p : C(TopCat.I.{u}, B)) : lower p 0 = p 0 := by
 private lemma lower_one (p : C(TopCat.I.{u}, B)) : lower p 1 = p 1 := by
   apply congrArg p; apply TopCat.I.homeomorph.injective; simp
 
+/-- **The stored path of a point of the homotopy pullback.** It reads the path component of `z`,
+from `f` of its left point to `g` of its right point, reparametrized from the universe-lifted
+interval `TopCat.I` to `unitInterval`. -/
 public def stored (z : homotopyPullback f g) : Path (f (L f g z)) (g (R f g z)) where
   toContinuousMap := lower (P f g z)
   source' := (lower_zero _).trans (ConcreteCategory.congr_hom (homotopyPullbackPath_evalZero f g) z)
