@@ -21,7 +21,7 @@ Source: Salil P. Vadhan,
 published December 2012 version, §2.3.4, Definition 2.37 and random coloring, pp. 31–32, for
 coloring the vertices with independent fair bits; §3.5.4, second moments, pp. 68–69, for expanding
 the square of a sum into a double sum over pairs. The cited pages do not contain the joint
-monochromatic triple counts or the single-triple count, which are derived here. The calculations
+monochromatic triple counts or the single-triple count. The calculations
 here concern three-vertex constraints under random vertex colors, not edge-color Ramsey existence
 or a worst-case triangle bound. -/
 
@@ -37,7 +37,7 @@ Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 published December 2012 version, §2.3.4, Definition 2.37 and random coloring, pp. 31–32, for
 coloring the vertices with independent fair bits; §3.5.4, second moments, pp. 68–69, for expanding
-the square of a sum into a double sum over pairs. The constancy condition is defined here. -/
+the square of a sum into a double sum over pairs. -/
 @[reducible] def mono (S : Finset V) (c : V → Bool) := ∃ b : Bool,∀ v ∈ S,c v=b
 
 private theorem fixed (A B : Finset V) (a b : Bool) :
@@ -74,7 +74,7 @@ Source: Salil P. Vadhan,
 published December 2012 version, §2.3.4, Definition 2.37 and random coloring, pp. 31–32, for
 coloring the vertices with independent fair bits; §3.5.4, second moments, pp. 68–69, for expanding
 the square of a sum into a double sum over pairs. The cited pages do not contain the joint
-monochromatic triple counts or the single-triple count, which are derived here. These
+monochromatic triple counts or the single-triple count. These
 calculations use joint three-vertex constraints, not a deterministic lower bound on monochrome
 triangles in an edge coloring. -/
 theorem moments (S : T → Finset V) (size : ∀ t, (S t).card = 3) (w : T → ℝ) :
