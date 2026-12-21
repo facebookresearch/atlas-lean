@@ -496,7 +496,7 @@ with the points of $E(\mathbb Q_p)$ with $p^{-n}x/y\in\mathbb Z_p$ and $p^{-3n}/
 Then $x/y$ identifies $E^n/E^{5n}$ with the additive quotient of pⁿℤₚ by p⁵ⁿℤₚ, of order p⁴ⁿ.
 Multiplying a point of exact depth n by p increases its depth by exactly one.
 
-Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), Chapter II, Theorem 4.1(c), pp. 62–64, and Lemma 5.9 and its application, pp. 67–68. The quotient, cardinality and exact-depth statement are derived here; the formal group of $E$ is taken as known. -/
+Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), Chapter II, Theorem 4.1(c), pp. 62–64, Lemma 5.9 and its application, pp. 67–68, and Complement 5.10, p. 68. -/
 public theorem short_weierstrass_five_step_formal_parameter_quotient
     (p : ℕ) [hp : Fact p.Prime] [DecidableEq ℚ_[p]] (a b : ℤ_[p]) :
     let E : Affine ℚ_[p] := ⟨0, 0, 0, a, b⟩
