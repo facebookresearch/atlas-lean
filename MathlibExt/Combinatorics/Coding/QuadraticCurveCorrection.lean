@@ -56,8 +56,11 @@ Let the alphabet be a field. Substitute the $m$ coordinate quadratics of the sam
 the formal multivariate polynomial. The result is a polynomial in the curve parameter, not
 merely its value table.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-the exercise concerns total-degree messages. This explicit substitution is defined here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; the exercise concerns total-degree
+messages. P. Gemmell and M. Sudan, *Highly resilient correctors for polynomials*, Inform.
+Process. Lett. 43 (1992), 169–174, §3. -/
 noncomputable def pull (P : MvPolynomial (Fin m) F) (x : Fin m → F)
     (R : (Fin m → F) × (Fin m → F)) : F[X] :=
   MvPolynomial.eval₂ C (fun i ↦ coordinate (x i) (R.1 i) (R.2 i)) P
@@ -143,9 +146,11 @@ Let the alphabet be a finite field of order $q$. Store one received symbol for e
 nonzero field parameters in a fixed order. The univariate minimization can then use this vector
 without any additional oracle access; it need not know which curve points coincide.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
-the requested correction is local. This fixed query transcript is specified here for the quadratic
-construction. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.7, p. 273; the requested correction is local.
+P. Gemmell and M. Sudan, *Highly resilient correctors for polynomials*, Inform. Process. Lett. 43
+(1992), 169–174, §3. -/
 noncomputable def transcript [Fintype F] [DecidableEq F] (r : (Fin m → F) → F) (x : Fin m → F)
     (R : (Fin m → F) × (Fin m → F)) : Vector F (Fintype.card Fˣ) :=
   Vector.ofFn fun j ↦ r (point x R ((Fintype.equivFin Fˣ).symm j))
