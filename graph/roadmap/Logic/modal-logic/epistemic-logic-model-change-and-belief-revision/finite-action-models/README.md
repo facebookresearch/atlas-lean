@@ -17,6 +17,7 @@ Without common knowledge, the reduction axioms allow elimination of action modal
 - [Action-friendly modal logics](action-friendly-logic.md)
 - [Reduction axioms for epistemic action logic](reduction-axioms.md)
 - [Theorems of epistemic action logic](derivable.md)
+- [Replacement of provable equivalents in epistemic action logic](replacement-of-equivalents.md)
 - [Reduction theorem for epistemic action logic](reduction-theorem.md)
 - [Soundness and completeness for action-friendly logics](soundness-and-completeness.md)
 
