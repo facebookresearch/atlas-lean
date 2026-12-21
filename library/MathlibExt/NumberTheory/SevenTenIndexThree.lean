@@ -65,7 +65,7 @@ private lemma table {R : Type*} [CommRing R] [CharP R 3] {x y : R} (hx : x ^ 2 =
     by_cases ac : a = c <;> by_cases bd : b = d <;> simp [ac, bd]
     linear_combination ((1 + signed c x) * (1 + signed d y)) * h3
 
-private lemma iso {R : Type*} [CommRing R] [Nontrivial R] [CharP R 3] [Finite R]
+private lemma iso {R : Type*} [CommRing R] [CharP R 3] [Finite R]
     (e : J → R) (hn : ∀ i, e i ≠ 0) (one : ∑ i, e i = 1)
     (mul : ∀ i j, e i * e j = if i = j then e i else 0) (card : Nat.card R ≤ 81) :
     ∃ E : R ≃+* (J → ZMod 3), ∀ i, E (e i) = Pi.single i 1 := by
