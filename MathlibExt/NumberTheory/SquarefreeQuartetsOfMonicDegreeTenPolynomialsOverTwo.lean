@@ -696,8 +696,9 @@ smallest at $2,3,4,5,16,17$ (136). At 6 and 10 the pair counts both equal 456, b
 three- and four-translate counts are $182,168$ and $170,144$, respectively.
 
 Source: Bjorn Poonen, [Sieve methods for varieties over finite fields and arithmetic schemes](https://math.mit.edu/~poonen/papers/sieve.pdf#page=3),
-§§4–5, pp. 3–4, for squarefreeness over a polynomial ring. The simultaneous finite counts
-for degree-ten polynomials are derived here. -/
+Journal de Théorie des Nombres de Bordeaux 19(1) (2007), §§4–5, pp. 3–4 of the author's copy, for
+squarefreeness over a polynomial ring. The simultaneous finite counts for degree-ten polynomials
+are derived here. -/
 public theorem squarefree_quartets_of_monic_degree_ten_polynomials_over_two :
     let bit (a i : ℕ) : ZMod 2 := if a.testBit i then 1 else 0
     let pol (a : ℕ) : Polynomial (ZMod 2) :=
