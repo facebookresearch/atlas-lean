@@ -21,10 +21,11 @@ namespace QuantifierCensus
 Each input is a complete Boolean payoff table. The row player may name a new response
 after learning the row; an unchanging successful response is specifically excluded.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.3, quantified-formula semantics and Example 4.9, p. 80,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This isolates the finite distinction
-between dependent and common witnesses. -/
+The source gives the semantics of quantified formulas. This definition isolates the finite
+distinction between dependent and common witnesses.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §4.3, Example 4.9, p. 80)][arora2007complexity]. -/
 def gap (I J : Type*) [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] :=
   Finset.univ.filter (fun t : I → J → Bool => (∀ i, ∃ j, t i j=true) ∧ ¬∃ j, ∀ i, t i j=true)
 
@@ -40,11 +41,11 @@ $(2^n-1)^m+(2^m-1)^n$. Every table either has a witness per row or lacks a commo
 Their overlap is precisely the gap, so no independence assumption about row and column
 success events is needed. The count remains valid when a quantified domain is empty.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.3, quantified-formula semantics and Example 4.9, p. 80,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The example explains quantified truth
-using an input-dependent reply. This finite census over all payoff tables is derived here for
-the two possible block orders. -/
+The example explains quantified truth using an input-dependent reply. This finite census over
+all payoff tables is derived here for the two possible block orders.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §4.3, Example 4.9, p. 80)][arora2007complexity]. -/
 theorem size (I J : Type*) [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] :
     (gap I J).card+2^(Fintype.card I*Fintype.card J)=
       (2^Fintype.card J-1)^Fintype.card I+(2^Fintype.card I-1)^Fintype.card J := by
