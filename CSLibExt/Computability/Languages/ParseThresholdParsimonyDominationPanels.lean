@@ -25,10 +25,7 @@ The location map identifies each named terminal with a source vertex. A binary t
 is extended by choosing a vertex set; membership at every named location must agree with the
 mask. Unnamed source vertices may lie on either side.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies named terminal leaves. The binary extension test is local. Defined here. -/
+Defined here. -/
 def extendsMask (e : I → V) (S : Finset I) (X : Finset V) := ∀ i, e i ∈ X ↔ i ∈ S
 
 /-- **A boundary load sums the weights of the source edges crossing a vertex shore.**
@@ -36,10 +33,7 @@ The edge roster is finite. Two endpoints are supplied for each edge, and the rat
 is charged once when exactly one endpoint is selected. Repeated edges retain their individual
 weights; an edge returning to its own vertex is never charged.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies branch endpoints. The source boundary load is local. Defined here. -/
+Defined here. -/
 def load (u v : J → V) (w : J → ℚ) (X : Finset V) :=
   ∑ j, if u j ∈ X ↔ v j ∈ X then 0 else w j
 
@@ -48,10 +42,7 @@ Every named terminal is sent to its singleton leaf. The labels available to othe
 vertices include the supplied branching clades, not just the singleton leaves. A placement
 uses no randomization or separate choices for different branches.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies parse hierarchies. The clade-valued placement is local. Defined here. -/
+Defined here. -/
 def placed (F : Finset (Finset I)) (e : I → V) (p : V → Finset I) :=
   (∀ x, p x ∈ F) ∧ ∀ i, p (e i) = {i}
 
@@ -60,10 +51,7 @@ For a supplied clade, select each source vertex whose assigned clade is containe
 Sum the weights of the crossing edges of the finite source graph. A vertex placed at the
 branch's own clade counts on its descendant side.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies branches and subtrees. The induced branch load is local. Defined here. -/
+Defined here. -/
 def branch (u v : J → V) (w : J → ℚ) (p : V → Finset I) (S : Finset I) :=
   load u v w (univ.filter (fun x => p x ⊆ S))
 
@@ -125,10 +113,7 @@ for these clades are attained by one actual terminal-preserving placement. For e
 its induced load is no greater than that of any binary extension of its terminal subset.
 Incomparable sibling clades need not be given any artificial linear order.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies branching hierarchies. The simultaneous branch placement is local. Proved here. -/
+Proved here. -/
 theorem simultaneous (u v : J → V) (w : J → ℚ) (pos : ∀ j, 0 ≤ w j) (e : I → V)
     (inj : Function.Injective e) (F : Finset (Finset I)) (root : univ ∈ F) (leaf : ∀ i, {i} ∈ F)
     (non : ∀ S ∈ F, S.Nonempty)
@@ -184,10 +169,7 @@ A single terminal-preserving placement fits all capacities exactly when each cla
 has some binary extension costing at most its capacity. Negative capacities are allowed as
 impossible requests; zero weights and ties do not require perturbations.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies parse trees. The simultaneous panel capacity criterion is local. Proved here. -/
+Proved here. -/
 theorem capacities (u v : J → V) (w : J → ℚ) (pos : ∀ j, 0 ≤ w j) (e : I → V)
     (inj : Function.Injective e) (F : Finset (Finset I)) (root : univ ∈ F) (leaf : ∀ i, {i} ∈ F)
     (non : ∀ S ∈ F, S.Nonempty) (lam : ∀ S ∈ F, ∀ T ∈ F, S ⊆ T ∨ T ⊆ S ∨ Disjoint S T)
@@ -209,10 +191,7 @@ each leaf at itself gives load one on every singleton. If only leaf placements a
 placing the unnamed vertex at any leaf gives load equal to the number of other leaves on that
 leaf's branch. This is a simultaneous-placement obstruction, not a positive-length assumption.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies leaf and branch structure. The missing-center obstruction is local. Proved here. -/
+Proved here. -/
 theorem center (large : 3 ≤ Fintype.card I) :
     let cut:=fun (p : Option I → Finset I) (i : I) =>
       branch (fun _ : I => (none : Option I)) some (fun _ => 1) p {i}
