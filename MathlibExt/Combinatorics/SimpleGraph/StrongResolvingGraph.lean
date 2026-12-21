@@ -111,8 +111,9 @@ private lemma span_step (hc : G.Connected) {x y a b z : V} (h : spans G x y a b)
   have hy := hc.dist_triangle (u := x) (v := y) (w := b)
   unfold spans at *; omega
 
-/-- **Every pair extends to a mutually maximally distant pair.** In a finite connected
-simple graph there are endpoints $a, b$ of a geodesic running through $x, y$ in that order
+/-- **Every distinct pair extends to a mutually maximally distant pair.** In a finite connected
+simple graph, for every distinct pair $x, y$ there are endpoints $a, b$ of a geodesic running
+through $x, y$ in that order
 such that $a, b$ are mutually maximally distant. In particular both strongly resolve $x, y$.
 
 Source: Oellermann and Peters-Fransen's vertex-cover reduction, restated by Kuziak, Yero
@@ -168,8 +169,9 @@ public theorem isStrongResolvingSet_iff_vertexCover [Finite V] (hc : G.Connected
       (fun hb => ⟨b, hb, .inr (extreme G hc h).2⟩)
 
 /-- **Minimum strong landmark cost as a maximum independent-set problem.** In a finite
-connected graph, the least cost of a strong resolving set equals the cost of all vertices
-minus the maximum independent-set weight of the strong resolving graph. Costs may be
+connected graph, with costs in a linearly ordered additive commutative group whose addition is
+compatible with the order, the least cost of a strong resolving set equals the cost of all
+vertices minus the maximum independent-set weight of the strong resolving graph. Costs may be
 negative, and a least-cost set actually exists.
 
 Source: Oellermann and Peters-Fransen's vertex-cover characterization, restated in
@@ -269,8 +271,8 @@ private lemma tree_maximal (T : G.IsTree) {x y : V} (ne : x ≠ y) :
     rw [eq, hz]; omega
 
 /-- **In a tree the strong resolving graph is a clique on the leaves plus isolates.** Two
-vertices of a finite tree form a mutually maximally distant pair exactly when they are
-distinct and both have degree one. On finite trees the geodesic extension theorem therefore
+vertices of a locally finite tree are adjacent in the strong resolving graph exactly when they
+are distinct and both have degree one. On finite trees the geodesic extension theorem therefore
 supplies leaf endpoints on both sides of every distinct pair.
 
 Sources:
@@ -308,7 +310,9 @@ public theorem tree_strong_iff_missing_leaves_subsingleton [Finite V] [G.Locally
 
 /-- **Doubly resolving landmark set.** Two landmarks doubly resolve $x, y$ if the difference
 of their distances from $x$ is not the difference of their distances from $y$. The equality
-is tested by cross-addition, avoiding truncated subtraction of natural distances.
+is tested by cross-addition, avoiding truncated subtraction of natural distances. For every
+distinct pair of vertices there must exist two landmarks in $S$ passing this test; they may
+depend on the pair.
 
 Source: Cáceres, Hernando, Mora, Pelayo, Puertas, Seara and Wood,
 [*On the metric dimension of Cartesian products of graphs*, §4, p. 4](https://arxiv.org/pdf/math/0507527v3#page=4),
@@ -319,7 +323,7 @@ formulation extends vacuously to a singleton. -/
 
 /-- **Every doubly resolving set contains every leaf.** A leaf and its unique neighbor have
 distance vectors differing by a fixed offset at every landmark other than the leaf itself.
-This necessity holds in any connected undirected simple graph, not only in trees.
+This necessity holds in any connected locally finite simple graph, not only in trees.
 
 Source: Cáceres et al., *On the metric dimension of Cartesian products of graphs*,
 [Lemma 9.1 and proof, p. 19](https://arxiv.org/pdf/math/0507527v3#page=19), for the tree case.
@@ -333,8 +337,9 @@ public theorem leaf_mem_of_doublyResolving [G.LocallyFinite] (hc : G.Connected) 
     rw [uniq z adj, @dist_comm _ G x w, @dist_comm _ G y w] at eq; exact eq
   exact dist (by rw [off ha, off hb]; omega)
 
-/-- **Doubly resolving sets of a tree are exactly the supersets of its leaves.** For any
-pair $x, y$, two leaf landmarks on an extended geodesic give opposite distance differences,
+/-- **Doubly resolving sets of a tree are exactly the supersets of its leaves.** On a finite tree, a
+set doubly resolves every distinct pair exactly when it contains every degree-one vertex. For any
+distinct pair $x, y$, two leaf landmarks on an extended geodesic give opposite distance differences,
 namely $d(x, y)$ and $-d(x, y)$. Thus the leaf set is the unique minimum doubly resolving set.
 
 Source: Cáceres, Hernando, Mora, Pelayo, Puertas, Seara and Wood,
@@ -455,10 +460,10 @@ public theorem tree_minimum_strong_iff (T : G.IsTree) (W : Finset V) :
     obtain ⟨s, hs, sub⟩ := (fit G T U).mp ok; have le := Finset.card_le_card sub
     rw [Finset.card_erase_of_mem hs] at le; rwa [Finset.card_erase_of_mem hr]
 
-/-- **Minimum-cost strong landmarks on a tree.** With nonnegative integer landmark costs,
-a cheapest strong generator is obtained by omitting a most expensive leaf and taking every
-other leaf. Its cost plus the cost of the omitted leaf is the total leaf cost. Zero costs
-and ties are allowed, so uniqueness of an optimum is not asserted.
+/-- **Minimum-cost strong landmarks on a tree.** On a finite tree with at least two vertices, with
+nonnegative integer landmark costs, a cheapest strong generator is obtained by omitting a most
+expensive leaf and taking every other leaf. Its cost plus the cost of the omitted leaf is the total
+leaf cost. Zero costs and ties are allowed, so uniqueness of an optimum is not asserted.
 
 Source: A. Sebő and E. Tannier, *On Metric Generators of Graphs* (2004),
 [§2, Theorem 3 and proof, p. 386](https://pagesperso.g-scop.grenoble-inp.fr/~seboa/sebo_files/papers/mathsofor04st.pdf#page=4),
