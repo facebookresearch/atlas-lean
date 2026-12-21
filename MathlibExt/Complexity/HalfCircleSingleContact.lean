@@ -29,9 +29,7 @@ complement of their starting count. A balanced layout uses two antipodal pairs; 
 antipodal pair plus two adjacent extra sites realizes the other optimum. The regression
 counts actual missed appointments and starts on an eight-slot circle.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, describes independent finite-coordinate
-sampling. The switch in optimal timetables under a one-contact objective is derived here. -/
+Source: The switch in optimal timetables under a one-contact objective is derived here. -/
 theorem half_circle_single_contact (n : ℕ) (hn : 3 ≤ n) (q : ℝ) (pq : q ∈ Ioo (0 : ℝ) 1) :
     let ok := fun f : ℕ → ℕ => (∀ j≤n,f j≤4) ∧ f 0+f n=4 ∧
       ∀ j<n,f j≤f (j+1)+1 ∧ f (j+1)≤f j+1
