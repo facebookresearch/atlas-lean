@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-laws-with-a-fixed-mean-constraint/cov-block.md"}], "id": "af_d383177d690ae80cadb76a7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FixedLogMean.covBlock"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/weighted-coend-fubini-rows/mixed-weight-transport.md"}], "id": "af_aaf32018e99a4e9d3ede2924", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.weightedCoend.Fubini.mixedWeightTransport"}}]}

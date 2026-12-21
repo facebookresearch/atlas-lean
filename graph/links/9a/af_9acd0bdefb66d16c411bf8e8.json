@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/atomic-and-quantum-physics/einstein-s-1905-light-quanta-argument/boltzmann-weight.md"}], "id": "af_9acd0bdefb66d16c411bf8e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinLightQuanta.boltzmann_weight"}}]}

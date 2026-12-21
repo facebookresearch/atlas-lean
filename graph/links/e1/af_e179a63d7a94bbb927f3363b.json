@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/two-thirds.md"}], "id": "af_e179a63d7a94bbb927f3363b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OptimisticHedge.Examples.twoThirds"}}]}

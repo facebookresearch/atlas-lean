@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/tensor-product/tensor-product-include-right.md"}], "id": "af_485059b6b9f9d7297b2585d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.tensorProductIncludeRight"}}]}

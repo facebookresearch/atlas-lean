@@ -22,7 +22,7 @@ $$
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Feynman, Leighton and Sands, Vol. III, Section 21-2: "Equation (21.11) shows that the probability is conserved locally. If a particle disappears from one region it cannot appear in another without something going on in between." and "Only if some of the probability approaches the boundary can some of it leak out. We can say that it only gets out by moving through the surface—and that is local conservation."
+**The source's claims beyond the statement above.** Feynman, Leighton and Sands, Vol. III, Section 21-2: by Equation (21.11), probability obeys local conservation: a particle cannot vanish from one region and turn up in another unless something happens in between; probability can leak out only if part of it reaches the boundary, so it escapes only by crossing the surface, which is what local conservation means.
 
 ## Sources
 

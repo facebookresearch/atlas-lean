@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-rlc-networks/branch-power-eq-node-power.md"}], "id": "af_4c0adb68ddb4e03fadcafc94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkStorageBalance.branch_power_eq_node_power"}}]}

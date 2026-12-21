@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/line-graph.md"}], "id": "af_1d492a5ac5bfcc3886397422", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.lineGraph"}}]}

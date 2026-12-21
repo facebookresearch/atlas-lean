@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-annihilator-colimit/annihilator-is-colimit.md"}], "id": "af_929c465f145b1a24aeb9f6a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.annihilatorIsColimit"}}]}

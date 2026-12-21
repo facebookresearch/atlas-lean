@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/phase-field-models-of-tumor-growth/dissipation-density.md"}], "id": "af_c10ba9ae301e0a255917d7c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CahnHilliardTumorGrowthWanted.dissipationDensity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/dilogarithm-identities/rogers-dilog.md"}], "id": "af_08ccf43aa2a4a3af042feeb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.rogersDilog"}}]}

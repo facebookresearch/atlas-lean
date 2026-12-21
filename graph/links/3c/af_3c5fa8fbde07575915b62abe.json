@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/tm2-decidable-language-eq-top.md"}], "id": "af_3c5fa8fbde07575915b62abe", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.tm2Decidable_language_eq_top"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/jordan-eq.md"}], "id": "af_9e8038f9bb70979f99ad590a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UncoupledDynamicsWanted.jordanEq"}}]}

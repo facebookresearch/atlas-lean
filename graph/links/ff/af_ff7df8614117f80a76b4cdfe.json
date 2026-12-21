@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/ibd-coeff.md"}], "id": "af_ff7df8614117f80a76b4cdfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Kinship.Pedigree.ibdCoeff"}}]}

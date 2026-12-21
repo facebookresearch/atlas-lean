@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plasticity/deviatoric-return-map-in-the-frobenius-metric/frobenius-inner-eq-sum-mul.md"}], "id": "af_cd55c9a3c1159df2f6813757", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Plasticity.frobenius_inner_eq_sum_mul"}}]}

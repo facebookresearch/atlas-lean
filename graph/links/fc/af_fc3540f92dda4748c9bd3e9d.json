@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-05/index-of-cell-eq-one-of-mem-cell-interio.md"}], "id": "af_fc3540f92dda4748c9bd3e9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.index_of_cell_eq_one_of_mem_cellInterior"}}]}

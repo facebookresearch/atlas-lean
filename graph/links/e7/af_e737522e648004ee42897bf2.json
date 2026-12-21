@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/stable-pairs/stable-pair-serre-maps/twist-shift-map.md"}], "id": "af_e737522e648004ee42897bf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StablePairSerreMaps.twistShiftMap"}}]}

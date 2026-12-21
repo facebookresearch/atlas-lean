@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/rectangles-in-the-boolean-cube/assemble.md"}], "id": "af_4c7f14c6cf27658a92373343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubeRectangle.assemble"}}]}

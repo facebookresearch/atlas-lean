@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/vehicle-and-routing-scheduling/release.md"}], "id": "af_80267a54c3e298bb694b4d6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TspReleaseDeadlinesOnLine.release"}}]}

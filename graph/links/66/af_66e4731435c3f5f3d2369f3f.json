@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/is-unique-walk-cover.md"}], "id": "af_66e4731435c3f5f3d2369f3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BidirectedGraph.IsUniqueWalkCover"}}]}

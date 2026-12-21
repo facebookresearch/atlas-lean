@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/holds.md"}], "id": "af_711da5829c059b0b992a3a1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.TreeIterationEqualLevelWanted.ChainFormula.Holds"}}]}

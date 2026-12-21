@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/erdos-problem433/max-frobenius.md"}], "id": "af_4b4a7278962eea03988fd584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem433Wanted.maxFrobenius"}}]}

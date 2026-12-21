@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/finite-ranked-symbols-of-arity-lt.md"}], "id": "af_fe8694d459ebbc13cabb0300", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.finite_ranked_symbols_of_arity_lt"}}]}

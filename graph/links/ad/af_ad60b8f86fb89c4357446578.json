@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/wsks-syntax-and-semantics/eval.md"}], "id": "af_ad60b8f86fb89c4357446578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WSkS.Term.eval"}}]}

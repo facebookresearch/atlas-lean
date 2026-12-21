@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/tensor-network-contraction/contraction-of-factored-tensor-networks/value-merge.md"}], "id": "af_f855fc06fb78077d35945e2b", "object": [{"location": {"declaration": "TensorNetwork.Factored.value_merge"}}]}

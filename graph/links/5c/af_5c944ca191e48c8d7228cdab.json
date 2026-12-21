@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching-one/matching-one-source-target-iso-hom-eq.md"}], "id": "af_5c944ca191e48c8d7228cdab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingOneSourceTargetIso_hom_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/shape-of-a-face-in-the-crossing-segment-trapezoidal-map.md"}], "id": "af_7f0848fa7f26172e84be6934", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.CrossingTrapezoidalMap.face_hasTrapezoidalBounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/budget-sets/nonneg-budget-set-subset-icc.md"}], "id": "af_9690109208b77a1d4bc69398", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.nonnegBudgetSet_subset_Icc"}}]}

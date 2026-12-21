@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/oeis-a80326/mobius-power-term.md"}], "id": "af_0d00eba4c56cd14e56380694", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA80326Wanted.mobiusPowerTerm"}}]}

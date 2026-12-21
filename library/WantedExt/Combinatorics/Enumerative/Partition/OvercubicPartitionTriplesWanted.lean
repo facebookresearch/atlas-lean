@@ -1,0 +1,101 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
+public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesFourMulArgs
+
+/-!
+# Congruences for overcubic partition triples
+
+Statements from S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar,
+*Divisibility Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80.
+
+`bt(n)` counts overcubic partition triples of `n`: ordered triples of overcubic partitions
+(Kim's overlined cubic partitions) with total size `n`. Its generating function is
+`∑ bt(n) q^n = f_4^3 / (f_1^6 f_2^3)`, where `f_k = (q^k; q^k)_∞` is `qEulerProduct k`,
+written `𝔣 k` below. We define `bt(n)` as the `n`th coefficient of that quotient in `ℤ⟦X⟧`
+(the denominator has constant coefficient `1`, so it is a unit). The paper's `E_k` is `f_k`.
+Products of `f_k` are stated with denominators cleared.
+-/
+
+open PowerSeries
+open scoped PowerSeries.WithPiTopology
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+local notation "𝔣" => qEulerProduct
+
+/-- **The 2-dissection of $f_1^2$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$, an
+integer power series in $q$. Then
+$$f_1^2 f_4^2 f_8 f_{16}^2 = f_2 f_8^6 - 2 q f_2 f_4^2 f_{16}^4.$$
+Dividing by $f_4^2 f_8 f_{16}^2$ gives
+$f_1^2 = \frac{f_2 f_8^5}{f_4^2 f_{16}^2} - 2q \frac{f_2 f_{16}^2}{f_8}$.
+
+Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
+Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Lemma 1, eq. (39)
+(`integers-2024-A80-lem-1`). -/
+public theorem_wanted f1_sq_two_dissection :
+    𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 8 * 𝔣 16 ^ 2 =
+      𝔣 2 * 𝔣 8 ^ 6 - 2 * X * 𝔣 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4
+
+/-- **The 3-dissection of $f_1^3$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$, an
+integer power series in $q$. Then
+$$
+f_1^3 f_3 f_6^2 f_9^3 f_{18}^3 = f_6^3 f_9^9 + 4 q^3 f_3^3 f_{18}^9 - 3 q f_3 f_6^2 f_9^6 f_{18}^3.
+$$
+Dividing by $f_3 f_6^2 f_9^3 f_{18}^3$ gives
+$f_1^3 = \frac{f_6 f_9^6}{f_3 f_{18}^3} + 4q^3 \frac{f_3^2 f_{18}^6}{f_6^2 f_9^3} - 3q f_9^3$.
+
+Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
+Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Lemma 2, eq. (41)
+(merged into the record `integers-2024-A80-lem-1`). -/
+public theorem_wanted f1_cube_three_dissection :
+    𝔣 1 ^ 3 * 𝔣 3 * 𝔣 6 ^ 2 * 𝔣 9 ^ 3 * 𝔣 18 ^ 3 =
+      𝔣 6 ^ 3 * 𝔣 9 ^ 9 + 4 * X ^ 3 * 𝔣 3 ^ 3 * 𝔣 18 ^ 9
+        - 3 * X * 𝔣 3 * 𝔣 6 ^ 2 * 𝔣 9 ^ 6 * 𝔣 18 ^ 3
+
+/-- **Congruences for overcubic partition triples at odd arguments.** Let $\mathrm{bt}(n)$ be the
+number of overcubic partition triples of $n$. For all natural numbers $n$ and $\alpha$,
+$\mathrm{bt}(8n+7)$ is divisible by $32$, and each of $\mathrm{bt}(8n+5)$, $\mathrm{bt}(72n+33)$,
+$\mathrm{bt}(72n+57)$ and $\mathrm{bt}(8 \cdot 9^{\alpha+2} n + 33 \cdot 9^{\alpha+1})$ is divisible
+by $8$.
+
+Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
+Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 1,
+eqs. (2)-(6) (`integers-2024-A80-thm-1`). -/
+public theorem_wanted overcubicTripleCount_congruences_odd_args (n α : ℕ) :
+    overcubicTripleCount (8 * n + 7) ≡ 0 [ZMOD 32] ∧
+      overcubicTripleCount (8 * n + 5) ≡ 0 [ZMOD 8] ∧
+      overcubicTripleCount (72 * n + 33) ≡ 0 [ZMOD 8] ∧
+      overcubicTripleCount (72 * n + 57) ≡ 0 [ZMOD 8] ∧
+      overcubicTripleCount (8 * 9 ^ (α + 2) * n + 33 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
+
+/-- **Congruences for overcubic partition triples at arguments congruent to 8 modulo 16.** Let
+$\mathrm{bt}(n)$ be the number of overcubic partition triples of $n$. For all natural numbers $n$
+and $\alpha$, each of $\mathrm{bt}(64n+40)$, $\mathrm{bt}(576n+264)$, $\mathrm{bt}(576n+456)$ and
+$\mathrm{bt}(64 \cdot 9^{\alpha+2} n + 264 \cdot 9^{\alpha+1})$ is divisible by $8$.
+
+Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
+Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 8,
+eqs. (27)-(30) (`integers-2024-A80-thm-8`). -/
+public theorem_wanted overcubicTripleCount_congruences_eight_mod_sixteen_args (n α : ℕ) :
+    overcubicTripleCount (64 * n + 40) ≡ 0 [ZMOD 8] ∧
+      overcubicTripleCount (576 * n + 264) ≡ 0 [ZMOD 8] ∧
+      overcubicTripleCount (576 * n + 456) ≡ 0 [ZMOD 8] ∧
+      overcubicTripleCount (64 * 9 ^ (α + 2) * n + 264 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
+
+end
+
+end MetaMathlibExt

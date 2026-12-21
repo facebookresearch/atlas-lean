@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/real-advice-stream/ppoly-reader.md"}], "id": "af_40c2c5bd7dccdb42b8dd6c7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.RealAdvice.ppoly_reader"}}]}

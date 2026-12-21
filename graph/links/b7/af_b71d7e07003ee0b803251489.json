@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/superexponential-tightness-and-product-ldps/eventually-mul-of-real-exp-le.md"}], "id": "af_b71d7e07003ee0b803251489", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LDPProduct.eventually_mul_ofReal_exp_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/total-and-reverse-qssa/tqss-rate.md"}], "id": "af_20659cd52d9c6d7d398f2ad7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TotalSubstrateWanted.tqssRate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/binary-search/binary-search-first-eq-some-iff.md"}], "id": "af_9ea169551008fa6e35f2e15f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.binarySearchFirst?_eq_some_iff"}}]}

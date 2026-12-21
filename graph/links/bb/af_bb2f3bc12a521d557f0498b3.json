@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/perfect-soundness-ip.md"}], "id": "af_bb2f3bc12a521d557f0498b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PerfectSoundnessIPSubsetNPWanted.PerfectSoundnessIP"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/paths-carrying-a-flow/maximum-first-hit-flow.md"}], "id": "af_b737c827db03b7eb7b8d7a34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.maximumFirstHitFlow"}}]}
