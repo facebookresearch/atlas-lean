@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/lasserre-hierarchy/exists-is-sum-sq-eval-eq.md"}], "id": "af_0f91669e1c55ea91a95b9f4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LasserreHierarchy.exists_isSumSq_eval_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/exists-standard-of-is-square-summable.md"}], "id": "af_5f7317fd517271dd405c3dd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.exists_standard_of_isSquareSummable"}}]}

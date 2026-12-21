@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/cut-weight.md"}], "id": "af_17e959ba6b0d8dcca3b6cbe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.cutWeight"}}]}

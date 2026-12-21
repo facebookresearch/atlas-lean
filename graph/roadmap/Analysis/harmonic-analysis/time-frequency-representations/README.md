@@ -3,6 +3,7 @@
 Translation and modulation operators on $L^2(\mathbb{R}^d)$, the Heisenberg commutation relations, the Short-Time Fourier Transform (STFT), Moyal orthogonality, inversion and reproducing-kernel structure, the cross-Wigner distribution, the ambiguity function and symplectic Fourier duality, and the Bargmann transform onto the Segal–Bargmann–Fock space $\mathcal{F}^2(\mathbb{C}^d)$.
 
 - [Plancherel inner-product identity on $L^2$](plancherel-inner-product-identity.md)
+- [$L^2$ Fourier transforms as limits of integrals over balls](l2-fourier-transforms-as-limits-of-integrals-over-balls.md)
 - [Fourier transform of a Gaussian on a real inner product space](gaussian-fourier-transform.md)
 - [Translation, modulation, and time-frequency shift operators](time-frequency-shift-operators.md)
 - [Heisenberg commutation relations and Fourier intertwining](heisenberg-commutation-relations.md)
@@ -16,3 +17,4 @@ Translation and modulation operators on $L^2(\mathbb{R}^d)$, the Heisenberg comm
 - [Segal–Bargmann–Fock space](segal-bargmann-fock-space.md)
 - [Bargmann transform and Gaussian Short-Time Fourier Transform](bargmann-transform-and-gaussian-stft.md)
 - [Unitarity of the Bargmann transform](bargmann-transform-unitarity.md)
+- [Matrix Gaussians and their Fourier transforms](matrix-gaussians-and-their-fourier-transforms/README.md)

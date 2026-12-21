@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/phylogenetic-stochastic-context-free-grammars/marginal-prob-pos.md"}], "id": "af_b4763bdff6b26741f2291e68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.PhyloSCFG.marginalProb_pos"}}]}

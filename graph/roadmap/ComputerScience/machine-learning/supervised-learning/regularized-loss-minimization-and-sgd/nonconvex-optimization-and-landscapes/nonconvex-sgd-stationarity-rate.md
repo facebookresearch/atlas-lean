@@ -24,16 +24,16 @@ Consider the stochastic gradient recursion $x_{t+1} = x_t - \gamma_t g(x_t, \xi_
 
 ## Depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
-- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
+- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
 
 ## Proof depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
-- [Sufficient decrease of a gradient step](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-sufficient-decrease.md)
-- [Gradient norm bound for smooth lower-bounded functions](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-norm-gradient-sq-le.md)
-- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
-- [Nonconvex ABC expected smoothness](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/nonconvex-stochastic-gradients/nonconvex-abc-expected-smoothness.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
+- [Sufficient decrease of a gradient step](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-sufficient-decrease.md)
+- [Gradient norm bound for smooth lower-bounded functions](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-norm-gradient-sq-le.md)
+- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
+- [Nonconvex ABC expected smoothness](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/nonconvex-stochastic-gradients/nonconvex-abc-expected-smoothness.md)
 
 ## Sources
 

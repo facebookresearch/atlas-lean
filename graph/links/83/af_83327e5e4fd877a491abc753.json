@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/topological-classifying-and-universal-bars/top-tensor-monad-eta-apply.md"}], "id": "af_83327e5e4fd877a491abc753", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.topTensorMonad_eta_apply"}}]}

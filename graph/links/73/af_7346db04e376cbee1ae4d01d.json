@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/covering-spaces-and-quotient-coverings/surjective-dom-restrict-connected-compon.md"}], "id": "af_7346db04e376cbee1ae4d01d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.surjective_domRestrict_connectedComponent"}}]}

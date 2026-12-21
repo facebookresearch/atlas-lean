@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/dir-deriv-subadd.md"}], "id": "af_6514b828ef4f50be24eacad1", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Straszewicz.dirDeriv_subadd"}}]}

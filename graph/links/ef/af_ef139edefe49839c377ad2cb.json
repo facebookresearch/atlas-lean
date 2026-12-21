@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/interval-gluing/matching-paths.md"}], "id": "af_ef139edefe49839c377ad2cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.IntervalGluing.MatchingPaths"}}]}

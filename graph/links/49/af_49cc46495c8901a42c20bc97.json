@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/of-formulas.md"}], "id": "af_49cc46495c8901a42c20bc97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.KripkeStructure.ofFormulas"}}]}

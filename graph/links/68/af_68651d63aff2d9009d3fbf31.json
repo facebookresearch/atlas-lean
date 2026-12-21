@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/debt-tax-shield/perpetual-tax-shield-value.md"}], "id": "af_68651d63aff2d9009d3fbf31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.TaxShield.perpetual_taxShield_value"}}]}

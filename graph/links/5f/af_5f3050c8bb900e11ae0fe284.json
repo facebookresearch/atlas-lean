@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered-comma/pushforward-map-comp-costructured-to-fib.md"}], "id": "af_5f3050c8bb900e11ae0fe284", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.pushforwardMap_comp_costructuredToFiberMap"}}]}

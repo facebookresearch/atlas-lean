@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/interim-cost-eq-sum.md"}], "id": "af_87b0ce4b3d07210a37009e8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.IndependentBayesianCostGame.interimCost_eq_sum"}}]}

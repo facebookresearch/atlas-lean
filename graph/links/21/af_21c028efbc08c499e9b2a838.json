@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/telegrapher-s-equations-and-line-energy/line-energy.md"}], "id": "af_21c028efbc08c499e9b2a838", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DistributedLineEnergy.lineEnergy"}}]}

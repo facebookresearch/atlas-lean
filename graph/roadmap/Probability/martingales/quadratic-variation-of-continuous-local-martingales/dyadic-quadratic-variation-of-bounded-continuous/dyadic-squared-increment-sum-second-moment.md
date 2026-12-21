@@ -10,7 +10,9 @@ The sum has only finitely many nonzero terms. If $T$ is not already a grid point
 
 $$\mathbb E[(Q_T^n)^2]\le48K^4.$$
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Orthogonality of martingale increments](../../square-integrable-martingales/integral-sub-mul-eq-zero.md)
 

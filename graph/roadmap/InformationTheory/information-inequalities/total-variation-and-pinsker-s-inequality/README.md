@@ -15,12 +15,16 @@ For probability measures on an arbitrary measurable space, the total variation d
 - [Bretagnolle–Huber inequality](bretagnolle-huber-inequality.md)
 - [Total variation norm is twice the supremum over events](tv-dist-eq-two-mul-total-variation-dist.md)
 - [Csiszar kullback pinsker of support](csiszar-kullback-pinsker-of-support.md)
+- [Total variation does not increase under a measurable map](total-variation-dist-map-le.md)
+- [Total variation is invariant under a measurable equivalence](total-variation-dist-map-measurable-equi.md)
+- [Total variation of a product of two measures](total-variation-dist-prod-le.md)
+- [Total variation of a finite product of measures](total-variation-dist-pi-le.md)
 
 ## Related topics
 
-- [Total variation distance](../../../Probability/convergence-of-measures/total-variation-distance/README.md)
+- [Total variation distance](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/README.md)
 - [Strong data processing and Dobrushin's coefficient](../strong-data-processing-and-dobrushin-s-coefficie/README.md)
 - [Minimax lower bounds](../../../Probability/statistical-estimation/minimax-lower-bounds/README.md)
 - [Donsker–Varadhan variational formula](../donsker-varadhan-variational-formula/README.md)
-- [Hellinger distance](../../../Probability/convergence-of-measures/hellinger-distance/README.md): another distance between probability measures, comparable to total variation on both sides.
+- [Hellinger distance](../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/README.md): another distance between probability measures, comparable to total variation on both sides.
 - [Classical Fuchs–van de Graaf inequalities](classical-fuchs-van-de-graaf-inequalities/README.md)

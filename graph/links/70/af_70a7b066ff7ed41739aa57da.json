@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/is-coupling-iff-map.md"}], "id": "af_70a7b066ff7ed41739aa57da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.OptimalTransport.KantorovichWanted.isCoupling_iff_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/leading-reciprocal-term-ne-zero-iff.md"}], "id": "af_47a4859ef78bf48f435c494d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.leadingReciprocalTerm_ne_zero_iff"}}]}

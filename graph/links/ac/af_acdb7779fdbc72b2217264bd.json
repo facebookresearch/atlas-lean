@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/ballistic-atmospheric-entry-velocity-heating-and/heat-flux-nonneg.md"}], "id": "af_acdb7779fdbc72b2217264bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EntryPorts.StagnationHeatingCorrelation.heatFlux_nonneg"}}]}

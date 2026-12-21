@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/cyclic-composition-count-mod-eq-sum-log.md"}], "id": "af_409e888db1385102226165da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.cyclicCompositionCountMod_eq_sum_logSeriesMod"}}]}

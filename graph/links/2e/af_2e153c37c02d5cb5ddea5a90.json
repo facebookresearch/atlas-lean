@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/is-compact-operator-hs-operator-hs-trunc.md"}], "id": "af_2e153c37c02d5cb5ddea5a90", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.isCompactOperator_hsOperator_hsTrunc"}}]}
