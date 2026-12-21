@@ -23,9 +23,8 @@ starts in the first arc with credit $v$ at a point already a factor $u$ beyond
 the preceding desk, $1≤u≤A$. The trip ends at the same point. Within an arc
 credits multiply, not add; all balances are reckoned in the local service unit.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
-payoffs. The voucher circuit and toll accounting are defined here. -/
+The voucher circuit and toll accounting are defined here; the model is not taken from a source.
+-/
 def lap (A B x y u v : ℝ) := ((v * (A / u) - x) * B - y) * u
 
 /-- **The cheapest tolls preventing a gain everywhere charge each arc its own growth.**
@@ -36,9 +35,8 @@ desk placements splitting the same total growth $P²$, $P>1$, the unique best
 pair of growth factors is $P,P$, even when tolls can differ. Testing only one
 of the two desks misses a profitable trip for some nonnegative toll schedule.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies comparison
-with a deviation. The toll design and placement claims are derived here. -/
+The model, the toll design and the placement claims are derived here; no source is credited for
+them. -/
 theorem tolls (A B : ℝ) (ha : 1 < A) (hb : 1 < B) :
     let secure := fun X Y x y : ℝ => 0≤x ∧ 0≤y ∧ ∀ v ∈ Set.Icc (0 : ℝ) 1,
       (∀ u ∈ Set.Icc 1 X, lap X Y x y u v≤v) ∧ (∀ u ∈ Set.Icc 1 Y, lap Y X y x u v≤v)
