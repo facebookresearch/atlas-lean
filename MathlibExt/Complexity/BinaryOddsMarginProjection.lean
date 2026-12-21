@@ -24,10 +24,10 @@ those same margins its relative entropy to the reference is the sum of the fitte
 its relative entropy to the fit. Equality of costs requires identical tables. Cells are
 ordered $(11,10,01,00)$; a common scale on the reference is immaterial.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Fact 1.21, p. 29, describes expectations under finite cube densities.
-The two-bit positive marginal fit at a specified odds ratio and its exact relative-entropy
-projection identity are proved here. -/
+Source: I. Csiszár and P. C. Shields, *Information Theory and Statistics: A Tutorial*,
+Foundations and Trends in Communications and Information Theory 1(4), 2004, Theorem 3.2, p. 442,
+and its application to fixed one-dimensional marginals in Section 4, pp. 455–457 (not read;
+unverified). This theorem is the two-by-two case. -/
 theorem binary_odds_margin_projection (r c A B C D : ℝ) (hr : r ∈ Ioo (0 : ℝ) 1)
     (hc : c ∈ Ioo (0 : ℝ) 1) (pa : 0 < A) (pb : 0 < B) (pc : 0 < C) (pd : 0 < D) :
     let lo := max 0 (r+c-1); let hi := min r c
