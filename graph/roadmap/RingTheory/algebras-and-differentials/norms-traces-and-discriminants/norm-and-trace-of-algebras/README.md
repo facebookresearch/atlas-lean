@@ -31,3 +31,4 @@ Multiplication by an element gives a linear endomorphism of the algebra. Its tra
 - [The trace pairing of a commutative algebra](algebra-trace-pairing.md)
 - [Separability, a nonzero trace and nondegeneracy of the trace pairing](separability-and-the-trace-pairing.md)
 - [Trace-dual bases in separable extensions](trace-dual-bases-in-separable-extensions/README.md)
+- [Self-dual normal bases of finite fields](self-dual-normal-bases-of-finite-fields/README.md)
