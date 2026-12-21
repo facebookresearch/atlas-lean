@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/integer-bilinear-maps-through-tensors/to-int-bilinear-apply.md"}], "id": "af_a92f617922f733cbf6f985e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.toIntBilinear_apply"}}]}

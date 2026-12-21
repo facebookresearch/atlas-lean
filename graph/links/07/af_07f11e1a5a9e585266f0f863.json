@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-by-reversals/mem-target-upper.md"}], "id": "af_07f11e1a5a9e585266f0f863", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.SortingByReversals.mem_target_upper"}}]}

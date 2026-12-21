@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/bisimulation/weak-hennessy-milner-logic/observation-formula.md"}], "id": "af_74650307b8f7b07b44b63588", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.ObservationFormula"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/private-information-retrieval/perfectly-correct-3.md"}], "id": "af_fe445fc8881c5c1a84607764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.PerfectlyCorrect"}}]}

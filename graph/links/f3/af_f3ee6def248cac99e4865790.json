@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/genus-of-a-set-partition/boundary-count.md"}], "id": "af_f3ee6def248cac99e4865790", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PartialChordDiagram.boundaryCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/sperner-s-lemma/is-sperner-colouring.md"}], "id": "af_8dccec0e9ffd2d3a9f7e8cab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Sperner.IsSpernerColouring"}}]}

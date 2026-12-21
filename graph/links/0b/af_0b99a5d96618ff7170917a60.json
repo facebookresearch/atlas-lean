@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/bilateral-z-transform/z-term.md"}], "id": "af_0b99a5d96618ff7170917a60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.ZTransform.zTerm"}}]}

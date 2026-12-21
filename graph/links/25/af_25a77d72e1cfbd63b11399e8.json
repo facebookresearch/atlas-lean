@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-balance/tree-balance-indices/colless-index-join-of-le.md"}], "id": "af_25a77d72e1cfbd63b11399e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.RootedBinaryTree.collessIndex_join_of_le"}}]}

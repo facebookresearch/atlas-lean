@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/valid-iff-not-satisfiable-not.md"}], "id": "af_f418e2df80c239005eb50ebe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.valid_iff_not_satisfiable_not"}}]}

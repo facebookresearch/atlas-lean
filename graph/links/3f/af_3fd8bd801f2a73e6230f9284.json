@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/hmm-logos/hit-pass.md"}], "id": "af_3fd8bd801f2a73e6230f9284", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ProfileHMM.hitPass"}}]}

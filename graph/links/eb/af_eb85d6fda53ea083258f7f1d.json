@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/aeval-eq-zero-of-forall-pos-aeval-sum-po.md"}], "id": "af_eb85d6fda53ea083258f7f1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.aeval_eq_zero_of_forall_pos_aeval_sum_pow_smul_eq_zero"}}]}

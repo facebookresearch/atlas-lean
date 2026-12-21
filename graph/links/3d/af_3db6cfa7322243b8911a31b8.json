@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/entry-m.md"}], "id": "af_3db6cfa7322243b8911a31b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BucketElimination.entryM"}}]}

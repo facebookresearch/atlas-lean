@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/irrationality-exponent/le-irrationality-exponent-of-infinite.md"}], "id": "af_c75c686dbe169484df37040c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.le_irrationalityExponent_of_infinite"}}]}

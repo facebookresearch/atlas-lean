@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/cantilever-mode-beam-equation.md"}], "id": "af_bdb54a80ff28f3de13115916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.cantileverMode_beamEquation"}}]}

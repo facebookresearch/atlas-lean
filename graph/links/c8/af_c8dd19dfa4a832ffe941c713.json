@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/frobenius-numbers-of-consecutive-star-numbers/star-rep-count-candidates.md"}], "id": "af_c8dd19dfa4a832ffe941c713", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PFrobeniusStarNumbersWanted.starRepCountCandidates"}}]}

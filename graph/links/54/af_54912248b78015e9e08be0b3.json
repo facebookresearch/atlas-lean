@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/is-split-iff-homotopy-equiv-homology-zer.md"}], "id": "af_54912248b78015e9e08be0b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isSplit_iff_homotopyEquiv_homologyZeroComplex"}}]}

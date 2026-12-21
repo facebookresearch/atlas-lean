@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/exists-comp-eq-comp-iff-exists-linear-eq.md"}], "id": "af_966f58f40eee9311d2d71d7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.exists_comp_eq_comp_iff_exists_linearEquiv_conj"}}]}

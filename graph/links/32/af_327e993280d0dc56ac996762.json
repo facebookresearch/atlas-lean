@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/reml-log-lik-greml-cov.md"}], "id": "af_327e993280d0dc56ac996762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.GREMLREML.remlLogLik_gremlCov"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/is-relative-projective-comp-iff-of-full.md"}], "id": "af_9ecb5a9f3ed4e350124244a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isRelativeProjective_comp_iff_of_full_faithful"}}]}

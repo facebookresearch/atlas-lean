@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/critical-probability-of-the-square-lattice/zfe-primal-emb.md"}], "id": "af_c386f3a06646702a50aca35c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zfe_primalEmb"}}]}

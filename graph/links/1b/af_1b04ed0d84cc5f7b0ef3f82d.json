@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/exact-p-values-of-position-weight-matrix-scores/encode-nat-table.md"}], "id": "af_1b04ed0d84cc5f7b0ef3f82d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.encodeNatTable"}}]}

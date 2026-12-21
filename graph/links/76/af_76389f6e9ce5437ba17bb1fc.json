@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/gaussian-discriminant-analysis/joint.md"}], "id": "af_76389f6e9ce5437ba17bb1fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianDiscriminant.Params.joint"}}]}

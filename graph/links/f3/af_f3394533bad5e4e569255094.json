@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/poisson-random-field-model/frequency-field.md"}], "id": "af_f3394533bad5e4e569255094", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.NonEquilibriumSpectrum.frequencyField"}}]}

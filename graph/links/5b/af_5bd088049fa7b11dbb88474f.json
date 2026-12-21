@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/infinitary-combinatorics/partition-relations-for-infinite-cardinals/partition-relation-iff-forall-coloring.md"}], "id": "af_5bd088049fa7b11dbb88474f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.partitionRelation_iff_forall_coloring"}}]}

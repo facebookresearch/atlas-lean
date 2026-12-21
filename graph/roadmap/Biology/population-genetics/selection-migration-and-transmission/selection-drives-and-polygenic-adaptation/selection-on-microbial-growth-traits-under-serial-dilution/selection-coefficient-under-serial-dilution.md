@@ -8,22 +8,14 @@ The culture is then diluted by the factor $D > 1$ into fresh medium containing $
 
 **Selection coefficient.** The selection coefficient of strain $i$ against strain $j$ over one cycle is the change in their log-ratio,
 
-$$s_{ij} = \ln\frac{N_i^{\mathrm{final}}}{N_j^{\mathrm{final}}} - \ln\frac{N_i^{\mathrm{initial}}}{N_j^{\mathrm{initial}}} = r_i (t_c - L_i) - r_j (t_c - L_j).$$
-
-**Two strains at fixed dilution factor.** For a mutant (strain 2) against a wild type (strain 1), with relative growth rate $\gamma = (r_2 - r_1)/r_1$ and relative lag $\omega = (L_2 - L_1) r_1$,
-
-$$s \approx \gamma \ln D - \omega,$$
-
-valid when $|\gamma| \ll 1$. The bottleneck size adjusts each cycle to
-
-$$N_0 = \frac{R \bar Y}{D}, \qquad \bar Y = \Bigl(\sum_k \frac{x_k}{Y_k}\Bigr)^{-1},$$
-
-so yield changes alter the bottleneck but do not enter the approximation $s\approx\gamma\ln D-\omega$ (Equation 3): yield is under no direct selection.
+$$s_{ij} = \ln\frac{N_i^{\mathrm{final}}}{N_j^{\mathrm{final}}} - \ln\frac{N_i^{\mathrm{initial}}}{N_j^{\mathrm{initial}}}.$$
 
 ## Remarks
 
 The source's claims beyond the statement above. Lin, Manhart and Amir, Results ("Fixation of mutations"): when a mutation appears whose yield is markedly above or below that in the remaining population, the bottleneck population size $N_0$ adjusts at once so that the population's overall fold-change over the growth cycle stays equal to the dilution factor $D$ (Equation 4). Discussion: with $D$ fixed, the population's fold-change must always be exactly $D$, so that $D$ by itself sets the relative selection between growth and lag (Equation 3).
 
+In Materials and Methods, "Model of population dynamics", Lin, Manhart and Amir give $s_{ij}=r_i(t_c-L_i)-r_j(t_c-L_j)$ (Eq. (2), for strains present in the culture). The starting population after dilution is $R\bar Y/D$, with $\bar Y=(\sum_k x_k/Y_k)^{-1}$ calculated from the frequencies at the start of that new cycle (Eq. (4)). For a mutant (strain 2) against a wild type (strain 1), let $\gamma=(r_2-r_1)/r_1$ and $\omega=(L_2-L_1)r_1$. The authors approximate $s$ by $\gamma\ln D-\omega$ (Eq. (3)), and state that the approximation holds when the growth rates of the mutant and the wild type differ little, that is $|\gamma|\ll 1$ (Materials and Methods, below Eq. (3), derived in Supplemental Methods, section IV). Yield does not enter this approximation, which is the basis for their statement about direct selection on yield (Results, *Fixation of mutations* and *Adaptation of growth traits*). The Lean lemmas `Domains.Biology.PopulationGenetics.SerialDilutionSelection.selectionCoeff_cellCount` and `Domains.Biology.PopulationGenetics.SerialDilutionSelection.sum_cellCount_div_eq_mul_effectiveYield_div` give the identity and the next-cycle bottleneck, respectively. Under the two-strain hypotheses, `Domains.Biology.PopulationGenetics.SerialDilutionSelection.selectionCoeff_two_strains` gives an exact equation that can depend on yields through the weights $\bar Y x_k/Y_k$, and bounds the error of the approximation.
+
 ## Sources
 
-- J. Lin, M. Manhart and A. Amir, "Evolution of microbial growth traits under serial dilution", Genetics (2020), <https://doi.org/10.1534/genetics.120.303149>, PMCID PMC7337084. Materials and Methods ("Model of population dynamics"), Equations 1–4; Results ("Fixation of mutations"); Discussion.
+- J. Lin, M. Manhart and A. Amir, "Evolution of microbial growth traits under serial dilution", Genetics (2020), <https://doi.org/10.1534/genetics.120.303149>, PMCID PMC7337084. Materials and Methods ("Model of population dynamics"), Equations 1–4; Results (*Fixation of mutations* and *Adaptation of growth traits*); Discussion.

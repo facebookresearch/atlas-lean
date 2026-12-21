@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/sharing-nim/nimber-eq-iff.md"}], "id": "af_60ca031dc18f490d37a01c1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SharingNim.nimber_eq_iff"}}]}

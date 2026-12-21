@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/tikhonov-approximation.md"}], "id": "af_9f4f4bc25da64d8142ca5f22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.AdaptiveContactRateSIR.tikhonov_approximation"}}]}

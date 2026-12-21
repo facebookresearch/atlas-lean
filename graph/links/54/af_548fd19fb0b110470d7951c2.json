@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/step-moments.md"}], "id": "af_548fd19fb0b110470d7951c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SparseMoment.stepMoments"}}]}

@@ -1,31 +1,22 @@
 # Normal modal logics with the universal modality
 
-A normal modal logic with the universal modality is a set of formulas in a language with a relational box $\Box$ and a universal box $\forall$ that contains the axioms of $\mathbf{K}$ for both boxes and the S5 axioms for $\forall$, with $\forall p \to \Box p$. The least such logic is $\mathbf{K}_u$; adding $\Box p \to \Box\Box p$ gives $\mathbf{K4}_u$.
+A normal modal logic with the universal modality is a set of formulas, in a language with a relational box $\Box$ and a universal box $\forall$, that contains the propositional tautologies, the axioms of $\mathbf{K}$ for both boxes, the S5 axioms for $\forall$ and $\forall\varphi \to \Box\varphi$, and is closed under modus ponens, both necessitation rules and uniform substitution.
 
-The language $\mathcal{L}$ has infinitely many propositional variables $p_0, p_1, \dots$, the Boolean connectives $\wedge, \neg$ (and the derived $\vee, \to, \bot$), and two unary modal operators $\Box$ and $\forall$, with duals $\Diamond = \neg\Box\neg$ and $\exists = \neg\forall\neg$.
+The language $\mathcal{L}$ is built from a set of propositional variables, which may be any set (finite or empty included), the constant $\bot$ and implication $\to$ (the other Boolean connectives are defined from them), and two unary modal operators $\Box$ and $\forall$, with duals $\Diamond = \neg\Box\neg$ and $\exists = \neg\forall\neg$.
 
-A *normal modal logic with the universal modality* is a set $L$ of $\mathcal{L}$-formulas that contains all propositional tautologies and the axioms
+A *normal modal logic with the universal modality* is a set $L$ of $\mathcal{L}$-formulas that contains every propositional tautology, that is, every formula true under every truth assignment to the inputs of its Boolean skeleton, which are its variables and its subformulas of the form $\Box\psi$ and $\forall\psi$; that contains, for all formulas $\varphi$ and $\psi$, the formulas
 
 $$
-\Box(p \to q) \to (\Box p \to \Box q), \quad \forall(p \to q) \to (\forall p \to \forall q), \quad \forall p \to p, \quad \forall p \to \forall\forall p, \quad p \to \forall\exists p, \quad \forall p \to \Box p,
+\Box(\varphi \to \psi) \to (\Box\varphi \to \Box\psi), \quad \forall(\varphi \to \psi) \to (\forall\varphi \to \forall\psi), \quad \forall\varphi \to \varphi, \quad \forall\varphi \to \forall\forall\varphi, \quad \varphi \to \forall\exists\varphi, \quad \forall\varphi \to \Box\varphi;
 $$
 
-and is closed under modus ponens, the necessitation rules $\varphi / \Box\varphi$ and $\varphi / \forall\varphi$, and uniform substitution. $\mathbf{K}_u$ is the smallest such logic and $\mathbf{K4}_u$ is the smallest one containing $\Box p \to \Box\Box p$. A logic $L$ lies *between* $\mathbf{K}_u$ and $\mathbf{K4}_u$ when $\mathbf{K}_u \subseteq L \subseteq \mathbf{K4}_u$.
+and that is closed under modus ponens, the necessitation rules $\varphi / \Box\varphi$ and $\varphi / \forall\varphi$, and uniform substitution. When there are two distinct variables $p$ and $q$, requiring the six axioms only for $\varphi = p$ and $\psi = q$ is equivalent, since uniform substitution then gives every instance.
 
-**Semantics.** A frame is a directed graph $\mathfrak{F} = (W, R)$ and a model adds a valuation $\mathfrak{V}$ sending each variable to a subset of $W$. Truth of $\Box\psi$ at $x$ means truth of $\psi$ at every $y$ with $x R y$; truth of $\forall\psi$ at $x$ means truth of $\psi$ at every $y \in W$. A formula is valid in a frame when it is true at every point of every model on that frame. $\mathbf{K}_u$ is the set of formulas valid in all frames and $\mathbf{K4}_u$ the set of formulas valid in all transitive frames; satisfiability is EXPTIME-complete for $\mathbf{K}_u$ and PSPACE-complete for $\mathbf{K4}_u$ (Fact 2.1 of the source, recalled from Areces, Blackburn and Marx).
+The least such logic is $\mathbf{K}_u$, and the least one containing every instance of $\Box\varphi \to \Box\Box\varphi$ is $\mathbf{K4}_u$; a logic $L$ lies *between* them when $\mathbf{K}_u \subseteq L \subseteq \mathbf{K4}_u$. In Lean these are `Ku` and `K4u`, with their leastness as `Ku.least` and `K4u.least`.
 
-## Depends on
+## Remarks
 
-- [Kripke model](../kripke-semantics/kripke-model.md)
-- [Theorems of a normal modal logic](../normal-modal-logics/derivable.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The source states the frame characterizations as well known (Fact 2.1, citing Areces, Blackburn and Marx) and gives no proof; the standard canonical-model argument runs as follows: in the canonical model the relation for $\forall$ is an equivalence relation containing the relation for $\Box$, so restricting to one of its classes gives a model in which $\forall$ is interpreted by the total relation, and transitivity of the $\Box$-relation is inherited from the axiom $\Box p \to \Box\Box p$.
+The source's claims beyond the statement above. For frames $(W, R)$ in which $\Box\psi$ holds at a point when $\psi$ holds at all its $R$-successors, and $\forall\psi$ when $\psi$ holds at every point of $W$, the source recalls as well known, citing Areces, Blackburn and Marx, that $\mathbf{K}_u$ is the set of formulas valid in all frames and $\mathbf{K4}_u$ the set of formulas valid in all transitive frames, and that satisfiability is EXPTIME-complete for $\mathbf{K}_u$ and PSPACE-complete for $\mathbf{K4}_u$ (§2, pp. 3–4, and Fact 2.1, p. 4).
 
 ## Sources
 

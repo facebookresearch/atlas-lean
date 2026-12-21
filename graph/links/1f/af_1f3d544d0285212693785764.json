@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/byzantine-generals-problem/to-protocol.md"}], "id": "af_1f3d544d0285212693785764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Byzantine.OralMessages.toProtocol"}}]}

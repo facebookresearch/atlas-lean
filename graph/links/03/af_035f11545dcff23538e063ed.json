@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/one-mutation-kernel.md"}], "id": "af_035f11545dcff23538e063ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GenomeSizeLogDrift.GenomeSizeModel.oneMutationKernel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-of-modules-in-independent-univer/tensor-bifunctor-at.md"}], "id": "af_0e5fb5de76da620da7059535", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorBifunctorAt"}}]}

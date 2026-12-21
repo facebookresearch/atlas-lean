@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/ball-tree/length-to-list.md"}], "id": "af_f98c1ec49e861efaae467fbd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BallTree.length_toList"}}]}

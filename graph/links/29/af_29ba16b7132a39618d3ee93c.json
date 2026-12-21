@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/solid-earth-geophysics/adams-williamson-equation/has-deriv-at-enclosed-mass-uniform.md"}], "id": "af_29ba16b7132a39618d3ee93c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.hasDerivAt_enclosed_mass_uniform"}}]}

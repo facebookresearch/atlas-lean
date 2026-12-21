@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/free-bicategories-strictification-and-coherence/the-strict-bicategory-of-strings/unit-iso.md"}], "id": "af_919b51e023b05e17db852eb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.StrictificationHom.unitIso"}}]}

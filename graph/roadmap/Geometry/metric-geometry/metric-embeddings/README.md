@@ -7,3 +7,4 @@ Maps that nearly preserve distances, such as bi-Lipschitz and low-distortion emb
 - [Bourgain’s embedding theorem](bourgain-metric-embedding/README.md)
 - [Johnson–Lindenstrauss lemma](johnson-lindenstrauss.md)
 - [Bilipschitz rectification of Delone sets](bilipschitz-rectification-of-delone-sets/README.md)
+- [Euclidean embeddings of doubling subsets of Hilbert space](doubling-hilbert-euclidean-embedding/README.md)

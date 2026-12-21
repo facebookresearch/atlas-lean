@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/retract-arrow-of-colimit-cocones.md"}], "id": "af_b9b4a1f9d55f688d4aabfa8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CoherentRetracts.retractArrowOfColimitCocones"}}]}
