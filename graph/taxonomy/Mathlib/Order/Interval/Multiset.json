@@ -1,1 +1,1 @@
-{"module": "Mathlib/Order/Interval/Multiset", "title": "Finite intervals", "to": "Order/intervals-and-graded-orders"}
+{"module": "Mathlib/Order/Interval/Multiset", "title": "Closed intervals as multisets", "to": "Order/intervals-and-graded-orders/finitary-intervals"}

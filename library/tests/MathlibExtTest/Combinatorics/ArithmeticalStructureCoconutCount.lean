@@ -58,4 +58,25 @@ example : Set.ncard {x : (Fin 2 ⊕ Fin 1 → ℕ) × (Fin 2 ⊕ Fin 1 → ℕ) 
   rw [ncard_arithmeticalStructure_coconutTree_one_leaf_ne_one (by decide)]
   simp [catalan_two]
 
+-- With no extra path vertices the only descendant is the original structure.
+example {p s : ℕ} (hp : 1 ≤ p) (hs : 2 ≤ s)
+    {y : (Fin p ⊕ Fin s → ℕ) × (Fin p ⊕ Fin s → ℕ)} (hy : IsSmoothCoconut p s y.1 y.2) :
+    Set.ncard {x : (Fin p ⊕ Fin s → ℕ) × (Fin p ⊕ Fin s → ℕ) |
+      IsArithmeticalStructure (coconutTree p s) x.1 x.2 ∧ CoconutAncestor p s x p s y} = 1 := by
+  rw [ncard_coconutDescendants hs hp le_rfl hy, Nat.sub_self, ballotNumber_zero_right]
+
+-- With a single path vertex in the source and just two leaves we get the diagonal ballot number.
+example {y : (Fin 1 ⊕ Fin 2 → ℕ) × (Fin 1 ⊕ Fin 2 → ℕ)} (hy : IsSmoothCoconut 1 2 y.1 y.2) :
+    Set.ncard {x : (Fin 4 ⊕ Fin 2 → ℕ) × (Fin 4 ⊕ Fin 2 → ℕ) |
+      IsArithmeticalStructure (coconutTree 4 2) x.1 x.2 ∧ CoconutAncestor 4 2 x 1 2 y} = 5 := by
+  rw [ncard_coconutDescendants le_rfl le_rfl (by decide) hy]
+  decide
+
+-- Two insertions into a three-vertex path give nine distinct structures.
+example {y : (Fin 3 ⊕ Fin 2 → ℕ) × (Fin 3 ⊕ Fin 2 → ℕ)} (hy : IsSmoothCoconut 3 2 y.1 y.2) :
+    Set.ncard {x : (Fin 5 ⊕ Fin 2 → ℕ) × (Fin 5 ⊕ Fin 2 → ℕ) |
+      IsArithmeticalStructure (coconutTree 5 2) x.1 x.2 ∧ CoconutAncestor 5 2 x 3 2 y} = 9 := by
+  rw [ncard_coconutDescendants le_rfl (by decide) (by decide) hy]
+  decide
+
 end MetaMathlibExt.ncard_arithmeticalStructure_coconutTree

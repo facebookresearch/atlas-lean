@@ -235,10 +235,6 @@ theorem pow_add_one_sub_le_smoothLambda {d : ℕ} {φ x : ℝ} (hd : 0 < d) (hφ
     ring
   exact hmax.trans_eq heq
 
-/-- The comparison coefficient is positive for a positive root. -/
-theorem smoothLambda_pos (d : ℕ) {φ : ℝ} (hφ : 0 < φ) : 0 < smoothLambda d φ :=
-  mul_pos (sub_pos.mpr (smoothMu_mem_Ico d hφ.le).2) (pow_pos hφ _)
-
 /-- Let `d > 0`, `j ≤ d` and `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`. For each `x ≥ 0`,
 `(1 + x)^j ≤ smoothLambda d φ + smoothMu d φ * x^(j+1)`. -/
 theorem monomial_le_smoothCoefficients {d j : ℕ} {φ x : ℝ} (hd : 0 < d) (hj : j ≤ d)
@@ -269,7 +265,8 @@ theorem monomial_le_smoothCoefficients {d j : ℕ} {φ x : ℝ} (hd : 0 < d) (hj
         have h := mul_le_mul_of_nonneg_left hpow hμ
         linarith only [h]
       _ ≤ _ := pow_add_one_sub_le_smoothLambda hd hφ he hx
-  · exact (le_of_not_ge hsign).trans (smoothLambda_pos d hφpos).le
+  · exact (le_of_not_ge hsign).trans
+      (mul_pos (sub_pos.mpr (smoothMu_mem_Ico d hφpos.le).2) (pow_pos hφpos _)).le
 
 /-- Let `d > 0`, `j ≤ d` and `φ > 1` with `φ^(d+1) = (1+φ)^d`. For natural comparison
 and incumbent loads `y` and `z`, the monomial bound is

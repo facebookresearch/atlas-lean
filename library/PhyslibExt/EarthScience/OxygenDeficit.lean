@@ -28,8 +28,8 @@ proved branch for equal rates.
 Fixed temperature/saturation and plug-flow travel time; no
 photosynthesis or sediment demand unless explicitly added. The
 unequal-rate branch requires `ka ≠ kd`; the equal-rate branch sets
-`ka = kd = k > 0` explicitly and is a separate proved branch, not a
-limit argument and not excluded permanently.
+`ka = kd = k` for any real `k` (positive in the physical regime) and is a
+separate proved branch, not a limit argument and not excluded permanently.
 
 ## ii. Key results
 
@@ -82,12 +82,11 @@ theorem bod_decay_hasDerivAt (kd L0 t : ℝ) :
 
 /-! ## B. Oxygen deficit, unequal rates -/
 
-set_option linter.unusedVariables false in
-/-- Streeter-Phelps oxygen deficit, unequal positive rates (`ka, kd > 0`, `ka ≠ kd`):
+/-- Streeter-Phelps oxygen deficit, unequal real rates (`ka ≠ kd`):
 `D(t) = D0*exp(-ka*t) + kd*L0*(exp(-kd*t)-exp(-ka*t))/(ka-kd)`
 solves `D' = kd*L - ka*D`. -/
 theorem oxygen_deficit_hasDerivAt (ka kd L0 D0 t : ℝ)
-    (hka : 0 < ka) (hkd : 0 < kd) (hne : ka ≠ kd) :
+    (hne : ka ≠ kd) :
     HasDerivAt (fun t => D0 * Real.exp (-ka * t) +
         kd * L0 * (Real.exp (-kd * t) - Real.exp (-ka * t)) / (ka - kd))
       (kd * (L0 * Real.exp (-kd * t)) -
@@ -126,11 +125,10 @@ theorem oxygen_deficit_hasDerivAt (ka kd L0 D0 t : ℝ)
 
 /-! ## C. Oxygen deficit, equal rates -/
 
-set_option linter.unusedVariables false in
-/-- Streeter-Phelps oxygen deficit, equal positive rates (`ka = kd = k > 0`):
+/-- Streeter-Phelps oxygen deficit, equal real rates (`ka = kd = k`):
 `D(t) = (D0 + k*L0*t)*exp(-k*t)` solves `D' = k*L - k*D`
 with `L(t) = L0*exp(-k*t)`. -/
-theorem oxygen_deficit_equalRate_hasDerivAt (k L0 D0 t : ℝ) (hk : 0 < k) :
+theorem oxygen_deficit_equalRate_hasDerivAt (k L0 D0 t : ℝ) :
     HasDerivAt (fun t => (D0 + k * L0 * t) * Real.exp (-k * t))
       (k * (L0 * Real.exp (-k * t)) -
         k * ((D0 + k * L0 * t) * Real.exp (-k * t))) t := by

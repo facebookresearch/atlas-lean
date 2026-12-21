@@ -31,7 +31,10 @@ bounded mass `∑_{y ∈ s} F (d(x, y)) ≤ S`. Then
 
 namespace Finset
 
-/-- For a nonnegative antitone kernel `F` with `F (r / 2) ≤ C * F r` and mass bound `S`,
+/-- **Convolution bound for a doubling kernel.** Let `X` be a pseudometric space, `s` a finite
+subset of `X` and `x, z ∈ X`. Let `F : ℝ → ℝ` be nonnegative and antitone on nonnegative radii,
+and let `C, S` be real numbers (no sign assumption on `C`) such that `F (r / 2) ≤ C * F r` for
+every `r ≥ 0` and `∑ y ∈ s, F (dist u y) ≤ S` for every `u ∈ X`. Then
 `∑ y ∈ s, F (dist x y) * F (dist y z) ≤ 2 * C * S * F (dist x z)`. -/
 theorem sum_mul_le_of_doubling_kernel
     {X : Type*} [PseudoMetricSpace X]
@@ -40,7 +43,6 @@ theorem sum_mul_le_of_doubling_kernel
     (hF_antitone :
       ∀ ⦃a b : ℝ⦄, 0 ≤ a → a ≤ b → F b ≤ F a)
     (hF_half : ∀ r : ℝ, 0 ≤ r → F (r / 2) ≤ C * F r)
-    (hC : 0 ≤ C)
     (h_mass : ∀ x : X, s.sum (fun y => F (dist x y)) ≤ S)
     (x z : X) :
     s.sum (fun y => F (dist x y) * F (dist y z))
@@ -131,8 +133,8 @@ theorem sum_mul_le_of_doubling_kernel
     _ ≤ (C * F (dist x z)) * (S + S) :=
       mul_le_mul_of_nonneg_left
         (add_le_add (h_mass x) hz)
-        (mul_nonneg hC
-          (hF_nonneg (dist x z) dist_nonneg))
+        ((hF_nonneg (dist x z / 2) (div_nonneg dist_nonneg (by norm_num))).trans
+          (hF_half (dist x z) dist_nonneg))
     _ = 2 * C * S * F (dist x z) := by
       ring
 

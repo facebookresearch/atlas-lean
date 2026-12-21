@@ -14,7 +14,7 @@ The tuple entries need not be distinct, and $a_\bot$ need not be a least element
 
 ## Depends on
 
-- [Modular lattice](../modular-lattice.md)
+- [Modular lattice](../modularity-of-a-lattice/modular-lattice.md)
 
 ## Proof depends on
 

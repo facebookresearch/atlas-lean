@@ -106,11 +106,6 @@ lemma sum_bond_isingCfgEquiv (σ : V ≃ W)
     rw [bond_isingCfgEquiv, Sym2.map_map]
     simp
 
-omit [DecidableEq V] [DecidableEq W] in
-lemma sum_spin_isingCfgEquiv (σ : V ≃ W) (ω : ConfigSpace W) :
-    (∑ x : V, spin (isingCfgEquiv σ ω) x) = ∑ y : W, spin ω y := by
-  simpa using Equiv.sum_comp σ (fun y : W => spin ω y)
-
 /-! ## B. Hamiltonian, weights and partition function -/
 
 omit [DecidableEq V] [DecidableEq W] in
@@ -119,7 +114,9 @@ lemma hamiltonian_isingCfgEquiv (σ : V ≃ W)
     (ω : ConfigSpace W) :
     hamiltonian G h (isingCfgEquiv σ ω) = hamiltonian H h ω := by
   unfold hamiltonian
-  rw [sum_bond_isingCfgEquiv G H σ hσ ω, sum_spin_isingCfgEquiv σ ω]
+  have hspin : (∑ x : V, spin (isingCfgEquiv σ ω) x) = ∑ y : W, spin ω y := by
+    simpa using Equiv.sum_comp σ (fun y : W => spin ω y)
+  rw [sum_bond_isingCfgEquiv G H σ hσ ω, hspin]
 
 omit [DecidableEq V] [DecidableEq W] in
 lemma isingWeight_isingCfgEquiv (σ : V ≃ W)

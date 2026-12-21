@@ -257,10 +257,6 @@ theorem groupMeanHat_nonneg (y : Fin n → ℕ) {s : Fin n → ℝ} (hs : ∀ i,
     (k : Fin n → K) (c : K) : 0 ≤ groupMeanHat y s k c :=
   div_nonneg (sum_nonneg fun j _ => div_nonneg (Nat.cast_nonneg _) (hs j).le) (Nat.cast_nonneg _)
 
-theorem nuHat_nonneg (y : Fin n → ℕ) {s : Fin n → ℝ} (hs : ∀ i, 0 < s i) (k : Fin n → K)
-    (i : Fin n) : 0 ≤ nuHat y s k i :=
-  mul_nonneg (groupMeanHat_nonneg y hs k _) (hs i).le
-
 /-- **A zero plug-in mean forces a zero count.** With positive normalizing factors, `ν̂ᵢ = 0`
 implies `yᵢ = 0`, so the plug-in means satisfy the hypothesis `νᵢ = 0 → yᵢ = 0` of
 `logPosteriorKernel_eq`. -/

@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Computability.Complexity
+public import MathlibExt.Computability.TuringMachine.Program
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.Host
 import CSLibExt.Computability.Complexity.PairEncodingConverter
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.BitOps
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Tactic.FinCases
@@ -34,6 +35,10 @@ the output stack. On an input `x` it reaches its exit label within `4 |x| + 5` s
 Finite-state scans of `CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan` turn the
 canonical encoding of a pair `(c, d)` into `delimit c ++ d` and write the canonical encoding of the
 result.
+
+The stack notation `zst`, the split `splitDelim` at the first self-delimited block, the reading
+statements `readTag` and `readBit` with their run `read_run`, and `scan_const_eq_flatMap` are
+public, so that other component machines reuse them.
 -/
 
 public section
@@ -43,21 +48,29 @@ namespace Cslib.Complexity.PolynomialEncoding.ZipXor
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.TM2Program Function
 open _root_.Turing Cslib.Complexity Cslib.Complexity.PolynomialEncoding.StreamScan
 
--- The payload of the first self-delimited block of a raw bit string, and the rest after it.
-private def splitDelim : List Bool → List Bool × List Bool
+/-- **Splitting off the first self-delimited block.** The payload of the first self-delimited
+block of a raw bit string and the rest after it; a bit string with no complete first block gives
+the payload bits read before it ends and an empty rest. -/
+@[expose] def splitDelim : List Bool → List Bool × List Bool
   | true :: b :: r => (b :: (splitDelim r).1, (splitDelim r).2)
   | false :: r => ([], r)
   | _ => ([], [])
 
-private theorem splitDelim_delimit_append (c d : List Bool) :
+/-- **Splitting a self-delimited block off its rest.** Writing $\delta(c)$ for the
+self-delimiting form of a bit string $c$, the split of $\delta(c)\,d$ at its first self-delimited
+block is the pair $(c, d)$. -/
+@[simp] theorem splitDelim_delimit_append (c d : List Bool) :
     splitDelim (delimit c ++ d) = (c, d) := by
   induction c with
   | nil => rfl
   | cons b c ih => simp [delimit, splitDelim, ih]
 
-private theorem length_splitDelim_fst_le : ∀ x : List Bool, (splitDelim x).1.length ≤ x.length
+/-- **The split is no longer than its input.** For every raw bit string $x$, the payload and the
+rest of the split of $x$ at its first self-delimited block have total length at most $|x|$. -/
+theorem length_splitDelim_le :
+    ∀ x : List Bool, (splitDelim x).1.length + (splitDelim x).2.length ≤ x.length
   | true :: b :: r => by
-    have := length_splitDelim_fst_le r
+    have := length_splitDelim_le r
     simp [splitDelim]
     omega
   | false :: r => by simp [splitDelim]
@@ -76,14 +89,27 @@ private instance : Fintype ZipLabel where
   elems := ⟨↑[ZipLabel.tag, .bit, .pad, .turn, .zip, .out, .done], by decide⟩
   complete := fun x => by cases x <;> decide
 
+/-- **Reading the tag of a self-delimited block.** For labels $\ell_b$ and $\ell_e$ of a machine
+with four stacks of bits, this statement goes to $\ell_e$ if stack $0$ is empty; otherwise it pops
+the top bit of stack $0$ and goes to $\ell_b$ if that bit is $1$ (a payload bit follows) and to
+$\ell_e$ if it is $0$ (the block has ended). -/
+@[expose] def readTag {Λ : Type} (bit next : Λ) : TM2.Stmt (fun _ : Fin 4 => Bool) Λ Bool :=
+  .peek 0 (fun _ o => o.isNone) <| .branch id (.goto fun _ => next)
+    (.pop 0 (fun _ o => o.getD false) <|
+      .branch id (.goto fun _ => bit) (.goto fun _ => next))
+
+/-- **Reading a payload bit of a self-delimited block.** For labels $\ell_t$ and $\ell_e$ of a
+machine with four stacks of bits, this statement goes to $\ell_e$ if stack $0$ is empty; otherwise
+it moves the top bit of stack $0$ onto stack $1$ and goes to $\ell_t$. -/
+@[expose] def readBit {Λ : Type} (tag next : Λ) : TM2.Stmt (fun _ : Fin 4 => Bool) Λ Bool :=
+  .peek 0 (fun _ o => o.isNone) <| .branch id (.goto fun _ => next)
+    (.pop 0 (fun _ o => o.getD false) <| .push 1 id <| .goto fun _ => tag)
+
 -- The component machine: stack 0 holds the input, stack 1 is scratch, stack 2 holds the first
 -- block in order, stack 3 receives the output.
 private def zipProg (n : ℕ) : ZipLabel → TM2.Stmt (fun _ : Fin 4 => Bool) ZipLabel Bool
-  | .tag => .peek 0 (fun _ o => o.isNone) <| .branch id (.goto fun _ => .pad)
-      (.pop 0 (fun _ o => o.getD false) <|
-        .branch id (.goto fun _ => .bit) (.goto fun _ => .pad))
-  | .bit => .peek 0 (fun _ o => o.isNone) <| .branch id (.goto fun _ => .pad)
-      (.pop 0 (fun _ o => o.getD false) <| .push 1 id <| .goto fun _ => .tag)
+  | .tag => readTag .bit .pad
+  | .bit => readBit .tag .pad
   | .pad => emit 0 (List.replicate n false) .turn
   | .turn => moveB 1 2 some id .turn .zip
   | .zip => .peek 2 (fun _ o => o.isNone) <| .branch id (.goto fun _ => .out)
@@ -93,50 +119,73 @@ private def zipProg (n : ℕ) : ZipLabel → TM2.Stmt (fun _ : Fin 4 => Bool) Zi
   | .out => moveB 1 3 some id .out .done
   | .done => .halt
 
--- Stack contents of the component machine.
-private def zst (s0 s1 s2 s3 : List Bool) : Fin 4 → List Bool
+/-- **Contents of four stacks.** The assignment of the bit strings $s_0, s_1, s_2, s_3$ to the
+stacks $0, 1, 2, 3$ of a machine with four stacks of bits. -/
+@[expose] def zst (s0 s1 s2 s3 : List Bool) : Fin 4 → List Bool
   | 0 => s0
   | 1 => s1
   | 2 => s2
   | 3 => s3
 
-private theorem zst_update0 (s0 s1 s2 s3 l : List Bool) :
+/-- **Replacing stack $0$.** Replacing the contents of stack $0$ of $(s_0, s_1, s_2, s_3)$ by $l$
+gives $(l, s_1, s_2, s_3)$. -/
+theorem zst_update0 (s0 s1 s2 s3 l : List Bool) :
     update (zst s0 s1 s2 s3) 0 l = zst l s1 s2 s3 := by
   funext k
   fin_cases k <;> rfl
 
-private theorem zst_update1 (s0 s1 s2 s3 l : List Bool) :
+/-- **Replacing stack $1$.** Replacing the contents of stack $1$ of $(s_0, s_1, s_2, s_3)$ by $l$
+gives $(s_0, l, s_2, s_3)$. -/
+theorem zst_update1 (s0 s1 s2 s3 l : List Bool) :
     update (zst s0 s1 s2 s3) 1 l = zst s0 l s2 s3 := by
   funext k
   fin_cases k <;> rfl
 
-private theorem zst_update2 (s0 s1 s2 s3 l : List Bool) :
+/-- **Replacing stack $2$.** Replacing the contents of stack $2$ of $(s_0, s_1, s_2, s_3)$ by $l$
+gives $(s_0, s_1, l, s_3)$. -/
+theorem zst_update2 (s0 s1 s2 s3 l : List Bool) :
     update (zst s0 s1 s2 s3) 2 l = zst s0 s1 l s3 := by
   funext k
   fin_cases k <;> rfl
 
-private theorem read_run (n : ℕ) (s2 s3 : List Bool) : ∀ (x acc : List Bool) (v : Bool), ∃ v',
-    RunLe (zipProg n) (x.length + 1) ⟨some .tag, v, zst x acc s2 s3⟩
-      ⟨some .pad, v', zst (splitDelim x).2 ((splitDelim x).1.reverse ++ acc) s2 s3⟩
-  | [], acc, v => ⟨true, Run.le (Run.single (by simp [zipProg, zst, splitDelim])) (by simp)⟩
+/-- **Replacing stack $3$.** Replacing the contents of stack $3$ of $(s_0, s_1, s_2, s_3)$ by $l$
+gives $(s_0, s_1, s_2, l)$. -/
+theorem zst_update3 (s0 s1 s2 s3 l : List Bool) :
+    update (zst s0 s1 s2 s3) 3 l = zst s0 s1 s2 l := by
+  funext k
+  fin_cases k <;> rfl
+
+/-- **Reading the first self-delimited block.** Let $M$ be a machine with four stacks of bits
+and let $\ell_t$, $\ell_b$, $\ell_e$ be labels such that the statement of $M$ at $\ell_t$ reads the
+tag of a self-delimited block, going on to $\ell_b$ or $\ell_e$, and its statement at $\ell_b$ reads
+a payload bit, going back to $\ell_t$ or on to $\ell_e$. Started at $\ell_t$ with a raw bit string
+$x$ on stack $0$ and a bit string $a$ on stack $1$, $M$ reaches $\ell_e$ within $|x| + 1$ steps,
+with the rest of $x$ after its first self-delimited block on stack $0$, the payload of that block
+reversed and followed by $a$ on stack $1$, and stacks $2$ and $3$ unchanged. -/
+theorem read_run {Λ : Type} {M : Λ → TM2.Stmt (fun _ : Fin 4 => Bool) Λ Bool} {tag bit next : Λ}
+    (htag : M tag = readTag bit next) (hbit : M bit = readBit tag next) (s2 s3 : List Bool) :
+    ∀ (x acc : List Bool) (v : Bool), ∃ v',
+    RunLe M (x.length + 1) ⟨some tag, v, zst x acc s2 s3⟩
+      ⟨some next, v', zst (splitDelim x).2 ((splitDelim x).1.reverse ++ acc) s2 s3⟩
+  | [], acc, v => ⟨true, Run.le (Run.single (by simp [htag, readTag, zst, splitDelim])) (by simp)⟩
   | false :: r, acc, v => ⟨false, Run.le (Run.single (by
-      simp [zipProg, zst, splitDelim, zst_update0])) (by simp)⟩
+      simp [htag, readTag, zst, splitDelim, zst_update0])) (by simp)⟩
   | [true], acc, v => by
-    refine ⟨true, Run.le (Run.head (d := ⟨some ZipLabel.bit, true, zst [] acc s2 s3⟩) ?_
+    refine ⟨true, Run.le (Run.head (d := ⟨some bit, true, zst [] acc s2 s3⟩) ?_
       (Run.single ?_)) (by simp)⟩
-    · simp [TM2.step, zipProg, zst, zst_update0]
-    · simp [zipProg, zst, splitDelim]
+    · simp [TM2.step, htag, readTag, zst, zst_update0]
+    · simp [hbit, readBit, zst, splitDelim]
   | true :: b :: r, acc, v => by
-    obtain ⟨v', h⟩ := read_run n s2 s3 r (b :: acc) b
+    obtain ⟨v', h⟩ := read_run htag hbit s2 s3 r (b :: acc) b
     refine ⟨v', ?_⟩
-    have h₁ : Run (zipProg n) 2 ⟨some .tag, v, zst (true :: b :: r) acc s2 s3⟩
-        ⟨some .tag, b, zst r (b :: acc) s2 s3⟩ := by
-      refine Run.head (d := ⟨some ZipLabel.bit, true, zst (b :: r) acc s2 s3⟩) ?_ (Run.single ?_)
-      · simp [TM2.step, zipProg, zst, zst_update0]
-      · simp [zipProg, zst, zst_update0, zst_update1]
-    have h₂ : RunLe (zipProg n) ((true :: b :: r).length + 1)
-        ⟨some .tag, v, zst (true :: b :: r) acc s2 s3⟩
-        ⟨some .pad, v', zst (splitDelim r).2 ((splitDelim r).1.reverse ++ b :: acc) s2 s3⟩ :=
+    have h₁ : Run M 2 ⟨some tag, v, zst (true :: b :: r) acc s2 s3⟩
+        ⟨some tag, b, zst r (b :: acc) s2 s3⟩ := by
+      refine Run.head (d := ⟨some bit, true, zst (b :: r) acc s2 s3⟩) ?_ (Run.single ?_)
+      · simp [TM2.step, htag, readTag, zst, zst_update0]
+      · simp [hbit, readBit, zst, zst_update0, zst_update1]
+    have h₂ : RunLe M ((true :: b :: r).length + 1)
+        ⟨some tag, v, zst (true :: b :: r) acc s2 s3⟩
+        ⟨some next, v', zst (splitDelim r).2 ((splitDelim r).1.reverse ++ b :: acc) s2 s3⟩ :=
       ((h₁.le le_rfl).trans h).mono (by simp; omega)
     simpa [splitDelim, List.reverse_cons, List.append_assoc] using h₂
 
@@ -186,7 +235,8 @@ private theorem out_run (n : ℕ) (s0 s2 r : List Bool) (v : Bool) : ∃ v' S',
 private theorem zipProg_run (n : ℕ) (x : List Bool) : ∃ v S',
     RunLe (zipProg n) (4 * x.length + 5) ⟨some .tag, false, zst x [] [] []⟩
       ⟨some .done, v, S'⟩ ∧ S' 3 = zipXorRaw n x := by
-  obtain ⟨v₁, h₁⟩ := read_run n [] [] x [] false
+  obtain ⟨v₁, h₁⟩ := read_run (M := zipProg n) (tag := ZipLabel.tag) (bit := .bit) (next := .pad)
+    rfl rfl [] [] x [] false
   have h₂ : Run (zipProg n) 1 ⟨some .pad, v₁, zst (splitDelim x).2 (splitDelim x).1.reverse [] []⟩
       ⟨some .turn, v₁, zst (List.replicate n false ++ (splitDelim x).2) (splitDelim x).1.reverse
         [] []⟩ := by
@@ -199,7 +249,7 @@ private theorem zipProg_run (n : ℕ) (x : List Bool) : ∃ v S',
   obtain ⟨v₅, S', h₅, h5⟩ := out_run n s0 s2
     (List.zipWith xor (splitDelim x).1 (List.replicate n false ++ (splitDelim x).2)) v₄
   refine ⟨v₅, S', ?_, h5⟩
-  have hc := length_splitDelim_fst_le x
+  have hc := length_splitDelim_le x
   have hr : (List.zipWith xor (splitDelim x).1
       (List.replicate n false ++ (splitDelim x).2)).length ≤ (splitDelim x).1.length := by simp
   simp only [List.append_nil] at h₁ h₄
@@ -245,18 +295,22 @@ private theorem isPolyTime_preZip : IsPolyTime preZip :=
   polyAppend ((polyField true false).comp ((polyBlocks _ _ _).comp polyDelimit))
     ((polyField false true).comp (polyBlocks _ _ _))
 
+/-- **A scan without state is a flat map.** The scan of a raw bit string $x$ that replaces each
+bit $b$ by the bit string $f(b)$, with a single state and nothing written at the end, is the
+concatenation of the bit strings $f(b)$ over the bits $b$ of $x$, in order. -/
+theorem scan_const_eq_flatMap (f : Bool → List Bool) (x : List Bool) :
+    scan (fun (_ : Unit) b => ((), f b)) (fun _ => []) () x = x.flatMap f := by
+  induction x with
+  | nil => rfl
+  | cons b x ih => simp [scan, ih]
+
 -- The canonical encoding of a bit list, written by a finite-state scan.
 private def frame : List Bool → List Bool :=
   scan (fun (_ : Unit) b => ((), [true, b, false])) (fun _ => []) ()
 
 private theorem frame_eq (x : List Bool) : frame x = bitEncode x := by
   rw [DenseSAT.Converter.bitEncode_list]
-  induction x with
-  | nil => rfl
-  | cons b x ih =>
-    simp only [frame, scan] at ih ⊢
-    rw [ih]
-    rfl
+  exact scan_const_eq_flatMap (fun b => [true, b, false]) x
 
 -- Bitwise XOR of a bit string with `n` zeros followed by a second bit string is computable in
 -- polynomial time, for the canonical bitstring encodings.

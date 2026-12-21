@@ -1516,11 +1516,8 @@ private theorem watson_inverse_factorial_series_of_root
 
 @[expose] public section
 
--- Watson restricts `p` to the stated range and selects the greatest positive root to give the
--- largest interval of scales. Once a positive root is supplied, the proof only needs `1 < p`.
-set_option linter.unusedVariables false in
 /-- **Watson's inverse factorial expansion.** Let $A,B,\rho,\sigma,\alpha,\delta>0$, $\gamma\ge 0$
-and $p$ be real numbers with $\alpha+3\delta<\pi/2$ and $1<p<1+e^{-\pi\cot\alpha}$. Let $S$ be the
+and $p$ be real numbers with $\alpha+3\delta<\pi/2$ and $1<p$. Let $S$ be the
 sector $\{z\in\mathbb{C} : |z|>\gamma,\ |\arg z|\le\pi/2+\alpha+3\delta\}$, where $\arg$ is the
 principal argument. Let $f$ be a complex function that is analytic at every point of the
 half-plane $\{z : \mathrm{Re}\,z>0\}$ and at every point of $S$, let $a_0,a_1,\dots$ be complex
@@ -1533,6 +1530,9 @@ Then for every real $M$ with $0<M\le M_0$ and every complex $w$ with $\mathrm{Re
 are complex numbers $b_0,b_1,\dots$ such that for every $z$ with $\mathrm{Re}\,z>0$ the series
 $$\sum_{k=1}^{\infty}\frac{b_k}{(Mz+w+1)(Mz+w+2)\cdots(Mz+w+k)}$$
 converges absolutely and its sum is $f(z)-b_0$.
+
+Given the largest positive root, the proof here needs no separate upper bound
+$p < 1+e^{-\pi\cot\alpha}$.
 
 Source: https://cs.uwaterloo.ca/journals/JIS/VOL25/Schumacher/schu9.tex, lines 370-417.
 Source-file SHA-256: 41dc7a8e6903712c9106e5b139863125b6ce0b5db3b2dd7a7667a5e5182736f3.
@@ -1549,7 +1549,6 @@ theorem watson_inverse_factorial_series
     (hγ : 0 ≤ γ) (hα : 0 < α) (hδ : 0 < δ)
     (hangle : α + 3 * δ < Real.pi / 2)
     (hp_lower : 1 < p)
-    (hp_upper : p < 1 + Real.exp (-Real.pi * Real.cot α))
     (hanalytic_right : AnalyticOnNhd ℂ f {z : ℂ | 0 < z.re})
     (hanalytic_sector : AnalyticOnNhd ℂ f
       {z : ℂ | γ < ‖z‖ ∧ |Complex.arg z| ≤ Real.pi / 2 + α + 3 * δ})

@@ -34,7 +34,7 @@ $\|f(x+kh)\|$, $k\in\mathbb Z$, over $(a,a+h]$ gives the integral of $\|f\|$ ove
 line. For almost every $x$ in that cell the series of norms is summable.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.32, p. 160, hint p. 446. -/
+Exercise 15.32, p. 160, hint p. 446 (not read; unverified). -/
 theorem arithmetic_sample_mass_and_summability {E : Type*} [NormedAddCommGroup E] {f : ℝ → E}
     (hf : Integrable f) (a : ℝ) {h : ℝ} (hh : 0 < h) :
     (∫⁻ x in Ioc a (a + h), ∑' k : ℤ, ‖f (x + k * h)‖ₑ) = (∫⁻ x, ‖f x‖ₑ) ∧
@@ -64,7 +64,7 @@ For a Lebesgue integrable real-valued function $f$ on $\mathbb R$, the sequence 
 tends to zero for almost every $x$ in the closed unit interval.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.32, p. 160, hint p. 446. -/
+Exercise 15.32, p. 160, hint p. 446 (not read; unverified). -/
 theorem ae_tendsto_unit_interval_nat_samples_zero {f : ℝ → ℝ} (hf : Integrable f) :
     ∀ᵐ x ∂volume.restrict (Icc (0 : ℝ) 1), Tendsto (fun n : ℕ ↦ f (x + n)) atTop (𝓝 0) := by
   rw [← Measure.restrict_congr_set Ioc_ae_eq_Icc]
@@ -81,7 +81,7 @@ is zero almost everywhere on the line. For every $x\in[0,1)$ its values at $x+n$
 natural $n$, are identically one if $x\in B$ and identically zero otherwise.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.32, p. 160, hint p. 446. -/
+Exercise 15.32, p. 160, hint p. 446 (not read; unverified). -/
 theorem exists_ae_zero_with_prescribed_arithmetic_samples {B : Set ℝ} (hB : MeasurableSet B)
     (hnull : volume B = 0) : ∃ f : ℝ → ℝ, Measurable f ∧ Integrable f ∧ f =ᵐ[volume] 0 ∧
       ∀ x ∈ Ico (0 : ℝ) 1, ∀ n : ℕ, f (x + n) = B.indicator (fun _ ↦ (1 : ℝ)) x := by

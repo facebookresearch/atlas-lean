@@ -14,3 +14,4 @@ Characteristic polynomials and the Cayley–Hamilton theorem, their coefficients
 - [The minimal polynomial divides the characteristic polynomial](the-minimal-polynomial-divides-the-characteristi/README.md)
 - [Trace in an orthonormal basis](trace-in-an-orthonormal-basis/README.md)
 - [Matrix rows as linear polynomials](matrix-rows-as-linear-polynomials/README.md)
+- [Polynomial root tests for eigenvalues](polynomial-root-tests-for-eigenvalues/README.md)
