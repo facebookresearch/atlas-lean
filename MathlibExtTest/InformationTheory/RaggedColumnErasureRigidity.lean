@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Root alignment at the designed weight of a ragged evaluation code
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Construction 5.14, p. 139. Vadhan describes univariate Reed–Solomon evaluation. The unequal column domains and the extremal alignment requirement are local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), §5.1, Construction 5.14, p. 139. Vadhan describes univariate Reed–Solomon evaluation. The unequal column domains and the extremal alignment requirement are local. -/
 
 namespace RaggedColumnErasureRigidityTest
 open MathlibExt.InformationTheory.RaggedColumnErasureRigidity Polynomial
