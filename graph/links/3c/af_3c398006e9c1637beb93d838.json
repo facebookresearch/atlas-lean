@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/star-hull-period/shp-star-hull-period-ge-three.md"}], "id": "af_3c398006e9c1637beb93d838", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.shp_starHull_period_ge_three"}}]}

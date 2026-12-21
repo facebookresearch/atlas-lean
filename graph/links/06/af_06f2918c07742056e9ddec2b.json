@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/forward-dataflow-equations-and-path-values/predecessors-nonempty.md"}], "id": "af_06f2918c07742056e9ddec2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.predecessors_nonempty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/derives-gen-tail.md"}], "id": "af_094a966f0d0620418f75cf5d", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.derives_gen_tail"}}]}

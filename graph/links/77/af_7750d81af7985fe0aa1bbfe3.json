@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/extra-degeneracy-point-base-change/base-change-sigma-fst.md"}], "id": "af_7750d81af7985fe0aa1bbfe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Augmented.ExtraDegeneracy.baseChange_sigma_fst"}}]}

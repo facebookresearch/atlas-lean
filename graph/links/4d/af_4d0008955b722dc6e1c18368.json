@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/unclonable-quantum-cryptography/double-accept-prob.md"}], "id": "af_4d0008955b722dc6e1c18368", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Wiesner.doubleAcceptProb"}}]}

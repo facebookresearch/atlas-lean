@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/is-topologically-transitive-of-dense-orb.md"}], "id": "af_587b5c08ea97e2bdad96e07a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.isTopologicallyTransitive_of_dense_orbit"}}]}

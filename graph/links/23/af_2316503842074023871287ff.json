@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/map-weak-equivalence-of-fibrant.md"}], "id": "af_2316503842074023871287ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_fibrant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/is-answer.md"}], "id": "af_7661707bd6c55fecfcb40689", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TangentPolygon.IsAnswer"}}]}

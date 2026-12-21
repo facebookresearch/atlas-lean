@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/analytic-nullstellensatz/eventually-spec-at-mul.md"}], "id": "af_39a6131dee0cb0df74f1951b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.holomorphicGerms.eventually_specAt_mul"}}]}

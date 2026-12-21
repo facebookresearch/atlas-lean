@@ -82,7 +82,7 @@ The augmenting-path method of Ford and Fulkerson with the rule of Edmonds and Ka
 
 ## Related topics
 
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/README.md): the theorem for real capacities, whose definitions the correctness statement uses.
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/README.md): the theorem for real capacities, whose definitions the correctness statement uses.
 - [Maximum bipartite matching](../maximum-bipartite-matching/README.md): Hopcroft and Karp's phases use the same shortest-augmenting-path principle on matchings, with the same monotonicity of alternating distances and an $O(\sqrt{V})$ bound on the number of phases.
 - [Maximum flow](../../../../TheoryOfComputation/polynomial-time-problems/maximum-flow/README.md): the complexity statement for binary-encoded capacities, for which a bound on augmentations independent of the capacities is needed.
 - [Disjoint sets and dynamic trees](../../../data-structures/disjoint-sets-and-dynamic-trees/README.md): the dynamic (link-cut) trees of Sleator and Tarjan, which speed up shortest-augmenting-path methods to $O(VE \log V)$.

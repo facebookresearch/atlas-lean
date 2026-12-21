@@ -32,15 +32,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Explicit lower bound for the Dickman function.** Let $\rho$ be a Dickman–de Bruijn
-function. Then $\rho(x) \ge x^{-1.42 x}$ for every real $x \ge 1$.
-
-Source: Matteo Bordignon and Forrest J. Francis, *Explicit Improvements to the Burgess Bound via
-Pólya--Vinogradov*, INTEGERS 24 (2024), Article A66, Lemma 2 (`integers-2024-A66-lem-2`). -/
-public theorem_wanted dickman_ge_rpow_neg_mul {ρ : ℝ → ℝ} (hρ : Real.IsDickmanDeBruijn ρ)
-    {x : ℝ} (hx : 1 ≤ x) :
-    x ^ (-(1.42 : ℝ) * x) ≤ ρ x
-
 /-- **Mertens' second theorem with the Rosser–Schoenfeld error term.** Let $M$ be the
 Meissel–Mertens constant. Then $0.2614 \le M < 0.2615$, and for every real $x > 1$,
 $\left|\sum_{p \le x} 1/p - \log \log x - M\right| \le 1/(\log x)^2$, where the sum runs over the

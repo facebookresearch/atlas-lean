@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-has-at-most-orbits.md"}], "id": "af_e120e56c67a8dd3284070121", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.OrbitFinite.exists_hasAtMostOrbits"}}]}

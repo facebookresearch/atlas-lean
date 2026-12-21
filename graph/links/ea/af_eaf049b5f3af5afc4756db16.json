@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/earley-parser/exists-rule-of-yields-singleton.md"}], "id": "af_eaf049b5f3af5afc4756db16", "object": [{"location": {"declaration": "Cslib.Language.exists_rule_of_yields_singleton"}}]}

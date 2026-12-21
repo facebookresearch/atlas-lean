@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/nygaard-filtration-and-syntomic-cohomology/absolute-prismatic-basis/ring.md"}], "id": "af_bdf9dd1b56d049a2bc75e2ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbsolutePrismaticBasis.ring"}}]}

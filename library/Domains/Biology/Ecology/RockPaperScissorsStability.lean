@@ -160,11 +160,6 @@ lemma sum_lyapunovPoint {x : Fin 3 → ℝ} (hS : ∑ j, x j / lyapunovWeight a 
     ∑ i, lyapunovPoint a b x i = 1 := by
   simp only [lyapunovPoint, ← Finset.sum_div, div_self hS]
 
--- For `aᵢ, bᵢ > 0` and `x` with every `xᵢ > 0`, every `T(x)ᵢ` is positive.
-lemma lyapunovPoint_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) {x : Fin 3 → ℝ}
-    (hx : ∀ i, 0 < x i) (i : Fin 3) : 0 < lyapunovPoint a b x i :=
-  div_pos (div_pos (hx i) (lyapunovWeight_pos ha hb i)) (sum_div_lyapunovWeight_pos ha hb hx)
-
 -- For all real `a`, `b`, `x` and `c ≠ 0`, `T(x / c) = T(x)`.
 lemma lyapunovPoint_div (x : Fin 3 → ℝ) {c : ℝ} (hc : c ≠ 0) :
     lyapunovPoint a b (fun i => x i / c) = lyapunovPoint a b x := by
@@ -209,7 +204,8 @@ lemma eq_of_lyapunovPoint_eq (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) {x : Fi
 -- For `aᵢ, bᵢ > 0`, `w = T(n)` has positive coordinates summing to `1`.
 lemma lyapunovPoint_restWeight_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) (i : Fin 3) :
     0 < lyapunovPoint a b (restWeight a b) i :=
-  lyapunovPoint_pos ha hb (restWeight_pos ha hb) i
+  div_pos (div_pos (restWeight_pos ha hb i) (lyapunovWeight_pos ha hb i))
+    (sum_div_lyapunovWeight_pos ha hb (restWeight_pos ha hb))
 
 lemma sum_lyapunovPoint_restWeight (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     ∑ i, lyapunovPoint a b (restWeight a b) i = 1 :=
@@ -228,7 +224,9 @@ lemma lyapunovFunction_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) {x : Fin 
     (hne : x ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) :
     0 < lyapunovFunction a b x :=
   Replicator.relEntropy_pos (lyapunovPoint_restWeight_pos ha hb)
-    (sum_lyapunovPoint_restWeight ha hb) (lyapunovPoint_pos ha hb hx)
+    (sum_lyapunovPoint_restWeight ha hb)
+    (fun i => div_pos (div_pos (hx i) (lyapunovWeight_pos ha hb i))
+      (sum_div_lyapunovWeight_pos ha hb hx))
     (sum_lyapunovPoint (sum_div_lyapunovWeight_pos ha hb hx).ne')
     fun h => hne (eq_of_lyapunovPoint_eq ha hb hx1 (sum_div_lyapunovWeight_pos ha hb hx).ne' h)
 
@@ -252,7 +250,9 @@ lemma continuousOn_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) 
     ContinuousOn (lyapunovFunction a b) {x | ∀ i, 0 < x i} :=
   (Replicator.continuousOn_relEntropy _).comp
     (continuousOn_lyapunovPoint.mono fun _ hx => (sum_div_lyapunovWeight_pos ha hb hx).ne')
-    fun _ hx i => (lyapunovPoint_pos ha hb hx i).ne'
+    fun _ hx i =>
+      (div_pos (div_pos (hx i) (lyapunovWeight_pos ha hb i))
+        (sum_div_lyapunovWeight_pos ha hb hx)).ne'
 
 -- For `aᵢ, bᵢ > 0`, `V` is continuous at every point of the positive orthant.
 lemma continuousAt_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) {x : Fin 3 → ℝ}

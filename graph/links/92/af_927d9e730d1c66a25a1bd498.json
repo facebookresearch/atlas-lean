@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/eq-diagonal-add-strict-lower-part-add-tr.md"}], "id": "af_927d9e730d1c66a25a1bd498", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.eq_diagonal_add_strictLowerPart_add_transpose"}}]}

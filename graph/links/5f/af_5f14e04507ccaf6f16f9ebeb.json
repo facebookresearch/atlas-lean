@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/bdd-above-range-norm.md"}], "id": "af_5f14e04507ccaf6f16f9ebeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.VanishesAtCofinite.bddAbove_range_norm"}}]}

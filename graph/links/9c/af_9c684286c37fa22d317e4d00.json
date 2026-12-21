@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/regret-of-exp3-for-adversarial-bandits.md"}], "id": "af_9c684286c37fa22d317e4d00", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.Adversarial.regret_exp3Hedge_le"}}]}

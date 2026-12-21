@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/nearest-center.md"}], "id": "af_0f078f9ffb9b7141efe33e49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.SevenColorTiling.nearestCenter"}}]}

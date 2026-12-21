@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/selecting-the-best-candidate-by-trials.md"}], "id": "af_f860a90b0cdcf1642767acf3", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BestCandidate.selection_by_trials"}}]}

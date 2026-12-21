@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/balanced-coefficient-homology-map.md"}], "id": "af_1674d701be42f2fb2a40170c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedCoefficientHomologyMap"}}]}

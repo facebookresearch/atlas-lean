@@ -5,10 +5,10 @@ Consider a Plonkish constraint system: a fixed gate polynomial of degree $d$ app
 ## Depends on
 
 - [Polynomial interactive oracle proofs](polynomial-iop.md)
-- [Interactive arguments](../zero-knowledge-and-arguments/interactive-arguments.md)
-- [Knowledge soundness](../zero-knowledge-and-arguments/knowledge-soundness.md)
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
-- [Succinct arguments and SNARKs](../zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
+- [Interactive arguments](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
+- [Knowledge soundness](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Succinct arguments and SNARKs](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/succinct-arguments-and-snarks.md)
 
 ## Proof depends on
 

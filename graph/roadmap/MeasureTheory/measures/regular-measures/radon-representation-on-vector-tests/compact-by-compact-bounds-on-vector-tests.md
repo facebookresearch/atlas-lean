@@ -16,7 +16,7 @@ The bound may depend on $K$.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Compact space](../../../../Topology/topological-spaces/compact-space.md)
-- [Extended supremum norm on a set](../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 
 ## Sources
 

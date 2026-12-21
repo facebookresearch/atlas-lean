@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/singleton-congestion-games/social-cost-singleton.md"}], "id": "af_0a72e1c41d2dce773d82154c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.socialCost_singleton"}}]}

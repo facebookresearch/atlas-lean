@@ -339,27 +339,6 @@ private theorem triplewise_relation {b s : Bool} {l : List ℕ} :
     l.Triplewise (Relation b s) ↔ l.Triplewise No000 ∧ l.Triplewise (Allowed b s) := by
   simp only [List.triplewise_iff_getElem, Relation, forall_and]
 
-private theorem avoidance_iff {n : ℕ} (b s : Bool) (e : Fin n → ℕ) :
-    (List.ofFn e).Triplewise (Relation b s) ↔
-      ∀ p ∈ patterns b s, ¬ InvSeqContainsPattern e p := by
-  rw [List.triplewise_iff_getElem]
-  constructor
-  · intro h p hp hc
-    obtain ⟨i, j, k, hij, hjk, horder⟩ :=
-      (invSeqContainsPattern_iff_exists_indices e p).mp hc
-    have hrel : Relation b s (e i) (e j) (e k) := by
-      simpa using h i.val j.val k.val hij hjk (by simp)
-    exact (relation_iff b s _ _ _).mp hrel p hp horder
-  · intro h i j k hij hjk hk
-    have hk' : k < n := by simpa using hk
-    let a : Fin n := ⟨i, by omega⟩
-    let c : Fin n := ⟨j, by omega⟩
-    let d : Fin n := ⟨k, hk'⟩
-    have hrel : Relation b s (e a) (e c) (e d) :=
-      (relation_iff b s _ _ _).mpr fun p hp horder => h p hp
-        ((invSeqContainsPattern_iff_exists_indices e p).mpr ⟨a, c, d, hij, hjk, horder⟩)
-    simpa [a, c, d] using hrel
-
 private abbrev Words (b s : Bool) (n : ℕ) :=
   {l : List ℕ // l.Triplewise (Relation b s) ∧
     (∀ i (hi : i < l.length), l[i] ≤ i) ∧ l.length = n}
@@ -370,11 +349,13 @@ private noncomputable def listEquiv (b s : Bool) (n : ℕ) :
   have bound (e : Fin n → ℕ) :
       (∀ i (hi : i < (List.ofFn e).length), (List.ofFn e)[i] ≤ i) ↔ ∀ i, e i ≤ i := by
     simp [Fin.forall_iff]
-  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (avoidance_iff b s e.1).mpr e.2.2,
+  have avoid (e : Fin n → ℕ) :=
+    triplewise_ofFn_iff_forall_not_invSeqContainsPattern (relation_iff b s) e
+  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (avoid e.1).mpr e.2.2,
     (bound e.1).mpr e.2.1, List.length_ofFn⟩) ⟨?_, ?_⟩
   · exact fun _ _ h => Subtype.ext (List.ofFn_injective (congrArg Subtype.val h))
   · rintro ⟨l, ht, hb, rfl⟩
-    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoidance_iff b s l.get).mp ?_⟩,
+    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoid l.get).mp ?_⟩,
       Subtype.ext (List.ofFn_get l)⟩
     · simpa using hb
     · simpa using ht

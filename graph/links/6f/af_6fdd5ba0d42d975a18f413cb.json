@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/h1-dual-norm.md"}], "id": "af_6fdd5ba0d42d975a18f413cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient.h1DualNorm"}}]}

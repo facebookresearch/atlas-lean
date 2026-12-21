@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/norm-variational-solution-le.md"}], "id": "af_87f1a0c9c22c2a79782c334b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CeaLemma.norm_variationalSolution_le"}}]}

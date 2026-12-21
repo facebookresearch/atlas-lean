@@ -11,3 +11,4 @@ This folder covers real-line representing measures of Herglotz–Nevanlinna func
 - [Recovering the total mass on the imaginary axis](recovering-total-mass-on-the-imaginary-axis.md)
 - [Recognizing a finite-measure Borel transform](recognizing-a-finite-measure-borel-transform.md)
 - [Weighted tail test on the imaginary axis](weighted-tail-test-on-the-imaginary-axis.md)
+- [Pointwise bound for the sectorial remainder kernel](sectorial-remainder-kernel-bound.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-repeat-time.md"}], "id": "af_d1cee465baf6ef51fd0359d4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsRepeat_time"}}]}

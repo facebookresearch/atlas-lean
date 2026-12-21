@@ -14,7 +14,7 @@ Let $H=-\Delta+V$ on complex $L^2(\mathbb R^n)$, with $V$ a real multiplication 
 
 - [Strict resolvent positivity below the spectral bottom](strict-resolvent-positivity-below-the-spectral-bottom.md): choose a real parameter below the bottom energy.
 - [The norm eigenvalue of a positivity-improving map](the-norm-eigenvalue-of-a-positivity-improving-map.md): apply this to the real self-adjoint resolvent, not to the generally unbounded Hamiltonian.
-- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): the spectral multiplier $(s-\lambda)^{-1}$ has its maximum at $s=E_0$; the bottom eigenvectors give the norm eigenvalue of the resolvent.
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): the spectral multiplier $(s-\lambda)^{-1}$ has its maximum at $s=E_0$; the bottom eigenvectors give the norm eigenvalue of the resolvent.
 
 ## Sources
 

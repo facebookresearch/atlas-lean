@@ -150,7 +150,7 @@ private theorem dirichletMoment_le_one (α : ℝ) (hα : 0 < α) (H : Measure X)
   calc
     _ ≤ ∫⁻ _p, (1 : ℝ≥0∞) ∂sethuramanMeasure α hα H := by
       refine lintegral_mono_ae ?_
-      filter_upwards [(sethuraman α hα H).ae_forall_mem_Icc] with p hp
+      filter_upwards [ae_all_iff.2 (sethuraman α hα H).ae_mem_Icc] with p hp
       exact prod_le_one fun i _ ↦ stickBreakingMeasure_apply_le_one hp _ (A i)
     _ = 1 := by simp
 

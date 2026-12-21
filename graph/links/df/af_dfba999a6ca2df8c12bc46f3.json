@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/solve.md"}], "id": "af_dfba999a6ca2df8c12bc46f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.solve"}}]}

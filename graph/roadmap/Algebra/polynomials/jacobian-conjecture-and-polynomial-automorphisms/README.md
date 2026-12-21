@@ -9,6 +9,7 @@
 - [Reduction of polynomial coefficients modulo t squared](reduce-mod-tsq.md)
 - [Vénéreau's question on x-preserving automorphisms modulo t squared](nonliftable-xpreserving-reduction-exists.md)
 - [Coordinates of Vénéreau type](coordinates-of-v-n-reau-type/README.md)
+- [Multidegrees realized only by wild automorphisms](multidegrees-realized-only-by-wild-automorphisms/README.md)
 - [Laplacian on complex polynomials](laplacian.md)
 - [Zhao's vanishing conjecture for quartic forms](conjecture.md)
 - [Permutations induced by tame automorphisms](permutations-induced-by-tame-automorphisms/README.md)

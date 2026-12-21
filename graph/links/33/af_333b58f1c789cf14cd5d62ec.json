@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/chang-roberts-leader-election/travelled-pred.md"}], "id": "af_333b58f1c789cf14cd5d62ec", "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.travelled_pred"}}]}

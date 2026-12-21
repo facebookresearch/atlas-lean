@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/isomorphisms-of-dialgebras/iso-mk.md"}], "id": "af_00deefaf1b1127c1aa4d7e2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Dialgebra.isoMk"}}]}

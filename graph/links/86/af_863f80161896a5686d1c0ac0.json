@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/conditional-independence-on-finite-configuration/marginal-at.md"}], "id": "af_863f80161896a5686d1c0ac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProductMarginal.marginalAt"}}]}

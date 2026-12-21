@@ -126,8 +126,8 @@ theorem missingAtRandomCondIndepFun_iff_forall_condExp [StandardBorelSpace Ω]
   refine ⟨fun h g hg hgY => condExp_indicator_ae_eq_mul_of_mar hm hR (hg.comp hY) hgY
     (condExp_inter_preimage_ae_eq_mul_of_condIndepFun hm hR (hg.comp hY)
       (CondIndepFun.comp (φ := id) (ψ := g) h measurable_id hg)), fun H => ?_⟩
-  rw [MissingAtRandomCondIndepFun,
-    condIndepFun_iff_condExp_inter_preimage_eq_mul (measurable_mem_set hR) hY]
+  rw [MissingAtRandomCondIndepFun, condIndepFun_iff_condExp_inter_preimage_eq_mul
+    (measurableSet_setOfPred.1 hR : Measurable (· ∈ R : Ω → Prop)) hY]
   intro s t _ ht
   have hYt : MeasurableSet (Y ⁻¹' t) := hY ht
   have hcomp : t.indicator (1 : 𝒴 → ℝ) ∘ Y = (Y ⁻¹' t).indicator 1 := by

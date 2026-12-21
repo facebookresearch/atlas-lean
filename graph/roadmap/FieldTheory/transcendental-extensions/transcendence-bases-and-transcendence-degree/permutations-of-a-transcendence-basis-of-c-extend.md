@@ -13,7 +13,7 @@ field automorphism of $\mathbb{C}$.
 ## Proof depends on
 
 - [Automorphisms of a subfield of an algebraically closed field extend](../extending-automorphisms-through-transcendence-ba/exists-ring-equiv-restrict-eq.md)
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 
 ## Remarks
 

@@ -11,7 +11,7 @@ Suppose that a smooth real hypersurface $M\subseteq\mathbb C^n$ contains a smoot
 ## Proof depends on
 
 - [Surjective differential gives a submersion between finite-dimensional manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/submersion-at-of-surjective-mfderiv.md): apply this over $\mathbb C$ to a local holomorphic defining function for $X$. Its nonzero complex-linear differential onto a one-dimensional target is surjective. In holomorphic submersion charts centered at the point and its image, the zero fiber is $w=0$.
-- [Implicit function theorem](../../../real-functions/multivariable-calculus/implicit-function-theorem.md): after rotating $w$ so that $T_0M=\{\operatorname{Im}w=0\}$, a real defining function has nonzero derivative in the $\operatorname{Im}w$ direction. Solving for this coordinate gives the smooth graph $\operatorname{Im}w=\rho(z,\bar z,\operatorname{Re}w)$ with $d\rho(0)=0$.
+- [Implicit function theorem](../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): after rotating $w$ so that $T_0M=\{\operatorname{Im}w=0\}$, a real defining function has nonzero derivative in the $\operatorname{Im}w$ direction. Solving for this coordinate gives the smooth graph $\operatorname{Im}w=\rho(z,\bar z,\operatorname{Re}w)$ with $d\rho(0)=0$.
 - [Real Hessian](real-hessian.md): containment gives $\rho(z,\bar z,0)=0$. In the resulting defining equation the pure tangential second derivatives in the real and imaginary $z$-coordinates vanish at the origin, hence so do all mixed complex tangential entries.
 
 ## Expansion

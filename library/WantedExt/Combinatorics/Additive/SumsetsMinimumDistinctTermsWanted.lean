@@ -82,22 +82,6 @@ public theorem_wanted atLeastDistinctSumset_card_ge_zmod {p : ℕ} (hp : p.Prime
       ∃ A : Finset (ZMod p), A.card = k ∧
         (atLeastDistinctSumset h r A).card = h * (k - 1) - r * (r - 1) + 1
 
-/-- **Inverse theorem for sums with at least $r$ distinct terms modulo a prime.** Let $p$ be a
-prime, let $A \subseteq \mathbb{Z}/p\mathbb{Z}$ be a set with $|A| = k \ge 2$, and let $r, h$ be
-natural numbers with $1 \le r \le k$ and $h \ge r + 2$. Write $h^{(\ge r)}A$ for the set of sums
-of $h$ elements of $A$, repetitions allowed, in which at least $r$ distinct elements occur. If
-$|h^{(\ge r)}A| = h(k - 1) - r(r - 1) + 1$ and $h(k - 1) - r(r - 1) + 1 \le p - 2$, then $A$ is
-an arithmetic progression of length $k$.
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 11 (`integers-2025-A12-thm-11`). -/
-public theorem_wanted atLeastDistinctSumset_inverse_zmod {p : ℕ} (hp : p.Prime)
-    (A : Finset (ZMod p)) (hk : 2 ≤ A.card) (r h : ℕ) (hr : 1 ≤ r) (hrk : r ≤ A.card)
-    (hh : r + 2 ≤ h)
-    (hcard : (atLeastDistinctSumset h r A).card = h * (A.card - 1) - r * (r - 1) + 1)
-    (hsmall : h * (A.card - 1) - r * (r - 1) + 1 ≤ p - 2) :
-    (A : Set (ZMod p)).IsAPOfLength A.card
-
 /-- **Lev's lower bound for iterated sumsets.** Let $A$ be a finite set of integers with
 $k = |A| \ge 3$ elements, smallest element $\min A = 0$ and $\gcd(A) = 1$. For $n \ge 1$ let
 $nA = \{a_1 + \dots + a_n : a_1, \dots, a_n \in A\}$ be the $n$-fold sumset of $A$. Then for

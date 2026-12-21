@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/rook-theory/hit-number-zero-eq-sum.md"}], "id": "af_7627488907f04144452d59ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "RookTheory.hitNumber_zero_eq_sum"}}]}

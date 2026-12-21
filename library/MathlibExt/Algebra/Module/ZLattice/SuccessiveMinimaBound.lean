@@ -44,11 +44,6 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem firstMinimum_nonneg (L : Submodule ℤ E) : 0 ≤ firstMinimum L :=
   Real.sInf_nonneg (by rintro _ ⟨x, _, rfl⟩; exact norm_nonneg x)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The last minimum of a $\mathbb{Z}$-submodule is nonnegative. -/
-theorem lastMinimum_nonneg (L : Submodule ℤ E) : 0 ≤ lastMinimum L :=
-  Real.sInf_nonneg fun _ hr ↦ hr.1.le
-
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Every nonzero vector of $L$ has norm at least the first minimum $\lambda(L)$. -/
 theorem firstMinimum_le_norm {L : Submodule ℤ E} {x : E} (hx : x ∈ L) (hx0 : x ≠ 0) :
@@ -135,7 +130,7 @@ theorem firstMinimum_pow_mul_lastMinimum_le (L : Submodule ℤ E) [DiscreteTopol
   set Lam := lastMinimum L
   have hc0 : 0 < c := covolume_pos L volume
   have hlam0 : 0 ≤ lam := firstMinimum_nonneg L
-  have hLam0 : 0 ≤ Lam := lastMinimum_nonneg L
+  have hLam0 : 0 ≤ Lam := Real.sInf_nonneg fun _ hr ↦ hr.1.le
   rcases Nat.eq_zero_or_pos n with hn | hn
   · -- In dimension `0`, the empty family shows `Λ(L) ≤ vol(L)`.
     have hle : Lam ≤ c := by

@@ -21,8 +21,8 @@ On the disc $|z|<\rho$ the zeros of $1-G$ are isolated, and $F(z)=1/(1-G(z))$ is
 - [Factorisation on a single residue class](span-factorisation.md)
 - [Equality in the radial bound for a nonnegative series](radial-equality-nonnegative-series.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [Order of vanishing as a local factorisation](../../../../../Analysis/complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/analytic-order-eq-nat-cast.md)
-- [Order of a meromorphic function as a local factorisation](../../../../../Analysis/complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/meromorphic-order-eq-int-iff.md)
+- [Order of vanishing as a local factorisation](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/analytic-order-eq-nat-cast.md)
+- [Order of a meromorphic function as a local factorisation](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/meromorphic-order-eq-int-iff.md)
 
 ## Sources
 

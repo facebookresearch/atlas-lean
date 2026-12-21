@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/is-efxpositive-iff-is-efx-of-pos.md"}], "id": "af_facef550233170c2fbc651bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.isEFXPositive_iff_isEFX_of_pos"}}]}

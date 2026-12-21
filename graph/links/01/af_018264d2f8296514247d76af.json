@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md"}], "id": "af_018264d2f8296514247d76af", "object": [{"location": {"declaration": "Cslib.Decidability.computablePred_iff_partrec_charFun"}}]}
