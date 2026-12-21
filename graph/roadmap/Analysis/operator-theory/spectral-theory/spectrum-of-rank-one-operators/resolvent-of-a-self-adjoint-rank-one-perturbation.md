@@ -30,4 +30,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Problem 6.4, p. 160, for the rank-one perturbation $A+\alpha\langle\psi,\cdot\rangle\psi$, whose resolvent the book poses as an exercise; (2.69)–(2.71), p. 83, for the resolvent convention. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Problem 6.4, p. 160, for the rank-one perturbation $A+\alpha\langle\psi,\cdot\rangle\psi$, whose resolvent the book poses as an exercise; (2.69)–(2.71), p. 83, for the resolvent convention.
+
+- B. Simon, *Spectral analysis of rank one perturbations and applications*, CRM Proc. Lecture Notes 8 (1995), 109–149; author’s preprint mp_arc 94-91, §I.2, (I.12)–(I.15). The rank-one resolvent formula and its scalar denominator are given there with a nonnegative unperturbed operator.
+
+The extension to self-adjoint operators not bounded below and the exact test for the perturbed resolvent set at a point of the original resolvent set are derived here.
