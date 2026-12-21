@@ -33,8 +33,7 @@ def Preserves {X : Type*} [Fintype X] (f : X → Nat) (m : Nat) :=
 
 /-- **All exact replacement sizes are the positive multiples of one primitive denominator.**
 For a positive-total histogram on a finite signature type, that denominator is total
-mass divided by the gcd of all counts, including zeros. The primitive pool has count
-$f(x)/g$ at signature $x$, where $g$ is the gcd. Its integer multiples preserve the law.
+mass divided by the gcd of all counts, including zeros.
 The alphabet can encode a whole deterministic response table, not just a single verdict.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
