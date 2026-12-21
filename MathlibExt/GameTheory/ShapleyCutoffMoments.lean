@@ -12,7 +12,7 @@ public import MathlibExt.GameTheory.ShapleyValueAxioms
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
 
-/-! # Conditional veto credits at a uniform arrival cutoff -/
+/-! # Veto credits at a uniform cutoff -/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ShapleyCutoffMoments
