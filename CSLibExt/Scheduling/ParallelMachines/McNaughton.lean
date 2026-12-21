@@ -31,8 +31,10 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {n m : �
 /-- **Actual makespan of a finite schedule.** Take the largest finish time with zero
 included, so the empty schedule has makespan zero.
 
-Source: the finite-piece completion horizon for the wrap schedule of Thammawichai and
-Kerrigan, [Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: the finite-piece completion horizon for the wrap schedule of M. Thammawichai and E. C.
+Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor
+Systems*, arXiv:1606.02635v1 (2016), [Algorithm 1, pp.
+3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
 @[expose] def makespan (S : Finset (Piece n m K)) : K :=
   (insert 0 (S.image Piece.stop)).max' (insert_nonempty ..)
 
@@ -40,8 +42,9 @@ omit [IsStrictOrderedRing K] in
 /-- **A makespan bound is exactly a bound on all finish times and on zero.**
 The statement applies even if the finite collection is empty.
 
-Source: proved here for the timed-piece convention in Thammawichai and Kerrigan,
-[§III](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: proved here for the timed-piece convention in M. Thammawichai and E. C. Kerrigan,
+*Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [§III](https://arxiv.org/pdf/1606.02635v1#page=3). -/
 theorem makespan_le_iff (S : Finset (Piece n m K)) (T : K) :
     makespan S ≤ T ↔ 0 ≤ T ∧ ∀ s ∈ S, s.stop ≤ T := by
   simp [makespan,Finset.max'_le_iff]
@@ -50,8 +53,9 @@ omit [IsStrictOrderedRing K] in
 /-- **A legal plan is legal at its actual makespan.** Any slack after its final piece
 can be removed without changing service or feasibility.
 
-Source: derived here for the finite-piece model of Thammawichai and Kerrigan,
-[§III](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: derived here for the finite-piece model of M. Thammawichai and E. C. Kerrigan, *Feedback
+Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [§III](https://arxiv.org/pdf/1606.02635v1#page=3). -/
 theorem ValidAt.tighten {p : Fin n → K} {S : Finset (Piece n m K)} {T : K} (v : ValidAt p S T) :
     ValidAt p S (makespan S) := by
   obtain ⟨nonneg,last⟩ := (makespan_le_iff S _).mp le_rfl
@@ -63,8 +67,10 @@ This raw function does not validate either condition. Use `checked` for rational
 that may be invalid.
 
 Source: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1)
-(1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified), wrap rule as described in
-Thammawichai and Kerrigan, [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
+(1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified), wrap rule as described in M.
+Thammawichai and E. C. Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time Homogeneous
+Multiprocessor Systems*, arXiv:1606.02635v1 (2016), [Algorithm 1 and Fig.
+1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 @[expose] def solve (p : Fin n → K) (m : ℕ) : K × Finset (Piece n m K) :=
   let T := horizon p m; (T,wrap p m T)
 
@@ -84,7 +90,8 @@ and no job has more than two pieces. These statements include zero and empty wor
 
 Source: wrap algorithm of R. McNaughton, *Scheduling with Deadlines and Loss Functions*,
 Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified), described
-by Thammawichai and Kerrigan, [§III-B.2, Algorithm
+by M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time
+Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016), [§III-B.2, Algorithm
 1](https://arxiv.org/pdf/1606.02635v1#page=3); sharpness and split counts proved here. -/
 theorem solve_spec (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) (hm : 0 < m) :
     let (T,S) := solve p m
@@ -101,10 +108,12 @@ theorem solve_spec (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) (hm : 0 
 machines, a feasible preemptive schedule by `D` exists exactly when the computed horizon
 is at most `D`. Negative deadlines are excluded by feasibility, including for no jobs.
 
-Source: decision consequence proved here for McNaughton's construction as presented by
-Thammawichai and Kerrigan, [§III-B.2](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R.
-McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959),
-1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
+Source: decision consequence proved here for McNaughton's construction as presented by M.
+Thammawichai and E. C. Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time Homogeneous
+Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
+[§III-B.2](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling
+with Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1
+(not read; unverified). -/
 theorem deadline_iff (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (hm : 0 < m) (D : K) :
     (∃ S : Finset (Piece n m K), ValidAt p S D) ↔ horizon p m ≤ D := by
   constructor
@@ -118,10 +127,11 @@ theorem deadline_iff (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (hm : 0 < m) (D 
 processors or a negative workload, otherwise the exact rational horizon and positive
 pieces. Zero-length jobs on positive machine counts are valid, not an input error.
 
-Source: computed here from McNaughton's wrap rule, as described by Thammawichai and Kerrigan,
-[Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling
-with Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1
-(not read; unverified). -/
+Source: computed here from McNaughton's wrap rule, as described by M. Thammawichai and E. C.
+Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor
+Systems*, arXiv:1606.02635v1 (2016), [Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3).
+Reference: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science
+6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 @[expose] def checked (jobs : Vector ℚ n) (m : ℕ) : Option (ℚ × Finset (Piece n m ℚ)) :=
   let p := fun i : Fin n => jobs[i.val]
   if 0 < m ∧ ∀ i, 0 ≤ p i then some (solve p m) else none
@@ -129,8 +139,9 @@ with Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:
 /-- **Exact acceptance and output of the rational scheduler.** On acceptance the
 piece set and its claimed time are the same optimum certified by `solve_spec`.
 
-Source: validation here for the unit-speed wrap model of Thammawichai and Kerrigan,
-[§III](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: validation here for the unit-speed wrap model of M. Thammawichai and E. C. Kerrigan,
+*Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [§III](https://arxiv.org/pdf/1606.02635v1#page=3). -/
 theorem checked_iff (jobs : Vector ℚ n) (m : ℕ) (out : ℚ × Finset (Piece n m ℚ)) :
     checked jobs m = some out ↔ (0 < m ∧ ∀ i : Fin n, 0 ≤ jobs[i.val]) ∧
       solve (fun i : Fin n => jobs[i.val]) m = out := by

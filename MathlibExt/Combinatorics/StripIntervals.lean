@@ -34,8 +34,10 @@ variable {K ι : Type*}
 positive half-open intervals inside `[L,R)` has total length at most `R-L`, regardless
 of the order in which the intervals are indexed. Touching endpoints are permitted.
 
-Source: the processor and job nonoverlap constraints in Thammawichai and Kerrigan,
-[§III, Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3); the interval bound is proved here. -/
+Source: the processor and job nonoverlap constraints in M. Thammawichai and E. C. Kerrigan,
+*Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [§III, Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3); the
+interval bound is proved here. -/
 theorem sum_lengths_le [AddCommGroup K] [LinearOrder K] [IsOrderedAddMonoid K]
     (S : Finset ι) (a b : ι → K) {L R : K} (hr : L ≤ R)
     (bounds : ∀ i ∈ S, L ≤ a i ∧ a i < b i ∧ b i ≤ R)
@@ -63,10 +65,12 @@ variable [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- **Local coordinate in a strip.** Subtract the left boundary and clamp to the interval
 from zero to `T`. A job lying outside the strip has two identical clipped endpoints.
 
-Source: scaled strip coordinates for McNaughton's wraparound construction, illustrated in
-Thammawichai and Kerrigan, [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4).
-Reference: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science
-6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
+Source: scaled strip coordinates for McNaughton's wraparound construction, illustrated in M.
+Thammawichai and E. C. Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time Homogeneous
+Multiprocessor Systems*, arXiv:1606.02635v1 (2016), [Algorithm 1 and Fig.
+1](https://arxiv.org/pdf/1606.02635v1#page=4). Reference: R. McNaughton, *Scheduling with
+Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
+read; unverified). -/
 @[expose] def clip (T x : K) (j : ℕ) := max 0 (min T (x - (j : K)*T))
 
 private theorem credit (T x : K) (j : ℕ) (h : 0 ≤ T) :
@@ -85,8 +89,9 @@ private theorem credit (T x : K) (j : ℕ) (h : 0 ≤ T) :
 of all local coordinates equals the original coordinate. Subtracting this identity for
 a job's start and finish recovers its exact processing requirement.
 
-Source: proved here for the strip construction of Thammawichai and Kerrigan,
-[Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: proved here for the strip construction of M. Thammawichai and E. C. Kerrigan, *Feedback
+Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
 theorem sum_clip (m : ℕ) (T x : K) (h : 0 ≤ T) (lo : 0 ≤ x) (hi : x ≤ (m : K) * T) :
     ∑ j ∈ range m, clip T x j = x := by
   have all (n : ℕ) : ∑ j ∈ range n, clip T x j = min x ((n:K)*T) := by

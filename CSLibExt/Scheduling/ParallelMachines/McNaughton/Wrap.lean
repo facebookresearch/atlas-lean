@@ -31,14 +31,16 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {n m : �
 /-- **Beginning of a job on the unwrapped strip.** Sum the processing times of the
 strictly preceding indices. Equal lengths still refer to distinct jobs.
 
-Source: consecutive alignment of tasks in Thammawichai and Kerrigan,
-[Algorithm 1, Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
+Source: consecutive alignment of tasks in M. Thammawichai and E. C. Kerrigan, *Feedback
+Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [Algorithm 1, Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 def offset (p : Fin n → K) (i : Fin n) : K := ∑ k ∈ Iio i, p k
 
 /-- **Earlier jobs finish before later jobs start on the strip.** Idling and parallel
 execution are introduced neither by equal processing times nor by zero-length jobs.
 
-Source: alignment used by Thammawichai and Kerrigan,
+Source: alignment used by M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling for
+Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
 [Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3); the inequality is proved here. -/
 theorem offset_bounds (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (i : Fin n) :
     0 ≤ offset p i ∧ offset p i + p i ≤ ∑ k, p k ∧ ∀ j, i < j → offset p i + p i ≤ offset p j := by
@@ -54,10 +56,11 @@ theorem offset_bounds (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (i : Fin n) :
 /-- **Clipped job-machine interval.** The local endpoints are the job's strip endpoints
 clipped to that processor's row. A zero-length result is not an execution piece.
 
-Source: McNaughton's wraparound rule; Thammawichai and Kerrigan, [§III, Algorithm 1, pp.
-3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
-Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
-read; unverified). -/
+Source: McNaughton's wraparound rule; M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling
+for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
+[§III, Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R.
+McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959),
+1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 def portion (p : Fin n → K) (T : K) (i : Fin n) (j : Fin m) : Piece n m K :=
   ⟨i,j,clip T (offset p i) j.val,clip T (offset p i + p i) j.val⟩
 
@@ -67,8 +70,9 @@ the output therefore needs no subsequent machine assignment. This does not valid
 width: if a job exceeds `T`, its pieces can run simultaneously on different processors.
 
 Source: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1)
-(1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified); Thammawichai and Kerrigan,
-[Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
+(1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified); M. Thammawichai and E. C. Kerrigan,
+*Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 def wrap (p : Fin n → K) (m : ℕ) (T : K) : Finset (Piece n m K) :=
   (univ.image (fun ij : Fin n × Fin m => portion p T ij.1 ij.2)).filter (fun s => s.start < s.stop)
 
@@ -88,7 +92,8 @@ private theorem monotone_clip (T : K) (j : ℕ) : Monotone (fun x => clip T x j)
 one row width the end of its portion on any later row is at or before its start on the
 earlier row. This inequality also holds for clipped portions of zero length.
 
-Source: wraparound of a split task in Thammawichai and Kerrigan,
+Source: wraparound of a split task in M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling
+for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
 [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 theorem portion_backwards {p : Fin n → K} {T : K} (h : 0 ≤ T) (bound : ∀ i, p i ≤ T)
     {i : Fin n} {j k : Fin m} (lt : j < k) : (portion p T i k).stop ≤ (portion p T i j).start := by
@@ -130,10 +135,11 @@ private theorem supplied (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (T : K) (non
 inside the horizon; neither machines nor jobs overlap themselves; the total time supplied
 to each job is its original duration. Zero work is represented by no pieces.
 
-Source: McNaughton's wraparound construction in Thammawichai and Kerrigan, [Algorithm 1, pp.
-3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
-Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
-read; unverified). -/
+Source: McNaughton's wraparound construction in M. Thammawichai and E. C. Kerrigan, *Feedback
+Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3).
+Reference: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science
+6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 theorem wrap_valid (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) (T : K) (h : 0 ≤ T)
     (one : ∀ i, p i ≤ T) (all : (∑ i, p i) ≤ (m : K) * T) : ValidAt p (wrap p m T) T := by
   refine ⟨h,?_,?_,supplied p pos T h all⟩

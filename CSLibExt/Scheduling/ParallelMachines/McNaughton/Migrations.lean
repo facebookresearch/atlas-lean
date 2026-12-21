@@ -31,7 +31,8 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {n m : �
 /-- **Processors actually used by a job in the wrapped output.** Count only positive
 intersections, excluding a job that ends exactly at the next row's start.
 
-Source: migrating tasks in Thammawichai and Kerrigan,
+Source: migrating tasks in M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling for
+Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
 [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 @[expose] def machines (p : Fin n → K) (m : ℕ) (T : K) (i : Fin n) :=
   univ.filter fun j : Fin m => (portion p T i j).start < (portion p T i j).stop
@@ -40,10 +41,11 @@ omit [IsStrictOrderedRing K] in
 /-- **Positive pieces and used machines correspond one to one.** Each used machine
 supplies a single timed piece to this job, not a list of independently counted fragments.
 
-Source: proved here for McNaughton's wrap construction in Thammawichai and Kerrigan, [Algorithm
-1](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
-Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
-read; unverified). -/
+Source: proved here for McNaughton's wrap construction in M. Thammawichai and E. C. Kerrigan,
+*Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3). Reference:
+R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959),
+1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 theorem job_pieces (p : Fin n → K) (m : ℕ) (T : K) (i : Fin n) :
     (wrap p m T).filter (fun s => s.job = i) = (machines p m T i).image (portion p T i) := by
   ext s; simp only [wrap,machines,mem_filter,mem_image,mem_univ,true_and,Prod.exists]
@@ -78,7 +80,8 @@ one row wide, the two occupied processors of a split job
 have consecutive indices. The piece in the higher-numbered row finishes no later than
 the lower-numbered row's piece starts, so a job never executes in parallel with itself.
 
-Source: the boundary construction in Thammawichai and Kerrigan,
+Source: the boundary construction in M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling
+for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
 [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4); proved here. -/
 theorem migration_order {p : Fin n → K} {T : K} (h : 0 ≤ T) (one : ∀ i, p i ≤ T) {i : Fin n}
     {a b : Fin m} (ma : a ∈ machines p m T i) (mb : b ∈ machines p m T i) (lt : a < b) :
@@ -90,10 +93,11 @@ theorem migration_order {p : Fin n → K} {T : K} (h : 0 ≤ T) (one : ∀ i, p 
 length at most `T`, a job occupies at most two adjacent rows. An exact boundary hit does
 not add a piece.
 
-Source: McNaughton's construction in Thammawichai and Kerrigan, [Algorithm 1 and Fig.
-1](https://arxiv.org/pdf/1606.02635v1#page=4); bound proved here. Reference: R. McNaughton,
-*Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12,
-doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
+Source: McNaughton's construction in M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling
+for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
+[Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4); bound proved here.
+Reference: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science
+6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 theorem pieces_le_two (p : Fin n → K) (m : ℕ) {T : K} (h : 0 ≤ T) (one : ∀ i, p i ≤ T)
     (i : Fin n) : ((wrap p m T).filter (fun s => s.job = i)).card ≤ 2 := by
   rw [job_pieces]; apply card_image_le.trans
@@ -113,7 +117,8 @@ schedule can split a job on just one machine. In the wrapped output each job has
 one piece per machine, so there splitting is equivalent to migration. Merely ending at a
 row boundary does not produce an extra piece.
 
-Source: migrating-task convention in Thammawichai and Kerrigan,
+Source: migrating-task convention in M. Thammawichai and E. C. Kerrigan, *Feedback Scheduling
+for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*, arXiv:1606.02635v1 (2016),
 [§III-B.2, Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 @[expose] def splitJobs (S : Finset (Piece n m K)) :=
   univ.filter fun i : Fin n => 1 < (S.filter (fun s => s.job = i)).card
@@ -121,10 +126,12 @@ Source: migrating-task convention in Thammawichai and Kerrigan,
 /-- **At most `m-1` jobs are split.** Inject each split job into the internal row boundary
 strictly inside its strip interval. No two original jobs contain the same boundary.
 
-Source: bound derived here from McNaughton's strip construction as described by Thammawichai and
-Kerrigan, [Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R.
-McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959),
-1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
+Source: bound derived here from McNaughton's strip construction as described by M. Thammawichai
+and E. C. Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time Homogeneous
+Multiprocessor Systems*, arXiv:1606.02635v1 (2016), [Algorithm 1, pp.
+3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
+Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
+read; unverified). -/
 theorem splits_le (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) {T : K} (h : 0 ≤ T) :
     (splitJobs (wrap p m T)).card ≤ m-1 := by
   classical
@@ -158,8 +165,9 @@ theorem splits_le (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) {T : K} (
 piece, a migrating job at most two. Thus even if many jobs have duration zero the full
 schedule needs at most `n + (m-1)` positive execution intervals.
 
-Source: counted here from the boundary splits in Thammawichai and Kerrigan,
-[Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: counted here from the boundary splits in M. Thammawichai and E. C. Kerrigan, *Feedback
+Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor Systems*,
+arXiv:1606.02635v1 (2016), [Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
 theorem pieces_le (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) {T : K} (h : 0 ≤ T)
     (one : ∀ i, p i ≤ T) : (wrap p m T).card ≤ n + (m-1) := by
   let S := wrap p m T
@@ -184,8 +192,9 @@ the deadline, at most `m` can be left unsplit by *any* feasible piece schedule: 
 single positive intervals all contain the horizon midpoint. This gives an obstruction
 to solving the problem by nonpreemptive bin packing.
 
-Source: derived here from the no-simultaneous-execution model in Thammawichai and Kerrigan,
-[§III, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: derived here from the no-simultaneous-execution model in M. Thammawichai and E. C.
+Kerrigan, *Feedback Scheduling for Energy-Efficient Real-Time Homogeneous Multiprocessor
+Systems*, arXiv:1606.02635v1 (2016), [§III, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
 theorem long_unsplit_le {p : Fin n → K} {S : Finset (Piece n m K)} {T : K} (v : ValidAt p S T) :
     (univ.filter (fun i : Fin n => T/2 < p i ∧ i ∉ splitJobs S)).card ≤ m := by
   classical
