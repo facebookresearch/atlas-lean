@@ -1,6 +1,10 @@
 # Stable Hash Tables, Iceberg Hashing and Tiny Pointers
 
-- [Information-theoretic space bound and redundancy of a dictionary](information-theoretic-space-and-redundancy.md)
+- [Information-theoretic space bound of a dictionary](information-theoretic-space-and-redundancy.md)
+- [Redundancy of a dictionary](redundancy.md)
+- [Succinct dictionaries](is-succinct.md)
+- [Information-theoretic lower bound for dictionaries](info-bound-le.md)
+- [Information-theoretic space bound for a polynomial universe](is-big-o-info-bound-sub-of-card-eq-rpow.md)
 - [Table](table.md)
 - [At](at.md)
 - [Key Count](key-count.md)
