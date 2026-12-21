@@ -41,7 +41,7 @@ $(\det G) = (\mathrm{disc}_{B/A}(b))^r \cdot (N_{B/A}(\det H))$ as ideals of $A$
 
 Source: Brian Conrad, Math 248A, *Transitivity of discriminants*, pp. 1–2,
 <https://math.stanford.edu/~conrad/248APage/handouts/transdisc.pdf> (stated there for
-symmetric forms on modules of positive rank; the general case is derived here). -/
+symmetric forms on modules of positive rank). -/
 public theorem trace_transferred_discriminant {A B M ι κ : Type*} [CommRing A] [CommRing B]
     [Algebra A B] [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
     [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
