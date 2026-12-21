@@ -26,11 +26,7 @@ Remove the origin from a real normed vector space and prescribe every surviving 
 endpoint. There is no surviving bend visible by unobstructed straight segments from all those
 endpoints, even though there is just one obstacle.
 
-Source: Derived here to distinguish simultaneous from pointwise avoidance in connection with
-O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
-p. 80. -/
+Source: Derived here to distinguish simultaneous from pointwise avoidance. -/
 theorem no_universal : bends ({0}ᶜ : Set E) (fun _ : Unit => ({0} : AffineSubspace ℝ E)) = ∅ := by
   apply eq_empty_iff_forall_notMem.mpr; intro z h
   obtain ⟨outside, visible⟩ := mem_bends.mp h
@@ -44,10 +40,7 @@ In a finite-dimensional strictly convex real normed space of dimension at least 
 infimum of two-segment lengths from $x\ne0$ to $-x$ in the complement of the origin is their
 ordinary distance, but no admissible bend realizes it.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
-p. 80. -/
+Source: Derived here. -/
 theorem puncture_infimum [FiniteDimensional ℝ E] [StrictConvexSpace ℝ E] (dim : 2 ≤ finrank ℝ E)
     {x : E} (hx : x ≠ 0) :
     IsGLB (costs {0}ᶜ x (-x)) (dist x (-x)) ∧ dist x (-x) ∉ costs {0}ᶜ x (-x) := by

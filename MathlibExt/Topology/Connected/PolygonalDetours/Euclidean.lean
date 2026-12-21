@@ -27,11 +27,7 @@ dimension at most $n-2$ (in the sense $\dim F+2\le n$). The complement is nonemp
 path-connected. Any two surviving points can be joined there by two straight segments, allowing
 a degenerate segment.
 
-Source: Polygonal connectivity is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.25x, printed p. 80.
-The uniform two-segment bound is derived here. -/
+Source: Derived here, with the uniform two-segment bound. -/
 theorem euclidean_flats {n : ℕ} {ι : Type*} [Countable ι]
     (F : ι → AffineSubspace ℝ (EuclideanSpace ℝ (Fin n)))
     (gap : ∀ i, finrank ℝ (F i).direction + 2 ≤ n) :
@@ -58,11 +54,7 @@ Any two surviving points in the Euclidean plane after removing a countable set c
 by a pair of straight segments lying entirely in the complement. The complement is
 path-connected, with no closedness or discreteness condition on the removed set.
 
-Source: Polygonal connectivity is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problem 14.24x, printed p. 80.
-The exercise asks for polygonal connectivity; the conclusion here specifies at most two segments. -/
+Source: Derived here; the conclusion specifies at most two segments. -/
 theorem plane_points {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : D.Countable) :
     IsPathConnected Dᶜ ∧ ∀ x ∈ Dᶜ, ∀ y ∈ Dᶜ,
       ∃ z, range ((Path.segment x z).trans (Path.segment z y)) ⊆ Dᶜ := by

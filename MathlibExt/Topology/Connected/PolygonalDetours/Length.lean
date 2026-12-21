@@ -45,10 +45,7 @@ $x,z,y$ avoids all flats and has sum of segment lengths less than $d(x,y)+\varep
 The same bend sees every member of any prescribed countable set of surviving endpoints by an
 unobstructed segment. Only the endpoints in the convex domain are promised segments inside it.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
-p. 80. -/
+Source: Derived here. -/
 theorem short_detour (F : ι → AffineSubspace ℝ E) {P Ω : Set E} (small : P.Countable)
     (gap : ∀ i, finrank ℝ (F i).direction + 2 ≤ finrank ℝ E) (safe : ∀ p ∈ P, ∀ i, p ∉ F i)
     (op : IsOpen Ω) (conv : Convex ℝ Ω) {x y : E} (hx : x ∈ Ω \ ⋃ i, (F i : Set E))

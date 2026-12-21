@@ -34,10 +34,7 @@ remove countably many affine flats of codimension at least two. The greatest low
 the sums of the segment lengths of all two-segment paths within the remainder is the ambient
 distance between the endpoints.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
-p. 80. -/
+Source: Derived here. -/
 theorem cost_glb [FiniteDimensional ℝ E] [Countable ι] (F : ι → AffineSubspace ℝ E)
     (gap : ∀ i, finrank ℝ (F i).direction + 2 ≤ finrank ℝ E) {Ω : Set E} (op : IsOpen Ω)
     (cv : Convex ℝ Ω) {x y : E} (hx : x ∈ Ω \ ⋃ i, (F i : Set E))
@@ -65,11 +62,7 @@ For any subset of a real strictly convex normed space, the ordinary distance bet
 is realized as the length of a two-segment path staying in the subset if and only if the full
 straight segment between the two points lies in the subset.
 
-Source: Derived here for the detours in connection with O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §14, Problems 14.24x–14.25x, printed
-p. 80. -/
+Source: Derived here for the detours. -/
 theorem attained_iff [StrictConvexSpace ℝ E] (Ω : Set E) (x y : E) :
     dist x y ∈ costs Ω x y ↔ segment ℝ x y ⊆ Ω := by
   constructor
