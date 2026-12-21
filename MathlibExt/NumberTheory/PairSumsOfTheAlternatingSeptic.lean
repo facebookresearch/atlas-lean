@@ -1826,7 +1826,7 @@ private lemma irr : Irreducible (resolvent (X : ℚ[X])) := by
 private abbrev septic {K : Type*} [Ring K] (x : K) :=
   x ^ 7 - 56 * x + 48
 
-private lemma relation {K : Type*} [Field K] [CharZero K] (x y : K) (N : x ≠ y)
+private lemma relation {K : Type*} [Field K] (x y : K) (N : x ≠ y)
     (X : septic x = 0) (Y : septic y = 0) : resolvent (x + y) = 0 := by
   dsimp only [septic] at X Y
   have div :
