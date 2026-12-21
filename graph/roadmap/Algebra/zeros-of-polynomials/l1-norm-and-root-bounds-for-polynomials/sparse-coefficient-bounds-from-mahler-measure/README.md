@@ -2,7 +2,7 @@
 
 When only a few exponents are listed, a coefficient bound need not grow with the gaps between them. Akhtari and Vaaler index the bound by the position of the term in the list.
 
-- [Bounding a coefficient by its position among the listed powers](sparse-mahler-coefficient-induction.md)
+- [Bounding a coefficient by its position among the listed powers](coefficient-bound-by-position.md)
 
 The classical degree bound uses $\binom{d}{r}$ for the coefficient of $X^r$ in degree $d$. Akhtari and Vaaler credit Dobrowolski and Smyth with an earlier estimate in terms of the number of monomials.
 
