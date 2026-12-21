@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.TensorWalkExpansion
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -117,8 +118,20 @@ on observables by rows averaging future values; using row distributions instead 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33, pp. 107–109. The bound is singular contraction, not a directed eigenvalue
 bound. -/
-@[expose] def Bound (P : Matrix I I ℝ) (a : ℝ) := 0 ≤ a ∧
-  ∀ x : I → ℝ, ∑ i, x i = 0 → energy (P *ᵥ x) ≤ a ^ 2 * energy x
+@[expose] def Bound (P : Matrix I I ℝ) (a : ℝ) := 0 ≤ a ∧ SpectralExpander.IsSpectralBound P a
+
+omit [Fintype J] [DecidableEq I] [DecidableEq J] in
+/-- **The squared counting norm is the self dot product.** For every real vector `x` on a finite
+set, `energy x = x ⬝ᵥ x`. -/
+theorem energy_eq_dotProduct (x : I → ℝ) : energy x = x ⬝ᵥ x := by
+  simp [energy, dotProduct, sq]
+
+omit [Fintype J] [DecidableEq I] [DecidableEq J] in
+/-- **`Bound` in terms of the squared counting norm.** `Bound P a` holds exactly when `0 ≤ a`
+and `energy (P *ᵥ x) ≤ a ^ 2 * energy x` for every real `x` whose coordinates sum to zero. -/
+theorem bound_iff {P : Matrix I I ℝ} {a : ℝ} : Bound P a ↔
+    0 ≤ a ∧ ∀ x : I → ℝ, ∑ i, x i = 0 → energy (P *ᵥ x) ≤ a ^ 2 * energy x := by
+  simp only [Bound, SpectralExpander.IsSpectralBound, energy_eq_dotProduct]
 
 private abbrev right (Q : Matrix J J ℝ) (x : I × J → ℝ) := fun p : I × J ↦
   (Q *ᵥ fun j ↦ x (p.1, j)) p.2
@@ -150,8 +163,8 @@ private lemma mixed_once (P : Matrix I I ℝ) (Q : Matrix J J ℝ) (hP : DS P) (
     Mixed ((P ⊗ₖ Q) *ᵥ x) ∧ energy ((P ⊗ₖ Q) *ᵥ x) ≤ (a * b) ^ 2 * energy x := by
   rw [action]; let y := right Q x
   have hy := right_pres Q hQ x h
-  have eQ := sum_le_sum (s := univ) fun i _ ↦ hb.2 (fun j ↦ x (i, j)) (h.1 i)
-  have eP := sum_le_sum (s := univ) fun j _ ↦ ha.2 (fun i ↦ y (i, j)) (hy.2 j)
+  have eQ := sum_le_sum (s := univ) fun i _ ↦ (bound_iff.mp hb).2 (fun j ↦ x (i, j)) (h.1 i)
+  have eP := sum_le_sum (s := univ) fun j _ ↦ (bound_iff.mp ha).2 (fun i ↦ y (i, j)) (hy.2 j)
   have norm (f : I × J → ℝ) : energy f = ∑ j, ∑ i, f (i, j) ^ 2 := by
     rw [energy, Fintype.sum_prod_type, sum_comm]
   have h1 : energy y ≤ b ^ 2 * energy x := by
@@ -192,13 +205,13 @@ private lemma lifts (P : Matrix I I ℝ) (Q : Matrix J J ℝ) (hP : DS P) (hQ : 
 
 private lemma powered (P : Matrix I I ℝ) (hP : DS P) {a : ℝ} (ha : Bound P a) (t : ℕ) :
     Bound (P ^ t) (a ^ t) := by
-  refine ⟨pow_nonneg ha.1 _, fun x hx ↦ ?_⟩
+  refine bound_iff.mpr ⟨pow_nonneg ha.1 _, fun x hx ↦ ?_⟩
   induction t with
   | zero => simp
   | succ t ih =>
     rw [pow_succ', ← mulVec_mulVec]
     have d := (doublyStochastic ℝ I).pow_mem hP t
-    have h := ha.2 _ ((sum_mulVec_of_mem_doublyStochastic d).trans hx)
+    have h := (bound_iff.mp ha).2 _ ((sum_mulVec_of_mem_doublyStochastic d).trans hx)
     convert h.trans (mul_le_mul_of_nonneg_left ih (sq_nonneg a)) using 1; rw [pow_succ]; ring
 
 /-- **Three separate rates for an arbitrary centered observable.**
@@ -234,9 +247,9 @@ theorem sector_rates [Nonempty I] [Nonempty J] (P : Matrix I I ℝ) (Q : Matrix 
   change energy (M *ᵥ x) ≤ _
   rw [es, norm_split (P ^ t *ᵥ r) (Q ^ t *ᵥ c) (M *ᵥ h)
     ((sum_mulVec_of_mem_doublyStochastic hq).trans hc) hm']
-  have one := mul_le_mul_of_nonneg_left ((powered P hP ha t).2 r hr)
+  have one := mul_le_mul_of_nonneg_left ((bound_iff.mp (powered P hP ha t)).2 r hr)
     (Nat.cast_nonneg (Fintype.card J))
-  have two := mul_le_mul_of_nonneg_left ((powered Q hQ hb t).2 c hc)
+  have two := mul_le_mul_of_nonneg_left ((bound_iff.mp (powered Q hQ hb t)).2 c hc)
     (Nat.cast_nonneg (Fintype.card I))
   exact (add_le_add (add_le_add one two) hi).trans_eq (by simp [r, c, h, parts, mul_assoc])
 
@@ -255,13 +268,13 @@ private lemma least {P : Matrix I I ℝ} (existsB : ∃ c, Bound P c) :
   have lower : BddBelow S := ⟨0, fun _ h ↦ h.1⟩
   have cl : IsClosed S := by
     have eq : S = Set.Ici 0 ∩ ⋂ x : I → ℝ, ⋂ (_ : ∑ i, x i = 0),
-        {a : ℝ | energy (P *ᵥ x) ≤ a ^ 2 * energy x} := by ext; simp [S, Bound]
+        {a : ℝ | energy (P *ᵥ x) ≤ a ^ 2 * energy x} := by ext; simp [S, bound_iff]
     rw [eq]; exact isClosed_Ici.inter (isClosed_iInter fun x ↦ isClosed_iInter fun _ ↦
       isClosed_le continuous_const (by fun_prop))
   exact ⟨cl.csInf_mem existsB lower, fun c hc ↦ csInf_le lower hc⟩
 
 private lemma unit_bound (P : Matrix I I ℝ) (hp : DS P) : Bound P 1 := by
-  refine ⟨zero_le_one, fun x _ ↦ ?_⟩
+  refine bound_iff.mpr ⟨zero_le_one, fun x _ ↦ ?_⟩
   have jensen (i : I) : ((P *ᵥ x) i) ^ 2 ≤ ∑ j, P i j * (x j) ^ 2 := by
     let m := (P *ᵥ x) i
     have h := sum_nonneg (s := univ) fun j _ ↦ mul_nonneg (hp.1 i j) (sq_nonneg (x j - m))
@@ -283,42 +296,13 @@ concerns the two optimal parameters, using lifts. -/
 theorem sharp_factor [Nonempty I] [Nonempty J] (P : Matrix I I ℝ) (Q : Matrix J J ℝ)
     (hP : P ∈ doublyStochastic ℝ I) (hQ : Q ∈ doublyStochastic ℝ J) :
     factor (P ⊗ₖ Q) = max (factor P) (factor Q) := by
-  -- Each lower bound comes from lifting a one-coordinate observable.
-  let a := factor P; let b := factor Q; let m := max a b
+  -- Both inequalities are `tensor_walk_expansion`; `least` adds that the infima are attained.
+  obtain ⟨-, up, down⟩ := SpectralExpander.tensor_walk_expansion P Q hP hQ
   have hp := least ⟨1, unit_bound P hP⟩; have hq := least ⟨1, unit_bound Q hQ⟩
-  have ha : Bound P a := hp.1; have hb : Bound Q b := hq.1
-  have hb1 : b ≤ 1 := hq.2 (unit_bound Q hQ)
-  have hm : 0 ≤ m := ha.1.trans (le_max_left ..)
-  have upper : Bound (P ⊗ₖ Q) m := by
-    refine ⟨hm, fun x hx ↦ ?_⟩; obtain ⟨_, _, _, _, e⟩ := decomposition x hx
-    have h := sector_rates P Q hP hQ ha hb 1 x hx
-    simp only [pow_one, mul_one] at h
-    apply h.trans; rw [e]
-    let r := (parts x).1; let c := (parts x).2.1; let z := (parts x).2.2
-    have pa := pow_le_pow_left₀ ha.1 (show a ≤ m from le_max_left ..) 2
-    have pb := pow_le_pow_left₀ hb.1 (show b ≤ m from le_max_right ..) 2
-    have pab := pow_le_pow_left₀ (mul_nonneg ha.1 hb.1)
-      ((mul_le_of_le_one_right ha.1 hb1).trans (show a ≤ m from le_max_left ..)) 2
-    have hr := mul_le_mul_of_nonneg_right pa (mul_nonneg (Nat.cast_nonneg (Fintype.card J)) (en r))
-    have hc := mul_le_mul_of_nonneg_right pb (mul_nonneg (Nat.cast_nonneg (Fintype.card I)) (en c))
-    have hz := mul_le_mul_of_nonneg_right pab (en z)
-    change _ * energy r + _ * energy c + _ * energy z ≤
-      m ^ 2 * (_ * energy r + _ * energy c + energy z)
-    linarith only [hr, hc, hz]
-  have hj := least ⟨m, upper⟩
-  apply le_antisymm (hj.2 upper); apply max_le
-  · apply hp.2; refine ⟨hj.1.1, fun r hr ↦ ?_⟩
-    have hs : ∑ p : I × J, lift₁ r p = 0 := by simp [lift₁, Fintype.sum_prod_type, ← mul_sum, hr]
-    have h := hj.1.2 (lift₁ r) hs; rw [(lifts P Q hP hQ r 0).1] at h
-    simp only [energy, lift₁, Fintype.sum_prod_type, sum_const, card_univ,
-      nsmul_eq_mul, ← mul_sum] at h
-    apply (mul_le_mul_iff_right₀ (by positivity : 0 < (Fintype.card J : ℝ))).mp
-    unfold energy; linarith only [h]
-  · apply hq.2; refine ⟨hj.1.1, fun c hc ↦ ?_⟩
-    have hs : ∑ p : I × J, lift₂ c p = 0 := by simp [lift₂, Fintype.sum_prod_type, hc]
-    have h := hj.1.2 (lift₂ c) hs; rw [(lifts P Q hP hQ 0 c).2] at h
-    simp only [energy, lift₂, Fintype.sum_prod_type, sum_const, card_univ, nsmul_eq_mul] at h
-    apply (mul_le_mul_iff_right₀ (by positivity : 0 < (Fintype.card I : ℝ))).mp
-    unfold energy; linarith only [h]
+  have upper : Bound (P ⊗ₖ Q) (max (factor P) (factor Q)) :=
+    ⟨hp.1.1.trans (le_max_left ..), up _ _ hp.1.1 hq.1.1 hp.1.2 hq.1.2⟩
+  have hj := least ⟨_, upper⟩
+  exact le_antisymm (hj.2 upper)
+    (max_le (hp.2 ⟨hj.1.1, (down _ hj.1.2).1⟩) (hq.2 ⟨hj.1.1, (down _ hj.1.2).2⟩))
 
 end MathlibExt.Combinatorics.TensorInteraction
