@@ -227,7 +227,7 @@ private theorem path_in_join [Finite E] {T : Finset V} {J : Finset E} (hj : IsTJ
       ext b; simp only [mem_inter, mem_singleton]
       exact ⟨fun ⟨hs, ht⟩ ↦ by_contra fun hn ↦ h b ht hn hs, fun e ↦ e ▸ ⟨hasa, ha⟩⟩
     have oddCut : IsTOdd T S := by simp [IsTOdd, single]
-    have H := (tJoin_mem_dominant M T (hj ▸ even_card_oddDegreeVertices N) J.val hj).1 S oddCut
+    have H := (tJoin_mem_dominant M T J.val hj).1 S oddCut
     have miss (e : E) (he : e ∈ J.val) : M.ends e ∉ ConstrainedForest.cutEdges M.underlying S := by
       rintro hcut
       obtain ⟨_, x, hx, y, hy, hexy⟩ := mem_filter.mp hcut
