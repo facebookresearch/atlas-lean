@@ -48,4 +48,4 @@ A good expansion links:
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=369), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §§13.1.1–13.1.3, (13.1.1)–(13.1.6), printed pp. 359–361, for the Robin boundary form; Ivrii writes the boundary condition with an inward normal.
 
-The main result is derived here.
+- F. Della Pietra, N. Gavitone and H. Kovařík, *Optimizing the first eigenvalue of some quasilinear operators with respect to boundary conditions*, ESAIM Control Optim. Calc. Var. 23 (2017), 1381–1395, Theorem 3.1 and Remark 3.1, pp. 6–7 of arXiv:1511.03596v1. Among nonnegative Robin coefficients of fixed positive integral, the maximizer is unique; on a ball it is constant. The extension to sign-changing coefficients or nonpositive mean and the explicit level and root equations are derived here.
