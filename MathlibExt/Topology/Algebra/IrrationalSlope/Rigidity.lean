@@ -42,11 +42,7 @@ If $H$ is dense in the additive real line, with its subspace topology, an additi
 $H\to\mathbb R$ is continuous exactly when it is multiplication by a unique real scalar.
 Neither the source nor the image is assumed closed.
 
-Source: Derived here for the counterexample requested in the direct-product problem posed as
-an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
-The scalar classification is not part of the exercise. -/
+Source: Derived here, as a counterexample about internal direct products. -/
 theorem scalar_iff {H : AddSubgroup ℝ} (hd : Dense (H : Set ℝ)) (f : H →+ ℝ) :
     Continuous f ↔ ∃! c : ℝ, ∀ x : H, f x = c*x.val := by
   constructor

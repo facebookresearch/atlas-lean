@@ -32,11 +32,7 @@ For any fixed irrational $b$, only countably many irrational $a$ give topologica
 $H_a$ isomorphic to $H_b$. All of the $H_a$ are nevertheless isomorphic as abstract additive
 groups. This concerns group isomorphisms, not arbitrary homeomorphisms of the underlying spaces.
 
-Source: Derived here for the direct-product problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
--/
+Source: Derived here. -/
 theorem countable_class {b : ℝ} (hb : Irrational b) : (isomorphs b).Countable ∧
     ∀ a, Irrational a → Nonempty (groupAt a ≃+ groupAt b) := by
   let F (s : (ℤ × ℤ) × (ℤ × ℤ)) : ℝ := (s.2.1+s.2.2*b)/(s.1.1+s.1.2*b)
@@ -48,11 +44,7 @@ theorem countable_class {b : ℝ} (hb : Irrational b) : (isomorphs b).Countable 
 Given countably many irrational slopes, every nonempty open real interval contains an irrational
 slope whose additive subgroup is not isomorphic, as a topological group, to any listed subgroup.
 
-Source: Derived here for the direct-product problem posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
--/
+Source: Derived here. -/
 theorem avoid_types {ι : Type*} [Countable ι] (b : ι → ℝ) (hb : ∀ i, Irrational (b i)) :
     Dense {a : ℝ | Irrational a ∧ ∀ i,
       IsEmpty (ContinuousAddEquiv (groupAt a) (groupAt (b i)))} := by

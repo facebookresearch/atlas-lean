@@ -29,11 +29,7 @@ lemma expand {A : Type*} [AddCommGroup A] {a : ℝ} (ha : Irrational a) (f : gro
 Let $a$ be irrational and let $f:\mathbb Z+a\mathbb Z\to\mathbb R$ be additive, with the
 real subspace topology on its domain. Then $f$ is continuous exactly when $f(a)=af(1)$.
 
-Source: Derived here for the counterexample requested in the direct-product problem posed as
-an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
--/
+Source: Derived here, as a counterexample about internal direct products. -/
 theorem generator_test {a : ℝ} (ha : Irrational a) (f : groupAt a →+ ℝ) :
     Continuous f ↔ f (coordinates ha (0,1)) = f (coordinates ha (1,0))*a := by
   constructor
@@ -65,11 +61,7 @@ lemma second_read {a : ℝ} (ha : Irrational a) (i j : ℤ) : second ha (coordin
 On $H_a=\mathbb Z+a\mathbb Z$ for irrational $a$, both maps $m+na\mapsto m$ and
 $m+na\mapsto n$ to the discrete integers fail to be continuous.
 
-Source: Derived here for the counterexample requested in the direct-product problem posed as
-an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
--/
+Source: Derived here, as a counterexample about internal direct products. -/
 theorem discontinuous_coefficients {a : ℝ} (ha : Irrational a) :
     ¬ Continuous (first ha) ∧ ¬ Continuous (second ha) := by
   have cast : Continuous (Int.castAddHom ℝ) := continuous_of_discreteTopology

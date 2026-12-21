@@ -35,11 +35,7 @@ The subgroup $\mathbb Z+2\sqrt2\mathbb Z$ is a proper dense subgroup of
 $\mathbb Z+\sqrt2\mathbb Z$. The two real subgroups are abstractly additively isomorphic
 but not isomorphic as topological additive groups with their induced topologies.
 
-Source: Derived here for the counterexample requested in the direct-product problem posed as
-an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
--/
+Source: Derived here, as a counterexample about internal direct products. -/
 theorem doubled_root :
     let a := Real.sqrt 2
     groupAt (2*a) < groupAt a ∧ Dense (groupAt (2*a) : Set ℝ) ∧

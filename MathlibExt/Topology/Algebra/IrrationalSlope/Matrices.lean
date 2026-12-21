@@ -72,11 +72,7 @@ For irrational $a,b$, take an integer matrix with columns $(m,n)$ and $(p,q)$ in
 $(1,a)$ and $(1,b)$ of the two additive subgroups. Its additive map is continuous exactly
 when $(m+nb)a=p+qb$. This includes the zero map; no determinant condition applies to continuity.
 
-Source: Derived here for the counterexample requested in the direct-product problem posed as
-an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
--/
+Source: Derived here, as a counterexample about internal direct products. -/
 theorem matrix_test {a b : ℝ} (ha : Irrational a) (hb : Irrational b) (A : Mat) :
     Continuous (send ha hb A) ↔ ((A 0 0 : ℝ)+A 1 0*b)*a = (A 0 1 : ℝ)+A 1 1*b := by
   rw [IsInducing.subtypeVal.continuous_iff]
