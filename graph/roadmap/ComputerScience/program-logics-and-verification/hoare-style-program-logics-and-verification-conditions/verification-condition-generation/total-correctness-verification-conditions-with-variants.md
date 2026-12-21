@@ -2,7 +2,7 @@
 
 Write $[P]\, C\, [Q]$ for a total-correctness specification with precondition $P$ and postcondition $Q$,
 both assertions.
-Use the [First-order integer arithmetic signature](../first-order-integer-arithmetic/arithmetic-language.md):
+Use the [First-order integer arithmetic signature](../../first-order-integer-arithmetic/arithmetic-language.md):
 $0,1,+,\cdot,<$ and logical equality, with variables named by natural numbers. Its terms serve as
 integer expressions and its formulas as guards and assertions, as in
 [First-order arithmetic as an assertion language](../hoare-logic/first-order-arithmetic-as-an-assertion-language.md).
