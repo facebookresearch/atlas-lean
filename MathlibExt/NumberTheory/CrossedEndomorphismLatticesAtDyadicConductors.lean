@@ -161,8 +161,13 @@ endomorphisms of $O$. Put $u=2^eT$, $v=4^eN$ and $g=\gcd(2,u)$. Integral changes
 give the invariant factors $1,1,g,|u^2-4v|/g$. Thus the quotient is the product of the
 cyclic groups of these orders. Its cardinality is $4^e|T^2-4N|$ in all 39 cases.
 
-Source: Benedict H. Gross, *Heegner Points and Representation Theory*,
-[§11, “Local test vectors”, pp. 15–16](https://people.math.harvard.edu/~gross/preprints/heegner.pdf#page=16). -/
+Source: B. H. Gross, “Heegner points and representation theory”, in *Heegner Points and Rankin
+L-Series*, ed. H. Darmon and S.-W. Zhang, MSRI Publications 49, Cambridge University Press, 2004,
+pp. 37–65, DOI 10.1017/CBO9780511756375.005. In the author's preprint, [§11, “Local test vectors”,
+pp. 15–16](https://people.math.harvard.edu/~gross/preprints/heegner.pdf#page=16), Gross works over
+the ring of integers $A$ of a local field, with the order $O=A+cO_E$, and notes that
+$\operatorname{End}_A(O)$ contains the lattice $O+O\tau$. The computations for the 39 orders over
+$\mathbb Z$, giving their invariant factors and the cardinality $4^e|T^2-4N|$, are derived here. -/
 public theorem three_crossed_endomorphism_lattices_at_dyadic_conductors :
     (∀ (k:Fin 3) (e:Fin 13),leftC k e*leftInv k e=1 ∧ leftInv k e*leftC k e=1 ∧
       rightC k e*rightInv k e=1 ∧ rightInv k e*rightC k e=1 ∧ leftC k e*A k e*rightC k e=diag k e) ∧
