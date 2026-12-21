@@ -7,7 +7,6 @@ Interval arithmetic over the reals, rationals and floats with directed rounding,
 - [Decidability and complexity of bounded delta-SMT](decidability-and-complexity-of-bounded-delta-smt.md)
 - [delta-weakening and delta-complete decision procedures](delta-weakening-and-delta-complete-decision-procedures.md)
 - [Floating-point interval arithmetic with directed rounding is sound](floating-point-interval-arithmetic-with-directed-rounding-is.md)
-- [Fundamental theorem of interval arithmetic and the dependency effect](fundamental-theorem-of-interval-arithmetic-and-the-dependenc.md)
 - [delta-weakening is monotone](delta-weakening-is-monotone.md)
 - [Certified numerical analysis](certified-numerical-analysis/README.md)
 - [Ordered dot-product error bound](ordered-dot-product-error-bound/README.md)
