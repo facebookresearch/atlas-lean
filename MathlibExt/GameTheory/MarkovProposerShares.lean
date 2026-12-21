@@ -72,9 +72,7 @@ theorem shares (a b p q : ℝ) (ha : a ∈ Set.Ico (0 : ℝ) 1) (hb : b ∈ Set.
 
 /-- **When does the proposer have at least a specified premium?** For positive target
 premium $z$, the stationary gap is at least $z$ precisely when
-$z[(1-a)(1-b)+aq(1-b)+b(1-p)(1-a)]≤(1-a)(1-b)$. Thus at fixed discounts its level sets
-are half-planes in the two recognition parameters, intersected with the probability square.
-No division by a recognition probability is needed.
+$z[(1-a)(1-b)+aq(1-b)+b(1-p)(1-a)]≤(1-a)(1-b)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 12.2, p. 215, concerns the deterministic
