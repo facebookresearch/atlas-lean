@@ -14,14 +14,14 @@ This identifies the two boundary vectors rather than imposing a separate scalar 
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the measure for both the maximal domain and the limit-circle test is $r(x)\,dx$.
-- [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): require absolute continuity of each indicated representative on every compact subinterval.
-- [Wronskian](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): in the two-function determinant use the quasi-derivative in the derivative column, with no complex conjugation in the definition of $W$.
-- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness of the realization: its adjoint has the same domain and the same action.
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the measure for both the maximal domain and the limit-circle test is $r(x)\,dx$.
+- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): require absolute continuity of each indicated representative on every compact subinterval.
+- [Wronskian](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): in the two-function determinant use the quasi-derivative in the derivative column, with no complex conjugation in the definition of $W$.
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness of the realization: its adjoint has the same domain and the same action.
 
 ## Proof depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the domain of the adjoint must equal the proposed domain; cancellation of the endpoint form alone proves only symmetry.
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the domain of the adjoint must equal the proposed domain; cancellation of the endpoint form alone proves only symmetry.
 
 ## Expansion
 
