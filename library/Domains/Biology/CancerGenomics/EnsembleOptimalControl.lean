@@ -60,9 +60,11 @@ integrable right-hand side, for doses that are only measurable.
   `[0, T]`, the dose minimises `ψ(t) v` over `v ∈ [0, D_max]` for almost every `t`, so that
   `D⋆ = 0` where `ψ > 0` and `D⋆ = D_max` where `ψ < 0` (`bangBang_of_minimum`).
 
-The existence of optimal doses, Γ-convergence under weak-∗ convergence of the parameter measures,
-the adjoint representation of the gradient and the bang-bang structure of optimal doses are stated
-in `WantedExt.Biology.CancerGenomics.EnsembleOptimalControlWanted`.
+`Domains.Biology.CancerGenomics.EnsembleOptimalControlGradient` proves the adjoint formula for the
+cost derivative (`hasDerivAt_ensembleCost`). Three results remain in
+`WantedExt.Biology.CancerGenomics.EnsembleOptimalControlWanted`: existence of an optimal dose,
+convergence of optimal values and optimality of weak limit points of minimizers under weak-*
+convergence of the parameter measures, and the bang-bang condition for an optimal dose.
 
 ## References
 
@@ -93,13 +95,21 @@ Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble 
 managing drug resistance in cancer therapies", arXiv:2503.08927v3, equation (1.3) and Section 2.1.
 -/
 structure Params (n : ℕ) where
+  /-- Logistic growth rate of each clone before dosing. -/
   r : Fin n → ℝ
+  /-- Carrying capacity shared by all clones. -/
   K : ℝ
+  /-- Sensitivity of each clone's logistic growth term to the dose. -/
   dI : Fin n → ℝ
+  /-- Turnover rate of each clone. -/
   dT : Fin n → ℝ
+  /-- Spontaneous switching matrix: column `j` gives the contribution from clone `j`. -/
   A : Matrix (Fin n) (Fin n) ℝ
+  /-- Drug-induced switching matrix, multiplied by the fraction of the maximum dose. -/
   AI : Matrix (Fin n) (Fin n) ℝ
+  /-- Initial fraction of the tumour belonging to each clone. -/
   f : Fin n → ℝ
+  /-- Total tumour size at time zero. -/
   N₀ : ℝ
 
 /-- **Switching matrix.** A real `n × n` matrix `M` whose off-diagonal entries are nonnegative,
@@ -471,8 +481,9 @@ private theorem nonneg_of_negPart_bound {m : ℕ} {T C : ℝ} {u v : Fin m → �
   have : max (-u i t) 0 ≤ 0 := hi.trans hG
   linarith [le_max_left (-u i t) 0]
 
-/-- Componentwise continuity of a solution on `[0, T]`. -/
-private theorem IsSolution.continuousOn {Dmax T : ℝ} {p : Params n} {D : ℝ → ℝ}
+/-- A Carathéodory solution is continuous on `[0, T]`: each coordinate is its initial value plus
+an indefinite integral of an integrable function. No continuity of the dose is required. -/
+theorem IsSolution.continuousOn {Dmax T : ℝ} {p : Params n} {D : ℝ → ℝ}
     {x₀ : Fin n → ℝ} {X : ℝ → Fin n → ℝ} (hX : IsSolution Dmax p T D x₀ X) (hT : 0 ≤ T) :
     ContinuousOn X (Icc 0 T) := by
   refine continuousOn_pi.mpr fun i => ?_
