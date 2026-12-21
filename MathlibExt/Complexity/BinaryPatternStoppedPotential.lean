@@ -21,9 +21,10 @@ Store the history newest first and the target in reverse reading order. A word o
 $j$ pays $2^j$ if it is a prefix of the history and zero otherwise; the empty word pays
 $1$. A prefix match in these lists means a suffix match in ordinary reading order.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This specializes a directed reachability experiment to the binary word-search walk. -/
+This specializes a directed reachability experiment to the binary word-search walk.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, Chapter 7, Exercise 8, p. 133)][arora2007complexity]. -/
 def reward (p h : List Bool) := if p <+: h then 2^p.length else 0
 
 /-- **Sum the scores of the nonempty tails of the stored target.**
@@ -31,9 +32,10 @@ The bank sums, over the nonempty tails of the stored target, the score of the ta
 of length $j$ pays $2^j$ if it prefixes the newest-first history and zero otherwise.
 Dropping the first letter of the stored target removes only the full-target contribution.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This finite potential counts progress toward hitting the designated pattern. -/
+This finite potential counts progress toward hitting the designated pattern.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, Chapter 7, Exercise 8, p. 133)][arora2007complexity]. -/
 def bank : List Bool → List Bool → Nat
   | [],_ => 0 | b::s,h => bank s h+reward (b::s) h
 
@@ -42,9 +44,10 @@ Evaluated against the stored target itself, the bank counts the nonempty tails o
 stored target that are also prefixes of it. Each such border of length $j$, including the
 full word when it is nonempty, contributes $2^j$.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This is the explicit overlap correction for the pattern walk studied here. -/
+This is the explicit overlap correction for the pattern walk studied here.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, Chapter 7, Exercise 8, p. 133)][arora2007complexity]. -/
 theorem borders (p : List Bool) : bank p p =
     ((p.tails.filter (fun s => !s.isEmpty && decide (s <+: p))).map (fun s => 2^s.length)).sum := by
   have law (s h : List Bool) : bank s h=
@@ -61,10 +64,11 @@ The two entries are totals, not averages: stopping early duplicates the terminal
 for all unused bits. On a hit take no further steps; a nonhit at the horizon keeps its
 residual potential. This last term cannot simply be discarded.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source asks about slow directed walks. The stopped experiment here works on the
-matching-history walk of a chosen binary pattern. -/
+matching-history walk of a chosen binary pattern.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, Chapter 7, Exercise 8, p. 133)][arora2007complexity]. -/
 def stopped (p : List Bool) : Nat → List Bool → Nat × Nat
   | 0,h => (bank p h,0)
   | n+1,h => if p <+: h then (2^(n+1)*bank p h,0) else
@@ -78,10 +82,11 @@ it does not assume eventual hitting, identify a median, or invoke an infinite st
 theorem. Upon matching the pattern its live prefixes are exactly its borders, so the
 terminal score there is the bank evaluated against the pattern itself.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 7, Exercise 8, p. 133, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The finite potential and its terminal border correction are proved here, not stated as the
-solution of the source's general directed-reachability exercise. -/
+solution of the source's general directed-reachability exercise.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, Chapter 7, Exercise 8, p. 133)][arora2007complexity]. -/
 theorem accounting (p h : List Bool) (n : Nat) :
     (¬p <+: h → bank p (false::h)+bank p (true::h)=2*(bank p h+1)) ∧
     (p <+: h → bank p h=bank p p) ∧
