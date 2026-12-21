@@ -16,9 +16,10 @@ import Mathlib.Tactic
 # Block outages and residual symbol errors
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.3, p. 133; §5.5, Problem 5.2, pp. 159–160. Vadhan defines Hamming
-decoding and asks about concatenating two codes. The mixed block-outage and symbol-error threshold
-is proved here.
+§5.1.1, Definitions 5.2–5.3, p. 133, and Proposition 5.5 with its proof, p. 134; §5.5, Problem 5.2,
+pp. 159–160. Vadhan defines Hamming decoding and asks about concatenating two codes; the counting
+argument in the proof of Proposition 5.5 gives the confusion criterion on the surviving positions.
+The worst-mask characterization is proved here.
 -/
 
 @[expose] public section
@@ -45,9 +46,10 @@ may be resolved arbitrarily. Thus the threshold accounts for individual block di
 not just a uniform inner-code distance bound.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.3, p. 133; §5.5, Problem 5.2, pp. 159–160. Vadhan asks for distance
-bounds under concatenation. These exact mixed-error confusion and worst-mask criteria are proved
-here. -/
+§5.1.1, Definitions 5.2–5.3, p. 133, and Proposition 5.5 with its proof, p. 134; §5.5, Problem 5.2,
+pp. 159–160. Vadhan asks for distance bounds under concatenation; the counting argument in the
+proof of Proposition 5.5 gives the confusion criterion (the first conjunct) on the surviving
+positions. The worst-mask criterion is proved here. -/
 theorem threshold (x y : I × J → A) (e : ℕ) :
     let d := fun i ↦ #{j : J | x (i,j) ≠ y (i,j)}
     (∀ E,(∃ r,(mismatch x r E).card≤e ∧ (mismatch y r E).card≤e) ↔

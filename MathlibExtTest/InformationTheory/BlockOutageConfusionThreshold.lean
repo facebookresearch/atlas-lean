@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Block outages and residual symbol errors
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definitions 5.2–5.3, p. 133; §5.5, Problem 5.2, pp. 159–160. Vadhan defines Hamming decoding and asks about concatenating two codes. The mixed block-outage and symbol-error threshold is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definitions 5.2–5.3, p. 133, and Proposition 5.5 with its proof, p. 134; §5.5, Problem 5.2, pp. 159–160. Vadhan defines Hamming decoding and asks about concatenating two codes; the counting argument in the proof of Proposition 5.5 gives the confusion criterion on the surviving positions. The worst-mask characterization is proved here. -/
 
 open MathlibExt.InformationTheory.BlockOutageConfusionThreshold
 namespace BlockOutageConfusionThresholdTest
