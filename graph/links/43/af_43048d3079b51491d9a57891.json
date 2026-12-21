@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/connection/descended-differential-apply.md"}], "id": "af_43048d3079b51491d9a57891", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.Crystalline.descendedDifferential_apply"}}]}

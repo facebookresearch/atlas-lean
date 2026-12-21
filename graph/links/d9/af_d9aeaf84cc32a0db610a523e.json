@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/apply-of-mem-parity-piece.md"}], "id": "af_d9aeaf84cc32a0db610a523e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.apply_of_mem_parityPiece"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/reduction-coins.md"}], "id": "af_94accdea07c51b9f55e2c7e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ShoupComposition.ReductionCoins"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/lambda-calculus-with-references/lift-sub.md"}], "id": "af_fc4b67215390dadc7dbe531d", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.References.Term.liftSub"}}]}

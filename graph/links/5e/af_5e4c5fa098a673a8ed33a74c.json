@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/enabled-iff-mem-deduplicated-head-summan.md"}], "id": "af_5e4c5fa098a673a8ed33a74c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.enabled_iff_mem_deduplicatedHeadSummands"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/algorithmic-stability/is-deletion-stable.md"}], "id": "af_214678ea71bf217763c54151", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.GeneralizationBounds.IsDeletionStable"}}]}

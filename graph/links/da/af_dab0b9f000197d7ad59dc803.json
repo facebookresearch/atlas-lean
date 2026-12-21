@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-splitting/splitting-of-is-split-epi.md"}], "id": "af_dab0b9f000197d7ad59dc803", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.splittingOfIsSplitEpi"}}]}

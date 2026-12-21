@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completion-inner-sl-self-eq-zero-iff.md"}], "id": "af_09fbe9cc8ababdd929e95058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.completionInnerSL_self_eq_zero_iff"}}]}

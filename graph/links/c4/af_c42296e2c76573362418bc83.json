@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/delete-rebuild-2.md"}], "id": "af_c42296e2c76573362418bc83", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.IsBTree.deleteRebuild"}}]}

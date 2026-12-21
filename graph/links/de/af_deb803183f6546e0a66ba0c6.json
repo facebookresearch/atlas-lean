@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/first-welfare-theorem/is-pareto-efficient.md"}], "id": "af_deb803183f6546e0a66ba0c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.IsParetoEfficient"}}]}

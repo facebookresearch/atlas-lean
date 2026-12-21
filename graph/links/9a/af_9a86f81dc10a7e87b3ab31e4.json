@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoid/to-cslib.md"}], "id": "af_9a86f81dc10a7e87b3ab31e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.SyntacticMonoid.toCslib"}}]}

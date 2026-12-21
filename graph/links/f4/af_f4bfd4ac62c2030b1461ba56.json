@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/exists-singular-of-eq-zero.md"}], "id": "af_f4bfd4ac62c2030b1461ba56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.exists_singular_of_Δ_eq_zero"}}]}

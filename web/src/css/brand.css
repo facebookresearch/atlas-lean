@@ -1,0 +1,101 @@
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * All rights reserved.
+ *
+ * This source code is licensed under the license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+/* Website branding: Meta colours (Meta Blue #0064E0, navy #1C2B33, grays) and one typeface for headings and text,
+ * Montserrat, self-hosted from its npm package (the files are copied into the build; no font is fetched from
+ * elsewhere; its licence is on the Notices page). The ATLAS logo keeps its own colours. Keep palette and typography
+ * here; page and component layout lives in custom.css. */
+@import '@fontsource-variable/montserrat/index.css';
+@import '@fontsource-variable/montserrat/wght-italic.css';
+
+:root {
+  --atlas-page: #ffffff;
+  --atlas-ink: #1c2b33;
+  --atlas-ink-secondary: #465a69;
+  --atlas-muted: #5f7083;
+  --atlas-border: #dee3e9;
+  --atlas-border-strong: #cbd2d9;
+  --atlas-tint: #f1f4f7;
+  --atlas-navy: #1c2b33;
+  --atlas-navy-light: #253540;
+  --atlas-navy-border: #344854;
+  --atlas-on-navy: #f1f4f7;
+  --atlas-on-navy-muted: #a9b6c1;
+  --atlas-brand-button-ink: #ffffff;
+
+  --ifm-color-primary: #0064e0;
+  --ifm-color-primary-dark: #005aca;
+  --ifm-color-primary-darker: #0055be;
+  --ifm-color-primary-darkest: #00469d;
+  --ifm-color-primary-light: #006ef6;
+  --ifm-color-primary-lighter: #0373ff;
+  --ifm-color-primary-lightest: #2486ff;
+  --ifm-link-color: var(--ifm-color-primary-dark);
+  --ifm-font-color-base: var(--atlas-ink);
+  --ifm-font-family-base: 'Montserrat Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ifm-heading-font-family: var(--ifm-font-family-base);
+  --ifm-background-color: var(--atlas-page);
+  --ifm-background-surface-color: var(--atlas-page);
+  --ifm-navbar-background-color: var(--atlas-page);
+  --ifm-navbar-link-color: var(--atlas-ink-secondary);
+  --ifm-navbar-link-hover-color: var(--ifm-link-color);
+}
+
+/* `html` matches the specificity of Infima's own dark theme, which this block replaces. */
+html[data-theme='dark'] {
+  --atlas-page: var(--atlas-navy);
+  --atlas-ink: var(--atlas-on-navy);
+  --atlas-ink-secondary: var(--atlas-on-navy);
+  --atlas-muted: var(--atlas-on-navy-muted);
+  --atlas-border: var(--atlas-navy-border);
+  --atlas-border-strong: var(--atlas-on-navy-muted);
+  --atlas-tint: var(--atlas-navy-light);
+  --atlas-brand-button-ink: var(--atlas-navy);
+
+  --ifm-color-primary: #5aa0ff;
+  --ifm-color-primary-dark: #388cff;
+  --ifm-color-primary-darker: #2682ff;
+  --ifm-color-primary-darkest: #0066f2;
+  --ifm-color-primary-light: #7db4ff;
+  --ifm-color-primary-lighter: #8ebeff;
+  --ifm-color-primary-lightest: #c2dcff;
+  --ifm-link-color: var(--ifm-color-primary);
+  --ifm-font-color-base: var(--atlas-ink);
+  --ifm-background-color: var(--atlas-page);
+  --ifm-background-surface-color: var(--atlas-page);
+}
+
+.navbar {
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.navbar__logo {
+  width: 24px;
+  height: 26px;
+}
+
+.footer.footer--dark {
+  --ifm-footer-background-color: var(--atlas-navy);
+  --ifm-footer-color: var(--atlas-on-navy-muted);
+  --ifm-footer-title-color: var(--atlas-on-navy);
+  --ifm-footer-link-color: var(--atlas-on-navy);
+  --ifm-footer-link-hover-color: #7db4ff;
+}
+
+/* In dark mode the page is navy too: a thin rule, like the navbar's, marks where the footer starts. */
+[data-theme='dark'] .footer.footer--dark {
+  border-top: 1px solid var(--atlas-border);
+}
+
+.button--primary:not(.button--outline) {
+  --ifm-button-color: var(--atlas-brand-button-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 3px;
+}

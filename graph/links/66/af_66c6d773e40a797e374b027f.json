@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/distances-between-orbits/orbit-dist-attained.md"}], "id": "af_66c6d773e40a797e374b027f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsometryEquiv.orbitDist_attained"}}]}

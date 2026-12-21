@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/bij-on-top-owner-top-cycle-agents.md"}], "id": "af_ab66eb5e951a9c243b0ee8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.bijOn_topOwner_topCycleAgents"}}]}

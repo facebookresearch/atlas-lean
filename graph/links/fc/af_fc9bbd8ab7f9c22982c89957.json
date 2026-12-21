@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/hall-type-theorems/card-le-sum-bi-union-iff.md"}], "id": "af_fc9bbd8ab7f9c22982c89957", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_le_sum_biUnion_iff"}}]}

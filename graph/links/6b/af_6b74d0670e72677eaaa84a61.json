@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/fourier-transform-on-finite-groups/conv-comp-inv.md"}], "id": "af_6b74d0670e72677eaaa84a61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RepresentationTheory.FourierTransformFiniteGroup.conv_comp_inv"}}]}
