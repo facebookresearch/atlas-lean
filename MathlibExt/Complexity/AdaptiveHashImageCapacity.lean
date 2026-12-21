@@ -36,8 +36,10 @@ are at most $b$ attained buckets, such a collapse is guaranteed for $m>0$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §8.4.1, Note 8.13, p. 154, <https://theory.cs.princeton.edu/complexity/book.pdf>. The
-note points out a bad set can be chosen after seeing the hash. The finite capacity criterion
-and threshold below are proved here without randomizing the map. -/
+note points out a bad set can be chosen after seeing the hash. The capacity criterion (the
+first two conjuncts) is proved here without randomizing the map. The final guarantee is the
+generalized pigeonhole principle; the note states the case of a map $\{0,1\}^n\to\{0,1\}^k$
+with $k<n/2$ and a set of size $2^k$ all of whose members map to one element. -/
 theorem packable {X Y : Type*} [DecidableEq Y] (h : X → Y) (D : Finset X)
     (m r b : Nat) (positive : 0 < m) :
     ((∃ S ⊆ D, S.card=m ∧ (S.image h).card ≤ r) ↔
