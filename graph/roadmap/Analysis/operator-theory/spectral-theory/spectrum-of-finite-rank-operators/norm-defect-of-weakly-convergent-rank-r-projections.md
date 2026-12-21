@@ -38,4 +38,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=69), AMS Graduate Studies in Mathematics 157 (2014), §1.6, for weak and strong convergence of operators (weak operator convergence: (1.51), printed p. 57). The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=69), AMS Graduate Studies in Mathematics 157 (2014), §1.6, for weak and strong convergence of operators (weak operator convergence: (1.51), printed p. 57).
+
+- P. R. Halmos, *A Hilbert Space Problem Book*, 2nd ed., Springer (1982), introduction to Problem 115, p. 62, Solution 115, p. 250, and Solution 225, p. 324: weak convergence to a projection gives strong convergence, and the projections are strongly closed.
+
+The fixed-rank characterization of weak sequential limits and the quantitative norm-defect conclusions are derived here.
