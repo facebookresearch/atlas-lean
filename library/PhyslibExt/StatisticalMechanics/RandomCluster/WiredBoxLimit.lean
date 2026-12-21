@@ -190,7 +190,7 @@ lemma condBcProb_add_sum_eq_smallerBox (d n : ℕ) {p q : ℝ}
     rwa [innerRestrict_crossExt, innerRestrict_crossExt] at this)]
   apply Finset.sum_congr rfl
   intro ω _
-  rw [condBcProb_crossExt_eq_wiredFkProb_add d n hp hp1 hq0 ω hD]
+  rw [condBcProb_crossExt_eq_wiredFkProb_add d n hp1 hq0 ω hD]
   have hind : B.indicator (fun _ => (1 : ℝ)) (crossExt d n ω)
       = (crossExt d n ⁻¹' B).indicator (fun _ => (1 : ℝ)) ω := by
     by_cases hω : crossExt d n ω ∈ B

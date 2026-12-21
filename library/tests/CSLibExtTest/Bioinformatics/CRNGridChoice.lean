@@ -179,7 +179,7 @@ theorem tvDist_testA_headline_zero :
     intro r
     simp
   have h := tvDist_gridLaw_approx_le (b := 1) testA testA 0 testA_nonneg
-    testA_pos (by norm_num) (by norm_num) hrel
+    testA_pos (by norm_num) hrel
   exact h
 
 /-- Exact total variation for `testA` with `b = 1` is `0`. -/
@@ -266,7 +266,7 @@ theorem tvDist_testC_perturbed :
       (gridLaw (b := 1) testCp testCp_nonneg)
       (fun j => testC j / (∑ r, testC r)) ≤ 2 / 2 + 1 / 2 := by
   have h := tvDist_gridLaw_approx_le (b := 1) testC testCp (1 / 2)
-    testC_nonneg testC_pos (by norm_num) (by norm_num) testCp_rel
+    testC_nonneg testC_pos (by norm_num) testCp_rel
   simpa using h
 
 /-- The grid law on `testB` with `b = 0` is `![0, 1]`. -/

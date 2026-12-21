@@ -67,10 +67,11 @@ index $i$ with zero-based offset $k$ in a contiguous level-order $d$-ary tree is
 $d i + k + 1$. -/
 def daryChild (d i k : Nat) : Nat := d * i + k + 1
 
-/-- **The parent of a $d$-ary child.** Let $d$, $i$ and $k$ be natural numbers with $d \ge 2$ and
-$k < d$. Then the $d$-ary parent of the child of $i$ with zero-based offset $k$, that is, of the
+/-- **The parent of a $d$-ary child.** Let $d$, $i$ and $k$ be natural numbers with $k < d$
+(no separate $d \ge 2$ assumption is needed; $k < d$ already implies $d \ge 1$). Then the $d$-ary
+parent of the child of $i$ with zero-based offset $k$, that is, of the
 index $di + k + 1$, is $i$. -/
-theorem daryParent_child {d i k : Nat} (_hd : 2 ≤ d) (hk : k < d) :
+theorem daryParent_child {d i k : Nat} (hk : k < d) :
     daryParent d (daryChild d i k) = i := by
   simp only [daryParent, daryChild]
   rw [show d * i + k + 1 - 1 = d * i + k by omega]
@@ -461,7 +462,7 @@ private theorem darySmallestChild_parent {α : Type u} [LinearOrder α]
     {a : Array α} {d i c : Nat} (hd : 2 ≤ d)
     (h : darySmallestChild a d i = some c) : daryParent d c = i := by
   obtain ⟨k, -, hk, rfl⟩ := darySmallestChildFrom_offset h
-  exact daryParent_child hd hk
+  exact daryParent_child hk
 
 /-- **The smallest child lies after its parent.** Let $d \ge 2$, let $a$ be an array over a
 linearly ordered type and let $i$ and $c$ be natural numbers. If the smallest valid child of $i$

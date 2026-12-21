@@ -1093,7 +1093,7 @@ private theorem encodeCfg_write_move {w : List Γ} {c : LBAConfig Q Γ} {q' : Q}
 omit _instDecidableEqQ _instDecidableEqG in
 /-- One machine step is one grammar derivation step on encodings. -/
 theorem derives_encodeCfg_step {w : List Γ} {c c' : LBAConfig Q Γ}
-    (_hw : w ≠ []) (hstep : M.Step c c')
+    (hstep : M.Step c c')
     (hl : c.tape.length = w.length) (hhead : c.head < c.tape.length) :
     Derives M.lbaGrammar (encodeCfg M w c) (encodeCfg M w c') := by
   obtain ⟨q', b', mv, hmem, rfl, hlegal⟩ := hstep
@@ -1252,7 +1252,7 @@ theorem derives_encodeCfg_reflTransGen {w : List Γ} {c : LBAConfig Q Γ} (hw : 
     obtain ⟨hl, hhead, hder⟩ := ih
     refine ⟨(step_tape_length hstep).trans hl, ?_, ?_⟩
     · exact step_head_lt hstep hhead
-    · exact derives_trans hder (derives_encodeCfg_step hw hstep hl hhead)
+    · exact derives_trans hder (derives_encodeCfg_step hstep hl hhead)
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- **If the LBA accepts a nonempty word, the grammar derives it.** This is

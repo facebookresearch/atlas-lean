@@ -30,9 +30,9 @@ example : normalizedArity 1 = 2 := by rfl
 example : normalizedArity 2 = 2 := by rfl
 example : normalizedArity 4 = 4 := by rfl
 
-example (d i k : Nat) (hd : 2 ≤ d) (hk : k < d) :
+example (d i k : Nat) (hk : k < d) :
     daryParent d (daryChild d i k) = i :=
-  daryParent_child hd hk
+  daryParent_child hk
 
 example (d i : Nat) (hd : 2 ≤ d) (hi : 0 < i) :
     daryParent d i < i :=

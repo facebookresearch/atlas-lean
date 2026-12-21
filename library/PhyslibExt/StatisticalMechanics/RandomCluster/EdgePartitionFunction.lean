@@ -393,7 +393,7 @@ noncomputable def ecz_uu {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGrap
 section Peel
 variable {T : Type*} [DecidableEq T] (tag : U → T)
 
-lemma ecz_left_eq (τ : T) (S : Finset T) (_hτ : τ ∉ S) (p q : ℝ) :
+lemma ecz_left_eq (τ : T) (S : Finset T) (p q : ℝ) :
     ecz_fkZEdge (agl_left (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q
       = ecz_fkZEdge (qp_blkG K₀ tag τ) p q := by
   change ecz_fkZEdge (((K₀.comap (Subtype.val : {x // tag x ∈ insert τ S} → U)).comap
@@ -423,7 +423,7 @@ lemma ecz_right_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
     · rintro ⟨v, rfl⟩
       exact ⟨⟨⟨v.1, Finset.mem_insert_of_mem v.2⟩, fun hc => hτ (hc ▸ v.2)⟩, rfl⟩
 
-lemma ecz_left_edge_card (τ : T) (S : Finset T) (_hτ : τ ∉ S) :
+lemma ecz_left_edge_card (τ : T) (S : Finset T) :
     (agl_left (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)).edgeFinset.card
       = (qp_blkG K₀ tag τ).edgeFinset.card := by
   change (((K₀.comap (Subtype.val : {x // tag x ∈ insert τ S} → U)).comap
@@ -475,7 +475,7 @@ private lemma ecz_uu_peel_step (τ : T) (S : Finset T) (hτ : τ ∉ S) {p q : �
           * Real.log (1 - p) := by
   have hpart := ecz_neglog_partition_le (qp_restG K₀ tag (insert τ S))
     (fun x => tag x.1 = τ) hp hp1 hq
-  rw [ecz_left_eq K₀ tag τ S hτ, ecz_right_eq K₀ tag τ S hτ] at hpart
+  rw [ecz_left_eq K₀ tag τ S, ecz_right_eq K₀ tag τ S hτ] at hpart
   unfold ecz_uu
   exact hpart
 
@@ -953,7 +953,7 @@ lemma ecz_peel_edge_card (τ : T) (S : Finset T) (hτ : τ ∉ S) :
       = (qp_blkG K₀ tag τ).edgeFinset.card + (qp_restG K₀ tag S).edgeFinset.card
         + agl_interfaceCard (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ) := by
   have hpc := ecz_partition_edge_card (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)
-  rw [ecz_left_edge_card K₀ tag τ S hτ, ecz_right_edge_card K₀ tag τ S hτ] at hpc
+  rw [ecz_left_edge_card K₀ tag τ S, ecz_right_edge_card K₀ tag τ S hτ] at hpc
   exact hpc
 
 lemma ecz_multiblock_subadd (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
