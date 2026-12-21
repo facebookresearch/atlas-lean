@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.Automata.Transducers.Sequential
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Finset.Card
 import Mathlib.Tactic
@@ -16,18 +17,7 @@ import Mathlib.Tactic
 
 @[expose] public section
 namespace HomingLag
-open Finset
-
-/-- **A Mealy experiment records its final state and its chronological output.**
-The initial state is a parameter. Each input letter produces one output before the
-next state is used to read the remaining input.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-Exercise 5, pp. 17–18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
-describes Mealy transitions and outputs. Defined here. -/
-def run {A Q B : Type*} (δ : Q → A → Q) (out : Q → A → B) : Q → List A → Q × List B
-  | q,[] => (q,[]) | q,a::w => let r := run δ out (δ q a) w; (r.1,out q a::r.2)
+open Finset Cslib.Automata
 
 /-- **One more matching observation advances the possible pairs of distinct terminal states.**
 Both states read the same letter and emit the same symbol. A pair that has merged cannot
@@ -38,11 +28,10 @@ Exercise 5, pp. 17–18,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The text defines
 deterministic Mealy outputs. Defined here. -/
 noncomputable def advance {A Q B : Type*} [Fintype Q] [DecidableEq Q]
-    (δ : Q → A → Q) (out : Q → A → B)
-    (S : Finset (Q × Q)) : Finset (Q × Q) := by
+    (M : MealyMachine Q A B) (S : Finset (Q × Q)) : Finset (Q × Q) := by
   classical
-  exact univ.filter (fun z => z.1≠z.2 ∧ ∃ p ∈ S, ∃ a, out p.1 a=out p.2 a ∧
-    (δ p.1 a,δ p.2 a)=z)
+  exact univ.filter (fun z => z.1≠z.2 ∧ ∃ p ∈ S, ∃ a, (M.step p.1 a).2=(M.step p.2 a).2 ∧
+    ((M.step p.1 a).1,(M.step p.2 a).1)=z)
 
 /-- **After a finite horizon the possible hidden terminal pairs are stationary forever.**
 Start with all ordered distinct initial pairs. After $n$ steps a surviving pair is
@@ -55,40 +44,49 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 Exercise 5, pp. 17–18,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source defines
 Mealy observations. Proved here. -/
-theorem horizon {A Q B : Type*} [Fintype Q] [DecidableEq Q] (δ : Q → A → Q) (out : Q → A → B) :
+theorem horizon {A Q B : Type*} [Fintype Q] [DecidableEq Q] (M : MealyMachine Q A B) :
     let P := (univ : Finset (Q × Q)).filter (fun z => z.1≠z.2)
-    let S := fun n => (advance δ out)^[n] P
+    let S := fun n => (advance M)^[n] P
     (∀ n x y, (x,y) ∈ S n ↔ x≠y ∧ ∃ p q w, w.length=n ∧
-      (run δ out p w).1=x ∧ (run δ out q w).1=y ∧ (run δ out p w).2=(run δ out q w).2) ∧
+      M.runState p w=x ∧ M.runState q w=y ∧ M.runOut p w=M.runOut q w) ∧
     (∀ n, S (n+1) ⊆ S n) ∧ ∀ k, S (P.card+k)=S P.card := by
   classical
-  intro P S; have succ (n : Nat) : S (n+1)=advance δ out (S n) := Function.iterate_succ_apply' ..
-  have snoc (p : Q) (w : List A) (a : A) : run δ out p (w++[a])=
-      (δ (run δ out p w).1 a,(run δ out p w).2++[out (run δ out p w).1 a]) := by
-    induction w generalizing p with | nil => rfl | cons b w ih => simp [run,ih]
+  intro P S; have succ (n : Nat) : S (n+1)=advance M (S n) := Function.iterate_succ_apply' ..
+  have snocS (p : Q) (w : List A) (a : A) :
+      M.runState p (w++[a])=(M.step (M.runState p w) a).1 := by
+    induction w generalizing p with
+    | nil => rfl
+    | cons b w ih => simp only [List.cons_append, MealyMachine.runState_cons, ih]
+  have snocO (p : Q) (w : List A) (a : A) :
+      M.runOut p (w++[a])=M.runOut p w++[(M.step (M.runState p w) a).2] := by
+    induction w generalizing p with
+    | nil => rfl
+    | cons b w ih =>
+      simp only [List.cons_append, MealyMachine.runOut_cons, MealyMachine.runState_cons, ih]
   have down (n) : S (n+1) ⊆ S n := by
     induction n with
     | zero => intro z h; simpa [S,P,advance] using (show z.1≠z.2 from (mem_filter.mp h).2.1)
     | succ n ih =>
-      calc S (n+1+1) = advance δ out (S (n+1)) := succ _
-           _ ⊆ advance δ out (S n) := by
+      calc S (n+1+1) = advance M (S (n+1)) := succ _
+           _ ⊆ advance M (S n) := by
              intro z h; obtain ⟨ne,p,hp,a,e,f⟩ := (mem_filter.mp h).2
              exact mem_filter.mpr ⟨mem_univ _,ne,p,ih hp,a,e,f⟩
            _ = S (n+1) := (succ n).symm
   constructor
   · intro n; induction n with
-    | zero => intro x y; simp [S,P,run]
+    | zero => intro x y; simp [S,P,MealyMachine.runState,MealyMachine.runOut,
+        MealyMachine.runFrom]
     | succ n ih =>
       intro x y; rw [succ]; constructor
       · intro h; obtain ⟨ne,⟨u,v⟩,hp,a,e,f⟩ := (mem_filter.mp h).2
         obtain ⟨_,p,q,w,len,l,r,z⟩ := (ih u v).1 hp
-        exact ⟨ne,p,q,w++[a],by simp [len],by simpa [snoc,l] using congrArg Prod.fst f,
-          by simpa [snoc,r] using congrArg Prod.snd f,by simp [snoc,z,l,r,e]⟩
+        exact ⟨ne,p,q,w++[a],by simp [len],by simpa [snocS,l] using congrArg Prod.fst f,
+          by simpa [snocS,r] using congrArg Prod.snd f,by simp [snocO,z,l,r,e]⟩
       · rintro ⟨ne,p,q,w,len,l,r,z⟩; induction w using List.reverseRecOn with
         | nil => simp at len
         | append_singleton w a _ =>
-          simp only [snoc] at l r z
-          have distinct : (run δ out p w).1 ≠ (run δ out q w).1 := by grind
+          simp only [snocS,snocO] at l r z
+          have distinct : M.runState p w ≠ M.runState q w := by grind
           apply mem_filter.mpr
           refine ⟨mem_univ _,ne,_,(ih _ _).2 ⟨distinct,p,q,w,?_,rfl,rfl,?_⟩,a,?_,?_⟩
           · simpa using len
@@ -120,19 +118,19 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 Exercise 5, pp. 17–18,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
 describes deterministic Mealy observations. Proved here. -/
-theorem test {A Q B : Type*} [Fintype Q] [DecidableEq Q] (δ : Q → A → Q) (out : Q → A → B) :
+theorem test {A Q B : Type*} [Fintype Q] [DecidableEq Q] (M : MealyMachine Q A B) :
     let P := (univ : Finset (Q × Q)).filter (fun z => z.1≠z.2)
-    let homes := fun n => ∀ p q w, w.length=n → (run δ out p w).2=(run δ out q w).2 →
-      (run δ out p w).1=(run δ out q w).1
+    let homes := fun n => ∀ p q w, w.length=n → M.runOut p w=M.runOut q w →
+      M.runState p w=M.runState q w
     (∃ n,homes n) ↔ homes P.card := by
-  intro P homes; let S := fun n => (advance δ out)^[n] P
-  obtain ⟨mem,down,stays⟩ := horizon δ out
+  intro P homes; let S := fun n => (advance M)^[n] P
+  obtain ⟨mem,down,stays⟩ := horizon M
   have iff (n : Nat) : homes n ↔ S n=∅ := by
     constructor
     · intro h; apply eq_empty_iff_forall_notMem.mpr; rintro ⟨x,y⟩ m
       obtain ⟨ne,p,q,w,len,rfl,rfl,eq⟩ := (mem n x y).1 m; exact ne (h p q w len eq)
     · intro no p q w len eq; by_contra ne
-      have bad : ((run δ out p w).1,(run δ out q w).1) ∈ S n :=
+      have bad : (M.runState p w,M.runState q w) ∈ S n :=
         (mem n _ _).2 ⟨ne,p,q,w,len,rfl,rfl,eq⟩
       simp [no] at bad
   refine ⟨?_,fun h => ⟨_,h⟩⟩; rintro ⟨n,yes⟩; apply (iff _).2

@@ -11,10 +11,11 @@ module
 public import CSLibExt.Computability.Automata.MealyHiddenPairHomingHorizon
 public meta import CSLibExt.Computability.Automata.MealyHiddenPairHomingHorizon
 
-open HomingLag
-private def δ (q : Bool) (a : Bool) := xor q a
-example : (run δ (fun _ a => a) false [true]).2=(run δ (fun _ a => a) true [true]).2 := rfl
-example : (run δ (fun _ a => a) false [true]).1≠(run δ (fun _ a => a) true [true]).1 := by decide
-example : advance δ (fun q _ => q) Finset.univ = ∅ := by
+open HomingLag Cslib.Automata
+private def M : MealyMachine Bool Bool Bool := ⟨fun q a => (xor q a, a), false⟩
+example : M.runOut false [true] = M.runOut true [true] := rfl
+example : M.runState false [true] ≠ M.runState true [true] := by decide
+private def N : MealyMachine Bool Bool Bool := ⟨fun q a => (xor q a, q), false⟩
+example : advance N Finset.univ = ∅ := by
   classical
-  ext ⟨x,y⟩; simp [advance]; grind
+  ext ⟨x,y⟩; simp [advance, N]; grind
