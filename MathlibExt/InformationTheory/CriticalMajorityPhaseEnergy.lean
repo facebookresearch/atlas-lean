@@ -15,13 +15,15 @@ namespace InformationTheory
 open Filter Topology Set Finset
 
 /-- **Critical alternating noisy majorities have a fixed total asymptotic squared signal.**
-At each layer take the majority of three independent signs of equal mean and apply an
-independent symmetric output error. Alternate small-signal multipliers $k$ and $1/k$ with
-$2/3\le k\le3/2$; equivalently the two sign means are attenuated by $2k/3$ and $2/(3k)$ after
-taking majority. Start from any sign mean in $(0,1]$. Let $x_n$ be the mean after $n$ complete
-two-layer rounds and $y_n$ the mean one layer later. Then $n x_n^2$ tends to $3/(2(1+k^2))$ and
-$n y_n^2$ tends to $3k^2/(2(1+k^2))$. Changing the imbalance therefore moves signal between
-phases without changing the limit $3/2$ of $n(x_n^2+y_n^2)$.
+Let $F(z)=z(1-z^2/3)$, $Y(z)=kF(z)$ and $H(z)=F(Y(z))/k$, with $2/3\le k\le3/2$. Start from any
+$u\in(0,1]$, let $x_n=H^n(u)$ and $y_n=Y(x_n)$. Then $n x_n^2$ tends to $3/(2(1+k^2))$ and
+$n y_n^2$ tends to $3k^2/(2(1+k^2))$, so $n(x_n^2+y_n^2)$ tends to $3/2$ whatever $k$ is.
+
+Read as a process: if each layer takes the majority of three independent signs of equal mean and
+applies an independent symmetric output error, with small-signal multipliers alternating between
+$k$ and $1/k$, then $x_n$ and $y_n$ are the sign means after $n$ two-layer rounds and one layer
+later, and the limits say that the imbalance moves signal between the two phases; that
+identification with the process is not proved here, and the theorem concerns the maps above.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §17.2, p. 345, uses majority decoding for binary repetitions.
