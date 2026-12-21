@@ -14,9 +14,9 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 /-!
 # PARTITION INTO CLIQUES: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesFixedKWanted` use, moved here so that their
-proofs can import them.
+The definitions used by the membership proof in
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesFixedKMemNP` and the hardness proof in
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesFixedKHardness`.
 
 Fix an integer `K ≥ 3`.
 INSTANCE: a graph `G = (V, E)` (with `K ≤ |V|`). QUESTION: can the vertices of `G` be partitioned
@@ -30,7 +30,7 @@ GRAPH K-COLORABILITY of the complement, which is NP-complete for every fixed `K 
 comment).
 
 `K` is fixed, not part of the input: the decision problem is `partitionIntoCliquesFixedKDec k`, and
-the statements of `PartitionIntoCliquesFixedKWanted` hold for every `k ≥ 3`. The instance, the graph
+the membership and hardness theorems hold for every `k ≥ 3`. The instance, the graph
 and the question are those of `PartitionIntoCliquesDefs`, reused unchanged; the restriction adds to
 the parent's well-formedness (simple edge list, `0 < K ≤ |V|`) that the bound in the instance is the
 fixed `k`, as in `FixedKColorabilityDefs`.
