@@ -27,9 +27,7 @@ each cut either gets its usual partner or crosses to the other endpoint of its o
 This is also sufficient for a permutation to tie. The regression checks actual slot
 pairings at and around the boundary, including a nonoptimal interior rearrangement.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, provides the finite-coordinate sampling
-convention. The sharp lag threshold and boundary-only optimal rearrangements are derived here. -/
+Source: The sharp lag threshold and boundary-only optimal rearrangements are derived here. -/
 theorem half_shift_cut_threshold (m : ℕ) (t : ℝ) :
     let b := m+1
     let I := Fin (m+1) × Bool
