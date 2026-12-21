@@ -94,7 +94,7 @@ theorem cell {J : Type*} [Fintype J] [Nonempty J] (a s : J → ℝ) (L p R u d :
 
 /-- **Two-column equality family.** For any $L≤R$ and $u,d>0$ there is a two-column
 affine payoff table with slopes $u,-d$ and an optimal mixture between the endpoints whose
-security exceeds both endpoint securities by $ud(R-L)/(u+d)$. If the cell degenerates, the
+security exceeds the larger endpoint security by $ud(R-L)/(u+d)$. If the cell degenerates, the
 attained difference is zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
