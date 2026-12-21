@@ -32,7 +32,7 @@ def Word (n m : Nat) := {x : Fin m → Nat // StrictMono x ∧ ∀ i,x i<n}
 
 /-- **One legal move changes one ranked position by one and leaves all other positions fixed.**
 The requirement that both endpoints are words prevents stepping onto an occupied site
-or passing another one. The move is symmetric and preserves the length and weight.
+or passing another one. The move preserves the length and weight.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercises 10–11, adjacent exchange and sorting, p. 10,
@@ -52,7 +52,6 @@ inductive Path {n m : Nat} : Nat → Word n m → Word n m → Prop where
   | nil (x) : Path 0 x x | cons {k x y z} : Move x y → Path k y z → Path (k+1) x z
 
 /-- **The ranked displacement sums absolute differences of corresponding one positions.**
-It vanishes on two empty words of length zero and on any equal pair of words.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercises 10–11, adjacent exchange and sorting, p. 10,
