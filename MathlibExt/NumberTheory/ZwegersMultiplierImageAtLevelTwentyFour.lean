@@ -17,16 +17,31 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace OnoMultipliers
+/-- The index set of the three coordinates. -/
 public abbrev J := Fin 3
+/-- Phase exponents, read modulo $24$. -/
 public abbrev R := ZMod 24
+/-- Encoded $3\times3$ monomial matrices: `x j = (i, e)` means that column $j$ has its only nonzero
+entry in row $i$, equal to $z^e$ (see `mat`). -/
 public abbrev M := J → J × R
+/-- The identity matrix in this encoding. -/
 public def one : M := fun j => (j,0)
+/-- The two generators. `gen true` sends $e_0,e_1,e_2$ to $z^{23}e_0,z^8e_2,z^8e_1$; `gen false`
+exchanges $e_0$ and $e_1$ and sends $e_2$ to $z^{12}e_2$. -/
 public def gen (b : Bool) : M := if b then ![(0,23),(2,8),(1,8)] else ![(1,0),(0,0),(2,12)]
+/-- The product of two encoded matrices, with $b$ applied first: column $j$ goes to row
+$(a\,(b\,j).1).1$ with phase $(b\,j).2+(a\,(b\,j).1).2$. The main theorem proves
+`mat z (times a b) = mat z a * mat z b`. -/
 public def times (a b : M) : M := fun j => ((a (b j).1).1,(b j).2+(a (b j).1).2)
+/-- The product of the generators named by a list, the first entry on the left; the empty list
+gives `one`. -/
 public def word : List Bool → M
   | [] => one
   | b::w => times (gen b) (word w)
+/-- The encoded matrix $x$ is a product of the generators. -/
 public def reachable (x : M) := ∃ w,word w=x
+/-- The complex matrix of an encoded matrix for a complex number $z$: the entry in row $i$ and
+column $j$ is $z^e$ when `x j = (i, e)`, and $0$ otherwise. -/
 public def mat (z : ℂ) (x : M) : Matrix J J ℂ := fun i j => if i=(x j).1 then z^(x j).2.val else 0
 private lemma phase (z : ℂ) (hz : IsPrimitiveRoot z 24) (a b : R) :
     z ^ (a + b).val = z ^ a.val * z ^ b.val := by
@@ -45,9 +60,15 @@ private lemma faithful (z : ℂ) (hz : IsPrimitiveRoot z 24) : Function.Injectiv
   have same:(a j).1=(b j).1 := by by_contra ne; simp [mat,ne,nz] at h
   rw [mat,ite_eq_left rfl,mat,ite_eq_left same] at h
   exact Prod.ext same (ZMod.val_injective _ (hz.pow_inj (ZMod.val_lt _) (ZMod.val_lt _) h))
+/-- The index set of the enumeration `value`. -/
 public abbrev I := Fin 2304
 private def perm : Fin 6 → J → J := ![![0,1,2],![0,2,1],![1,0,2],![1,2,0],![2,0,1],![2,1,0]]
 private def offsets : Fin 6 → ℕ × ℕ := ![(0, 0),(3, 3),(0, 0),(3, 3),(3, 0),(3, 0)]
+/-- The $i$-th element of a fixed enumeration. Write $p=\lfloor i/384\rfloor$,
+$t=\lfloor i/16\rfloor\bmod24$ and $(a,b)$ for the offsets attached to $p$; column $j$ goes to row
+$\pi_p(j)$ for the $p$-th permutation $\pi_p$, with phases $t$, $t+a+6(\lfloor i/4\rfloor\bmod4)$
+and $t+b+6(i\bmod4)$ in columns $0,1,2$. The main theorem proves that these are exactly the
+reachable elements. -/
 public def value (i : I) : M := let t:=i.val/16 % 24
 let p:=Fin.ofNat 6 (i.val/384);let (a,b):=offsets p
   fun j => (perm p j,(![(t:R),((t+a+6*(i.val/4%4):ℕ):R),((t+b+6*(i.val%4):ℕ):R)] : J → R) j)
@@ -721,6 +742,8 @@ private def lengthOfN (n : ℕ) : ℕ := ((#[lengthOfNPart0,lengthOfNPart1,lengt
     lengthOfNPart35,lengthOfNPart36,lengthOfNPart37,lengthOfNPart38,lengthOfNPart39,
     lengthOfNPart40,lengthOfNPart41,lengthOfNPart42,lengthOfNPart43,lengthOfNPart44,
     lengthOfNPart45,lengthOfNPart46,lengthOfNPart47] : Array (Array ℕ))[n/48]!).getD (n%48) 0
+/-- The tabulated order of `value i`. The main theorem proves that it is the multiplicative order
+of `mat z (value i)`. -/
 public def lengthOf (i : I) := lengthOfN i.val
 private def descent (i : I) := i = 0 ∨ (depth (ancestor i) < depth i ∧ times (gen (choice i))
     (value (ancestor i))=value i)
@@ -990,6 +1013,7 @@ private lemma onto (x : M) : reachable x ↔ ∃ i : I, value i = x := by
       obtain ⟨i,hi⟩:=ih; rw [word,←hi]; exact ⟨index (times (gen b) (value i)),
         nextStep i b⟩
   · rintro ⟨i,rfl⟩; exact inside i
+/-- The diagonal element with phases $a,b,c$ on the three coordinates. -/
 public def diag (a b c : R) : M := fun j => (j, (![a, b, c]:J → R) j)
 private lemma diagonal (a b c : R) :
     reachable (diag a b c) ↔ a.val % 6 = b.val % 6 ∧ b.val % 6 = c.val % 6 := by
@@ -1002,6 +1026,8 @@ private lemma diagonal (a b c : R) :
   · intro h
     exact ⟨index (diag a b c),(by decide +kernel : ∀ a b c:R,a.val%6=b.val%6 ∧
       b.val%6=c.val%6 → value (index (diag a b c))=diag a b c) a b c h⟩
+/-- The encoded matrix $x$ with the phase of column $0$ subtracted from every column, so that
+column $0$ has phase $0$. -/
 public def norm (x : M) : M := fun j => ((x j).1, (x j).2 - (x 0).2)
 private lemma representative (i : I) : value (index (norm (value i))) = norm (value i) :=
   (by decide +kernel : ∀ i:I,value (index (norm (value i)))=norm (value i)) i
@@ -1027,6 +1053,7 @@ private lemma projective (z : ℂ) (hz : IsPrimitiveRoot z 24) (x y : M) :
   · intro h
     refine ⟨z^(x 0).2.val / z^(y 0).2.val,div_ne_zero (pow_ne_zero _ nz) (pow_ne_zero _ nz),?_⟩
     rw [←normalizeM z hz x,←normalizeM z hz y,h,smul_smul,div_mul_cancel₀ _ (pow_ne_zero _ nz)]
+/-- The $n$-th power of $x$ under `times`. -/
 public def powM (x : M) : ℕ → M
   | 0 => one
   | n+1 => times x (powM x n)
@@ -1184,7 +1211,9 @@ private lemma passed (i : I) : pass i := by
 private lemma powers (i : I) : let o:=lengthOf i
 0<o ∧ powM (value i) o=one ∧ ∀ k:Fin o,0<k.val → powM (value i) k.val≠one := by
   dsimp only; simp_rw [powerEq]; exact passed i
+/-- The element orders that occur: $1,2,3,4,6,8,12,24$. -/
 public def orders : Fin 8 → ℕ := ![1,2,3,4,6,8,12,24]
+/-- The number of elements of each order in `orders`: $1,31,98,128,158,352,448,1088$. -/
 public def multiplicities : Fin 8 → ℕ := ![1,31,98,128,158,352,448,1088]
 end OnoMultipliers
 open OnoMultipliers
