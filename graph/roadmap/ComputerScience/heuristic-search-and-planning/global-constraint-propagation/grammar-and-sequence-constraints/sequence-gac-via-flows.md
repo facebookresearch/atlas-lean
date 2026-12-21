@@ -22,7 +22,7 @@ Let $C=\mathrm{SEQUENCE}(l,u,k,[X_1,\dots,X_n],\{1\})$ be a [SEQUENCE constraint
 
 ## Proof depends on
 
-- [Flows with bounds and supplies by maximum flow](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/circulations-with-bounds-by-maximum-flow.md): feasibility of a network with bounds reduces to a maximum flow, integrally for integral data.
+- [Flows with bounds and supplies by maximum flow](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/flows-with-bounds-and-supplies/bounded-flows-with-supplies-by-maximum-flow.md): feasibility of a network with bounds reduces to a maximum flow, integrally for integral data.
 - [Topological sort and Kosaraju SCC in O(n + m) word-RAM time](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search-applications-on-the-word-ram/linear-time-dfs-word-ram.md): its item (iv) computes the strongly connected components of the residual graph in items 2 and 4.
 - [Linear bound on the cost of BFS with parents](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/bfs-with-parents-time-le.md): each augmenting path in item 3 and the rerouting cycle in item 4 is found by one search in the residual graph.
 - [Cost of path reconstruction for a reachable vertex](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/path-to-time.md): recovering the augmenting path, or the path closing the rerouting cycle, from the search's parent pointers.
