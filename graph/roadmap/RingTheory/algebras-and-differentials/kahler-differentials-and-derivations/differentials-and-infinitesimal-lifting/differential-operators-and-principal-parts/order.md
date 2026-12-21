@@ -6,15 +6,12 @@ Fix a unital homomorphism $A\to B$ of commutative rings and two $B$-modules $M,N
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../../Algebra/modules/module.md)
+- [Restriction of scalars along a ring map](../../../../../Algebra/not-yet-classified/tensor-restriction/restrict-module.md) for both $M$ and $N$
 - [Linear map](../../../../../Algebra/modules/linear-map.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-The remaining prerequisite is restriction of the two module structures along the given ring map.
 
 ## Related results
 
