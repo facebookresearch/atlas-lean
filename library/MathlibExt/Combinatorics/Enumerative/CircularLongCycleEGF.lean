@@ -11,7 +11,7 @@ module
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
 -- Reuse the unrestricted cycle exponential already proved in the fixed-cycle enumeration.
-import all MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
+import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 import MathlibExt.RingTheory.MvPowerSeries.Exponential
 
 /-! # Removing specified lengths from the series of circular permutations -/
@@ -28,11 +28,20 @@ private lemma circular_zero {R : Type*} [CommRing R] [Algebra ℚ R]
     (x : R) (p : ℕ → Prop) [DecidablePred p] : constantCoeff (circularSeries x p) = 0 := by
   rw [← coeff_zero_eq_constantCoeff, circularSeries, coeff_permExcedanceCycleEGF]; simp
 
+-- The series of all nonempty circular permutations.
+private noncomputable abbrev allCircular {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
+    PowerSeries R :=
+  permExcedanceCycleEGF (fun n σ ↦ 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1
+
+private lemma allCircular_zero {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
+    constantCoeff (allCircular x) = 0 := by
+  rw [← coeff_zero_eq_constantCoeff, allCircular, coeff_permExcedanceCycleEGF]; simp
+
 -- Size is fixed within each coefficient, so no permutation meets both predicates.
 private lemma circular_split {R : Type*} [CommRing R] [Algebra ℚ R]
     (x : R) (p : ℕ → Prop) [DecidablePred p] :
-    circularSeries x (fun n ↦ ¬p n) = cycleEGF x - circularSeries x p := by
-  ext n; rw [map_sub]; simp only [circularSeries, cycleEGF, coeff_permExcedanceCycleEGF]
+    circularSeries x (fun n ↦ ¬p n) = allCircular x - circularSeries x p := by
+  ext n; rw [map_sub]; simp only [circularSeries, allCircular, coeff_permExcedanceCycleEGF]
   by_cases h : p n <;> simp [h]
 
 private lemma exp_sub {R : Type*} [CommRing R] [Algebra ℚ R] (f g : PowerSeries R)
@@ -61,7 +70,8 @@ public theorem exp_circularPermEGF_excluding_lengths {R : Type*} [CommRing R] [A
         subst (-(permExcedanceCycleEGF (fun n σ ↦ (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ p n) x 1))
           (exp R) := by
   change subst (circularSeries x (fun n ↦ ¬p n)) (exp R) = _ * subst (-(circularSeries x p)) _
-  rw [circular_split, exp_sub _ _ (constantCoeff_cycleEGF x) (circular_zero x p), subst_cycleEGF_eq]
+  rw [circular_split, exp_sub _ _ (allCircular_zero x) (circular_zero x p),
+    exp_circularPermEGF_eq_permEGF]
 
 /-- **Excedance generating function of circular permutations of more than $r$ objects.** Let $R$
 be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$, and work with formal power series
