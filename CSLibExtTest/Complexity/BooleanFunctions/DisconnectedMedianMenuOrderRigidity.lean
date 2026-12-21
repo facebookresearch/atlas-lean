@@ -15,6 +15,10 @@ open MedianRigidity
 
 example : read (fun i : Fin 3 => (i.val : ℤ)) 0 2 1 = 2 := by decide
 
+-- Opposite rankings disagree on a pair; a ranking agrees with itself.
+example : sign (fun i : Fin 2 => (i.val : ℤ)) (fun i => -(i.val : ℤ)) 0 1 = false := by decide
+example : sign (fun i : Fin 2 => (i.val : ℤ)) (fun i => (i.val : ℤ)) 0 1 = true := by decide
+
 private def allTriples := (Finset.univ : Finset (Fin 8 × Fin 8 × Fin 8)).filter fun t =>
   let (i,j,k) := t
   i < j ∧ j < k ∧ board i j = board j k ∧ board i j = board i k
