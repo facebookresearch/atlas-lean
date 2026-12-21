@@ -51,9 +51,12 @@ private instance cochainGoodTruncGE_additive (n : ℤ) :
 
 /-- The existing good cochain truncation, transported to the original opposite chain rows. -/
 def rowGoodTruncGEFunctor (n : ℤ) : ChainComplex Cᵒᵖ ℤ ⥤ ChainComplex Cᵒᵖ ℤ :=
-  ((HomologicalComplex.unopFunctor C (ComplexShape.down ℤ)).rightOp ⋙
-    ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).op) ⋙
-      HomologicalComplex.opFunctor C (ComplexShape.up ℤ)
+  (((HomologicalComplex.unopFunctor C (ComplexShape.down ℤ)).rightOp :
+      ChainComplex Cᵒᵖ ℤ ⥤ (CochainComplex C ℤ)ᵒᵖ) ⋙
+    (((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).op :
+      (CochainComplex C ℤ)ᵒᵖ ⥤ (CochainComplex C ℤ)ᵒᵖ)) ⋙
+      (HomologicalComplex.opFunctor C (ComplexShape.up ℤ) :
+        (CochainComplex C ℤ)ᵒᵖ ⥤ ChainComplex Cᵒᵖ ℤ)
 
 /-- Rowwise good truncation preserves addition of chain maps. -/
 instance rowGoodTruncGEFunctor_additive (n : ℤ) : (rowGoodTruncGEFunctor (C := C) n).Additive := by
@@ -63,20 +66,30 @@ instance rowGoodTruncGEFunctor_additive (n : ℤ) : (rowGoodTruncGEFunctor (C :=
         apply HomologicalComplex.hom_ext
         intro i
         rfl }
-  letI : (HomologicalComplex.opFunctor C (ComplexShape.up ℤ)).Additive :=
+  let U : ChainComplex Cᵒᵖ ℤ ⥤ (CochainComplex C ℤ)ᵒᵖ :=
+    (HomologicalComplex.unopFunctor C (ComplexShape.down ℤ)).rightOp
+  let T : (CochainComplex C ℤ)ᵒᵖ ⥤ (CochainComplex C ℤ)ᵒᵖ :=
+    ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).op
+  let O : (CochainComplex C ℤ)ᵒᵖ ⥤ ChainComplex Cᵒᵖ ℤ :=
+    HomologicalComplex.opFunctor C (ComplexShape.up ℤ)
+  letI : U.Additive :=
+    Functor.rightOp_additive (HomologicalComplex.unopFunctor C (ComplexShape.down ℤ))
+  letI : ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).Additive :=
+    cochainGoodTruncGE_additive (C := C) n
+  letI : T.Additive :=
+    Functor.op_additive ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C)
+  letI : O.Additive :=
     { map_add := by
         intro X Y f g
         apply HomologicalComplex.hom_ext
         intro i
         rfl }
-  letI : ((HomologicalComplex.unopFunctor C (ComplexShape.down ℤ)).rightOp).Additive :=
-    Functor.rightOp_additive (HomologicalComplex.unopFunctor C (ComplexShape.down ℤ))
-  letI : ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).Additive :=
-    cochainGoodTruncGE_additive (C := C) n
-  letI : (((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).op).Additive :=
-    Functor.op_additive ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C)
-  dsimp only [rowGoodTruncGEFunctor]
-  infer_instance
+  change ((U ⋙ T) ⋙ O).Additive
+  refine { map_add := ?_ }
+  intro X Y f g
+  change O.map (T.map (U.map (f + g))) =
+    O.map (T.map (U.map f)) + O.map (T.map (U.map g))
+  erw [U.map_add, T.map_add, O.map_add]
 
 /-- The transported native projection is a natural inclusion in the original opposite rows. -/
 def rowGoodTruncGEInclusion (n : ℤ) : rowGoodTruncGEFunctor (C := C) n ⟶ 𝟭 _ := by
