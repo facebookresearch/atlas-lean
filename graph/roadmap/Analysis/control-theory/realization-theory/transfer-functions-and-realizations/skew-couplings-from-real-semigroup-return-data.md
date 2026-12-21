@@ -44,8 +44,10 @@ The invariants are realizable precisely when such a choice exists. All compatibl
 
 A good expansion links:
 
-- recovery of spectral-level Gram operators by discount and jet inversion;
-- the isometric factorization and cycle-sign criterion for compatible skew parts.
+- inversion of the Cauchy system for Gram operators from distinct discounts;
+- inversion of the Vandermonde system for Gram operators from return jets;
+- Gram factorization by isometries on the closures of the square-root ranges;
+- consistency of the edge signs around each cycle for simple damping levels.
 
 ## Sources
 
