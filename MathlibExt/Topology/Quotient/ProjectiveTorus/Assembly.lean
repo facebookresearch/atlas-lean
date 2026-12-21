@@ -79,8 +79,9 @@ unit phases to those roots does not change the resulting normalized squared weig
 
 Source: Derived here for the orbit-space identification posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+-/
 theorem section_read : Continuous (fun t : StdSimplex ℝ ι => assemble t 1) ∧
     ∀ (t : StdSimplex ℝ ι) g, weights (assemble t g) = t := by
   refine ⟨continuous_assemble.comp (continuous_id.prodMk continuous_const),?_⟩

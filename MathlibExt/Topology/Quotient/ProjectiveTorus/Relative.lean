@@ -57,8 +57,9 @@ $g_j/g_i$. No assertion of continuity of this phase at a vanishing coordinate is
 
 Source: Derived here for the torus orbits posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+-/
 theorem relative_read (t : StdSimplex ℝ ι) (g : ι → Circle) {i j : ι}
     (hi : 0 < t.weights i) (hj : 0 < t.weights j) : relative i j (assemble t g) = g j / g i := by
   rw [assemble,relative_mk,act_coord,act_coord]

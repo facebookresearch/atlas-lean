@@ -35,8 +35,9 @@ all other nonvanishing coordinates. The chart reads phases relative to the marke
 
 Source: Derived here for the orbit classification posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+-/
 def orbit_chart (p : ℙ ℂ (ι → ℂ)) (a : ι) (ha : a ∈ active p) :
     MulAction.orbit (ι → Circle) p ≃ₜ ((active p \ {a} : Set ι) → Circle) := by
   let t := weights p; let S := active p
@@ -69,8 +70,9 @@ of one common circle and the independent circles on the zero coordinates.
 
 Source: Computing the isotropy subgroups is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. The marked topological group isomorphism is derived here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+The marked topological group isomorphism is derived here. -/
 def stabilizer_chart (p : ℙ ℂ (ι → ℂ)) (a : ι) (ha : a ∈ active p) :
     ContinuousMulEquiv (MulAction.stabilizer (ι → Circle) p)
       (Circle × (((active p)ᶜ : Set ι) → Circle)) where

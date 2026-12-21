@@ -58,8 +58,9 @@ when one is a coordinatewise torus translate of the other, including when some c
 
 Source: Classifying these orbits is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+-/
 theorem orbit_test (p q : ℙ ℂ (ι → ℂ)) : weights p = weights q ↔
     p ∈ MulAction.orbit (ι → Circle) q := by
   constructor
@@ -78,8 +79,9 @@ normalized squared coordinate norms, and the projection is an open quotient map.
 
 Source: Identifying this orbit space is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+-/
 def simplex_quotient : Quotient (MulAction.orbitRel (ι → Circle) (ℙ ℂ (ι → ℂ))) ≃ₜ StdSimplex ℝ ι :=
   let f : C(ℙ ℂ (ι → ℂ), StdSimplex ℝ ι) := ⟨weights,continuous_weights⟩
   (Homeomorph.Quotient.congrRight (r' := Setoid.ker f) fun p q => (orbit_test p q).symm).trans

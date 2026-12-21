@@ -50,8 +50,9 @@ the positive-weight support. Entries outside that support are entirely unrestric
 
 Source: Computing the isotropy groups is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+-/
 theorem isotropy (p : ℙ ℂ (ι → ℂ)) (g : ι → Circle) : g ∈ MulAction.stabilizer (ι → Circle) p ↔
     ∃ c : Circle, ∀ i, 0 < (weights p).weights i → g i = c := by
   rw [MulAction.mem_stabilizer_iff]; obtain ⟨h,e⟩ := representation p
@@ -67,8 +68,9 @@ common phase; no relation on phases at zero coordinates is imposed.
 
 Source: Derived here for the orbit and isotropy problems posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.8x, printed p. 158. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.8x, printed p. 158.
+-/
 theorem reconstruction :
     let f := fun u : StdSimplex ℝ ι × (ι → Circle) => assemble u.1 u.2
     IsQuotientMap f ∧ IsClosedMap f ∧ ∀ u v, f u = f v ↔ u.1 = v.1 ∧
