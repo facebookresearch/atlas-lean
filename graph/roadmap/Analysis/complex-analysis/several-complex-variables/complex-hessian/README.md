@@ -16,3 +16,6 @@
 ## Tangential types under maps
 
 - [Holomorphic maps preserve the two hypersurface tangent types](holomorphic-maps-preserve-hypersurface-tangent-types.md)
+## Pluriharmonic functions
+
+- [Pluriharmonic functions are locally real parts of holomorphic functions](pluriharmonic-functions-are-locally-real-parts-of-holomorphic-functions.md)
