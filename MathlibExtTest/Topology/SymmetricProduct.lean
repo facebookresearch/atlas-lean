@@ -31,3 +31,14 @@ example {X : Type*} [TopologicalSpace X] (x y : X) :
   · apply Sym.ext; simp [unordered, List.ofFn_succ]; exact List.Perm.swap _ _ []
   · change x ::ₘ (Finset.univ.val.map ![x, y]) = _
     rw [Fin.univ_val_map]; rfl
+
+-- Instance search finds the scoped compactness instance on a finite symmetric product.
+example {X : Type*} [TopologicalSpace X] [CompactSpace X] (n : ℕ) :
+    CompactSpace (Sym X n) := inferInstance
+
+-- The induced homeomorphism acts entrywise on an unordered pair.
+example {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    (e : X ≃ₜ Y) (x y : X) :
+    (homeomorphCongr e 2 (unordered ![x, y])).val = {e x, e y} := by
+  change (Finset.univ.val.map ![x, y]).map e = _
+  rw [Fin.univ_val_map]; rfl
