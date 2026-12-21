@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-elimination/saturable-michaelis-menten-elimination/amount-le.md"}], "id": "af_cd850ef8b1c16ca04ae634d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.IsSolution.amount_le"}}]}

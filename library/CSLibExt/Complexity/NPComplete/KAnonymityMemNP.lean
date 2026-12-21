@@ -289,7 +289,7 @@ private theorem exists_of_tableOK {R : List Bool} (h : tableOK R = true) :
   conv_lhs => rw [← hmap]
   simp only [enc2, List.map_map, Function.comp_def]
 
-private theorem bitDecode_list_iff {α : Type} [BitstringEncoding α] (x : List Bool)
+theorem bitDecode_list_iff {α : Type} [BitstringEncoding α] (x : List Bool)
     (l : List α) : bitDecode x = some l ↔ ∃ bs : List (List Bool),
       x = (bs.map delimit).flatten ∧ List.Forall₂ (fun b a => bitDecode b = some a) bs l := by
   constructor
@@ -334,7 +334,7 @@ private theorem decode_rows_iff (R : List Bool) (rows : List (List ℕ)) :
       exact List.Forall₂.cons ((bitDecode_list_iff _ _).mpr ⟨ps, rfl,
         (forall₂_nat_iff ps _).mpr rfl⟩) ih
 
-private theorem bitDecode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+theorem bitDecode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (p r : List Bool) : bitDecode (α := α × β) (delimit p ++ r) =
       (bitDecode (α := α) p).bind fun a => (bitDecode (α := β) r).map fun b => (a, b) := by
   change (match undelimit (delimit p ++ r) with

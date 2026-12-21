@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/one-compartment-linear-pharmacokinetics/concentration.md"}], "id": "af_45d88e675b0aec462e47430e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.concentration"}}]}

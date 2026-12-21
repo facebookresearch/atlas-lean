@@ -18,7 +18,7 @@ Let $T$ preserve a probability $\mu$. Work in the measure algebra: two measurabl
 - [Information, rate comparison and exhaustion](../information-in-orbit-names.md)
 - [Entropy rate under an a.e. factor map](../../kolmogorov-sinai-entropy/entropy-rel-preimage-of-ae.md)
 - [Entropy of a finite label given a σ-algebra](../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/quantized-conditional-entropy.md), multiplied by $\ln 2$ to use nats
-- [Tail zero-one law](../../../../Probability/foundations/kolmogorov-s-zero-one-law/measure-zero-or-one-of-measurable-set-li.md)
+- [Tail zero-one law](../../../../Probability/foundations/independence-and-zero-one-laws/kolmogorov-s-zero-one-law/measure-zero-or-one-of-measurable-set-li.md)
 - [Conditional expectations along a decreasing filtration](../../../../Probability/martingales/backwards-martingales-and-l-vy-s-downward-theore/levy-downward-ae.md)
 
 ## Expansion

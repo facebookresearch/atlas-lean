@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/one-compartment-linear-pharmacokinetics/amount-add-eliminated.md"}], "id": "af_39a89abd6321ce9bf40dce9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_add_eliminated"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount-tendsto.md"}], "id": "af_91534c948c4b2a3504b0d3cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.Absorption.Limit.central_amount_tendsto"}}]}

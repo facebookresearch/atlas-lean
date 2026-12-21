@@ -8,11 +8,11 @@ If the earlier process is still waiting with its ticket fixed when the later pro
 
 ## Depends on
 
-- [The bakery algorithm over safe registers as a CSLib labelled transition system](../../bakery-algorithm/safe-bakery-lts.md)
-- [Initial state of the bakery algorithm over safe registers](../../bakery-algorithm/safe-bakery-init.md)
-- [Waiting process of the bakery algorithm over safe registers](../../bakery-algorithm/waiting-2.md)
-- [Trying process of the bakery algorithm over safe registers](../../bakery-algorithm/is-trying.md)
-- [Lamport's order on (ticket, name) pairs](../../bakery-algorithm/before.md)
+- [The bakery algorithm over safe registers as a CSLib labelled transition system](../../mutual-exclusion-and-deadlock/bakery-algorithm/safe-bakery-lts.md)
+- [Initial state of the bakery algorithm over safe registers](../../mutual-exclusion-and-deadlock/bakery-algorithm/safe-bakery-init.md)
+- [Waiting process of the bakery algorithm over safe registers](../../mutual-exclusion-and-deadlock/bakery-algorithm/waiting-2.md)
+- [Trying process of the bakery algorithm over safe registers](../../mutual-exclusion-and-deadlock/bakery-algorithm/is-trying.md)
+- [Lamport's order on (ticket, name) pairs](../../mutual-exclusion-and-deadlock/bakery-algorithm/before.md)
 - [Weakly Fair](../../distributed-execution-models/weakly-fair.md)
 
 ## Sources

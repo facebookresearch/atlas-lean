@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamics/pharmacodynamic-response-models/response-strict-mono-on.md"}], "id": "af_def6e0c7976e2d00e420eaa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.Pharmacodynamics.response_strictMonoOn"}}]}

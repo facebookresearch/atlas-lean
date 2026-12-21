@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/one-compartment-linear-pharmacokinetics/window-penalty.md"}], "id": "af_cd74816b4f5e14264562cc0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DrugWindowConcentration.windowPenalty"}}]}

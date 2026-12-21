@@ -19,7 +19,7 @@ For a nonzero polynomial $F$, $\operatorname{ord}_0(F)$ denotes the largest nonn
 
 ## Proof depends on
 
-- [Leibniz rule for iterated derivations](../../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md), for the derivatives of each product $X^{\alpha_j}(uX+v)^{\beta_j}$.
+- [Leibniz rule for iterated derivations](../../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md), for the derivatives of each product $X^{\alpha_j}(uX+v)^{\beta_j}$.
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the determinant expansion, which bounds the degree of a determinant by the sum of the row degree bounds.
 - By the characteristic-zero Wronskian criterion recalled in Proposition 2.3 (v2, p. 5), independence makes $W$ nonzero. In the proof of Lemma 2.5 (p. 6), extracting powers of $X$ and $uX+v$ from the columns and rows leaves a nonzero determinant whose row $i$ has entries of degree at most $i$. Its degree is at most $\binom{\ell}{2}$, and the extracted factor has order $\sum_j\alpha_j-\binom{\ell}{2}$ at zero because $v\ne0$.
 

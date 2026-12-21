@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamics/threshold-pharmacodynamics-under-periodic-bolus-dosing/cycle-exponent.md"}], "id": "af_67fabe3e2fe0674ba7707f2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.ThresholdBolusDosing.cycleExponent"}}]}

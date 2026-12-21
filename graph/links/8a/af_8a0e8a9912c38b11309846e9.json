@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/one-compartment-linear-pharmacokinetics/not-in-window-of-lt.md"}], "id": "af_8a0e8a9912c38b11309846e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DrugWindowConcentration.not_inWindow_of_lt"}}]}

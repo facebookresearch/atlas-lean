@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/dna-origami-scaffold-routing/is-eulerian-graph.md"}], "id": "af_71852f62d5994a7cf37f6ac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.IsEulerianGraph"}}]}

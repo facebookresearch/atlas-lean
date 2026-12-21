@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-elimination/saturable-michaelis-menten-elimination/mm-rate-le.md"}], "id": "af_6ade67ef0080421a4db411e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.mmRate_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-elimination/saturable-michaelis-menten-elimination/tendsto-at-top.md"}], "id": "af_02141e153adb770afbab6423", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.IsSolution.tendsto_atTop"}}]}

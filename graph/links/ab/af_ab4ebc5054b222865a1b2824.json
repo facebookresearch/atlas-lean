@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/affine-obstruction-complexes/obstruction-module.md"}], "id": "af_ab4ebc5054b222865a1b2824", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineObstructionComplexes.ObstructionModule"}}]}

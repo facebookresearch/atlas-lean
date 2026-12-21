@@ -9,7 +9,7 @@ Here Hartogs pseudoconvexity means admitting a continuous real-valued plurisubha
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md): for the sublevel sets of the exhaustion.
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md)
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md)
 
 ## Proof depends on
 

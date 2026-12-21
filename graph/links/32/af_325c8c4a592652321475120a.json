@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamics/pharmacodynamic-response-models/inverse-concentration.md"}], "id": "af_325c8c4a592652321475120a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.Pharmacodynamics.inverseConcentration"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/hardy-space/szego-kernel-zero.md"}], "id": "af_914e8156f21169629261c2bf", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HardySpace.szegoKernel_zero"}}]}

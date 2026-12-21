@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/geometric-majorants-of-rational-multivariate-pow/card-antidiagonal-eq.md"}], "id": "af_4f821e74a20ba6d809be6832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.card_antidiagonal_eq"}}]}

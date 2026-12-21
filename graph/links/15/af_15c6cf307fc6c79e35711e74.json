@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/absorption-and-dosing-regimens/first-order-oral-absorption/central-amount.md"}], "id": "af_15c6cf307fc6c79e35711e74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model.centralAmount"}}]}

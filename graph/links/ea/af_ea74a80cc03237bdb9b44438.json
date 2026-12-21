@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-elimination/saturable-michaelis-menten-elimination/mm-rate-nonneg.md"}], "id": "af_ea74a80cc03237bdb9b44438", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.mmRate_nonneg"}}]}

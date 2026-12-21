@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/real-advice-stream/probe.md"}], "id": "af_f3be0cb56573f4c645e1172f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.RealAdvice.probe"}}]}

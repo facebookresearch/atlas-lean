@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/comp-ihom-precomp-eq-iff.md"}], "id": "af_abfcb857691b3c4da7dae19d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.comp_ihomPrecomp_eq_iff"}}]}

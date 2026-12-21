@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/zhang-zagier-height/zhang-zagier-height-nonneg.md"}], "id": "af_aaad902671e684cd6a46e548", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Height.zhangZagierHeight_nonneg"}}]}

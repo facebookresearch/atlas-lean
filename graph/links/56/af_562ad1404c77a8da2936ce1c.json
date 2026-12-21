@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamics/receptor-occupancy-and-response/nonneg-of-nonneg.md"}], "id": "af_562ad1404c77a8da2936ce1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.TargetMediatedDrugDisposition.nonneg_of_nonneg"}}]}

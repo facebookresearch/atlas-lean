@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/blood-brain-barrier-transport-kinetics/extraction.md"}], "id": "af_70537e73c8a62e9a78580919", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.BloodBrainBarrier.CapillaryTransit.extraction"}}]}

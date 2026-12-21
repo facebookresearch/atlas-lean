@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/blood-brain-barrier-transport-kinetics/capillary-transit.md"}], "id": "af_647ac9018d73deda00feb52e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.BloodBrainBarrier.CapillaryTransit"}}]}

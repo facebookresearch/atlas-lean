@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamics/drug-combination-reference-models/surface-one-to-two.md"}], "id": "af_5d24f6e61e029428445885d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.LoeweAdditivityConsistency.surfaceOneToTwo"}}]}

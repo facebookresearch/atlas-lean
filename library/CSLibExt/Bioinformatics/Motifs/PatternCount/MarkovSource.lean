@@ -64,9 +64,6 @@ variable {α : Type u} {σ : Type v} {Ω : Type w}
 def textPrefix (X : ℕ → Ω → α) (i : ℕ) (ω : Ω) : List α :=
   List.ofFn fun k : Fin i => X (k + 1) ω
 
-theorem length_textPrefix (X : ℕ → Ω → α) (i : ℕ) (ω : Ω) : (textPrefix X i ω).length = i :=
-  List.length_ofFn
-
 theorem textPrefix_succ (X : ℕ → Ω → α) (i : ℕ) (ω : Ω) :
     textPrefix X (i + 1) ω = textPrefix X i ω ++ [X (i + 1) ω] := by
   rw [textPrefix, textPrefix, List.ofFn_succ', List.concat_eq_append]
@@ -78,8 +75,9 @@ theorem take_textPrefix (X : ℕ → Ω → α) {i m : ℕ} (h : i ≤ m) (ω : 
   | zero => rw [show i = 0 by omega, List.take_zero]; rfl
   | succ m ih =>
     rcases Nat.eq_or_lt_of_le h with rfl | hlt
-    · exact List.take_of_length_le (by rw [length_textPrefix])
-    · rw [textPrefix_succ, List.take_append_of_le_length (by rw [length_textPrefix]; omega),
+    · exact List.take_of_length_le (by rw [textPrefix, List.length_ofFn])
+    · rw [textPrefix_succ,
+        List.take_append_of_le_length (by rw [textPrefix, List.length_ofFn]; omega),
         ih (by omega)]
 
 section Measure
@@ -120,7 +118,7 @@ theorem integral_comp_textPrefix [Fintype α] [DecidableEq α] {P : Measure Ω} 
     {X : ℕ → Ω → α} (hX : ∀ i, Measurable (X i)) (i : ℕ) (f : List α → ℝ) :
     ∫ ω, f (textPrefix X i ω) ∂P =
       ∑ x ∈ words i, P.real {ω | textPrefix X i ω = x} * f x :=
-  integral_comp_of_mem (fun ω => mem_words.mpr (length_textPrefix X i ω))
+  integral_comp_of_mem (fun _ => mem_words.mpr List.length_ofFn)
     (fun x _ => measurableSet_textPrefix hX i (· = x)) f
 
 -- The probability of an event on the first `i` letters.
@@ -493,7 +491,7 @@ theorem prod_genPoly_eq_distPoly [Fintype α] [DecidableEq α] {P : Measure Ω}
   have hN : ∀ j, Measurable fun ω => patternCount W (textPrefix (X j) (ℓ j) ω) := fun j =>
     measurable_patternCount (hX j).measurable W (ℓ j)
   have hNB : ∀ j ω, patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ℓ j := fun j ω =>
-    (Finset.card_filter_le _ _).trans (by simp [length_textPrefix])
+    (Finset.card_filter_le _ _).trans (by simp [textPrefix])
   refine Polynomial.funext fun y => ?_
   rw [eval_prod, ← pgf_eq_eval_distPoly (Finset.measurable_sum _ fun j _ => hN j)
     (fun ω => (Finset.sum_le_sum fun j _ => hNB j ω).trans hB),
@@ -537,7 +535,7 @@ theorem coeff_truncate_prod_genPoly [Fintype α] [DecidableEq α] {P : Measure �
     measurable_patternCount (hX j).measurable W (ℓ j)
   have hB : ∀ ω, ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ∑ j, ℓ j := fun ω =>
     Finset.sum_le_sum fun j _ =>
-      (Finset.card_filter_le _ _).trans (by simp [length_textPrefix])
+      (Finset.card_filter_le _ _).trans (by simp [textPrefix])
   rw [prod_genPoly_eq_distPoly hrec hM hW hdℓ hX hind le_rfl]
   exact ⟨fun k hk => by rw [coeff_truncate_of_le hk, coeff_distPoly hB],
     coeff_truncate_distPoly_succ (Finset.measurable_sum _ fun j _ => hN j) hB n⟩
@@ -692,11 +690,12 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
     fun r ℓ X μ π hdℓ hX hind => ?_, nerode_withWindow W d⟩
   · rw [← mem_patternLanguage, ← hrec, DFA.mem_accepts]
   · unfold patternCount
-    rw [length_textPrefix]
+    have hlen : (textPrefix X ℓ ω).length = ℓ := List.length_ofFn
+    rw [hlen]
     exact congrArg Finset.card (Finset.filter_congr fun i hi => by
       rw [take_textPrefix X (Finset.mem_Icc.mp hi).2, ← mem_patternLanguage, ← hrec,
         DFA.mem_accepts])
-  · exact eval_mem_reachableStates M (by rw [length_textPrefix]; exact hi)
+  · exact eval_mem_reachableStates M (by rw [textPrefix, List.length_ofFn]; exact hi)
   · rw [hX.pgf_patternCount hdℓ hrec hM hW y, prod_map_range_eq_pow]
     intro k hk
     rw [hπ (d + k + 1) (by omega) (by omega)]
@@ -710,7 +709,7 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
       pgf_sum_of_iIndepFun (fun j => measurable_patternCount (hX j).measurable W (ℓ j))
         (iIndepFun_patternCount hind W)
         (fun j ω =>
-          ((Finset.card_filter_le _ _).trans (by simp [length_textPrefix]) :
+          ((Finset.card_filter_le _ _).trans (by simp [textPrefix]) :
             patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ℓ j)) y
     refine ⟨hprod, fun hW => ⟨fun y => ?_, fun n => ?_⟩,
       fun π₀ hπ => ⟨fun hW y => ?_, fun hmono n => ?_⟩⟩

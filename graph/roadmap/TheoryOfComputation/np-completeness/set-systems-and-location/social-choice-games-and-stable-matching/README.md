@@ -1,0 +1,27 @@
+# Social choice, games and stable matching
+
+Voting problems (manipulation, control and bribery under Borda, veto, Copeland and Condorcet rules, Dodgson scores, Banks winners, Monroe elections, lobbying), strategic games, coalition formation, envy-free pricing, Nash social welfare and stable matching.
+
+- [Coalition formation](coalition-formation/README.md)
+- [Election control, bribery and winner determination](election-control-bribery-and-winner-determinatio/README.md)
+- [Election manipulation and bribery](election-manipulation-and-bribery/README.md)
+- [Dodgson score](dodgson-score/README.md)
+- [Envy-free pricing for unit-demand consumers](envy-free-pricing-for-unit-demand-consumers/README.md)
+- [Hospitals/residents with couples](hospitals-residents-with-couples/README.md)
+- [Stable matching with ties and in three dimensions](stable-matching-with-ties-and-in-three-dimension/README.md)
+- [Approval bribery](approval-bribery/README.md)
+- [Banks winner](banks-winner/README.md)
+- [Borda weighted coalitional manipulation with three candidates](borda-weighted-coalitional-manipulation-with-thr/README.md)
+- [Computational social choice and mechanism design](computational-social-choice-and-mechanism-design/README.md)
+- [Condorcet constructive control by adding voters](condorcet-constructive-control-by-adding-voters/README.md)
+- [Condorcet constructive control by deleting voters](condorcet-constructive-control-by-deleting-voter/README.md)
+- [Copeland^α constructive control by adding voters](copeland-constructive-control-by-adding-voters/README.md)
+- [Copeland^α manipulation with two manipulators](copeland-manipulation-with-two-manipulators/README.md)
+- [Iterated weak dominance](iterated-weak-dominance/README.md)
+- [Lobbying in multiple referenda](lobbying-in-multiple-referenda/README.md)
+- [Maximum Nash social welfare](maximum-nash-social-welfare/README.md)
+- [Monroe multiwinner elections](monroe-multiwinner-elections/README.md)
+- [Optimal mixed strategy to commit to in two-player Bayesian games](optimal-mixed-strategy-to-commit-to-in-two-playe/README.md)
+- [Stable marriage with ties and incomplete lists](stable-marriage-with-ties-and-incomplete-lists/README.md)
+- [Unweighted coalitional manipulation under Borda with two manipulators](unweighted-coalitional-manipulation-under-borda/README.md)
+- [Veto weighted coalitional manipulation with three candidates](veto-weighted-coalitional-manipulation-with-thre/README.md)

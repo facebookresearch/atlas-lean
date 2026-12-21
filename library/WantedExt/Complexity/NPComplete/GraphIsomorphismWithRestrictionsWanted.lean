@@ -65,11 +65,6 @@ turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combi
 membership into NP-completeness.
 -/
 
-/-- **GRAPH ISOMORPHISM WITH RESTRICTIONS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted graphIsomorphismWithRestrictions_mem_NP :
-    graphIsomorphismWithRestrictionsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to GRAPH ISOMORPHISM WITH RESTRICTIONS.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 

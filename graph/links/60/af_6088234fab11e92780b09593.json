@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/drug-resistance-and-therapy-optimization/metronomic-chemotherapy-optimality/tumour-volume.md"}], "id": "af_6088234fab11e92780b09593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.MetronomicChemotherapy.tumourVolume"}}]}

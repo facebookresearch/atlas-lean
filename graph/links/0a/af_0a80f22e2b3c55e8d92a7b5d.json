@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/two-compartment-pharmacokinetics/pk2-generator.md"}], "id": "af_0a80f22e2b3c55e8d92a7b5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.TwoCompartment.Model.pk2Generator"}}]}

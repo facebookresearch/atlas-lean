@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/locality-of-the-critical-probability/walk-prob.md"}], "id": "af_cac7e9727fb4cb57e743e46d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ExpanderLimitPercolationThresholdAMR99Problem0027Wanted.walkProb"}}]}

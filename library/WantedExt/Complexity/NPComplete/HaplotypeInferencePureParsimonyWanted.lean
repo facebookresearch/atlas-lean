@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HaplotypeInferencePureParsimonyDefs
+public import CSLibExt.Complexity.NPComplete.HaplotypeInferencePureParsimonyMemNP
 
 @[expose] public section
 
@@ -54,13 +55,10 @@ NP-completeness proof") describes: membership of `haplotypeInferencePureParsimon
 to `haplotypeInferencePureParsimonyDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
 NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+NP-completeness. The module states the reduction; membership,
+`haplotypeInferencePureParsimony_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.HaplotypeInferencePureParsimonyMemNP`.
 -/
-
-/-- **HAPLOTYPE INFERENCE BY PURE PARSIMONY belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted haplotypeInferencePureParsimony_mem_NP :
-    haplotypeInferencePureParsimonyDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAPLOTYPE INFERENCE BY PURE PARSIMONY.** The reduction is polynomial-time and
 preserves the decision on every bit string.

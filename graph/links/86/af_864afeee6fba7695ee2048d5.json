@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/adjoin-root-equiv-mul-xmod.md"}], "id": "af_864afeee6fba7695ee2048d5", "object": [{"location": {"declaration": "BitVec.adjoinRootEquiv_mulXMod"}}]}

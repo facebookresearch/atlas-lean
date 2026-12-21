@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/self-avoiding-walks-on-the-honeycomb-lattice/length-weight.md"}], "id": "af_f908f3eeb369df468c545ac8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombBridge.lengthWeight"}}]}

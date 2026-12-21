@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamics/threshold-pharmacodynamics-under-periodic-bolus-dosing/tumor-matrix.md"}], "id": "af_d11bbc78d37b525c16ee6e20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.ThresholdBolusDosing.tumorMatrix"}}]}

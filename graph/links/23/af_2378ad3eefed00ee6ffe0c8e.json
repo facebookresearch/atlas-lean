@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/one-compartment-linear-pharmacokinetics/drug-concentration.md"}], "id": "af_2378ad3eefed00ee6ffe0c8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DrugWindowConcentration.drugConcentration"}}]}

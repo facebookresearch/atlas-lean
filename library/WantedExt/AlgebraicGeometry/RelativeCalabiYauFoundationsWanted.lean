@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.CategoryTheory.DGMoritaCospanModels
+public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGModuleDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 
@@ -160,10 +160,6 @@ def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
 
-/-- The combined DG functor is fixed on both actual coproduct inclusions. -/
-def_wanted dg_category_coproduct_functor (k : Type u) [Field k] (A B X : DGCat k)
-    (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X) : CoproductFunctorModel P f g
-
 /-- The full [[u]] trace of the actual coproduct splits on its native inclusion maps. -/
 def_wanted dg_negative_coproduct (k : Type u) [Field k] (A B : DGCat k)
     (S : NegativeTraceSystem k) (P : DGCoproductModel A B) : NegativeCoproductModel S P
@@ -176,11 +172,6 @@ def_wanted dg_cospan_resolution (k : Type u) [Field k] (B X Y : DGCat k)
 def_wanted dg_morita_cospan_pushout (k : Type u) [Field k] (R : DGFrameSystem k)
     (B X Y : DGCat k) (f : B ⟶ X) (g : B ⟶ Y) (P : CospanResolution f g) :
   MoritaPushoutModel R P.resolvedF P.resolvedG
-
-/-- The source coefficient gluing map is assembled from its fixed signed cone-degree blocks. -/
-def_wanted relative_negative_cyclic_gluing (k : Type u) [Field k]
-    (A B C X Y Z : Cochains k) (e : A ⟶ X) (f : B ⟶ X) (g : B ⟶ Y) (h : C ⟶ Y)
-    (i : X ⟶ Z) (j : Y ⟶ Z) (comm : f ≫ i = g ≫ j) : CochainGluingModel e f g h i j comm
 
 /-- Construct the actual counit-cone objects and target shifts, with no relative class assumption. -/
 def_wanted relative_cy_cone_context (k : Type u) [Field k] (A B : DGCat k)

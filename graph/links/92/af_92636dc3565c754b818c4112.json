@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacodynamics/receptor-occupancy-and-response/pd-hysteresis-and-indirect-response/baseline.md"}], "id": "af_92636dc3565c754b818c4112", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.IndirectResponse.baseline"}}]}

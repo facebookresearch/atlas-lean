@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/compartmental-models/mird-internal-dosimetry/time-integrated-activity.md"}], "id": "af_44ac8149eae43585d7bd0e82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.MIRDDosimetry.timeIntegratedActivity"}}]}

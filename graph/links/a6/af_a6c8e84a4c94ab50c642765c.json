@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/threshold-graph/exists-bounded-int-weights.md"}], "id": "af_a6c8e84a4c94ab50c642765c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsThresholdGraph.exists_bounded_int_weights"}}]}

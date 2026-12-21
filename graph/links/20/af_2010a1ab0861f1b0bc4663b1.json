@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/probabilistic-databases/counting-assignments-of-positive-partitioned-2-cnf-is-sharp-p-complete.md"}], "id": "af_2010a1ab0861f1b0bc4663b1", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.positivePartitionedTwoCNFCount_sharpPComplete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-cell-shift/sh-bound.md"}], "id": "af_d72382f8f5b3fe4f224a374a", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Shift.shBound"}}]}

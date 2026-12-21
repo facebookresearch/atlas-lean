@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/extract-min-count-of-ne.md"}], "id": "af_9724e0f6e4a8e1422977dc12", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.extractMin_count_of_ne"}}]}

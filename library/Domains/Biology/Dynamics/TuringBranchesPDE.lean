@@ -364,11 +364,6 @@ theorem coe_kerProj_eq_kerCoord_smul (x : E) :
   Classical.choose_spec (hspan (kerProj pkg x))
 
 omit [CompleteSpace E] [CompleteSpace Y] [CompleteSpace Λ] in
-theorem kerProj_eq_kerCoord_smul (x : E) :
-    kerProj pkg x = kerCoord pkg hspan x • (⟨φ, hφ⟩ : pkg.decDom.X₀) :=
-  Subtype.ext (coe_kerProj_eq_kerCoord_smul pkg hspan x)
-
-omit [CompleteSpace E] [CompleteSpace Y] [CompleteSpace Λ] in
 theorem kerProj_smul_add (a : ℝ) (w : pkg.decDom.X₁) :
     kerProj pkg (a • φ + w) = a • (⟨φ, hφ⟩ : pkg.decDom.X₀) := by
   have : kerProj pkg φ = ⟨φ, hφ⟩ := kerProj_coe_X₀ pkg ⟨φ, hφ⟩
@@ -398,7 +393,9 @@ theorem lyapunovSchmidt_scalar (hF : HasStrictFDerivAt F F' ((0 : E), p₀))
   rw [hq]
   constructor
   · rintro ⟨hW, hG⟩
-    rw [kerProj_eq_kerCoord_smul pkg hφ hspan] at hW hG
+    have hk : kerProj pkg q.1 = kerCoord pkg hspan q.1 • (⟨φ, hφ⟩ : pkg.decDom.X₀) :=
+      Subtype.ext (coe_kerProj_eq_kerCoord_smul pkg hspan q.1)
+    rw [hk] at hW hG
     refine ⟨kerCoord pkg hspan q.1, ?_, (lsScalar_eq_zero_iff pkg hφ ψ hF hFL hψ1 hψ0 _).2 hG⟩
     rw [hW, ← coe_kerProj_eq_kerCoord_smul pkg hspan, kerProj_add_proj]
   · rintro ⟨a, hx, hG⟩
@@ -491,7 +488,7 @@ theorem lyapunovSchmidt_patternBranch (hF : HasStrictFDerivAt F F' ((0 : E), d�
       hWtriv] with q hq hfacq hβq hWq
     set c := kerCoord pkg hspan q.1 with hc
     have hk : kerProj pkg q.1 = c • (⟨φ, hφ⟩ : pkg.decDom.X₀) :=
-      kerProj_eq_kerCoord_smul pkg hφ hspan q.1
+      Subtype.ext (coe_kerProj_eq_kerCoord_smul pkg hspan q.1)
     have hred : lsReduced pkg hF hFL (kerProj pkg q.1, q.2) = 0 ↔ (c = 0 ∨ q.2 = β c) := by
       rw [hk]
       exact (lsScalar_eq_zero_iff pkg hφ ψ hF hFL hψ1 hψ0 (c, q.2)).symm.trans

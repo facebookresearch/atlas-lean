@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings/kepler-conjecture/e.md"}], "id": "af_54daad9780d72f10fc0cdf8c", "object": [{"location": {"declaration": "MathlibExt.Geometry.KeplerPackingComparison.E", "module": "MathlibExt.Geometry.Spherical.KeplerPackingComparison"}}]}
