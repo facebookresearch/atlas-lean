@@ -16,3 +16,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Starvation under wait-die without its liveness assumptions](starvation-under-wait-die-without-its-liveness-assumptions.md)
 - [Write-ahead logging and undo/redo crash recovery](write-ahead-logging-and-undo-redo-crash-recovery.md)
 - [View serializability, polygraphs, and multiversion isolation](view-and-multiversion-serializability/README.md)
+- [Wait-die for exclusive-lock conflicts](wait-die-conflict-rule.md)
+- [Wound-wait for exclusive-lock conflicts](wound-wait-conflict-rule.md)
+- [Wait-die permits waiting only for a younger holder](wait-die-wait-direction.md)
+- [Wound-wait permits waiting only for an older holder](wound-wait-wait-direction.md)
