@@ -37,10 +37,10 @@ private lemma three (f : ZMod 3 → ℝ) : (∑ x, f x) = f 0 + (f 1 + f 2) := b
 
 open scoped Classical in
 /-- **Sharp factor two, with a strict gap between mean shift and joint error.** Use the
-normalized law $(2/3,1/3,0)$ on the cyclic group of order three and allow all messages. The
-flat law is uniform. Its TV from the key is $1/3$, the mean shift TV is $4/9$, and either
-nonzero shift attains TV $2/3$. Thus replacing the joint error by the mean shift changes
-its value, and the factor two in the worst-shift bound cannot be reduced.
+normalized law $(2/3,1/3,0)$ on the cyclic group of order three and allow all messages. Its
+TV from the flat law, which `joint` identifies with the joint error, is $1/3$, the mean shift
+TV is $4/9$, and the shift by $1$ attains TV $2/3$. Thus replacing the joint error by the mean
+shift changes its value, and the factor two in the worst-shift bound cannot be reduced.
 
 Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 published December 2012, Problem 6.10, p. 208, defines pairwise security. The separating
