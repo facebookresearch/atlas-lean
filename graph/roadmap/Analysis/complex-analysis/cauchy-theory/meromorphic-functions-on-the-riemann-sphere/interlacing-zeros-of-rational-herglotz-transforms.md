@@ -32,4 +32,6 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4: p. 119, for the convention that the domain is the open upper half-plane and the target is its closure; and Problem 3.26, printed p. 128, for the setting: rational functions with $F(z^*)=F(z)^*$ and $\lim_{|z|\to\infty}|zF(z)|=M<\infty$. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4: p. 119, for the convention that the domain is the open upper half-plane and the target is its closure; and Problem 3.26, printed p. 128, for the setting: rational functions with $F(z^*)=F(z)^*$ and $\lim_{|z|\to\infty}|zF(z)|=M<\infty$. Problem 3.28, p. 128, supplies the simplicity of the real poles and zeros and their interlacing for the discrete representing measure.
+
+The main result here is the classification and converse with the total mass, the zero-mass case, the remaining zero count, the zero at infinity and the one-pole case. The main result is derived here.
