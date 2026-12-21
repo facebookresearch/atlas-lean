@@ -37,9 +37,9 @@ positions. This channel instead models duplication inside an already parsed sequ
 def floorRun (x y : J → ℕ) (i : J) := max (x i) (y i)
 
 /-- **Attainability and volume of a common duplication shell.** With the run
-sequence fixed, duplicate but never delete symbols. The shortest common output has
-componentwise maximum lengths. It is attainable from both inputs under their separate
-duplication budgets exactly when its two total excesses fit. For a fixed output length
+sequence fixed, duplicate but never delete symbols. Some common output is attainable from
+both inputs under their separate duplication budgets exactly when the componentwise maximum
+of the two length vectors fits both budgets. For a fixed output length
 $L$ at least the shortest length $m$, the common shell contains exactly
 $\binom{r+L-m-1}{L-m}$ distinct reported length vectors for $r$ runs. The binomial upper
 index uses truncated natural subtraction. Positive input lengths give the run interpretation;
