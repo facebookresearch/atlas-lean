@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/branch-and-bound-global-alignment/future.md"}], "id": "af_59bbf8108abd5bc17131b1aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.FOGSAA.future"}}]}

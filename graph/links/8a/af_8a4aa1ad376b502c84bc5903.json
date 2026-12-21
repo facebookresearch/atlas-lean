@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift-degree/cochain-shift-boundary-kernel-projection.md"}], "id": "af_8a4aa1ad376b502c84bc5903", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.cochainShift_boundaryKernelProjection"}}]}

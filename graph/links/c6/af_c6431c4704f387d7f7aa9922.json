@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/current-limited-ac-optimal-power-flow-and-its-vo/bus-admittance.md"}], "id": "af_c6431c4704f387d7f7aa9922", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.CurrentLimitedACLift.busAdmittance"}}]}

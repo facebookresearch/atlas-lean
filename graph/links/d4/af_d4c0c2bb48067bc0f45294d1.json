@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/euclidean-four-point-comparison/is-alex-zero-of-inner-product-space.md"}], "id": "af_d4c0c2bb48067bc0f45294d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.isAlex_zero_of_innerProductSpace"}}]}

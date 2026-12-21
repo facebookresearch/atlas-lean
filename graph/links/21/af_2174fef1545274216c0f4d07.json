@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/depth-le.md"}], "id": "af_2174fef1545274216c0f4d07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AlternatingFinite.Run.depth_le"}}]}

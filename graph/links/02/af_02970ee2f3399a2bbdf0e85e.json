@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/star-height/has-gen-height-le-regex.md"}], "id": "af_02970ee2f3399a2bbdf0e85e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.hasGenHeightLe_regex"}}]}

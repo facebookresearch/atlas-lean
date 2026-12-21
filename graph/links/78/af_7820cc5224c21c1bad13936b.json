@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functor/map-homology-iso-composed-naturality.md"}], "id": "af_7820cc5224c21c1bad13936b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.mapHomologyIso_composed_naturality"}}]}

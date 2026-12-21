@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/is-open-voronoi-edge-preimage-perp-bisec.md"}], "id": "af_30b06c34f490efcc96af51a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.isOpen_voronoiEdge_preimage_perpBisector"}}]}

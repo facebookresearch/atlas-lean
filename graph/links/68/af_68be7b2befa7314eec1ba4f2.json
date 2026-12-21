@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/erdos-problem1023/exact-asymptotic.md"}], "id": "af_68be7b2befa7314eec1ba4f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1023Wanted.exactAsymptotic"}}]}

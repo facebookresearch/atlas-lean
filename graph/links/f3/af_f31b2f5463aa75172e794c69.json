@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/binary-coproduct/waldhausen-has-binary-coproducts.md"}], "id": "af_f31b2f5463aa75172e794c69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.waldhausenHasBinaryCoproducts"}}]}

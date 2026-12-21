@@ -12,7 +12,7 @@ The basic primitive is two-round routing with globally known sources and destina
 
 ## Proof depends on
 
-- [König's edge coloring theorem for regular bipartite multigraphs](../../../../GraphTheory/graph-coloring/part-01/edge-coloring/k-nig-s-edge-coloring-theorem-for-regula.md)
+- [König's edge coloring theorem for regular bipartite multigraphs](../../../../GraphTheory/graph-coloring/edge-colorings/edge-coloring/k-nig-s-edge-coloring-theorem-for-regula.md)
 
 ## Sources
 

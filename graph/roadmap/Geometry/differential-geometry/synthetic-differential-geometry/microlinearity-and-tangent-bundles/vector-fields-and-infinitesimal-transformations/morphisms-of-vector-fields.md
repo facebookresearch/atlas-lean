@@ -13,11 +13,11 @@ $$
 T(f)\circ X=Y\circ f.
 $$
 
-Source: J. R. B. Cockett, G. S. H. Cruttwell and J.-S. P. Lemay, [*Differential Equations in a Tangent Category I: Complete Vector Fields, Flows, and Exponentials*](https://arxiv.org/pdf/1911.12120v2), *Applied Categorical Structures* **29** (2021), §2.2, Definition 2.6, Example 2.7(ii) and Definition 2.8.
+Source: J. R. B. Cockett, G. S. H. Cruttwell and J.-S. P. Lemay, [*Differential Equations in a Tangent Category I: Complete Vector Fields, Flows, and Exponentials*](https://arxiv.org/pdf/1911.12120v2), §2.2, Definition 2.6, Example 2.7(ii) and Definition 2.8; published in *Applied Categorical Structures* **29** (2021), [doi:10.1007/s10485-021-09629-x](https://doi.org/10.1007/s10485-021-09629-x).
 
 See also:
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics **180** (2010).
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics **180** (2010) (not read; unverified).
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed. (2006), §I.8, Exercise 8.2.
 - A. Kock and G. E. Reyes, *Ordinary Differential Equations and Their Exponentials*, Central European Journal of Mathematics **4** (2006), 64–81.
 

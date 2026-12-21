@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/ordinal-utility-representation/strict-pref-iff-lt.md"}], "id": "af_e37abc61042fe1aedc4acf28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.Represents.strictPref_iff_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/impacts-restitution-and-the-bouncing-ball/wall-energy-cases.md"}], "id": "af_1cb4bc21cadd329839951834", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ImpactAndDeployment.wall_energy_cases"}}]}

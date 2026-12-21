@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/typed-trace-support-for-merge-movement/movement-trace-safe.md"}], "id": "af_6af01de7287251f8e540d0be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MovementTraceSafe"}}]}

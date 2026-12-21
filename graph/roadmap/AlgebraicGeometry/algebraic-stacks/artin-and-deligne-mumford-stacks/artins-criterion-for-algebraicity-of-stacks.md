@@ -27,7 +27,7 @@ Decompose into: (1) formal predeformation categories $\mathcal{F}_{\mathcal{X}, 
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
-- [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
+- [Is Artin Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack.md)
 
 ## Proof depends on
 

@@ -9,12 +9,12 @@ $$
 ## Depends on
 
 - [Planar Liénard system with linear restoring term](planar-lienard-system.md)
-- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md)
+- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [Orbital derivative](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-decay-bounds-for-trajec/has-deriv-within-at-comp.md)
+- [Orbital derivative](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-s-direct-method-decay-bounds-for-trajec/has-deriv-within-at-comp.md)
 
 ## Sources
 

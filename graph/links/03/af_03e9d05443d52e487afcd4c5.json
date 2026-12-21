@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-and-interpolation/abs-sub-interpolate-le.md"}], "id": "af_03e9d05443d52e487afcd4c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Lagrange.abs_sub_interpolate_le"}}]}

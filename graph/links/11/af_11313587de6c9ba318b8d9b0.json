@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/theta-functions-on-the-drinfeld-upper-half-plane/to-affine.md"}], "id": "af_11313587de6c9ba318b8d9b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DrinfeldUpperHalfPlane.toAffine"}}]}
