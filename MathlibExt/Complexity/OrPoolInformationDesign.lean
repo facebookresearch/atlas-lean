@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import MathlibExt.Probability.Statistics.FisherInformation
 import Mathlib.Tactic
 
 @[expose] public section
@@ -20,8 +21,9 @@ open Real Set
 
 /-- **The optimal size of a Bernoulli OR pool is determined by a universal cutoff.**
 For independent bits with common success probability $p$ strictly between zero and one,
-observe only whether at least one succeeds. For a positive integer pool size $k$ its
-Fisher information is $k^2/((1-p)^2(\exp(uk)-1))$, where $u=-\log(1-p)$. As a function of
+observe only whether at least one succeeds. For a positive integer pool size $k$ the Fisher
+information (`fisherInformation`, with counting measure on the two outcomes) of this observed bit
+at $p$ is $k^2/((1-p)^2(\exp(uk)-1))$, where $u=-\log(1-p)$. As a function of
 positive real size this formula increases strictly up to $c/u$ and decreases thereafter,
 where $c$ is the unique root in $(1,2)$ of $(2-c)\exp(c)=2$. The integer optimum is among
 the adjacent sizes bracketing $c/u$, with sizes below one replaced by one. Information per
@@ -38,7 +40,10 @@ theorem or_pool_information_design (p : ℝ) (hp : 0 < p) (h1 : p < 1) :
       (∀ k : ℕ,0<k → (deriv (zero k) p)^2/(zero k p*(1-zero k p))=F k) ∧
       StrictMonoOn F (Ioc 0 (c/u)) ∧ StrictAntiOn F (Ici (c/u)) ∧
       StrictAntiOn (fun x => F x/x) (Ioi 0) ∧
-      ∀ k : ℕ,0<k → F k≤max (F (max 1 ⌊c/u⌋₊ : ℕ)) (F (⌊c/u⌋₊+1 : ℕ)) := by
+      (∀ k : ℕ,0<k → F k≤max (F (max 1 ⌊c/u⌋₊ : ℕ)) (F (⌊c/u⌋₊+1 : ℕ))) ∧
+      ∀ k : ℕ,0<k → Statistics.FisherInformation.fisherInformation
+        (MeasureTheory.Measure.count : MeasureTheory.Measure Bool)
+        (fun θ b => if b then 1-(1-θ)^k else (1-θ)^k) p=F k := by
   intro q u F zero
   have pq : 0<q := sub_pos.mpr h1
   have small : q<1 := sub_lt_self _ hp
@@ -96,10 +101,8 @@ theorem or_pool_information_design (p : ℝ) (hp : 0 < p) (h1 : p < 1) :
     · change c≤u*x; linarith only [(div_le_iff₀ pu).mp (show c/u≤x from hx)]
     · change c≤u*y; linarith only [(div_le_iff₀ pu).mp (show c/u≤y from hy)]
     · exact mul_lt_mul_of_pos_left lt pu
-  refine ⟨c,⟨pc,c2⟩,sub_eq_zero.mp hroot,
-    fun y hy e => dec.injOn hy.1.le pc.le ((sub_eq_zero.mpr e).trans hroot.symm),
-    ?_,fi,fo,?_,?_⟩
-  · intro k pk; obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero pk.ne'
+  have fish : ∀ k : ℕ,0<k → (deriv (zero k) p)^2/(zero k p*(1-zero k p))=F k := by
+    intro k pk; obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero pk.ne'
     have hd := (((hasDerivAt_id p).const_sub 1).pow (j+1)).deriv
     change deriv (fun z : ℝ => (1-z)^(j+1)) p=_ at hd; dsimp only [zero]; rw [hd]
     have ex : exp (u*(j+1))=(q^(j+1))⁻¹ := by
@@ -107,6 +110,9 @@ theorem or_pool_information_design (p : ℝ) (hp : 0 < p) (h1 : p < 1) :
     dsimp only [F]; push_cast; rw [ex]; change (((j:ℝ)+1)*q^j*(-1))^2 / (q^(j+1)*(1-q^(j+1)))=_
     have n1 : 0<1-q^(j+1) := sub_pos.mpr (pow_lt_one₀ pq.le small (by omega))
     field_simp [pq.ne',n1.ne']; dsimp only [q] at *; simp only [pow_succ]; ring
+  refine ⟨c,⟨pc,c2⟩,sub_eq_zero.mp hroot,
+    fun y hy e => dec.injOn hy.1.le pc.le ((sub_eq_zero.mpr e).trans hroot.symm),
+    fish,fi,fo,?_,?_,?_⟩
   · let J := fun x : ℝ => x/(exp x-1)
     let h := fun x : ℝ => (1-x)*exp x-1
     have hd x : HasDerivAt h (-x*exp x) x := by
@@ -143,5 +149,15 @@ theorem or_pool_information_design (p : ℝ) (hp : 0 < p) (h1 : p < 1) :
       exact (fo.antitoneOn (show v≤(⌊v⌋₊+1:ℕ) by exact_mod_cast h.le)
         (show v≤(k:ℝ) from h.le.trans (by exact_mod_cast e))
         (Nat.cast_le.mpr e)).trans (le_max_right ..)
+  · intro k pk; rw [← fish k pk]
+    have z0 : 0<zero k p := pow_pos pq k
+    have z1 : zero k p<1 := pow_lt_one₀ pq.le small pk.ne'
+    rw [Statistics.FisherInformation.fisherInformation,
+      MeasureTheory.integral_fintype _]
+    · simp only [Fintype.sum_bool, MeasureTheory.count_real_singleton, one_smul, ite_true,
+        Bool.false_eq_true, ite_false, deriv_const_sub]
+      change (-deriv (zero k) p)^2/(1-zero k p)+deriv (zero k) p^2/zero k p=_
+      field_simp [z0.ne',(sub_pos.mpr z1).ne']; ring
+    · exact MeasureTheory.Integrable.of_finite
 
 end MathlibExt.Probability
