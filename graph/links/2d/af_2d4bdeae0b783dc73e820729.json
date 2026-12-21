@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/exists-taylor-remainder-circle-integral.md"}], "id": "af_2d4bdeae0b783dc73e820729", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.exists_taylor_remainder_circleIntegral"}}]}

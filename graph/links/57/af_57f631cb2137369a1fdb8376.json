@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/expected-welfare-eq-sum.md"}], "id": "af_57f631cb2137369a1fdb8376", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange.expectedWelfare_eq_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/prefix-system/restrict-id.md"}], "id": "af_4c2e9aeb8accd8156e424fc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CoherentRetracts.PrefixSplit.restrict_id"}}]}

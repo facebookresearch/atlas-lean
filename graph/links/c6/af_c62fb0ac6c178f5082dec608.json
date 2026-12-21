@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/transport-cost-inequalities/satisfies-talagrand.md"}], "id": "af_c62fb0ac6c178f5082dec608", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogSobolevTalagrand.SatisfiesTalagrand"}}]}

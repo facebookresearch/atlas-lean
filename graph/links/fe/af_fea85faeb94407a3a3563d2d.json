@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/recompression/recompression-operations-are-sound.md"}], "id": "af_fea85faeb94407a3a3563d2d", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.recompression_sound"}}]}

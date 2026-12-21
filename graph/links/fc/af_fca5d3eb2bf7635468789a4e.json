@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/hierarchical-pi-calculus-terms/swap.md"}], "id": "af_fca5d3eb2bf7635468789a4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PiCalculus.Annotated.Proc.swap"}}]}

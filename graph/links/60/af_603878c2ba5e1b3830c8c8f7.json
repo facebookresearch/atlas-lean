@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/cyclic-structural-equations/copy-cycle.md"}], "id": "af_603878c2ba5e1b3830c8c8f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.StructuralSystem.copyCycle"}}]}

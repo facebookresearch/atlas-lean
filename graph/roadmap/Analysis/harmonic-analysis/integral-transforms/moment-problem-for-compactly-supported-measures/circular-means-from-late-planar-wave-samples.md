@@ -11,7 +11,7 @@ Two initial pairs give identical samples for all sufficiently large $j$ if and o
 ## Depends on
 
 - [Classical wave Cauchy problem in Euclidean space](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/classical-wave-cauchy-problem.md): $u(\cdot,0)=g$ and $u_t(\cdot,0)=h$. Rescaling time changes the unit-speed equation to the displayed one.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the angular integral in the circular mean has ordinary angle measure, not arclength at radius $r$. At $r=0$ it gives $f(a)$.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the angular integral in the circular mean has ordinary angle measure, not arclength at radius $r$. At $r=0$ it gives $f(a)$.
 
 ## Proof depends on
 

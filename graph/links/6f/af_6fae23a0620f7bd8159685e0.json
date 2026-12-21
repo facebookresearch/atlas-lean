@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/distribution-freeness-of-ranks/kruskal-wallis/perm-average-add.md"}], "id": "af_6fae23a0620f7bd8159685e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KruskalWallis.permAverage_add"}}]}

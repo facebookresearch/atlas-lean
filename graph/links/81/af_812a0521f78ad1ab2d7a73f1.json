@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/sum-prefix-visits-block-sum.md"}], "id": "af_812a0521f78ad1ab2d7a73f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.sum_prefixVisits_blockSum"}}]}

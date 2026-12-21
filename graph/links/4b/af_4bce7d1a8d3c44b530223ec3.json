@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-marriage-problem/soulmate-pair-count-eq-card-mutual-first.md"}], "id": "af_4bce7d1a8d3c44b530223ec3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.soulmatePairCount_eq_card_mutual_first"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-prestack-mapping/lift-simplicial.md"}], "id": "af_c356c6d9436d7b5727f3e918", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedPrestackMapping.liftSimplicial"}}]}

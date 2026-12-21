@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/haar-measure/finite-double-coset-cutoffs/double-coset-cutoff-nonneg.md"}], "id": "af_8987c46ded9bb0e160dcf81b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.doubleCosetCutoff_nonneg"}}]}

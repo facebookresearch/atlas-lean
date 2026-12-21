@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/is-colimit-cokernel-cofork-of-is-admissi.md"}], "id": "af_d186fd7b2bcecfdc9bf7cd1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.isColimit_cokernelCofork_of_isAdmissibleExact"}}]}

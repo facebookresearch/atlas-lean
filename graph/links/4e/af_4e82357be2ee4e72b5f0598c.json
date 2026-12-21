@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/map-bicomplex-int-functor.md"}], "id": "af_4e82357be2ee4e72b5f0598c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapBicomplexIntFunctor"}}]}

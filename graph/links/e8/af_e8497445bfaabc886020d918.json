@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/soundness-and-completeness-of-normal-modal-logic/not-derivable-bot-k4.md"}], "id": "af_e8497445bfaabc886020d918", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.not_derivable_bot_K4"}}]}

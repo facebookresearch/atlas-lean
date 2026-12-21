@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/linear-model/utility-dot-product-smul-add.md"}], "id": "af_9906457c89424d284dfba64f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.utility_dotProduct_smul_add"}}]}

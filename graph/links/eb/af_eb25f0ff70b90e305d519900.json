@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/cumomer-labeling-networks/copy-vertex.md"}], "id": "af_eb25f0ff70b90e305d519900", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.copyVertex"}}]}

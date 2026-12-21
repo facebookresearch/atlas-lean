@@ -34,6 +34,7 @@ by the exact mean asymptotic.
 
 - [Exact mean critical-point asymptotic above the trivialization field](external-field-exact-mean-critical-point-asymptotic.md): $\mathbb{E}[\mathcal{N}_N]\to2$
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): maxima and minima are spherical critical points
+- [Exact finite-dimensional Kac–Rice formula with an external field](external-field-finite-dimensional-kac-rice-formula.md)
 
 ## Proof depends on
 

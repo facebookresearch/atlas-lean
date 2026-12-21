@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/inference-and-comparison/multispecies-network-coalescent-with-branch-lengths/jump-prefix-state.md"}], "id": "af_e59c565e2dce830f5d5de89c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.BirthHybridizationPriorWanted.jumpPrefixState"}}]}

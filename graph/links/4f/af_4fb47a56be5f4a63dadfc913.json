@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/recall-at-a-cutoff/recall-at-mem-icc.md"}], "id": "af_4fb47a56be5f4a63dadfc913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.recallAt_mem_Icc"}}]}

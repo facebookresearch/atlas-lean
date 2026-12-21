@@ -16,7 +16,7 @@ Candidate edges are restricted to the set $O$ of $N$ edges whose blocking produc
 1. If $S'$ is essential, no configuration $W \subseteq O \setminus S'$ has $D(W) < D^n_{\mathrm{thr}}$.
 2. If $S'$ is essential and $S' \subseteq S'' \subseteq S^n_{\mathrm{init}}$, then $S''$ is essential.
 
-Every $n$-edge configuration has the form $R \cup (S^n_{\mathrm{init}} \setminus S')$ with $|R| = |S'|$ and $R \subseteq O \setminus S^n_{\mathrm{init}}$, so a search over $n = 1, \dots, N-1$ that skips every configuration avoiding an essential set, and updates $S_{\mathrm{sel}}$ whenever an improvement is found, terminates with the configuration of minimal AIC among all subsets of $O$.
+Every $n$-edge configuration has the form $R \cup (S^n_{\mathrm{init}} \setminus S')$ with $|R| = |S'|$ and $R \subseteq O \setminus S^n_{\mathrm{init}}$, so a search over $n = 1, \dots, N-1$, started from $S_{\mathrm{sel}} = O$ (the source starts from the best $S^n_{\mathrm{init}}$), that skips every configuration avoiding an essential set, and updates $S_{\mathrm{sel}}$ whenever an improvement is found, terminates with the configuration of minimal AIC among all non-empty subsets of $O$; comparing it with the empty configuration, whose AIC is $D(\varnothing)$, gives the minimum over all subsets. Jansen et al. state that the procedure finds the smallest AIC among all subconfigurations of $O$; it fits no configuration with zero edges, so the empty network is compared separately.
 
 ## Expansion
 

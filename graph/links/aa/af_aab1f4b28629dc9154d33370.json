@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/tanner-high-rate-tradeoff/encoder-transfer.md"}], "id": "af_aab1f4b28629dc9154d33370", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.TannerHighRate.encoder_transfer"}}]}

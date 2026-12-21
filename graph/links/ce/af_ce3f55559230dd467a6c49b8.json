@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/sparse-table/entry-eq-of-valid.md"}], "id": "af_ce3f55559230dd467a6c49b8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SparseTable.entry_eq_of_valid"}}]}

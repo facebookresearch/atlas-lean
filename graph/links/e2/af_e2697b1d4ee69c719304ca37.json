@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-09/exists-is-ham-path-iff-cnf-sat.md"}], "id": "af_e2697b1d4ee69c719304ca37", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.exists_isHamPath_iff_cnfSat"}}]}

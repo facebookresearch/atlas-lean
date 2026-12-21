@@ -568,7 +568,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Almost-sure limits of the site frequency spectrum of an exponentially growing population
 
-- [Almost-sure limits of the site frequency spectrum at a fixed time and at a fixed size](sfs-limits.md)
 - [The hitting time of a large size is the deterministic approximation up to `o(1)`](hitting-time-sub-log-tendsto.md)
 - [Explicit limits for the birth–death process](birth-death-limits.md)
 
@@ -608,7 +607,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Limit theorems for the spatial mutation model with increasing rates
 
-- [Waiting time for `k` mutations under slow mutation](tendsto-in-distribution-waiting-time-slo.md)
 - [Waiting time for `k` mutations when later mutations are fast](tendsto-in-distribution-waiting-time-fas.md)
 - [Waiting time for `k` mutations in the nucleation regime](tendsto-waiting-time-nucleation.md)
 - [Waiting time for `k` mutations in the mixed regime](tendsto-waiting-time-mixed.md)
@@ -626,7 +624,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 - [Stochastic exponents under non-increasing growth rates](stochastic-exponents-of-growth-le.md)
 - [Stochastic exponents on the mono-directional path](stochastic-exponents-path.md)
-- [First-order sizes of the mutant subpopulations](first-order-sizes.md)
 
 ## Growth of non-target types and the target hitting time on a type graph
 

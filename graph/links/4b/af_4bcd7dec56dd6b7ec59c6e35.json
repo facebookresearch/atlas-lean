@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/list-word.md"}], "id": "af_4bcd7dec56dd6b7ec59c6e35", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.listWord"}}]}
