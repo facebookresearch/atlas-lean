@@ -15,6 +15,7 @@ There is one factor per distinct critical value. Its exponent is the sum of the 
 
 ## Proof depends on
 
+- [Coefficient maps preserve the resultant](resultant-specialization.md), for passing to the algebraic closure.
 - [Adding derivative-root multiplicities above one critical value](critical-value-weights.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 - [The sign when the arguments of a resultant are exchanged](resultant-swap-sign.md)

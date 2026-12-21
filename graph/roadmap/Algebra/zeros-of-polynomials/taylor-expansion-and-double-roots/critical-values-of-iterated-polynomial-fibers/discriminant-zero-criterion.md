@@ -10,6 +10,7 @@ Let $K$ be a field and $f\in K[X]$ a polynomial of degree $m\ge1$. Then $\operat
 
 ## Proof depends on
 
+- [Coefficient maps preserve the resultant](resultant-specialization.md), for passing to the algebraic closure.
 - [The resultant as a product of evaluations at the roots](resultant-product-of-evaluations.md)
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
 
