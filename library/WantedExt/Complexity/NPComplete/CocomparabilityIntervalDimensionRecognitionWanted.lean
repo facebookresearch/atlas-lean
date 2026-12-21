@@ -26,6 +26,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.CocomparabilityIntervalDimensionRecognitionDefs
+public import CSLibExt.Complexity.NPComplete.CocomparabilityIntervalDimensionRecognitionCocomparabilityIntervalDimensionRecognitionMemNP
 
 @[expose] public section
 
@@ -71,12 +72,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION AT MOST `d` belongs
-to NP for every fixed `d ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted cocomparabilityIntervalDimensionRecognition_mem_NP (d : ℕ) (_hd : 3 ≤ d) :
-    cocomparabilityIntervalDimensionRecognitionDec d ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION AT
 MOST `d` for every fixed `d ≥ 3`.** The reduction is polynomial-time and preserves the decision on
