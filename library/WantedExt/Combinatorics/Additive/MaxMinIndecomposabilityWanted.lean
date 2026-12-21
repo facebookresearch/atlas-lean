@@ -177,23 +177,6 @@ public theorem zero_mem_lunarHoeffdingExtremalSet :
   rw [this]
   norm_num
 
-/-- **Upper bound on the number of decomposable lunar numbers.** Fix an integer $b \ge 2$. There
-is a constant $C > 0$ such that for every integer $n \ge 2$ and all reals $d > 0$ and $v > 0$, the
-set $\Sigma_b^n$ of decomposable lunar numbers of base $b$ and degree at most $n$ satisfies
-$$|\Sigma_b^n| \le C b^{n+1} \Big(n^2 e^{-d^2/(4(n+2))} + n^{2d+4} 2^{d/2-(n+1)/3} +
-v n^{2d+2} 2^v b^{d/2-n/b} + n^2 2^{-v}\Big).$$
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
-Proposition 21 (`jis-2025-25.2.7-prop-21`). -/
-public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ d v : ℝ, 0 < d → 0 < v →
-      ((lunarDecomposableSet b n).ncard : ℝ) ≤ C * (b : ℝ) ^ (n + 1) *
-        ((n : ℝ) ^ 2 * Real.exp (-d ^ 2 / (4 * (n + 2))) +
-          (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ (d / 2 - (n + 1) / 3) +
-          v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
-          (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
-
 /-- **Bound on decomposable lunar numbers neither level decomposable nor extremal.** Fix an integer
 $b \ge 2$. For a natural number $n$ let $\mathcal{I}_b^n = \Sigma_b^n \setminus \mathcal{D}_b^n$,
 where $\Sigma_b^n$ is the set of decomposable lunar numbers of base $b$ and degree at most $n$ and
