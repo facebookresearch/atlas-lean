@@ -13,14 +13,35 @@ where $T$ has an absolutely continuous law on $(0, \infty)$ and $\mu_\rho$ is ab
 ## Depends on
 
 - [Covariance of the coalescence times, path form](covariance-coalescence-times.md)
+- [States of the two-locus ancestral process](two-locus-state.md)
+- [Rate matrix of the two-locus coalescent](two-locus-rate.md)
+- [Validity of the two-locus rate matrix](is-rate-matrix-two-locus-rate.md)
+- [Coalescence indicator at locus A](coalesced-a.md)
+- [Coalescence indicator at locus B](coalesced-b.md)
+- [Law of the driving step sequence of a Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
+- [Jump chain of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-chain.md)
+- [Hitting time of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
+- [Reconstruction from a marginal and a kernel](../../../Probability/kernels/disintegration-of-a-joint-measure/reconstruction-from-a-marginal-and-a-kernel.md)
+
+## Proof depends on
+
+- [Jump matrix of a rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix.md)
+- [One-step law of the jump choices and independent exponential clock](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-step-measure.md)
+- [Product law of the first step and the remaining steps](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-map-first.md)
+- [First-jump decomposition of a hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time-eq-add.md)
+- [Zero hitting time from inside the target with a positive first holding time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time-eq-zero.md)
+- [Positivity of the two-locus moment denominator](two-locus-denom-pos.md)
+- [Holding times of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-holding-time.md)
+- [Integrals against the exponential law](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-exp-measure-eq-set-integral.md)
+- [Almost-everywhere uniqueness of the conditional distribution from the rectangle formula](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/cond-distrib-ae-eq-of-rectangles.md)
 
 ## Expansion
 
 A full proof page must still establish:
 
 - the identification of $\{T_A = T_B\}$ with a direct jump from linked to both coalesced, and the first-step equations above;
-- absolute continuity of $T$ and of $\mu_\rho$, from the exponential holding times of the chain;
-- the disintegration statement for the conditional law of $T_B$ given $T_A$.
+- absolute continuity of the law of the common time $T$ and of $\mu_\rho$, with the density of $T$ positive almost everywhere on $(0,\infty)$;
+- the disintegration statement for the conditional law of $T_B$ given $T_A = t$: positive mass at $t$ and no other atoms for almost every $t$.
 
 ## Sources
 
