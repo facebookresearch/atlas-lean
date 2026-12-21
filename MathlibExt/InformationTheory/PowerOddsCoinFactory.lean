@@ -33,11 +33,11 @@ $1-(1-a)^n$. For $k\ge 2$, early restart costs strictly less on average than rea
 $c/a<(k+1)/a$. Lean evaluates the geometric sums of this model; it does not construct a random
 process.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §9.5, p. 172, discusses Bernoulli factories and finite-state simulation.
-The homogeneous-block power-odds construction, finite truncation and early-restart cost
-formulas are derived here, not the general finite-state realizability theorem.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (§9.5,
+pp. 172–173, Table 9.1)][polyanskiy2024itbook]. Page 172 introduces the simulation schemes, and
+Table 9.1 on p. 173 gives the homogeneous triple case ($000$/$111$). The general exponent, the
+finite truncation and the early-restart cost formulas are derived here, not the general
+finite-state realizability theorem. -/
 public theorem power_odds_coin_factory (p : ℝ) (hp : 0 < p) (hq : p < 1) (k : ℕ) :
     let H := p^(k+1)
     let T := (1-p)^(k+1)
