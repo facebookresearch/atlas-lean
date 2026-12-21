@@ -16,6 +16,7 @@ Each path starts at a vertex with $b>0$ and ends at one with $b<0$. At each vert
 - [Walk in an arc network as a list of arcs](../../../../GraphTheory/directed-graphs/walks-and-edge-volumes-in-arc-networks/is-arc-walk.md)
 - [Directed paths](../../../../GraphTheory/directed-graphs/connectivity-of-directed-graphs/is-directed-path.md)
 - [Closed directed walks](../../../../GraphTheory/directed-graphs/dichromatic-number/is-directed-cycle.md)
+- [Directed cycle with a given number of vertices](../../../../GraphTheory/directed-graphs/directed-paths-and-girth/has-dir-cycle.md)
 - [Indicator function of a set](../../../../Algebra/algebraic-identities/indicator-one.md)
 
 ## Proof depends on
