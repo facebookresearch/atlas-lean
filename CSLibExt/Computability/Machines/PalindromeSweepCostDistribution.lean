@@ -21,10 +21,9 @@ Restrict to even lengths: each pair contributes a left endpoint, the remaining w
 and a right endpoint. Recording pairs from outside inward represents all binary words
 of the corresponding even length without a special middle case.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§4.2.1, one-tape palindrome algorithm and transition table, pp. 141–142,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These pairs are
-inspected in the order used by the one-tape palindrome decider. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§4.2.1, pp. 141–142)][maheshwari2024toc]. These pairs are inspected in the order used by the
+one-tape palindrome decider. -/
 def word : List (Bool × Bool) → List Bool
   | [] => [] | (a,b)::w => a::(word w++[b])
 
@@ -33,10 +32,9 @@ For a live interval of length $n\ge2$, charge $n+2$ through inspection of its ri
 endpoint, including the mismatch transition. On equality charge $n-1$ more for returning
 to the next left endpoint, then continue. On the empty interval charge one for acceptance.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§4.2.1, one-tape palindrome algorithm and transition table, pp. 141–142,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These charges count
-transitions into final states in the displayed table. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§4.2.1, pp. 141–142)][maheshwari2024toc]. These charges count transitions into final states in
+the transition table there. -/
 def sweep : List (Bool × Bool) → Bool × Nat
   | [] => (true,1)
   | (a,b)::w => let n := 2*w.length+2
@@ -46,10 +44,9 @@ def sweep : List (Bool × Bool) → Bool × Nat
 Each two-bit layer has four possible ordered pairs, two equal and two different. All
 inner layers remain independent. The empty list of pairs has one realization.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§4.2.1, one-tape palindrome algorithm and transition table, pp. 141–142,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the finite
-uniform input model for the cost calculation. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§4.2.1, pp. 141–142)][maheshwari2024toc]. This is the finite uniform input model for the cost
+calculation. -/
 def inputs : Nat → List (List (Bool × Bool))
   | 0 => [[]] | n+1 => [(false,false),(false,true),(true,false),(true,true)].flatMap
       (fun p => (inputs n).map (p::·))
@@ -60,11 +57,10 @@ match. The mean over the $4^m$ choices equals $6m-3+4/2^m$; the displayed intege
 clears denominators. This includes the empty word and charges only until the first mismatch.
 The verdict compares the rendered word with its reversal.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§4.2.1, one-tape palindrome algorithm and transition table, pp. 141–142,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source describes
-the one-tape machine and gives its quadratic upper bound in §6.1, p. 198. The exact accounting
-and uniform average here are derived from its sweeps. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§4.2.1, pp. 141–142; §6.1, p. 198)][maheshwari2024toc]. The source describes the one-tape
+machine and gives its quadratic upper bound in §6.1, p. 198. The exact accounting and uniform
+average here are derived from its sweeps. -/
 theorem cost (w : List (Bool × Bool)) (m : Nat) :
     ((sweep w).1=true ↔ (word w).reverse=word w) ∧
     (sweep w).2 ≤ 2*w.length^2+3*w.length+1 ∧
