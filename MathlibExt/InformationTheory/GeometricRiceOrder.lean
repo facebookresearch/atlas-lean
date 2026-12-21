@@ -23,11 +23,10 @@ $z_{k-1}+z_{k-1}^2\ge1$; ties are allowed at either boundary. Read as a code len
 source with $\Pr[X\ge j]=q^j$ the value $s(k)$ is the expected length of the order-$k$ Rice
 code; the theorem proves the statements about $s$, not this reading.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercises I.4, p. 175 (geometric entropy), and II.18, p. 270
-(integer coding).
-Proved here: the Rice length formula and optimal-order criterion.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: A. Kiely, *Selecting the Golomb Parameter in Rice Coding*, IPN Progress Report 42-159
+(15 November 2004), §III.A, Eq. (7) and the condition that follows it, with the convexity
+remark in §II.A, derives this closed form for the expected Rice code length of a geometric
+source and the adjacent-order criterion for its optimal order. -/
 public theorem geometric_rice_order (q : ℝ) (hp : 0 < q) (hq : q < 1) :
     let z := fun k : ℕ => q^(2^k)
     let score := fun k : ℕ => (k:ℝ)+1+(∑' j : ℕ, q^((2^k)*(j+1)))
