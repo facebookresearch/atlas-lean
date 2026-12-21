@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/map-mk-q-eq-top.md"}], "id": "af_1c7ca40c8a332f3d0b5bbe18", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Submodule.map_mkQ_eq_top", "module": "Mathlib.LinearAlgebra.Quotient.Basic"}}]}

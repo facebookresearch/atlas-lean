@@ -20,6 +20,7 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Induced map between quotient modules](induced-map-quotient-modules.md)
 - [Composition of induced maps between quotient modules](quotient-module-map-composition.md)
 - [The zero map induces zero on quotient modules](quotient-module-map-zero.md)
+- [When a submodule maps onto a quotient module](map-mk-q-eq-top.md)
 - [First isomorphism theorem for modules](first-isomorphism-theorem-modules.md)
 - [Torsion submodule](torsion-submodule.md)
 - [Structure theorem for finitely generated modules over a principal ideal domain, invariant factor form](structure-theorem-invariant-factor-form.md)
