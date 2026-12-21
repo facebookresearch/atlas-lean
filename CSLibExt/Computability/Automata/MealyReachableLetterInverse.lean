@@ -20,8 +20,7 @@ open Cslib.Automata
 
 /-- **Read the output by choosing the first input letter with the prescribed emission.**
 If no input produces the next output, reject. The decoder steps in the original machine
-using the selected letter; it never needs to look ahead. Repeated dictionary entries
-are harmless when the local output map is injective.
+using the selected letter; it never needs to look ahead.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Mealy-machine exercise, pp. 17–18,
