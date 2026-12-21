@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Turnpike.Symmetry
+import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Symmetry
 
 /-! Reflections reverse pair orientation, including for negative coordinates. -/
 

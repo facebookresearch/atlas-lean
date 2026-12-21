@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Turnpike.Insert
+import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Insert
 
 /-! An equidistant insertion charges two copies, and each pair is counted only once. -/
 

@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Search
 public import CSLibExt.Complexity.NPComplete.PartialDigestSupersetDefs
-public import MathlibExt.Combinatorics.Turnpike.Symmetry
+public import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Symmetry
 
 /-!
 # Exact turnpike reconstruction on the integer line

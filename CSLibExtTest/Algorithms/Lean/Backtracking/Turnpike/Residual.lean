@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Turnpike.Residual
-meta import MathlibExt.Combinatorics.Turnpike.Residual
+import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Residual
+meta import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Residual
 
 /-! Equal numerical gaps may occur in both the placed and outstanding pairs. -/
 

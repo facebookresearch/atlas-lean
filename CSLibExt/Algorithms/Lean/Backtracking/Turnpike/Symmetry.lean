@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Turnpike.Residual
+public import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Residual
 import Mathlib.Data.Finset.Image
 
 /-!

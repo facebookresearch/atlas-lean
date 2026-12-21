@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Turnpike.Insert
+public import CSLibExt.Algorithms.Lean.Backtracking.Turnpike.Insert
 public import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Algebra.Order.Sub.Unbundled.Basic
 
