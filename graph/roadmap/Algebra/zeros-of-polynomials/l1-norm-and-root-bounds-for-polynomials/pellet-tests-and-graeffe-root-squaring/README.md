@@ -7,6 +7,8 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 - [The root multiset in a region of the complex plane](roots-in-a-region.md)
 - [Two concentric disks isolating a root cluster](isolating-disks.md)
 - [The strict coefficient test on a disk](coefficient-test.md)
+- [Taylor coefficients as values of Hasse derivatives](taylor-coefficients.md)
+- [Coefficients after scaling the polynomial variable](scaled-variable-coefficients.md)
 - [Moving the coefficient test to the unit disk](unit-disk-test.md)
 - [A successful Pellet test counts roots with multiplicity](pellet-count.md)
 - [A separated root cluster passes the unaccelerated test](unaccelerated-separation.md)
