@@ -14,7 +14,7 @@ Changing precision leaves the representative alone and identifies more represent
 
 ## Background
 
-- [The completed inclusion of a filtration step has image the reduction kernel](../../../local-rings/adic-completion/functoriality-of-adic-completions/image-of-a-completed-filtration-step.md)
+- [The completed inclusion of a filtration step has image the reduction kernel](../../../../local-rings/adic-and-derived-completion/adic-completion/functoriality-of-adic-completions/image-of-a-completed-filtration-step.md)
 
 ## Sources
 
