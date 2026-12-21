@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-thickening/icc.md"}], "id": "af_2acf11e5dfdbe88e40e12a51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialThickening.Path.Icc"}}]}

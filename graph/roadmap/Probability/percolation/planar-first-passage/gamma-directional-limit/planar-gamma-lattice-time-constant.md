@@ -18,7 +18,7 @@ almost surely and in $L^1$ as $n$ tends to infinity through the positive integer
 ## Proof depends on
 
 - [Passage-time triangle inequality](../passage-time-triangle.md)
-- [Kingman's subadditive ergodic theorem (nonnegative case)](../../../../Dynamics/ergodic-theory/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md), for almost-sure convergence of the subadditive passage-time sequence.
+- [Kingman's subadditive ergodic theorem (nonnegative case)](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-subadditive.md), for almost-sure convergence of the subadditive passage-time sequence.
 
 - [Positivity of the critical probability (Hammersley's bound)](../../phase-transition/bounds-on-the-critical-probability/pc-pos.md), for $F(0)=0<p_c(\mathbb Z^2)$ in the positivity criterion, since the Gamma law has no atom at zero.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/classifying-bundle/universal-bar-d-interior.md"}], "id": "af_b9774639f85eaf951e72ecd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.universalBar_dInterior"}}]}

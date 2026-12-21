@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/essential-spectrum/not-mem-essential-spectrum-iff-is-unit.md"}], "id": "af_22fb76e23dba455e16d8db66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.notMem_essentialSpectrum_iff_isUnit"}}]}

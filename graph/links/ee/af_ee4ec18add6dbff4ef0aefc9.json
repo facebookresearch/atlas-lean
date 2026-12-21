@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biochemistry/molecular-foundations/two-state-unfolding-model/equilibrium-population-spec.md"}], "id": "af_ee4ec18add6dbff4ef0aefc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biochemistry.TwoStateUnfoldingModel.equilibriumPopulation_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/bondareva-shapley-theorem/imputations-eq-singleton.md"}], "id": "af_ce84e604128ffeb227d91d28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Nucleolus.imputations_eq_singleton"}}]}

@@ -54,10 +54,10 @@ theorem integral_toL1 {f : ℝ → ℝ} (hf : Integrable f unitVolume) :
     intervalIntegral.integral_of_le zero_le_one]
 
 theorem integrable_id : Integrable id unitVolume :=
-  integrable_of_monotoneOn (monotone_id.monotoneOn _)
+  (monotone_id.monotoneOn _).integrableOn_isCompact isCompact_Icc
 
 theorem integrable_const' (c : ℝ) : Integrable (fun _ : ℝ => c) unitVolume :=
-  integrable_of_monotoneOn (monotone_const.monotoneOn _)
+  (monotone_const.monotoneOn _).integrableOn_isCompact isCompact_Icc
 
 theorem tail_id {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     ∫ s in Icc x 1, toL1 id s ∂unitVolume = (1 - x ^ 2) / 2 := by

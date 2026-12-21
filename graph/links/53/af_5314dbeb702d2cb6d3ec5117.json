@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/orbit-finite-iff-finite-of-trivial.md"}], "id": "af_5314dbeb702d2cb6d3ec5117", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.orbitFinite_iff_finite_of_trivial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/tendsto-horizon-value.md"}], "id": "af_199652fcc260f5c6a3b44a13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PublicLotteryRepeatedGame.tendsto_horizonValue"}}]}

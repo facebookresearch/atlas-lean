@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/valid-gl-of-finite.md"}], "id": "af_6961ba79f59aaa3fc466b6b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Derivable.valid_GL_of_finite"}}]}

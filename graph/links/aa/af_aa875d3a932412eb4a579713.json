@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/one-compartment-linear-pharmacokinetics/bolus-absolute-reconstruction.md"}], "id": "af_aa875d3a932412eb4a579713", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.bolus_absolute_reconstruction"}}]}

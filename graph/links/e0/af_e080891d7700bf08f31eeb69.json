@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/has-subexponential-mgf-2.md"}], "id": "af_e080891d7700bf08f31eeb69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.HasSubgaussianMGF.hasSubexponentialMGF"}}]}

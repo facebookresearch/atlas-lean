@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/accessible-adjunction/generator.md"}], "id": "af_452e67331ceb936f04d5aba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.AccessibleAdjunction.generator"}}]}

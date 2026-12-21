@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/group-homology-and-cohomology/is-zero-h0-of-smul.md"}], "id": "af_6b77fe2c15089a1af7d6a7fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.isZero_H0_of_smul"}}]}

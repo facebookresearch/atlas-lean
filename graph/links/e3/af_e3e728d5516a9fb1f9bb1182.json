@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/xor-affine/not-is-affine-nand-and.md"}], "id": "af_e3e728d5516a9fb1f9bb1182", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.XorCirc.not_isAffine_nand_and"}}]}

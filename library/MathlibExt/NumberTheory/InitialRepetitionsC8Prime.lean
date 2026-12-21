@@ -18,6 +18,7 @@ import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.Combinatorics.Enumerative.GaussianBinomial
+import MathlibExt.Combinatorics.Enumerative.PentagonalExpand
 import MathlibExt.NumberTheory.DivisorCountParity
 
 /-!
@@ -761,21 +762,6 @@ private theorem coeff_tail_eq_theta {n k : ℕ} (hk : k ≤ n) :
     coeff k (map (Int.castRingHom (ZMod 2)) (thetaSum X n)) at hz
   simpa only [map_tail, map_theta, map_X] using hz
 
-private theorem finite_euler_coeff {n k : ℕ} (hk : k ≤ n) :
-    coeff k (∏ i ∈ range n, (1 - X ^ (i + 1) : PowerSeries (ZMod 2))) =
-      coeff k (pentagonalSeries (ZMod 2)) := by
-  have hE := coeff_prod_one_sub_X_pow_eventually_eq (ZMod 2) k
-  obtain ⟨s, hs⟩ := Filter.eventually_atTop.mp hE
-  have h := hs (range n ∪ s) subset_union_right
-  rw [← union_sdiff_self_eq_union, prod_union disjoint_sdiff] at h
-  rw [coeff_mul_prod_one_sub_of_lt_order] at h
-  · exact h
-  · intro i hi
-    have hb := (mem_sdiff.mp hi).2
-    simp only [mem_range, not_lt] at hb
-    rw [order_X_pow, Nat.cast_lt]
-    omega
-
 /-- The exponent `k(5k + 3)/2` of the second Rogers–Ramanujan theta sum, split by sign. -/
 private def thetaExponent : ℤ → ℕ
   | .ofNat r => 5 * r.choose 2 + 4 * r
@@ -1042,8 +1028,8 @@ private theorem c8p_degreePairs (N : ℕ) : (initialRepetitionsC8Prime N : ZMod 
   rintro ⟨a, b⟩ hab
   have he := mem_antidiagonal.mp hab
   change _ * coeff b (tailSum X N) = _
-  rw [finite_euler_coeff (by omega : a ≤ N), coeff_tail_eq_theta (by omega : b ≤ N),
-    coeff_pentagonal_root, coeff_theta (by omega : b ≤ N)]
+  rw [coeff_prod_range_one_sub_X_pow_of_le (by omega : a ≤ N),
+    coeff_tail_eq_theta (by omega : b ≤ N), coeff_pentagonal_root, coeff_theta (by omega : b ≤ N)]
   split_ifs <;> simp_all
 
 /-- Complete the two squares to identify pairs of series exponents with lattice points. -/

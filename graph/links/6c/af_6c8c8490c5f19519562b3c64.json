@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/normalization-of-gene-expression-covariances/max-shift.md"}], "id": "af_6c8c8490c5f19519562b3c64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CovarianceShift.maxShift"}}]}

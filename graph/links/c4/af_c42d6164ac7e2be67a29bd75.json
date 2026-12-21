@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-the-classical-sequent-calcul/sequent.md"}], "id": "af_c42d6164ac7e2be67a29bd75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOLCutEliminationWanted.Sequent"}}]}

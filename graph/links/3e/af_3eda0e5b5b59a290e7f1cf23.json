@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/monte-carlo-estimation/plain-mean.md"}], "id": "af_3eda0e5b5b59a290e7f1cf23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Stratification.plainMean"}}]}

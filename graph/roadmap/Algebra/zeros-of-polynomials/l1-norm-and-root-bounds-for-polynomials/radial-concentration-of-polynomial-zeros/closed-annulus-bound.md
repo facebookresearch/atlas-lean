@@ -21,14 +21,14 @@ $$
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with complex coefficients and with both endpoint coefficients nonzero.
-- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md) determines which roots lie between the two radial boundaries.
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md) determines which roots lie between the two radial boundaries.
 - [Nonconstant complex polynomials have a root](../../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md) gives splitting by repeated linear factorization, and [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md) gives the total count $N$ over $\mathbb C$.
-- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md) and the [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) specify the coefficient quantity in formula (5) of the paper.
+- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md) and the [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) specify the coefficient quantity in formula (5) of the paper.
 
 ## Proof depends on
 
-- [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/jensen-formula.md) on the unit disk relates the mean logarithmic modulus to the roots inside it, with roots on the unit circle contributing zero to the root sum.
-- The proof of (7) bounds $|P|$ on the unit circle by the sum of the coefficient moduli, and the [Linear upper bound for $\log(1 - x)$](../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-le-neg.md), applied at $x=\rho$, gives $-\log(1-\rho)\ge\rho$ for the count of roots with $|z|<1-\rho$.
+- [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/jensen-formula.md) on the unit disk relates the mean logarithmic modulus to the roots inside it, with roots on the unit circle contributing zero to the root sum.
+- The proof of (7) bounds $|P|$ on the unit circle by the sum of the coefficient moduli, and the [Linear upper bound for $\log(1 - x)$](../../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-le-neg.md), applied at $x=\rho$, gives $-\log(1-\rho)\ge\rho$ for the count of roots with $|z|<1-\rho$.
 - For (8) the reversed polynomial $z^N P(1/z)$ exchanges the endpoint coefficients and replaces each nonzero root by its reciprocal with the same multiplicity; (9) combines the two strict outside counts.
 
 ## Expansion

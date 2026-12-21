@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/compound/gram-det-eq-sum-minors.md"}], "id": "af_10bea9b3dff1d7a39eda70a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.gram_det_eq_sum_minors"}}]}

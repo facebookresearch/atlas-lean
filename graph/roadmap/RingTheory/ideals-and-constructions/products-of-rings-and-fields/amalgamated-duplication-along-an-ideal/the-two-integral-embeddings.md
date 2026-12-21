@@ -10,7 +10,7 @@ both embeddings are integral. The upper ring $R\times R$ is a finitely generated
 
 ## Depends on
 
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../integral-extensions/integral-extension.md)

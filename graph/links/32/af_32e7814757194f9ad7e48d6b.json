@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/selection-principles/omega-covers.md"}], "id": "af_32e7814757194f9ad7e48d6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.SelectionPrinciplesShared.omegaCovers"}}]}

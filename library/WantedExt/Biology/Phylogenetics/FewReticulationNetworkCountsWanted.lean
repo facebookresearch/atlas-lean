@@ -214,23 +214,6 @@ theorem_wanted leafLabelledCount_eq (k ℓ : ℕ) :
       (ℓ.factorial : ℚ) / ((2 * ℓ + 2 * k - 1).factorial : ℚ) *
         (vertexLabelledNormalCount k (2 * ℓ + 2 * k - 1) : ℚ)
 
-/-- **Leaf-labelled tree-child networks with one reticulation** (Fuchs, Gittenberger and
-Mansouri, Theorem 3(i) with the display after Eq. (4)). For $\ell \ge 1$,
-
-$$\tilde T_{1,\ell} = \ell!\Bigl(\frac{\ell}{2^{\ell}}\binom{2\ell}{\ell}
-- 2^{\ell - 1}\Bigr),$$
-
-so that $\tilde T_{1,3} = 21$.
-
-Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
-networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
-Theorem 3(i) with the display after Eq. (4), as the formula of Zhang that they recover. -/
-theorem_wanted leafLabelledTreeChildCount_one (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    (leafLabelledTreeChildCount 1 ℓ : ℚ) =
-      (ℓ.factorial : ℚ) *
-        ((ℓ : ℚ) / 2 ^ ℓ * ((2 * ℓ).choose ℓ : ℚ) - 2 ^ (ℓ - 1)) ∧
-      leafLabelledTreeChildCount 1 3 = 21
-
 /-! ### Labelling the leaves
 
 The source's labelling theorem counts the leaf labellings of a network as $\ell!\,2^{-f}$,
@@ -241,24 +224,6 @@ that stand without it: the orbit–stabilizer identity the source gets from Burn
 and that the stabilizer has two-power order. Neither states the source's theorem, whose
 exponent is $f$.
 -/
-
-/-- **Labellings against label symmetries** (Fuchs, Gittenberger and Mansouri, Appendix, the
-Burnside step). For a network with $\ell$ labelled leaves, the number of leaf-labelled networks
-its relabellings give, times the number of permutations of the labels that leave it unchanged,
-is $\ell!$; that second number, the order of the stabilizer, is a power of two. The first
-conjunct holds of any leaf-labelled digraph; the second needs the network, whose vertices have
-at most two children. This is not the source's theorem, which identifies the exponent with the
-number $f$ of independent vertices and independent pairs of vertices.
-
-Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
-networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
-Appendix, the Burnside identity $|P(N)| = \ell!/|F(\tilde N)|$ and the Theorem's
-$|F(\tilde N)| = 2^f$, of which the two-power order alone is stated here; the source does not
-state these two steps separately. -/
-theorem_wanted relabellings_mul_labelSymmetries {m ℓ : ℕ} (p : LeafLabelled m ℓ)
-    (hp : IsNetwork p.val.1 p.val.2.1) :
-    relabellings p * labelSymmetries p = ℓ.factorial ∧
-      ∃ f : ℕ, labelSymmetries p = 2 ^ f
 
 /-- **Counts of a label-closed class have a power of two as denominator** (Fuchs, Gittenberger
 and Mansouri, Appendix, Corollary). Fix natural numbers $m$ and $\ell$. Let $\mathcal C$ be a

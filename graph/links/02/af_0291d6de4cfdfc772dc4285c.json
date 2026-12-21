@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/is-eisenberg-gale-optimal-of-price-certi.md"}], "id": "af_0291d6de4cfdfc772dc4285c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.isEisenbergGaleOptimal_of_price_certificate"}}]}

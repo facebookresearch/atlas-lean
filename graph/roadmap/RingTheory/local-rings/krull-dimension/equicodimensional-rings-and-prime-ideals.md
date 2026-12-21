@@ -12,13 +12,13 @@ Statement prerequisites:
 
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Height of a prime ideal](height-of-prime-ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
 Proof prerequisites:
 
 - [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/maximal-ideal-field.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Sources
 

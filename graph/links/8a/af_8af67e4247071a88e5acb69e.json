@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/unshuffling-a-square/shuffle-square-feasible.md"}], "id": "af_8af67e4247071a88e5acb69e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ShuffleSquare.ShuffleSquareFeasible"}}]}

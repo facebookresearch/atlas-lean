@@ -1,15 +1,6 @@
 # Uniform approximation by a resolvent coordinate
 
-Let $K$ be a closed subset of $\mathbb R$, fix $z\in\mathbb C\setminus K$, and put $r(x)=1/(x-z)$ on $K$. Finite complex linear combinations of products of $r$ and $\bar r$ of positive total degree are uniformly dense in $C_0(K)$. This is the space of continuous complex functions on $K$ vanishing at infinity, with the supremum norm; for compact $K$ it is all of $C(K)$. No constant generator is needed.
-
-## Depends on
-
-- [Closed set](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-
-## Proof depends on
-
-- [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): on a noncompact $K$ adjoin the point at infinity, extend $r$ by zero and adjoin constants for Stone–Weierstrass. Subtract the value of each approximant at infinity. On compact $K$, $r$ is nowhere zero; equivalently add an isolated point at which $r=0$ and use the same argument.
+Let $K$ be a closed subset of $\mathbb R$, possibly empty, let $z\in\mathbb C\setminus\{x+i0:x\in K\}$, and put $r(x)=1/(x-z)$ on $K$. Let $C_0(K,\mathbb C)$ be the space of continuous complex functions on $K$ vanishing at infinity, with the supremum norm. For every $f\in C_0(K,\mathbb C)$ and $\varepsilon>0$, there are a finite set $S\subseteq\mathbb N^2$ with $m+n>0$ for every $(m,n)\in S$, complex coefficients $c_{m,n}$, and $g\in C_0(K,\mathbb C)$ such that $g(x)=\sum_{(m,n)\in S}c_{m,n}\,r(x)^m\,\overline{r(x)}^{\,n}$ for every $x\in K$ and $\|f-g\|_\infty<\varepsilon$.
 
 ## Sources
 

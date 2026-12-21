@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/binomial-series-subst-mul.md"}], "id": "af_ce4148db4669d62e1e11c554", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.binomialSeries_subst_mul"}}]}

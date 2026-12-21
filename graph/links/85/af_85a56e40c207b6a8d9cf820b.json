@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/bridgeland-stability/object-charge-iso.md"}], "id": "af_85a56e40c207b6a8d9cf820b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.BridgelandStability.NumericalCharge.objectCharge_iso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/integer-group-determinants/circulant-det-four-mod-sixteen-signed.md"}], "id": "af_09245c4dae58405b143f4f0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.circulantDetFour_mod_sixteen_signed"}}]}

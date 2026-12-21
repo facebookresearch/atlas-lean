@@ -575,7 +575,7 @@ lemma radiator_equilibrium_exists {ε σ qabs Tenv : ℝ} (hε : 0 < ε) (hε₁
   have hS : 0 ≤ 4 * (qabs + ε * σ * Tenv ^ 4) :=
     mul_nonneg (by norm_num) (add_nonneg hq (mul_nonneg hεσ.le (Even.pow_nonneg (by decide) Tenv)))
   obtain ⟨T, hT, hTeq⟩ :=
-    EarthScience.planetaryEnergyBalance_equilibrium_exists hεσ hS (le_refl 0) zero_le_one
+    EarthScience.planetaryEnergyBalance_equilibrium_exists hεσ hS zero_le_one
   refine ⟨T, hT, ?_⟩
   rw [hTeq]
   ring

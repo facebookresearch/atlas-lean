@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/backwards-analysis-entropy/mem-prefix-set.md"}], "id": "af_a5dcbb607be5d6c3cac29593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BackwardsAnalysis.mem_prefixSet"}}]}

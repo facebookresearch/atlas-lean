@@ -11,7 +11,7 @@ Under $\mathrm{NP} \subseteq \mathrm{P/poly}$, the efficient anti-checker produc
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 - [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 

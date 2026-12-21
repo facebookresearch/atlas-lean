@@ -98,7 +98,7 @@ example {T T' : C} (q : T' ⟶ T) (a b : T ⟶ R) :
   rfl
 
 example {T T' : C} (q : T' ⟶ T) (a b : T ⟶ R) : q ≫ mk a b = mk (q ≫ a) (q ≫ b) :=
-  comp_mk q a b
+  CartesianMonoidalCategory.comp_lift q a b
 
 example {T : C} (x y : T ⟶ dualNumberObj R) (h₁ : x ≫ fstHom R = y ≫ fstHom R)
     (h₂ : x ≫ sndHom R = y ≫ sndHom R) : x = y :=

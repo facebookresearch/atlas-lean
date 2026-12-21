@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/ricardian-equivalence/government-present-value-budget.md"}], "id": "af_2d6000c3e6ffea48a7f1a3b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.RicardianTwoPeriod.government_presentValue_budget"}}]}

@@ -19,7 +19,7 @@ and letting $t \to 0^+$ gives $e^{-2\gamma f(x)} \le e^{-2\gamma f(y)} (1 - u)$ 
 
 ## Related topics
 
-- [Online Newton Step for exp-concave losses](online-newton-step-for-exp-concave-losses.md)
+- [Online Newton Step for exp-concave losses](online-convex-optimization-algorithms/ons-regret-le-hazan.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/natural-cubic-spline.md"}], "id": "af_d435af10a9daf67c2d00cf3a", "object": [{"location": {"declaration": "MathlibExt.Interpolation.IsNaturalCubicSpline"}}]}

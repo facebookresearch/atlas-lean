@@ -7,11 +7,11 @@ In particular, for an eigenvalue $\nu$ of $T$, its algebraic multiplicity (multi
 ## Depends on
 
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): specifies the matrix exponential used for the unit-time map.
-- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): supplies the Jordan-block decomposition.
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): supplies the Jordan-block decomposition.
 - [One-parameter group of complex matrices](is-one-parameter-group.md): the time-one matrix belongs to the exponential evolution.
-- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md): size is the length of one Jordan chain, not the total dimension belonging to its eigenvalue.
+- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md): size is the length of one Jordan chain, not the total dimension belonging to its eigenvalue.
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md): the geometric multiplicity counts linearly independent eigenvectors.
-- [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md): the algebraic multiplicity counts roots with multiplicity.
+- [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md): the algebraic multiplicity counts roots with multiplicity.
 
 ## Proof depends on
 

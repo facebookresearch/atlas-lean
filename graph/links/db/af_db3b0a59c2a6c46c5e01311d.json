@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/total-hitting-time-le-wild-hitting-time.md"}], "id": "af_db3b0a59c2a6c46c5e01311d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TwoTypeBirthDeath.totalHittingTime_le_wildHittingTime"}}]}

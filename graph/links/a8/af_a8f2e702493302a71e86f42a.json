@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/kronecker-zero.md"}], "id": "af_a8f2e702493302a71e86f42a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.PolyCert.kronecker_zero"}}]}
