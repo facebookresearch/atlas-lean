@@ -8,8 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.SteinerRatio
+
+/-!
+# Steiner minimal trees for planar terminals
+
+This module defines the Steiner minimal tree predicate for planar terminals, its Steiner points,
+and `isSteinerMinimalTree`, which packages a proposition equivalent to the predicate.
+
+## Implementation notes
+
+The declarations keep their full names from the wanted module so their pages stay linked.
+This is why the namespace is `WantedExt.Geometry.SteinerMinimalTreeWanted`.
+-/
 
 @[expose] public section
 
@@ -35,8 +46,9 @@ points. This declaration records a proposition equivalent to that predicate for 
 Source: A. O. Ivanov and A. A. Tuzhilin,
 [*Optimal Networks*](https://arxiv.org/pdf/1210.6228v1#page=4), §1.2.2, pp. 3–4,
 specialised from a metric space to the Euclidean plane. -/
-def_wanted isSteinerMinimalTree (M : Finset Plane) (hM : M.Nonempty)
+def isSteinerMinimalTree (M : Finset Plane) (hM : M.Nonempty)
     (W : Finset Plane) (G : SimpleGraph W) :
-    { P : Prop // P ↔ IsSteinerMinimalTree M W G }
+    { P : Prop // P ↔ IsSteinerMinimalTree M W G } :=
+  ⟨M.Nonempty ∧ IsSteinerMinimalTree M W G, ⟨And.right, fun h => ⟨hM, h⟩⟩⟩
 
 end WantedExt.Geometry.SteinerMinimalTreeWanted
