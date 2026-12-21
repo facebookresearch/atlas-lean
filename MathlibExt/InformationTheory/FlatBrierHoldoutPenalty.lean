@@ -22,11 +22,8 @@ $n$, let $r=(\sqrt{n^2+8n}-n)/4$. Under that flatness condition, the difference 
 at $h=0$ and at the given $h$ is at most $r/((1+r)^2(n+r))$; this value is attained with $m=0$ or
 $m=1$, and equality forces the smaller of $p/(1-p)$ and $(1-p)/p$ to equal $r$.
 
-Read as an experiment: if a Bernoulli mean $p$ is estimated from the success count in $t$
-independent draws by adding prior mass $k$ at $m$, and the estimate is scored against a fresh
-outcome except that with probability $h$ the scored outcome is a uniformly chosen training draw,
-then $L(t)$ is the expected Brier score; that identification is not proved here, and the theorem
-concerns the formula $L$.
+The formula is motivated by the Brier score of a shrunk Bernoulli estimate scored partly against
+its training draws; no experiment is defined here.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.54, p. 187, contrasts training and fresh-sample loss.
