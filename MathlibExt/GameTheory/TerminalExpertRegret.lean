@@ -20,11 +20,14 @@ namespace MathlibExt.GameTheory.TerminalExpertRegret
 
 open Finset
 
-/-- **Terminal regret certificate.** A finite nonempty set of experts has accumulated gaps
-$g_i≥0$ above the best past loss. Given probabilities $p_i$, an additional vector of losses
-in $[0,1]$ costs the learner its $p$-weighted mean. Its loss relative to expert $i$ for this
-last round, accounting for the head start, is the mean minus $g_i$ and minus $i$'s new loss.
-A certificate bounds this difference for every expert and every final loss vector.
+/-- **Terminal regret certificate.** For any finite index set $I$, real vectors $g$ and $p$ on
+$I$, and a real $R$, `Bounds g p R` says that $\sum_j p_j\ell_j-\ell_i-g_i\le R$ for every loss
+vector $\ell$ in $[0,1]^I$ and every $i\in I$; it holds vacuously when $I$ is empty. In the
+intended special case, $I$ is a nonempty set of experts, $g_i\ge0$ is expert $i$'s accumulated
+gap above the best past loss, and $p$ is a probability vector: a final loss vector costs the
+learner its $p$-weighted mean, and the left side is the learner's last-round loss relative to
+expert $i$, accounting for the head start. The definition itself imposes none of these
+conditions.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Corollary 18.5.3, p. 324, reduces worst-case
