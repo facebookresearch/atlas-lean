@@ -29,4 +29,8 @@ A good expansion links:
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=51), AMS Graduate Studies in Mathematics 157 (2014), §0.7, printed p. 39, for the setting: families of bounded linear operators and the operator norms of their members.
 
-The main result is derived here.
+
+
+- S. Banach and H. Steinhaus, *Sur le principe de la condensation de singularités* (1927), Théorème I, pp. 54–55, with Lemmas 1 and 3, pp. 52–53, for simultaneous divergence in the limsup sense. For arbitrary families, W. Rudin, *Real and Complex Analysis*, 3rd ed., Theorem 5.8 and proof, pp. 98–99, with the corollary to Theorem 5.6, p. 97, give the dense countable intersection.
+
+The examples ruling out a common divergent subsequence and showing the need for a countable collection are derived here.
