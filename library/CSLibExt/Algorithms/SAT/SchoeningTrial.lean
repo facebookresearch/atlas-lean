@@ -116,4 +116,35 @@ theorem cnfSat_of_mem_trial_support {n : ℕ} {φ : CNF}
     (ha : some a ∈ (trial φ hφ).support) : CNFSat φ :=
   cnfSat_iff_exists_satisfies.mpr ⟨extendAssignment a, satisfies_of_mem_trial_support hφ ha⟩
 
+/-- **A Schöning trial over no variables succeeds surely.** Let $\varphi$ be a CNF formula, a
+finite list of clauses, each a finite list of literals $(x, b)$ with a variable index
+$x \in \mathbb{N}$ and a polarity $b \in \{\mathrm{true}, \mathrm{false}\}$. Assume that every
+variable index occurring in $\varphi$ is less than $0$, that is, no literal occurs in $\varphi$,
+and that $\varphi$ is satisfiable: some assignment
+$v : \mathbb{N} \to \{\mathrm{true}, \mathrm{false}\}$ gives every clause of $\varphi$ a literal
+$(x, b)$ with $v(x) = b$. One Schöning trial on $\varphi$ over $n = 0$ variables takes the only
+assignment of no variables and allows no flip: it returns that assignment if it satisfies
+$\varphi$, and no assignment otherwise. Then the trial returns an assignment with probability
+one.
+
+Source: derived here. -/
+theorem trial_success_eq_one_of_zero {φ : CNF} (hsat : CNFSat φ)
+    (hφ : ∀ c ∈ φ, ∀ l ∈ c, l.1 < 0) :
+    (trial φ hφ).toOuterMeasure {o | o.isSome} = 1 := by
+  obtain rfl : φ = [] := by
+    obtain ⟨v, hv⟩ := hsat
+    cases φ with
+    | nil => rfl
+    | cons c φ =>
+        obtain ⟨x, b, hxb, -⟩ := hv c List.mem_cons_self
+        exact absurd (hφ c List.mem_cons_self _ hxb) (Nat.not_lt_zero _)
+  rw [PMF.toOuterMeasure_apply_eq_one_iff]
+  intro o ho
+  obtain ⟨a, -, ha⟩ := (PMF.mem_support_bind_iff _ _ _).mp ho
+  have hwalk : walk [] hφ (3 * 0) a = PMF.pure (some a) := by
+    rw [walk.eq_def]
+    rfl
+  rw [hwalk, PMF.mem_support_pure_iff] at ha
+  simp [ha]
+
 end Cslib.Logic.LegacyPL.CNF.Schoening
