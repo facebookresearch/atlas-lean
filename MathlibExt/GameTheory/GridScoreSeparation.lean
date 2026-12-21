@@ -32,7 +32,7 @@ private theorem telescope (d : ℕ → ℝ) (n : ℕ) :
     (∑ i ∈ range n, (d (i + 1) - d i)) = d n - d 0 := by
   induction n with | zero => simp | succ n ih => rw [sum_range_succ, ih]; ring
 
-/-- **Sharp incentive margin for adjacent grid reports.** Fix $n>0$, $h=1/n$ and reports
+/-- **Incentive margin for adjacent grid reports.** Fix $n>0$, $h=1/n$ and reports
 $0,h,\ldots,1$. Suppose both outcome payments are between zero and one. If every false
 report one step away costs its neighboring truthful type at least $e$ in expected score,
 then $e≤h²$. At equality both directions of every adjacent misreport have loss exactly
@@ -78,14 +78,13 @@ theorem margin (n : ℕ) (hn : 0 < n) (f g : ℕ → ℝ) (e : ℝ)
     have v := id i; rw [fixed] at v
     obtain ⟨L, R⟩ := incentive i hi; exact ⟨by nlinarith, by nlinarith, fixed⟩
 
-/-- **Attainment with bounded quadratic payments.** For reports $q$ and beliefs $p$ in the
-unit interval the two payments $1-(1-q)^2$ and $1-q^2$ lie in $[0,1]$. A false report
-reduces the expected score by $(p-q)^2$ exactly. Hence on the uniform grid every adjacent
-false report costs $1/n^2$ and every distinct report costs at least that much.
+/-- **Bounded quadratic payments and their exact expected-score gap.** For a report $q$ in the
+unit interval the two payments $1-(1-q)^2$ and $1-q^2$ lie in $[0,1]$. For every real $p$, reporting
+$q$ instead of $p$ reduces the expected score at $p$ by exactly $(p-q)^2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §16.3.2, p. 294, gives the quadratic score in the
-text following Remark 16.3.2. Attainment of the sharp grid margin is proved here. -/
+text following Remark 16.3.2. -/
 theorem quadratic (p q : ℝ) (hq : q ∈ Set.Icc (0 : ℝ) 1) : let f := fun x : ℝ => 1 - (1 - x) ^ 2
     let g := fun x : ℝ => 1 - x ^ 2
     f q ∈ Set.Icc (0 : ℝ) 1 ∧ g q ∈ Set.Icc (0 : ℝ) 1 ∧
