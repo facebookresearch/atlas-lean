@@ -267,7 +267,8 @@ over the signal prior. Mixed replacements are allowed.
 
 Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space*,
 [arXiv:quant-ph/0404122v1, (1), p. 2](https://arxiv.org/pdf/quant-ph/0404122v1#page=2),
-attributing the definition to Fuchs and Sasaki [9] (not read). -/
+attributing the definition to C. A. Fuchs and M. Sasaki, Quant. Info. Comp. 3, 377
+(2003) (not read; unverified). -/
 @[expose] public def meanFidelity (e : PEnsemble n ι) (E : POVM k n) (σ : k → MState n) : ℝ :=
   ∑ i, (e.distr i : ℝ) * ∑ j, inner ℝ (E.mats j) (MState.pure (e.states i)).M *
     inner ℝ (σ j).M (MState.pure (e.states i)).M
@@ -278,7 +279,8 @@ measurements and outcome-dependent replacement states.
 Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space*,
 [arXiv:quant-ph/0404122v1, (1), p. 2](https://arxiv.org/pdf/quant-ph/0404122v1#page=2) and
 [(5), p. 3](https://arxiv.org/pdf/quant-ph/0404122v1#page=3),
-attributing the definition to Fuchs and Sasaki [9] (not read). -/
+attributing the definition to C. A. Fuchs and M. Sasaki, Quant. Info. Comp. 3, 377
+(2003) (not read; unverified). -/
 @[expose] public def accessibleFidelity (e : PEnsemble n ι) : ℝ :=
   sSup {t | ∃ (k : Type) (_ : Fintype k) (E : POVM k n) (σ : k → MState n),
     t = meanFidelity e E σ}
