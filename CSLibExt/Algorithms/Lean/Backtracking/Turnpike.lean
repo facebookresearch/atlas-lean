@@ -21,7 +21,8 @@ empty spectra but different cardinalities. A nonempty solution is translated to 
 minimum zero; reflected solutions are retained. No uniqueness assumption enters the search.
 
 Historical reference: S. S. Skiena, W. D. Smith and P. Lemke,
-*Reconstructing sets from interpoint distances* (not read; unverified).
+*Reconstructing sets from interpoint distances*, Proceedings of the Sixth Annual Symposium on
+Computational Geometry, ACM, 1990, pp. 332–339 (not read; unverified).
 -/
 
 public section
