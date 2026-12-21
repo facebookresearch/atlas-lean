@@ -8,3 +8,4 @@
 - [Largest sums come from sets of largest terms](forall-sum-le-iff-forall-le.md)
 - [Smallest remainders come from discarding the smallest terms](forall-sum-compl-le-iff-forall-le.md)
 - [Smallest remainders of squares](forall-sum-compl-sq-le-iff-forall-abs-le.md)
+- [Sedrakyan's inequality for finite sums](sedrakyan-inequality-for-finite-sums.md)
