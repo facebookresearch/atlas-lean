@@ -95,7 +95,9 @@ value.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.1.1, Definition 7.1, p. 214; §6.1.1, Definition 6.2, p. 169. Vadhan defines advantage through
-acceptance gaps. The attainment, randomized bound and zero criterion for this class are proved
+acceptance gaps. The remark after Definition 7.1 (p. 214), that a probabilistic distinguisher can
+be made deterministic by fixing its randomness, covers the floor-zero randomized bound. The
+attainment, the bound at a positive floor and the zero criterion for this class are proved
 here. -/
 theorem optimum (T : BinaryTree ℝ) : BooleanScore T (values T).2 ∧ Feasible 0 T (values T).2 ∧
     (∀ a s,0 ≤ a → a ≤ 1 → Feasible a T s → s ≤ a*(values T).1+(1-a)*(values T).2) ∧
