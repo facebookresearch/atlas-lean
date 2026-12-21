@@ -27,13 +27,12 @@ private lemma strict_log_slack {x u : ℝ} (hx : 0 ≤ x) (hu : 0 < u) :
     exact (mul_pos xp (sub_pos.mpr (log_lt_sub_one_of_pos (div_pos hu xp) d))).ne' h
   · rintro rfl; simp [xp.ne']
 
-/-- **The same golden ratio controls exact-cost binary words and entropy per unit cost.**
-A zero costs one and a one costs two. Builds of cost $n+2$ come from prefixing zero to
-cost $n+1$ words or one to cost $n$ words. The size of this exact-cost code lies between
-$\varphi^n/\varphi$ and $\varphi^n$ at cost $n$. Independently, for iid letters with
-one-probability $p$, entropy per unit cost is at most $\log\varphi$ nats. Equality holds
-at exactly $p=1/\varphi^2$. Thus the counting bound has only constant multiplicative slack,
-and its exponential base agrees with the optimum of the normalized entropy problem.
+/-- **Golden-ratio bounds for a recursively built list of binary words and an entropy ratio.**
+Let `words 0 = [[]]` and `words 1 = [[false]]`, and build `words (n+2)` by prefixing `false` to
+every entry of `words (n+1)` and `true` to every entry of `words n`. The length of `words n`
+lies between $\varphi^n/\varphi$ and $\varphi^n$. Independently, for every $p\in[0,1]$, the
+binary entropy $h(p)$ in nats satisfies $h(p)/(1+p)\le\log\varphi$, with equality exactly at
+$p=1/\varphi^2$.
 
 Sources:
 - C. E. Shannon, *A Mathematical Theory of Communication*, Bell System Technical Journal 27
