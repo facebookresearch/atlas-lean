@@ -67,9 +67,7 @@ theorem mem_orders (m d : Nat) (s : List Bool) :
 With $m$ agreements and $d+1$ disagreements, a first mismatch after $k≤m$ agreements
 occurs on $\binom{m-k+d}{d}$ flag patterns. The mean number of probes for uniformly
 ordered flags is $(m+d+2)/(d+2)$. The displayed identity clears the denominator. If there
-is no mismatch, the separate all-false pattern always needs all $m$ probes. A uniform
-coordinate order induces uniform flags: each pattern permits the agreement coordinates
-and the disagreement coordinates in independent orders.
+is no mismatch, the separate all-false pattern always needs all $m$ probes.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §12.2.1, equality as the running example, p. 222,
