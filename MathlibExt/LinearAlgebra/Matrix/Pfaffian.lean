@@ -50,7 +50,6 @@ instance (n : ℕ) : Fintype (PfaffianMatching n) := by
 
 /-- **Signed matching weight.** Pairing the first vertex with $j+1$ contributes
 $(-1)^j a_{0,j+1}$ times the weight on the remaining vertices; the empty product is $1$.
-Thus the sign is the sign of listing each pair together in least-vertex order.
 
 Source: D. E. Knuth, *Overlapping Pfaffians*, Electron. J. Combin. 3 (1996), R5,
 [DOI](https://doi.org/10.37236/1263), [arXiv:math/9503234v1](https://arxiv.org/pdf/math/9503234v1),
