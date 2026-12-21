@@ -11,8 +11,8 @@ Given any basis $X$ of a free group $F$ and any subgroup $H\le F$, there exists 
 
 ## Proof depends on
 
-- [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 
 ## Sources
 
-Source: L. Ribes and B. Steinberg, [*A Wreath Product Approach to Classical Subgroup Theorems*](https://arxiv.org/pdf/0812.0027v2), *L’Enseignement Mathématique* 56 (2010), 49–72; arXiv:0812.0027v2, §3.1, Lemma 3.1.1 and its proof, p. 7.
+Source: L. Ribes and B. Steinberg, [*A Wreath Product Approach to Classical Subgroup Theorems*](https://arxiv.org/pdf/0812.0027v2), *L’Enseignement Mathématique* 56 (2010), 49–72; arXiv:0812.0027v2, §3.1, Lemma 3.1.1 and its proof, p. 7. See also the [journal version](https://ems.press/content/serial-article-files/44207), p. 56.

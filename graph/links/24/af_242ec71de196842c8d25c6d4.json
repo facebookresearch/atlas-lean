@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/conversion-residual.md"}], "id": "af_242ec71de196842c8d25c6d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.AdiabaticReactorNondim.conversionResidual"}}]}

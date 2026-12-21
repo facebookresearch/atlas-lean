@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/empirical-bayes-and-tweedie-s-formula/gaussian-mixture-density.md"}], "id": "af_76f7b0d65e8559fd8b5d1b09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gaussianMixtureDensity"}}]}

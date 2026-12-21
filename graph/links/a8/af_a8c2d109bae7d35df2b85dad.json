@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/two-s-complement-subtraction-and-overflow/carry-lookahead-adder-sub.md"}], "id": "af_a8c2d109bae7d35df2b85dad", "object": [{"location": {"declaration": "Cslib.Circuits.carryLookaheadAdder_sub"}}]}

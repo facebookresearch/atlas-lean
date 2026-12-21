@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/undirected-hamiltonian-cycle/verify-hamiltonian-cycle-iff.md"}], "id": "af_9db1c8dde5f1c7d9269abd7f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.verifyHamiltonianCycle_iff"}}]}

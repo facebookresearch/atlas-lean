@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/capture-safe-finite-ownership-transport/inj-on-insert-owned.md"}], "id": "af_c34e85d594dfbdd91a4158a2", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.injOn_insert_owned"}}]}

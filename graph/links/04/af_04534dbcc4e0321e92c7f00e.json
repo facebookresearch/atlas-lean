@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/framing-coefficient-factory/generated-fibrant.md"}], "id": "af_04534dbcc4e0321e92c7f00e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingCoefficientFactory.generatedFibrant"}}]}

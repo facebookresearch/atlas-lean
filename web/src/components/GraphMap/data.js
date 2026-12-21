@@ -21,14 +21,22 @@ export async function text(response) {
 }
 
 // The map's loader: loadJSON(name), a Promise of a data file's JSON, by its name under the data folder.
-// base: the data folder's URL; wikiHref(id) and githubHref(id): a result's page in the wiki, and on GitHub.
-export default function graphData({ base, wikiHref, githubHref }) {
+// base: the data folder's URL; wikiHref(id) and githubHref(id): a result's page in the wiki, and on GitHub; split:
+// the files stored in pieces (search.json.gz as search.0.json.gz, search.1.json.gz, ..., each a gzipped slice of its
+// JSON), by name, with their number of pieces (the internal copy's pin, which keeps every file under 5 MiB).
+export default function graphData({ base, wikiHref, githubHref, split = {} }) {
   const read = async (name) => {
     const stored = name === 'index.json' ? name : `${name}.gz`;
     const signal = AbortSignal.timeout ? AbortSignal.timeout(TIMEOUT_MS) : undefined;
-    const response = await fetch(new URL(stored, base), { signal });
-    if (!response.ok) throw new Error(`HTTP ${response.status} for ${name}`);
-    return JSON.parse(await text(response));
+    const get = async (file) => {
+      const response = await fetch(new URL(file, base), { signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status} for ${name}`);
+      return response;
+    };
+    if (!split[stored]) return JSON.parse(await text(await get(stored)));
+    const stem = stored.replace(/\.json\.gz$/, '');
+    const pieces = await Promise.all(Array.from({ length: split[stored] }, (_, at) => get(`${stem}.${at}.json.gz`).then(text)));
+    return JSON.parse(pieces.join(''));
   };
   // The results with a page in the wiki, by folder.
   let pages = null;

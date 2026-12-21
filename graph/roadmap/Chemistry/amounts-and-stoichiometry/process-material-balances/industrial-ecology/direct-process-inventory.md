@@ -8,7 +8,7 @@ Let $n$ and $e$ be natural numbers, let $A$ be a real $n \times n$ matrix whose 
 
 ## Remarks
 
-The source's claims beyond the statement above. Schaubroeck (2022), Introduction, on the inverse model $h = QBA^{-1}f$ of its equation (1): "B is the intervention matrix (m × o) where elements represent the elementary flow amount of m types for the amounts of the o processes/products, A is the technology matrix (o × o) that covers the amount of products/processes linked with other processes/products, and f as the vector (o × 1) that covers the product/process amounts related with the object of study" (italics not reproduced).
+The source's claims beyond the statement above. Schaubroeck (2022), Introduction, on the inverse model $h = QBA^{-1}f$ of its equation (1).
 
 ## Sources
 

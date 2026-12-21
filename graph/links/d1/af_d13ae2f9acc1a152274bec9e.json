@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/ekman-transport-and-ekman-pumping/ekman-transport.md"}], "id": "af_d13ae2f9acc1a152274bec9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.ekmanTransport"}}]}

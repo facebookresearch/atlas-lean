@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/bm25-term-score-concave-on.md"}], "id": "af_3b4ac11ea31ee9a1388415fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.bm25TermScore_concaveOn"}}]}

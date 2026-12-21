@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/moment-cone.md"}], "id": "af_23976b7cf945ef6f566ecb47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SparseMoment.momentCone"}}]}

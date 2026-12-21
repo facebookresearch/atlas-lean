@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/identity-and-associativity-of-induction/composition-left-identity.md"}], "id": "af_78aa840fa05200db942ccfa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.composition_left_identity"}}]}

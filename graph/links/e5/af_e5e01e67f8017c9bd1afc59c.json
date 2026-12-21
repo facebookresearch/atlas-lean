@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/direct-sums-of-operators/norm-prod-map.md"}], "id": "af_e5e01e67f8017c9bd1afc59c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Operator.DirectSumOperators.norm_prodMap"}}]}

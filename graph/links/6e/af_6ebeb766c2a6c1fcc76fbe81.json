@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homotopies-and-cones-of-chain-maps/lifting-null-homotopic-maps/projective-lift.md"}], "id": "af_6ebeb766c2a6c1fcc76fbe81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Homotopy.projectiveLift"}}]}

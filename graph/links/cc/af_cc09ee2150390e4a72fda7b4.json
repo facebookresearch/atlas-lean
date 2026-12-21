@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/orthant-random-walk-path-law-wanted.md"}], "id": "af_cc09ee2150390e4a72fda7b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConstrainedHomogeneousRandomWalkWanted.orthantRandomWalk_pathLaw_wanted"}}]}

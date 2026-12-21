@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/oscillatory-integrals-and-restriction/fourier-transform-of-a-complex-borel-measure.md"}], "id": "af_d78d3158755170aa26d97144", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "MeasureTheory.charFun", "relation": "variant"}]}}}

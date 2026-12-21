@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/knuth-yao-quadrangle-inequality-speedup/interval-cost-knuth-weight-minimal.md"}], "id": "af_233c40c7807cb7fed792e3b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KnuthYao.intervalCost_knuthWeight_minimal"}}]}

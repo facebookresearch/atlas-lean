@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/integration/has-deriv-at-mean-log-term.md"}], "id": "af_3914e40c86de9af80c097680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Integration.hasDerivAt_meanLogTerm"}}]}

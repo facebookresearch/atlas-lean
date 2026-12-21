@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian-fin-zero.md"}], "id": "af_492642503f8f0b37112290c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.wronskian_fin_zero"}}]}

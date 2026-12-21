@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/present-value-of-dated-cash-flows/present-value-smul.md"}], "id": "af_49498a1f9b45752bf4b02144", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.presentValue_smul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/eq-hs-operator-of-is-hilbert-schmidt-mat.md"}], "id": "af_477ee5a993adad3d5fa384c3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.eq_hsOperator_of_isHilbertSchmidt_matrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/elements-meld.md"}], "id": "af_28b8f5ba6e1a48fa04e884d2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialHeap.elements_meld"}}]}

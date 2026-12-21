@@ -2,7 +2,7 @@
 
 Let $(A; L)$ be a principally polarized complex abelian variety of dimension $g \ge 1$, and $\nu_1$
 the Haar measure of mass $1$ on $A(\mathbb{C})$. Choose an ample invertible sheaf $\mathcal{L}$
-on $A$ defining the [polarization](../../polarization.md) $L$, so that $h^0(A; \mathcal{L}) = 1$, a
+on $A$ defining the [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$, so that $h^0(A; \mathcal{L}) = 1$, a
 metric of the cube $\lVert \cdot \rVert$ on $\mathcal{L}$ (a metric whose curvature is invariant
 under translations), and a section $s \in \Gamma(A; \mathcal{L}) \setminus \{0\}$. Put
 
@@ -29,7 +29,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
 - [The exponential and the lattice of periods of a complex abelian variety](exponential-and-lattice-of-periods.md),

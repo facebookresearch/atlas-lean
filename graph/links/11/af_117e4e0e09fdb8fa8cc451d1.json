@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/total-turn-four/ttf-euler-char-one-iff-winds.md"}], "id": "af_117e4e0e09fdb8fa8cc451d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ttf_eulerCharOne_iff_winds"}}]}

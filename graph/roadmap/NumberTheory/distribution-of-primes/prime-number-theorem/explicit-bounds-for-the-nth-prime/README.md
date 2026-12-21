@@ -1,7 +1,9 @@
 # Explicit bounds for the nth prime
 
+- [Dusart's lower bound for the $n$th prime with constant $2.1$](dusart-nth-prime-lower-bound.md)
 - [Axler's lower bound for the $n$th prime](axler-nth-prime-lower-bound.md)
 - [Axler's upper bound for the $n$th prime](axler-nth-prime-upper-bound.md)
+- [Proof steps for Axler's bounds for the $n$th prime](axler-nth-prime-bounds-proof/README.md)
 - [Mandl's inequality for the sum of the first $n$ primes](mandl-prime-sum-inequality.md)
 - [The Rosser–Schoenfeld lower bound $x / \log x$ for the prime-counting function](prime-counting-gt-div-log-of-seventeen-l.md)
 - [For $n \ge 7$, the $n$th prime is less than $n$ times its logarithm](nth-prime-lt-mul-log-nth-prime.md)

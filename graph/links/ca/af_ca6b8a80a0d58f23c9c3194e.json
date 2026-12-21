@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/has-deriv-at-mass.md"}], "id": "af_ca6b8a80a0d58f23c9c3194e", "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.hasDerivAt_mass"}}]}

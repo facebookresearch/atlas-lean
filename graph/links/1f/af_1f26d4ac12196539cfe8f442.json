@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/domino-problem-on-groups/domino-problem-iff-carrier-eq-empty.md"}], "id": "af_1f26d4ac12196539cfe8f442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.GroupDominoProblem.dominoProblem_iff_carrier_eq_empty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/continuous-first-galois-cohomology/add.md"}], "id": "af_d10e26a489a4d88dcd554e13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.IsLevelConstant₁.add"}}]}

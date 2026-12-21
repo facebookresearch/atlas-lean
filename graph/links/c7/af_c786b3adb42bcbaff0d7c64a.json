@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/global-perfect-obstruction-theory/ring.md"}], "id": "af_c786b3adb42bcbaff0d7c64a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GlobalPerfectObstructionTheory.AffineChart.ring"}}]}

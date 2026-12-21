@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/pcp-characterization-of-a-string-constraint-fami/pcp-constraint.md"}], "id": "af_61e5de408236b3affa2896bf", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.pcpConstraint"}}]}

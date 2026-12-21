@@ -13,7 +13,7 @@ Uniform total order makes the first delivered message the same at all processes,
 
 ## Proof depends on
 
-- [FLP impossibility of asynchronous consensus with agreement, validity and termination](../../flp-impossibility/flp-impossibility.md)
+- [FLP impossibility of asynchronous consensus with agreement, validity and termination](../../consensus-agreement-and-leader-election/flp-impossibility/flp-impossibility.md)
 
 ## Sources
 

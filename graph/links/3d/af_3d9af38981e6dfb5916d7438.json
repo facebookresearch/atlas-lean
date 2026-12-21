@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/exists-balanced-tensor-map-mul-eq-one.md"}], "id": "af_3d9af38981e6dfb5916d7438", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RingHom.exists_balancedTensor_map_mul_eq_one"}}]}

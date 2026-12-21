@@ -1,0 +1,26 @@
+# Dg categories and dg functors
+
+Dg categories and dg functors, their homotopy categories, opposites, full subcategories, functor categories, tensor products, quasi-equivalences, the dg Yoneda lemma, linear Hom complexes of cochain complexes, and coherent nerves of dg categories.
+
+- [Differential graded categories](dgcategory/README.md)
+- [Closed degree-zero morphisms and the underlying category of a dg category](dgclosed-category/README.md)
+- [The dg category of cochain complexes](dgcochain-category/README.md)
+- [Bar–cobar index dg category for homotopy-coherent diagrams of modules](dgcoherent-index-models/README.md)
+- [Full dg subcategories](dgfull-subcategory/README.md)
+- [Dg functors and their induced functors on homotopy categories](dgfunctor/README.md)
+- [The dg category of dg functors](dgfunctor-category/README.md)
+- [Dg categories from explicit Hom-complex data](dgfunctor-hom-complex/README.md)
+- [The homotopy category of a dg category](dghomotopy-category/README.md)
+- [Dg natural transformations](dgnatural-transformation/README.md)
+- [Opposite dg categories with Koszul signs](dgopposite/README.md)
+- [Quasi-equivalences of dg categories](dgquasi-equivalence/README.md)
+- [Representable dg modules and the dg Yoneda lemma](dgrepresentables/README.md)
+- [Change of coefficients for coherent nerves of dg categories](dgscalar-nerve-maps/README.md)
+- [Tensor products of dg categories](dgtensor-product/README.md)
+- [The dg Yoneda embedding](dgyoneda/README.md)
+- [Integer enrichment of DG categories by restriction of scalars](integer-dgrestriction/README.md)
+- [Linear Hom complex of two cochain complexes](linear-hom-complex/README.md)
+- [Composition of cochains as a morphism of linear Hom complexes](linear-hom-complex-composition/README.md)
+- [DG enrichment of cochain complexes by linear Hom complexes](linear-hom-complex-enrichment/README.md)
+- [Coherent nerves of DG categories and their functoriality](native-dgnerve-models/README.md)
+- [DGOpposite Functor](op-dg-map.md)

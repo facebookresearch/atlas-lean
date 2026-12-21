@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/linear-quadratic-elliptic-optimal-control/tracking-cost.md"}], "id": "af_768c5eba7da320eef5f40826", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.EllipticOptimalControl.trackingCost"}}]}

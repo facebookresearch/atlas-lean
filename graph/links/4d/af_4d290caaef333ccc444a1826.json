@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-differentiation/centered-difference-quotient-error.md"}], "id": "af_4d290caaef333ccc444a1826", "object": [{"location": {"declaration": "MetaMathlibExt.exists_deriv_eq_centered_difference_sub_remainder"}}]}
