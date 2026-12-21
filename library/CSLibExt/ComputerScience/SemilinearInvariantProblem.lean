@@ -8,42 +8,34 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Submonoid.Defs
-public import Mathlib.Algebra.Group.Subsemigroup.Defs
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.RingTheory.Algebraic.Defs
 
+import Mathlib.Algebra.Group.Subsemigroup.Basic
+import Mathlib.RingTheory.Algebraic.Integral
+
 /-!
 # The semilinear invariant problem
 
-Fijalkow, Lefaucheux, Ohlmann, Ouaknine, Pouly and Worrell, *On the Monniaux Problem in Abstract
-Interpretation*, SAS 2019, LNCS 11822, pp. 162–180 (Sections 1 and 3 of arXiv:1907.08257v1),
-define the semilinear invariant problem: given square matrices `A₁, …, Aₖ` and points `x, y`
-with algebraic entries, is there a semilinear set containing `x`, mapped into itself by every
-`Aᵢ`, and avoiding `y`? It is the Monniaux problem for affine programs without guards.
+Over real algebraic coefficients, Boolean combinations of linear inequalities describe exactly
+finite unions of finite intersections of half-spaces. For complex matrices and points with
+algebraic entries, a separating invariant rules out reachability by a nonempty matrix product.
 
-* `HalfSpace`, `IsSemilinear`: semilinear subsets of `ℝⁿ`, as finite unions of finite
-  intersections of half-spaces `{z | u ⬝ z ≥ a}` or `{z | u ⬝ z > a}` with real algebraic
-  coefficients.
-* `LinFormula`, `IsBooleanSemilinear`: the sets of real solutions of finite Boolean combinations
-  of such linear inequalities.
-* `realify`, `IsComplexSemilinear`: semilinear subsets of `ℂᵈ`, through `ℂᵈ ≅ ℝ²ᵈ`.
-* `Instance`, `IsSeparatingInvariant`, `HasSeparatingInvariant`: instances, separating
-  invariants and the question the problem asks.
-* `Instance.IsReach`, `Instance.reachable`, `Instance.IsRobust`,
-  `HasClosedSeparatingInvariant`, `OrbitInstance`: reach instances, robust instances, the
-  closed variant and Orbit instances.
-* `isSemilinear_iff_isBooleanSemilinear_and_not_isReach`: the two descriptions of semilinear
-  sets agree, and a separating invariant exists only for non-reach instances.
+## References
+
+* [N. Fijalkow et al., *On the Monniaux Problem in Abstract Interpretation*
+  (SAS 2019, pp. 162–180)][fijalkow2019monniaux]
+* [N. Fijalkow et al., *On the Monniaux Problem in Abstract Interpretation*
+  (arXiv version 1, §§1–3)][fijalkow2019monniauxv1]
 -/
-
-@[expose] public section
 
 open Matrix
 
 namespace Cslib.SemilinearInvariant
+
+@[expose] public section
 
 /-- A half-space constraint on `ℝⁿ`: the non-strict inequality `u ⬝ z ≥ a`, or the strict
 inequality `u ⬝ z > a` when `strict` holds. -/
@@ -177,6 +169,100 @@ def HasSeparatingInvariant {d k : ℕ} (P : Instance d k) : Prop :=
 def HasClosedSeparatingInvariant {d k : ℕ} (P : Instance d k) : Prop :=
   ∃ I, IsClosed I ∧ IsSeparatingInvariant P I
 
+end
+
+variable {n : ℕ}
+
+private theorem boolean_polyhedron (p : List (HalfSpace n)) (hp : ∀ h ∈ p, h.HasAlgebraicCoeffs) :
+    IsBooleanSemilinear (⋂ h ∈ p, h.carrier) := by
+  induction p with
+  | nil =>
+    refine ⟨.atom ⟨0, 0, false⟩, ⟨fun _ ↦ isAlgebraic_zero, isAlgebraic_zero⟩, ?_⟩
+    ext z
+    simp [LinFormula.solutions, HalfSpace.carrier]
+  | cons h p ih =>
+    obtain ⟨φ, hφ, hsol⟩ := ih (fun g hg ↦ hp g (List.mem_cons_of_mem _ hg))
+    refine ⟨.and (.atom h) φ, ⟨hp h (by simp), hφ⟩, ?_⟩
+    ext z
+    simp [LinFormula.solutions, ← hsol]
+
+private theorem boolean_of_semilinear {S : Set (Fin n → ℝ)} (hS : IsSemilinear S) :
+    IsBooleanSemilinear S := by
+  obtain ⟨P, hP, rfl⟩ := hS
+  induction P with
+  | nil =>
+    refine ⟨.atom ⟨0, 0, true⟩, ⟨fun _ ↦ isAlgebraic_zero, isAlgebraic_zero⟩, ?_⟩
+    ext z
+    simp [LinFormula.solutions, HalfSpace.carrier]
+  | cons p P ih =>
+    obtain ⟨φ, hφ, hp⟩ := boolean_polyhedron p (hP p (by simp))
+    obtain ⟨ψ, hψ, hPs⟩ := ih (fun q hq ↦ hP q (List.mem_cons_of_mem _ hq))
+    refine ⟨.or φ ψ, ⟨hφ, hψ⟩, ?_⟩
+    ext z
+    simp [LinFormula.solutions, ← hp, ← hPs]
+
+-- Complementing an atom reverses the inequality and exchanges strict and non-strict bounds.
+private theorem semilinear_atom (h : HalfSpace n) (hh : h.HasAlgebraicCoeffs) :
+    IsSemilinear h.carrier ∧ IsSemilinear h.carrierᶜ := by
+  have singleton (g : HalfSpace n) (hg : g.HasAlgebraicCoeffs) : IsSemilinear g.carrier :=
+    ⟨[[g]], by simpa using hg, by simp⟩
+  let g : HalfSpace n := ⟨-h.u, -h.a, !h.strict⟩
+  have hcompl : h.carrierᶜ = g.carrier := by
+    ext z
+    cases hs : h.strict <;> simp [HalfSpace.carrier, g, hs]
+  rw [hcompl]
+  exact ⟨singleton h hh, singleton g ⟨fun i ↦ (hh.1 i).neg, hh.2.neg⟩⟩
+
+private theorem semilinear_union {S T : Set (Fin n → ℝ)} (hS : IsSemilinear S)
+    (hT : IsSemilinear T) : IsSemilinear (S ∪ T) := by
+  obtain ⟨P, hP, rfl⟩ := hS
+  obtain ⟨Q, hQ, rfl⟩ := hT
+  refine ⟨P ++ Q, ?_, ?_⟩
+  · intro p hp
+    exact (List.mem_append.mp hp).elim (hP p) (hQ p)
+  · ext z
+    simp [or_and_right, exists_or]
+
+-- Intersect each polyhedron from the first union with each one from the second.
+private theorem semilinear_inter {S T : Set (Fin n → ℝ)} (hS : IsSemilinear S)
+    (hT : IsSemilinear T) : IsSemilinear (S ∩ T) := by
+  obtain ⟨P, hP, rfl⟩ := hS
+  obtain ⟨Q, hQ, rfl⟩ := hT
+  let R := P.flatMap fun p ↦ Q.map fun q ↦ p ++ q
+  have memR (r : List (HalfSpace n)) : r ∈ R ↔ ∃ p ∈ P, ∃ q ∈ Q, p ++ q = r := by
+    simp only [R, List.mem_flatMap, List.mem_map]
+  refine ⟨R, ?_, ?_⟩
+  · intro r hr
+    obtain ⟨p, hp, q, hq, rfl⟩ := (memR r).mp hr
+    exact List.forall_mem_append.mpr ⟨hP p hp, hQ q hq⟩
+  · ext z
+    simp only [Set.mem_inter_iff, Set.mem_iUnion, Set.mem_iInter, exists_prop, memR]
+    constructor
+    · rintro ⟨⟨p, hp, hzp⟩, ⟨q, hq, hzq⟩⟩
+      exact ⟨p ++ q, ⟨p, hp, q, hq, rfl⟩, List.forall_mem_append.mpr ⟨hzp, hzq⟩⟩
+    · rintro ⟨_, ⟨p, hp, q, hq, rfl⟩, hz⟩
+      obtain ⟨hzp, hzq⟩ := List.forall_mem_append.mp hz
+      exact ⟨⟨p, hp, hzp⟩, ⟨q, hq, hzq⟩⟩
+
+-- Keeping both polarities makes negation a swap, without complementing a union of polyhedra.
+private theorem semilinear_solutions (φ : LinFormula n) (hφ : φ.HasAlgebraicCoeffs) :
+    IsSemilinear φ.solutions ∧ IsSemilinear φ.solutionsᶜ := by
+  induction φ with
+  | atom h => exact semilinear_atom h hφ
+  | not φ ih =>
+    obtain ⟨hp, hn⟩ := ih hφ
+    exact ⟨hn, by simpa [LinFormula.solutions] using hp⟩
+  | and φ ψ ihφ ihψ =>
+    obtain ⟨hp, hn⟩ := ihφ hφ.1
+    obtain ⟨hq, hm⟩ := ihψ hφ.2
+    exact ⟨semilinear_inter hp hq, by
+      simpa only [LinFormula.solutions, Set.compl_inter] using semilinear_union hn hm⟩
+  | or φ ψ ihφ ihψ =>
+    obtain ⟨hp, hn⟩ := ihφ hφ.1
+    obtain ⟨hq, hm⟩ := ihψ hφ.2
+    exact ⟨semilinear_union hp hq, by
+      simpa only [LinFormula.solutions, Set.compl_union] using semilinear_inter hn hm⟩
+
 /-- **Semilinear invariant problem.** A subset of `ℝⁿ` is semilinear if it is a finite union of
 polyhedra, each a finite intersection of half-spaces `u ⬝ z ≥ a` or `u ⬝ z > a` with real
 algebraic `u`, `a` (`IsSemilinear`); equivalently, it is the set of real solutions of a finite
@@ -190,8 +276,21 @@ where no `M` in the semigroup generated by `A₁, …, Aₖ` has `M x = y`. Sour
 E. Lefaucheux, P. Ohlmann, J. Ouaknine, A. Pouly and J. Worrell, *On the Monniaux Problem in
 Abstract Interpretation*, SAS 2019, LNCS 11822, pp. 162–180, Sections 1 and 3 of
 arXiv:1907.08257v1. -/
-public theorem_wanted isSemilinear_iff_isBooleanSemilinear_and_not_isReach :
+public theorem isSemilinear_iff_isBooleanSemilinear_and_not_isReach :
     (∀ (n : ℕ) (S : Set (Fin n → ℝ)), IsSemilinear S ↔ IsBooleanSemilinear S) ∧
-      ∀ (d k : ℕ) (P : Instance d k), HasSeparatingInvariant P → ¬ P.IsReach
+      ∀ (d k : ℕ) (P : Instance d k), HasSeparatingInvariant P → ¬ P.IsReach := by
+  constructor
+  · intro n S
+    refine ⟨boolean_of_semilinear, ?_⟩
+    rintro ⟨φ, hφ, rfl⟩
+    exact (semilinear_solutions φ hφ).1
+  · rintro d k P ⟨I, _, hx, hA, hy⟩ ⟨M, hM, hxy⟩
+    have hI : Set.MapsTo M.mulVec I I := by
+      refine Subsemigroup.closure_induction (p := fun N _ ↦ Set.MapsTo N.mulVec I I) ?_ ?_ hM
+      · rintro _ ⟨i, rfl⟩
+        exact hA i
+      · intro A B _ _ ihA ihB z hz
+        simpa only [mulVec_mulVec] using ihA (ihB hz)
+    exact hy (hxy ▸ hI hx)
 
 end Cslib.SemilinearInvariant
