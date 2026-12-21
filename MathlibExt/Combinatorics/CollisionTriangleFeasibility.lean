@@ -40,8 +40,8 @@ def shape {B : Type*} [DecidableEq B] (x y z : B) : Fin 5 :=
 triple mass $t$, the all-equal shape has mass $t$, each single-pair shape has its pair
 mass minus $t$, and the no-collision shape has the remaining mass. A normalized nonnegative
 shape law exists exactly when $t$ lies between the displayed endpoints. Three bucket names
-suffice to realize all five shapes. With at most two buckets the no-collision mass must
-vanish; all four other shapes remain realizable using two names.
+suffice to realize all five shapes. With the two bucket names of `Bool`, three addresses take
+every shape except the no-collision shape.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.5.3, collision example, pp. 66–67. Vadhan compares pairwise
