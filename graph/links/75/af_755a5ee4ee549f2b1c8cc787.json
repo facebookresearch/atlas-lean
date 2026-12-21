@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar/right-coaction-pow.md"}], "id": "af_755a5ee4ee549f2b1c8cc787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.rightCoactionPow"}}]}

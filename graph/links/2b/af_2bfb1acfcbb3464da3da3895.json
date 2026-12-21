@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/matching-ramsey/matching-graph-of-le-chromatic-number.md"}], "id": "af_2bfb1acfcbb3464da3da3895", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.matchingGraph_of_le_chromaticNumber"}}]}

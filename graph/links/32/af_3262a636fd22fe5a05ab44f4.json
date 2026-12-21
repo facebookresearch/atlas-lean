@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/perfect-hat-strategy/strategy.md"}], "id": "af_3262a636fd22fe5a05ab44f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "HatGuess.Strategy"}}]}

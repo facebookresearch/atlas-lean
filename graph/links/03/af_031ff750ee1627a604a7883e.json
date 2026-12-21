@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/stochastic-register/gate-run.md"}], "id": "af_031ff750ee1627a604a7883e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.LocalRandom.gateRun"}}]}

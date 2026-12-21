@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/fresh-orbit-smul.md"}], "id": "af_e3e0a25be25a3505cfe32dc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.freshOrbit_smul"}}]}

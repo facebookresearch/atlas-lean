@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/based-cwcomplex/to-continuous-map.md"}], "id": "af_6199badfccecba5cf95dd929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BasedCWComplex.toContinuousMap"}}]}

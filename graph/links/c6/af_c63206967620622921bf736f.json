@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-realization/injective-cochain-resolution.md"}], "id": "af_c63206967620622921bf736f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeRealization.InjectiveCochainResolution"}}]}

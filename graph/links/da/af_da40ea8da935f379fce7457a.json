@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/prop-of-reaches.md"}], "id": "af_da40ea8da935f379fce7457a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork.prop_of_reaches"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/saturated-models/is-realized-along-val-iff.md"}], "id": "af_b1d165f60324af956ea5ac8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.CompleteType.isRealizedAlong_val_iff"}}]}

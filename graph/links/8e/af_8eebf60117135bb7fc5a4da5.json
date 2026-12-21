@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/algebraic-operations/equiv.md"}], "id": "af_8eebf60117135bb7fc5a4da5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.AlgebraicTensorProduct.equiv"}}]}

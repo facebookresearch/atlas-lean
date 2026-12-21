@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-radial-boundary/homotopy-ne-bary.md"}], "id": "af_c9834e4c0dd152f8d7ea5deb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StdSimplexRadialBoundary.homotopy_ne_bary"}}]}

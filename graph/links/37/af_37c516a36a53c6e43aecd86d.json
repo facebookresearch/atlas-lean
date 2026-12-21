@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/weighted-shifts/is-compact-operator-weighted-shift-of-fo.md"}], "id": "af_37c516a36a53c6e43aecd86d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeightedShiftCompact.isCompactOperator_weightedShift_of_forall_eq_zero"}}]}

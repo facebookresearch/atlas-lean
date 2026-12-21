@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/has-deriv-at-quadratic-functional.md"}], "id": "af_e24ff98c4d4bc37ddac3e248", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.hasDerivAt_quadraticFunctional"}}]}

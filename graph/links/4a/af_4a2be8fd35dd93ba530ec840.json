@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/has-prefix-iff.md"}], "id": "af_4a2be8fd35dd93ba530ec840", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.hasPrefix_iff"}}]}

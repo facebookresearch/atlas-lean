@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/value-of-max-p.md"}], "id": "af_7fdbacdef330549ff4c35224", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.CSP.PayoffInstance.value_ofMaxP"}}]}

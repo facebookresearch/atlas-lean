@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/weighted-laplacian-mul-vec-const.md"}], "id": "af_48c69e46883fd7b99a9086f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.weightedLaplacian_mulVec_const"}}]}

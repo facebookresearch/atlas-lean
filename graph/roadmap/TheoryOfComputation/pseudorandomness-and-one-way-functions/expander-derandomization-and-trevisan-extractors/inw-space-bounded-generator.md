@@ -17,13 +17,13 @@ Choosing each $H_j$ to be an explicit $(2^{s_{j-1}}, 2^{d_j}, \lambda_j)$-expand
 
 ## Depends on
 
-- [Read-once branching program and space-bounded pseudorandom generator](../space-bounded-and-small-bias-generators/read-once-branching-programs-and-space-bounded-prgs.md)
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+- [Read-once branching program and space-bounded pseudorandom generator](../small-bias-hashing-and-pseudorandom-generators/space-bounded-and-small-bias-generators/read-once-branching-programs-and-space-bounded-prgs.md)
+- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
 ## Proof depends on
 
-- [Read-once branching program and space-bounded pseudorandom generator](../space-bounded-and-small-bias-generators/read-once-branching-programs-and-space-bounded-prgs.md)
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+- [Read-once branching program and space-bounded pseudorandom generator](../small-bias-hashing-and-pseudorandom-generators/space-bounded-and-small-bias-generators/read-once-branching-programs-and-space-bounded-prgs.md)
+- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
 ## Sources
 

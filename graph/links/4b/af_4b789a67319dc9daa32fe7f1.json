@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/inert-prime/eq-zero-of-inert-norm-ratio.md"}], "id": "af_4b789a67319dc9daa32fe7f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Rat.eq_zero_of_inert_norm_ratio"}}]}

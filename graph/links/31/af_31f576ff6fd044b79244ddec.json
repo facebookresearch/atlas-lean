@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/sublinear-expectations-and-model-uncertainty/sublinear-expectations/exists-linear-le-eq.md"}], "id": "af_31f576ff6fd044b79244ddec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SublinearExpectation.exists_linear_le_eq"}}]}

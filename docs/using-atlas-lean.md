@@ -69,27 +69,23 @@ You can now use the theorem in your own proofs without having to prove it
 again. The proof is in
 [`BellStirlingSum.lean`](https://github.com/facebookresearch/atlas-lean/blob/24c77411d37f17e76626a2f859fddc562bb36fcd/MathlibExt/Combinatorics/Enumerative/BellStirlingSum.lean).
 
-## How the repository is organized
+## The libraries
 
-Atlas-Lean's Lean code is organized into five libraries:
-
-- [`MathlibExt/`](../MathlibExt/README.md): reusable, fully proved extensions
-  to Mathlib.
-- [`CSLibExt/`](../CSLibExt/README.md): reusable, fully proved
-  computer-science developments built on `MathlibExt`.
-- [`PhyslibExt/`](../PhyslibExt/README.md): reusable, fully proved physics
-  developments built on Physlib.
-- [`Domains/`](../Domains/README.md): proved domain models: biology, economics
-  and finance, operations research, materials science, chemistry, transport,
-  and urban planning.
-- [`WantedExt/`](../WantedExt/README.md): target statements: established
-  results awaiting Lean proofs, and open problems.
-
-See the [library table](../README.md#libraries) for the test libraries. The
-graph's pages live in [`graph/`](../graph/README.md), and the documentation
-in [`docs/`](README.md).
+The README's [library table](../README.md#libraries) lists Atlas-Lean's
+libraries. The graph's pages live in [`graph/`](../graph/README.md), and the
+documentation in [`docs/`](README.md).
 
 ## Building a checkout
 
-To build Atlas-Lean itself from a clone, see
-[building a checkout](contributing/picking-work.md#building-a-checkout).
+To build Atlas-Lean itself from a clone, fetch Mathlib's build, then build
+what you work on:
+
+```sh
+lake exe cache get               # Mathlib and its dependencies
+lake build MathlibExt.Foo.Bar    # one module and what it imports
+```
+
+ATLAS has no downloadable build: Lake compiles CSLib, Physlib and ATLAS's own
+modules from source, as far as the target needs them. A full build
+(`lake build`, or `scripts/check.sh`) of a fresh checkout takes hours; later
+builds recompile only what changed.

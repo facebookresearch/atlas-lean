@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/symm.md"}], "id": "af_5210c7e0b1a38f9c418a501b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.SemanticallyEquivalent.symm"}}]}

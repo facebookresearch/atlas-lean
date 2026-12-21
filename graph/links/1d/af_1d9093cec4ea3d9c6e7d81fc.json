@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/watts-strogatz-rewiring/rewired-endpoint.md"}], "id": "af_1d9093cec4ea3d9c6e7d81fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.SmallWorld.rewiredEndpoint"}}]}

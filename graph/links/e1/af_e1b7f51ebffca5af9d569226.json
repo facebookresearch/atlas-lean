@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/two-model-section-rees/section-value.md"}], "id": "af_e1b7f51ebffca5af9d569226", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TwoModelSectionRees.SpecialCoordinates.sectionValue"}}]}

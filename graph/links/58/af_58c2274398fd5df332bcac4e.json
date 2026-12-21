@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/filtered-original-lower-colimit/stage-carrier.md"}], "id": "af_58c2274398fd5df332bcac4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.FilteredOriginalLowerColimit.stageCarrier"}}]}

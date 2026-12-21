@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/fleischner-s-theorem/has-strong-square-cycle.md"}], "id": "af_721da5cf1e1413e3f2d4ab96", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.hasStrongSquareCycle"}}]}

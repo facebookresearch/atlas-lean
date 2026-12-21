@@ -21,10 +21,7 @@ Then $T$ is a Möbius transformation of $\hat{\mathbb{C}}$, and every Möbius tr
 
 - [Inverse of a Möbius transformation](inverse-of-a-mobius-transformation.md)
 - [A Möbius transformation is a bijection of the extended complex plane](mobius-transformation-of-the-extended-plane.md)
-
-## Expansion
-
-Attach closure of Möbius transformations of the extended complex plane under composition. See Lebl, *Guide to Cultivating Complex Analysis*, §1.4, pp. 23–24, the invertible-matrix description and the group under composition.
+- [Composition of Möbius transformations](composition-of-mobius-transformations.md)
 
 ## Sources
 

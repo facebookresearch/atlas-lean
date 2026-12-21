@@ -17,4 +17,3 @@ Parameter estimation in ordinary differential equation models of biological syst
 - [Information](information.md)
 - [Root NConsistent](root-nconsistent.md)
 - [Scaled Error](scaled-error.md)
-- [Efficiency of the data-driven one-step ODE estimator](tendsto-in-distribution-data-driven-one.md)

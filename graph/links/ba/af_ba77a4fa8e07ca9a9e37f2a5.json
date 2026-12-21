@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/nonarchimedean-cartier-models/base-projection.md"}], "id": "af_ba77a4fa8e07ca9a9e37f2a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NonarchimedeanCartierModels.baseProjection"}}]}

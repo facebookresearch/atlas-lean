@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/realized-quadratic-variation-uniform-convergence/monotone-sum-range-floor-mul.md"}], "id": "af_1b2d201b8e23d3327507f114", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.monotone_sum_range_floor_mul"}}]}

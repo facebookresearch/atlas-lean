@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-finite-diagrams/is-pushout-square.md"}], "id": "af_611f6c4ea56d6ad40b2e2b1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityFiniteDiagrams.IsPushoutSquare"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/lift-coefficient-kutta.md"}], "id": "af_b09772ef82c12a9c82ed8c16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.KuttaJoukowski.liftCoefficient_kutta"}}]}

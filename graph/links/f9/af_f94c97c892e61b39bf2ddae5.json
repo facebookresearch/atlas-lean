@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/filtrations-and-hilbert-samuel-functions/hilbert-function/associated-graded-hilbert-function.md"}], "id": "af_f94c97c892e61b39bf2ddae5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.associatedGradedHilbertFunction"}}]}

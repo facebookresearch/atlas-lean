@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/polynomial-graph-design/ordered-advice.md"}], "id": "af_ed1a271b5ad4abda2c7bca86", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.PolynomialGraphDesign.ordered_advice"}}]}

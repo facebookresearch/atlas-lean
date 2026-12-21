@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/induce-support.md"}], "id": "af_f56725f0dff04747bb1309b8", "object": [{"location": {"declaration": "SimpleGraph.Reachable.induce_support"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/is-controllable-on-iff-hautus.md"}], "id": "af_7a959e1043e367bb7d5c37e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.isControllableOn_iff_hautus"}}]}

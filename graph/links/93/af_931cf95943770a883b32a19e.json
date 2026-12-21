@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/standard-brownian-law/has-indep-increments-nnreal.md"}], "id": "af_931cf95943770a883b32a19e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.IsStandardBrownianMotion.hasIndepIncrements_nnreal"}}]}

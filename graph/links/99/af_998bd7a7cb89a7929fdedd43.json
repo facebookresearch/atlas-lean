@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/runs-in-space-of-runs-in-time.md"}], "id": "af_998bd7a7cb89a7929fdedd43", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.runsInSpace_of_runsInTime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/circular-convolution-equivariance/circ-conv-shift.md"}], "id": "af_12e03f46beb1cfd0786207af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Convolution.circConv_shift"}}]}

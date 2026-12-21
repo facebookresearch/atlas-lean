@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/dist-mul-succ-le.md"}], "id": "af_5fa8534f09c01e86e4d5abf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Connected.dist_mul_succ_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/quasigeostrophic-energy-and-enstrophy/psi-mul-jacobian-eq-div.md"}], "id": "af_f0ff672c3979ae5ceecb54d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.psi_mul_jacobian_eq_div"}}]}

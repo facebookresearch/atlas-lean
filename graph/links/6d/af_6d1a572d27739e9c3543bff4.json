@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/exists-alignment-score-eq-nw-score.md"}], "id": "af_6d1a572d27739e9c3543bff4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.exists_alignmentScore_eq_nwScore"}}]}

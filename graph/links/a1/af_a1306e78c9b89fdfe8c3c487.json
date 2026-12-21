@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/simultaneous-minimum-and-maximum/min-max-nil.md"}], "id": "af_a1306e78c9b89fdfe8c3c487", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.minMax_nil"}}]}

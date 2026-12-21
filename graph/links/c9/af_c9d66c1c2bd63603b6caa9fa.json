@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/ac-3-algorithm/not-is-solution-of-ac3-eq-empty.md"}], "id": "af_c9d66c1c2bd63603b6caa9fa", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.not_isSolution_of_ac3_eq_empty"}}]}

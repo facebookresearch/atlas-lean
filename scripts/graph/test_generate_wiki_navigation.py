@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import contextlib
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from scripts.graph import fragments
 from scripts.graph import generate_wiki as wiki
 from scripts.graph import sync_wiki
 
@@ -64,7 +66,7 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(
             rendered,
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
-            "# The Graph of all Maths\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
+            "# The Graph of Mathematics\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
             "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
             "## Lean libraries\n\nThe same pages, by the Lean library that holds their declarations.\n\n"
             "- [Domains](../coverage/README.md#domains): application-specific models.\n"
@@ -164,7 +166,7 @@ class NavigationTests(unittest.TestCase):
         modules = ["Hull/Planar/A", "Hull/Planar/A", "Hull/Planar/B", "Hull/Planar/B", "Hull/Planar", "Hull/Graham", "Hull/Graham"]
         targets = [_target(index, module=f"CSLibExt/Geometry/{module}") for index, module in enumerate(modules)]
         with tempfile.TemporaryDirectory() as root:
-            umbrella = Path(root, "CSLibExt/Geometry/Hull/Planar.lean")
+            umbrella = Path(root, "library/CSLibExt/Geometry/Hull/Planar.lean")
             umbrella.parent.mkdir(parents=True)
             umbrella.write_text("module\n\n/-!\n# Planar convex hulls\n-/\n")
             with patch.object(wiki, "ROOT", Path(root)):
@@ -739,4 +741,36 @@ class FastPathTests(unittest.TestCase):
             [((), False), ((), False), (("A", "B"), False), (("A", "B"), False), (("A", "B"), True),
              (("A", "B"), True), (("A", "B"), False), (("A", "B"), False), ((), False), ((), False)],
         )
+
+
+class TaxonomyFilesTests(unittest.TestCase):
+    """The taxonomy is read as one dict whichever layout holds it (scripts/graph/fragments.py): its core,
+    graph/taxonomy.json, and a file a placement, graph/taxonomy/<module>.json, or, before the cutover,
+    scripts/taxonomy.json whole."""
+
+    def test_the_taxonomy_reads_alike_in_either_layout(self) -> None:
+        core = {key: value for key, value in TAXONOMY.items() if key != "placements"}
+        core["mathlib_exclusions"] = []
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "graph").mkdir()
+            (root / "graph" / "taxonomy.json").write_text(json.dumps(core) + "\n")
+            for module, placement in TAXONOMY["placements"].items():
+                fragments.write_placement(module, placement, root)
+            with patch.object(wiki, "TAXONOMY", root / "graph" / "taxonomy.json"):
+                split = wiki.load_taxonomy()
+                # The placements come after the subjects, by module.
+                self.assertEqual(list(split), ["schema", "regions", "subjects", "placements", "mathlib_exclusions"])
+                self.assertEqual(split["placements"], dict(sorted(TAXONOMY["placements"].items())))
+                (root / "scripts").mkdir()
+                (root / "scripts" / "taxonomy.json").write_text(json.dumps({**TAXONOMY, "mathlib_exclusions": []}))
+                # Both layouts at once are no taxonomy.
+                with self.assertRaises(fragments.LayoutError):
+                    wiki.load_taxonomy()
+                (root / "graph" / "taxonomy.json").unlink()
+                shutil.rmtree(root / "graph" / "taxonomy")
+                self.assertEqual(wiki.load_taxonomy(), split)
+                # No taxonomy at all has no schema.
+                (root / "scripts" / "taxonomy.json").unlink()
+                self.assertEqual(wiki.read_taxonomy(), {})
 

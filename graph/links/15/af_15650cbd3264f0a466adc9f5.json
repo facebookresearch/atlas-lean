@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/cut-edge-eq-cut-make-root-of-adjacent.md"}], "id": "af_15650cbd3264f0a466adc9f5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.State.cutEdge_eq_cut_makeRoot_of_adjacent"}}]}

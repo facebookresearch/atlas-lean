@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/independent-branch-choices-at-finite-binary-addr/shift.md"}], "id": "af_7c4202bfcc83dda781c7bcbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.BinaryTreeAddressLaw.shift"}}]}

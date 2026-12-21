@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix-nonneg.md"}], "id": "af_522d446aa1f43d383a5059bc", "object": [{"location": {"declaration": "ProbabilityTheory.IsRateMatrix.ctmcJumpMatrix_nonneg"}}]}
