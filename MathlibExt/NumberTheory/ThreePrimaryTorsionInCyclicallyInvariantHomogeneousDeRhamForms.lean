@@ -10562,9 +10562,9 @@ factors; in particular the diagonal orbit contributes $C_N$ in top degree.
 
 Source: Bhargav Bhatt,
 [The Hodge–Tate decomposition via perfectoid spaces](https://swc-math.github.io/aws/2017/2017BhattNotes.pdf#page=38),
-§4.3, Proposition 4.3.1 and its de Rham application, printed p. 37.
-The Bockstein interpretation motivates the complex. Its fixed forms and the
-four finite cohomology calculations are derived here. -/
+Arizona Winter School lecture notes (9 March 2017), §4.3, Proposition 4.3.1 and its de Rham
+application, printed p. 37. The Bockstein interpretation motivates the complex. Its fixed forms
+and the four finite cohomology calculations are derived here. -/
 public theorem three_primary_torsion_in_cyclically_invariant_homogeneous_de_rham_forms
     (i : Fin 4) :
     let N := (![3, 9, 27, 81] : Fin 4 → ℕ) i
