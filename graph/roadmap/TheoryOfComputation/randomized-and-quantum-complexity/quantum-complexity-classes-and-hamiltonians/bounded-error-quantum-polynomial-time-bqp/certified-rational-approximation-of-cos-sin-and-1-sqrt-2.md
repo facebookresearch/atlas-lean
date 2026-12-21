@@ -8,13 +8,20 @@ A sound expansion has separate pages for:
 
 1. **Trigonometric values.** For an integer $k \ge 0$ and a rational accuracy $\varepsilon > 0$, rationals within
    $\varepsilon$ of $\cos(2\pi/2^k)$ and $\sin(2\pi/2^k)$, computed in time polynomial in $k$ and $\log(1/\varepsilon)$ with a
-   certified error bound (for example from truncated Taylor series with explicit remainder).
+   certified error bound.
 2. **Inverse square root of two.** A rational within $\varepsilon$ of $1/\sqrt 2$ with the same kind of bound.
 3. The numerical constructions are stated independently of their use in quantum circuits.
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+Both time bounds need explicit input and output encodings, including how the requested accuracy is supplied.
 
-- Statement prerequisite: Algorithm cost model.
+## Depends on
+
+- [Polynomial-time computability under given encodings](../../../complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md)
+
+## Proof depends on
+
+- [Cosine of $\pi/2^{n+1}$ as a nested radical](cos-pi-over-two-pow.md)
+- [Sine of $\pi/2^{n+2}$ as a nested radical](sin-pi-over-two-pow-succ.md)
 
 ## Sources
 
