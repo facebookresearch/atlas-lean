@@ -73,9 +73,7 @@ public theorem lucasNumber_eq_sum_initial_cubes_iff (n x : ℕ) :
     obtain ⟨hs, ht⟩ := initial_cubes x
     have H := h.trans hs
     have hn : n ≤ 3 := by
-      rcases Nat.eq_zero_or_pos n with rfl | hp
-      · decide
-      · have := cohn_square_lucas n _ hp H; omega
+      have := cohn_square_lucas n _ H; omega
     have hl : lucasNumber n ≤ 4 := by interval_cases n <;> decide
     have hx : x ≤ 1 := by
       have hT : (∑ j ∈ Finset.range x, (j + 1)) ≤ 2 := by nlinarith
