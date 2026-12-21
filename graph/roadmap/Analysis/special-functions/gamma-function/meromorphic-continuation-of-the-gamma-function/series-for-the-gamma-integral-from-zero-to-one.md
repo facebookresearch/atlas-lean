@@ -30,4 +30,4 @@ Attach the evaluation $\int_0^1 x^{s+n-1}\,dx=1/(s+n)$ for $\operatorname{Re}s>0
 
 ## Related topics
 
-- [Lower Gamma](../../../../Probability/distributions/continuous/truncated-gamma-mixtures/lower-gamma.md): the incomplete gamma integral with a real shape parameter.
+- [Lower Gamma](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/lower-gamma.md): the incomplete gamma integral with a real shape parameter.

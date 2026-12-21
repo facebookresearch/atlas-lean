@@ -29,4 +29,4 @@ Attach the local integrable exponential majorants for the tail integrand and its
 
 ## Related topics
 
-- [Upper incomplete gamma function](../../../../Probability/distributions/continuous/gamma-distribution/incomplete-gamma-tail/upper-incomplete-gamma.md): the incomplete gamma integral with a real shape parameter.
+- [Upper incomplete gamma function](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/incomplete-gamma-tail/upper-incomplete-gamma.md): the incomplete gamma integral with a real shape parameter.
