@@ -1,23 +1,31 @@
 # Position-weighted complementarity score for miRNA-target duplexes
 
-Let a mature microRNA $m = m_1 m_2 \cdots m_L$ be indexed from its $5'$ end and let $u$ be a candidate target sequence (a $3'$ untranslated region). A *duplex alignment* $A$ is a local alignment of $m$ against the reverse complement orientation of $u$, that is an antiparallel double-stranded pairing, with gaps allowed in either strand. Score an aligned residue pair involving position $p$ of the microRNA by
+Let $H$ be a finite list of hits and $R$ a proposed list of reported hits. Transcript and microRNA identifiers belong to arbitrary sets with decidable equality. Each hit $h$ records a reference species (human or zebrafish), a transcript, a microRNA, a nonnegative integer position on the transcript, an integer score $S_h$, a rational duplex formation energy $\Delta G_h$ in kcal/mol and a list of counterpart observations. Supply a strand for each microRNA and a target segment for each hit, both finite sequences over A, C, G, U written from the $5'$ to the $3'$ end. Formation energies relative to the completely dissociated state and counterpart observations are inputs.
 
-$$\sigma(p, \text{pair}) = w_p \cdot \begin{cases} +5, & \text{Watson-Crick pair (G:C or A:U)},\\ +2, & \text{G:U wobble pair},\\ -3, & \text{mismatch},\end{cases} \qquad w_p = \begin{cases} 2, & 1 \le p \le 11,\\ 1, & p > 11,\end{cases}$$
+The **position-weighted complementarity condition** holds exactly when the following requirements are met.
 
-and charge affine gap costs with opening $-8$ and elongation $-2$. The alignment score is
+**Scoring.** For every $h$ in $H$, reverse its target segment without complementing it. Number the whole microRNA strand and the reversed target separately from 1. A local alignment spells a contiguous interval of each sequence in order, allowing gaps on either side but no column with two gaps. Sequences and intervals may be empty. For a paired column at the original microRNA position $p$, the score is $w_p b$, where
 
-$$S(A) = \sum_{(p,q) \in A_{\mathrm{pairs}}} \sigma(p, \text{pair}(p,q)) \; - \; \sum_{\text{gap runs } r} \bigl(8 + 2(\lvert r \rvert - 1)\bigr),$$
+- $b$ is $5$ for A:U or G:C, $2$ for G:U (in either order for all three pairs), and $-3$ otherwise;
+- $w_p$ is $2$ for $1 \le p \le 11$ and $1$ elsewhere.
 
-and the site score is $S = \max_A S(A)$, computed by dynamic programming over local alignments. Let $\Delta G$ be the free energy of formation of the duplex of the aligned segments from the completely dissociated state. A position of $u$ is a *candidate target site* when
+Each maximal run of $k \ge 1$ gaps on the same side contributes $-8-2(k-1)$, independently of position. The alignment score is the sum of the paired-column and gap-run contributions, with score zero for the empty alignment. The recorded $S_h$ must be the attained maximum over all such alignments.
 
-$$S > 90 \quad \text{and} \quad \Delta G < -17 \ \mathrm{kcal/mol}.$$
+**Retention.** A score $S$ and formation energy $\Delta G$ pass the candidate test if and only if $S > 90$ and $\Delta G < -17$ kcal/mol. Each observation supplies a species pair (human–mouse, human–rat or zebrafish–fugu), an orthology flag for the two untranslated regions, the reference and counterpart positions in their alignment, counts $i$ of identical and $n$ of compared residues, and the counterpart's own integer score and rational formation energy in kcal/mol. Positions and counts are nonnegative integers.
 
-Candidate sites are retained as predicted targets only if they are conserved: the site must occur in the aligned untranslated regions of orthologous genes at positions differing by at most $10$ residues, with sequence identity at least $90\%$ between human and mouse or rat, and at least $70\%$ between the two fish genomes compared. Sites are ranked by $S$, with $\Delta G$ as secondary key, and among microRNAs hitting the same site (or within $25$ nucleotides of it) only the highest-scoring, lowest-energy one is reported.
+A hit $h$ in $H$ is retained if and only if its score and energy pass the candidate test and at least one observation in its list meets all three conditions:
 
-## Depends on
+- The comparison is human–mouse or human–rat for a human reference, or zebrafish–fugu for a zebrafish reference.
+- The counterpart passes the candidate test, the regions are marked orthologous and the two alignment columns differ by at most 10.
+- $0 < n$ and $i \le n$, with $i/n$ at least $90\%$ for either human comparison and at least $70\%$ for zebrafish–fugu.
 
-- [The table computes the optimal local alignment score](../../../sequence-alignment/smith-waterman-local-alignment/sw-tab-eq-local-score.md)
-- [Affine-gap alignment score](../../../sequence-alignment/gotoh-affine-gap-alignment/affine-score.md)
+**Reporting.** Rank hits by decreasing score, then increasing formation energy, with equal rank for equal values of both keys. Two hits compete exactly when they have the same reference species and transcript, different microRNA identifiers and transcript positions at most 25 nucleotides apart. The report $R$ must satisfy all three conditions:
+
+- It is a subsequence of the retained hits of $H$ sorted by rank, preserving input order for ties. Each earlier entry of $R$ ranks at least as high as each later entry.
+- No two entries of $R$ compete.
+- For every retained hit in $H$, either that hit occurs in $R$ or a competitor of at least its rank occurs in $R$.
+
+Lists may be empty and may contain repeated hits. The last condition tests membership, not the number of occurrences. No further rule selects a winner in a tie or among overlapping neighbourhoods.
 
 ## Remarks
 
