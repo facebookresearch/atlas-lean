@@ -15,10 +15,9 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Beiglböck and Juillet state
-a splitting bound for classical transport in §7.2, Theorem 7.2, p. 40 of
-arXiv:1208.1509v2 (not read; unverified). The cited passage states the bound
-without a proof (not read; unverified). It is recorded here as their claim, not as a conclusion of
+The source's claims beyond the statement above. Beiglböck and Juillet, §7.2,
+Theorem 7.2 (not read; unverified), are cited for a splitting bound for
+classical transport. It is recorded here as their claim, not as a conclusion of
 the cyclical monotonicity theorem.
 
 In their setting, $\mu,\nu$ are Borel probabilities on $\mathbb R$ with finite
@@ -49,4 +48,4 @@ version of the disintegration.
 ## Sources
 
 - M. Beiglböck, M. Goldstern, G. Maresch and W. Schachermayer, [*Optimal and Better Transport Plans*](https://arxiv.org/pdf/0802.0646v2), Journal of Functional Analysis 256 (2009), 1907–1927, Definition 1.1 and Theorem 1(a), p. 2 of arXiv:0802.0646v2; proof in §2, pp. 11–13.
-- M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal martingale constraints*, The Annals of Probability 44 (2016), 42–106, §1.1, problem (1), pp. 1–2, and §7.2, Theorem 7.2, p. 40 of the arXiv:1208.1509v2 reprint (not read; unverified).
+- M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal martingale constraints*, The Annals of Probability 44 (2016), 42–106, §1.1, problem (1), and §7.2, Theorem 7.2 (not read; unverified).
