@@ -2950,9 +2950,10 @@ The other five types $(1,1,4),(1,5),(2,4),(3,3),(6)$ have no such flags. Read th
 of $\mathbb Z_2$-lattices, these counts are the coefficients of the corresponding three
 minuscule Hecke factors; the theorem proves the flag counts, not this interpretation.
 
-Source: Benedict H. Gross, *On the Satake Isomorphism*, in *Galois Representations in Arithmetic
-Algebraic Geometry* (Durham, 1996), London Math. Soc. Lecture Note Ser. 254, Cambridge Univ.
-Press, 1998, pp. 223–237 (not read; unverified); read in the author's preprint,
+Source: B. H. Gross, "On the Satake isomorphism", in *Galois Representations in Arithmetic
+Algebraic Geometry* (Durham, 1996), ed. A. J. Scholl and R. L. Taylor, London Math. Soc. Lecture
+Note Series 254, Cambridge University Press, 1998, pp. 223–238, DOI 10.1017/CBO9780511662010.006;
+in the author's preprint,
 [§2, (2.6)–(2.9), pp. 4–5; §3, (3.14), p. 8](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=5). -/
 public theorem three_minuscule_hecke_factors_on_quotients_of_order_sixty_four :
     (∀ (k:K) (H:Finset G),subgroup k H ↔ ∃! i,S k i=H) ∧
