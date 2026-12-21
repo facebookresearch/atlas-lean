@@ -23,12 +23,12 @@ For coverage, link Rényi's random-sum form of Anscombe's theorem for the center
 ## Depends on
 
 - [Exact coverage of the one-sample t interval](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/normal-theory/one-sample-t-interval-coverage-eq.md)
-- [Stein's two-stage fixed-width confidence interval](stein-two-stage-fixed-width-confidence-interval.md)
+- [Coverage of Stein's two-stage fixed-width interval](stein-two-stage-interval-coverage.md)
 
 ## Proof depends on
 
 - [Exact coverage of the one-sample t interval](../../../linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/normal-theory/one-sample-t-interval-coverage-eq.md)
-- [Stein's two-stage fixed-width confidence interval](stein-two-stage-fixed-width-confidence-interval.md)
+- [Coverage of Stein's two-stage fixed-width interval](stein-two-stage-interval-coverage.md)
 - [Lln ae and L1](../../../laws-of-large-numbers/classical-inequalities-and-limit-theorems/lln-ae-and-l1.md)
 - [Backwards martingale convergence theorem, almost sure convergence](../../../martingales/backwards-martingales-and-l-vy-s-downward-theore/backwards-martingale-ae-tendsto.md)
 - [Sample variance as a U-statistic](sample-variance-as-u-statistic.md)

@@ -1,6 +1,9 @@
 # Sequential estimation and optimal design
 
-Two-stage and sequential fixed-width confidence intervals, asymptotically optimal sequential design of experiments, balancing randomization and universal optimality of balanced block designs.
+Stein's two-stage procedure uses the pilot variance to choose the total sample size. Chow and Robbins instead consider a sequential stopping rule.
+
+- [Exact Student pivot for Stein's two-stage interval](student-pivot-at-pilot-variance-sample-size.md)
+- [Coverage of Stein's two-stage fixed-width interval](stein-two-stage-interval-coverage.md)
 
 - [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
 - [Max–min information and experiment selection](max-min-experiment-selection.md)
@@ -10,6 +13,9 @@ Two-stage and sequential fixed-width confidence intervals, asymptotically optima
 - [Crossing a strict likelihood boundary under max–min sampling](max-min-boundary-crossing.md)
 - [Chernoff's asymptotically optimal sequential design of experiments](chernoff-asymptotically-optimal-sequential-design.md)
 - [Chow–Robbins sequential fixed-width confidence intervals](chow-robbins-sequential-fixed-width-intervals.md)
+
+Other topics include asymptotically optimal sequential design of experiments, balancing randomization and universal optimality of balanced block designs.
+
 - [Sample variance as a U-statistic](sample-variance-as-u-statistic.md)
 - [Order-two U-statistics form a reverse martingale](reverse-martingale-of-order-two-u-statistics.md)
 - [Sequential sample size from a nonnegative U-statistic](sample-size-from-a-nonnegative-u-statistic.md)
@@ -18,4 +24,3 @@ Two-stage and sequential fixed-width confidence intervals, asymptotically optima
 - [Parity laws of a reflected biased walk](parity-laws-of-a-reflected-biased-walk.md)
 - [Sharp imbalance bounds for a balancing coin](sharp-imbalance-bounds-for-a-balancing-coin.md)
 - [Kiefer's universal optimality of balanced block designs](kiefer-universal-optimality-of-balanced-block-designs.md)
-- [Stein's two-stage fixed-width confidence interval](stein-two-stage-fixed-width-confidence-interval.md)
