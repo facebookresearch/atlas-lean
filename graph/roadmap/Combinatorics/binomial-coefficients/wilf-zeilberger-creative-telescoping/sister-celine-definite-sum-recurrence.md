@@ -22,5 +22,5 @@ $$
 
 ## Sources
 
-- H. S. Wilf and D. Zeilberger, "An algorithmic proof theory for hypergeometric (ordinary and '$q$') multisum/integral identities," *Invent. Math.* 108 (1992), 575–633 (§3, Corollary 3.2), <https://doi.org/10.1007/BF02100618>.
+- H. S. Wilf and D. Zeilberger, "An algorithmic proof theory for hypergeometric (ordinary and '$q$') multisum/integral identities," *Invent. Math.* 108 (1992), 575–633 (§3.3, Theorems 3.2B and 3.2C), <https://doi.org/10.1007/BF02100618>.
 - M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), Chapter 4 (§4.3–§4.4), <https://www2.math.upenn.edu/~wilf/AeqB.html>.
