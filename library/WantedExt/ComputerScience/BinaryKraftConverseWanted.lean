@@ -51,21 +51,14 @@ $c(\sigma(k))$ (with $0 < 1$) has some earlier codeword $c(\sigma(j))$, $j < k$,
 $c(\sigma(k))$ is the leftmost node at depth $\ell_{\sigma(k)}$ of the binary tree that lies
 below no earlier codeword.
 
+The statement also covers the empty family ($n = 0$) and the family consisting of the single
+empty codeword ($n = 1$, $\ell_0 = 0$); including these two cases is our convention.
+
 Sources:
 - D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-  University Press 2003, online version 7.2 of March 28, 2005, §5.2, p. 95, and the solution to
-  Exercise 5.14, pp. 104–105 (not read; unverified). Section 5.2 states that codeword lengths
-  satisfying the Kraft inequality are the lengths of a prefix code, attributes this to Kraft, and
-  sets its proof as Exercise 5.14. Its solution buys codewords in order of increasing length,
-  starting from one side of the "codeword supermarket" of Figure 5.8 and taking each time the
-  codeword adjacent to the last purchase, so that the $k$-th purchase starts at distance $S_k$
-  from that side. The source does not write the codewords as binary digits of $S_k$, nor state
-  the leftmost-free-node clause; these are read off from that layout here. Its codeword lengths
-  are positive: the empty family ($n = 0$) and the single empty codeword ($n = 1$, $\ell_0 = 0$)
-  are extensions made here, not cases taken from the source.
+  University Press 2003, online version 7.2 of March 28, 2005, §5.2, p. 95 (not read; unverified).
 - L. G. Kraft, *A Device for Quantizing, Grouping, and Coding Amplitude-Modulated Pulses*, MS
-  thesis, Massachusetts Institute of Technology, 1949 (not read; unverified), to which MacKay
-  (§5.2, p. 95) (not read; unverified) attributes the converse. -/
+  thesis, Massachusetts Institute of Technology, 1949 (not read; unverified). -/
 theorem_wanted binary_kraft_converse {n : ℕ} (ℓ : Fin n → ℕ) :
     let digits : ℝ → ℕ → List Bool := fun x l =>
       (List.range l).map fun m => decide (⌊(2 : ℝ) ^ (m + 1) * x⌋ % 2 = 1)
