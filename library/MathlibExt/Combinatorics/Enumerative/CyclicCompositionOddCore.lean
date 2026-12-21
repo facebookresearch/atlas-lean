@@ -10,9 +10,8 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCyclicCompositionCountModEqSumLogSeriesMod
 -- Use the existing colored rotation formula and its coefficient and power-sum proofs.
-import all MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCyclicCompositionCountModEqSumLogSeriesMod
-import all MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModIdEq
-import all MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq
+import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModIdEq
+import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq
 public import MathlibExt.NumberTheory.LucasSequence
 import MathlibExt.NumberTheory.LucasOddIndexCubicSums
 import Mathlib.RingTheory.Polynomial.Tower
