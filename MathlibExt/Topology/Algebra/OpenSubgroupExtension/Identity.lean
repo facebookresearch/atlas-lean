@@ -71,10 +71,8 @@ of a group equipped with a group topology. That topology is the finest group top
 the homomorphism continuous. Continuity alone does not assert that the image is open.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). -/
 theorem coinduced_eq (i : H →* G) (T : GroupTopology G) (e : Extends i T) :
     GroupTopology.coinduced i = T := by
   apply le_antisymm

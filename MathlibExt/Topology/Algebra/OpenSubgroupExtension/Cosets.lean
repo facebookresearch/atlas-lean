@@ -80,10 +80,8 @@ the homomorphism an open embedding has the same open sets: a set is open exactly
 preimage along every left translate of the homomorphism is open in the prescribed domain.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). -/
 theorem forced (i : H →* G) (T : GroupTopology G) (emb : @IsOpenEmbedding H G t T.1 i) :
     T.toTopologicalSpace = cosetTopology i := by
   let _ := T.toTopologicalSpace; have : IsTopologicalGroup G := T.toIsTopologicalGroup

@@ -69,10 +69,9 @@ topology on the ambient abstract group. Its overlap with the swapped axis is the
 is not open in the prescribed real line.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
-The semidirect-product obstruction is derived here. -/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). The
+semidirect-product obstruction is derived here. -/
 theorem swap_obstruction : ¬ ∃ T, Extends axis T := by
   rintro ⟨T,e⟩
   have uniq : ∃! T, Extends axis T := ⟨T,e,fun _ k => unique_extension axis k e⟩

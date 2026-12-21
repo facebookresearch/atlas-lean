@@ -26,10 +26,8 @@ all the conjugations by ambient elements act continuously on the subgroup in its
 The inverse of each action then acts continuously as well.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). -/
 theorem normal_iff {G : Type*} [Group G] (H : Subgroup G) [H.Normal] [t : TopologicalSpace H]
     [IsTopologicalGroup H] : (∃ T, Extends H.subtype T) ↔
       ∀ g : G, Continuous (MulAut.conjNormal (H := H) g) := by
@@ -51,10 +49,9 @@ group topology making the subgroup inclusion an open embedding. The images of th
 any prescribed identity-neighborhood basis form an identity-neighborhood basis there.
 
 Source: The abelian existence and basis statement is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
-Uniqueness is derived here. -/
+N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American Mathematical
+Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). Uniqueness is derived
+here. -/
 theorem abelian_basis {G : Type*} [CommGroup G] (H : Subgroup G) [t : TopologicalSpace H]
     [IsTopologicalGroup H] {ι : Type*} {p : ι → Prop} {U : ι → Set H} (b : (𝓝 1).HasBasis p U) :
     ∃! T : GroupTopology G, Extends H.subtype T ∧

@@ -30,10 +30,8 @@ a coset and a subgroup element to the representative times that element. This is
 about spaces, not a splitting of groups, and the subgroup need not be normal.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). -/
 def splitting (H : Subgroup G) (op : IsOpen (H : Set G)) (s : G ⧸ H → G)
     (hs : ∀ q, QuotientGroup.mk (s q) = q) : G ≃ₜ (G ⧸ H) × H := by
   let _ := QuotientGroup.discreteTopology op
@@ -64,10 +62,8 @@ A topological group with an open subgroup is second countable exactly when its s
 second countable and its set of left cosets is countable. No separation assumption is needed.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). -/
 theorem second_countable (H : Subgroup G) (op : IsOpen (H : Set G)) : SecondCountableTopology G ↔
     SecondCountableTopology H ∧ Countable (G ⧸ H) := by
   let _ := QuotientGroup.discreteTopology op

@@ -60,10 +60,8 @@ normal, so all partial conjugation domains are the whole plane. Nevertheless no 
 topology makes this prescribed plane an open embedded subgroup: the swap is not continuous.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §28, Problem 28.1x (not read; unverified). -/
 theorem mixed_obstruction : (∀ g, overlap (SemidirectProduct.inl : P →* G) g = ⊤) ∧
     ¬ ∃ T : GroupTopology G, @IsOpenEmbedding P G mixed.toTopologicalSpace T.1
       SemidirectProduct.inl := by
