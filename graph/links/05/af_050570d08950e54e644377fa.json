@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/take-nths-1-cons-cons.md"}], "id": "af_050570d08950e54e644377fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.take_nths_1_cons_cons"}}]}

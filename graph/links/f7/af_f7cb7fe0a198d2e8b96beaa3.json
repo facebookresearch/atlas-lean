@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman-entropy-uniform-le.md"}], "id": "af_f7cb7fe0a198d2e8b96beaa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorDescentEntropy.bregman_entropy_uniform_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/weibull-distribution/weibull-measure.md"}], "id": "af_5815c5d01d961d257dfafc16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.weibullMeasure"}}]}

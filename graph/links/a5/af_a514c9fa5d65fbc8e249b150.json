@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-drop-mul-mean-velocity-pos.md"}], "id": "af_a514c9fa5d65fbc8e249b150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipe_drop_mul_meanVelocity_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/quasimaps/quasimap-picard-degrees/induced-degree.md"}], "id": "af_0e6cb98e981ef5d8a083a0f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QuasimapPicardDegrees.inducedDegree"}}]}

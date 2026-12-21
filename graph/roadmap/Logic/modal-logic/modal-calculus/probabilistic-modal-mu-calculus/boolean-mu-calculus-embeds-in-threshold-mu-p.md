@@ -1,6 +1,6 @@
 # The Boolean modal μ-calculus embeds in the threshold μp-calculus
 
-Let $M$ be a labeled countable, finitely branching [discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$ and $K$ its underlying [Kripke model](../../kripke-semantics/kripke-model.md): $sRt$ if $P(s,t)>0$, and the valuation comes from the labels. Take a [modal μ-calculus formula](../mu-formula.md) $\varphi$ in the fragment without the primitive constants $\bot$ and $\top$, as in Castro, Kilmurray and Piterman. Write its de Bruijn binders and indices as named binders and corresponding variables when defining the translation, using distinct names for bound variables and for free indices.
+Let $M$ be a labeled countable, finitely branching [discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$ and $K$ its underlying [Kripke model](../../kripke-semantics/kripke-model.md): $sRt$ if $P(s,t)>0$, and the valuation comes from the labels. Take a [modal μ-calculus formula](../mu-formula.md) $\varphi$ in the fragment without the primitive constants $\bot$ and $\top$, as in Castro, Kilmurray and Piterman. Write its de Bruijn binders and indices as named binders and corresponding variables when defining the translation, using distinct names for bound variables and for free indices.
 
 Translate to the [threshold μp-calculus](threshold-mu-p-calculus.md) by retaining atoms, negated atoms and variables, commuting with $\vee$, $\wedge$, $\mu$ and $\nu$, and putting
 
@@ -14,7 +14,7 @@ where $\llbracket\varphi\rrbracket^K_\rho$ is the set of states [satisfying the 
 
 ## Depends on
 
-- [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 - [Satisfaction in the modal μ-calculus](../sat.md)

@@ -20,7 +20,7 @@ Research level, read as a property of a specific device in a specific model. The
 - [RNA triple-helix construct for co-delivery of two microRNA cargos](./rna-triple-helix-delivery-construct.md)
 - [MicroRNA silencing and the mimic/antagomiR pair](./microrna-silencing-pathway.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
-- [Kaplan-Meier survival estimate](../../../../Probability/nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Kaplan-Meier survival estimate](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-survival.md)
 
 ## Proof depends on
 

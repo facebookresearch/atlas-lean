@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/laws-of-random-variables-and-identical-distribut/eos-finite-string-mass-conservation/eos-prob.md"}], "id": "af_23b4c3b0b0f792115b91719b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FinitePrefix.eosProb"}}]}

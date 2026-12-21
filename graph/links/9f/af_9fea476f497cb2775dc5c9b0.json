@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/sat-count-val-eq-iff.md"}], "id": "af_9fea476f497cb2775dc5c9b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFrames.satCount_val_eq_iff"}}]}

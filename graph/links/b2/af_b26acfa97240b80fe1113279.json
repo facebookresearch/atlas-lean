@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/decode-oracle-code-fuel-sound.md"}], "id": "af_b26acfa97240b80fe1113279", "object": [{"location": {"declaration": "Cslib.Decidability.decodeOracleCodeFuel_sound"}}]}

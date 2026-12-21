@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/generated/generated-by-is-closed-wot.md"}], "id": "af_80b7b8d51c069bf4f58f01db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "VonNeumannAlgebra.generatedBy_isClosedWOT"}}]}

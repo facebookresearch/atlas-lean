@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/whole-recovery/transport-whole-adj.md"}], "id": "af_88bff40705ff54185d310a11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.transportWhole_adj"}}]}

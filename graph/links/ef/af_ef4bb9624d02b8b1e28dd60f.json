@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tate-module/tate-module-transition.md"}], "id": "af_ef4bb9624d02b8b1e28dd60f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Module.Torsion.tateModuleTransition"}}]}

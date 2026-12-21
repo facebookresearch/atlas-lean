@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/nested-iff-subset.md"}], "id": "af_b3f4c073abec9fe0455a9426", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.InterleavedBreakpoints.nested_iff_subset"}}]}

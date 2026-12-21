@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/nat-cast-mem-pow-iff-of-abs-norm-eq.md"}], "id": "af_b15e17226b053d974d8677ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.RingOfIntegers.natCast_mem_pow_iff_of_absNorm_eq"}}]}

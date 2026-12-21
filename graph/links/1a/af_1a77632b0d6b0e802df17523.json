@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/kim-vu-polynomial-concentration/max-average-effect.md"}], "id": "af_1a77632b0d6b0e802df17523", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KimVuConcentrationWanted.maxAverageEffect"}}]}

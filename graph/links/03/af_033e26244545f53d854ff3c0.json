@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/recursive-prefix-free-parsing/dictionary-prefix-free.md"}], "id": "af_033e26244545f53d854ff3c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.PrefixFreeParseOrder.dictionary_prefix_free"}}]}

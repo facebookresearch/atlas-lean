@@ -35,7 +35,7 @@ $$
 ## Proof depends on
 
 - [First variation and sufficiency for the finite-horizon linear-quadratic problem](../../../Analysis/control-theory/linear-quadratic-control/first-variation-and-sufficiency-for-the-finite-horizon-linear-quadratic-problem.md)
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
 ## Background
 

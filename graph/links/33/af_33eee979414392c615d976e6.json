@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/functorial-cartesian-classifying-bars-and-their/point-left-module.md"}], "id": "af_33eee979414392c615d976e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.ClassifyingBar.pointLeftModule"}}]}

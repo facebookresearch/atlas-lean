@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/quad-form-cartesian-real-part.md"}], "id": "af_a72f4b6df3f889eeab989b79", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRadius.quadForm_cartesianRealPart"}}]}

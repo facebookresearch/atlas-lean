@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/two-disc-estimates-for-a-quartic.md"}], "id": "af_2aedff76d03aafc2c513d567", "object": [{"location": {"declaration": "MathlibExt.Analysis.Complex.TwoDiscEstimatesQuartic.two_zeros_in_unit_disc_and_outer_radius"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-on-a-finite-ct-design/ct-photon-law-pair.md"}], "id": "af_9f1f5eabe53b022e606fe241", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonCTInstance.ct_photon_law_pair"}}]}

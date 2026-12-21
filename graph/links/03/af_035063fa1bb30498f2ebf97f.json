@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/mono-ae.md"}], "id": "af_035063fa1bb30498f2ebf97f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.IsValidPValue.mono_ae"}}]}

@@ -8,4 +8,3 @@ The exponential law of radioactive change read as a statement about independent 
 - [Steady Source Counts](steady-source-counts.md)
 - [Steady Source Counts zero](steady-source-counts-zero.md)
 - [Steady Source poisson Law](steady-source-poisson-law.md)
-- [Poisson law of counts from a steady source](poisson-law-of-counts-from-a-steady-source.md)

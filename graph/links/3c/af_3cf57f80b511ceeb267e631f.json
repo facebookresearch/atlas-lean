@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/optimal-binary-search-tree/expected-search-cost.md"}], "id": "af_3cf57f80b511ceeb267e631f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OptimalBST.expectedSearchCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected.md"}], "id": "af_eb570c53bce43ad41d2dfcfa", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.StronglyConnected"}}]}

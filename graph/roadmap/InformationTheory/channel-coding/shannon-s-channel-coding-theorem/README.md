@@ -22,5 +22,5 @@ the rates from above.
 - [Random coding bound and Gallager's exponent](../random-coding-bound-and-gallager-s-exponent/README.md):
   the random coding bound and its expurgated form, from which achievability follows.
 - [Shannon's source coding theorem](../../source-coding/shannon-s-source-coding-theorem/README.md)
-- [Bounds on code size](../../error-correcting-codes/bounds-on-code-size/README.md)
-- [List decoding](../../error-correcting-codes/list-decoding/README.md): for worst-case errors, list decoding with small lists reaches the rate $1 - H_q(\rho)$, the capacity of the $q$-ary symmetric channel.
+- [Bounds on code size](../../error-correcting-codes/hamming-space-bounds/bounds-on-code-size/README.md)
+- [List decoding](../../error-correcting-codes/list-decoding-bounds/list-decoding/README.md): for worst-case errors, list decoding with small lists reaches the rate $1 - H_q(\rho)$, the capacity of the $q$-ary symmetric channel.

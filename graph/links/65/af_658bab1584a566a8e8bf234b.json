@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/sample-complexity-and-exploration/generative-model-sample-bound.md"}], "id": "af_658bab1584a566a8e8bf234b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.generativeModelSampleBound"}}]}

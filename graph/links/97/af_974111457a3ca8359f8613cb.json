@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-hom-commutator-eq-six-smul-hom-as.md"}], "id": "af_974111457a3ca8359f8613cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.cyclic_hom_commutator_eq_six_smul_hom_associator"}}]}

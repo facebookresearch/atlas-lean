@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/subgroups-of-linear-groups/invariant-inner-products-and-compact-linear-grou/is-closed-isometry-units.md"}], "id": "af_8976e220fd2c36a51f90a382", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.isClosed_isometryUnits"}}]}

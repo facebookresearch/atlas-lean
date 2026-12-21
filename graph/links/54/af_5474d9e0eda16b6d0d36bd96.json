@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/determinantal-and-rayleigh-laws/degree-of-generating-polynomial-le.md"}], "id": "af_5474d9e0eda16b6d0d36bd96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryCylinderLaw.degreeOf_generatingPolynomial_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/kim-vu-polynomial-concentration/kim-vu-concentration.md"}], "id": "af_61a7d3399f8b2c1b05d38b45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KimVuConcentrationWanted.kim_vu_concentration"}}]}

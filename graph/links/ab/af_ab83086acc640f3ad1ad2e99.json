@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/mutual-information-capacity-of-finite-symmetric/erasure-channel.md"}], "id": "af_ab83086acc640f3ad1ad2e99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.erasureChannel"}}]}

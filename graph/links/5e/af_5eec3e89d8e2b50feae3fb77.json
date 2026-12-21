@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/implication-graph.md"}], "id": "af_5eec3e89d8e2b50feae3fb77", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.implicationGraph"}}]}

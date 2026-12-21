@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/diffie-hellman-problem-variants-and-attacks/cyclic-group-families.md"}], "id": "af_a71bf1af07b0856953ca0a73", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Families.cyclicGroupFamily"}}]}

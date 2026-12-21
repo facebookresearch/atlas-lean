@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/group-homology-and-cohomology/is-zero-h0-and-h1-std-rep-zmod.md"}], "id": "af_382fff43bec08ba32445e8ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.isZero_H0_and_H1_stdRep_zmod"}}]}
