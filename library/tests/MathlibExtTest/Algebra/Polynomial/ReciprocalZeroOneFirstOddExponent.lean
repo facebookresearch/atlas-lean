@@ -43,11 +43,12 @@ example (f fe fo : ℤ[X]) (m l : ℕ)
     (hdeg : f.natDegree = 2 * m)
     (hdecomp : f = fe.comp (X ^ 2) + X ^ l * fo.comp (X ^ 2))
     (hfe : fe.natDegree = m) (hfo : fo.natDegree = m - l)
-    (hl : Odd l) (hl0 : 0 < l)
+    (hl : Odd l)
     (hred : ¬ Irreducible (f.comp (X ^ 2))) :
     6 ≤ f.natDegree := by
   obtain ⟨-, -, h⟩ :=
-    l_eq_min_support_and_lt f fe fo m l h01 hirr hrec hnc hdeg hdecomp hfe hfo hl hl0 hred
+    l_eq_min_support_and_lt f fe fo m l h01 hirr hrec hnc hdeg hdecomp hfe hfo hl hred
+  have := hl.pos
   omega
 
 private theorem cyclotomic_five_eq : cyclotomic 5 ℤ = 1 + X + X ^ 2 + X ^ 3 + X ^ 4 := by
@@ -91,7 +92,7 @@ example : ¬ IsNoncyclotomic (cyclotomic 5 ℤ) := by
         cyclotomic_expand_eq_cyclotomic_mul Nat.prime_two (n := 5) (by norm_num) ℤ
     exact (hirr.isUnit_or_isUnit hfactor).elim hirr₁₀.not_isUnit hirr₅.not_isUnit
   have h := (l_eq_min_support_and_lt _ _ _ 2 1 h01 hirr₅ hrec hnc natDegree_cyclotomic_five
-    hdecomp hfe hfo odd_one one_pos hred).2.2
+    hdecomp hfe hfo odd_one hred).2.2
   omega
 
 private theorem natDegree_cyclotomic_three : (cyclotomic 3 ℤ).natDegree = 2 * 1 := by
@@ -131,7 +132,7 @@ example : ¬ IsNoncyclotomic (cyclotomic 3 ℤ) := by
         cyclotomic_expand_eq_cyclotomic_mul Nat.prime_two (n := 3) (by norm_num) ℤ
     exact (hirr.isUnit_or_isUnit hfactor).elim hirr₆.not_isUnit hirr₃.not_isUnit
   have h := (l_eq_min_support_and_lt _ _ _ 1 1 h01 hirr₃ hrec hnc natDegree_cyclotomic_three
-    hdecomp hfe hfo odd_one one_pos hred).2.2
+    hdecomp hfe hfo odd_one hred).2.2
   omega
 
 end MathlibExtTest.ReciprocalZeroOneFirstOddExponent
