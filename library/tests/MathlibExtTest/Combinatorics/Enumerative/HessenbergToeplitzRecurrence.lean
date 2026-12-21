@@ -20,7 +20,7 @@ example : (!![1, 1, 0; -1, 1, 1; 0, -1, 1] : Matrix (Fin 3) (Fin 3) ℤ).det = 3
   have hrec (m : ℕ) (hm : 2 < m) : β m = ∑ j ∈ Finset.Icc 1 2, (1 : ℤ) * β (m - j) := by
     obtain ⟨r, rfl⟩ : ∃ r, m = r + 3 := ⟨m - 3, by omega⟩
     simp [β, show Finset.Icc 1 2 = {1, 2} by decide, Nat.fib_add_two, add_comm]
-  have h := det_hessenbergToeplitz_eq_recurrence 2 (by decide) (fun _ => 1) β
+  have h := det_hessenbergToeplitz_eq_recurrence 2 (fun _ => 1) β
     (fun i hi hi' => by rw [show i = 1 by omega]; rfl) (by rfl) hrec 3
   convert h using 2
   · ext i j
@@ -32,7 +32,7 @@ private theorem zeroCoefficients (n : ℕ) :
     (Matrix.of fun a b : Fin n =>
       if (a : ℕ) = b + 1 then (-1 : ℤ) else 0).det = if n = 0 then 1 else 0 := by
   let β (m : ℕ) : ℤ := if m = 3 then 1 else 0
-  have h := det_hessenbergToeplitz_eq_recurrence 3 (by decide) (fun _ => 0) β
+  have h := det_hessenbergToeplitz_eq_recurrence 3 (fun _ => 0) β
     (fun i _ hi => by simp [β, hi.ne]) (by rfl) (fun m hm => by simp [β, hm.ne']) n
   convert h using 2
   · ext i j
