@@ -33,8 +33,7 @@ variation for normalized probability tables; the formula also applies to signed 
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §6.1.2, mixtures, pp. 173–174. Vadhan gives the
-finite absolute-sum expression for statistical distance. The mixture parameter here ranges over
-the closed unit interval. -/
+finite absolute-sum expression for statistical distance. -/
 noncomputable def loss (p d q : I → ℝ) (x : ℝ) := ∑ i,|p i+x*(d i-p i)-q i|
 
 /-- **Complete constrained optimality certificate for the mixing weight.** Every
