@@ -34,8 +34,8 @@ are allowed to use the bit itself when deciding.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan studies output
-uniformity with public information retained. This rule models postselection, not a new source of
-independent randomness. -/
+uniformity with public information retained. The constraint set is a modeling choice of this
+file: it models postselection, not a new source of independent randomness. -/
 def fits (s a b : Y → ℝ) := ∀ y,0 ≤ a y ∧ a y ≤ 1 ∧ 0 ≤ b y ∧ b y ≤ 1 ∧ a y+b y=2*s y
 
 /-- **Joint variation from a fair surviving bit.** Let the label have initial mass
@@ -61,8 +61,8 @@ of zero mass are unconstrained in the equality test, but their selector must rem
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan compares an
-output to uniform independent of public data. These rowwise extremizers derive from observing the
-output before aborting and do not assert security under generic aborts. -/
+output to uniform independent of public data. The bound, its equality characterization and the
+attaining selector are derived here; they do not assert security under generic aborts. -/
 theorem worst (w s : Y → ℝ) (nn : ∀ y, 0 ≤ w y) (rate : ∀ y, s y ∈ Set.Icc (0 : ℝ) 1)
     (pos : 0 < ∑ y, w y * s y) :
     let Z := ∑ y,w y*s y; let cap := (∑ y,w y*min (s y) (1-s y))/(2*Z)
