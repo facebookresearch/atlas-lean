@@ -12,10 +12,6 @@ Let $I$ be an ideal in a commutative ring with identity. A reduction $J$ of $I$ 
 
 None; this is a definition.
 
-## Expansion
-
-Use inclusion in the set of reductions of the fixed ideal; the definition alone does not assert existence or uniqueness.
-
 ## Sources
 
 - I. Swanson and C. Huneke, [*Integral Closure of Ideals, Rings, and Modules*](https://www.math.purdue.edu/~iswanso/book/SwansonHuneke.pdf), LMS Lecture Note Series 336, author PDF of 5 July 2024, §8.3, Definition 8.3.1, p. 162.
