@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/corner/matching-lim-map-comp.md"}], "id": "af_af5c2de8b5fc2c7f1ece3960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.matchingLimMap_comp"}}]}

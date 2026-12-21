@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-02/col-grows-extend.md"}], "id": "af_16697a6d32070b7ccd02f17d", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.colGrows_extend"}}]}

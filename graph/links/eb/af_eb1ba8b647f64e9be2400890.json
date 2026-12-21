@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/adic-rational-ring-models/completed-definition.md"}], "id": "af_eb1ba8b647f64e9be2400890", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.AdicRationalRingModels.CompletedDefinition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/star-degree-reduction/missing-neighbors-le-switches.md"}], "id": "af_2f82ada2d2b49883aeda25f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.missing_neighbors_le_switches"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-wirsing-operator/is-eigenvalue-one.md"}], "id": "af_78159c0d32ae645b11b0adfe", "object": [{"location": {"declaration": "MathlibExt.Analysis.WirsingConstant.isEigenvalue_one"}}]}

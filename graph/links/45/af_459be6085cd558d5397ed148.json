@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/is-empty-b.md"}], "id": "af_459be6085cd558d5397ed148", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.isEmptyB"}}]}

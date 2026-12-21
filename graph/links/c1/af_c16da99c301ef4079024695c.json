@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/injective-tail-resolution/injective-resolution-of-exact-positive-d.md"}], "id": "af_c16da99c301ef4079024695c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.injectiveResolutionOfExactPositiveDegrees"}}]}

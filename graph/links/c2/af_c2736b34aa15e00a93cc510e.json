@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/odd-polar-polynomial-eval-zero-matrix.md"}], "id": "af_c2736b34aa15e00a93cc510e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.oddPolarPolynomialEval_zero_matrix"}}]}

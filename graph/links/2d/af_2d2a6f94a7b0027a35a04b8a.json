@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/quarter-turn-rot-matrix.md"}], "id": "af_2d2a6f94a7b0027a35a04b8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionRotation.quarterTurn_rotMatrix"}}]}

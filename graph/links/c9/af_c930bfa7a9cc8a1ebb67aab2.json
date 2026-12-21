@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/compress-eq-of-mem-ico.md"}], "id": "af_c930bfa7a9cc8a1ebb67aab2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.MLKEM.compress_eq_of_mem_Ico"}}]}

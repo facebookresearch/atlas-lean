@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/is-some-eval-steps-iff-runs-in-time.md"}], "id": "af_8b352d9c3aa42ac86ac961d4", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.isSome_evalSteps_iff_runsInTime"}}]}

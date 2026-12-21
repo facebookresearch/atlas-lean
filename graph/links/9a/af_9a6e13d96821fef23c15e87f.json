@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/crossing-count.md"}], "id": "af_9a6e13d96821fef23c15e87f", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.RegularProjection.DartDiagram.crossingCount"}}]}

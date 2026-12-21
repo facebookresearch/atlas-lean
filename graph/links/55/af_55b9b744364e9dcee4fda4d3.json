@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/shape-and-similarity/triangle-shape-zero-one-of-rel.md"}], "id": "af_55b9b744364e9dcee4fda4d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.triangleShape_zero_one_of_rel"}}]}

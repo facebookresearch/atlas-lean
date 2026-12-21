@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/galerkin-orthogonality.md"}], "id": "af_58725e02685c8030d645c2ef", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.galerkin_orthogonality"}}]}

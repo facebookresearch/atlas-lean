@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/reserve-revenue-le-of-grid-check.md"}], "id": "af_9ea61e9a206b055cb9dd74c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.reserveRevenue_le_of_gridCheck"}}]}

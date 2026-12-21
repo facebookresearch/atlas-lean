@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/landau-s-function/exists-partition-parts-lcm-eq-landau-fun.md"}], "id": "af_057d4664141ab647a1897cae", "object": [{"location": {"declaration": "Nat.exists_partition_partsLCM_eq_landauFunction"}}]}

@@ -27,12 +27,7 @@ $$m_{NaP}(V) = \frac{1}{1 + e^{-(V + 40)/6}}, \quad h_{\infty NaP}(V) = \frac{1}
 
 The conductances, $C$, $\tau_{hNaPmax}$, $\tau_{AD_i}$ and $k_{AD_i}$ are positive; the weights $a_{12}$, $b_{ji}$, $c_{ki}$ and
 the drives $d_1$, $d_2$, $d_3$ (from the pons, the retrotrapezoid nucleus and the raphé) are nonnegative (these sign conditions are
-page restrictions; the source gives default values). In the source,
-transections are represented by setting drives to zero.
-
-## Depends on
-
-## Proof depends on
+page restrictions; the source gives default values).
 
 ## Sources
 

@@ -13,13 +13,13 @@ In the source's experiments, candidates were compared with the known secret to d
 
 ## Remarks
 
-This page asserts no correctness guarantee or running-time bound for the procedure: whether training reaches a model from which recovery succeeds is an empirical question. The source says only that verification uses "a set of LWE samples"; if those samples overlap the training samples, the candidates depend on them, and the exact residual laws of a fixed-candidate test on fresh samples do not apply directly. The pseudocode describes columns of $A$ as samples while indexing the $i$-th column of $A$; the reading above, which shifts the $i$-th coordinate of each sample, is the dimension-consistent one and matches the prose $a'_i=a_i+c$. Later papers in the same line add lattice-reduction preprocessing of the samples (SALSA PICANTE, SALSA VERDE) and replace the recovery rules (PICANTE compares $M(a+Ke_i)$ with $M(a)$ instead of with the label); those are separate procedures.
+This page asserts no correctness guarantee or running-time bound for the procedure: whether training reaches a model from which recovery succeeds is an empirical question. The source says only that verification uses some LWE samples; if those samples overlap the training samples, the candidates depend on them, and the exact residual laws of a fixed-candidate test on fresh samples do not apply directly. The pseudocode describes columns of $A$ as samples while indexing the $i$-th column of $A$; the reading above, which shifts the $i$-th coordinate of each sample, is the dimension-consistent one and matches the prose $a'_i=a_i+c$. Later papers in the same line add lattice-reduction preprocessing of the samples (SALSA PICANTE, SALSA VERDE) and replace the recovery rules (PICANTE compares $M(a+Ke_i)$ with $M(a)$ instead of with the label); those are separate procedures.
 
 ## Depends on
 
 - [LWE with a prescribed secret distribution](../small-and-sparse-secret-lwe/lwe-with-a-secret-distribution.md)
 - [Direct secret recovery from a trained LWE model](direct-secret-recovery.md)
-- [Residual test for LWE secret candidates](residual-test-for-lwe-secret-candidates.md)
+- [Residual spread for an LWE secret candidate](lwe-candidate-residual-spread.md)
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
 
 ## Proof depends on
