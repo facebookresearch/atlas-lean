@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/unit-pasting-word/left-unit-pasting.md"}], "id": "af_b09c86df58dcab42cb02dbe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.leftUnitPasting"}}]}

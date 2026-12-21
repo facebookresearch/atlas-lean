@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/to-list-make.md"}], "id": "af_bd4ff2a89b2890d184fd3e16", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.toList_make"}}]}

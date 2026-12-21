@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-partial-attachment-insert-desc/new-cell-insert-desc.md"}], "id": "af_5dfd1bae4b0fe4d9f918a6b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FinitePartialAttachment.newCell_insertDesc"}}]}

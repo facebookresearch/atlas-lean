@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/mechanical-systems-and-passivity/christoffel-matrix.md"}], "id": "af_91e8e2dd62d5dafffd3b7eea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.christoffelMatrix"}}]}

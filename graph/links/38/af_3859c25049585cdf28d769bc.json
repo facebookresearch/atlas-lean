@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/signals-and-linear-systems/compact-spectrum-representative/rep-smul.md"}], "id": "af_3859c25049585cdf28d769bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.PW.rep_smul"}}]}

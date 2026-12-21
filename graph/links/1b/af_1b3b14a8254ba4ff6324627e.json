@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/refinement/visible-property.md"}], "id": "af_1b3b14a8254ba4ff6324627e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbadiLamport.visibleProperty"}}]}

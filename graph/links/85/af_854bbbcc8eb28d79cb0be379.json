@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/run-eq-some-iff.md"}], "id": "af_854bbbcc8eb28d79cb0be379", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PlaceTransitionNet.run?_eq_some_iff"}}]}

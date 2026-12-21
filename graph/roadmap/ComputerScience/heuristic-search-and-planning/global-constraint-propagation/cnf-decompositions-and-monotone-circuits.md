@@ -17,8 +17,8 @@ Use the notions of [CNF decompositions of propagators and consistency checkers](
 
 ## Proof depends on
 
-- [Tseitin clauses for a conjunction](../../../Logic/propositional-logic/tseitin-transformation/and-clauses.md): the three clauses per AND gate used for circuits to clauses.
-- [Tseitin clauses for a disjunction](../../../Logic/propositional-logic/tseitin-transformation/or-clauses.md): the three clauses per OR gate.
+- [Tseitin clauses for a conjunction](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/and-clauses.md): the three clauses per AND gate used for circuits to clauses.
+- [Tseitin clauses for a disjunction](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/or-clauses.md): the three clauses per OR gate.
 
 ## Expansion
 

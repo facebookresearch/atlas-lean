@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/formal-dirichlet-series-and-euler-products/induced-euler-poly.md"}], "id": "af_6961d57795d2ba32ce5025b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.inducedEulerPoly"}}]}

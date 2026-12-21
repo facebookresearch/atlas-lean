@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/winding-number-circle-path-of-not-mem-cl.md"}], "id": "af_bf16a4506a084acbcc318fc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.windingNumber_circlePath_of_notMem_closedBall"}}]}

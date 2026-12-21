@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/lattice-normalisation/conj-linear-hom.md"}], "id": "af_accbb892eb85f8e3cfba4265", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineIsometryEquiv.conjLinearHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/multigrid-methods/dirichlet-stencil1-d.md"}], "id": "af_e70938280f34f2415d232085", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.dirichletStencil1D"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/computable-implication-code.md"}], "id": "af_593d4d01a576a84fd5ef2827", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FiniteAlphabet.computable_implicationCode"}}]}

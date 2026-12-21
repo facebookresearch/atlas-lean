@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-graded-pairing-homology-laws/pair-homology-one-mul-mk.md"}], "id": "af_cc0ad6bfdc1516cbad4befc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainGradedPairing.pairHomology_one_mul_mk"}}]}

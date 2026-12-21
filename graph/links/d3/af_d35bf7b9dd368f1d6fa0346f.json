@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/weak-efficiency-eq-one-iff.md"}], "id": "af_d35bf7b9dd368f1d6fa0346f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ParallelTiming.weakEfficiency_eq_one_iff"}}]}

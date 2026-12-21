@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-bundle-revenue/srev-of-additive.md"}], "id": "af_520d213ce0c631510fa9e186", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue.srev_ofAdditive"}}]}

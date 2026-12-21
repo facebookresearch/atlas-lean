@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/exact-correctness-of-slice-reversal/reverse-slice-nat-correct.md"}], "id": "af_6f1650541b4cb3035dcb5f0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.reverseSlice_nat_correct"}}]}

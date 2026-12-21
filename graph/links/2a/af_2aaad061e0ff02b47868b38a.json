@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/eq-coe-of-partition-subcover.md"}], "id": "af_2aaad061e0ff02b47868b38a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.eq_coe_of_partition_subcover"}}]}

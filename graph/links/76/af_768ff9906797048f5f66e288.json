@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/transposed-joint-cocone-app.md"}], "id": "af_768ff9906797048f5f66e288", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.transposedJointCocone_ι_app"}}]}

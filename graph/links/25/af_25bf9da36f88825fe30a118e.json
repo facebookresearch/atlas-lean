@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-polynomials/reciprocal-sums-of-squares-of-gibonacci-polynomi/pos-of-gibonacci-recurrence.md"}], "id": "af_25bf9da36f88825fe30a118e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pos_of_gibonacci_recurrence"}}]}

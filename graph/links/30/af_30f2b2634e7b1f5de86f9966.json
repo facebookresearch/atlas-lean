@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/nondeterministic-turing-machines/exists-single-tape-decidable-not-single.md"}], "id": "af_30f2b2634e7b1f5de86f9966", "object": [{"location": {"declaration": "Cslib.Decidability.exists_singleTapeDecidable_not_singleTapeNTMRecognizable"}}]}

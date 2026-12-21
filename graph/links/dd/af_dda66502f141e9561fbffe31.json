@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/function-fields/higher-a-numbers-in-p-towers/base-pdigit-neg-eq-iff.md"}], "id": "af_dda66502f141e9561fbffe31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.basePDigit_neg_eq_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/even-sum-degree.md"}], "id": "af_a9fabf334279cab187332c74", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.even_sum_degree"}}]}

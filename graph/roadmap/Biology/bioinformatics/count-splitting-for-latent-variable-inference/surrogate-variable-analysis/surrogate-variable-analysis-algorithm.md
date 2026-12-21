@@ -4,7 +4,7 @@ In the [surrogate variable model](surrogate-variable-model-of-expression-heterog
 
 **Detection of unmodeled factors.**
 1. Fit $x_{ij} = \mu_i + f_i(y_j) + e_{ij}$ by least squares and form the residual matrix $R \in \mathbb{R}^{m\times n}$, $r_{ij} = x_{ij} - \hat\mu_i - \hat f_i(y_j)$.
-2. Compute the [singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md) $R = U D V^\top$ with singular values $d_1 \ge d_2 \ge \dots$. If the fit uses $\mathrm{df}$ degrees of freedom, the last $\mathrm{df}$
+2. Compute the [singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md) $R = U D V^\top$ with singular values $d_1 \ge d_2 \ge \dots$. If the fit uses $\mathrm{df}$ degrees of freedom, the last $\mathrm{df}$
    singular values are zero; for $k = 1, \dots, n - \mathrm{df}$ let $T_k = d_k^2 / \sum_{\ell} d_\ell^2$, the variance fraction of the $k$-th eigengene.
 3. Permute each row of $R$ independently, refit the primary-variable model to the permuted matrix to get a null residual matrix $R^0$, and
    compute its statistics $T_k^0$. Repeat $B$ times to get $T_k^{0b}$, $b = 1, \dots, B$.
@@ -27,7 +27,7 @@ test the primary variable in this model.
 ## Depends on
 
 - [Surrogate variable model of expression heterogeneity](surrogate-variable-model-of-expression-heterogeneity.md)
-- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Expansion
 

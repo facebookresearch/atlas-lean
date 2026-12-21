@@ -29,7 +29,7 @@ $$\alpha^* = \min\Big\{1, \max\Big\{0, \frac{(\lambda_E - \lambda_S)\Psi S}{c_1}
 
 ## Proof depends on
 
-- [Pontryagin optimality system for epidemic controls with quadratic costs](../../optimal-control-of-epidemics/optimal-control-of-epidemic-models/pontryagin-optimality-system-with-quadratic-control-costs.md)
+- [Pontryagin optimality system for epidemic controls with quadratic costs](../../vaccination-strategies-and-optimal-control/optimal-control-of-epidemics/optimal-control-of-epidemic-models/pontryagin-optimality-system-with-quadratic-control-costs.md)
 
 ## Expansion
 

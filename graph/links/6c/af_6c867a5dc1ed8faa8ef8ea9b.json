@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/zhang-s-argument-with-harris-inequality/zih-side-support.md"}], "id": "af_6c867a5dc1ed8faa8ef8ea9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zih_sideSupport"}}]}

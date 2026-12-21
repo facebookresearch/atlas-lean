@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-dyadic-approximation/continuous-on-brownian-dyadic-limit.md"}], "id": "af_6818a8413c68d9d3f3bc0ae7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.continuousOn_brownianDyadicLimit"}}]}

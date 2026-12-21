@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/sphere-extension/sphere-lp-norm-congr.md"}], "id": "af_7305d740f30744588235e68e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.sphereLpNorm_congr"}}]}

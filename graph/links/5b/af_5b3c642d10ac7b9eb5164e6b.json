@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/quadratic-clustering-with-pairwise-fusion/sum-eq.md"}], "id": "af_5b3c642d10ac7b9eb5164e6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.ConvexFusion.sum_eq"}}]}

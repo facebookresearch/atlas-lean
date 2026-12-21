@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/is-extension.md"}], "id": "af_76be9af06744e3cd4aafd765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.IsExtension"}}]}

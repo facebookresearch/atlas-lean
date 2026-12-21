@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/calibration-of-karlin-altschul-p-values/gumbel-pvalue-le-one.md"}], "id": "af_194453e4ae3843301a7c43b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.gumbelPValue_le_one"}}]}

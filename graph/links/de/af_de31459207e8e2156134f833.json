@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/prep-spillover-sensitivity-analysis/has-deriv-at-exp-mul.md"}], "id": "af_de31459207e8e2156134f833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PrEPSpilloverSensitivity.hasDerivAt_exp_mul"}}]}

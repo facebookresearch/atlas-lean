@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/neg-lit.md"}], "id": "af_8d854292d424e89cf37a1589", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.negLit"}}]}

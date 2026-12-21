@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/sylver-coinage/mem-sylver-legal-moves-insert-iff.md"}], "id": "af_e19125ddb2804f0315ffc1c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SylverCoinage.mem_sylverLegalMoves_insert_iff"}}]}
