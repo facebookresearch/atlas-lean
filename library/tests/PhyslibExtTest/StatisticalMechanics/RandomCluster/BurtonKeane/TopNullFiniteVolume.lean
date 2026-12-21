@@ -17,7 +17,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.TopNullF
 * `bc79_enat_012top` and `bc79_le_one_of_012top_ne_top` at `k = 1`;
 * instance: for the point mass `δ₀` at the all-closed configuration, `N = ∞` is null, so
   `bc79_finite_N_iff_top_null` gives `N < ∞` almost surely;
-* `bc79_top_subset_atLeastTwo` and `bc79_top_null_of_merge_null` (conditional form);
+* `bc79_top_subset_atLeastTwo` (conditional form);
 * `bc79_directCount_refuted_on_upperLines` at `L = 3`: the origin of `bc60_upperLines` is a
   contracted-lattice trifurcation.
 -/
@@ -81,7 +81,7 @@ example : δ₀ {ω : ConfigSpace (Sym2 (Site d)) | numInfiniteClusters d ω < �
 example (μ : Measure (ConfigSpace (Sym2 (Site d)))) (h : μ (atLeastTwoInfinite d) = 0) :
     μ {ω | numInfiniteClusters d ω = ⊤} = 0 ∧
       {ω : ConfigSpace (Sym2 (Site d)) | numInfiniteClusters d ω = ⊤} ⊆ atLeastTwoInfinite d :=
-  ⟨bc79_top_null_of_merge_null μ h, bc79_top_subset_atLeastTwo⟩
+  ⟨measure_mono_null bc79_top_subset_atLeastTwo h, bc79_top_subset_atLeastTwo⟩
 
 -- The direct count is refuted by the upper-lines configuration.
 example : bc67_IsGnTrifurcation bc60_upperLines 3 (0 : Site 2) :=
