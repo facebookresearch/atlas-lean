@@ -37,8 +37,9 @@ competitors may have zero entries. Existence of scaling multipliers is not assum
 the bound or asserted by the optimality certificate.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §2.2, pp. 24–25 (divergence inequality).
-Proved here: the symmetric-flow scaling certificate and the exact reverse-divergence gap.
+of August 16, 2024, §2.2, pp. 24–25 (divergence inequality), and §15.6, Proposition 15.14 and
+identity (15.33), p. 308, which give the tilting certificate and the divergence gap for linear
+constraint families such as this one.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fixed_flow_reverse_divergence {I : Type*} [Fintype I] (p : I → I → ℝ)
     (m u : I → ℝ) (hp : ∀ i j, 0 < p i j) (hu : ∀ i, 0 < u i) (total : ∑ i, ∑ j, p i j = 1) :
