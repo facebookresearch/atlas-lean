@@ -56,9 +56,8 @@ theorem interval (a b e t : ℝ) : let lo := if b<a then max 0 ((a - e) / (a - b
 /-- **Two-deviation certificate for a whole segment.** For any nonempty finite family of
 endpoint gain pairs, one mixture keeps all gains at most $e$ if and only if every pair of
 deviations admits a common mixture (the mixture may depend on the pair). In fact two specific
-deviations suffice for the full set of feasible parameters: one has the greatest lower
-endpoint and one has the least upper endpoint. If their intervals are disjoint there is no
-feasible profile parameter. A single deviation can serve both roles.
+deviations suffice for the full set of feasible parameters. If their intervals are disjoint
+there is no feasible profile parameter.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.2.1, p. 77, defines mixed equilibrium
