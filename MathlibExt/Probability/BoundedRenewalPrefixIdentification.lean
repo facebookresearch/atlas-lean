@@ -17,9 +17,8 @@ import Mathlib.Tactic
 /-!
 # Finite-prefix identification of thinned bounded renewal gaps
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies the chance of a walk avoiding a set. The stopped-sum
-observations and identification of the primitive law and retention probability are local.
+The stopped-sum observations and the identification of the primitive law and retention
+probability are proved here.
 -/
 
 @[expose] public section
@@ -35,9 +34,7 @@ renewal independently with probability $0<p≤1$. A polynomial $F$ supplies the 
 masses at ticks zero through $M$, without conditioning on detection by the deadline.
 Compatibility means that $F=pG+(1-p)GF$ in precisely those coefficients.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan analyzes hitting probabilities along walks. The bounded renewal
-observation model is defined here. -/
+The bounded renewal observation model is defined here. -/
 def fits (M : ℕ) (p : ℝ) (G F : ℝ[X]) : Prop := 0 < p ∧ p ≤ 1 ∧ G.natDegree ≤ M ∧
     G.coeff 0 = 0 ∧ G.eval 1 = 1 ∧ (∀ k, 0 ≤ G.coeff k) ∧
     X ^ (M+1) ∣ F * (1 - (1-C p)*G) - C p * G
@@ -90,9 +87,7 @@ $1,\ldots,M$ fit the same observed gap prefix through $M$. Then the recording pr
 coincide and so do all primitive gap probabilities. Nothing is assumed about observed
 masses beyond the cap. No strictly positive mass at tick one or at tick $M$ is required.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan bounds avoidance of a set by a walk. Recovery of both the
-primitive law and the recording rate is proved here. -/
+Recovery of both the primitive law and the recording rate is proved here. -/
 theorem identify {M : ℕ} {p q : ℝ} {G H F : ℝ[X]} (f : fits M p G F) (h : fits M q H F) :
     p = q ∧ G = H := by
   have eq : p = q := le_antisymm (le_of_not_gt (fun t ↦ no_reverse h f t))

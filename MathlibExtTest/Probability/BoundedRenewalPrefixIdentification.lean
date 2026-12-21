@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Finite-prefix identification of thinned bounded renewal gaps
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan studies the chance of a walk avoiding a set. The stopped-sum observations and identification of the primitive law and retention probability are local. -/
+The stopped-sum observations and the identification of the primitive law and retention
+probability are proved here. -/
 
 namespace BoundedRenewalPrefixIdentificationTest
 open Polynomial MathlibExt.Probability.BoundedRenewalPrefixIdentification
