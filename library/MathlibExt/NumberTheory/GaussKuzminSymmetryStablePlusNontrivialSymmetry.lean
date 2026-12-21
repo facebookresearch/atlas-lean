@@ -303,12 +303,12 @@ private theorem mass_cons_formula (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (t : 
 
 /-- For a string $a$ of positive integers, the convergent matrix of the reversed string is the
 transpose of $C(a)$, written here entry by entry. -/
-private theorem cm_reverse_entries (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
+private theorem cm_reverse_entries (a : List ℕ) :
     convergentMatrix a.reverse 0 0 = convergentMatrix a 0 0 ∧
       convergentMatrix a.reverse 0 1 = convergentMatrix a 1 0 ∧
       convergentMatrix a.reverse 1 0 = convergentMatrix a 0 1 ∧
       convergentMatrix a.reverse 1 1 = convergentMatrix a 1 1 := by
-  simp [(convergentMatrix_reverse_append_cons a ha 1 le_rfl).1]
+  simp [(convergentMatrix_reverse_append_cons a 1).1]
 
 /-- **Explicit Gauss–Kuzmin mass of a string.** Let $a$ be a string of $n$ positive integers, let
 $p$, $q'$ and $q$ be the upper-right, lower-left and lower-right entries of its convergent matrix
@@ -337,7 +337,7 @@ public theorem gaussKuzminMass_eq_abs_logb (a : List ℕ) (ha : (∀ x ∈ a, 0 
     | cons t b =>
       exact mass_cons_formula b (fun x hx => hb x (List.mem_cons_of_mem t hx)) t
         (hb t List.mem_cons_self)
-  obtain ⟨-, e01, e10, e11⟩ := cm_reverse_entries a ha
+  obtain ⟨-, e01, e10, e11⟩ := cm_reverse_entries a
   have hχ : characteristicNumber a.reverse = characteristicNumber a := by
     simp only [characteristicNumber, e01, e10, e11]
     ring
@@ -359,7 +359,7 @@ private theorem mass_aux (L : List ℕ) (c : ℕ) (hc : 0 < c) (hL : ∀ x ∈ L
   have hLstab : convergentMatrix L 0 0 + c * convergentMatrix L 0 1 =
       2 * convergentMatrix L 1 1 := by
     simpa [cm_append_01, cm_append_10] using hstL
-  obtain ⟨er00, er01, er10, er11⟩ := cm_reverse_entries L hL
+  obtain ⟨er00, er01, er10, er11⟩ := cm_reverse_entries L
   have cross1 : convergentMatrix (2 :: 1 :: (L ++ [c + 1])) 0 1 +
       convergentMatrix (2 :: 1 :: (L ++ [c + 1])) 1 1 =
       convergentMatrix (2 :: (c + 1) :: (L.reverse ++ [1])) 1 0 +

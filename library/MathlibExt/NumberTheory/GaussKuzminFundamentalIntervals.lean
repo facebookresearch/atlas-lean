@@ -470,7 +470,7 @@ private theorem aux (a : List ℕ) (ha : (∀ x ∈ a, 0 < x))
                 (convergentMatrix a 1 1 : ℝ)) * ((convergentMatrix a 0 0 : ℝ) +
                 (convergentMatrix a 1 0 : ℝ) + t * ((convergentMatrix a 0 1 : ℝ) +
                 (convergentMatrix a 1 1 : ℝ))))) := by
-  have hmat := convergentMatrix_reverse_append_cons a ha t ht
+  have hmat := convergentMatrix_reverse_append_cons a t
   obtain ⟨hm1, hm2, hm3, hm4⟩ := hmat
   have ha1 : ∀ x ∈ a, 1 ≤ x := fun x hx => ha x hx
   have hrev : ∀ x ∈ a.reverse, 1 ≤ x := by

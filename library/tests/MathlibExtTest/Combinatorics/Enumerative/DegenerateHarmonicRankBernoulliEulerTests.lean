@@ -25,7 +25,7 @@ example : (∑ k ∈ Icc 1 3,
     (-1 : ℝ) ^ k * degenerateBernoulli 2 k * degenerateHarmonicRank 2 2 3 (k - 1) /
       k.factorial) = -1 / 4 := by
   rw [(degenerateHarmonicRank_bernoulli_euler_sums (by norm_num : (0 : ℝ) < 2)
-    (by norm_num : (0 : ℝ) < 2) (by decide : 1 ≤ 3)).1]
+    (by norm_num : (0 : ℝ) < 2)).1]
   norm_num [generalizedDegenerateHarmonic, ← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range,
     sum_range_succ, choose_two, Nat.choose]
 
@@ -33,13 +33,13 @@ example : (∑ k ∈ Icc 1 3,
     (-1 : ℝ) ^ (k + 1) * degenerateEuler 2 k / k.factorial *
       degenerateHarmonicRank 2 2 3 (k - 1)) = -21 / 64 := by
   rw [(degenerateHarmonicRank_bernoulli_euler_sums (by norm_num : (0 : ℝ) < 2)
-    (by norm_num : (0 : ℝ) < 2) (by decide : 1 ≤ 3)).2 (by norm_num)]
+    (by norm_num : (0 : ℝ) < 2)).2 (by norm_num)]
   norm_num
 
 example : -degenerateBernoulli 2 1 * degenerateHarmonicRank 2 2 1 0 = -1 / 4 ∧
     degenerateEuler 2 1 * degenerateHarmonicRank 2 2 1 0 = -1 / 4 := by
-  have h := degenerateHarmonicRank_bernoulli_euler_sums (by norm_num : (0 : ℝ) < 2)
-    (by norm_num : (0 : ℝ) < 2) (by decide : 1 ≤ 1)
+  have h := degenerateHarmonicRank_bernoulli_euler_sums (n := 1) (by norm_num : (0 : ℝ) < 2)
+    (by norm_num : (0 : ℝ) < 2)
   have hb := h.1
   have he := h.2 (by norm_num)
   norm_num [Icc_self, generalizedDegenerateHarmonic, ← Ico_add_one_right_eq_Icc,
@@ -51,8 +51,8 @@ example : -degenerateBernoulli 2 1 * degenerateHarmonicRank 2 2 1 0 = -1 / 4 ∧
 
 -- The Bernoulli identity still applies at `α = 1 / 2`.
 example : -degenerateBernoulli 2 1 * degenerateHarmonicRank 2 (1 / 2) 1 0 = -1 := by
-  have h := (degenerateHarmonicRank_bernoulli_euler_sums (by norm_num : (0 : ℝ) < 2)
-    (by norm_num : (0 : ℝ) < 1 / 2) (by decide : 1 ≤ 1)).1
+  have h := (degenerateHarmonicRank_bernoulli_euler_sums (n := 1) (by norm_num : (0 : ℝ) < 2)
+    (by norm_num : (0 : ℝ) < 1 / 2)).1
   norm_num [Icc_self, generalizedDegenerateHarmonic, ← Ico_add_one_right_eq_Icc,
     sum_Ico_eq_sum_range, sum_range_succ, choose_two, Nat.choose] at h ⊢
   exact h

@@ -136,7 +136,7 @@ public theorem coloredPolygonDissectionCount_eq_partialBell (γ : ℕ → ℕ) {
         = 1 / ((n : ℚ) + 1) * (((n : ℚ) + 1) * coloredPolygonDissectionCount γ n k) := by
           field_simp
       _ = _ := by
-          rw [h, coloredCompositionCount_eq_partialBell γ hn]
+          rw [h, coloredCompositionCount_eq_partialBell γ]
           ring
   · rw [count_eq_zero γ hn hnk, partialBellPolynomial_eq_zero hnk, Nat.cast_zero, mul_zero]
 

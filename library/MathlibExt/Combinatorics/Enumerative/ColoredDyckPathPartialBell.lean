@@ -91,7 +91,7 @@ public theorem coloredDyckPathCount_eq_partialBell (γ : ℕ → ℕ) {n : ℕ} 
     (coloredDyckPathCount γ n k : ℚ) =
       1 / ((n + 1 - k).factorial : ℚ) *
         partialBellPolynomial n k (fun j => (j.factorial : ℚ) * γ j) := by
-  have hcomp := coloredCompositionCount_eq_partialBell γ hn k
+  have hcomp := coloredCompositionCount_eq_partialBell γ (n := n) k
   by_cases hk : 1 ≤ k ∧ k ≤ n
   · obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
     have hcount : ((t + 1 : ℕ) : ℚ) * coloredDyckPathCount γ n (t + 1) =

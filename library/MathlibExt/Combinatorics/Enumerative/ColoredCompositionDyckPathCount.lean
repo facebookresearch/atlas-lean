@@ -69,7 +69,7 @@ public theorem choose_mul_coloredCompositionCount_eq (γ : ℕ → ℕ) {n k : �
   suffices h : (n.choose t : ℚ) * coloredCompositionCount γ n (t + 1) =
       ((t + 1 : ℕ) : ℚ) * coloredDyckPathCount γ n (t + 1) by
     exact_mod_cast h
-  rw [coloredCompositionCount_eq_partialBell γ hn, coloredDyckPathCount_eq_partialBell γ hn]
+  rw [coloredCompositionCount_eq_partialBell γ, coloredDyckPathCount_eq_partialBell γ hn]
   simp only [← mul_assoc, hscale]
 
 end MetaMathlibExt

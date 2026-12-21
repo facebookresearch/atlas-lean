@@ -252,7 +252,7 @@ private theorem ae_eq_fundInterval_of_self (a : List ℕ) (ha : ∀ x ∈ a, 0 <
     exact ha x hx
   have h := (cfCylinder_reverse_append_cons_ae_eq a.reverse ha_rev 1 le_rfl).1
   rw [List.reverse_reverse, List.length_reverse] at h
-  have hm1 := (convergentMatrix_reverse_append_cons a ha 1 le_rfl).1
+  have hm1 := (convergentMatrix_reverse_append_cons a 1).1
   have e10 : convergentMatrix a.reverse 1 0 = convergentMatrix a 0 1 := by rw [hm1]; simp
   have e11 : convergentMatrix a.reverse 1 1 = convergentMatrix a 1 1 := by rw [hm1]; simp
   have e01 : convergentMatrix a.reverse 0 1 = convergentMatrix a 1 0 := by rw [hm1]; simp

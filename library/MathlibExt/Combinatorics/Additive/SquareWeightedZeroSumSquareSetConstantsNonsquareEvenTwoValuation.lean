@@ -186,7 +186,7 @@ private theorem lowerBound_twoPower_times_odd (r m : ℕ) (hr : r ≠ 0) (he : E
       change 2 ^ 2 ∣ 2 ^ r
       exact pow_dvd_pow 2 (show 2 ≤ r by obtain ⟨k, hk⟩ := he; omega)
     apply no_squareWeightedSubseq_three_units_twoPower r hr he (fun _ => 1)
-      (fun _ => isUnit_one) (fun _ => ZMod.cast_one h4)
+      (fun _ => ZMod.cast_one h4)
     refine ⟨I.map Fin.castSuccEmb, ?_, b, ?_, ?_⟩
     · exact (Finset.Nonempty.map ⟨i, by simp [I, hi, hgw]⟩)
     · intro j hj

@@ -23,7 +23,7 @@ private theorem partialBellPolynomial_natCast (n k : ℕ) (x : ℕ → ℕ) :
 -- from the definition, and the formula turns `2!/3! · 12` into the count `4` of the colored
 -- compositions `(1, 2)` and `(2, 1)` of `3`, which carry `1 · 2` colorings each.
 example : coloredCompositionCount (fun j => j) 3 2 = 4 := by
-  have h := coloredCompositionCount_eq_partialBell (fun j => j) (n := 3) (by norm_num) 2
+  have h := coloredCompositionCount_eq_partialBell (fun j => j) (n := 3) 2
   have hB : partialBellPolynomial 3 2 (fun j => j.factorial * j) = 12 := by decide
   have hcast : (fun j => (j.factorial : ℚ) * ((fun j => j) j : ℕ)) =
       fun j => ((j.factorial * j : ℕ) : ℚ) := by
@@ -36,7 +36,7 @@ example : coloredCompositionCount (fun j => j) 3 2 = 4 := by
 
 -- With one color for every part it gives the Lah number `B_{3,2}(1!, 2!, 3!, …) = 6`.
 example : partialBellPolynomial 3 2 (fun j => (j.factorial : ℚ)) = 6 := by
-  have h := coloredCompositionCount_eq_partialBell (fun _ => 1) (n := 3) (by norm_num) 2
+  have h := coloredCompositionCount_eq_partialBell (fun _ => 1) (n := 3) 2
   rw [coloredCompositionCount_one_three_two] at h
   norm_num [Nat.factorial] at h
   linarith
