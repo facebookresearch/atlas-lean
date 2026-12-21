@@ -17,17 +17,35 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic
 
+/-!
+# Affine classes of sums of three thirteenth roots of unity
+
+The three-element subsets of $\mathbb F_{13}$ fall into three orbits under the affine maps
+$x\mapsto ux+v$, $u\ne0$. For each orbit representative the module determines the minimal
+polynomial of the squared absolute value of the corresponding sum of three powers of a primitive
+thirteenth root of unity. The main theorem is stated at the end.
+-/
+
 namespace MetaMathlibExt
 namespace ThirteenTriples
 open Polynomial
 noncomputable section
+/-- Residues modulo 13, used as exponents of a primitive thirteenth root of unity. -/
 public abbrev R := ZMod 13
+/-- Ordered triples of residues modulo 13. -/
 public abbrev T := R × R × R
+/-- The third entries $2,3,4$ of the orbit representatives $\{0,1,2\},\{0,1,3\},\{0,1,4\}$. -/
 public def family : Fin 3 → R := ![2,3,4]
+/-- The orbit representative $(0,1,k)$, where $k$ is entry `j` of `family`. -/
 public def base (j : Fin 3) : T := (0,1,family j)
+/-- Apply the affine map $x\mapsto ux+v$, where $g=(u,v)$, to each entry of a triple. -/
 public def affine (g : R × R) (s : T) : T := (g.1 * s.1 + g.2, g.1 * s.2.1 + g.2, g.1 * s.2.2 + g.2)
+/-- The set of entries of a triple. -/
 public def support (s : T) : Finset R := {s.1,s.2.1,s.2.2}
+/-- The entries of the triple, read as integers in $[0,13)$, are strictly increasing. -/
 public abbrev increasing (t : T) := t.1.val<t.2.1.val ∧ t.2.1.val<t.2.2.val
+/-- The entries of `t` form the image of the entries of `base j` under some affine map
+$x\mapsto ux+v$ with $u\ne0$. -/
 public abbrev hit (t : T) (j : Fin 3) := ∃ g:R×R,g.1≠0 ∧ support t=support (affine g (base j))
 private def codePart0 : Array ℕ := #[15,16,17,18,19,20,21,22,23,24,25,29,30,31,32,33,34,35,36,
     37,38,43,44,45,46,47,48,49,
@@ -200,7 +218,9 @@ private def witPart4 : Array ℕ := #[165,153,71,32,166,115,142,127,155,84,165,2
     167,155,168,167,22,168,168]
 private def wit (n : ℕ) : ℕ := ((#[witPart0,witPart1,witPart2,witPart3,witPart4] : Array
     (Array ℕ))[n/64]!).getD (n%64) 0
+/-- Entry `i` of a table of 286 triples, decoded in base 13 from the private table `code`. -/
 public def triple (i : Fin 286) : T := let n:=code i.val; ((n/169:ℕ),(n/13%13:ℕ),(n%13:ℕ))
+/-- The orbit label in `Fin 3` recorded for entry `i` of the table of triples. -/
 public def tag (i : Fin 286) := Fin.ofNat 3 (kind i.val)
 private def key (t : T) := Fin.ofNat 286 (idx (169*t.1.val+13*t.2.1.val+t.2.2.val))
 private def g (i : Fin 286) : R×R := (((wit i.val/13):ℕ),((wit i.val%13):ℕ))
@@ -231,6 +251,7 @@ private lemma orbit (i : Fin 286) (j : Fin 3) : hit (triple i) j ↔ tag i=j := 
 private abbrev K := ZMod 2
 private lemma two : (2:K[X])=0 := by
   have e:=congrArg (C:K→+*K[X]) (show (2:K)=0 by decide); simpa only [map_ofNat,map_zero] using e
+/-- The sextic $X^6-15X^5+71X^4-124X^3+83X^2-18X+1$ over a commutative ring. -/
 public def f0 (A : Type*) [CommRing A] : A[X] := X^6-15*X^5+71*X^4-124*X^3+83*X^2-18*X+1
 private lemma bz0_1 : IsCoprime (1:K[X]) (f0 K) := by
   refine ⟨1,0,?_⟩; unfold f0
@@ -360,6 +381,7 @@ private lemma irr0 : Irreducible (f0 ℚ) := by
     apply (mon ℤ).irreducible_of_irreducible_map (Int.castRingHom K); simpa [f0,map_ofNat] using irr
   simpa [f0,map_ofNat] using (IsPrimitive.Int.irreducible_iff_irreducible_map_cast
     (mon ℤ).isPrimitive).mp zi
+/-- The sextic $X^6-15X^5+84X^4-228X^3+317X^2-213X+53$ over a commutative ring. -/
 public def f1 (A : Type*) [CommRing A] : A[X] := X^6-15*X^5+84*X^4-228*X^3+317*X^2-213*X+53
 private lemma bz1_1 : IsCoprime (1:K[X]) (f1 K) := by
   refine ⟨1,0,?_⟩; unfold f1
@@ -489,6 +511,7 @@ private lemma irr1 : Irreducible (f1 ℚ) := by
     apply (mon ℤ).irreducible_of_irreducible_map (Int.castRingHom K); simpa [f1,map_ofNat] using irr
   simpa [f1,map_ofNat] using (IsPrimitive.Int.irreducible_iff_irreducible_map_cast
     (mon ℤ).isPrimitive).mp zi
+/-- The quadratic $X^2-5X+3$ over a commutative ring. -/
 public def f2 (A : Type*) [CommRing A] : A[X] := X^2-5*X+3
 private lemma bz2_1 : IsCoprime (1:K[X]) (f2 K) := by
   refine ⟨1,0,?_⟩; unfold f2
@@ -529,7 +552,9 @@ private lemma irr2 : Irreducible (f2 ℚ) := by
     apply (mon ℤ).irreducible_of_irreducible_map (Int.castRingHom K); simpa [f2,map_ofNat] using irr
   simpa [f2,map_ofNat] using (IsPrimitive.Int.irreducible_iff_irreducible_map_cast
     (mon ℤ).isPrimitive).mp zi
+/-- The product $(1+z+z^k)(1+z^{12}+z^{13-k})$, where $k$ is entry `j` of `family`. -/
 public def B (j : Fin 3) (z : ℂ) := (1+z+z^(family j).val)*(1+z^12+z^(13-(family j).val))
+/-- The three polynomials `f0`, `f1`, `f2` over $\mathbb Q$, indexed like `family`. -/
 public def f : Fin 3 → ℚ[X] := ![f0 ℚ,f1 ℚ,f2 ℚ]
 private lemma minimum (j : Fin 3) (z : ℂ) (hz : IsPrimitiveRoot z 13) : f j=minpoly ℚ (B j z) := by
   have rel:=hz.geom_sum_eq_zero (by decide : 1<13); norm_num [Finset.sum_range_succ] at rel
