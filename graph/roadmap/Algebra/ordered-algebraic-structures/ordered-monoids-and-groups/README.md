@@ -11,6 +11,7 @@ Ordered, canonically ordered and linearly ordered monoids and groups: monotonici
 - [The induced order on units](the-induced-order-on-units/README.md)
 - [A nontrivial cyclic subgroup has a generator below one](a-nontrivial-cyclic-subgroup-has-a-generator-bel/README.md)
 - [Cardinality of intervals under translation](cardinality-of-intervals-under-translation/README.md)
+- [Translation of a finite closed interval](translation-of-a-finite-closed-interval/README.md)
 - [Factorisation from an order comparison](factorisation-from-an-order-comparison/README.md)
 - [Integer powers of a base greater than one](integer-powers-of-a-base-greater-than-one/README.md)
 - [Inversion into the dual order](inversion-into-the-dual-order/README.md)

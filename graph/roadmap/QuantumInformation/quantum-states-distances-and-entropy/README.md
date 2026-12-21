@@ -1,6 +1,7 @@
 # Quantum states, distances and entropy
 
 - [Operator-vector correspondence](operator-vector-correspondence.md)
+- [Vectorization of an outer product](vectorization-of-an-outer-product.md)
 - [Partial trace of vectorized operators](partial-trace-of-vectorized-operators.md)
 - [Block polar decomposition identities](block-polar-decomposition-identities.md)
 - [Fidelity of operator products](fidelity-of-operator-products.md)

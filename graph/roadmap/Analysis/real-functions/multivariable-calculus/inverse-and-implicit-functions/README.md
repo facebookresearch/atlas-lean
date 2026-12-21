@@ -14,3 +14,4 @@ The implicit function theorem and the second derivatives of an implicit function
 - [Implicitly defined functions of a parameter](implicit-solution/README.md)
 - [Block linear equations and implicit graphs](linear-implicit-graph/README.md)
 - [The circle as a graph: smoothness and Hölder modulus](semicircle-modulus/README.md)
+- [The implicit function as a local inverse in complementary coordinates](the-implicit-function-as-a-local-inverse-in-comp/README.md)
