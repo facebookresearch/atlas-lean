@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-factorization-and-model-generation/fibrant-zcomparison-iso.md"}], "id": "af_9f815c01e5886cf3b89de389", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.CofibrantGenerationData.Equivalence.fibrantZComparisonIso"}}]}

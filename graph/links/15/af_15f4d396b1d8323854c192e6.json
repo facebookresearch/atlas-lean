@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-pos-weights-le.md"}], "id": "af_15f4d396b1d8323854c192e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.BrouwerFixedPoint.exists_pos_weights_le"}}]}

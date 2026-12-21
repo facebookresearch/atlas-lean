@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/turing-instability-with-cross-diffusion/jacobian-matrix-keller-segel.md"}], "id": "af_596ca2e0236e30ab90b3e653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringCrossDiffusion.jacobianMatrix_kellerSegel"}}]}

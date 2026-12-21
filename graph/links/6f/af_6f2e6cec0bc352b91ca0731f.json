@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/strictly-dominant-strategies-and-nash-equilibriu/is-strictly-dominant.md"}], "id": "af_6f2e6cec0bc352b91ca0731f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DominantStrategy.IsStrictlyDominant"}}]}

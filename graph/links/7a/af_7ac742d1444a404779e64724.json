@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/maximal-currying/max-uncurry-app.md"}], "id": "af_7ac742d1444a404779e64724", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.maxUncurry_app"}}]}

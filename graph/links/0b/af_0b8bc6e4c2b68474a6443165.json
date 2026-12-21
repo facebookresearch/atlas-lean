@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/empirical-pos-iff.md"}], "id": "af_0b8bc6e4c2b68474a6443165", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.empirical_pos_iff"}}]}

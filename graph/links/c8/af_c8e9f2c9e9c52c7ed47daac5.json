@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/fisher-price-index/fisher-index.md"}], "id": "af_c8e9f2c9e9c52c7ed47daac5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.FisherIndex.fisherIndex"}}]}

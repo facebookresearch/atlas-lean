@@ -9,3 +9,4 @@ These pages cover scalar Riesz potentials on Euclidean space, estimates over fin
 - [Pointwise interpolation for Riesz potentials](pointwise-interpolation-for-riesz-potentials.md)
 - [Strong fractional integration for Riesz potentials](strong-fractional-integration-for-riesz-potentials.md)
 - [Weak endpoint bound for Riesz potentials](weak-endpoint-bound-for-riesz-potentials.md)
+- [Superlevel measure comparison for Riesz potentials](riesz-potential-superlevel-comparison.md)

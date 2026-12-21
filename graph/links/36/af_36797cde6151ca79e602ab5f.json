@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/growth-accounting/competitive-share-labour-eq-elasticity.md"}], "id": "af_36797cde6151ca79e602ab5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGrowthAccounting.competitiveShare_labour_eq_elasticity"}}]}

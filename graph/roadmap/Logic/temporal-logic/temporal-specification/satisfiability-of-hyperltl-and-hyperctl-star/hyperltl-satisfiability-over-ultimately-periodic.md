@@ -14,11 +14,15 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 
 ## Proof depends on
 
-None.
+
+- [Recurring tiling below the diagonal](recurring-tiling-below-diagonal.md)
+- [Transposition exchanges row and column recurrence in triangular tilings](transpose-recurring-triangle-tilings.md)
+- [Marked HyperLTL traces encode recurring triangular tilings](triangular-tilings-to-hyperltl.md)
+- [The Σ¹₁ upper bound for HyperLTL over ultimately periodic traces](periodic-hyperltl-sigma-1-1-upper-bound.md)
 
 ## Expansion
 
-The lower bound reduces from a variant of the recurring tiling problem that Harel showed $\Sigma^1_1$-complete: tile the part $\{(i, j) \in \mathbb N^2 \mid i \ge j\}$ of the quadrant below the diagonal so that a designated tile $\tau_0$ occurs in every row. The encoding is the one used for general satisfiability, with columns as traces and rows as time points, modified so that every time point after the column marker $x$ carries a special "null" tile (which makes each trace ultimately periodic), the matching constraints are checked only up to the marker, and for every trace there is a trace carrying $\tau_0$ at the time of its marker. Membership in $\Sigma^1_1$ follows as for general satisfiability, from the existence of countable models coded by functions on $\mathbb N$. A good expansion adds a page for the $\Sigma^1_1$-completeness of Harel's variant of the recurring tiling problem below the diagonal.
+The remaining tiling prerequisite is Harel’s $\Sigma^1_1$-completeness theorem for the above-diagonal problem with a designated tile in every column. Transposition transfers this result to the below-diagonal problem with the designated tile in every row, but Fortin et al. invoke Harel’s theorem without proving it. The marked-trace reduction allows the proposition alphabet to depend on the input tile set. A hardness claim over a single fixed alphabet requires a separate encoding and a specification of which fixed alphabets suffice.
 
 ## Sources
 

@@ -11,11 +11,11 @@ $$
 ## Proof depends on
 
 - [Carathéodory extension theorem](../../../../MeasureTheory/measures/carath-odory-s-extension-theorem/caratheodory-extension-theorem.md)
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Proof route
 
-Set $\mu(\lbrace 0\rbrace) = \lim_{s\downarrow 0}\psi(s)$. On $(0,1]$, $\psi$ is concave, continuous and nondecreasing, so its right derivative $\psi'_+$ is nonnegative, right-continuous and nonincreasing. Constructing the Borel measure of $-\psi'_+$ via the [Carathéodory extension theorem](../../../../MeasureTheory/measures/carath-odory-s-extension-theorem/caratheodory-extension-theorem.md) and weighting it by $\lambda$ (with an atom of mass $\psi'_+(1-)$ at $1$) yields a Borel probability measure $\mu$ on $[0,1]$ satisfying $\psi'_+(s) = \int_{(s,1]} \lambda^{-1}\,\mu(d\lambda)$ for $s\in(0,1)$. Applying [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) then recovers $\psi(s) - \psi(0+) = \int_0^s \psi'_+(t)\,dt = \int_{(0,1]} \min(s/\lambda, 1)\,\mu(d\lambda)$.
+Set $\mu(\lbrace 0\rbrace) = \lim_{s\downarrow 0}\psi(s)$. On $(0,1]$, $\psi$ is concave, continuous and nondecreasing, so its right derivative $\psi'_+$ is nonnegative, right-continuous and nonincreasing. Constructing the Borel measure of $-\psi'_+$ via the [Carathéodory extension theorem](../../../../MeasureTheory/measures/carath-odory-s-extension-theorem/caratheodory-extension-theorem.md) and weighting it by $\lambda$ (with an atom of mass $\psi'_+(1-)$ at $1$) yields a Borel probability measure $\mu$ on $[0,1]$ satisfying $\psi'_+(s) = \int_{(s,1]} \lambda^{-1}\,\mu(d\lambda)$ for $s\in(0,1)$. Applying [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) then recovers $\psi(s) - \psi(0+) = \int_0^s \psi'_+(t)\,dt = \int_{(0,1]} \min(s/\lambda, 1)\,\mu(d\lambda)$.
 
 ## Sources
 

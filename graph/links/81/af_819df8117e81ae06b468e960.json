@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/colinear-matchings-and-ordered-jaccard-index/scan-steps-le.md"}], "id": "af_819df8117e81ae06b468e960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.OrderedJaccard.scanSteps_le"}}]}

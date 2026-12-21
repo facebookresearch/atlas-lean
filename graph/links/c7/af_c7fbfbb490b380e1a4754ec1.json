@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/refined-ritz/quadratic-residual-apply.md"}], "id": "af_c7fbfbb490b380e1a4754ec1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.quadraticResidual_apply"}}]}

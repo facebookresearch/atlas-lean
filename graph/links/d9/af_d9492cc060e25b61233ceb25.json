@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/greedy-optimal-iff-exists-matroid.md"}], "id": "af_d9492cc060e25b61233ceb25", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.greedyOptimal_iff_exists_matroid"}}]}

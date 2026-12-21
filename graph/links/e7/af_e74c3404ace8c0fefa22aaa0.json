@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/lowlink-eq-self.md"}], "id": "af_e74c3404ace8c0fefa22aaa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedLowlink.LowlinkEqSelf"}}]}

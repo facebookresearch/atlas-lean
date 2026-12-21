@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/section-moment-first-yield-stress.md"}], "id": "af_4768e9e524fa92a451f99d17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.PlasticSection.sectionMoment_firstYieldStress"}}]}

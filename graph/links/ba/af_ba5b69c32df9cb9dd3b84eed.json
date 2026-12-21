@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/convex-on-logistic-nll.md"}], "id": "af_ba5b69c32df9cb9dd3b84eed", "object": [{"location": {"declaration": "Cslib.MachineLearning.LogisticSVM.convexOn_logisticNLL"}}]}

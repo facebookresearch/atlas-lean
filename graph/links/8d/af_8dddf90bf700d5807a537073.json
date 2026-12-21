@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/q-value-eq-of-monotone.md"}], "id": "af_8dddf90bf700d5807a537073", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.TwoGroupsTesting.qValue_eq_of_monotone"}}]}

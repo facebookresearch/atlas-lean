@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/two-user-discrete-memoryless-multiple-access-cha/average-error-eq-one-sub.md"}], "id": "af_b73a9b14defc14e67787e417", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.MACCode.averageError_eq_one_sub"}}]}

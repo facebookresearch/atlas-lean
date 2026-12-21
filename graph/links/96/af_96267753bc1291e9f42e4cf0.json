@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/depth-eq-depth-of-finite-of-is-local-hom.md"}], "id": "af_96267753bc1291e9f42e4cf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.depth_eq_depth_of_finite_of_isLocalHom"}}]}

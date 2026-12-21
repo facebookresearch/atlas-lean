@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/lorentz-transformations/is-lorentz-map-matrix-to-lin-iff-rows.md"}], "id": "af_5118c8b6c7eb1f794521b236", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.isLorentzMap_matrixToLin_iff_rows"}}]}

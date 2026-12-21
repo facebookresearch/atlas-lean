@@ -8,7 +8,8 @@ By monotonicity and submodularity, $V(o) - V(s) \le \sum_i [V(s + o_i) - V(s)] \
 
 ## Depends on
 
-- [Valid and basic utility games](valid-and-basic-utility-games.md)
+- [Valid utility games on available actions](valid-and-basic-utility-games.md)
+- [Monotone utility games](monotone-utility-games.md)
 - [Coarse correlated equilibrium](../../no-regret-dynamics/is-coarse-correlated-eq.md)
 
 ## Sources

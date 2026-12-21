@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/lambda-calculus-with-references/subst-rename.md"}], "id": "af_6b4b1a8dcbed84eb0c13df89", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.References.Term.subst_rename"}}]}

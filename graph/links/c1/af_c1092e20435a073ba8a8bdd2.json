@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/unitary-between/exists-unitary-mul-eq-of-isometry.md"}], "id": "af_c1092e20435a073ba8a8bdd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_unitary_mul_eq_of_isometry"}}]}

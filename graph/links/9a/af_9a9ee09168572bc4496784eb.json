@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/subnetwork-score-union.md"}], "id": "af_9a9ee09168572bc4496784eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.InteractionModuleScore.GeneTests.subnetworkScore_union"}}]}

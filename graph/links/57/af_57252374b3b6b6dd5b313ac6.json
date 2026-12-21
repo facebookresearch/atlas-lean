@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/partial-bridge/to-densely-defined-adjoint-to-partial.md"}], "id": "af_57252374b3b6b6dd5b313ac6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.RegularOperator.toDenselyDefinedAdjoint_toPartial"}}]}

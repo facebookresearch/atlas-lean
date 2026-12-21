@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-02/live-val.md"}], "id": "af_d4e73377c7a56af897821134", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.liveVal"}}]}

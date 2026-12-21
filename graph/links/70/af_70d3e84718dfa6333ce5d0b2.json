@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/unital-resource-algebras/exists-of-partial-comm-monoid.md"}], "id": "af_70d3e84718dfa6333ce5d0b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ResourceAlgebra.exists_of_partialCommMonoid"}}]}

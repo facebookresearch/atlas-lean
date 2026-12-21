@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/talmud-rule/pairwise-consistent.md"}], "id": "af_3f702330a98f335f12f2e60f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Bankruptcy.PairwiseConsistent"}}]}

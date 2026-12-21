@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/grounded-dc-load-flow-solve/grounded-angles.md"}], "id": "af_a9045bcdb4f039305f9ab5a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCFlowNetworkBridge.groundedAngles"}}]}

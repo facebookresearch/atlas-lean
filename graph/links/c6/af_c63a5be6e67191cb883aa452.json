@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/plus-log-le-2log-plus.md"}], "id": "af_c63a5be6e67191cb883aa452", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.plus_log_le_2log_plus"}}]}

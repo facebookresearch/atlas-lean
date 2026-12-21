@@ -30,7 +30,7 @@ Define the **strongly convex (overlapping) index set** $S_c \subseteq \{1, \dots
 - [Separability, quasi-separation, and strict overlap for binary data](linear-separability-and-strict-overlap.md)
 - [Albert–Anderson criterion for finite logistic-loss minimizers](logistic-loss-finite-minimizer-iff-overlap.md)
 - [Implicit bias of GD on separable logistic regression](../implicit-bias-of-gd-on-separable-logistic-regression.md)
-- [Sublinear rate of gradient descent for smooth convex functions](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-convex-sublinear-rate.md)
+- [Sublinear rate of gradient descent for smooth convex functions](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-convex-sublinear-rate.md)
 
 ## Sources
 

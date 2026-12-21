@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/is-embedding-sigma-map.md"}], "id": "af_be62a01345c4ff2861c3cbdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isEmbedding_sigmaMap"}}]}
