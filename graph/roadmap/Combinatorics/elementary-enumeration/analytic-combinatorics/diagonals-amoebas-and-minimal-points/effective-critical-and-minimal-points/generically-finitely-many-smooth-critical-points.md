@@ -13,7 +13,7 @@ Fix the number of variables $d \ge 1$, a total degree $m \ge 1$ and a direction 
 
 - [Generic smoothness of an affine hypersurface](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/affine-varieties-and-polynomial-maps/generic-properties-of-polynomials/generic-smoothness-of-an-affine-hypersurface.md)
 - [Generic nondegeneracy of smooth critical points](generic-nondegeneracy-of-smooth-critical-points.md)
-- [Finitely many nondegenerate smooth critical points](finitely-many-nondegenerate-smooth-critical-points.md)
+- [Finiteness of the nondegenerate smooth critical locus](finiteness-from-isolated-smooth-critical-points.md)
 
 ## Proof outline
 
