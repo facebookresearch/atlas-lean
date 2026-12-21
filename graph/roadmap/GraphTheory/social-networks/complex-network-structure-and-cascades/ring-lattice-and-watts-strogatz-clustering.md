@@ -28,22 +28,28 @@ Let $k \ge 1$ and $n > 3k$ be integers, and let $p \in [0, 1]$.
 
 ## Proof idea
 
-For $n > 3k$, two neighbors $v + a$ and $v + b$ ($-k \le a < b \le k$, $a, b \ne 0$) are adjacent in $C(n, 2k)$ if and only if $b - a \le k$, because $n - (b - a) \ge n - 2k > k$. Counting pairs gives $\binom{k}{2}$ with $a, b > 0$, $\binom{k}{2}$ with $a, b < 0$, and $\sum_{d=2}^k (d - 1) = \binom{k}{2}$ with $a < 0 < b$, totaling $\frac{3}{2} k(k - 1)$ edges among $\binom{2k}{2} = k(2k - 1)$ neighbor pairs. Under Watts–Strogatz rewiring, each original lattice triangle survives with probability $(1 - p)^3$, while triangles using at least one rewired edge contribute $O(1)$ total expectation. Each vertex retains its $k$ clockwise half-edges, retains $\mathrm{Bin}(k, 1 - p)$ counterclockwise edges, and receives $\mathrm{Bin}(kn - k, p/(n - O(1))) \approx \mathrm{Poi}(kp)$ incoming rewired edges, giving $\mathbb{E}[d_v] = 2k$ and $\operatorname{Var}(d_v) = kp(2 - p) + O(1/n)$, hence
+For $n > 3k$, two neighbors $v + a$ and $v + b$ ($-k \le a < b \le k$, $a, b \ne 0$) are adjacent in $C(n, 2k)$ if and only if $b - a \le k$, because $n - (b - a) \ge n - 2k > k$. Counting pairs gives $\binom{k}{2}$ with $a, b > 0$, $\binom{k}{2}$ with $a, b < 0$, and $\sum_{d=2}^k (d - 1) = \binom{k}{2}$ with $a < 0 < b$, totaling $\frac{3}{2} k(k - 1)$ edges among $\binom{2k}{2} = k(2k - 1)$ neighbor pairs. Under Watts–Strogatz rewiring, the three coins of an original lattice triangle all fail with probability $(1 - p)^3$, and then the triangle survives. This is sufficient but not necessary: an edge also stays when its coin succeeds and its source is already adjacent to every other vertex, which can happen for $n = 7$, $k = 2$ and $0 < p < 1$. Triangles using at least one rewired edge contribute $O(1)$ total expectation. Each vertex retains its $k$ clockwise half-edges. Incoming choices depend on the current graph, so the number of incoming edges of a fixed vertex is in general not binomial (at $p = 0$ it is the constant $k$), and its mean degree need not be $2k$. For a uniformly sampled vertex the mean degree is exactly $2k$, because rewiring conserves the number $kn$ of edges.
+
+The binomial and Poisson calculation is a heuristic: treat the counterclockwise edges kept as $\mathrm{Bin}(k, 1 - p)$ and the incoming rewired edges as an independent $\mathrm{Poi}(kp)$. This suggests $\operatorname{Var}(d_v) \approx kp(2 - p)$ and
 
 $$
-\mathbb{E}\!\left[\binom{d_v}{2}\right] = k(2k - 1) + \frac{1}{2} kp(2 - p) + O\!\left(\frac{1}{n}\right).
+\mathbb{E}\!\left[\binom{d_v}{2}\right] \approx k(2k - 1) + \frac{1}{2} kp(2 - p).
 $$
 
-The Newman–Watts formula follows identically from $d_v \approx 2k + \mathrm{Poi}(2kp)$.
+The Newman–Watts formula follows in the same way from $d_v \approx 2k + \mathrm{Poi}(2kp)$.
 
 ## Depends on
 
-- [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
+- [Ring lattice](../watts-strogatz-rewiring/ring-lattice.md)
+- [Watts–Strogatz graph law](watts-strogatz-small-world-model.md)
+- [Newman–Watts shortcut graph law](../watts-strogatz-rewiring/newman-watts.md)
 - [Local clustering coefficient](../local-clustering-coefficient.md)
 
 ## Proof depends on
 
-- [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
+- [Ring lattice](../watts-strogatz-rewiring/ring-lattice.md)
+- [Watts–Strogatz graph law](watts-strogatz-small-world-model.md)
+- [Newman–Watts shortcut graph law](../watts-strogatz-rewiring/newman-watts.md)
 - [Local clustering coefficient](../local-clustering-coefficient.md)
 
 ## Remarks
