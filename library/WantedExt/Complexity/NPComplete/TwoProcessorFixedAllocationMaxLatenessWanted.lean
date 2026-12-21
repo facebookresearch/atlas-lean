@@ -68,12 +68,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **TWO-PROCESSOR MULTIPROCESSOR-TASK SCHEDULING TO MINIMIZE MAXIMUM LATENESS (`P2|fixᵢ|L_max`)
-belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
-time. -/
-public theorem_wanted twoProcessorFixedAllocationMaxLateness_mem_NP :
-    twoProcessorFixedAllocationMaxLatenessDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to TWO-PROCESSOR MULTIPROCESSOR-TASK SCHEDULING TO MINIMIZE MAXIMUM LATENESS
 (`P2|fixᵢ|L_max`).** The reduction is polynomial-time and preserves the decision on every bit
 string.
