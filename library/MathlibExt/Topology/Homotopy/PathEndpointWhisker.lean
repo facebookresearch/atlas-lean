@@ -91,9 +91,8 @@ backwards on the left and forwards on the right. At time zero the original param
 path is unchanged. At time one the result is the usual left-associated concatenation.
 
 Source: Derived here from the path-space construction in A. Hatcher, *Algebraic Topology*, Cambridge
-University Press (2002), online edition, §4.3, pp. 406–407, in connection with Exercise 12 on p. 420
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+University Press (2002), §4.3, in connection with Exercise 12
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public def move (p l r : C(I, B)) (h₀ : p 0 = l 0) (h₁ : p 1 = r 0) (s : I) : C(I, B) :=
   let a := join (reverse p) l (by simpa [reverse] using h₀) s
   join (reverse a) r (by simpa [a, reverse, join_zero] using h₁) s
@@ -154,9 +153,8 @@ A path deforms to the result of transporting it along two endpoint tracks and ba
 their reverses. The two endpoints stay fixed throughout the deformation.
 
 Source: Derived here from the path-space construction in A. Hatcher, *Algebraic Topology*, Cambridge
-University Press (2002), online edition, §4.3, pp. 406–407, in connection with Exercise 12 on p. 420
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+University Press (2002), §4.3, in connection with Exercise 12
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public def roundTrip (p l r : C(I, B)) (h₀ : p 0 = l 0) (h₁ : p 1 = r 0) (s : I) : C(I, B) :=
   move (move p l r h₀ h₁ s) (back l s) (back r s)
     ((move_left ..).trans (back_start l s).symm) ((move_right ..).trans (back_start r s).symm) s

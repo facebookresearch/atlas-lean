@@ -98,9 +98,8 @@ Two points in the homotopy pullback of the two singleton maps to zero on the cir
 are joined precisely when their stored loops have equal integer winding.
 
 Source: Derived here from the path-space construction in A. Hatcher, *Algebraic Topology*, Cambridge
-University Press (2002), online edition, §4.3, pp. 406–407, in connection with Exercise 12 on p. 420
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+University Press (2002), §4.3, in connection with Exercise 12
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public theorem joined_iff (z v : F) : Joined z v ↔ winding z = winding v := by
   let e := pointPaths B 0 0
   change Joined z v ↔ wind (e z) = wind (e v); rw [wind_eq, ← joined_path]
@@ -112,9 +111,8 @@ track on the left and the constant homotopy on the right. The resulting map subt
 integer from the winding of every stored loop. Different integers give nonhomotopic maps.
 
 Source: Derived here to distinguish the choice of homotopy in A. Hatcher, *Algebraic Topology*,
-Cambridge University Press (2002), online edition, §4.3, Exercise 12, p. 420
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+Cambridge University Press (2002), §4.3, Exercise 12
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public theorem translate (k : ℤ) (z : F) :
     winding (transport (circleTrack k) (Homotopy.refl (mark).hom) z) = winding z - k := by
   let H := circleTrack k; let K := Homotopy.refl (mark).hom

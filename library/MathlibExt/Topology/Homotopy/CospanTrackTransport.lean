@@ -110,9 +110,8 @@ Changing both legs of a cospan by specified homotopies gives a continuous map be
 the compact-open homotopy pullbacks. Its two projections keep the original input points.
 
 Source: Derived here from the path-space construction in A. Hatcher, *Algebraic Topology*, Cambridge
-University Press (2002), online edition, §4.3, pp. 406–407, in connection with Exercise 12 on p. 420
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+University Press (2002), §4.3, in connection with Exercise 12
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public def transport : C(homotopyPullback f g, homotopyPullback f' g') :=
   (pack f' g' (L f g).hom (R f g).hom (pathFamily H K) (family_left H K) (family_right H K)).hom
 
@@ -125,9 +124,8 @@ The new stored path is exactly the reverse left track followed by the old stored
 then the forward right track, using left-associated parametrized concatenation.
 
 Source: Derived here from the path-space construction in A. Hatcher, *Algebraic Topology*, Cambridge
-University Press (2002), online edition, §4.3, pp. 406–407, in connection with Exercise 12 on p. 420
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+University Press (2002), §4.3, in connection with Exercise 12
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public theorem path (z) : (stored f' g' (transport H K z)).toContinuousMap =
     (((H.evalAt (L f g z)).symm.trans (stored f g z)).trans (K.evalAt (R f g z))).toContinuousMap :=
   (pack_path ..).trans (move_full (stored f g z) (H.evalAt (L f g z)) (K.evalAt (R f g z)))
@@ -185,9 +183,8 @@ unchanged. Transport along the reversed homotopies is an inverse up to homotopie
 both points unchanged at every time. No fibration assumption on either leg is needed.
 
 Source: Derived here from the mapping-path construction in A. Hatcher, *Algebraic Topology*,
-Cambridge University Press (2002), online edition, §4.3, pp. 406–407, in connection with Exercise 12
-on p. 420 ([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online
-edition's date could not be verified. -/
+Cambridge University Press (2002), §4.3, in connection with Exercise 12
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public theorem inverse_over :
     ((transport H.symm K.symm).comp (transport H K)).HomotopicWith (.id _) (fun a ↦ ∀ z,
       L f g (a z) = L f g z ∧ R f g (a z) = R f g z) ∧
@@ -208,9 +205,8 @@ equivalent. The forward and inverse maps keep the endpoint exactly, and both inv
 keep it at every time.
 
 Source: Posed as an exercise in A. Hatcher, *Algebraic Topology*, Cambridge University Press (2002),
-online edition, §4.3, Exercise 12, p. 420; p. 407 defines the mapping-path fibration
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+§4.3, Exercise 12; the same section defines the mapping-path fibration
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified). -/
 public theorem mapping_path {X B : TopCat.{u}} {f g : X ⟶ B} (h : f.hom.Homotopy g.hom) :
     ∃ (F : C(homotopyPullback f (𝟙 B), homotopyPullback g (𝟙 B)))
       (G : C(homotopyPullback g (𝟙 B), homotopyPullback f (𝟙 B))),
@@ -227,9 +223,8 @@ For the maps from singleton spaces selecting two points of a space, the stored p
 homeomorphism from their homotopy pullback to the ordinary compact-open path space between them.
 
 Source: Derived from the mapping-path model in A. Hatcher, *Algebraic Topology*, Cambridge
-University Press (2002), online edition, §4.3, p. 407
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read; unverified); the online edition's
-date could not be verified. -/
+University Press (2002), §4.3 ([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (not read;
+unverified). -/
 public def pointPaths (B : TopCat.{u}) (x y : B) :
     homotopyPullback (TopCat.const x : TopCat.of PUnit ⟶ B)
       (TopCat.const y : TopCat.of PUnit ⟶ B) ≃ₜ Path x y := by
