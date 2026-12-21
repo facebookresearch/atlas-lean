@@ -14,3 +14,4 @@ Lebesgue measure on the real line and Euclidean space: the characterisations of 
 - [Null Set Translate Overlap](ae-measure-inter-preimage-sub-eq-zero.md)
 - [Finite covers of compact null sets by small balls and cubes](compact-null-cover/README.md)
 - [Optimal covers of rectangles by equal open cubes](open-cube-cover-count/README.md)
+- [Area of an open disk in the complex plane](area-of-an-open-disk-in-the-complex-plane.md)
