@@ -62,7 +62,7 @@ namespace MathlibExt.Probability.ExponentialGreedyMatchingCost
 
 private def iid (I : Type*) [Fintype I] := Measure.pi (fun _ : I ↦ expMeasure 1)
 
-private instance (I : Type*) [Fintype I] : IsProbabilityMeasure (iid I) := by
+private instance iidProb (I : Type*) [Fintype I] : IsProbabilityMeasure (iid I) := by
   have := isProbabilityMeasure_expMeasure (by norm_num : (0 : ℝ) < 1)
   unfold iid
   infer_instance
@@ -502,7 +502,7 @@ private lemma rp (p) : ∀ m i, 0 < R p m i
 
 private def GapsLaw (p m : ℕ) := Measure.pi (fun i ↦ expMeasure (R p m i))
 
-private instance (p m : ℕ) : IsProbabilityMeasure (GapsLaw p m) := by
+private instance gapsLawProb (p m : ℕ) : IsProbabilityMeasure (GapsLaw p m) := by
   have (i : Fin m) : IsProbabilityMeasure (expMeasure (R p m i)) :=
       isProbabilityMeasure_expMeasure (rp p m i)
   unfold GapsLaw
@@ -822,7 +822,7 @@ private lemma rate_eq (p : ℕ) (hp : p ≤ 1) : ∀ m (i : Fin m), R p m i = co
 
 private def terms (p m : ℕ) := Measure.pi (fun i ↦ expMeasure (lam p m i))
 
-private instance (p m : ℕ) : IsProbabilityMeasure (terms p m) := by
+private instance termsProb (p m : ℕ) : IsProbabilityMeasure (terms p m) := by
   have (i : Fin m) : IsProbabilityMeasure (expMeasure (lam p m i)) :=
       isProbabilityMeasure_expMeasure (lpos ..)
   unfold terms
