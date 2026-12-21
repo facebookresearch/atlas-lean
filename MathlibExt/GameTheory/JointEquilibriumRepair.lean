@@ -25,8 +25,11 @@ deviations for the player. A repair in radius $r$ changes every payoff by at mos
 absolute value and satisfies all required comparisons. Other comparisons are unrestricted.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, gives the unilateral
-inequalities. The simultaneous table-repair problem and uniform radius are defined here. -/
+authors' 13 December 2016 edition, Definition 4.3.4, p. 83, gives the unilateral inequalities, which
+motivate the model. A repair is an isotonic function within uniform distance $r$; Q. F. Stout,
+*Weighted L∞ isotonic regression*, J. Comput. System Sci. 91 (2018) 69–81, §3, p. 72, studies such
+functions for weighted data on a directed acyclic graph, and the definition here is the unit-weight
+case for an arbitrary relation $E$. -/
 def Repair {X : Type*} (E : X → X → Prop) (u v : X → ℝ) (r : ℝ) :=
   (∀ i, |v i - u i| ≤ r) ∧ ∀ i j, E i j → v j ≤ v i
 
@@ -38,8 +41,11 @@ This includes entries on directed cycles; checking only the original edges does 
 The construction applies independently to each player's payoff table.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares equilibrium
-and deviation payoffs. The exact uniform repair test and least repair are proved here. -/
+authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares equilibrium and deviation
+payoffs, which motivates the model. Q. F. Stout, *Weighted L∞ isotonic regression*, J. Comput.
+System Sci. 91 (2018) 69–81, §3, p. 72, gives this feasibility test and least isotonic function for
+weighted data on a directed acyclic graph; the statement here is the unit-weight case for an
+arbitrary relation $E$ on a finite type. -/
 theorem feasible_iff {X : Type*} [Finite X] (E : X → X → Prop) (u : X → ℝ) (r : ℝ)
     : (∃ v, Repair E u v r) ↔ ∀ i j, Relation.ReflTransGen E i j → u j - u i ≤ 2 * r := by
   classical
@@ -70,8 +76,11 @@ value $u_{k_i}-r$ is a repair and no other feasible repair is lower at any verte
 particular two maximizer choices give the same corrected value.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, tests single deviations.
-The extremal corrected payoff envelope for several such comparisons is proved here. -/
+authors' 13 December 2016 edition, Definition 4.3.4, p. 83, tests single deviations, which motivates
+the model. Q. F. Stout, *Weighted L∞ isotonic regression*, J. Comput. System Sci. 91 (2018) 69–81,
+§3, p. 72, gives this feasibility test and least isotonic function for weighted data on a directed
+acyclic graph; the statement here is the unit-weight case for an arbitrary relation $E$; no
+finiteness is needed. -/
 theorem least_table {X : Type*} (E : X → X → Prop) (u : X → ℝ) (r : ℝ) (k : X → X)
     (hit : ∀ i, Relation.ReflTransGen E i (k i))
     (top : ∀ i j, Relation.ReflTransGen E i j → u j ≤ u (k i))
