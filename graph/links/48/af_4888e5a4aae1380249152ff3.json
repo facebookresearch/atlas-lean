@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/ergodic-theorem-for-complex-balanced-reaction-ne/cycle-reward.md"}], "id": "af_4888e5a4aae1380249152ff3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNErgodicity.cycleReward"}}]}

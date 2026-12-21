@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/continued-fractions-of-laurent-series/laurent-conv-one.md"}], "id": "af_77f95ed82139ff848715330a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.laurentConv_one"}}]}

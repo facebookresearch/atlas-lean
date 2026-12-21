@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/fin-succ-equiv-polynomial-at-infinity.md"}], "id": "af_ccf980288c1cd1d3eb5be83e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.finSuccEquiv_polynomialAtInfinity"}}]}

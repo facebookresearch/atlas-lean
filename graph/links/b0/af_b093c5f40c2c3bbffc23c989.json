@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/uniform-distribution-of-recurrences-modulo-m/recurrence-period-mod.md"}], "id": "af_b093c5f40c2c3bbffc23c989", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.recurrencePeriodMod"}}]}

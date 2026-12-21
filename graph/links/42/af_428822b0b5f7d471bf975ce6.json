@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoid/finite-syntactic-monoid-of-finite-dfa.md"}], "id": "af_428822b0b5f7d471bf975ce6", "object": [{"location": {"declaration": "Cslib.Language.finite_syntacticMonoid_of_finite_dfa"}}]}

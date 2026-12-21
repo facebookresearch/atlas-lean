@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/is-trace-class-of-trace-mass-lt-top.md"}], "id": "af_325c2a4396271f130eb33d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.isTraceClass_of_traceMass_lt_top"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/kimura-two-parameter-model/sum-kimura-prob.md"}], "id": "af_8eaa35a7e50a294a7a2b1b79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.SubstitutionModels.sum_kimuraProb"}}]}

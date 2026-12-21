@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/length-le-three-of-mem-chain-tail.md"}], "id": "af_7857bada9e1046febae524a9", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.length_le_three_of_mem_chainTail"}}]}

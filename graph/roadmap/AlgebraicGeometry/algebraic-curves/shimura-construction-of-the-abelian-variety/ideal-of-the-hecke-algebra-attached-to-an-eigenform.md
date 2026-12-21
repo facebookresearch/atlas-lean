@@ -25,6 +25,10 @@ $\mathfrak{U}$ with the kernel of $\rho$ is the argument behind both.
 
 - [Decomposition of the Hecke algebra of the modular Jacobian](decomposition-of-the-hecke-algebra.md)
 - [Homomorphism of the Hecke algebra onto the field of an eigenform](homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md)
+- [A finite-dimensional algebra over a field is Artinian](../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/finite-dimensional-algebra-artinian.md), for the finite-dimensional algebra $\mathfrak{T}$
+- [The Jacobson radical of an Artinian ring is nilpotent](../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-jacobson-radical-nilpotent.md), for the vanishing of $\rho$ on $\mathfrak{R}$, a nilpotent ideal of the finite-dimensional algebra $\mathfrak{T}$
+- [Surjections from a finite product of fields are coordinate restrictions up to isomorphism](../../../RingTheory/ideals-and-constructions/products-of-rings-and-fields/exists-alg-equiv-restrict.md), for the fact that a homomorphism of a finite product of fields onto a field vanishes on all factors but one and is an isomorphism on that one, applied to $\rho$ on $\mathfrak{S}$
+- [Kernel membership in a finite product of fields is componentwise](../../../RingTheory/ideals-and-constructions/products-of-rings-and-fields/mem-ker-iff.md), for the kernel of $\rho$ on $\mathfrak{S}$
 
 ## Expansion
 

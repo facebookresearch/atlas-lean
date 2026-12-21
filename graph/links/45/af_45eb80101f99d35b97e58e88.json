@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/the-differential-of-k-hler-one-forms/coefficient.md"}], "id": "af_45eb80101f99d35b97e58e88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.DeRham.coefficient"}}]}

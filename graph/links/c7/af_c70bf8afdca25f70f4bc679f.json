@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/list-operations/ordered-insert-eq-of-mem.md"}], "id": "af_c70bf8afdca25f70f4bc679f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.orderedInsert_eq_of_mem"}}]}

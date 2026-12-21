@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/eilenberg-steenrod/forget-data.md"}], "id": "af_e393c09c1f2fe136bc875dd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.GeneralizedCohomologyTheory.forgetData"}}]}

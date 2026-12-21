@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/pending-stack-power-invariants/virtual-boundary-powers.md"}], "id": "af_fc62a967301d011b6b6caf4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ReadyToPush.virtual_boundary_powers"}}]}

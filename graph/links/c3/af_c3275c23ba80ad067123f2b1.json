@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/energy-source-removal-steady-slab-heated-cylinde/coolant-outlet-temp-le-of-le-mdot.md"}], "id": "af_c3275c23ba80ad067123f2b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.coolantOutletTemp_le_of_le_mdot"}}]}

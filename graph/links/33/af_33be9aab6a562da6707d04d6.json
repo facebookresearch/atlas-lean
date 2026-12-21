@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/trapezoidal-map-foundations/free-region.md"}], "id": "af_33be9aab6a562da6707d04d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.freeRegion"}}]}

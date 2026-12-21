@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/mates-base-change-and-beck-chevalley/leibniz-mate/leibniz-mate-arrow-hom-equiv.md"}], "id": "af_0e7a323267c841062fa64cfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.leibnizMateArrowHomEquiv"}}]}

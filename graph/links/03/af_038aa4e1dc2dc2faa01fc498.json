@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/exploration-trees-are-finite.md"}], "id": "af_038aa4e1dc2dc2faa01fc498", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.IsExplorationTree.finite"}}]}

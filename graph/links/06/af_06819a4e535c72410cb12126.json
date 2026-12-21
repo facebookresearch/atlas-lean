@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerance-and-threshold/first-lt-last.md"}], "id": "af_06819a4e535c72410cb12126", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.CircuitLocations.first_lt_last"}}]}

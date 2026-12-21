@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/rprog-run.md"}], "id": "af_a21806244a027c790676da78", "object": [{"location": {"declaration": "Cslib.Complexity.Host.rprog_run"}}]}

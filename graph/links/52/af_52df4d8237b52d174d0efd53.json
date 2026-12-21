@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/far-dart-contour/fdc-far-exit-darts-same-orbit.md"}], "id": "af_52df4d8237b52d174d0efd53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fdc_farExitDartsSameOrbit"}}]}

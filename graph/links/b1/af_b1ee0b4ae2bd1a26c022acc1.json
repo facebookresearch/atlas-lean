@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/set-multiplicity.md"}], "id": "af_b1ee0b4ae2bd1a26c022acc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.setMultiplicity"}}]}

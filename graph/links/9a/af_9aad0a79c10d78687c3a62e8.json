@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/vanishes-above-2.md"}], "id": "af_9aad0a79c10d78687c3a62e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.IsZeroFamily.vanishesAbove"}}]}

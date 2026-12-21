@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/eval-bool.md"}], "id": "af_192044c7451f2ae6084844ee", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.evalBool"}}]}

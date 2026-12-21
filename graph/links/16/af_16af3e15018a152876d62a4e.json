@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/delsarte-linear-programming-bounds/orthogonality-of-krawtchouk-polynomials.md"}], "id": "af_16af3e15018a152876d62a4e", "object": [{"location": {"declaration": "MathlibExt.InformationTheory.sum_choose_mul_eval_binaryKrawtchouk_mul"}}]}

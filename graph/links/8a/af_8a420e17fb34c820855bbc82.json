@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/fubini-nat-iso-inv-naturality.md"}], "id": "af_8a420e17fb34c820855bbc82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.fubiniNatIso_inv_naturality"}}]}

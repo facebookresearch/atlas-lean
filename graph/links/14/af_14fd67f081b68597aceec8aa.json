@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-michaelis-menten-elimination/not-is-solution-const-of-le.md"}], "id": "af_14fd67f081b68597aceec8aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.not_isSolution_const_of_le"}}]}

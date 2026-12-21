@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/transfinite-union/strict-prefix-transfinite.md"}], "id": "af_d52d87de4373b20ae5d355a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.strictPrefixTransfinite"}}]}

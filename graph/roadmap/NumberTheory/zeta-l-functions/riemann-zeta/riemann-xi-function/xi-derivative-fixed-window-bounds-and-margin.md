@@ -19,7 +19,7 @@ For each profile some $\lambda\in[1/2,1)$ has both unrounded coefficients strict
 
 - [Zeros of the xi derivative lie in the open critical strip](zeros-of-the-xi-derivative-in-the-open-critical-strip.md)
 - [Dyadic and local counts for the xi derivative](xi-derivative-riemann-von-mangoldt.md)
-- [Rank–trace estimates for extracting distinct and simple zeros](../zeros-of-the-riemann-zeta-function/zero-window-rank-trace-certificates.md)
+- [Rank–trace estimates for extracting distinct and simple zeros](../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zero-window-rank-trace-certificates.md)
 
 ## Expansion
 

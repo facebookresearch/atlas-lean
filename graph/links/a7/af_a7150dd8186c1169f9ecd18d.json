@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/hover-induced-velocity-eq.md"}], "id": "af_a7150dd8186c1169f9ecd18d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.hover_inducedVelocity_eq"}}]}

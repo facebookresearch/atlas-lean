@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/fourier-coefficients-degree-and-correlation-immunity/fourier-degree-on-the-boolean-cube/fourier-support-degree.md"}], "id": "af_b80bbaa0cf64e1a87763ad39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.fourierSupportDegree"}}]}

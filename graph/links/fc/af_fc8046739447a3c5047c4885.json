@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/randomized-rounding-for-max-sat/lp-clause-bound.md"}], "id": "af_fc8046739447a3c5047c4885", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.MaxSat.lpClauseBound"}}]}

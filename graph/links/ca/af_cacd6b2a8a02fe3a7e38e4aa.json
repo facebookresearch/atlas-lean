@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-04/add-b.md"}], "id": "af_cacd6b2a8a02fe3a7e38e4aa", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.SSVerify.addB"}}]}

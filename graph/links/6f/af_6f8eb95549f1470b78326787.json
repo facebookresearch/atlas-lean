@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/even-except.md"}], "id": "af_6f8eb95549f1470b78326787", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.EvenExcept"}}]}

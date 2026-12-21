@@ -27,12 +27,12 @@ The Pythagorean identity then yields part 3, with equality if and only if $P_N\d
 
 ## Depends on
 
-- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 - [Body Jacobian and the space-body Jacobian relation](body-jacobian-and-space-body-relation.md)
 
 ## Proof depends on
 
-- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 - [Body Jacobian and the space-body Jacobian relation](body-jacobian-and-space-body-relation.md)
 
 ## Sources

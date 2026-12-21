@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty-source.md"}], "id": "af_8bbe3a893e9eb7471d2bbee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RiemannSphere.chartInfty_source"}}]}

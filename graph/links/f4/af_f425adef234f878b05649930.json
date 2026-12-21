@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/has-deriv-at-hilbert-antideriv.md"}], "id": "af_f425adef234f878b05649930", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.hasDerivAt_hilbertAntideriv"}}]}

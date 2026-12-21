@@ -1,3 +1,5 @@
-# Lorentz Reflection involutive
+# Module reflections are involutions
 
-The Lorentz reflection in a non-null vector is an involution.
+Let $R$ be a commutative ring, let $M$ be an $R$-module, let $x \in M$, and let $f : M \to R$ be an $R$-linear functional satisfying $f(x) = 2$. Then the reflection $r : M \to M$ defined by $r(y) = y - f(y) x$ is an involution: for every $y \in M$,
+
+$$r(r(y)) = y.$$

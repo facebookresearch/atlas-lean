@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/hall-algebras/hall-laurent-completion/hall-series.md"}], "id": "af_9f5d3d94825f5a921d8aec14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HallLaurentCompletion.HallSeries"}}]}

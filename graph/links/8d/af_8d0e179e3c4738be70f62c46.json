@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/outer-scalar-actions-on-balanced-tensor-functors/functor.md"}], "id": "af_8d0e179e3c4738be70f62c46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensor.Left.functor"}}]}

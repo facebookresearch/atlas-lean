@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/clifford-group/eval-clifford-circuit-cnot-apply.md"}], "id": "af_e578ac4a2f1299b7180b6263", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.evalCliffordCircuit_cnot_apply"}}]}

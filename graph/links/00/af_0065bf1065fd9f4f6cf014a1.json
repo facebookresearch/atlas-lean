@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/monotone-on-cap-curve-sub-id.md"}], "id": "af_0065bf1065fd9f4f6cf014a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.monotoneOn_capCurve_sub_id"}}]}

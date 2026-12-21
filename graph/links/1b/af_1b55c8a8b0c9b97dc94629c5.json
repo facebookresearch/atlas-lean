@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/update-mem-feasible-of-route-empty.md"}], "id": "af_1b55c8a8b0c9b97dc94629c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.RateNetwork.update_mem_feasible_of_route_empty"}}]}
