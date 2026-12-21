@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/first-order-affine-recurrences/eq-fixed-point-add.md"}], "id": "af_36c6e195749af2d09ec410cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AffineRecurrence.IsAffineRecurrence.eq_fixedPoint_add"}}]}

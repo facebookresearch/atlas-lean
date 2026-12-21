@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/split-conformal-prediction/coe-le-order-statistic-iff.md"}], "id": "af_b15e706f2d1dd85d44bc6c17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SplitConformal.coe_le_orderStatistic_iff"}}]}

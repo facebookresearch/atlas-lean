@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/categorical-coefficient-limits/is-categorical-equivalence.md"}], "id": "af_d3b85608adacf081dc86726e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CategoricalCoefficientLimits.IsCategoricalEquivalence"}}]}

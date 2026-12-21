@@ -4,7 +4,7 @@ Let $f:\mathbb{R}_{\ge0}\to\mathbb{R}$ be increasing on $\mathbb{R}_{\ge1}$ and 
 
 ## Remarks
 
-The source's claims beyond the statement above. Fischer, Hamann and Wicke, Proposition 3.32 (p. 42): "Let $T^{star}_n$ be the star tree on $n$ leaves, and let $f$ be a (strictly) increasing function. Then, $T^{star}_n$ is the (unique) tree minimizing the leaf depth metaconcept $\Phi^{\Delta}_f$ on $\mathcal{T}^\ast_n$." Proposition 3.33, part 3 (p. 43): "Let $f$ be any increasing function. Then, the minimum value of the leaf depth metaconcept on $\mathcal{T}^\ast_n$ is $n \cdot f(1)$."
+The source's claims beyond the statement above. Fischer, Hamann and Wicke, Proposition 3.32 (p. 42): for $T^{star}_n$ the star tree on $n$ leaves and $f$ a (strictly) increasing function, $T^{star}_n$ is the (unique) minimizer on $\mathcal{T}^\ast_n$ of the leaf depth metaconcept $\Phi^{\Delta}_f$. Proposition 3.33, part 3 (p. 43): for every increasing function $f$, the leaf depth metaconcept attains on $\mathcal{T}^\ast_n$ the minimum value $n \cdot f(1)$.
 
 ## Sources
 

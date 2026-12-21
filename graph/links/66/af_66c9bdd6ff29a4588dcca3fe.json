@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/three-qubit-bit-flip-code-basis-label-correction/flip-at.md"}], "id": "af_66c9bdd6ff29a4588dcca3fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.BitFlipCode.flipAt"}}]}

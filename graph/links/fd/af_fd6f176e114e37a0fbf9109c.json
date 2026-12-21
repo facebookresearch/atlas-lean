@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-flow-navier-stokes-premi.md"}], "id": "af_fd6f176e114e37a0fbf9109c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipePoiseuilleFlow_navierStokes_premises"}}]}

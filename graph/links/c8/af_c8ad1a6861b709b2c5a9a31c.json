@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/superexponential-tightness-and-product-ldps/satisfies-ldp-prod.md"}], "id": "af_c8ad1a6861b709b2c5a9a31c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LDPProduct.satisfiesLDP_prod"}}]}

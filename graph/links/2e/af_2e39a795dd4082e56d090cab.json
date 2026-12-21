@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/banded-score-eq-nw-score-of-neg-le.md"}], "id": "af_2e39a795dd4082e56d090cab", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.bandedScore_eq_nwScore_of_neg_le"}}]}

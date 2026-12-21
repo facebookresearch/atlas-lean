@@ -4,11 +4,11 @@ Consider [PRSPDL](../pdl-with-parallel-composition-prspdl.md) with the set $\mat
 
 ## Remarks
 
-The source states: "Theorem 3.10 The variable-free fragment of PRSPDL over $\ast$-separated models is undecidable." (p. 10). A logic is its set of valid formulas: "Formally, by IPDL, we mean the set of all valid formulas in this language." (p. 4), and "by a variable-free fragment we mean the subset of the logic containing only variable-free formulas—i.e., formulas not containing any propositional variables." (p. 5). The source states the theorem right after Theorem 3.9 and cites the undecidability of PRSPDL from its reference [2], Balbiani and Tinchev's paper: "PDL with parallel composition, which has an undecidable satisfiability problem [2]" (p. 3).
+Theorem 3.10 of the source (p. 10): over $\ast$-separated models, the variable-free fragment of PRSPDL is undecidable. For the source a logic in this language is its set of valid formulas (p. 4), and a variable-free fragment keeps only the formulas of the logic in which no propositional variable occurs (p. 5). The theorem comes right after Theorem 3.9, and the source credits the undecidability of satisfiability for PDL with parallel composition to its reference [2], Balbiani and Tinchev's paper (p. 3).
 
-The source describes the models of PRSPDL with no condition on $\ast$, and then writes: "The models thus defined are referred to in [2] as “$\ast$-separated.” The authors of [2] consider a number of logics in the same language, which differ in the conditions placed on the function $\ast$ in their semantics. For our purposes, it suffices to consider only one of the logics from [2],—the rest can be dealt with in a similar way." (p. 5). Balbiani and Tinchev's $\ast$-separated frames satisfy the condition the page assumes (Balbiani and Tinchev, p. 19), and their hardness result, which the page's proof prerequisites include, is proved for classes of such frames (Balbiani and Tinchev, p. 28).
+The source describes the models of PRSPDL with no condition on $\ast$, and then says (p. 5) that [2] calls such models $\ast$-separated, that [2] studies several logics in this language that differ in the constraints on $\ast$, and that one of them suffices for its purposes, the others being treatable in a similar way. Balbiani and Tinchev's $\ast$-separated frames satisfy the condition the page assumes (Balbiani and Tinchev, p. 19), and their hardness result, which the page's proof prerequisites include, is proved for classes of such frames (Balbiani and Tinchev, p. 28).
 
-The source introduces "a countable set $\mathit{Var} = \{p_1, p_2, \dots\}$ of propositional variables" and "a countable set $\mathit{AP} = \{a_1, a_2, \dots\}$ of atomic program terms" (p. 3). Balbiani and Tinchev's syntax of PRSPDL takes both sets countably infinite: "where $a$ ranges over a countably infinite set of program variables and $p$ ranges over a countably infinite set of propositional variables." (Balbiani and Tinchev, p. 18).
+The source introduces a countable set $\mathit{Var} = \{p_1, p_2, \dots\}$ of propositional variables and a countable set $\mathit{AP} = \{a_1, a_2, \dots\}$ of atomic program terms (p. 3). Balbiani and Tinchev's syntax of PRSPDL takes both sets countably infinite, program variables and propositional variables alike (Balbiani and Tinchev, p. 18).
 
 ## Depends on
 
@@ -20,7 +20,7 @@ The source introduces "a countable set $\mathit{Var} = \{p_1, p_2, \dots\}$ of p
 ## Proof depends on
 
 - [Validity of storing-free PRSPDL formulas over ∗-separated models is Π¹₁-hard](storing-free-prspdl-validity-is-pi-1-1-hard.md)
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

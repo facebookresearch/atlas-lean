@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md"}], "id": "af_3536ebba2f14fd046b0dae93", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.TimeBoundedBy"}}]}

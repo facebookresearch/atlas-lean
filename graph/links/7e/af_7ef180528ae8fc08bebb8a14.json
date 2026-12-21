@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/mem-suffix-closure-iff.md"}], "id": "af_7ef180528ae8fc08bebb8a14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.mem_suffixClosure_iff"}}]}

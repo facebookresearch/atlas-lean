@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/consistency-of-the-gtr-maximum-likelihood-estima/sum-gtr-law.md"}], "id": "af_3899c777e79bf85619bdf210", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRMLE.sum_gtrLaw"}}]}

@@ -10,8 +10,8 @@ polynomials of degree at most $r$ over $\mathbb{F}_2$. It is a linear code of le
 
 ## Related topics
 
-- [Local decoding of the Hadamard code](hadamard-code-local-decoding.md): the Hadamard code is the homogeneous part of $\mathrm{RM}_2(1, m)$.
-- [Hamming bound](bounds-on-code-size/hamming-sphere-packing-bound.md)
+- [Local decoding of the Hadamard code](local-testing-and-decoding/hadamard-code-local-decoding.md): the Hadamard code is the homogeneous part of $\mathrm{RM}_2(1, m)$.
+- [Hamming bound](hamming-space-bounds/bounds-on-code-size/hamming-sphere-packing-bound.md)
 
 ## Sources
 

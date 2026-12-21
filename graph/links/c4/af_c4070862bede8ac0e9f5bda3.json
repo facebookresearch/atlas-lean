@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/two-mul-sixteen-pow-lt-central-binom-sq.md"}], "id": "af_c4070862bede8ac0e9f5bda3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.two_mul_sixteen_pow_lt_centralBinom_sq_mul_pi_and_lt"}}]}

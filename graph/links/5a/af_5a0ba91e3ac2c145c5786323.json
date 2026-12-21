@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/split-conformal-prediction/order-statistic-eq-coe-iff.md"}], "id": "af_5a0ba91e3ac2c145c5786323", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SplitConformal.orderStatistic_eq_coe_iff"}}]}

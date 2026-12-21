@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/payoff-vector-mem-feasible-payoffs.md"}], "id": "af_671880c4de82fadebc181914", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.payoffVector_mem_feasiblePayoffs"}}]}

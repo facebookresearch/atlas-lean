@@ -8,13 +8,9 @@ Let $G$ be a reaction network with species $x \in \mathbb{R}^s_{\ge 0}$, stoichi
 
 The source's claims beyond the statement above.
 
-Gross, Harrington, Meshkat and Shiu, Section 5.2, Remark 5.4: "We can not remove ‘nondegenerately’ from the statement of Proposition 5.3. This fact was illustrated by Joshi and Shiu (2017) via the network $G = \{0 \leftarrow A \to 2A\}$. Its only reactant, $A$, is monomolecular. If the two rate constants are equal, then every positive value of $x_A$ is a degenerate steady state. When the two rate constants differ, then the resulting system admits no positive steady states. Thus, $G$ is multistationary, but only degenerately so."
+Gross, Harrington, Meshkat and Shiu, Section 5.2, Remark 5.4.
 
-Gross, Harrington, Meshkat and Shiu, Section 5.3, Example 5.5: "(Having a multistable subnetwork does *not* imply multistability.) The following network is multistable (Joshi 2013):"
-
-$$0 \leftrightarrow A \quad 2A \leftrightarrow 3A.$$
-
-"However, adding the reaction $A \to B$ to the network yields a network with no positive steady states (for any choice of rate constants). Indeed, the concentration of $B$ goes to $\infty$."
+Gross, Harrington, Meshkat and Shiu, Section 5.3, Example 5.5.
 
 ## Sources
 

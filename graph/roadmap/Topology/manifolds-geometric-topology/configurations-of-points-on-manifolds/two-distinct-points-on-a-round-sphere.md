@@ -19,8 +19,8 @@ Two distinct points on a round sphere determine an oriented chord. Its direction
 
 ## Proof depends on
 
-- [Velocities tangent to a level set](../../../Analysis/real-functions/multivariable-calculus/tangent-spaces-of-level-sets/level-set-tangent-vel-of-curve.md), for the inclusion of tangent velocities in the kernel.
-- [Realisation of kernel vectors as velocities](../../../Analysis/real-functions/multivariable-calculus/tangent-spaces-of-level-sets/level-set-curve-of-tangent-vel.md), for the reverse inclusion at the regular level one of squared norm.
+- [Velocities tangent to a level set](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/tangent-spaces-of-level-sets/level-set-tangent-vel-of-curve.md), for the inclusion of tangent velocities in the kernel.
+- [Realisation of kernel vectors as velocities](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/tangent-spaces-of-level-sets/level-set-curve-of-tangent-vel.md), for the reverse inclusion at the regular level one of squared norm.
 - [Dimension of an orthogonal complement](../../../Analysis/hilbert-spaces/orthogonal-complement-dimension.md), applied to the chord line.
 - [Continuity by descent along a quotient map](../../topological-spaces/inducing-maps-embeddings-and-quotient-maps/quotient-map-universal-property.md), for passing the pair map and its inverse to the quotient.
 - [Product of a quotient map with the identity on a locally compact space](../../not-yet-classified/quotient-product/prod-map-left.md), for descending the equivariant homotopy with the interval parameter.

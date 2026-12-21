@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-tensor-right/tensor-hom-equiv-naturality-left-symm.md"}], "id": "af_71cb2807e3b8f279cd6fc535", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensorRight.tensorHomEquiv_naturality_left_symm"}}]}

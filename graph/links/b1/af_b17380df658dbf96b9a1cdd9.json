@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-initial-row/dense-clause-congr.md"}], "id": "af_b17380df658dbf96b9a1cdd9", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.InitFamily.denseClause_congr"}}]}

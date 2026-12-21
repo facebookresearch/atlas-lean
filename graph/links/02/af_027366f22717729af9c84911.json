@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/greedy-policies-of-approximate-values/sup-norm-loss-for-any-greedy-policy.md"}], "id": "af_027366f22717729af9c84911", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.dist_optimalValue_policyValue_le_of_greedy"}}]}
