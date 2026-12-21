@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/polynomial-qdegree/q-degree-mul-le.md"}], "id": "af_0384c571bb58b4710032db24", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.qDegree_mul_le"}}]}

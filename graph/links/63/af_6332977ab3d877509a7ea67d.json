@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/hodgkin-huxley-model/jac.md"}], "id": "af_6332977ab3d877509a7ea67d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxley.jac"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/derived-quiver-stability/dimension-vector.md"}], "id": "af_90fb497d339359fdd892ca39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.DerivedQuiverStability.dimensionVector"}}]}

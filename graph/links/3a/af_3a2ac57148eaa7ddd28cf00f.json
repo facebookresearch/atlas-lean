@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/hodgkin-huxley-model/alpha-m-zero.md"}], "id": "af_3a2ac57148eaa7ddd28cf00f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxley.alphaM_zero"}}]}

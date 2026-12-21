@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basepoint-change/change-basepoint-mul-equiv.md"}], "id": "af_2dd32154582405377ba6e303", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "HomotopyGroup.changeBasepointMulEquiv"}}]}

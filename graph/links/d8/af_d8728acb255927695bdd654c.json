@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/hodgkin-huxley-model/ionic.md"}], "id": "af_d8728acb255927695bdd654c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxley.ionic"}}]}

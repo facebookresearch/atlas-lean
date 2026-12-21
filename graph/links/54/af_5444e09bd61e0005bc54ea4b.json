@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/green-tao-theorem/dense-model-theorem.md"}], "id": "af_5444e09bd61e0005bc54ea4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.DenseModel.dense_model_theorem"}}]}

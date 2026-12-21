@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/hodgkin-huxley-model/n-rest-ge.md"}], "id": "af_14e1cb973cb9c680bdd6e7ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxley.nRest_ge"}}]}

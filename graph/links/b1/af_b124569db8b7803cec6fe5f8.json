@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/value-at-risk/cdf-loss-single-eq.md"}], "id": "af_b124569db8b7803cec6fe5f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ValueAtRisk.cdf_loss_single_eq"}}]}

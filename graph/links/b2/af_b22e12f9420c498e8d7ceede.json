@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/symmetric-semigroup-chomp/second-player-wins.md"}], "id": "af_b22e12f9420c498e8d7ceede", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SemigroupChomp.second_player_wins"}}]}

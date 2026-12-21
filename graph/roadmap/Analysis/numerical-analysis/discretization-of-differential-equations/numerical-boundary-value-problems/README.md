@@ -17,10 +17,10 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 
 ## Related topics
 
-- [Numerical differentiation](../../numerical-differentiation/README.md): the error of the second difference quotient.
-- [Finite element method in one dimension](../finite-element-method-in-one-dimension/README.md): the Galerkin approach to the same model problems.
+- [Numerical differentiation](../../quadrature-interpolation-and-differentiation/numerical-differentiation/README.md): the error of the second difference quotient.
+- [Finite element method in one dimension](../finite-element-methods/finite-element-method-in-one-dimension/README.md): the Galerkin approach to the same model problems.
 - [Comparison principle for the Dirichlet problem on $(0, 1)$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/bvp-comparison.md): the continuous maximum principle in one dimension.
-- [Stationary iterative methods](../../stationary-iterative-methods/README.md): solving the resulting linear systems.
+- [Stationary iterative methods](../../numerical-linear-algebra/stationary-iterative-methods/README.md): solving the resulting linear systems.
 
 ## Sources
 

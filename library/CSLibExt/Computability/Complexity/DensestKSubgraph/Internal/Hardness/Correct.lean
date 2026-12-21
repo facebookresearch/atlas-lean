@@ -28,7 +28,8 @@ open MetaMathlibExt.Complexity.NPComplete.DensestKSubgraph
 @[expose] public def edgesOfBits (n : ℕ) (bits : List Bool) : List (ℕ × ℕ) :=
   markedEdges (pairs n) bits
 
-private theorem edges_sublist (n : ℕ) (bits : List Bool) :
+/-- The edges selected by the adjacency bits form a sublist of the increasing vertex pairs. -/
+public theorem edges_sublist (n : ℕ) (bits : List Bool) :
     (edgesOfBits n bits).Sublist (pairs n) := by
   unfold edgesOfBits
   generalize pairs n = es
@@ -42,7 +43,9 @@ private theorem edges_sublist (n : ℕ) (bits : List Bool) :
       · simpa [markedEdges] using (ih w).cons a
       · simpa [markedEdges] using (ih w).cons_cons a
 
-private theorem mem_edges {n u v : ℕ} {bits : List Bool}
+/-- Given one bit per vertex pair, an increasing pair in range occurs in the edge list exactly
+when its adjacency bit is set. -/
+public theorem mem_edges {n u v : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) (huv : u < v) (hv : v < n) :
     (u, v) ∈ edgesOfBits n bits ↔ adjBits n bits u v = true := by
   have hkeys : ((pairs n).zip bits).map Prod.fst = pairs n := List.map_fst_zip (by omega)
@@ -68,13 +71,16 @@ private theorem mem_edges {n u v : ℕ} {bits : List Bool}
     subst b
     exact ⟨((u, v), true), he, rfl⟩
 
-private theorem edge_increasing {n : ℕ} {bits : List Bool} {e : ℕ × ℕ}
+/-- Each edge read from the pair bits has strictly increasing endpoints below the vertex count. -/
+public theorem edge_increasing {n : ℕ} {bits : List Bool} {e : ℕ × ℕ}
     (he : e ∈ edgesOfBits n bits) : e.1 < e.2 ∧ e.2 < n := by
   have h : e ∈ pairs n := (edges_sublist n bits).subset he
   obtain ⟨u, v⟩ := e
   exact mem_pairs.mp h
 
-private theorem wellFormed_edges (n k : ℕ) (bits : List Bool) :
+/-- The edges selected by any bit list form a well-formed instance with parameters `k` and
+`k.choose 2`. -/
+public theorem wellFormed_edges (n k : ℕ) (bits : List Bool) :
     WellFormed (n, edgesOfBits n bits, k, k.choose 2) := by
   refine ⟨(pairs_nodup n).sublist (edges_sublist n bits), fun e he => ?_⟩
   have h := edge_increasing he
@@ -120,7 +126,9 @@ private theorem lt_pair_mem_of_cover {es : List (ℕ × ℕ)} {S : Finset ℕ}
   have he' : e ∈ es := List.mem_toFinset.mp he
   rwa [endsPair_inj (hinc e he') h heq] at he'
 
-private theorem exists_natClique_iff (n k : ℕ) (bits : List Bool) :
+/-- A `k`-clique in the pair-bit graph is equivalent to a set of `k` natural numbers below `n`
+whose increasing pairs all have true adjacency bits. -/
+public theorem exists_natClique_iff (n k : ℕ) (bits : List Bool) :
     (∃ s, (toGraph n bits).IsNClique k s) ↔
       ∃ S : Finset ℕ, (∀ v ∈ S, v < n) ∧ S.card = k ∧
         ∀ u ∈ S, ∀ v ∈ S, u < v → adjBits n bits u v = true := by

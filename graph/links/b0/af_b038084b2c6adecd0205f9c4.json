@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/domination-edge-stability/edge-stability.md"}], "id": "af_b038084b2c6adecd0205f9c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DominationEdgeStability.edge_stability"}}]}

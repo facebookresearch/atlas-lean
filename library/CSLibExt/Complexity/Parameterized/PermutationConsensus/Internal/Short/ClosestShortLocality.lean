@@ -200,9 +200,6 @@ def retain (ms : List (ShortLocalMove n)) (s : Finset (Fin n)) : List (ShortLoca
 lemma mem_retain {ms : List (ShortLocalMove n)} {s : Finset (Fin n)} {m : ShortLocalMove n} :
     m ∈ retain ms s ↔ m ∈ ms ∧ m.lo ∈ selected (touched ms) s := by simp [retain]
 
-lemma retain_length_le (ms : List (ShortLocalMove n)) (s : Finset (Fin n)) :
-    (retain ms s).length ≤ ms.length := List.length_filter_le ..
-
 lemma retained_span_close {ms : List (ShortLocalMove n)} {s : Finset (Fin n)}
     {m : ShortLocalMove n} (hm : m ∈ retain ms s) {i : Fin n} (hi : i ∈ m.span) :
     ∃ j ∈ s, Close (3 * ms.length) i j := by

@@ -18,6 +18,6 @@ The least-squares problem fits a linear model to more observations than unknowns
 ## Related topics
 
 - [Least squares, ridge and lasso regression](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md)
-- [Tikhonov regularization](../../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/README.md)
+- [Tikhonov regularization](../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/README.md)
 - [Linear models and multivariate analysis](../../../../Probability/linear-models-multivariate/README.md)
 - [GMRES iterate](../../iterative-methods-for-linear-systems/gmres/is-gmresiterate.md): an application: each GMRES iterate is a least-squares solution over a Krylov space.

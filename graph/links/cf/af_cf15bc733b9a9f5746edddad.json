@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/finite-nonnegative-matrix-rate/trans-pow.md"}], "id": "af_cf15bc733b9a9f5746edddad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.MatrixPositiveReachable.trans_pow"}}]}

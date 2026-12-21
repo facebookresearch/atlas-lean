@@ -15,14 +15,14 @@ Both terms are nonnegative: the first is the *linear Fisher information* $I_{\ma
 ## Depends on
 
 - [Parametric neural tuning curves and population encoding model](neural-tuning-curve-and-population-response.md)
-- [Fisher information](../../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/fisher-information.md)
-- [Sign rule for noise correlations](../../noise-correlations-in-population-codes/sign-rule-for-noise-correlations.md)
+- [Fisher information](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/fisher-information.md)
+- [Sign rule for noise correlations](../../part-02/part-04/noise-correlations-in-population-codes/sign-rule-for-noise-correlations.md)
 
 ## Proof depends on
 
 - [Parametric neural tuning curves and population encoding model](neural-tuning-curve-and-population-response.md)
-- [Fisher information](../../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/fisher-information.md)
-- [Sign rule for noise correlations](../../noise-correlations-in-population-codes/sign-rule-for-noise-correlations.md)
+- [Fisher information](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/fisher-information.md)
+- [Sign rule for noise correlations](../../part-02/part-04/noise-correlations-in-population-codes/sign-rule-for-noise-correlations.md)
 
 ## Sources
 

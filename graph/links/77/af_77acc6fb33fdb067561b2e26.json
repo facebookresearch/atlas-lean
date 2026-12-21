@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/eq-fixation-prob-of-up-pos.md"}], "id": "af_77acc6fb33fdb067561b2e26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.eq_fixationProb_of_up_pos"}}]}

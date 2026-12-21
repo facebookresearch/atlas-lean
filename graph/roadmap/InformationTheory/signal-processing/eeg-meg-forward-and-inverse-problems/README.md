@@ -23,5 +23,5 @@ Quasistatic electromagnetic forward modeling and linear inverse localization for
 ## Related topics
 
 - [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/neural-coding-information-and-decisions/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
-- [Existence and uniqueness of the Tikhonov minimizer](../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
+- [Existence and uniqueness of the Tikhonov minimizer](../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
 - [Tomographic imaging](../../../Physics/tomographic-imaging/README.md)

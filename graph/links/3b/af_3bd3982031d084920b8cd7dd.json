@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/fitzhugh-nagumo-model/abs-w-sub-le.md"}], "id": "af_3bd3982031d084920b8cd7dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.IsSolution.abs_w_sub_le"}}]}

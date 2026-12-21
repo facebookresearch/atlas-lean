@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coimage-sequence/coimage-boundary.md"}], "id": "af_9f3e4b0346d17342be21a3af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.coimageBoundary"}}]}

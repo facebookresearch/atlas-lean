@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/order-rank.md"}], "id": "af_76315d5fd2264df99c3d921c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.orderRank"}}]}

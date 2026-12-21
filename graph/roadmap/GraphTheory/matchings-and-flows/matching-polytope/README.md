@@ -62,6 +62,7 @@ For a finite graph $G = (V, E)$, the matching polytope is the convex hull in $\m
 - [Edmonds' matching polytope theorem](matching-polytope-eq.md)
 - [Entropy of perfect-matching laws](matching-entropy/README.md)
 - [Lower bound for perfect matchings from an edge partition](perfect-matching-count-from-an-edge-partition.md)
+- [Trace of the normalized perfect-matching covariance](labelled-perfect-matching-covariance-tra.md)
 
 ## Related topics
 

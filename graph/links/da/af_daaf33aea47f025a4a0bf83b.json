@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/uniform-continuous-congr-of-mem-2.md"}], "id": "af_daaf33aea47f025a4a0bf83b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.InfPlaceDecomp.uniformContinuous_congr_of_mem"}}]}

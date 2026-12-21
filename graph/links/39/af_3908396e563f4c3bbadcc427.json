@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cylinder-ends/suspension-naturality-coefficient.md"}], "id": "af_3908396e563f4c3bbadcc427", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CylinderEnds.suspension_naturality_coefficient"}}]}

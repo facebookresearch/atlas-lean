@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md"}], "id": "af_72a656ef8073c4a808650226", "object": [{"location": {"declaration": "Cslib.Decidability.tm2Recognizable_halting"}}]}
