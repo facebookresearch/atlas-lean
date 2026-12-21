@@ -731,7 +731,6 @@ theorem integral_sum_scorePay_eq_Icc (hσ : ∀ j, Measurable (σ j))
         ∂(Measure.pi (valueLaw f a b)) := by
   rw [integral_sum_payment_eq f a b hab hfc hfpos hf1 (measurable_scoreAlloc hσ)
     (fun t i => scoreAlloc_mem_Icc t i) (integrable_scorePay_Icc hσ ha hab hfc hfpos hf1)
-    (fun i s _ => integrable_scorePay_update_Icc hσ hab hfc hfpos hf1 i s)
     (score_bic_Icc hσ hσm ha hab hfc hfpos hf1)]
   rw [Finset.sum_eq_zero fun i _ => score_truthfulUtility_of_nonpos _ (ha i) (hσa i), sub_zero]
 
@@ -756,7 +755,7 @@ theorem integral_sum_pay_le_scorePay_Icc (hσ : ∀ j, Measurable (σ j))
   have hp01 : ∀ t i, p t i ∈ Icc (0 : ℝ) 1 :=
     fun t i => mem_Icc_of_mem_feasibleSet (hadm.alloc_mem t) i
   rw [integral_sum_payment_eq f a b hab hfc hfpos hf1 hadm.measurable_alloc hp01
-    hadm.integrable_pay hadm.integrable_pay_update hadm.bic,
+    hadm.integrable_pay hadm.bic,
     integral_sum_scorePay_eq_Icc hσ hσm ha hσa hab hfc hfpos hf1]
   have hU : 0 ≤ ∑ i, truthfulUtility
       (interimAlloc (Measure.pi (valueLaw f a b)) p i)
