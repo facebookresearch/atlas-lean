@@ -10,7 +10,7 @@ The quotient being expanded at zero is $N/E$, which is regular there. Dividing $
 
 - [Field](../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for the algebraically closed field setting.
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for the algebraically closed field setting.
 
 ## Proof depends on
 
