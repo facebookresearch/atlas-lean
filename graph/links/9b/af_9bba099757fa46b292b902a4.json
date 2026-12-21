@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/hamming-crc-and-reed-solomon-codec-instances/encoding-decode-of-fn.md"}], "id": "af_9bba099757fa46b292b902a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.encoding_decode_ofFn"}}]}

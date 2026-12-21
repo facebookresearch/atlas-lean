@@ -10,7 +10,7 @@ The ratio uses the norms of the two solutions at the real energy, while the Weyl
 
 - [Endpoint normalization of the Weyl solution](endpoint-normalization-of-the-weyl-solution.md)
 - [Truncated norms and sequential subordinacy](truncated-norms-and-sequential-subordinacy.md)
-- [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

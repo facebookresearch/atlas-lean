@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 
 ## Sources
 

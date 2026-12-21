@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/universal-hitting-sets-of-words/factor-at.md"}], "id": "af_5c0329f91251afda7a557f98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Words.factorAt"}}]}

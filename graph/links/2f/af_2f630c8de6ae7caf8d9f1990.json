@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/simplicial/degeneracy-tprod.md"}], "id": "af_2f630c8de6ae7caf8d9f1990", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.degeneracy_tprod"}}]}

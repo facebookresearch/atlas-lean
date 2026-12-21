@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/functorial-reedy-factorization/left.md"}], "id": "af_f0f6fffa30b5c43e7ebf6c25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.FunctorialConstruction.left"}}]}

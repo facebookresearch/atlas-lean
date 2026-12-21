@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/ehrhart-volume-inequality/mem-solid-simplex-iff.md"}], "id": "af_f1c2559db902186b1aec7fb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.CenteredSimplex.mem_solidSimplex_iff"}}]}

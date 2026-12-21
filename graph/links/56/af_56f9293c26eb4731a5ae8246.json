@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/sequential-idempotent-requests-to-a-hash-table/lookup-serve-self.md"}], "id": "af_56f9293c26eb4731a5ae8246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.lookup_serve_self"}}]}

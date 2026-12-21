@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/invariant-theory/invariant-localization/is-localization-of-mem-range-iff.md"}], "id": "af_f0d884244a1be5b2bd4250c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.FixedPoints.isLocalization_of_mem_range_iff"}}]}

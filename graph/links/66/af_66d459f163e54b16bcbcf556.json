@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/perron-method-and-harmonic-measure/is-superharmonic-on.md"}], "id": "af_66d459f163e54b16bcbcf556", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsSuperharmonicOn"}}]}

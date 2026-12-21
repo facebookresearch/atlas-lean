@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/k-naples-parking-functions/descending-strict-naples-count-eq-card-f.md"}], "id": "af_ccc0896baccfeaa7cdfe9491", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.descendingStrictNaplesCount_eq_card_floor_touching"}}]}

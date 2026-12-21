@@ -64,11 +64,6 @@ lemma finRotate_val_of_lt (x : Fin (n + 1)) (hx : x.val < n) :
     (finRotate (n + 1) x).val = x.val + 1 :=
   coe_finRotate_of_ne_last (Fin.ne_of_lt hx)
 
-@[deprecated "Use `finRotate_of_lt`." (since := "2026-12-15")]
-lemma finRotate_mk {t : ℕ} (ht : t < n) :
-    finRotate (n + 1) ⟨t, by omega⟩ = ⟨t + 1, by omega⟩ :=
-  finRotate_of_lt ht
-
 lemma finRotate_inv_mk {t : ℕ} (ht : t < n) :
     (finRotate (n + 1))⁻¹ ⟨t + 1, by omega⟩ = ⟨t, by omega⟩ :=
   Perm.inv_eq_iff_eq.mpr (finRotate_of_lt ht).symm

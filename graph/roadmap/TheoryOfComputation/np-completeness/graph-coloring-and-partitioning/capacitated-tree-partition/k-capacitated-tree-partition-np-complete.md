@@ -20,4 +20,4 @@ The proof has two independent parts: [k-CAPACITATED TREE PARTITION belongs to NP
 - [k-CAPACITATED TREE PARTITION belongs to NP](k-capacitated-tree-partition-mem-np.md)
 - [SAT reduces to k-CAPACITATED TREE PARTITION](sat-dec-poly-many-one-red-k-capacitated.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

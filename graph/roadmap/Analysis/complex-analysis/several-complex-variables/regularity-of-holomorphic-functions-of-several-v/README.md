@@ -1,9 +1,13 @@
 # Regularity of holomorphic functions of several variables
 
+- [A local maximum of the modulus forces constancy in several complex variables](a-local-maximum-of-the-modulus-forces-constancy-in-several-variables.md)
+- [The complex Jacobian matrix of a composition](the-complex-jacobian-matrix-of-a-composition.md)
 - [Holomorphic functions of several variables are continuously differentiable](cont-diff-on-one-of-differentiable-on-pi.md)
 - [Two holomorphic corrections to the normal coordinate of a hypersurface](two-holomorphic-corrections-to-the-normal-coordinate-of-a-hypersurface.md)
 - [Holomorphy and the coordinate Cauchy–Riemann equations on an open set](holomorphy-and-the-coordinate-cauchy-riemann-equations-on-an-open-set.md)
 - [Holomorphic functions of several variables are smooth](cont-diff-on-infty-of-differentiable-on.md)
+- [A derivative vanishing on the zero set with a nonzero first partial there](choosing-a-derivative-that-vanishes-on-the-zero-set-but-has-a-nonzero-partial.md)
+- [Wirtinger derivatives of the trace on the conjugate diagonal](wirtinger-derivatives-of-the-trace-on-the-conjugate-diagonal.md)
 - [The holomorphic Jacobian on the real coordinate slice](the-holomorphic-jacobian-on-the-real-coordinate-slice.md)
 - [Parameter regularity of the Cauchy–Green integral on a fixed disc](parameter-regularity-of-the-cauchy-green-integral-on-a-fixed-disc.md)
 

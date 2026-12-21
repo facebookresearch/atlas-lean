@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/transpose-mul-reciprocal-basis-matrix.md"}], "id": "af_977ea27bb99c65cfa42f6f48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.transpose_mul_reciprocal_basisMatrix"}}]}

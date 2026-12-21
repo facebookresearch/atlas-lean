@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/message-poly-append-zeros.md"}], "id": "af_bb9cfd3a0184815e1d3e37d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.UnreflectedSerialCRC.messagePoly_append_zeros"}}]}

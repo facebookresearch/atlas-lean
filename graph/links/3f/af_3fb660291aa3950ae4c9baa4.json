@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/multiplicative-homomorphism-of-elgamal/homomorphic-scheme.md"}], "id": "af_3fb660291aa3950ae4c9baa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.ElGamal.homomorphicScheme"}}]}

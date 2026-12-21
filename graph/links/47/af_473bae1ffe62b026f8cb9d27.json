@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/government-debt-dynamics/affine-recurrence-tendsto.md"}], "id": "af_473bae1ffe62b026f8cb9d27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.GovernmentDebtConvergence.affineRecurrence_tendsto"}}]}

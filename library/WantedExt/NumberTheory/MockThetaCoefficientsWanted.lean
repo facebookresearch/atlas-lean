@@ -15,6 +15,7 @@ public import MathlibExt.NumberTheory.MockThetaCoefficients
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -24,9 +25,11 @@ Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
 `eulerProduct_p_dissection` is proved in
 `MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`, the statement
 `eulerProduct_cube_p_dissection` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`, and the statement
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`, the statement
 `mockThetaV_coeff_six_mul_add_five_mod_three` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`.
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`, and the
+statement `mockThetaV_six_mul_add_five_eq_sum_regular` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular`.
 
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
 Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
@@ -81,28 +84,6 @@ public theorem_wanted mockThetaV_congruences_mod_two (p α : ℕ) [Fact p.Prime]
       coeff (2 * p ^ (2 * α + 2) * n + 2 * p ^ (2 * α + 1) * j + (3 * p ^ (2 * α + 2) + 1) / 4)
         mockThetaV ≡ 0 [ZMOD 2]
 
-/-- **Infinite family of congruences modulo 6 for $v(q)$.** Let $P_v(n)$ be the coefficient of
-$q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime whose Legendre symbol
-$\left(\frac{-18}{p}\right)$ equals $-1$, and let $\alpha \ge 0$ be an integer. Then for every
-$n \ge 0$, $P_v\bigl(6 p^{2\alpha} n + (19 p^{2\alpha} + 1)/4\bigr)$ is congruent modulo $6$ to
-the coefficient of $q^n$ in $3 f_1 f_6^3$. Moreover, for every $n \ge 0$ and every $j$ with
-$1 \le j \le p - 1$,
-$P_v\bigl(6 p^{2\alpha+2} n + 6 p^{2\alpha+1} j + (19 p^{2\alpha+2} + 1)/4\bigr) \equiv 0 \pmod 6$.
-
-The divisions by $4$ are exact since $p^2 \equiv 1 \pmod 8$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 2 (iii), Equations (23) and (24)
-(`integers-2025-A72-thm-2`). -/
-public theorem_wanted mockThetaV_congruences_mod_six (p α : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
-    (hleg : legendreSym p (-18) = -1) :
-    (∀ i, coeff (6 * p ^ (2 * α) * i + (19 * p ^ (2 * α) + 1) / 4) mockThetaV ≡
-      coeff i (3 * 𝔣 1 * 𝔣 6 ^ 3) [ZMOD 6]) ∧
-    ∀ j n, 1 ≤ j → j ≤ p - 1 →
-      coeff (6 * p ^ (2 * α + 2) * n + 6 * p ^ (2 * α + 1) * j +
-        (19 * p ^ (2 * α + 2) + 1) / 4) mockThetaV ≡ 0 [ZMOD 6]
-
 /-- **Sum formula for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the coefficient
 of $q^n$ in the eighth-order mock theta function $v(q)$, for $k \ge 1$ let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_4^1(k)$ be the coefficient of $q^k$ in the
@@ -115,23 +96,6 @@ public theorem_wanted mockThetaV_odd_eq_sum_regular (n : ℕ) :
     coeff (2 * n + 1) mockThetaV =
       ∑ m ∈ (Finset.range (n + 1)).filter (fun m => m * (m + 1) ≤ n),
         coeff (n - m * (m + 1)) (𝔣 4 * invOfUnit (𝔣 1) 1)
-
-/-- **Sum formula for the coefficients of $q^{6n+5}$ in $v(q)$.** Let $P_v(n)$ be the
-coefficient of $q^n$ in the eighth-order mock theta function $v(q)$, for $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_6^3(k)$ be the coefficient of $q^k$ in the
-integer power series $(f_6 / f_1)^3$. Then for every $n \ge 0$,
-$P_v(6n+5) = 3 b_6^3(n) + 3 \sum_{m \ge 1,\ 2m(3m+1) \le n} (-1)^m b_6^3\bigl(n - 2m(3m+1)\bigr) +
-3 \sum_{m \ge 1,\ 2m(3m-1) \le n} (-1)^m b_6^3\bigl(n - 2m(3m-1)\bigr)$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 4 (`integers-2025-A72-thm-4`). -/
-public theorem_wanted mockThetaV_six_mul_add_five_eq_sum_regular (n : ℕ) :
-    coeff (6 * n + 5) mockThetaV =
-      3 * coeff n ((𝔣 6 * invOfUnit (𝔣 1) 1) ^ 3) +
-        3 * ∑ m ∈ (Finset.Icc 1 n).filter (fun m => 2 * m * (3 * m + 1) ≤ n),
-          (-1) ^ m * coeff (n - 2 * m * (3 * m + 1)) ((𝔣 6 * invOfUnit (𝔣 1) 1) ^ 3) +
-        3 * ∑ m ∈ (Finset.Icc 1 n).filter (fun m => 2 * m * (3 * m - 1) ≤ n),
-          (-1) ^ m * coeff (n - 2 * m * (3 * m - 1)) ((𝔣 6 * invOfUnit (𝔣 1) 1) ^ 3)
 
 /-- **Generating function for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$
 be the coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, and for

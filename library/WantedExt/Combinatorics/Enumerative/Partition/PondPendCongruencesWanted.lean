@@ -46,17 +46,6 @@ local notation "𝔣" => qEulerProduct
 
 -- For the internal congruence used in this family, see `PendInternalCongruence`.
 
-/-- **Infinite family of congruences modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be
-the number of PEND partitions of $m$. For all natural numbers $\alpha \ge 1$ and $n$,
-$\mathrm{pend}\left(3^{2\alpha+1} n + (17 \cdot 3^{2\alpha} - 1)/8\right) \equiv 0 \pmod{3}$.
-
-The division by $8$ is exact, since $3^{2\alpha} \equiv 1 \pmod{8}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 6 (`jis-2024-24.4.7-thm-6`). -/
-public theorem_wanted pendCount_infinite_family (α n : ℕ) (hα : 1 ≤ α) :
-    pendCount (3 ^ (2 * α + 1) * n + (17 * 3 ^ (2 * α) - 1) / 8) ≡ 0 [MOD 3]
-
 /-- **3-dissection of $f_4 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
 Euler products in $\mathbb{Z}[[q]]$. Then
 $f_3^4 f_4 f_{18}^2 f_{36}^2 = f_1 f_3 f_{12} f_{18}^6 + q f_1 f_6^2 f_9^3 f_{36}^3 +

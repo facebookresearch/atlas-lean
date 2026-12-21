@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/ekman-spiral/ekman-spiral-vsecond.md"}], "id": "af_2e5be2b984a83a24a769d099", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.ekmanSpiralVSecond"}}]}

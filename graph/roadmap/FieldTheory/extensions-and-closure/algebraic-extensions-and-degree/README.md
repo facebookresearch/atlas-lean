@@ -9,6 +9,7 @@ extensions relate, and a bound on the degree of a splitting field. The tower law
 
 - [Every field has a smallest subfield, a copy of the rationals or of a prime field](smallest-subfield-of-a-field.md)
 - [Characteristic of a field](characteristic-and-prime-subfield.md)
+- [Residues map through the smallest subfield](residues-map-through-the-smallest-subfield/README.md)
 
 ## Degree and algebraic elements
 

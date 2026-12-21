@@ -15,7 +15,7 @@ Since $\mathbf{ACT}_\omega$ is $\Pi^0_1$-complete (Buszkowski and Palka), the hy
 ## Proof depends on
 
 - [Logics between action logic and infinitary action logic are undecidable](logics-between-act-and-act-omega-are-undecidable.md)
-- [Myhill's characterization of creative sets](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/myhill-s-characterization-of-creative-sets.md)
+- [Myhill's characterization of creative sets](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/myhill-s-characterization-of-creative-sets.md)
 
 ## Expansion
 

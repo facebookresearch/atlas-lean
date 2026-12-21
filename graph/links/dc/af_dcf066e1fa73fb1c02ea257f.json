@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/path-law-of-absorbing.md"}], "id": "af_dcf066e1fa73fb1c02ea257f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChain.RewardPathLaw.pathLaw_of_absorbing"}}]}

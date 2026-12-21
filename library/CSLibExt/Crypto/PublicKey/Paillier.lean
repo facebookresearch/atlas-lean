@@ -307,10 +307,6 @@ Source: Mathlib's reduction of units modulo a divisor, at $N \mid N^2$. -/
 def unitsMod : (ZMod ((N : ℕ) ^ 2))ˣ →* (ZMod (N : ℕ))ˣ :=
   ZMod.unitsMap (dvd_pow_self (N : ℕ) two_ne_zero)
 
--- Every unit modulo `N` is the reduction of a unit modulo `N²`.
-theorem unitsMod_surjective : Function.Surjective (unitsMod N) :=
-  ZMod.unitsMap_surjective _
-
 /-- **$N$th powers modulo $N^2$ depend only on the residue modulo $N$.** For a positive integer $N$,
 if two units $r$ and $s$ modulo $N^2$ are congruent modulo $N$, then $r^N = s^N$ modulo $N^2$.
 
@@ -340,21 +336,24 @@ $N$, chosen among all such units.
 
 Source: introduced here, for the map $(a, b) \mapsto (1 + N)^a b^N$ of the Paillier isomorphism. -/
 noncomputable def liftPow (b : (ZMod (N : ℕ))ˣ) : (ZMod ((N : ℕ) ^ 2))ˣ :=
-  Function.surjInv (unitsMod_surjective N) b ^ (N : ℕ)
+  Function.surjInv (ZMod.unitsMap_surjective (dvd_pow_self (N : ℕ) two_ne_zero)) b ^ (N : ℕ)
 
 /-- **The lifted $N$th power of a reduction.** For a positive integer $N$ and a unit $r$ modulo
 $N^2$, the $N$th power modulo $N^2$ attached to the reduction of $r$ modulo $N$ is $r^N$.
 
 Source: derived here. -/
 theorem liftPow_unitsMod (r : (ZMod ((N : ℕ) ^ 2))ˣ) : liftPow N (unitsMod N r) = r ^ (N : ℕ) :=
-  pow_eq_pow_of_unitsMod_eq N (Function.surjInv_eq (unitsMod_surjective N) _)
+  pow_eq_pow_of_unitsMod_eq N
+    (Function.surjInv_eq (ZMod.unitsMap_surjective (dvd_pow_self (N : ℕ) two_ne_zero)) _)
 
 -- The lifted power is multiplicative.
 private theorem liftPow_mul (b c : (ZMod (N : ℕ))ˣ) :
     liftPow N (b * c) = liftPow N b * liftPow N c := by
-  obtain ⟨r, rfl⟩ := unitsMod_surjective N b
-  obtain ⟨s, rfl⟩ := unitsMod_surjective N c
-  rw [← map_mul, liftPow_unitsMod, liftPow_unitsMod, liftPow_unitsMod, mul_pow]
+  obtain ⟨r, rfl⟩ := ZMod.unitsMap_surjective (dvd_pow_self (N : ℕ) two_ne_zero) b
+  obtain ⟨s, rfl⟩ := ZMod.unitsMap_surjective (dvd_pow_self (N : ℕ) two_ne_zero) c
+  rw [← map_mul]
+  change liftPow N (unitsMod N (r * s)) = liftPow N (unitsMod N r) * liftPow N (unitsMod N s)
+  rw [liftPow_unitsMod, liftPow_unitsMod, liftPow_unitsMod, mul_pow]
 
 -- The lifted power of one is one.
 private theorem liftPow_one : liftPow N 1 = 1 := by
@@ -376,7 +375,8 @@ private theorem unitsMod_onePlusN : unitsMod N (onePlusN N) = 1 := by
 -- The lifted power of `b` reduces to `b ^ N` modulo `N`.
 private theorem unitsMod_liftPow (b : (ZMod (N : ℕ))ˣ) :
     unitsMod N (liftPow N b) = b ^ (N : ℕ) := by
-  rw [liftPow, map_pow, Function.surjInv_eq (unitsMod_surjective N) b]
+  rw [liftPow, map_pow, unitsMod,
+    Function.surjInv_eq (ZMod.unitsMap_surjective (dvd_pow_self (N : ℕ) two_ne_zero)) b]
 
 /-- **The Paillier map.** For a positive integer $N$, the homomorphism from the product of the
 additive group $\mathbb{Z}_N$ and the group of units modulo $N$ to the group of units modulo $N^2$

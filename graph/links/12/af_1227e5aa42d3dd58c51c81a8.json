@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ac0-subset-ac0-mod.md"}], "id": "af_1227e5aa42d3dd58c51c81a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.ac0_subset_ac0Mod"}}]}

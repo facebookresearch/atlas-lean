@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/sort-asc-eq-sort.md"}], "id": "af_0a0f2231f3391744f687731c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algorithms.DominatedIntervalFilter.sortAsc_eq_sort"}}]}

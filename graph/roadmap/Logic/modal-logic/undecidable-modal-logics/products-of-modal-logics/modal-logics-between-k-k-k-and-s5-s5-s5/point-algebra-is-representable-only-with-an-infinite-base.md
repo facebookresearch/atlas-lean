@@ -1,8 +1,8 @@
 # The point algebra is a finite simple relation algebra that is representable, and only with an infinite base
 
-The [point algebra](point-algebra.md) $\mathfrak{P}$ is a finite simple [relation algebra](relation-algebras.md), and it is representable with base $\mathbb{Q}$: the map $h$ that sends each element $x$ of $\mathfrak{P}$ to the union of the relations $h(a)$ for the atoms $a \in x$, where $h(1')$ is the identity relation on $\mathbb{Q}$, $h(<) = \{(u, v) \in \mathbb{Q} \times \mathbb{Q} : u < v\}$ and $h(>) = \{(u, v) \in \mathbb{Q} \times \mathbb{Q} : u > v\}$, is an injective homomorphism from $\mathfrak{P}$ into the full relation algebra on $\mathbb{Q}$. Every set $U$ such that $\mathfrak{P}$ is representable with base $U$ is infinite.
+The [point algebra](point-algebra.md) $\mathfrak{P}$ is a finite simple [relation algebra](simple-relation-algebras.md), and it is representable with base $\mathbb{Q}$: the map $h$ that sends each element $x$ of $\mathfrak{P}$ to the union of the relations $h(a)$ for the atoms $a \in x$, where $h(1')$ is the identity relation on $\mathbb{Q}$, $h(<) = \{(u, v) \in \mathbb{Q} \times \mathbb{Q} : u < v\}$ and $h(>) = \{(u, v) \in \mathbb{Q} \times \mathbb{Q} : u > v\}$, is an injective homomorphism from $\mathfrak{P}$ into the full relation algebra on $\mathbb{Q}$. Every set $U$ such that $\mathfrak{P}$ is representable with base $U$ is infinite.
 
-Here simplicity, the full relation algebra on a nonempty set and representability with a base are as on [Relation algebras, simple relation algebras and their representations](relation-algebras.md).
+See [Simple relation algebras](simple-relation-algebras.md) for simplicity and [Representation on a given base](representation-on-a-given-base.md) for the full relation algebra and the embedding condition.
 
 ## Remarks
 
@@ -13,11 +13,12 @@ Andréka and Maddux call a relation algebra small when it has at most eight elem
 ## Depends on
 
 - [The point algebra](point-algebra.md)
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
+- [Simple relation algebras](simple-relation-algebras.md)
+- [Representation on a given base](representation-on-a-given-base.md)
 
 ## Proof depends on
 
-- [Dense linear order without endpoints](../../../../../Order/ordered-sets/is-dense-linear-order-without-endpoints.md)
+- [Dense linear order without endpoints](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/is-dense-linear-order-without-endpoints.md)
 
 ## Sources
 

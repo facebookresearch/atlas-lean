@@ -34,7 +34,7 @@ over $\overline{\mathbb{Q}}$. Not every $q$ with clauses 1 and 2 has clause 3: f
   $\{0, 1, \frac{m}{m+n}\}$
 - [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md),
   for the branch points of each $q_1$ over $\overline{\mathbb{Q}}$
-- [Branch locus of a composite](../../../schemes-and-morphisms/morphism-restrict-comp.md), for the
+- [Branch locus of a composite](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/morphism-restrict-comp.md), for the
   branch points of $q_2 \circ q_1 \circ \varphi$
 
 ## Proof sketch

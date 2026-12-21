@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rabin-cryptosystem/is-factorization-of-gcd-mem.md"}], "id": "af_e8c5d5d5af6ff876a1c920fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Rabin.isFactorization_of_gcd_mem"}}]}
