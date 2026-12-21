@@ -69,8 +69,7 @@ declaration here shows that every fair variable-length extractor has such a hist
 Source: the packing is Elias's binary-expansion construction, credited at `pack`
 (not read; unverified). Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published
 December 2012 version, §6.1.1, Definition 6.1, pp. 167–169, defines extractors with a fixed
-output size and states no such bound. The tail bounds for length histograms and their
-simultaneous attainment by the capped packing are proved here. -/
+output size and states no such bound. -/
 theorem tails (N L : ℕ) : mass (pack L N)=N ∧ (pack L N).length=L+1 ∧
     (∀ j ≤ L,mass ((pack L N).drop j)=N/2^j) ∧
       ∀ cs : List ℕ,mass cs=N → ∀ j,2^j*mass (cs.drop j) ≤ 2^j*(N/2^j) := by
