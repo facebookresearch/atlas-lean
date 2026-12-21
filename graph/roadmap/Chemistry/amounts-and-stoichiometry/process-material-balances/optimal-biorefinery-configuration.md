@@ -5,7 +5,7 @@ the intensities of fixed routes in a declared account.
 
 ## Depends on
 
-- [Resource intensity of two biomass-separation routes](resource-intensity-of-two-biomass-separation-routes.md)
+- [Balances and resource intensity of two biomass separation routes](balances-and-resource-intensity-of-two-biomass-routes.md)
 - [Process flowsheet with unit holdup balances for each species](species-balance-of-a-finite-flowsheet/flowsheet.md)
 - [Linear program in standard inequality form](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
 
