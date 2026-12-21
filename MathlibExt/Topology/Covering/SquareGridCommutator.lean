@@ -24,12 +24,17 @@ local notation "Word" => FreeGroup Bool
 local notation "Vertex" => (ℤ × ℤ)
 local notation "I" => unitInterval
 local notation "T" => UnitAddCircle
+/-- The union of the two coordinate circles through $(0,0)$ in $(\mathbb R/\mathbb Z)^2$, given by
+main's `CyclicWedgeCover.base`. -/
 abbrev Rose :=
   (CyclicWedgeCover.base (0 : T) : Set (T × T))
 
+/-- The point $(0,0)$ of `Rose`. -/
 def hub : Rose :=
   ⟨(0, 0), .inl rfl⟩
 
+/-- The inclusions of the two coordinate circles into `Rose`: $x\mapsto(x,0)$ for `false` and
+$x\mapsto(0,x)$ for `true`. -/
 def axis : Bool → C(T, Rose)
   | false =>
     ⟨CyclicWedgeCover.baseCircle 0, (continuous_id.prodMk continuous_const).subtype_mk _⟩
@@ -45,15 +50,19 @@ private def turn : Path (0 : T) 0 :=
 private lemma turn_at (t : I) : turn t = (t.val : T) := by
   change (((1 : ℤ) • (t.val * 1 : ℝ) + 0 : ℝ) : T) = _; simp
 
+/-- The loop at `hub` once around the circle `axis i` in the positive direction (`petal_at`). -/
 def petal (i : Bool) : Path hub hub :=
   (turn.map (axis i).continuous).cast (axis0 i).symm (axis0 i).symm
 
 lemma petal_at (i : Bool) (t : I) : petal i t = axis i (t.val : T) :=
   congrArg (axis i) (turn_at t)
 
+/-- The class of `petal i` in the fundamental group of `Rose` at `hub`. -/
 def positive (i : Bool) : FundamentalGroup Rose hub :=
   FundamentalGroup.fromPath (.mk (petal i))
 
+/-- The homomorphism from the free group on $a,b$ to the fundamental group of `Rose` at `hub` that
+sends $a$ to the inverse of `positive false` and $b$ to the inverse of `positive true`. -/
 def marking : Word →* FundamentalGroup Rose hub :=
   FreeGroup.lift fun i : Bool ↦ (positive i)⁻¹
 
@@ -399,6 +408,8 @@ private lemma wedge_inj : Injective wedgeLift := by
   change wedgeLift.ker = _ at eq; rw [eq]; apply Subgroup.normalClosure_eq_bot_iff.mpr
   rintro _ ⟨w, rfl⟩; rw [show w = 1 from Subsingleton.elim ..]; simp
 
+/-- The isomorphism given by `marking` from the free group on $a,b$ onto the fundamental group of
+`Rose` at `hub`. -/
 def roseWords : Word ≃* FundamentalGroup Rose hub :=
   MulEquiv.ofBijective marking
     ⟨by rw [← ontoMark]; exact wedge_inj.comp into_inj, marking_surj⟩
@@ -406,16 +417,21 @@ def roseWords : Word ≃* FundamentalGroup Rose hub :=
 lemma roseWords_of (i : Bool) : roseWords (FreeGroup.of i) =
     (FundamentalGroup.fromPath (.mk (petal i)))⁻¹ := mark_of i
 
+/-- The class of the real number $x$ in $\mathbb R/\mathbb Z$. -/
 def phase (x : ℝ) : T :=
   (x : T)
 
+/-- Coordinatewise reduction modulo one, from $\mathbb R^2$ to $(\mathbb R/\mathbb Z)^2$. -/
 @[expose]
 def wrap :=
   Prod.map phase phase
 
+/-- The inverse image of `Rose` under `wrap`; `in_grid` identifies it with the points of the plane
+having an integer coordinate. -/
 abbrev Grid :=
   (wrap ⁻¹' CyclicWedgeCover.base (0 : T) : Set (ℝ × ℝ))
 
+/-- The restriction of `wrap` from `Grid` to `Rose`. -/
 def projection : Grid → Rose :=
   (CyclicWedgeCover.base (0 : T)).restrictPreimage wrap
 
@@ -433,6 +449,7 @@ lemma covering : IsCoveringMap projection :=
 private lemma int0 (n : ℤ) : ((n : ℝ) : T) = 0 :=
   (AddCircle.coe_eq_zero_iff ..).mpr ⟨n, by simp [zsmul_eq_mul]⟩
 
+/-- The lattice point $v$, as a point of `Grid`. -/
 def node (v : Vertex) : Grid :=
   ⟨((v.1 : ℝ), (v.2 : ℝ)), (in_grid ..).mpr (.inl ⟨v.1, rfl⟩)⟩
 
@@ -443,6 +460,7 @@ private def gridPoint (i : Bool) (v : Vertex) (r : ℝ) : Grid :=
   if i then ⟨((v.1 : ℝ), (v.2 : ℝ) + r), (in_grid ..).mpr (.inl ⟨_, rfl⟩)⟩
   else ⟨((v.1 : ℝ) + r, (v.2 : ℝ)), (in_grid ..).mpr (.inr ⟨_, rfl⟩)⟩
 
+/-- The lattice point $n$ steps from $v$: $(v_1+n,v_2)$ for `false` and $(v_1,v_2+n)$ for `true`. -/
 def advance (i : Bool) (v : Vertex) (n : ℤ) : Vertex :=
   if i then (v.1, v.2 + n) else (v.1 + n, v.2)
 
@@ -459,6 +477,8 @@ private lemma gridInt (i : Bool) (v : Vertex) (n : ℤ) :
   apply Subtype.ext
   cases i <;> simp [gridPoint, node, advance]
 
+/-- The straight path in `Grid` from `node v` to `node (advance i v n)`, horizontal for `false` and
+vertical for `true`. -/
 def leg (i : Bool) (v : Vertex) (n : ℤ) : Path (node v) (node (advance i v n)) where
   toFun t := gridPoint i v (n * t.val)
   continuous_toFun := (gridC i v).comp (continuous_const.mul continuous_subtype_val)
@@ -506,6 +526,8 @@ private lemma labels_onto : ∀ x : projection ⁻¹' { hub }, ∃ v : Vertex, x
   simp only [zsmul_eq_mul, mul_one] at hi hj
   exact ⟨(i, j), Subtype.ext (Prod.ext hi.symm hj.symm)⟩
 
+/-- The bijection from $\mathbb Z^2$ onto the fibre of `projection` over `hub` sending $v$ to
+`node v`. -/
 def labels : Vertex ≃ projection ⁻¹' { hub } := by
   apply
     Equiv.ofBijective
@@ -517,6 +539,8 @@ def labels : Vertex ≃ projection ⁻¹' { hub } := by
     · exact_mod_cast (show (u.2 : ℝ) = v.2 from congrArg Prod.snd e)
   · intro z; obtain ⟨v, h⟩ := labels_onto z; exact ⟨v, Subtype.ext h.symm⟩
 
+/-- The monodromy action of the fundamental group of `Rose` at `hub` on the fibre over `hub`,
+transported to $\mathbb Z^2$ through `labels`. -/
 def mon :=
   labels.symm.permCongrHom.toMonoidHom.comp (covering.monodromyPerm hub)
 
@@ -557,6 +581,8 @@ lemma transport (w : Word) (p : Vertex) : mon (roseWords w) p = p - shift w := b
     apply (mon (roseWords (FreeGroup.of i))).symm_apply_eq.mpr; rw [ih]; abel
   | mul u v hu hv => rw [map_mul, map_mul, Equiv.Perm.mul_apply, hv, hu, shift_mul]; abel
 
+/-- The homomorphism induced by `projection` from the fundamental group of `Grid` at `node p` to the
+fundamental group of `Rose` at `hub`. -/
 def projected (p : Vertex) :=
   FundamentalGroup.mapOfEq (x := node p) (y := hub)
     (⟨projection, covering.continuous⟩ : C(Grid, Rose)) (over_node p)
@@ -572,7 +598,8 @@ lemma image_commutator (p : Vertex) :
   rw [← labels.symm.injective.eq_iff, labels.symm_apply_apply]
   change mon (roseWords w) p = p ↔ _; rw [transport]; exact sub_eq_self
 
--- The tree consists of the horizontal lines and the one vertical axis.
+/-- The comb in `Grid`: its points on the vertical axis $x=0$ or on a horizontal line $y=n$ with
+$n\in\mathbb Z$. -/
 abbrev Comb :=
   { v : Grid // v.val.1 = 0 ∨ ∃ n : ℤ, v.val.2 = n }
 
@@ -627,6 +654,8 @@ instance comb_contractible : ContractibleSpace Comb := by
         rw [sub_self, zero_mul] }
   exact (contractible_iff_id_nullhomotopic _).mpr ⟨_, ⟨F.trans K⟩⟩
 
+/-- The path in `Grid` from `node 0` to `node p` that runs along the vertical axis to $(0,p_2)$ and
+then horizontally to $p$. -/
 def combPath (p : Vertex) : Path (node 0) (node p) :=
   trunk p
 
@@ -636,6 +665,8 @@ lemma comb_path_in (p : Vertex) (t : I) :
   · left; change ((0 : ℤ) : ℝ) = 0; norm_num
   · right; exact ⟨p.2, rfl⟩
 
+/-- The loop at `node 0` that follows `combPath p`, crosses the vertical edge from $p$ to
+$p+(0,1)$, and returns along `combPath` of $p+(0,1)$ reversed. -/
 def chordLoop (p : Letters) : Path (node 0) (node 0) :=
   ((combPath p.val).trans (leg true p.val 1)).trans
     (combPath (advance true p.val 1)).symm
@@ -761,8 +792,9 @@ private def flip : FreeGroup Letters ≃* FreeGroup Letters := by
       left_inv := DFunLike.congr_fun eq
       right_inv := DFunLike.congr_fun eq }
 
--- Reversing each abstract basis letter converts the reverse-petal marking into
--- the forward chord-loop basis with the ordinary fundamental-group multiplication.
+/-- An isomorphism from the free group on `Letters` onto the fundamental group of `Grid` at
+`node 0`, built from `basis` after inverting each letter, `roseWords` and `projected 0`.
+`grid_letter` shows that it sends each letter $p$ to the class of `chordLoop p`. -/
 def gridBasis : FreeGroup Letters ≃* FundamentalGroup Grid (node 0) :=
   flip.trans
     (basis.trans
@@ -848,6 +880,8 @@ private def leftD (g : Multiplicative Vertex) : deck projection :=
       continuous_toFun := moveC _, continuous_invFun := moveC _ },
     funext (move_over _)⟩
 
+/-- The isomorphism from $\mathbb Z^2$, written multiplicatively, onto the deck group of
+`projection` that sends $d$ to translation by $d$. -/
 def deckGroup : Multiplicative Vertex ≃* deck projection := by
   let f : Multiplicative Vertex →* deck projection :=
     { toFun := leftD,

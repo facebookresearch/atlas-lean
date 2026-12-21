@@ -18,19 +18,24 @@ open Function Set
 namespace GridComb
 local notation "Word" => FreeGroup Bool
 
+/-- The generator $a$ of the free group on two letters, `FreeGroup.of false`. -/
 abbrev A : Word :=
   FreeGroup.of false
 
+/-- The generator $b$ of the free group on two letters, `FreeGroup.of true`. -/
 abbrev B : Word :=
   FreeGroup.of true
 
 local notation "Vertex" => (ℤ × ℤ)
 
+/-- The index set of the basis: the integer pairs $(p,q)$ with $p\ne0$. -/
 abbrev Letters :=
   { p : Vertex // p.1 ≠ 0 }
 
 local notation "Z" => Multiplicative ℤ
 local notation "Loops" => FreeGroup Letters
+/-- The exponent sums of $a$ and of $b$, as a homomorphism from the free group on $a,b$ to
+$\mathbb Z\times\mathbb Z$ written multiplicatively: it sends $a$ to $(1,0)$ and $b$ to $(0,1)$. -/
 def periods : Word →* Z × Z :=
   FreeGroup.lift
     (fun i : Bool ↦
@@ -45,6 +50,7 @@ lemma pb : periods B = (1, Multiplicative.ofAdd 1) :=
 private def un (p : Z × Z) : Vertex :=
   (p.1.toAdd, p.2.toAdd)
 
+/-- The exponent-sum vector `periods w` of $w$, written additively as a point of $\mathbb Z^2$. -/
 def shift (w : Word) : Vertex :=
   un (periods w)
 
@@ -90,6 +96,7 @@ lemma periods_kernel : periods.ker = commutator Word := by
 lemma shift_zero (w : Word) : shift w = 0 ↔ w ∈ commutator Word := by
   rw [← periods_kernel]; exact Iff.rfl
 
+/-- The word $b^qa^p$ for the lattice point $(p,q)$. -/
 @[expose]
 def spine (p : Vertex) : Word :=
   B ^ p.2 * A ^ p.1
@@ -100,10 +107,12 @@ lemma shift_spine (p : Vertex) : shift (spine p) = p := by
 private def east (p : Vertex) (k : ℤ) : Vertex :=
   (p.1 + k, p.2)
 
+/-- The lattice point $(p,q+k)$ for $(p,q)$. -/
 @[expose]
 def north (p : Vertex) (k : ℤ) : Vertex :=
   (p.1, p.2 + k)
 
+/-- The basis word $b^qa^p\,b\,(b^{q+1}a^p)^{-1}$ of the letter $(p,q)$. -/
 @[expose]
 def chord (p : Letters) : Word :=
   spine p.val * B * (spine (north p.val 1))⁻¹
@@ -235,6 +244,8 @@ private lemma decode_go (w : Word) (p : State) : decode (go w p) = decode p * w 
     exact eq_mul_inv_iff_mul_eq.mpr h.symm
   | mul u v hu hv => rw [go_mul, hv, hu, mul_assoc]
 
+/-- The isomorphism from the free group on `Letters` onto the commutator subgroup of the free group
+on $a,b$ that sends each letter $(p,q)$ to `chord (p, q)`. -/
 def basis : FreeGroup Letters ≃* commutator Word := by
   apply MulEquiv.ofBijective realize; constructor
   · intro u v eq; have h := congrArg (fun k : commutator Word ↦ go k.val (1, (0, 0))) eq
