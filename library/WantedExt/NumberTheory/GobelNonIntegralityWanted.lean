@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASeque
 public import MathlibExt.NumberTheory.GobelThreeModFourLocalization
 public import MathlibExt.NumberTheory.GobelNonIntegralityGobelResidueWalkEvenChainOfOneModFour
 public import MathlibExt.NumberTheory.GobelNonIntegralityGobelASequenceNotMultiplicativeAtEvenIndex
+public import MathlibExt.NumberTheory.GobelNonIntegralityGobelSequenceNonintegralCongruenceClassOfOddMultiple
 
 /-!
 # Non-integrality of `(k, l)`-Göbel sequences (statements)
@@ -36,8 +37,9 @@ sequence `g_{k,l}` is the existing `gobelSequence k l`;
 `x ∈ ℤ_(p)` is `0 ≤ padicValRat p x`, as in `GobelSequenceWanted`. The thresholds `N_{k,l}`
 are not defined; claims about them are stated directly through `gobelSequence`.
 
-Proved targets (`gobelASequence_not_multiplicative_at_even_index`) are re-exported via the
-module header above.
+Proved targets (`gobelASequence_not_multiplicative_at_even_index`,
+`gobelSequence_nonintegral_congruence_class_of_odd_multiple`) are re-exported via the module header
+above.
 -/
 
 namespace MetaMathlibExt
@@ -65,26 +67,6 @@ public theorem_wanted gobelSequence_half_pred_unique_even_localization_decomposi
       ∀ l, Even l → l < p →
         (0 ≤ padicValRat p (gobelSequence ((p - 1) / 2) l p) ↔
           l < bounds.1 ∨ bounds.2 ≤ l)
-
-/-- **A congruence class of non-integral Göbel sequences.** Let $g_{k,l}$ denote the
-$(k, l)$-Göbel sequence, let $p \ge 13$ be a prime with $p \equiv 1 \pmod 4$, and let
-$k = \frac{p-1}{2} q$ for a positive odd natural number $q$. Then there is an even natural number
-$l$ with $2 \le l \le p-3$ such that for every positive natural number $l'$ with
-$l' \equiv l \pmod p$, the $p$-adic valuation of $g_{k,l'}(p)$ is negative, and some
-$g_{k,l'}(n)$ with $1 \le n \le p$ is not an integer.
-
-Every such $k$ is positive and even, as the paper requires.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
-Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Corollary 2. -/
-public theorem_wanted gobelSequence_nonintegral_congruence_class_of_odd_multiple
-    (k p : ℕ) (hp : p.Prime) (hp13 : 13 ≤ p)
-    (hmod : p % 4 = 1)
-    (hmultiple : ∃ q, 0 < q ∧ Odd q ∧ k = ((p - 1) / 2) * q) :
-    ∃ l, Even l ∧ 2 ≤ l ∧ l ≤ p - 3 ∧
-      ∀ l', 0 < l' → l' % p = l % p →
-        padicValRat p (gobelSequence k l' p) < 0 ∧
-        ∃ n, 1 ≤ n ∧ n ≤ p ∧ ¬∃ z : ℤ, gobelSequence k l' n = z
 
 
 /-- **Equality of the left and right boundaries via Legendre symbols.** Let $p$ be a prime with
