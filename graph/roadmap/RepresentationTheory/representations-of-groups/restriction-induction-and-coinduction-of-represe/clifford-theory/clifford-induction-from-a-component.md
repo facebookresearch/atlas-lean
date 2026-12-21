@@ -16,10 +16,12 @@ Let $k$ be a field and $N$ a normal subgroup of a group $G$. Suppose the restric
 ## Proof depends on
 
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
+- [A translate is isomorphic to the twisted module](translate-isomorphic-to-twist.md)
+- [Transitive decomposition into homogeneous components](transitive-decomposition-into-homogeneous-components.md)
 
 ## Expansion
 
-Proof inputs to attach for arbitrary groups: the transitive decomposition into homogeneous components, the identification of a translated simple module with a twist, and recognition of induction from a transitive direct sum (Szechtman, proof of Theorem 3.2(b–d), p. 5).
+Prove that if $V$ is the direct sum of the $G$-translates of an $FH$-submodule, with $G$ permuting them transitively, then $V$ is induced from it, for arbitrary groups (Szechtman, proof of Theorem 3.2(d), p. 5 of the arXiv version).
 
 ## Sources
 
