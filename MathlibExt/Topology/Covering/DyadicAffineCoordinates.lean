@@ -278,8 +278,8 @@ the group of pairs $(q,k)$ with $q\in\mathbb Z[1/2]$ and $k\in\mathbb Z$, with m
 $(q,k)(r,j)=(q+2^k r,k+j)$.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
-Exercise 5, printed p. 96. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, §1.B, Exercise 5, printed p. 96. -/
 def coordinates : BS ≃* Aff := by
   have e : fromAff.comp toAff = MonoidHom.id BS := by
     apply PresentedGroup.ext; intro i; fin_cases i

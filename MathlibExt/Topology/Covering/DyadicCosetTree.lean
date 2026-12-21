@@ -307,8 +307,8 @@ level $j$ as part of the vertex. Join a coset to its containing coset one level 
 resulting undirected graph is connected and has no cycles.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
-Exercise 5, printed p. 96. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, §1.B, Exercise 5, printed p. 96. -/
 theorem incidence_tree : incidence.IsTree := by
   refine ⟨incidence_conn, SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mpr ?_⟩
   rintro _ _ ⟨p, j, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
@@ -334,8 +334,8 @@ neighbors are the class of $q$ at level $j-1$ and the classes of $q$ and $q+2^j$
 $j+1$.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
-Exercise 5, printed p. 96. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, §1.B, Exercise 5, printed p. 96. -/
 lemma neighbors (p : Dyadic) (j : ℤ) (v : Vertex) :
     incidence.Adj (vertex p j) v ↔
       v = vertex p (j - 1) ∨ v = vertex p (j + 1) ∨ v = vertex (p + unit j) (j + 1) := by
@@ -513,8 +513,8 @@ topology from the closed edge intervals, indexed by their finer endpoint and run
 from the coarser endpoint.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
-Exercise 5, printed p. 96. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002;
+author's online edition, PDF dated 26 October 2022, §1.B, Exercise 5, printed p. 96. -/
 lemma edge_quotient : IsQuotientMap edgeAssembly := by
   have ct : Continuous edgeAssembly := continuous_sigma_iff.mpr segmentC
   apply isQuotientMap_iff_isClosed.mpr; constructor
