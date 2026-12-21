@@ -11,6 +11,7 @@ A finite population is partitioned into $H \ge 1$ strata $h = 1, \dots, H$ of si
 - [Variance of a finite population](../../nonparametric-survival/potential-outcomes-and-causal-identification/pop-var.md)
 - [Sample mean over a set of units](../../nonparametric-survival/potential-outcomes-and-causal-identification/sample-mean.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Variance of a real random variable](../../moments/variances-and-covariances/variance-of-a-real-random-variable.md)
 
 ## Proof depends on
 
@@ -19,12 +20,12 @@ A finite population is partitioned into $H \ge 1$ strata $h = 1, \dots, H$ of si
 - [Expectation of a function of a finite-valued random variable](../../hypothesis-testing/score-wald-and-likelihood-ratio-tests/pearson-s-chi-square-goodness-of-fit-test/integral-comp-eq-sum-of-measure-real-pre.md): the expectations of $\bar y_h$ and of $(\bar y_h - \bar Y_h)^2$ are their averages over the $\binom{N_h}{n_h}$ samples of $n_h$ units of stratum $h$.
 - [Unbiasedness of the sample mean under simple random sampling](../finite-population-survey-sampling/rand-exp-sample-mean.md): applied to stratum $h$, $E[\bar y_h] = \bar Y_h$, so that $\operatorname{Var}(\bar y_h) = E[(\bar y_h - \bar Y_h)^2]$.
 - [Variance of the sample mean under simple random sampling](../finite-population-survey-sampling/rand-exp-sq-sample-mean-sub-pop-mean.md): applied to stratum $h$, $E[(\bar y_h - \bar Y_h)^2] = (1 - n_h/N_h)S_h^2/n_h$.
+- [Variance as the integral of the squared deviation](../../moments/variances-and-covariances/variance-as-the-integral-of-the-squared-deviation.md): applied to the finite-valued $\bar y_h$, $\operatorname{Var}(\bar y_h) = E\big[(\bar y_h - E\bar y_h)^2\big]$.
 
 ## Expansion
 
 A sound expansion adds the following.
 
-- A page for the variance $\operatorname{Var}(Z) = E\big[(Z - EZ)^2\big]$ of a square-integrable real random variable $Z$, which the statement uses and which the step $\operatorname{Var}(\bar y_h) = E\big[(\bar y_h - \bar Y_h)^2\big]$ unfolds. Lead: Mathlib's `ProbabilityTheory.variance` and `ProbabilityTheory.variance_eq_integral`.
 - A settled source for the variance formula as stated, single-unit strata included. The sources read define $S_h^2$ with divisor $N_h - 1$ and do not treat a stratum of one unit ($N_h = 1$, so $n_h = 1$), for which the statement above takes $S_h^2 = 0$. Leads: W. G. Cochran, *Sampling Techniques*, 3rd ed., Wiley, 1977, Chapter 5, and S. L. Lohr, *Sampling: Design and Analysis*, Chapter 3 (neither read); the page *Variance of the sample mean under simple random sampling*, whose Lean proof covers a population of one unit with the convention $S^2 = 0$.
 
 ## Sources
