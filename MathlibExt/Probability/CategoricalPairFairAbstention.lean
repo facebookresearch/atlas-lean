@@ -26,9 +26,10 @@ namespace MathlibExt.Probability.CategoricalPairFairAbstention
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Signed output imbalance.** A deterministic two-symbol rule takes values minus one,
-zero or one to encode the two bit outputs and abstention. Its expected signed output is the
-difference of the two output probabilities. Vanishing is exact conditional fairness whenever
+/-- **Signed output imbalance.** For weights `p` on a finite alphabet and a score `s` on pairs,
+the double sum $\sum_i\sum_j p_ip_js_{ij}$. When `p` is a probability vector and `s` takes
+values in `{-1, 0, 1}` (the two bit outputs and abstention), `imbalance p s` is the probability
+of output `1` minus that of output `-1`. Vanishing is then exact conditional fairness whenever
 the chance of accepting is positive; it also covers the always-abstaining rule.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
