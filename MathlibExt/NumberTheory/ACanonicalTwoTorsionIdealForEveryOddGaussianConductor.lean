@@ -120,9 +120,11 @@ private lemma cls {R : Type*} [CommRing R] [IsDomain R] [CharZero R] (I : Ideal 
 For an odd integer $c>1$, in the order $\mathbb Z[ci]$ the contraction of $(1+i)$ is $\mathfrak
 a=(2,c+ci)$, the set of $x+yci$ with $x\equiv y\pmod2$. Its square is $(2)$, but $\mathfrak a$ is
 not principal in $\mathbb Z[ci]$; its extension to $\mathbb Z[i]$ is the principal ideal $(1+i)$.
+So the class of $\mathfrak a$ has exact order two. The parity test, the inverse
+$\tfrac12\mathfrak a$ and the class order are derived here.
 
-Source: K. Conrad, [*The conductor ideal of an order*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/conductor.pdf),
-Example 5.1, pp. 13–14. The parity test, inverse and class order are derived here. -/
+Source: [K. Conrad, *The conductor ideal of an order*
+(Example 5.1, pp. 13–14)][conrad2024conductor]. -/
 public theorem a_canonical_two_torsion_ideal_for_every_odd_gaussian_conductor
     (c : ℤ) (h : 1 < c) (odd : Odd c) :
     let R := Zsqrtd (-(c^2)); let S := Zsqrtd (-1)
