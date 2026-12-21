@@ -25,9 +25,7 @@ With probability $w$ both calls face the same independent uniform readiness and
 departure times; otherwise they get fresh independent draws. Primary arrivals are
 independent of all standby draws. Subtract the overlap of the two possible fills.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, specifies independent
-randomization. The two availability conventions and deadlines are defined here. -/
+The two availability conventions and deadlines are defined here. -/
 def fill (w x : ℝ) :=
   let y := 1 - x; let a := x * (1 - x); let b := y * (1 - y)
   (1 - x) * a + (1 - y) * b - (1 - x) * (1 - y) * (w * x * (1 - y) + (1 - w) * a * b)
@@ -40,9 +38,7 @@ are optimal exactly when $w=0$. The cost of using balanced deadlines is of
 quadratic order: advancing the first call by $w/16$ gains at least $w²/128$ over
 balance, and no permitted pair of deadlines can gain more than $w²/48$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, gives the independent
-choice convention. The comparison with a common window is derived here. -/
+The comparison with a common window is derived here. -/
 theorem persistence (w : ℝ) (weight : w ∈ Set.Icc 0 1) :
     let I := Set.Icc (0 : ℝ) (1 / 2); let c : ℝ := 1 / 2
     (∀ x ∈ I, fill 0 x≤fill 0 c ∧ (fill 0 x=fill 0 c ↔ x=c)) ∧
