@@ -73,9 +73,6 @@ theorem selfDualPoint_mem_Ioo {q : ℝ} (hq : 0 < q) :
   · rw [selfDualPoint]; positivity
   · rw [selfDualPoint, div_lt_one h1s]; linarith
 
-theorem selfDualPoint_pos {q : ℝ} (hq : 0 < q) : 0 < selfDualPoint q :=
-  (selfDualPoint_mem_Ioo hq).1
-
 theorem selfDualPoint_lt_one {q : ℝ} (hq : 0 < q) : selfDualPoint q < 1 :=
   (selfDualPoint_mem_Ioo hq).2
 
