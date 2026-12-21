@@ -35,8 +35,8 @@ whose composite with the boundary parametrization agrees exactly with the prescr
 The topology is the subspace topology from the compact-open mapping space.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public abbrev Extensions {Y : Type*} [TopologicalSpace Y] (b : C(B, Y)) :=
   {F : C(V, Y) // F.comp rim = b}
 
@@ -69,8 +69,8 @@ A map of the two-torus to the two-torus extends to a torus-valued map on the sol
 torus exactly when the meridional winding vanishes in each output circle.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem torus_iff (b : C(B, B)) (x : T) : Nonempty (Extensions b) ↔
     meridian (ContinuousMap.fst.comp b) x = 0 ∧ meridian (ContinuousMap.snd.comp b) x = 0 := by
   constructor
@@ -88,8 +88,8 @@ torus precisely when its circle component has zero meridional winding. The disk
 component imposes no condition, including when all its boundary values lie on the rim.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem solid_iff (b : C(B, V)) (x : T) : Nonempty (Extensions b) ↔
     meridian (ContinuousMap.fst.comp b) x = 0 := by
   constructor
@@ -104,8 +104,8 @@ There is no continuous map to the subspace where the disk coordinate has norm on
 that fixes every point of that subspace.
 
 Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem no_retract : ¬ ∃ r : C(V,{z : V | ‖(z.2 : ℂ)‖ = 1}),
     ∀ z : {z : V | ‖(z.2 : ℂ)‖ = 1}, r z.val = z := by
   rw [← rim_range]; rintro ⟨r, hr⟩

@@ -135,8 +135,8 @@ modulo one to this extension gives a homeomorphism from the compact-open space o
 functions vanishing on the entire boundary to the space of all extensions of those data.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem phase_coordinates : ∃ e : {l : C(V, ℝ) // ∀ z : B, l (rim z) = 0} ≃ₜ Extensions b,
     ∀ l z, (e l).val z = G.val z + ((l.val z : ℝ) : T) := ⟨chart G, fun _ _ ↦ rfl⟩
 
@@ -183,8 +183,8 @@ Fix the entire boundary data and any extension of them. There is a contraction o
 space of all extensions to that extension, stationary there throughout.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem circle_contracts {b : C(B, T)} (g : Extensions b) :
     (ContinuousMap.id (Extensions b)).HomotopicRel (.const _ g) {g} := pin_homeo (chart g) pinReal g
 
@@ -231,8 +231,8 @@ For fixed data on the boundary and any torus-valued extension, the compact-open 
 of extensions contracts to it by a homotopy stationary at that extension.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem torus_contracts {b : C(B, B)} (g : Extensions b) :
     (ContinuousMap.id (Extensions b)).HomotopicRel (.const _ g) {g} :=
   pin_homeo (productChart b).symm (pin_prod circle_contracts circle_contracts) g
@@ -242,8 +242,8 @@ For fixed boundary data with values in the solid torus and any one filling, the 
 compact-open space of fillings contracts to that filling while keeping it fixed.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem solid_contracts {b : C(B, V)} (g : Extensions b) :
     (ContinuousMap.id (Extensions b)).HomotopicRel (.const _ g) {g} :=
   pin_homeo (productChart b).symm (pin_prod circle_contracts pinDisk) g

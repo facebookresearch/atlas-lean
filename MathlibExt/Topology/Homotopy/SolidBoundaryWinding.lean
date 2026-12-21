@@ -47,8 +47,8 @@ The first turn coordinate is longitude; the second travels positively around the
 boundary of the closed complex unit disk. The radius of the disk coordinate is one.
 
 Source: The solid torus and its boundary occur in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public def rim : C(B, V) := ⟨Prod.map id edge, continuous_id.prodMap ce⟩
 
 public theorem rim_apply (u v : T) : (rim (u, v)).1 = u ∧
@@ -73,8 +73,8 @@ At a specified longitude, follow one positive turn around the disk boundary and 
 the winding of its image. The image loop is based at its actual starting value.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39, using Theorem 1.7, pp. 29–31. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39, using Theorem 1.7, pp. 29–31. -/
 @[expose]
 public def meridian (b : C(B, T)) (x : T) : ℤ :=
   AddCircle.windingNumber (FundamentalGroup.fromPath (.mk ((AddCircle.zsmulLoop 1 0 1).map
@@ -124,8 +124,8 @@ All positively oriented meridians of the boundary torus have the same winding un
 any fixed continuous circle-valued map, even if their image loops have different marks.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem meridian_eq (b : C(B, T)) (x y : T) : meridian b x = meridian b y := by
   have h := (winding b x).trans ((end_same b x y).trans (winding b y).symm)
   exact_mod_cast h
@@ -180,8 +180,8 @@ specified longitude. It vanishes exactly when there is a continuous extension to
 closed solid torus agreeing with the prescribed map on its entire boundary.
 
 Source: Derived for the nonretraction problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.1, Exercise 16(b), p. 39. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§1.1, Exercise 16(b), p. 39. -/
 public theorem circle_iff (b : C(B, T)) (x : T) :
     (∃ F : C(V, T), F.comp rim = b) ↔ meridian b x = 0 := by
   constructor
