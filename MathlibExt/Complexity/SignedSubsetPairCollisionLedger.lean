@@ -65,9 +65,8 @@ def counts : List Int → Int → Nat
 
 /-- **Each signed disagreement contributes two to the power of its number of neutral positions.**
 For every requested difference the recurrence equals both the pair count on the subset
-sum list and the sum of these signed-support multiplicities. At difference zero exactly
-$2^n$ pairs on an input of length $n$ are a mask paired with itself. The remaining pairs
-are the ordered collisions of different position masks.
+sum list and the sum of these signed-support multiplicities. The subset-sum list has $2^n$
+entries on an input of length $n$, and the count at difference zero is at least $2^n$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §2.1, Example 2.2, Subset Sum, p. 40,
