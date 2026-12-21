@@ -4,6 +4,8 @@ Palm theory and structural characterizations of point processes: Palm distributi
 
 - [Georgii-Nguyen-Zessin equation and Papangelou conditional intensity](georgii-nguyen-zessin-equation.md)
 - [Grigelionis-Palm-Khinchin theorem on superposition of sparse point processes](grigelionis-palm-khinchin-superposition.md)
+- [Independent Poisson clocks for counting processes without common jumps](independent-poisson-clocks-for-counting-processes-without-common-jumps.md)
+- [Intensity in a finite system of counting processes](intensity-in-a-finite-system-of-counting-processes.md)
 - [Kallenberg's convergence criterion for point processes](kallenberg-point-process-convergence-criterion.md)
 - [Palm inversion formula and Neveu's exchange formula](palm-inversion-and-exchange-formulas.md)
 - [Poincare inequality for Poisson functionals](poisson-poincare-inequality.md)
