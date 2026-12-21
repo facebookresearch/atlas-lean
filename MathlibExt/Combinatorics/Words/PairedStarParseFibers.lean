@@ -107,9 +107,9 @@ private theorem spec (rs : List Nat) : (∀ t, widths (parts rs t)=rs) ∧
           exact Prod.ext (Fin.ext (congrArg Prod.fst head)) (uniq v tail)
 
 /-- **The layouts of a run list number the product of one plus each entry.**
-The layouts of `rs` number the product of one plus each entry of `rs`, and reconstruction maps
-them injectively onto exactly the token lists whose normalized run widths are `rs` and whose
-trailing count is `n`. Each entry contributes independently; the trailing count contributes no
+The layouts of `rs` number the product of one plus each entry of `rs`, and some injective map
+sends them onto exactly the token lists whose normalized run widths are `rs` and whose trailing
+count is `n`. Each entry contributes independently; the trailing count contributes no
 factor.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
