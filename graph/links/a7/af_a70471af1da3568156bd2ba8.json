@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor-coefficients/tensor-model-homology.md"}], "id": "af_a70471af1da3568156bd2ba8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.RelativeTensor.tensorModelHomology"}}]}

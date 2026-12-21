@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex/to-sset-top-hom-comp-ulift-homeo.md"}], "id": "af_584058d17b03d45485c14ee8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.toSSetTopHom_comp_uliftHomeo"}}]}

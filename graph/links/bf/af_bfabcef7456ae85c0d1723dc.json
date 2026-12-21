@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/root-unique.md"}], "id": "af_bfabcef7456ae85c0d1723dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.root_unique"}}]}

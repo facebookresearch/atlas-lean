@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/fisher-s-geometric-model-of-adaptation/gauss-direction.md"}], "id": "af_44aadd590b9a681bfc36eea2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.FisherGeometric.gaussDirection"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/eq-alaei-threshold-of-q.md"}], "id": "af_d4f85ad3a0ca64c7d7e04f98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.eq_alaeiThreshold_of_Q"}}]}

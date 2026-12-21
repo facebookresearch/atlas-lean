@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/compactness-of-forbidden-families/match-graph-avoids-star3.md"}], "id": "af_2b3d7745d176056db9d9982c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem180Wanted.matchGraph_avoids_star3"}}]}

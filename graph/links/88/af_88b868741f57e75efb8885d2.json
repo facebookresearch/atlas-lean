@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/binomial-chains/moran-lower-ineq.md"}], "id": "af_88b868741f57e75efb8885d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BinomialChain.moran_lower_ineq"}}]}

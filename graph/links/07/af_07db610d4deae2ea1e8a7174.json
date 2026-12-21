@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/compact/adjoint-operator-mem-compact.md"}], "id": "af_07db610d4deae2ea1e8a7174", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.adjointOperator_mem_compact"}}]}

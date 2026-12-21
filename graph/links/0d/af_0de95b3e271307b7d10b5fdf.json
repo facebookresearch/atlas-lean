@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/spheres/radical-axes-and-coaxal-circles/radical-axis.md"}], "id": "af_0de95b3e271307b7d10b5fdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.Sphere.radicalAxis"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/graph-item-pricing/best-price-eq-zero-or-mem.md"}], "id": "af_8bb5fc702679fbbbd38b5893", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.GraphVertexPricing.bestPrice_eq_zero_or_mem"}}]}

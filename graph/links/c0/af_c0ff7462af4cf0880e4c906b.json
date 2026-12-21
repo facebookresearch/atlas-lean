@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/mildly-context-sensitive-grammars/linear-context-free-rewriting-system.md"}], "id": "af_c0ff7462af4cf0880e4c906b", "object": [{"location": {"declaration": "Cslib.Language.LCFRS.Grammar.language"}}]}

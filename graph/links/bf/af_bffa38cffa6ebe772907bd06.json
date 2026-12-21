@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/semantics-of-key-blind-hash-games/collision-game.md"}], "id": "af_bffa38cffa6ebe772907bd06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.collisionGame"}}]}

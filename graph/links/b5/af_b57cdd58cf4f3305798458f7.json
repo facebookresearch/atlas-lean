@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/impacts-restitution-and-the-bouncing-ball/bounce-speed-eq.md"}], "id": "af_b57cdd58cf4f3305798458f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ImpactAndDeployment.bounceSpeed_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/block-sums-and-reindexing-of-finite-matrix-proje/block-sum.md"}], "id": "af_fa820e3fc43ecd0352614c6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.blockSum"}}]}

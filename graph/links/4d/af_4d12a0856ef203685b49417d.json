@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/stochastic-shortest-path-problems/proper-to-ssp.md"}], "id": "af_4d12a0856ef203685b49417d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.proper_toSSP"}}]}

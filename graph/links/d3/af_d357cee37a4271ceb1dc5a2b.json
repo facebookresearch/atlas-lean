@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/imperfect-competition/bertrand-duopoly/is-bertrand-nash.md"}], "id": "af_d357cee37a4271ceb1dc5a2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Bertrand.IsBertrandNash"}}]}

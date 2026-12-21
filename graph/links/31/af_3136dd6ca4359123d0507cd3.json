@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/finite-cluster-variables-iff.md"}], "id": "af_3136dd6ca4359123d0507cd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.FiniteTypeWanted.finite_clusterVariables_iff"}}]}

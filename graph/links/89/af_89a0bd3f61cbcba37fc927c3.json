@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/valid-insert.md"}], "id": "af_89a0bd3f61cbcba37fc927c3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.valid_insert"}}]}

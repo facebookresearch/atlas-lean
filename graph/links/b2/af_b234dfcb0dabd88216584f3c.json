@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/is-path-reverse.md"}], "id": "af_b234dfcb0dabd88216584f3c", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.isPath_reverse"}}]}

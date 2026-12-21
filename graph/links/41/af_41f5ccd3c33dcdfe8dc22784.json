@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/log2-smaller-child-le-size.md"}], "id": "af_41f5ccd3c33dcdfe8dc22784", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.log2_smallerChild_le_size"}}]}

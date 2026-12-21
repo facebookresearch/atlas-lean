@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/inventory-dynamics-with-backlogging/run-snd-eq-pipeline.md"}], "id": "af_ed44afdf242c0dc42951aa05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Inventory.run_snd_eq_pipeline"}}]}
