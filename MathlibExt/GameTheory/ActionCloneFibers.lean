@@ -20,9 +20,9 @@ namespace MathlibExt.GameTheory.ActionCloneFibers
 open Finset
 
 /-- **Aggregate the mass of identical copies.** Given a map from a finite set of new actions
-to a finite set of original actions, sum the new weights over each fiber. Unrepresented
-actions receive zero. For a distribution this yields its induced distribution on the
-original action labels.
+to a set of original actions with decidable equality, sum the real weights over each fiber.
+Unrepresented actions receive zero. For nonnegative weights of mass one this is the induced
+distribution on the original action labels.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 6.2.1 and Figure 6.5, p. 119, discuss a
@@ -39,10 +39,12 @@ private theorem expect {X I : Type*} [Fintype X] [Fintype I] [DecidableEq I]
 private def mean {I J : Type*} [Fintype I] [Fintype J] (p : I → ℝ) (q : J → ℝ)
     (u : I → J → ℝ) := ∑ i, p i*∑ j, q j * u i j
 
-/-- **Mixed best-response inequalities for a bimatrix game.** With normalized nonnegative
-row and column probabilities, compare each side's bilinear expected payoff with that of every
-pure deviation against the same opponent. The predicate tests both players; finite mixtures of
-pure deviations cannot exceed these pure bounds. The two payoff tables need not be zero-sum.
+/-- **Mixed best-response inequalities for a bimatrix game.** For real row and column weights
+on finite action sets, compare each side's bilinear payoff with that of every pure deviation
+against the same opponent. The predicate tests only these two families of inequalities. For
+nonnegative weights of mass one on each side, they characterise a Nash equilibrium: finite
+mixtures of pure deviations cannot exceed these pure bounds. The two payoff tables need not be
+zero-sum.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 4.3.7, p. 84, gives the best-response support
@@ -52,11 +54,12 @@ def BestReplies {I J : Type*} [Fintype I] [Fintype J] (p : I → ℝ) (q : J →
   (∀ i, (∑ j, q j * a i j) ≤ ∑ r, p r*∑ j, q j * a r j) ∧
   (∀ j, (∑ i, p i * b i j) ≤ ∑ r, p r*∑ k, q k * b r k)
 
-/-- **All Nash profiles project from action copies.** Let both players' refined actions map
-onto their original finite action sets. Both players' payoffs at copied labels are the old
-payoffs on the images. The best-response tests for any two refined distributions hold if and
-only if they hold for their aggregate distributions. In particular any redistribution within
-fibers preserves Nash play, including arbitrary splitting of mass among tied copies.
+/-- **All Nash profiles project from action copies.** Let both players' finite refined action
+sets map onto their finite original action sets. Both players' payoffs at copied labels are the
+old payoffs on the images. For any real weights on the refined actions, the best-response tests
+hold if and only if they hold for the aggregated weights. For nonnegative weights of mass one,
+any redistribution within fibers therefore preserves Nash play, including arbitrary splitting of
+mass among tied copies.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 6.2.1 and Figure 6.5, p. 119, note that
