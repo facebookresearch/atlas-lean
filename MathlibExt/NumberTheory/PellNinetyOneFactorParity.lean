@@ -15,7 +15,7 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 open Pell
 
-/-- The least positive nontrivial solution for radicand 91. -/
+/-- The solution $(x,y)=(1574,165)$ of $x^2-91y^2=1$. -/
 public def lemmermeyerPell91 : Solution₁ 91 := Solution₁.mk 1574 165 (by decide)
 
 private lemma least91 : IsFundamental lemmermeyerPell91 := by
