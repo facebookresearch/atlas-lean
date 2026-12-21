@@ -35,6 +35,9 @@ For an ideal containing a non-zero-divisor, the Ratliff–Rush closure is the la
 
 ## Related results
 
+- [Submonoids are closed under powers](submonoid-powers.md)
+- [An ideal product lies in its two-sided left factor](product-in-left-factor.md)
+
 For the underlying operations see [Testing a generating set suffices for the colon of a submodule](../../colon-ideals-and-ideal-quotients/testing-a-generating-set.md) and [Reduction of an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md). The integral closure used for comparison is described in [The integral closure of an ideal is an integrally closed ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/closed-ideal.md).
 
 ## Sources

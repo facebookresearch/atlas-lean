@@ -24,11 +24,14 @@ In particular, a regular ideal that is integrally closed, or that is radical, is
 - [A finite-module test for integral dependence over an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/module-test.md)
 - [Ratliff–Rush closure as a union of colons](colon-union.md)
 - [Finitely generated module](../../../../modules/finitely-generated-module.md)
+- [A module is Noetherian iff every increasing chain of submodules stabilizes](../../../../noetherian-and-artinian-rings/noetherian-acc.md)
+- [The annihilator of a semimodule](../../../../local-rings/graduate-commutative-algebra/supports-and-annihilators/annihilator.md)
+- [Two-sided non-zero-divisors](../../../../../Algebra/divisibility-and-gcd/two-sided-non-zero-divisors/statement.md)
+- [Submonoids are closed under powers](submonoid-powers.md)
+- [Powers of elements of a left ideal](../frobenius-powers-and-roots-of-ideals/powers-of-elements.md)
+- [The reduction test for adjoining one element to an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/one-element.md)
+- [An ideal product lies in its two-sided left factor](product-in-left-factor.md)
 - [Radical of an ideal](../radical-of-ideal.md)
-
-## Expansion
-
-The remaining step applies the determinant trick to a power of a regular ideal.
 
 ## Sources
 
