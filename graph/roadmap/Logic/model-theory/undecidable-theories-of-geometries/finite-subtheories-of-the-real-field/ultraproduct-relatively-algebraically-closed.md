@@ -14,7 +14,7 @@ Let $L$ be one of the [fields](../../../../Algebra/rings-and-fields/field.md) $\
 ## Proof depends on
 
 - [The degree of a simple algebraic extension is the degree of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md)
-- [Łoś's theorem for first-order formulas with parameters](los-theorem-for-formulas.md)
+- [Testing truth on an ultrafilter-large set](../../first-order-structures-and-their-theories/ultraproducts-and-o-s-theorem/testing-truth-on-an-ultrafilter-large-set.md)
 
 ## Sources
 

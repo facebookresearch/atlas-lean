@@ -5,7 +5,6 @@ Ziegler's theorem that every finite set of first-order sentences in the language
 ## Ultraproducts and real closed ordered fields
 
 - [Łoś's theorem for first-order sentences](los-theorem-for-sentences.md)
-- [Łoś's theorem for first-order formulas with parameters](los-theorem-for-formulas.md)
 - [Real closed ordered field](real-closed-ordered-field.md)
 - [Relatively algebraically closed subfields of real closed fields are real closed](relatively-algebraically-closed-subfield-of-real-closed-field.md)
 - [Quantifier elimination for real closed ordered fields](rcf-quantifier-elimination.md)
