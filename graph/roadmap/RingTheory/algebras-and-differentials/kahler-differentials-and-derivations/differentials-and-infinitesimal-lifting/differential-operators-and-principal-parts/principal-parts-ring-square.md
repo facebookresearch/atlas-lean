@@ -15,17 +15,17 @@ Brackets denote classes modulo the respective $(n+1)$st powers. Both algebras of
 
 ## Depends on
 
-- [Commutative rings with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [The universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
-- [Ideals](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Products of ideals](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Quotient rings](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Ideal of a ring](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Sum, intersection and product of two ideals](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
-- A pair of algebra maps into a commutative algebra over the same base determines a unique algebra map from their tensor product.
-- A ring map descends to a map of quotient rings when it sends the source ideal into the target ideal.
+- [A map from a tensor product of algebras with commuting images](../../../tensor-products-and-base-change-of-algebras/pushouts-of-algebras/tensor-product-map-from-commuting-algebra-maps.md)
+- [The map of quotient rings induced by a ring homomorphism](../../../../commutative-rings/ideals-and-ideal-operations/induced-map-of-quotient-rings.md)
 
 ## Sources
 

@@ -15,20 +15,20 @@ The result concerns the algebra itself and requires no flatness of $A'$ over $A$
 
 ## Depends on
 
-- [Commutative rings with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Modules](../../../../../Algebra/modules/module.md)
-- [Universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Module over a semiring](../../../../../Algebra/modules/module.md)
+- [The universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [The map on principal parts from a commutative square of rings](principal-parts-ring-square.md)
 
 ## Proof depends on
 
-- For a $B$-algebra $E$, transitivity of scalar extension identifies $E\otimes_B (B\otimes_A A')$ with $E\otimes_A A'$.
+- [Cancelling an intermediate scalar extension in a tensor product of algebras](../../../tensor-products-and-base-change-of-algebras/pushouts-of-algebras/cancel-tensor-base-change.md)
 - [Base change of the tensor square and its multiplication map](tensor-square-and-multiplication.md)
 - [The diagonal ideal after extension of scalars](extended-diagonal-ideal.md)
-- [Interchanging tensor factors](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md) via `Algebra.TensorProduct.comm`, to put $A'$ on the left.
-- [Tensoring with a quotient and affine infinitesimal neighbourhoods](affine-infinitesimal-neighbourhood.md) via `Algebra.TensorProduct.tensorQuotientEquiv` with $D=B\otimes_A B$, $J=\ker(D\to B)$ and quotient ideal $J^{n+1}$ in $D$. The pure-tensor formula uses `Algebra.TensorProduct.tensorQuotientEquiv_apply_tmul`.
-- [Extension of an ideal power](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-of-ideal-powers.md) via `Ideal.map_pow`, for $J^{n+1}D'=(JD')^{n+1}$ in $D'=B'\otimes_{A'}B'$.
+- [Interchanging the two factors of a tensor product](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
+- [Tensoring an algebra with a quotient ring](affine-infinitesimal-neighbourhood.md)
+- [Extension of an ideal power](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-of-ideal-powers.md)
 
 ## Related results
 
