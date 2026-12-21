@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/the-cocke-younger-kasami-recognizer/no-empty-rule-of-mem-output.md"}], "id": "af_136a6f7cebc709ae36b63a8a", "object": [{"location": {"declaration": "Cslib.Language.no_empty_rule_of_mem_output"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-revenue-programs/simplex-feasible.md"}], "id": "af_47f362bed2f0276ff2eb0603", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.SimplexFeasible"}}]}

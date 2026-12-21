@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md"}], "id": "af_fd589b34b4e4b84acc1788d6", "object": [{"location": {"declaration": "Cslib.Decidability.tm2Recognizable_of_manyOneReducible"}}]}

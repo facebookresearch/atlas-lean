@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/monadic-logic-on-infinite-words/buchi-automata-are-closed-under-projection.md"}], "id": "af_091b7fa726273f5f752a0be9", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.exists_buchi_projection"}}]}

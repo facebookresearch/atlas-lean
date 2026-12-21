@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/nevanlinna-theory/deficiency.md"}], "id": "af_132bb29287f0f4f5c3524254", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted.deficiency"}}]}

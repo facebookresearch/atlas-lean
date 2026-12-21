@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/exists-globally-fin.md"}], "id": "af_eb2c9f7749b9f52b07928b2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTL.Fair.existsGloballyFin"}}]}

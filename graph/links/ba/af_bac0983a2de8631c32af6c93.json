@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-separations-and-supercritical-tradeoffs/near-minimum-size.md"}], "id": "af_bac0983a2de8631c32af6c93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SupercriticalTradeoffsWanted.NearMinimumSize"}}]}

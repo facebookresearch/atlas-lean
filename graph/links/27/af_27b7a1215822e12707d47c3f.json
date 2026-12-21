@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/binary-trees-of-formulas-and-density-of-isolated/is-binary-formula-tree.md"}], "id": "af_27b7a1215822e12707d47c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.IsBinaryFormulaTree"}}]}

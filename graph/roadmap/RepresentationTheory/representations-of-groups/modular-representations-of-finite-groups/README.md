@@ -16,6 +16,7 @@ For the integral case, see [Augmentation ideal of the integral group ring](../..
 - [The radical consists of the elements annihilating every simple module](radical-annihilates-all-simple-modules.md)
 - [The augmentation ideal annihilates the trivial module and is its full annihilator](annihilator-of-the-trivial-group-module.md)
 - [The radical of a finite p-group algebra is the augmentation ideal](radical-of-a-p-group-algebra.md)
+- [The Jacobson radical of a finite-dimensional algebra over a field is nilpotent](jacobson-radical-of-a-finite-dimensional-algebra-is-nilpotent.md)
 - [The augmentation ideal of a finite p-group in characteristic p is nilpotent](augmentation-ideal-of-a-p-group-is-nilpotent.md)
 - [A unital ring is local precisely when its radical quotient is a division ring](locality-and-the-radical-quotient.md)
 - [The group algebra of a finite p-group in characteristic p is local](group-algebra-of-a-p-group-is-local.md)

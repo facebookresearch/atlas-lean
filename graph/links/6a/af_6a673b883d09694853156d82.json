@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerance-and-threshold/exists-unique-next-on-wire.md"}], "id": "af_6a673b883d09694853156d82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.CircuitLocations.existsUnique_next_on_wire"}}]}

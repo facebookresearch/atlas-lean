@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/norm-gradient-step-sub-le.md"}], "id": "af_f9f051a90bc3b0b7a7aa7fc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Cocoercivity.norm_gradientStep_sub_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/descent/exists-strict-object-adjustment.md"}], "id": "af_1b0b90c8102ea2c62d1e0de1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SingleObj.exists_strictObjectAdjustment"}}]}

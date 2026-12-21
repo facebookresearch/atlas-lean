@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/automorphic-representations/adelic-height/row-max-norm.md"}], "id": "af_fd76ce02ffa57ea84874e5e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicHeight.rowMaxNorm"}}]}

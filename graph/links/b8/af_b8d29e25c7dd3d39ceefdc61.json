@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/real-power-scaled-voltage.md"}], "id": "af_b8d29e25c7dd3d39ceefdc61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.realPower_scaledVoltage"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/runs-in-space-iff.md"}], "id": "af_346c988f38432efbc2ef0b85", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.IsRelabelling.runsInSpace_iff"}}]}

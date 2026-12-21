@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/oeis-conjectures/lattice-count-le.md"}], "id": "af_432777c09d0f548939a2a1c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisConjecturesWanted.latticeCountLe"}}]}

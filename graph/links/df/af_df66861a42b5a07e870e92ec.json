@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/bounded-strips-planning/result-seq.md"}], "id": "af_df66861a42b5a07e870e92ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BoundedStripsPlanning.resultSeq"}}]}

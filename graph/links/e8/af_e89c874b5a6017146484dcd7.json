@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-descent-deletion/sum-descent-number-rotations.md"}], "id": "af_e89c874b5a6017146484dcd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.sum_descentNumber_rotations"}}]}

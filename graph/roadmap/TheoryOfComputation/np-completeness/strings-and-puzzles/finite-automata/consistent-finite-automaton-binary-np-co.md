@@ -16,7 +16,7 @@ The proof has two independent parts: [CONSISTENT FINITE AUTOMATON over a binary 
 - [CONSISTENT FINITE AUTOMATON over a binary alphabet belongs to NP](consistent-finite-automaton-binary-mem-n.md)
 - [SAT reduces to CONSISTENT FINITE AUTOMATON over a binary alphabet](sat-dec-poly-many-one-red-consistent-fin.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

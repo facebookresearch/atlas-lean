@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-bot-top-eq-sum-crosscut.md"}], "id": "af_09832d856a9ac2f221d41ee4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.Lattice.mu_bot_top_eq_sum_crosscut"}}]}

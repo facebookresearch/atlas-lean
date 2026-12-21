@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/make-eq.md"}], "id": "af_4a62edae18c257a6a40db6f1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.make_eq"}}]}

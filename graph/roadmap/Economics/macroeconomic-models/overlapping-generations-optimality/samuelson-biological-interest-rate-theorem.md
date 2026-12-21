@@ -26,7 +26,7 @@ Samuelson (1958) thus showed that the stationary allocation best for every gener
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker Conditions](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker Conditions](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
 ## Expansion
 

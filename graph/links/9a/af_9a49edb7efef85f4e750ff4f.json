@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/the-commutative-monoid-of-finite-projection-clas/add.md"}], "id": "af_9a49edb7efef85f4e750ff4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.ProjectionV.add"}}]}

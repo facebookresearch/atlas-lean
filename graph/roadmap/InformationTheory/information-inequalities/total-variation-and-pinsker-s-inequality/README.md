@@ -22,9 +22,9 @@ For probability measures on an arbitrary measurable space, the total variation d
 
 ## Related topics
 
-- [Total variation distance](../../../Probability/convergence-of-measures/total-variation-distance/README.md)
+- [Total variation distance](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/README.md)
 - [Strong data processing and Dobrushin's coefficient](../strong-data-processing-and-dobrushin-s-coefficie/README.md)
 - [Minimax lower bounds](../../../Probability/statistical-estimation/minimax-lower-bounds/README.md)
 - [Donsker–Varadhan variational formula](../donsker-varadhan-variational-formula/README.md)
-- [Hellinger distance](../../../Probability/convergence-of-measures/hellinger-distance/README.md): another distance between probability measures, comparable to total variation on both sides.
+- [Hellinger distance](../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/README.md): another distance between probability measures, comparable to total variation on both sides.
 - [Classical Fuchs–van de Graaf inequalities](classical-fuchs-van-de-graaf-inequalities/README.md)

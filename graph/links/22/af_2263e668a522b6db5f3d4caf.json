@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/hamidoune-atom/nsmul-eq-univ-of-two-mul-card-lt.md"}], "id": "af_2263e668a522b6db5f3d4caf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.nsmul_eq_univ_of_two_mul_card_lt"}}]}

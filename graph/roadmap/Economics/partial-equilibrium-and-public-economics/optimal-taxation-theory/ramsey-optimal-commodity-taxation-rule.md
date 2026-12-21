@@ -26,7 +26,7 @@ While leisure stays positive, the consumer's indirect utility is its time endowm
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker Conditions](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker Conditions](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
 ## Proof sketch
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/multiple-choice-knapsack-problem/best-covering-eq-bot-iff.md"}], "id": "af_d0630d1e709a09f05276e6bc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.bestCovering_eq_bot_iff"}}]}

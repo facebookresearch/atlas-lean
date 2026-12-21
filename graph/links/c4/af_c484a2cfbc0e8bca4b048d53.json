@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md"}], "id": "af_c484a2cfbc0e8bca4b048d53", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.exists_isLBA_not_computablePred_forall_not_haltsOn"}}]}

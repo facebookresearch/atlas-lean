@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/collinear-block-detection/anchor.md"}], "id": "af_30e7daa525ec0afe4f9cf951", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CollinearChaining.Anchor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/formalized-lob.md"}], "id": "af_dd91d3cce004da938995a072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.HilbertBernaysLobStructure.formalized_lob"}}]}

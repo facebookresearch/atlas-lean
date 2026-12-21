@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-integration/minimum-hot-utility.md"}], "id": "af_e59e7938e5cc0189c1cb3653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.HeatIntegration.HeatCascade.minimumHotUtility"}}]}

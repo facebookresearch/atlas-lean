@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-one-solutions.md"}], "id": "af_1ce47de991839dab341e90f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.contDiffOn_one_solutions"}}]}

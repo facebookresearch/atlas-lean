@@ -1,0 +1,53 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# NUMERICAL 3-DIMENSIONAL MATCHING is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), NUMERICAL 3-DIMENSIONAL
+MATCHING (strongly NP-complete).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.Numerical3DMDefs
+public import CSLibExt.Complexity.NPComplete.Numerical3DMMemNP
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.Numerical3DM
+
+/-!
+# NUMERICAL 3-DIMENSIONAL MATCHING is NP-complete
+
+Three lists `A, B, C` of the same length `n` and a common target `B`. The question is whether
+permutations `p, q` satisfy `A_i + B_{p(i)} + C_{q(i)} = Target` for every `i`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `numerical3DM_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.Numerical3DMMemNP`.
+-/
+
+/-- **SAT reduces to NUMERICAL 3-DIMENSIONAL MATCHING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), NUMERICAL 3-DIMENSIONAL MATCHING (strongly NP-complete). -/
+public theorem_wanted satDec_polyManyOneRed_numerical3DM :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec numerical3DMDec
+
+end MetaMathlibExt.Complexity.NPComplete.Numerical3DM

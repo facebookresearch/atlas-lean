@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/has-trilinear-rank-at-most-card.md"}], "id": "af_6a821783e9f24a9f14266863", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.hasTrilinearRankAtMost_card"}}]}

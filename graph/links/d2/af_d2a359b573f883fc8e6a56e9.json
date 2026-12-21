@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/compactness-in-p/norm-sub-lp-trunc-mono.md"}], "id": "af_d2a359b573f883fc8e6a56e9", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.Compactness.norm_sub_lpTrunc_mono"}}]}

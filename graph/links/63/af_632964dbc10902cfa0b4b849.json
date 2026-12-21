@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/binary-symmetric-channel-capacity-computation/bsc-finite-mutual-information-uniform.md"}], "id": "af_632964dbc10902cfa0b4b849", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.bsc_finiteMutualInformation_uniform"}}]}

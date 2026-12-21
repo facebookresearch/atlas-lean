@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bisimplicial-alexander-whitney/face-to-bidegree-naturality.md"}], "id": "af_ba3014161da42f752e5143f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialAlexanderWhitney.faceToBidegree_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/decidable-in-time-and-space.md"}], "id": "af_062acb7155cce4f901264268", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.decidableInTimeAndSpace"}}]}

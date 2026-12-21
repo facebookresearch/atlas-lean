@@ -4,7 +4,7 @@ Let $k$ be a number field, $A$ an [abelian variety](../abelian-schemes/abelian-s
 invertible sheaf $L$, and $B$ an abelian subvariety of $A$. Let $B^\perp$ be the abelian subvariety
 orthogonal to $B$ for $L$: the identity component of the kernel of the composite $\widehat\imath
 \circ \phi_L \colon A \to \widehat A \to \widehat B$, where $\phi_L$ is the
-[polarization](../polarization.md) attached to $L$ and $\widehat\imath$ the dual of the inclusion
+[polarization](../rigidity-line-bundles-and-duality/polarization.md) attached to $L$ and $\widehat\imath$ the dual of the inclusion
 $\imath \colon B \hookrightarrow A$. Then
 
 $$h_F(B) \le h_F(A) + \log h^0(B, L|_B) + \frac{3}{2} \dim B^\perp,$$
@@ -30,8 +30,8 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Stable Faltings height](faltings-height.md)
-- [Polarization](../polarization.md), for $\phi_L$
-- [Dual abelian variety](../dual-abelian-variety.md), for $\widehat A$, $\widehat B$ and dual
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for $\phi_L$
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\widehat A$, $\widehat B$ and dual
   homomorphisms
 
 ## Proof depends on

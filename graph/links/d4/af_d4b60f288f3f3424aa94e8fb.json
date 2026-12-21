@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/monte-carlo-estimation/integrable-cond.md"}], "id": "af_d4b60f288f3f3424aa94e8fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Stratification.integrable_cond"}}]}

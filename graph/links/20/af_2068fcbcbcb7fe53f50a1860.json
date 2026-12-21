@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/fibonacci-nim/least-summand.md"}], "id": "af_2068fcbcbcb7fe53f50a1860", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.FibonacciNim.leastSummand"}}]}

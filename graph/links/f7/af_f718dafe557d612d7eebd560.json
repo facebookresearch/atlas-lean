@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/mixed-nash-equilibria-subset-correlated.md"}], "id": "af_f718dafe557d612d7eebd560", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PriceOfAnarchy.mixedNashEquilibria_subset_correlatedEquilibria"}}]}

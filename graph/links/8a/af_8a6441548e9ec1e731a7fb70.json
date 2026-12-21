@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/life-tables/lotka-sum.md"}], "id": "af_8a6441548e9ec1e731a7fb70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.HamiltonFecunditySensitivity.lotkaSum"}}]}

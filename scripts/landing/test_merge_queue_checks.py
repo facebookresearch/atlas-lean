@@ -7,8 +7,8 @@ filter, skips its job outside pull requests with a job-level `if` (a skipped job
 counts as passing), renames the job, or lets one merge group's run cancel
 another's would leave the check missing or wrong, and the queue would drop the
 PR or hold it until its timeout. Pull requests skip ci.yml's three required jobs
-and source-diagnostics with a job-level `if` that only a pull request makes
-false, so their checks report skipped and the merge group runs them; `guard`
+with a job-level `if` that only a pull request makes false, so their checks
+report skipped and the merge group runs them; `guard`
 runs on pull requests too, and its job-level `if` skips only the events of a
 closed pull request, which cannot land and runs it again when reopened. `build` keeps, after that
 clause, its condition on the `changes` job (scripts/ci_scope.py), which only a
@@ -39,7 +39,6 @@ REQUIRED = {
     "repository integrity": "ci.yml",
     "build": "ci.yml",
     "check the graph": "ci.yml",
-    "source-diagnostics": "source-diagnostics.yml",
     "guard": "bump-guard.yml",
 }
 PR_EVENTS = ("pull_request",)
@@ -48,7 +47,7 @@ FILTERS = {"branches", "branches-ignore", "paths", "paths-ignore", "tags", "tags
 # also needs `changes`: a merge group, a push or a manual run never asks `changes`,
 # and `!cancelled()` runs the job when `changes` is skipped.
 PR_SKIP = "github.event_name != 'pull_request'"
-PR_SKIPPED = ("repository integrity", "build", "check the graph", "source-diagnostics")
+PR_SKIPPED = ("repository integrity", "build", "check the graph")
 # The job-level `if` of `guard`, which runs on every open pull request and every merge group.
 OPEN_ONLY = "github.event_name != 'pull_request' || github.event.pull_request.state == 'open'"
 OPEN_ONLY_CHECKS = ("guard",)

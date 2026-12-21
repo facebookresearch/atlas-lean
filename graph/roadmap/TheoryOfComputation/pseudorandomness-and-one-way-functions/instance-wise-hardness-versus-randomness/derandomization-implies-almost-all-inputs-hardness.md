@@ -12,7 +12,7 @@ Enumerate probabilistic machines $M_1,M_2,\dots$ with clock $n^c$. On input $x$ 
 
 ## Proof depends on
 
-- [Deterministic time hierarchy: quadratic versus linear time](../../hierarchy-theorems-and-barriers/time-hierarchy-theorem/time-hierarchy.md)
+- [Deterministic time hierarchy: quadratic versus linear time](../../computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/time-hierarchy.md)
 
 ## Sources
 

@@ -17,7 +17,7 @@ distribution-free. One-sided bounds are a different result.
 
 ## Proof depends on
 
-- [Chebyshev's inequality](../../moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Sources
 

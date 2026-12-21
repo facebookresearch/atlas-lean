@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/encoded-length-eq-sum-code-lengths.md"}], "id": "af_2cbe9d354dd41d3dfdc46088", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanTree.encodedLength_eq_sum_codeLengths"}}]}

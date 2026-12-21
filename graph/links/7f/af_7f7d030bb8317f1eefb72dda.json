@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/lande-s-selection-gradient/breeding-response-univariate.md"}], "id": "af_7f7d030bb8317f1eefb72dda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.LandeResponse.breeding_response_univariate"}}]}

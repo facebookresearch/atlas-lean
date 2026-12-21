@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/eq-mul-of-is-key-solution.md"}], "id": "af_926c9d8e0fcf1d5d1cbe2546", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.eq_mul_of_isKeySolution"}}]}
