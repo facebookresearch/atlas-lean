@@ -16,14 +16,13 @@ import Mathlib.Tactic
 @[expose] public section
 namespace CounterTolls
 
-/-- **Read a fixed-width assignment with the low bit first.**
-Leading high zeroes are retained by the representation but do not change its value.
+-- The value of a low-bit-first assignment, through `BitVec.ofBoolListLE`.
+private def value (s : List Bool) : Nat := (BitVec.ofBoolListLE s).toNat
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §4.2, Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. This
-specifies a binary order for the space-reusing enumeration. -/
-def value : List Bool → Nat
-  | [] => 0 | b::s => b.toNat+2*value s
+private lemma value_nil : value [] = 0 := rfl
+
+private lemma value_cons (b : Bool) (s : List Bool) : value (b :: s) = b.toNat + 2 * value s := by
+  simp [value, BitVec.ofBoolListLE, BitVec.toNat_concat]; omega
 
 /-- **Increment in place-width order, counting changed bits and reporting overflow.**
 A false low bit stops the carry. A true bit is cleared before carrying into the rest.
@@ -60,8 +59,11 @@ example establishes a space upper bound. The exact amortized bit-write identity 
 clock for this implementation are proved here. -/
 theorem ledger (n : Nat) (s : List Bool) :
     let (t,c,o) := cycle n s
-    t.length=s.length ∧ value s+n=value t+2^s.length*o ∧
+    t.length=s.length ∧
+    (BitVec.ofBoolListLE s).toNat+n=(BitVec.ofBoolListLE t).toNat+2^s.length*o ∧
     c+t.count true+2*o=2*n+s.count true := by
+  change let (t,c,o) := cycle n s
+    t.length=s.length ∧ value s+n=value t+2^s.length*o ∧ c+t.count true+2*o=2*n+s.count true
   have one (w : List Bool) :
       let (t,c,o) := tick w
       t.length=w.length ∧ value w+1=value t+2^w.length*o ∧
@@ -70,9 +72,9 @@ theorem ledger (n : Nat) (s : List Bool) :
     | nil => decide
     | cons b w ih =>
       cases b
-      · simp [tick,value]; omega
+      · simp [tick,value_cons]; omega
       · generalize h : tick w = res; obtain ⟨t,c,o⟩ := res; rw [h] at ih
-        simp [tick,h,value,pow_succ] at ih ⊢; grind
+        simp [tick,h,value_cons,pow_succ] at ih ⊢; grind
   induction n generalizing s with
   | zero => simp [cycle]
   | succ n ih =>
