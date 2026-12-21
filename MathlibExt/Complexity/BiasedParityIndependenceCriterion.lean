@@ -19,14 +19,15 @@ open scoped BigOperators symmDiff
 
 /-- **Independently biased bits make any overlap of two parity blocks detectable.**
 If every coordinate mean has magnitude strictly between zero and one, uncorrelated parity
-outputs have disjoint supports, and conversely. For a finite family this pairwise condition
-is also equivalent to factorization of all joint sign moments, hence to joint independence.
-Empty labels are allowed.
+outputs have disjoint supports, and conversely. For a finite family $T_1, \dots, T_k$ of
+labels, this pairwise condition is equivalent to
+$\mathbb E[\prod_{j \in J} \chi_{T_j}] = \prod_{j \in J} \mathbb E[\chi_{T_j}]$ for every
+$J \subseteq \{1, \dots, k\}$. Empty labels are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.24, pp. 237–238, considers a general product of biased binary
 coordinate laws. The equivalence of pairwise uncorrelated parities, pairwise disjoint label
-supports and full factorization of their joint sign law when all coordinate means are nonzero
+supports and factorization of all their joint sign moments when all coordinate means are nonzero
 and strictly between minus and plus one is proved here. -/
 theorem biased_parity_independence_criterion {n : ℕ} (m : Fin n → ℝ)
     (bias : ∀ i, 0 < |m i| ∧ |m i| < 1) :
