@@ -14,9 +14,10 @@ import Mathlib.Tactic
 /-!
 # How the first repeated label changes with depth
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.2, p. 180. Vadhan uses a collision between two independent draws. Here the collision follows a
-prefix of distinct labels and only its length is observed.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §6.2, p. 180. Vadhan uses a collision between two independent draws. Here
+the collision follows a prefix of distinct labels and only its length is observed.
 -/
 
 @[expose] public section
@@ -27,9 +28,10 @@ For labelled positive masses in a list, sum the products over selections of exac
 specified number of entries. Repeated mass values still refer to distinct slots; negative
 indices and indices larger than the list length give zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.2, p. 180. Vadhan counts coincidences of independent draws. These finite weights restrict the
-initial draws to distinct slots. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §6.2, p. 180. Vadhan counts coincidences of independent draws.
+These finite weights restrict the initial draws to distinct slots. -/
 noncomputable def layer : List ℝ → ℤ → ℝ
   | [], j => if j = 0 then 1 else 0
   | v :: s, j => layer s j + v * layer s (j - 1)
@@ -41,9 +43,11 @@ omits the common $(k+1)!$ orders of the distinct prefix. Each prefix contains $a
 the other $k$ entries are chosen without duplicating labels. Swap $a,b$ for the rival
 weight. Normalizing all label masses is unnecessary for comparing at the same depth.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.2, p. 180. Vadhan measures coincidences of independent draws. This weight additionally
-excludes any earlier repeat and pools over the unobserved labels of the prefix. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §6.2, p. 180. Vadhan measures coincidences of independent draws.
+This weight additionally excludes any earlier repeat and pools over the unobserved labels of the
+prefix. -/
 noncomputable def weight (s : List ℝ) (a b : ℝ) (k : ℕ) :=
   a^2 * (layer s k + b * layer s ((k : ℤ) - 1))
 
@@ -103,9 +107,11 @@ $a$ rather than $b$ strictly decrease. The statement cross-multiplies the weight
 so any common ordering or normalization factor at a given depth cancels. Initially
 the odds are $(a/b)^2$; at the final possible depth they are $a/b$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.2, p. 180. Vadhan discusses collisions for independent samples. This strict likelihood
-comparison concerns the identity of a first repeat conditional on its depth alone. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §6.2, p. 180. Vadhan discusses collisions for independent
+samples. This strict likelihood comparison concerns the identity of a first repeat conditional on
+its depth alone. -/
 theorem depth (s : List ℝ) (a b : ℝ) (pos : ∀ v ∈ s, 0 < v) (pb : 0 < b) (ab : b < a) :
     (∀ k ≤ s.length, weight s a b (k+1) * weight s b a k <
       weight s a b k * weight s b a (k+1)) ∧
