@@ -1194,8 +1194,8 @@ multiplication is not visible in the dimensions alone.
 
 Source: Richard Hain,
 [Lectures on the Hodge-de Rham Theory of the Fundamental Group of the Thrice-Punctured Projective Line](https://swc-math.github.io/aws/2005/05HainNotes.pdf#page=10),
-§1.5, pp. 10–12. The augmentation filtration is from the lecture. The two
-finite group algebras, their unit counts and the first distinction are derived here. -/
+notes dated 10 March 2005, §1.5, pp. 10–12. The augmentation filtration is from the lecture. The
+two finite group algebras, their unit counts and the first distinction are derived here. -/
 public theorem
   first_augmentation_quotients_separating_dihedral_and_quaternion_unit_groups :
     let F := ZMod 2
