@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coefficients/face-inner-tprod.md"}], "id": "af_2d7e2f809aa4dda56adb5d4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.Coefficients.face_inner_tprod"}}]}

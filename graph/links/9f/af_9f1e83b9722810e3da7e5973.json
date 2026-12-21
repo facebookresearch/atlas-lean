@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/matrix-pass/solves.md"}], "id": "af_9f1e83b9722810e3da7e5973", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuit.MatrixPass.Solves"}}]}

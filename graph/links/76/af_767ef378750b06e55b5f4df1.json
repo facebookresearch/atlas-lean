@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/natural-deduction-for-propositional-logic/map-equiv-conclusion.md"}], "id": "af_767ef378750b06e55b5f4df1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.mapEquivConclusion"}}]}

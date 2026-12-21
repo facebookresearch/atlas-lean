@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/indep-row-likelihood.md"}], "id": "af_2a3264b74e990a852ef1e396", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MutualExclusivity.indepRowLikelihood"}}]}

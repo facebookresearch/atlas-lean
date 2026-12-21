@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/failure-probability-given-a-sensor-reading/gauge-strain-sensor-reading.md"}], "id": "af_02845b443e6189b14c4a2eb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.gaugeStrain_sensorReading"}}]}

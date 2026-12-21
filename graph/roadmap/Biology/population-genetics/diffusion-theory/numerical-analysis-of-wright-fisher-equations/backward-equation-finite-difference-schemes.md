@@ -1,6 +1,6 @@
 # Finite-difference schemes for the backward equation
 
-This page covers a research target: a specified finite-difference discretization of the backward equation of the Wright–Fisher diffusion for hitting probabilities and additive functionals, such as the [mean absorption time](../wright-fisher-diffusion/generator-mean-absorption-time.md), with its treatment of the degenerate boundaries, and proofs of its consistency, its stability (for instance through an M-matrix structure) and its convergence in a stated norm.
+This page covers a research target: a specified finite-difference discretization of the backward equation of the Wright–Fisher diffusion for hitting probabilities and additive functionals, such as the [mean absorption time](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-mean-absorption-time.md), with its treatment of the degenerate boundaries, and proofs of its consistency, its stability (for instance through an M-matrix structure) and its convergence in a stated norm.
 
 ## Expansion
 
@@ -8,7 +8,7 @@ Fix the scheme, the boundary treatment and the norm, then state and prove consis
 
 Prerequisites:
 
-- [The neutral mean absorption time solves the backward equation](../wright-fisher-diffusion/generator-mean-absorption-time.md)
+- [The neutral mean absorption time solves the backward equation](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-mean-absorption-time.md)
 
 ## Sources
 

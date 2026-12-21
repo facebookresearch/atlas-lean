@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/shapley-formula-eq-card-pivotal-orders-d.md"}], "id": "af_44e78131637a2640e9556a2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SimpleGame.shapleyFormula_eq_card_pivotalOrders_div"}}]}

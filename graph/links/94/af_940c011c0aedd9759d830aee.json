@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/hermitian-projective-curve-point-count.md"}], "id": "af_940c011c0aedd9759d830aee", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Projectivization.hermitian_projective_curve_point_count"}}]}

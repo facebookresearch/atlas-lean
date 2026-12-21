@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/is-half-line-jet.md"}], "id": "af_d24d2c5e82f8397918640384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.WinklerBeam.IsHalfLineJet"}}]}

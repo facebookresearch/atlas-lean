@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sos-and-lovasz-schrijver-proof-systems/monomial-size-empty.md"}], "id": "af_e3313eba1be6e3cfcf6731f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SoS.monomialSize_empty"}}]}

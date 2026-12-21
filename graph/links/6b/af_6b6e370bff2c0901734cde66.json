@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/sum-dp-cons-cons.md"}], "id": "af_6b6e370bff2c0901734cde66", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.AlignmentAutomaton.sumDP_cons_cons"}}]}

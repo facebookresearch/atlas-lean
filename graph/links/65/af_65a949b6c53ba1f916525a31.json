@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/exponential-families/mean.md"}], "id": "af_65a949b6c53ba1f916525a31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ExponentialFamily.mean"}}]}

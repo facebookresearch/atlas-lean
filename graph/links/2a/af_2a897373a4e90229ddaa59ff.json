@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/is-absorbing-birth-death.md"}], "id": "af_2a897373a4e90229ddaa59ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.IsAbsorbingBirthDeath"}}]}

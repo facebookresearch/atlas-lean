@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/bruhat-tits-trees-and-p-adic-uniformization/lattice-orbital/is-fixed-vertex-scalar-gl.md"}], "id": "af_b5afc2b3236f5938efdd53b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LT.LatticeTree.isFixedVertex_scalarGL"}}]}

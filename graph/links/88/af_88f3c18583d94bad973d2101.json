@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/crouzeix-constant/crouzeix-constant.md"}], "id": "af_88f3c18583d94bad973d2101", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CrouzeixConstantWanted.crouzeixConstant"}}]}

@@ -10,7 +10,7 @@ Raghavendra and Steurer (Section 1, Problem 1 and Conjecture 1.3) and Raghavendr
 
 Statement prerequisites:
 
-- [Edge expansion of a vertex set](../../../GraphTheory/algebraic-graph-theory/part-01/grassmann-graphs/untitled.md)
+- [Edge expansion of a vertex set](../../../GraphTheory/algebraic-graph-theory/strongly-regular-graphs-and-classical-families/grassmann-graphs/untitled.md)
 
 ## Sources
 

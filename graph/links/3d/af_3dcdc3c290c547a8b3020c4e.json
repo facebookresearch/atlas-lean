@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/arrhenius-rate-constant-nonneg.md"}], "id": "af_3dcdc3c290c547a8b3020c4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.ReactingTransportPorts.arrheniusRateConstant_nonneg"}}]}

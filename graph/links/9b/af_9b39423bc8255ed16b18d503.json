@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/orbit-face-count/gbe-face-label-inj-on.md"}], "id": "af_9b39423bc8255ed16b18d503", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.gbe_faceLabel_injOn"}}]}

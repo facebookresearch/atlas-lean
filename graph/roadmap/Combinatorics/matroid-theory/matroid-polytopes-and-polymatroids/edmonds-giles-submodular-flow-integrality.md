@@ -25,7 +25,7 @@ For any integral cost vector $c \in \mathbb{Z}^A$ with finite minimum, choose an
 
 ## Proof depends on
 
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
+- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/special-matrices/exists-int-vec.md)
 - [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources

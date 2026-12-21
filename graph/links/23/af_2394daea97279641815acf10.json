@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/braided/app-comp-braiding-inv-nat-trans-app.md"}], "id": "af_2394daea97279641815acf10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.η_app_comp_braiding_inv_natTrans_app"}}]}

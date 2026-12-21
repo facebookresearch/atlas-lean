@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/finite-tate-root-coefficients/coeff.md"}], "id": "af_bf20284f758b64d9b6f0d7ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteTateRootCoefficients.Coeff"}}]}
