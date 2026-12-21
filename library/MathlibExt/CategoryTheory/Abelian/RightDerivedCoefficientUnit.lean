@@ -52,14 +52,17 @@ theorem toRightDerivedZero'_coefficient_naturality
     I.toRightDerivedZero'_comp_iCycles G
   have hcycles : HomologicalComplex.cyclesMap a 0 ≫ KG.iCycles 0 =
       KF.iCycles 0 ≫ a.f 0 := HomologicalComplex.cyclesMap_i a 0
-  have hα : F.map (I.ι.f 0) ≫ a.f 0 = α.app M ≫ G.map (I.ι.f 0) :=
+  have hα : (show F.obj M ⟶ KG.X 0 from F.map (I.ι.f 0) ≫ a.f 0) =
+      (show F.obj M ⟶ KG.X 0 from α.app M ≫ G.map (I.ι.f 0)) :=
     α.naturality (I.ι.f 0)
   apply (cancel_mono (KG.iCycles 0)).mp
   calc
     (α.app M ≫ I.toRightDerivedZero' G) ≫ KG.iCycles 0 =
         α.app M ≫ (I.toRightDerivedZero' G ≫ KG.iCycles 0) := Category.assoc _ _ _
-    _ = α.app M ≫ G.map (I.ι.f 0) := congrArg (fun f => α.app M ≫ f) hG
-    _ = F.map (I.ι.f 0) ≫ a.f 0 := hα.symm
+    _ = (show F.obj M ⟶ KG.X 0 from α.app M ≫ G.map (I.ι.f 0)) :=
+      congrArg (fun f => α.app M ≫ f) hG
+    _ = (show F.obj M ⟶ KG.X 0 from F.map (I.ι.f 0) ≫ a.f 0) :=
+      hα.symm
     _ = (I.toRightDerivedZero' F ≫ KF.iCycles 0) ≫ a.f 0 :=
       congrArg (fun f => f ≫ a.f 0) hF.symm
     _ = I.toRightDerivedZero' F ≫ (KF.iCycles 0 ≫ a.f 0) := Category.assoc _ _ _
