@@ -24,7 +24,7 @@ and the layer arithmetic.
 ## References
 
 * S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
-  (ICDM 2010), §2, equation (2) and the
+  (ICDM 2010), §3, equation (2) and the
   argument after it, and §3.1 (not read; unverified).
 * A. Z. Broder, M. Charikar, A. M. Frieze and M. Mitzenmacher, *Min-wise independent
   permutations*, J. Comput. System Sci. 60 (2000), equations (4) and (5) (not read; unverified).
@@ -61,7 +61,7 @@ nonempty finite sets $S$ and $T$, the lowest-ranked elements of $S$ and of $T$ a
 if the lowest-ranked element of $S \cup T$ lies in $S \cap T$.
 
 Source: S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
-(ICDM 2010), §2, the argument after equation (2) (not read; unverified). -/
+(ICDM 2010), §3, the argument after equation (2) (not read; unverified). -/
 theorem common (σ : Perm X) (S T : Finset X) (hs : S.Nonempty) (ht : T.Nonempty) :
     let x := pick σ (S ∪ T) (hs.mono subset_union_left)
     pick σ S hs = pick σ T ht ↔ x ∈ S ∩ T := by
@@ -123,7 +123,7 @@ the lowest-ranked tags of `layers H v` and `layers H w` are equal (as tags, key 
 $\sum_i \min(v_i, w_i)$ times the number of all permutations of the tags.
 
 Source: S. Ioffe, *Improved Consistent Sampling, Weighted Minhash and L1 Sketching*
-(ICDM 2010), §2, equation (2), and §3.1 (not read; unverified). -/
+(ICDM 2010), §3, equation (2), and §3.1 (not read; unverified). -/
 theorem weighted [Fintype K] (H : ℕ) [LinearOrder (K × Fin H)] (v w : K → ℕ) (hv : ∀ i, v i ≤ H)
     (hw : ∀ i, w i ≤ H) (ne : (layers H v).Nonempty) (nf : (layers H w).Nonempty) :
     (∑ i, max (v i) (w i)) *
