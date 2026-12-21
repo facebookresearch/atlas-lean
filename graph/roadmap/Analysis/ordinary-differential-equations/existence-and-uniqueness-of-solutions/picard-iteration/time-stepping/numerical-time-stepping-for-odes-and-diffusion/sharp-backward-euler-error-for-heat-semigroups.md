@@ -18,21 +18,21 @@ The first upper bound is attained in operator norm by $A=-\Delta$ on $L^2(\mathb
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
-- [Fourier realization of the negative Laplacian](../../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
-- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Densely defined Hilbert operators and their adjoints](../../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Fourier realization of the negative Laplacian](../../../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
+- [Spectral integration against a projection-valued measure](../../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator](../../../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md)
-- [Fourier realization of the negative Laplacian](../../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
+- [Multiplication representation of a self-adjoint operator](../../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
+- [Fourier realization of the negative Laplacian](../../../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 
 ## Expansion
 
 A good expansion links:
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md), for writing $D_n(t)$ as multiplication by $f_n(ta)$ with $f_n(x)=(1+x/n)^{-n}-e^{-x}$;
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md), for writing $D_n(t)$ as multiplication by $f_n(ta)$ with $f_n(x)=(1+x/n)^{-n}-e^{-x}$;
 - a page stating that the multiplier of a nonnegative self-adjoint operator in such a representation is nonnegative almost everywhere, and that $(I+hA)^{-1}$ is then multiplication by $1/(1+ha)$;
 - a page computing the maximum of $f_n$ on $[0,\infty)$ as $x_ne^{-x_n}/n$, attained at $x_n$;
 - a page stating that $2<x_n$ and $x_n\to2$;
