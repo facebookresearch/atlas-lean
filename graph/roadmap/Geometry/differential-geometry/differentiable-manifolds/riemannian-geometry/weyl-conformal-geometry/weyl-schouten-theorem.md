@@ -34,12 +34,12 @@ The source's claims beyond the statement above. Fefferman and Graham (*The Ambie
 
 This node is to be broken down. A complete expansion needs the following prerequisites, each as its own page.
 
-1. **Flat metrics.** A smooth Riemannian metric has identically vanishing Riemann tensor if and only if it is locally isometric to Euclidean space $\mathbb{R}^n$ (local existence of parallel orthonormal frames, by the Frobenius theorem).
-2. **Necessity.** Flat metrics have $W = 0$ and $P = 0$, so by the conformal invariance of the Weyl tensor a locally conformally flat metric has $W_g = 0$; for $n = 3$, the conformal transformation law of the Cotton tensor (it changes by a term linear in $W_g$ and $d\phi$) shows that $\operatorname{Cot}$ is conformally invariant when $n = 3$, so it vanishes for locally conformally flat metrics.
-3. **The divergence identity.** From the second Bianchi identity, the divergence of the Weyl tensor is $(n - 3)$ times the Cotton tensor (with an index convention fixed on the page); so $W_g = 0$ forces $\operatorname{Cot} = 0$ when $n \ge 4$.
-4. **Sufficiency via an integrable PDE.** By the transformation law $\hat P = P - \nabla d\phi + d\phi \otimes d\phi - \frac{1}{2} |d\phi|^2 g$, the metric $e^{2\phi} g$ is flat exactly when $\hat P = 0$ (given $W_g = 0$), which is the first-order system $\nabla \beta = P + \beta \otimes \beta - \frac{1}{2} |\beta|^2 g$, $d\phi = \beta$, for a one-form $\beta$. Its integrability condition, by the Frobenius theorem for overdetermined first-order systems, is exactly $\operatorname{Cot} = 0$ together with $W_g = 0$, which gives local solutions.
+1. **Flat metrics.** A smooth Riemannian metric has identically vanishing Riemann tensor if and only if it is locally isometric to Euclidean space $\mathbb{R}^n$.
+2. **Necessity.** Vanishing of $W_g$ for locally conformally flat metrics, and conformal invariance and vanishing of the Cotton tensor $\operatorname{Cot}$ when $n = 3$.
+3. **The divergence identity.** The divergence of the Weyl tensor equals $(n - 3)$ times the Cotton tensor (under the page's index convention).
+4. **Sufficiency via an integrable PDE.** The first-order system $\nabla \beta = P + \beta \otimes \beta - \frac{1}{2} |\beta|^2 g$, $d\phi = \beta$ for a one-form $\beta$, and local existence of solutions when $\operatorname{Cot} = 0$ and $W_g = 0$.
 5. **Pseudo-Riemannian version.** A Lorentzian or general pseudo-Riemannian version, as in the remarks, needs pseudo-Riemannian prerequisites: the Levi-Civita connection and the Riemann, Ricci, Schouten and Weyl tensors of an indefinite metric, the conformal invariance of the Weyl tensor in that setting, and local flatness of metrics of signature $(p, q)$.
-6. **Dimension two (excluded here).** Every surface is locally conformally flat by the existence of isothermal coordinates, a different and analytic theorem; it belongs on its own page.
+6. **Dimension two (excluded here).** Local conformal flatness of smooth surfaces (existence of isothermal coordinates), a separate analytic theorem.
 
 ## Sources
 

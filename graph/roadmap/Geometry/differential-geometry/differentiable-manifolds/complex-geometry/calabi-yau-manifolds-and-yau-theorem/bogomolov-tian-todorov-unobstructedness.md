@@ -27,8 +27,8 @@ This node is to be broken down. A complete expansion needs the following prerequ
 1. **Deformation theory of complex structures.** Families of compact complex manifolds, the Kodaira–Spencer map, and Kuranishi's theorem on the existence of a semi-universal deformation cut out by an obstruction map into $H^2(X, T_X)$.
 2. **Maurer–Cartan description.** Nearby integrable complex structures correspond to forms $\phi \in \mathcal{A}^{0,1}(X, T^{1,0} X)$ with $\bar\partial \phi + \frac{1}{2} [\phi, \phi] = 0$, for the Frölicher–Nijenhuis bracket; the Kuranishi space is the space of small solutions modulo the gauge action.
 3. **Tian–Todorov lemma.** With a nowhere-vanishing holomorphic $n$-form $\Omega$, contraction $\phi \mapsto \iota_\phi \Omega$ identifies $\mathcal{A}^{0,q}(X, T^{1,0} X)$ with $\mathcal{A}^{n-1, q}(X)$, and $\iota_{[\phi, \psi]} \Omega$ is $\partial$-exact (a Batalin–Vilkovisky-type identity) when $\iota_\phi \Omega$ and $\iota_\psi \Omega$ are $\partial$-closed.
-4. **Hodge theory input.** The $\partial \bar\partial$-lemma, which makes the $\partial$-exact obstruction classes $\bar\partial$-exact, and harmonic representatives with Green's operator estimates in Hölder norms.
-5. **Construction.** A power-series solution $\phi(t) = \sum_k \phi_k(t)$ of the Maurer–Cartan equation for every $t$ in a neighbourhood of $0$ in $\mathcal{H}^{0,1}(X, T^{1,0} X) \cong H^1(X, T_X)$, with convergence by Kuranishi's estimates; an algebraic alternative is the $T^1$-lifting criterion of Ran and Kawamata.
+4. **Hodge theory input.** The $\partial \bar\partial$-lemma for $\partial$-exact obstruction classes, and harmonic representatives with Green's operator estimates in Hölder norms.
+5. **Construction.** Existence of a convergent power-series solution $\phi(t) = \sum_k \phi_k(t)$ of the Maurer–Cartan equation for every $t$ near $0$ in $\mathcal{H}^{0,1}(X, T^{1,0} X) \cong H^1(X, T_X)$, and the algebraic $T^1$-lifting criterion of Ran and Kawamata.
 
 ## Sources
 

@@ -15,9 +15,9 @@ be the Schouten tensor. For symmetric $2$-tensors $h, k$ let $h \odot k$ be thei
 Let $\phi : M \to \mathbb{R}$ be smooth and let $\hat g = e^{2\phi} g$ be the conformal scaling of $g$ by the positive smooth function $e^{2\phi}$; every positive smooth function $u$ is of this form, with $\phi = \frac{1}{2} \log u$. Write $\hat P$, $W_{\hat g}$ and $C_{\hat g}$ for the objects defined from $\hat g$ in the same way. Then:
 
 1. **Schouten tensor.** $\hat P = P - \nabla d\phi + d\phi \otimes d\phi - \frac{1}{2} |d\phi|_g^2 \, g$, where $\nabla d\phi$ is the Hessian of $\phi$ with respect to $g$.
-2. **Weyl tensor.** $W_{\hat g} = e^{2\phi} \, W_g$, and therefore $C_{\hat g} = C_g$, that is $C^\rho{}_{\sigma\mu\nu}[e^{2\phi} g] = C^\rho{}_{\sigma\mu\nu}[g]$.
+2. **Weyl tensor.** $W_{\hat g} = e^{2\phi} \, W_g$ and $C_{\hat g} = C_g$, that is $C^\rho{}_{\sigma\mu\nu}[e^{2\phi} g] = C^\rho{}_{\sigma\mu\nu}[g]$.
 
-For $n = 3$ clause 2 is trivial, since then $W_g = 0$ identically.
+For $n = 3$, $W_g = 0$ identically.
 
 ## Remarks
 
