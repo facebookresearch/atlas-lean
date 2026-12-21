@@ -26,3 +26,4 @@ Modules and vector spaces over topological rings with continuous operations: con
 - [Weak topologies from bilinear pairings](weak-topologies-from-bilinear-pairings/README.md)
 - [Continuous multilinear maps](continuous-multilinear-maps/README.md)
 - [Topologies defined by seminorms](topologies-defined-by-seminorms/README.md)
+- [Linear maps on finite-dimensional spaces are continuous](linear-maps-on-finite-dimensional-spaces-are-continuous.md)

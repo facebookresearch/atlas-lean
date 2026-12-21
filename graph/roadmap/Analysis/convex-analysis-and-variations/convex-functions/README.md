@@ -13,6 +13,8 @@ Convex, concave, quasiconvex and strongly convex functions: operations preservin
 - [Second-order condition for convexity](second-order-condition-for-convexity/README.md)
 - [Uniformly and strongly convex functions](uniformly-and-strongly-convex-functions/README.md)
 - [Finite sums of convex functions are convex](convex-on-finset-sum.md)
+- [Linear maps are convex](linear-maps-are-convex.md)
+- [Constant functions are convex](constant-functions-are-convex.md)
 - [Strict Convex Cyclic Minimizer](apply-eq-of-is-min-on-of-cyclic.md)
 - [Monotone Convex Comp Supermodular](comp-sup-add-comp-inf-ge.md)
 - [Sqrt Mul Concave](convex-on-neg-sqrt-mul-sqrt.md)
