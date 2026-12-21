@@ -24,13 +24,24 @@ where $\nu_2(p)$ and $\nu_3(p)$ are the numbers of roots of $x^2+1$ and of $x^2+
 
 ## Proof depends on
 
+
 - [The Eichler–Deuring mass formula for supersingular elliptic curves](eichler-deuring-mass-formula.md)
 - [Automorphism groups of elliptic curves](../../isogenies-and-endomorphisms/endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 - [The Deuring correspondence between supersingular curves and maximal orders](../../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
+- [Finitely many supersingular `j`-invariants](ss-jset-finite.md)
+- [Supersingularity of the family $y^2=x^3+b$](supersingular-j-zero-family.md)
+- [Supersingularity of the family $y^2=x^3+ax$](supersingular-j-1728-family.md)
+- [Supersingular `j`-invariants in characteristic two](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-jset-two.md)
 
 ## Expansion
 
-One route is Deuring's: for $p$ odd the supersingular $\lambda$-values of the Legendre family are the roots of the Hasse invariant $H_p(\lambda)=\sum_{i=0}^{(p-1)/2}\binom{(p-1)/2}{i}^2\lambda^i$, which has distinct roots, and the map $\lambda\mapsto j$ is $6$-to-$1$ away from $j=0,1728$ (the route of Silverman, Theorem V.4.1, which Galbraith cites for the count). Another uses the mass formula: for $p\ge5$ let $a=1$ if $j=1728$ is supersingular and $b=1$ if $j=0$ is, else $0$; the curves with $j\ne0,1728$ have two automorphisms, so $(N-a-b)/2+a/4+b/6=(p-1)/24$ and $N=(p-1)/12+a/2+2b/3$. This is Voight's class number formula $(p-1)/12+\tfrac14\bigl(1-(\tfrac{-4}{p})\bigr)+\tfrac13\bigl(1-(\tfrac{-3}{p})\bigr)$, which agrees with $\operatorname{ssCountFormula}(1,p)$ for $p\ge5$ because $2-\nu_2(p)=1-(\tfrac{-4}{p})$ and $2-\nu_3(p)=1-(\tfrac{-3}{p})$ there; for $p=2$ and $p=3$ the whole formula $\operatorname{ssCountFormula}(1,p)$ evaluates to $1$, the count. Voight's formula is the case $D=p$, $M=1$ of his Eichler class number formula, Theorem 30.1.5. The mass-formula route gives the count once one knows that $j=1728$ is supersingular exactly when $p\equiv3\pmod4$ and $j=0$ exactly when $p\equiv2\pmod3$; that criterion needs a page of its own. The case analysis modulo $12$ then gives $\lfloor p/12\rfloor+\varepsilon_p$.
+In the Legendre route, for odd $p$ put $m=(p-1)/2$. The steps not represented here are to identify the supersingular parameters of $y^2=x(x-1)(x-\lambda)$, for $\lambda\ne 0,1$, with the roots of $H_p(\lambda)=\sum_{i=0}^m\binom mi^2\lambda^i$; prove that those roots are distinct; and count the fibers of $\lambda\mapsto j$, which have six elements away from $j=0,1728$. The exceptional fibers require a separate count, including the coincidence of the two exceptional values in characteristic $3$.
+
+For the mass route, let $p\ge 5$, let $N$ be the finite number of supersingular $j$-invariants, and let $a$ and $b$ be the indicators that $1728$ and $0$, respectively, are supersingular. The automorphism orders are $2$ away from these values, $4$ at $1728$, and $6$ at $0$. Splitting the mass sum gives $(N-a-b)/2+a/4+b/6=(p-1)/24$, so $N=(p-1)/12+a/2+2b/3$. The [cubic family with constant term](supersingular-j-zero-family.md) gives $b=1$ when $p\equiv2\pmod 3$, and the [cubic family with linear term](supersingular-j-1728-family.md) gives $a=1$ when $p\equiv3\pmod 4$, by the short Weierstrass formula for $j$. The converses are still needed. With both equivalences, the four prime residue classes modulo $12$ give the stated floor formula.
+
+For the quaternion route, use the right-ideal-class form of the Deuring correspondence and specialize Voight's Theorem 30.1.5 to discriminant $D=p$ and level $M=1$. The specialization to $(p-1)/12+\tfrac14(1-(\tfrac{-4}{p}))+\tfrac13(1-(\tfrac{-3}{p}))$ and the comparison with the level-one root-count formula are not represented by separate results here. For $p\ge5$, the comparison uses $2-\nu_2(p)=1-(\tfrac{-4}{p})$ and $2-\nu_3(p)=1-(\tfrac{-3}{p})$, where the symbols are Legendre symbols and the root counts are over $\mathbb F_p$.
+
+The [characteristic-two result](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-jset-two.md) gives the geometric count at $p=2$; the geometric count at $p=3$ still needs a separate argument. Independently, the level-one expression evaluates to $1$ in both cases: the pairs of distinct-root counts $(\nu_2(p),\nu_3(p))$ are $(1,0)$ at $p=2$ and $(0,1)$ at $p=3$.
 
 ## Sources
 

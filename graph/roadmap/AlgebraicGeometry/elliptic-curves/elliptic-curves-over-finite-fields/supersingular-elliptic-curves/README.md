@@ -11,3 +11,5 @@
 - [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](supersingular-automorphisms-when-p-is-one-mod-twelve.md)
 - [The Eichler–Deuring mass formula for supersingular elliptic curves](eichler-deuring-mass-formula.md)
 - [The one-third elliptic family and supersingularity](one-third-family-and-supersingularity/README.md)
+- [Supersingularity of the family $y^2=x^3+b$](supersingular-j-zero-family.md)
+- [Supersingularity of the family $y^2=x^3+ax$](supersingular-j-1728-family.md)
