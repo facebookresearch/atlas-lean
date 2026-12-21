@@ -14,7 +14,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Terms of a σ-silent sequence for odd σ ≥ 5
+# Terms of a σ-silent sequence for odd σ
 
 For bi-infinite integer sequences `x y z : ℤ → ℤ`, `oddSilent_terms` shows that the
 strict-equivalence hypotheses on the raw convergents force `xₙ = yₙ` for `n ≥ 0`, give explicit

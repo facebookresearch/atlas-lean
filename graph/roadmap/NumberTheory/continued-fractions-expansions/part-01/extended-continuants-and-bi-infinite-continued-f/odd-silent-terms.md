@@ -1,4 +1,4 @@
-# Terms of a $\sigma$-silent sequence for odd $\sigma \ge 5$
+# Terms of a $\sigma$-silent sequence for odd $\sigma$
 
 Let $\sigma$ be an odd
 integer, let $x, y, z : \mathbb{Z} \to \mathbb{Z}$ be bi-infinite integer sequences, and write
