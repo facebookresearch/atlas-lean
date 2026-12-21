@@ -22,12 +22,13 @@ The only input is the finite syntax tree of $P$. Both a guarded choice and the b
 
 - [Undecidability of termination for unrestricted π-terms](unrestricted-pi-termination.md)
 - [Terminating π-terms are hierarchical](terminating-terms-are-hierarchical.md)
+- [Hierarchical terms of the pi-calculus](hierarchical-pi-calculus-terms.md)
 - [Depth-bounded terms](depth-bounded.md)
 - [Termination on depth-bounded π-terms is decidable](depth-bounded-termination.md)
 
 ## Expansion
 
-Prove Lemma 1 for Definition 7 as stated in [Hierarchical terms](hierarchical.md) before using it by contraposition. For the same definition prove the depth bound of Theorem 3 by lifting every finite reduction sequence.
+Prove Lemma 1 for Definition 7 as stated in [Hierarchical terms](hierarchical.md) before using it by contraposition. For the same definition use the depth bound of Theorem 3, as [Hierarchical terms of the pi-calculus](hierarchical-pi-calculus-terms.md) states it.
 
 Use a common computable encoding for the three decision problems. Establish both termination prerequisites for the same reduction semantics before applying the reduction, with the depth-bounded procedure used only on inputs satisfying its promise.
 
