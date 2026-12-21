@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/kalman-subspace.md"}], "id": "af_53cb3ac225e729dc3cf0c1cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.kalmanSubspace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/heat-capacity-eq-energy-variance-div.md"}], "id": "af_030cb35042ec0d3872a9e59b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.heatCapacity_eq_energyVariance_div"}}]}

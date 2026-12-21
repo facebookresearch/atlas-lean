@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/max-point-tolerance/point-interval-graph-adj-or-adj-of-cross.md"}], "id": "af_be51a1837a10d78a0a5ef850", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.pointIntervalGraph_adj_or_adj_of_crossing_edges"}}]}

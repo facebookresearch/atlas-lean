@@ -140,11 +140,6 @@ opens the file on GitHub; `mathlib/index.html` opens Use ATLAS, or Mathlib's doc
 `plugins/redirects` writes plain redirect pages for the entry points; `src/redirects.js` maps
 the rest from the 404 page, and the home page sends the map's old `#part=` and `#result=` addresses on.
 
-## The old site's build
-
-`website/` (MkDocs configuration, hooks and theme) and `scripts/website/` build the graph's pages as the old public
-site showed them. No workflow publishes that build; it stays for maintainers' tools that still render pages with it.
-
 ## Code
 
 Pages are built from the components in `src/components/` (`Page`, `Band`, `Section`, `Cards`, `Columns`, `Buttons`,

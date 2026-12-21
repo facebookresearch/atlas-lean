@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/sigma-kdouble-distance/forget-copy.md"}], "id": "af_927390fd5ea6da7836a3336d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.SigmaKDoubleDistance.forgetCopy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/exponential-production-decline/exp-rate-zero-decline.md"}], "id": "af_32719172afba3c642cb00668", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.DeclineCurve.expRate_zero_decline"}}]}

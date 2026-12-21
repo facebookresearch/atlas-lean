@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/min-max-multicenter/well-formed.md"}], "id": "af_3463633ba96914b1cc0b55d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinMaxMulticenterUnitPlanarDegreeThree.WellFormed"}}]}

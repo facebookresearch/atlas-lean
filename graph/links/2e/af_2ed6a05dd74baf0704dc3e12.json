@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/analytic-on-nhd-rep.md"}], "id": "af_2ed6a05dd74baf0704dc3e12", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["HolomorphicNearSpectrum.spectrum_subset_analyticDomain"]}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.analyticOnNhd_rep"}}]}

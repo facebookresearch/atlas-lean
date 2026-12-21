@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/lexicographic-order/inner-cov-by.md"}], "id": "af_ef30b81602a8248a25083f00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellularNormalization.inner_covBy"}}]}

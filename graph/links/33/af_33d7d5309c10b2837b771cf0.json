@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/kinetic-proofreading/one-stage-error-fraction.md"}], "id": "af_33d7d5309c10b2837b771cf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.KineticProofreadingWanted.oneStage_errorFraction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle-coset/coset-left-positions.md"}], "id": "af_e72eb68e47fbb28e3adf33f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.EilenbergZilber.Shuffle.cosetLeftPositions"}}]}

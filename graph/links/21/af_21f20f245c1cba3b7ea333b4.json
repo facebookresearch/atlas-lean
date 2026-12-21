@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/five-point-laplacian.md"}], "id": "af_21f20f245c1cba3b7ea333b4", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.FivePointLaplacian.exists_rowMajor_dirichletMatrix"}}]}

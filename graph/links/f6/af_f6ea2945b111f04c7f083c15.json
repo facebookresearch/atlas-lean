@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/minimal-programs/not-tm2-recognizable-minimal-code.md"}], "id": "af_f6ea2945b111f04c7f083c15", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Recognizable_minimalCode"}}]}

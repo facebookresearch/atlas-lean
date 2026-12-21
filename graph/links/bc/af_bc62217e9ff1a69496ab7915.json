@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/essential-representation/range-mem-essential-space.md"}], "id": "af_bc62217e9ff1a69496ab7915", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.range_mem_essentialSpace"}}]}

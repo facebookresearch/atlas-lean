@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/reach-n.md"}], "id": "af_e7b4f18b94c4570f287db6de", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.reachN"}}]}

@@ -19,4 +19,4 @@ Following Le Gall (*Random trees and applications*, §2.2), these articles descr
 - [Gromov-hyperbolic spaces](../coarse-geometry/gromov-hyperbolic-spaces/README.md): four-point hyperbolicity and thin geodesic triangles.
 - [Pointed Gromov–Hausdorff convergence](../pointed-gromov-hausdorff-convergence/README.md): convergence criteria for metric spaces with chosen base points.
 - [Galton–Watson process](../../../Probability/branching-processes/galton-watson-process/README.md): offspring distributions, generation sizes and genealogical trees.
-- [Construction and sample paths of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/README.md): the construction of Brownian motion and the regularity of its paths.
+- [Construction and sample paths of Brownian motion](../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/README.md): the construction of Brownian motion and the regularity of its paths.

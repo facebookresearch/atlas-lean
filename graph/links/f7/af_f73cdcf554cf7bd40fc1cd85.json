@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/forward-invariance-of-compact-sublevel-sets-and-lasalle-s-principle.md"}], "id": "af_f73cdcf554cf7bd40fc1cd85", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.CompactSublevelLaSalle.compact_sublevel_forward_invariance_lasalle"}}]}
