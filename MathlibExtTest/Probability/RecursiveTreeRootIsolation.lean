@@ -29,7 +29,8 @@ private def par (t : T) (x : ℕ) := match x with
   | _ => 0
 
 private def below (t : T) (a x : ℕ) := ∃ j : Fin 5, (par t)^[j.val] x = a
-private instance (t : T) (a x : ℕ) : Decidable (below t a x) := by unfold below; infer_instance
+private instance decidableBelow (t : T) (a x : ℕ) : Decidable (below t a x) := by
+  unfold below; infer_instance
 private def order (p : O) := (List.ofFn (fun i : Fin 4 ↦ (p i).val + 1))
 
 -- The priority list is independent of the tree. At every step check current membership,

@@ -60,7 +60,7 @@ namespace MathlibExt.Probability.RecursiveTreeRootIsolation
 
 private def older (s : Finset ℕ) (x : ℕ) := ∃ y ∈ s, y < x
 
-private instance (s : Finset ℕ) (x) : Decidable (older s x) := by
+private instance decidableOlder (s : Finset ℕ) (x) : Decidable (older s x) := by
   unfold older
   infer_instance
 
