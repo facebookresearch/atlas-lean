@@ -23,8 +23,8 @@ In particular, the discrepancies $p^n\mathcal L[u](p)-\mathcal L[u^{(n)}](p)$ at
 ## Depends on
 
 - [The one-sided Laplace transform](laplace.md): here $\mathcal L[v](p)=\int_0^\infty e^{-pt}v(t)\,dt$ is an absolutely convergent integral on the stated half-plane; the assigned value at the single point $t=0$ does not change it.
-- [Complex Distribution](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md): the distributions on $\mathbb R$ in which $Eu$, $E(u^{(n)})$ and the boundary term are read.
-- [Distribution Derivative](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/distribution-derivative.md): the distributional derivative $D$.
+- [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md): the distributions on $\mathbb R$ in which $Eu$, $E(u^{(n)})$ and the boundary term are read.
+- [Distribution Derivative](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/distribution-derivative.md): the distributional derivative $D$.
 
 ## Proof depends on
 
