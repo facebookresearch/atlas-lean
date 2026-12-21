@@ -9,6 +9,9 @@ The extra bottom value puts zero below every nonzero constant without treating i
 ## Statements
 
 - [Degree from the largest exponent](statement.md) — `Polynomial.degree`.
+- [Leading coefficient of a polynomial](leading-coefficient-of-a-polynomial.md): the coefficient at the natural degree.
+- [Degree bound for a difference of polynomials](degree-bound-for-a-difference-of-polynomials.md): an upper bound without a cancellation hypothesis.
+- [Degree drop for equal leading terms](degree-drop-for-equal-leading-terms.md): strict decrease when the leading terms agree.
 
 ## In Mathlib
 
