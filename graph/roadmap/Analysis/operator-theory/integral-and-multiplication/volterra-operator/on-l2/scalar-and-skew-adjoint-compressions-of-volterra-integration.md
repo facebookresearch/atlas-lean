@@ -32,6 +32,15 @@ Both endpoints are included. At $k=1$ the criterion above still tests purely ima
 - [Parseval's identity on the circle](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 - [Spectral theorem for compact normal operators](../../../spectral-theory/compact-normal-hilbert-basis.md)
 
+## Expansion
+
+A good expansion links:
+
+- The adjoint of the integration operator on the unit interval.
+- The period-one Fourier basis of the zero-mean subspace.
+- The finite-dimensional spectral theorem for a Hermitian matrix.
+- The dimension bound for the common kernel of finitely many linear functionals.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=59), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.2, (1.23), printed p. 47, for the normalized Fourier basis on an interval of length $2π$; that these exponentials form an orthonormal basis is posed as an exercise in Problem 1.21, printed p. 60. Rescaling gives the period-one Fourier modes used here.
