@@ -9,3 +9,4 @@
 - [Extending vague convergence beyond compactly supported tests](extending-vague-convergence-beyond-compactly-supported-tests.md)
 - [Almost-everywhere properties hold on a dense set for measures positive on open sets](almost-everywhere-properties-hold-on-a-dense-set.md)
 - [Support membership by positive mass in every neighbourhood](support-membership-by-positive-mass-in-every-nei/README.md)
+- [Convergence in measure of preimages under measure-preserving maps](convergence-in-measure-of-preimages-under-measur/README.md)
