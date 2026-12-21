@@ -232,9 +232,10 @@ consists of matrices agreeing with a scalar multiple of the identity outside the
 rectangle formed by the first $\lfloor n/2\rfloor$ rows and last $\lceil n/2\rceil$ columns.
 The entries inside the rectangle are arbitrary.
 
-Source: M. Omladič, H. Radjavi and K. Šivic, *On approximate commutativity of spaces of matrices*,
-Linear Algebra Appl. 676 (2023), 251–266, [DOI](https://doi.org/10.1016/j.laa.2023.06.026); read in
-[arXiv:2209.08074v2](https://arxiv.org/pdf/2209.08074v2), §1, p. 1, the displayed space $V_0$. -/
+The displayed model is taken from the source.
+
+Source: [M. Omladič, H. Radjavi and K. Šivic, *On approximate commutativity of spaces of matrices*
+(§1, p. 1, displayed space $V_0$)][omladic2023approximate]. -/
 @[expose] def scalarCornerSubspace (n : ℕ) : Submodule ℂ (Matrix (Fin n) (Fin n) ℂ) where
   carrier := {A | ∃ c : ℂ, ∀ i j, ¬ (i.val < n / 2 ∧ ¬ j.val < n / 2) →
     A i j = (c • (1 : Matrix (Fin n) (Fin n) ℂ)) i j}
@@ -277,10 +278,10 @@ of scalar matrices plus matrices supported on the upper-right
 $\lfloor n/2\rfloor\times\lceil n/2\rceil$ corner has complex dimension
 $1+\lfloor n^2/4\rfloor$, and its members commute pairwise.
 
-Source: Omladič–Radjavi–Šivic, *On approximate commutativity of spaces of matrices*, Linear
-Algebra Appl. 676 (2023), 251–266, [DOI](https://doi.org/10.1016/j.laa.2023.06.026); read in
-[arXiv:2209.08074v2](https://arxiv.org/pdf/2209.08074v2), §1, p. 1, the displayed model $V_0$.
-The dimension and commutation are verified here. -/
+The model is taken from the source; the dimension and commutation are verified here.
+
+Source: [M. Omladič, H. Radjavi and K. Šivic, *On approximate commutativity of spaces of matrices*
+(§1, p. 1, displayed space $V_0$)][omladic2023approximate]. -/
 theorem scalarCornerSubspace_attains {n : ℕ} (hn : 0 < n) :
     finrank ℂ (scalarCornerSubspace n) = 1 + n ^ 2 / 4 ∧
       ∀ A ∈ scalarCornerSubspace n, ∀ B ∈ scalarCornerSubspace n, Commute A B := by
@@ -309,10 +310,11 @@ theorem scalarCornerSubspace_attains {n : ℕ} (hn : 0 < n) :
 complex linear subspace of $n\times n$ matrices whose members commute pairwise is
 $1+\lfloor n^2/4\rfloor$. The subspace need not contain the identity or be closed under products.
 
-Source: M. Omladič, H. Radjavi and K. Šivic, *On approximate commutativity of spaces of matrices*,
-Linear Algebra Appl. 676 (2023), 251–266, [DOI](https://doi.org/10.1016/j.laa.2023.06.026); read in
-[arXiv:2209.08074v2](https://arxiv.org/pdf/2209.08074v2#page=1), §1, p. 1, the case $k=0$,
-where the maximum and balanced scalar-corner example are attributed to Schur [14]. -/
+The source attributes the maximum and the balanced scalar-corner example to Schur (its
+reference 14); the proof is given here.
+
+Source: [M. Omladič, H. Radjavi and K. Šivic, *On approximate commutativity of spaces of matrices*
+(§1, p. 1, case $k=0$)][omladic2023approximate]. -/
 theorem isGreatest_finrank_commuting_subspace {n : ℕ} (hn : 0 < n) :
     IsGreatest {d : ℕ | ∃ V : Submodule ℂ (Matrix (Fin n) (Fin n) ℂ),
       (∀ A ∈ V, ∀ B ∈ V, Commute A B) ∧ finrank ℂ V = d} (1 + n ^ 2 / 4) := by
