@@ -67,7 +67,9 @@ open invSeq_wilf_000_010_100_120_101_110 (IsInversion)
 private def Valid (asc : Bool) (mode : Fin 3) (a : ℕ) (r : List ℕ) : Prop :=
   (∀ x ∈ r, x ≤ a) ∧ (a :: r).Triplewise (Allowed asc mode)
 
-private theorem first_max (a : ℕ) (l : List ℕ) (hm : a ∈ l) (hle : ∀ x ∈ l, x ≤ a) :
+/-- **Splitting a list at the first occurrence of its maximum.** If `a` occurs in `l` and
+bounds every entry, then `l = p ++ a :: r` with every entry of `p` below `a`. -/
+public theorem first_max (a : ℕ) (l : List ℕ) (hm : a ∈ l) (hle : ∀ x ∈ l, x ≤ a) :
     ∃ p r, l = p ++ a :: r ∧ (∀ x ∈ p, x < a) ∧ ∀ x ∈ r, x ≤ a := by
   induction l with
   | nil => simp at hm
@@ -132,7 +134,9 @@ private theorem join (asc : Bool) (mode : Fin 3) (p : List ℕ) (a : ℕ) (r : L
       · exact hpr y hy z hz
     fin_cases mode <;> cases asc <;> simp [Allowed] <;> omega
 
-private theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
+/-- **Inversion bounds of a prefix.** If `p ++ a :: r` is an inversion sequence, then so is `p`,
+and `a` is at most the length of `p`. -/
+public theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
     (hb : IsInversion (p ++ a :: r)) : IsInversion p ∧ a ≤ p.length := by
   constructor
   · intro i hi
@@ -141,7 +145,10 @@ private theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
     exact h
   · simpa using hb p.length (by simp)
 
-private theorem bound_join (p : List ℕ) (a : ℕ) (r : List ℕ) (hp : IsInversion p)
+/-- **Joining at a maximum preserves inversion bounds.** If `p` is an inversion sequence,
+`a` is at most the length of `p`, and every entry of `r` is at most `a`, then
+`p ++ a :: r` is an inversion sequence. -/
+public theorem bound_join (p : List ℕ) (a : ℕ) (r : List ℕ) (hp : IsInversion p)
     (ha : a ≤ p.length) (hr : ∀ x ∈ r, x ≤ a) : IsInversion (p ++ a :: r) := by
   intro i hi
   by_cases hip : i < p.length

@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSets
-import all MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
-import all MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf010102120FiveClasses
+import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
+import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf010102120FiveClasses
 import Mathlib.Data.List.Triplewise
 
 /-! # Encoding six-pattern avoiders at their maximum
