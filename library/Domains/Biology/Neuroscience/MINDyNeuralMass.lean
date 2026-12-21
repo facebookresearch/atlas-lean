@@ -209,6 +209,7 @@ private theorem mindy_model_and_transfer_pointwise {N : ℕ} {Ω : Type*}
 
 -- These four hypotheses are retained from the wanted statement.
 -- The pointwise conclusions do not require them.
+set_option linter.unusedVariables false in
 /-- For finitely many brain regions, MINDy uses positive regional decay rates and curvatures,
 a positive global hyperparameter, and process noise independent across regions at each time.
 The continuous-time dynamics and the discrete-time fitting constraint are stated as separate
@@ -224,11 +225,11 @@ Source: M. F. Singh, T. S. Braver, M. W. Cole and S. Ching, "Estimation and vali
 individualized dynamic brain models with resting state fMRI", Neuroimage (2020),
 Sections 2.1–2.2, Eqs. (1)–(3), https://doi.org/10.1016/j.neuroimage.2020.117046. -/
 public theorem mindy_model_and_transfer {N : ℕ} {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [_hP : IsProbabilityMeasure P] (W : Matrix (Fin N) (Fin N) ℝ)
-    (D α : Fin N → ℝ) (b : ℝ) (_hD : ∀ i, 0 < D i) (hα : ∀ i, 0 < α i)
+    (P : Measure Ω) [IsProbabilityMeasure P] (W : Matrix (Fin N) (Fin N) ℝ)
+    (D α : Fin N → ℝ) (b : ℝ) (hD : ∀ i, 0 < D i) (hα : ∀ i, 0 < α i)
     (hb : 0 < b) (ε : ℝ → Ω → Fin N → ℝ)
-    (_hεmeas : ∀ t i, Measurable (fun outcome => ε t outcome i))
-    (_hεindep : ∀ t, iIndepFun (fun i outcome => ε t outcome i) P) :
+    (hεmeas : ∀ t i, Measurable (fun outcome => ε t outcome i))
+    (hεindep : ∀ t, iIndepFun (fun i outcome => ε t outcome i) P) :
     (∀ (outcome : Ω) (x : ℝ → Fin N → ℝ) (t : ℝ),
       IsContinuousModelAt W D α b (fun s => ε s outcome) x t ↔
         HasDerivAt x
