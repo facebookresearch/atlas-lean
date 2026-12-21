@@ -26,11 +26,13 @@ and $X_j$ is $\prod_{i<t\le j}q_t$. The residual $X_{k+1}-q_{k+1}X_k$ is orthogo
 $X_j$ with $j\le k$ and has second moment $1-q_{k+1}^2$. The determinant of the correlation
 matrix is $\prod_{k=1}^n(1-q_k^2)$, including when an edge is deterministic.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.56, p. 66, considers broadcasts of a uniform sign through
-noisy copies. The sequential flip path with independent heterogeneous edge increments, its full
-correlation matrix, the diagonal covariance of its one-step prediction errors and the product
-formula for its determinant are proved here. -/
+The source considers broadcasts of a uniform sign through noisy copies. The sequential flip
+path with independent heterogeneous edge increments, its full correlation matrix, the diagonal
+covariance of its one-step prediction errors and the product formula for its determinant are
+proved here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Exercise 2.56, p. 66)][odonnell2021boolean]. -/
 theorem binary_sign_path_innovations {n : ℕ} (q : Fin (n + 1) → ℝ) (fair : q 0 = 0)
     (bound : ∀ i, |q i| ≤ 1) :
     let p := fun z : BoolCube (n+1) => ∏ i,(1+q i*cubeVal (z i))/2
