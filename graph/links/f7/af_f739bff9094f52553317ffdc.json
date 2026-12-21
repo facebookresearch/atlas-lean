@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-trees/not-has-collision-of-injective.md"}], "id": "af_f739bff9094f52553317ffdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleTree.not_hasCollision_of_injective"}}]}

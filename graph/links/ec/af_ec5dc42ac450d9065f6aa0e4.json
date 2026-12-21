@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/move2-run.md"}], "id": "af_ec5dc42ac450d9065f6aa0e4", "object": [{"location": {"declaration": "Cslib.Complexity.Host.move2_run"}}]}

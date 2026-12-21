@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/jordan-separation-conditional/jsc-two-components-of-connected.md"}], "id": "af_c86e3ea7f7446bf2f7afde57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsc_two_components_of_connected"}}]}

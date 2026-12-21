@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/learning-k-cnf-by-elimination/positives.md"}], "id": "af_1eca1e220dd871c5e6178627", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.KCNF.positives"}}]}

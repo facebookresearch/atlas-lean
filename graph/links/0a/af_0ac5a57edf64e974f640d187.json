@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/junction-only-path-fitting/amount.md"}], "id": "af_0ac5a57edf64e974f640d187", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.OffsetFlow.amount"}}]}

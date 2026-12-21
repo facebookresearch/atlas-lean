@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/subject-reduction-for-endpoint-typing/part-03/subst-endpoint-from-split.md"}], "id": "af_a92018815e117422035167c3", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.HasType.subst_endpoint_from_split"}}]}

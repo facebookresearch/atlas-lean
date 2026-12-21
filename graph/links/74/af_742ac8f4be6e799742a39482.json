@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/sum-level-rook-placements-append.md"}], "id": "af_742ac8f4be6e799742a39482", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_levelRookPlacements_append"}}]}

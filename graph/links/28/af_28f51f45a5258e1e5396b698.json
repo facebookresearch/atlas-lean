@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/trace/trace-chain-map.md"}], "id": "af_28f51f45a5258e1e5396b698", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.traceChainMap"}}]}

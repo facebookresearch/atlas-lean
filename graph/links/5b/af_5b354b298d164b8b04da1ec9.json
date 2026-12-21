@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/three-colourable-independent-set-gap.md"}], "id": "af_5b354b298d164b8b04da1ec9", "object": [{"location": {"declaration": "Cslib.IndependentSetGapReductionWanted.independentSet_gap_reduction"}}]}

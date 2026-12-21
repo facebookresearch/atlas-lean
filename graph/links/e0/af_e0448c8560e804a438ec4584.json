@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/lineage-prob.md"}], "id": "af_e0448c8560e804a438ec4584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LocalTreeSelectionHMM.lineageProb"}}]}

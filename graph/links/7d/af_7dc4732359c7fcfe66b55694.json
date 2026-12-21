@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/erdos-problem543/is-valid-kfor-n.md"}], "id": "af_7dc4732359c7fcfe66b55694", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem543Wanted.IsValidKForN"}}]}

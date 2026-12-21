@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/weighted-interval-scheduling/interval-compatible-iff-disjoint-ico.md"}], "id": "af_7c41ed10e4c2acb35cc827eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.intervalCompatible_iff_disjoint_Ico"}}]}

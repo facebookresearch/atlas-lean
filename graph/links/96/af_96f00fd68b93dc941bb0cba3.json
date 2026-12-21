@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/relative-witt-ind-realizations/lattice-sheaf.md"}], "id": "af_96f00fd68b93dc941bb0cba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations.latticeSheaf"}}]}

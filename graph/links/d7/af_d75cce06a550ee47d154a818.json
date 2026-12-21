@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/has-deriv-at-interface-test-space.md"}], "id": "af_d75cce06a550ee47d154a818", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.hasDerivAt_interfaceTest_space"}}]}

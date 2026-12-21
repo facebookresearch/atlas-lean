@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial/partial-map.md"}], "id": "af_09b65feda58ba915f0fa1c0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocallyCompactHausPartialCat.partialMap"}}]}

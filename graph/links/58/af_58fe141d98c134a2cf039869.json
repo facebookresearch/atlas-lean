@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/duffing-exact-multiplicity/duffing-asymptotically-stable.md"}], "id": "af_58fe141d98c134a2cf039869", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.DuffingAsymptoticallyStable"}}]}

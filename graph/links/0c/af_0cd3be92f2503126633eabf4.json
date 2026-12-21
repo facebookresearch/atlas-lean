@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/first-passing-count-of-no-pass.md"}], "id": "af_0cd3be92f2503126633eabf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.VariantLogOdds.firstPassingCount_of_no_pass"}}]}

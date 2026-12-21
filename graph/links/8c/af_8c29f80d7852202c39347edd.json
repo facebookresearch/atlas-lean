@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/differential-and-integral-lane-emden-equations/t-has-deriv-at.md"}], "id": "af_8c29f80d7852202c39347edd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaneEmden3.T_hasDerivAt"}}]}

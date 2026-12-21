@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/machine-learning-attacks-on-lwe/output-eq-iff.md"}], "id": "af_666a87ccbc240b8e5b6adc93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CircularRegression.output_eq_iff"}}]}

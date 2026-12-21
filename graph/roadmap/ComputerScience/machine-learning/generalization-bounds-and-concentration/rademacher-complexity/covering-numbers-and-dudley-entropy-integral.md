@@ -1,34 +1,47 @@
 # Covering numbers and Dudley entropy integral
 
-This node collects covering-number bounds on empirical Rademacher complexity.
+For a class $F$ of real functions on a set $Z$ and a sample
+$S=(z_1,\ldots,z_m)\in Z^m$ with $m\ge 1$, let $A$ be the set of vectors
+$(f(z_1),\ldots,f(z_m))$ for $f\in F$. Suppose $A$ is nonempty and bounded.
+Write $R(A)$ for its empirical Rademacher complexity, with independent uniform signs, no absolute value
+and a factor $1/m$. For $\varepsilon>0$, write $N(A,\varepsilon)$ for the least number of
+closed balls of radius $\varepsilon$ centred in $A$ that cover $A$ in the
+empirical distance
+
+$$
+d(a,b)=\left(\frac1m\sum_{i=1}^m(a_i-b_i)^2\right)^{1/2}.
+$$
+
+See [Sqrt mul empirical L2 Dist](sqrt-mul-empirical-l2-dist.md) for the conversion to Euclidean radii.
+The chaining bounds use several scales:
+
+- [Dudley discrete](dudley-discrete.md)
+- [Dudley comparison](dudley-comparison.md)
+- [Dudley integral](dudley-integral.md), with $0\in A\subseteq[-1,1]^m$ and integration over $(\alpha,1/2]$ for $\alpha>0$.
 
 ## Expansion
 
-A sound expansion has separate pages for:
+Prove the single-scale bound for every $\varepsilon>0$, with
+$D=\sup_{a,b\in A}d(a,b)$ the empirical diameter and $\ln$ the natural logarithm:
 
-1. **Conventions.** For a class $F$ of real functions and a sample $S = (z_1, \dots, z_m)$, the empirical
-   metric is $d_S(f, g) = (\frac1m \sum_i (f(z_i) - g(z_i))^2)^{1/2}$, $N(F, \varepsilon)$ is the least size of a
-   proper $\varepsilon$-cover in $d_S$, that is, of a subset of $F$, and the empirical Rademacher complexity is
-   $\mathbb{E}_\sigma \sup_{f \in F} \frac1m \sum_i \sigma_i f(z_i)$.
-2. **Single-scale bound.** For every $\varepsilon > 0$, the Rademacher complexity is at most
-   $\varepsilon + D\sqrt{2 \log N(F, \varepsilon)/m}$ with $D$ the $d_S$-diameter of $F$ (natural logarithm).
-3. **Dudley's chaining bound.** If every $f \in F$ takes values in $[-1, 1]$ on the sample and $F$ contains the zero
-   function, the Rademacher complexity is at most
-   $\inf_{0 < \alpha \le 1/2} \bigl(4\alpha + \frac{12}{\sqrt m} \int_\alpha^{1/2} \sqrt{\ln N(F, \varepsilon)}\, d\varepsilon\bigr)$.
-   The page assumes $0<\alpha\le1/2$.
+$$
+R(A)\le \varepsilon+D\sqrt{\frac{2\ln N(A,\varepsilon)}{m}}.
+$$
 
 ## Depends on
 
-- [Rademacher complexity](rademacher-complexity.md)
+- [Sample Values](sample-values.md)
+- [Empirical L2 Dist](empirical-l2-dist.md)
+- [Empirical Covering Number](empirical-covering-number.md)
+- [Empirical Rademacher complexity](rademacher-complexity.md)
 
 ## Proof depends on
 
+- [Translation invariance](rademacher-complexity-add-singleton.md)
+- [Single-scale bound, general covering-number form](rademacher-complexity-le-add-mul-sqrt-lo.md)
 - [Massart's finite-class lemma](rademacher-complexity-le-of-finite.md)
-
-## Remarks
-
-**The source's version.** Telgarsky's Theorem 15.2 (Dudley) reads: "Let $U\subseteq [-1,+1]^n$ be given with $0\in U$. $\textrm{URad}(U) \leq \inf_{N \in \mathbb{Z}_{\geq 1}} \left( n \cdot 2^{-N+1} + 6\sqrt{n} \sum_{i=1}^{N-1} 2^{-i} \sqrt{\ln \mathcal{N}(U, 2^{-i}\sqrt{n}, \|\cdot\|_2[)]} \right) \leq \inf_{\alpha > 0} \left( 4\alpha \sqrt{n} + 12\int_{\alpha}^{\sqrt{n}/2} \sqrt{\ln \mathcal{N}(U, \beta , \|\cdot\|_2[)]} \mathrm{d}\beta \right)$." Square brackets supply a closing parenthesis that the source omits. Its Definition 15.1 reads: "Given a set $U$, scale $\epsilon$, norm $\|\cdot\|$, $V\subseteq U$ is a **(proper) cover** when $\sup_{a\in U} \inf_{b\in V} \|a-b\| \leq \epsilon$. Let $\mathcal{N}(U,\epsilon,\|\cdot\|)$ denote the **covering number**: the minimum cardinality (proper) cover."
 
 ## Sources
 
-- M. Telgarsky, *Deep learning theory lecture notes*, version 2021-10-27 v0.0-e7150f2d (alpha), Definition 15.1, Theorem 15.1 (single scale) and Theorem 15.2 (Dudley), stated for the unnormalized Rademacher complexity of $U \subseteq [-1,1]^n$ with $0 \in U$ and unnormalized Euclidean covers; dividing by $n = m$ and rescaling the radius by $\sqrt m$ gives items 2 and 3. <https://mjt.cs.illinois.edu/dlt/>
+- M. Telgarsky, *Deep learning theory lecture notes*, version 2021-10-27 v0.0-e7150f2d (alpha), [Definition 13.1](https://mjt.cs.illinois.edu/dlt/#definition:13.1), [Definition 15.1](https://mjt.cs.illinois.edu/dlt/#definition:15.1), [Theorem 15.1](https://mjt.cs.illinois.edu/dlt/#theorem:15.1) and [Theorem 15.2](https://mjt.cs.illinois.edu/dlt/#theorem:15.2). Theorem 15.1 uses the supremum of the Euclidean norms, not the diameter. Theorem 15.2 uses unnormalized complexity and Euclidean radii.
+- `CSLibExt/MachineLearning/CoveringRademacher.lean`, `sampleValues`, `empiricalL2Dist`, `empiricalCoveringNumber` and `sqrt_mul_empiricalL2Dist`; `CSLibExt/MachineLearning/DudleyRademacher.lean`, `dudley_discrete`, `dudley_comparison`, `dudleyIntegralRHS` and `dudley_integral` for the normalized conventions and bounds.

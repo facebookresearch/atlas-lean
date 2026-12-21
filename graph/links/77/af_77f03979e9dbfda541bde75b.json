@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/sell-quantile-eq-of-forall-lt.md"}], "id": "af_77f03979e9dbfda541bde75b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.sellQuantile_eq_of_forall_lt"}}]}

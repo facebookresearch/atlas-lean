@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/selected-edges/mem-with-edges-iff.md"}], "id": "af_2271ba1b276e572d36e23e2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.mem_withEdges_iff"}}]}

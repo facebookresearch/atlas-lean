@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/flux-coupling-analysis/flux-coupling-relations-and-kernel-test-for-full-coupling.md"}], "id": "af_f63184b7e8fb9bdb1ae36994", "object": [{"location": {"declaration": "WantedExt.Biology.FluxCouplingWanted.fullyCoupled_iff_kernel"}}]}

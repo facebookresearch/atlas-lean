@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-04/has-gaussian-law-fg-cif-deriv.md"}], "id": "af_a72d005e8cd1e45b0cdb48b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayBands.hasGaussianLaw_fgCifDeriv"}}]}

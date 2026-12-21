@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/nyquist-shannon-sampling-theorem/fourier-fourier-apply.md"}], "id": "af_861cea5db6ef025acfb6556d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.NyquistShannon.fourier_fourier_apply"}}]}

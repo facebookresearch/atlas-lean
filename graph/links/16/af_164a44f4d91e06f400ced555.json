@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/one-chromosome.md"}], "id": "af_164a44f4d91e06f400ced555", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.AlternatingEulerianTours.IntervalAdjacencyGraph.oneChromosome"}}]}

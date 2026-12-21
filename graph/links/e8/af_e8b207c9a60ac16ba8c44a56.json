@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/unitary-to-gl/unitary-to-gl.md"}], "id": "af_e8b207c9a60ac16ba8c44a56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.unitaryToGL"}}]}

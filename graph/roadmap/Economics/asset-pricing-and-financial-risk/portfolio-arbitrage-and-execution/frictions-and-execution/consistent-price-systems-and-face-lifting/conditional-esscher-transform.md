@@ -3,19 +3,19 @@
 Let $\mathcal G \subseteq \mathcal H$ be σ-algebras on a probability space $(\Omega, \mathcal F, P)$, let $A \in \mathcal G$, let $X$ be a bounded $\mathcal H$-measurable $\mathbb R^d$-valued random variable and let $\eta > 0$ be $\mathcal G$-measurable, such that:
 
 1. $X = 0$ on $A$;
-2. for almost every $\omega \in \Omega \setminus A$, $0$ lies in the interior of the convex hull of the support of a [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) of $X$ given $\mathcal G$ at $\omega$;
+2. for almost every $\omega \in \Omega \setminus A$, $0$ lies in the interior of the convex hull of the support of a [regular conditional distribution](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md) of $X$ given $\mathcal G$ at $\omega$;
 3. $P(X = 0 \mid \mathcal G) > 0$ almost surely.
 
 Then there is an $\mathcal H$-measurable random variable $Z > 0$ with $E[Z] < \infty$ such that, almost surely, $E[Z \mid \mathcal G] = 1$, $E[Z X \mid \mathcal G] = 0$, $E[Z |X|^2 \mid \mathcal G] \le \eta$ and $E[Z 1_{\{X \ne 0\}} \mid \mathcal G] \le \eta$.
 
 ## Depends on
 
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Convergent random subsequences](../../utility-maximization/one-step-and-dynamic-programming-lemmas/convergent-random-subsequences.md)
 
 ## Proof route

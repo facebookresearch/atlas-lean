@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift/mem-spectrum-bilateral-shift-clm-of-norm.md"}], "id": "af_5238c9065baa76d493a25dd8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BilateralShiftSpectrum.mem_spectrum_bilateralShiftCLM_of_norm_eq_one"}}]}

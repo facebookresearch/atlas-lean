@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-base-correct.md"}], "id": "af_fb024000c5b9a3a30e1ace43", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_base_correct"}}]}

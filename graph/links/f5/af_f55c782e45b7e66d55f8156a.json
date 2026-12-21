@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-descriptors-and-similarity/penalized-log-p-le-iff.md"}], "id": "af_f55c782e45b7e66d55f8156a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.PenalizedLogP.penalizedLogP_le_iff"}}]}

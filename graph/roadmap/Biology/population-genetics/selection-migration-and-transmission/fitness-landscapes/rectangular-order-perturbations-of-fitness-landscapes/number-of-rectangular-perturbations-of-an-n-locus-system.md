@@ -29,7 +29,7 @@ For $n = 3$ there are $12$ rectangles and $24$ potential perturbations, $18$ of 
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Crona (2020), Discussion: "For four-locus systems, a rank order is compatible with additive fitness unless there are rectangular perturbations. However, counterexamples exist for five loci (Maclagan, 1998; Kraft et al., 1959)."
+**The source's claims beyond the statement above.** Crona (2020), Discussion: in four-locus systems, any rank order with no rectangular perturbations agrees with additive fitness, whereas for five loci there are counterexamples (Maclagan, 1998; Kraft et al., 1959).
 
 ## Depends on
 

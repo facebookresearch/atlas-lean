@@ -24,11 +24,16 @@ The source also proves that the knapsack problem for $\mathrm{BS}(1, q)$ is NP-c
 
 ## Proof depends on
 
-None.
+
+- [Addition encoded by powers in a Baumslag–Solitar group](bs1q-addition-encoding.md)
+- [Strict order encoded by an exponent equation in a Baumslag–Solitar group](bs1q-strict-order-encoding.md)
+- [Multiplication by a power of the base encoded by conjugation](bs1q-exponential-scaling-encoding.md)
 
 ## Expansion
 
-The proof reduces from the existential theory of $(\mathbb{N}, +, (x, y) \mapsto x \cdot 2^y)$, which Büchi and Senger showed undecidable: the proof generalizes to $(x, y) \mapsto x \cdot q^y$, and in $\mathrm{BS}(1, q)$ the atomic formulas become exponent equations: $x + y = z$ as $a^x a^y a^{-z} = 1$, $x < y$ as $\exists z\, a^x a^z a\, a^{-y} = 1$, and $x \cdot q^y = z$ as $t^y a^x t^{-y} a^{-z} = 1$. A good expansion links a page for the Büchi–Senger theorem. Exponent equations govern knapsack for wreath products: knapsack is decidable for $\mathbb{Z} \wr G$ exactly when solvability of systems of exponent equations is decidable for $G$, which the source notes follows from work of Ganardi, König, Lohrey and Zetzsche. Systems of exponent equations are also undecidable for the discrete Heisenberg group (König, Lohrey and Zetzsche).
+The linked pages give the three atomic translations used in Theorem 5.1. The arithmetic side of the reduction still needs the Büchi–Senger undecidability theorem for the existential theory of $(\mathbb N,+,(x,y)\mapsto x\cdot 2^y)$ (Corollary 5), the extension of its proof to $(x,y)\mapsto x\cdot q^y$ for each integer $q\ge 2$, and the reduction from arbitrary existential sentences to satisfiability of conjunctions with atoms $x+y=z$, $x<y$, and $xq^y=z$.
+
+Two related results noted in Section 1.3 also lack supporting pages. For a finitely generated group $G$, knapsack in the restricted wreath product $\mathbb Z\wr G$ is decidable exactly when solvability of systems of exponent equations in $G$ is decidable; the source points to Ganardi, König, Lohrey and Zetzsche, Proposition 3.1 and Theorem 5.3. Solvability of systems of exponent equations in the discrete Heisenberg group is undecidable, as shown by König, Lohrey and Zetzsche.
 
 ## Sources
 

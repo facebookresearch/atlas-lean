@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sir-model-with-a-fixed-duration-lockdown/lockdown-control.md"}], "id": "af_1a6e5e33655dd444f5b04000", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.FixedDurationLockdownFinalSize.lockdownControl"}}]}

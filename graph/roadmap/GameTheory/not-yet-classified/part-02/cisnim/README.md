@@ -1,7 +1,7 @@
 # CISNim
 
 - [Triple](triple.md)
-- [Triple swap](triple-swap.md)
+- [Swapping the first two elements inserted into an unordered tuple](triple-swap.md)
 - [Triple swap last](triple-swap-last.md)
 - [Position](position.md)
 - [Moves](moves.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/disj.md"}], "id": "af_355717d9147e01e80d32cd94", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.disj"}}]}

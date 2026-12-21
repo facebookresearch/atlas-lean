@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/ground-energy.md"}], "id": "af_4d7a53a36cd305ef814f741b", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QMA.groundEnergy"}}]}

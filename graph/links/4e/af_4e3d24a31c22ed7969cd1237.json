@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/exists-mem-invariant-probability-measure.md"}], "id": "af_4e3d24a31c22ed7969cd1237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.exists_mem_invariantProbabilityMeasures_alphaLimit"}}]}

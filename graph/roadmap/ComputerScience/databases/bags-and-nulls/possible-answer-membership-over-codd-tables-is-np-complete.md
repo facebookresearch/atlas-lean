@@ -14,7 +14,7 @@ databases, possible-answer membership over c-tables is in NP.
 
 ## Proof depends on
 
-- [3-COLOR is NP-hard](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-3-coloring/part-09/col3-dec-np-hard.md)
+- [3-COLOR is NP-hard](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-09/col3-dec-np-hard.md)
 
 ## Sources
 

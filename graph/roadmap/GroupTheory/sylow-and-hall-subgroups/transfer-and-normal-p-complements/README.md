@@ -21,5 +21,6 @@ Burnside’s fusion lemma realizes conjugation between subsets of the center of 
 
 Schur’s theorem concerns groups that need not themselves be finite. The distinction between the set of commutators and the subgroup they generate is essential.
 
+- [Commutators depend only on cosets of the center](commutators-depend-only-on-central-cosets.md)
 - [Finitely many commutators give a finite derived subgroup](finitely-many-commutators-give-a-finite-derived-subgroup.md)
 - [Schur's theorem on finite central quotients](schur-finite-central-quotient.md)
