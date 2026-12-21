@@ -231,8 +231,7 @@ There is a common invariant subspace $Z$, killed by $BC$, and a linear isomorphi
 $R^4\oplus Z\simeq V$ which includes $Z$ by its given inclusion. On the four $R$ coordinates
 $B$ acts by $(a,b,c,d)\mapsto(0,a,0,c)$ and $C$ by $(a,b,c,d)\mapsto(0,0,a,b)$.
 These are the actions of $x,y$ on the basis $1,x,y,xy$ of $K[x,y]/(x^2,y^2)$, with
-coefficients in $R$. In finite dimension this splits off one four-dimensional regular block
-for each dimension of $R$. No classification of the action on $Z$ is asserted.
+coefficients in $R$. No classification of the action on $Z$ is asserted.
 
 Source: This simultaneous coordinate decomposition for a fixed pair is proved here. -/
 public theorem exists_regular_summand_of_commuting_squareZero (B C : End K V)
