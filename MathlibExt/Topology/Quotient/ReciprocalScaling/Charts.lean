@@ -78,10 +78,7 @@ The two real charts of the reciprocal scaling quotient cover the complement of t
 Their disjoint union maps openly and quotiently onto that complement, identifying opposite
 sheets at the same nonzero product and nowhere else. Each sheet is openly embedded.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+Source: derived here.
 -/
 theorem doubled_line : IsOpenQuotientMap glue ∧ IsOpenEmbedding left ∧ IsOpenEmbedding right ∧
     ∀ s t, left s = right t ↔ s = t ∧ s ≠ 0 := by

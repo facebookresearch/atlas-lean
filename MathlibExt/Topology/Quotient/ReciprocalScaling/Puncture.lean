@@ -46,10 +46,7 @@ Restrict the orbit relation to the plane minus the origin and use its inherited 
 The quotient is canonically homeomorphic to the original orbit space with the fixed orbit
 deleted. The projection is open, and the homeomorphism keeps the orbit of each point marked.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+Source: derived here.
 -/
 def free_quotient :
     Quotient ((MulAction.orbitRel ℝˣ (ℝ × ℝ)).comap (Subtype.val : FreePlane → _)) ≃ₜ
@@ -80,10 +77,7 @@ In the full plane quotient the origin orbit is in the closure of each punctured-
 In the punctured quotient all singletons are closed, but the two distinct axis points cannot
 be separated by disjoint open neighborhoods.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+Source: derived here.
 -/
 theorem separation : ¬ T1Space Orbit ∧ T1Space Punctured ∧ ¬ T2Space Punctured := by
   refine ⟨fun _ => horizontal_tip 0 horizontal_specializes.eq,⟨fun q => ?_⟩,fun _ => ?_⟩

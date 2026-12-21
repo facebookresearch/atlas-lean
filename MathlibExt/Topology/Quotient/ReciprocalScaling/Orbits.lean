@@ -59,11 +59,7 @@ For $(x,y)\mapsto(tx,t^{-1}y)$ with arbitrary nonzero real $t$, each nonzero pro
 one orbit, including both branches of its hyperbola. Product zero has three orbits: the two
 punctured coordinate axes and the fixed origin.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
-The exercise concerns the line, not this plane action. -/
+Source: derived here. -/
 theorem plane_orbits (x y u v : ℝ) : label x y = label u v ↔
     x*y = u*v ∧ (x = 0 ↔ u = 0) ∧ (y = 0 ↔ v = 0) := by
   rw [labels]; constructor

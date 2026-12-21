@@ -57,10 +57,7 @@ Every continuous map from the full reciprocal orbit quotient to a T₁ space fac
 and continuously through the real product coordinate. In particular all three product-zero
 orbits have the same image. No Hausdorff hypothesis on the target is required.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+Source: derived here.
 -/
 theorem factor_t1 {Y : Type*} [TopologicalSpace Y] [T1Space Y] (f : C(Orbit, Y)) :
     ∃! h : C(ℝ, Y), ∀ q, h (product q) = f q := by
@@ -73,10 +70,7 @@ theorem factor_t1 {Y : Type*} [TopologicalSpace Y] [T1Space Y] (f : C(Orbit, Y))
 The canonical map into the Hausdorff quotient followed by this homeomorphism sends the orbit
 of $(x,y)$ to $xy$. Its inverse can be represented by the orbit of $(1,u)$ at every product $u$.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+Source: derived here.
 -/
 def reflection : T2Quotient Orbit ≃ₜ ℝ where
   toFun := T2Quotient.lift product_continuous

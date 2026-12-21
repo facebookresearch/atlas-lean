@@ -47,10 +47,7 @@ A net of reciprocal orbit classes converges to the origin orbit exactly when its
 to zero. It converges to the horizontal (respectively vertical) axis label exactly when this
 product limit holds and eventually its classes belong to the corresponding open chart.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+Source: derived here.
 -/
 theorem limits {A : Type*} (F : Filter A) (s : A → Orbit) :
     (Tendsto s F (𝓝 tip) ↔ Tendsto (product ∘ s) F (𝓝 0)) ∧

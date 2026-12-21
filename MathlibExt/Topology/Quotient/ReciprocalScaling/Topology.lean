@@ -72,10 +72,7 @@ $u\mapsto[(u,1)]$ are open in the usual real line and inclusion of the fixed ori
 forces inclusion of both punctured-axis orbits. Containing the origin does not force all
 nonzero products to be included.
 
-Source: Derived here in connection with the line action posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §29, Problem 29.5x, printed p. 158.
+Source: derived here.
 -/
 theorem open_test (U : Set Orbit) : IsOpen U ↔ IsOpen (horizontal ⁻¹' U) ∧ IsOpen (vertical ⁻¹' U) ∧
     (tip ∈ U → horizontal 0 ∈ U ∧ vertical 0 ∈ U) := by
