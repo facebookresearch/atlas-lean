@@ -16,16 +16,17 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Set MeasureTheory Real
 
-/-- **Median-neighbor information peaks at the center for three and five draws.**
-Draw $2k+1$ independent uniform observations, $k\ge1$, and condition on median $0<m<1$.
-Replace either the minimum or the maximum by a new uniform draw to maximize the expected
-absolute change of median. Compare a choice made from the median alone with one made
-also knowing its two neighbors, before the fresh draw. Write $l=\min(m,1-m)$, $h=1-l$
-and $r=k/2$. The two possible conditional gains have laws $l^2(1-Z^2)/2$ and
-$h^2(1-W^2)/2$, with independent $Z,W$ each the maximum of $k$ uniform fractions.
-The extra value has tail-integral form below. At fixed size it is largest only at
-$m=1/2$. Its sharp bound over all sizes and medians is $1/48$, with equality just for
-three or five draws at the center. The regression counts actual replacements on a grid.
+/-- **A tail integral that peaks at the center for $k=1$ and $k=2$.**
+For $k\ge1$ and $0<m<1$ write $l=\min(m,1-m)$, $h=1-l$, $r=k/2$, $a=(l/h)^2$ and
+$I(a)=\int_0^1 u^r\bigl(1-(1-a+au)^r\bigr)\,du$. Then $l^2 I(a)/2$ is at most
+$r/(8(r+1)(2r+1))$, with equality exactly at $m=1/2$; that bound is at most $1/48$; and
+$l^2 I(a)/2=1/48$ exactly when $m=1/2$ and $k\in\{1,2\}$.
+
+Motivation, not formalized here: draw $2k+1$ independent uniform observations, condition on
+the median $m$, and replace the minimum or the maximum by a fresh uniform draw to maximize the
+expected absolute change of the median. Read probabilistically, $l^2 I(a)/2$ is the extra
+value of knowing the median's two neighbors before choosing; the theorem proves the analytic
+statement, not this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent finite trials, as used in
