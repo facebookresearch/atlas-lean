@@ -117,7 +117,7 @@ lemma flc_hbdryIn_box {a : ℕ} (ha : 1 ≤ a)
     (x : {y : Site d // y ∈ box d a}) (z : Site d)
     (hnn : NearestNeighbour d (x : Site d) z) (hz : z ∉ box d a) :
     boxBoundary d a x := by
-  refine ⟨x.2, notMem_box_pred_of_adj_outer ha x.2 hnn hz⟩
+  refine ⟨x.2, notMem_box_pred_of_adj_outer ha hnn hz⟩
 
 lemma flc_hbdryIn_transBox {m : ℕ} (hm : 1 ≤ m) (v : Site d)
     (x : {y : Site d // y ∈ fvs_transBox d m v}) (z : Site d)
@@ -131,7 +131,7 @@ lemma flc_hbdryIn_transBox {m : ℕ} (hm : 1 ≤ m) (v : Site d)
     refine Finset.sum_congr rfl (fun i _ => ?_)
     congr 1
     simp [Pi.sub_apply]
-  exact ⟨hxm, notMem_box_pred_of_adj_outer hm hxm hnn' hznot⟩
+  exact ⟨hxm, notMem_box_pred_of_adj_outer hm hnn' hznot⟩
 
 lemma flc_hmargin_box_in_transBox (v : Site d) {a m : ℕ}
     (hsub : box d a ⊆ fvs_transBox d m v) (hcm : a + flc_vrad v + 1 ≤ m)

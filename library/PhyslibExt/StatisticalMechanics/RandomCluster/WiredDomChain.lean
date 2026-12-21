@@ -347,7 +347,7 @@ lemma boxBoundary_of_openSub_succ_adj_outer (n : ℕ) (hn : 1 ≤ n)
   obtain ⟨hadj, _⟩ := h
   have hnn : StatMech.Lattice.NearestNeighbour d (x : Site d) (z : Site d) := by
     have hcp := hadj; rw [boxGraph, SimpleGraph.comap_adj] at hcp; exact hcp
-  exact ⟨x.2, notMem_box_pred_of_adj_outer hn x.2 hnn hz⟩
+  exact ⟨x.2, notMem_box_pred_of_adj_outer hn hnn hz⟩
 
 /-- The inclusion `Λ_n → Λ_(n+1)` maps the origin to the origin. -/
 lemma boxVertIncl_boxOrigin (n : ℕ) :
@@ -581,7 +581,7 @@ lemma boxBdryConn_of_crossing (n : ℕ) (hn : 1 ≤ n) (ω : ConfigSpace (Sym2 (
   obtain ⟨hnn, _⟩ := hadj
   rw [hypercubicLattice_adj] at hnn
   have hnn' : StatMech.Lattice.NearestNeighbour d (x : Site d) z := hnn
-  exact ⟨x, ⟨x.2, notMem_box_pred_of_adj_outer hn x.2 hnn' hz⟩,
+  exact ⟨x, ⟨x.2, notMem_box_pred_of_adj_outer hn hnn' hz⟩,
     (SimpleGraph.reachable_iff_reflTransGen _ _).mpr hreach⟩
 
 /-- Reaching the complement of `Λ_n` implies `0 ↔ ∂Λ_n`. -/
