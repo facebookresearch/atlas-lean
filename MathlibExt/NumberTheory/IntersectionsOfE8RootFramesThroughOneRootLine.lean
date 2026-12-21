@@ -826,19 +826,14 @@ private theorem two (i : Fin 135) (v : Fin 9) : tally i v = cell i v := by
 set_option maxHeartbeats 1600000 in
 -- Relate the finite root and frame counts to their quantified incidence statements.
 private def basisB : Fin 8 → Fin 8 → ℤ :=
-  ![![0, 0, 0, 0, 0, -2, 2, 0], ![0, 0, 0, 0, -2, 2, 0, 0], ![0, 0, 0, -2, 2, 0, 0, 0],
-    ![0, 0, -2, 2, 0, 0, 0, 0], ![0, -2, 2, 0, 0, 0, 0, 0], ![-2, 2, 0, 0, 0, 0, 0, 0],
-    ![1, -1, -1, -1, -1, -1, -1, 1], ![2, 2, 0, 0, 0, 0, 0, 0]]
+  ![![1, -1, -1, -1, -1, -1, -1, 1], ![-2, 2, 0, 0, 0, 0, 0, 0], ![0, -2, 2, 0, 0, 0, 0, 0],
+    ![2, 2, 0, 0, 0, 0, 0, 0], ![0, 0, -2, 2, 0, 0, 0, 0], ![0, 0, 0, -2, 2, 0, 0, 0],
+    ![0, 0, 0, 0, -2, 2, 0, 0], ![0, 0, 0, 0, 0, -2, 2, 0]]
 
 private def gramE8 : Fin 8 → Fin 8 → ℤ :=
-  ![![2, -1, 0, 0, 0, 0, 0, 0], ![-1, 2, -1, 0, 0, 0, 0, 0], ![0, -1, 2, -1, 0, 0, 0, 0],
-    ![0, 0, -1, 2, -1, 0, 0, 0], ![0, 0, 0, -1, 2, -1, 0, -1], ![0, 0, 0, 0, -1, 2, -1, 0],
-    ![0, 0, 0, 0, 0, -1, 2, 0], ![0, 0, 0, 0, -1, 0, 0, 2]]
-
-private def coef : Fin 8 → Fin 8 → ℤ :=
-  ![![0, 0, 0, 0, 0, 0, 2, 2], ![0, 0, 0, 0, 0, 2, 2, 4], ![0, 0, 0, 0, 2, 2, 2, 6],
-    ![0, 0, 0, 2, 2, 2, 2, 8], ![0, 0, 2, 2, 2, 2, 2, 10], ![-1, 1, 1, 1, 1, 1, 1, 7],
-    ![0, 0, 0, 0, 0, 0, 0, 4], ![1, 1, 1, 1, 1, 1, 1, 5]]
+  ![![2, -1, 0, 0, 0, 0, 0, 0], ![-1, 2, -1, 0, 0, 0, 0, 0], ![0, -1, 2, -1, -1, 0, 0, 0],
+    ![0, 0, -1, 2, 0, 0, 0, 0], ![0, 0, -1, 0, 2, -1, 0, 0], ![0, 0, 0, 0, -1, 2, -1, 0],
+    ![0, 0, 0, 0, 0, -1, 2, -1], ![0, 0, 0, 0, 0, 0, -1, 2]]
 
 private theorem gramOK : ∀ i j : Fin 8, ∑ k : Fin 8, basisB i k * basisB j k = 4 * gramE8 i j := by
   decide +kernel
@@ -852,14 +847,14 @@ private theorem latticeFwd (v c : Fin 8 → ℤ)
   have h0 := hc 0; have h1 := hc 1; have h2 := hc 2; have h3 := hc 3
   have h4 := hc 4; have h5 := hc 5; have h6 := hc 6; have h7 := hc 7
   simp only [basisB, Fin.sum_univ_eight, Matrix.cons_val, Fin.isValue] at h0 h1 h2 h3 h4 h5 h6 h7
-  have e1 : v 1 = v 0 + 2 * (-c 4 + 2 * c 5 - c 6) := by linarith
-  have e2 : v 2 = v 0 + 2 * (-c 3 + c 4 + c 5 - c 6 - c 7) := by linarith
-  have e3 : v 3 = v 0 + 2 * (-c 2 + c 3 + c 5 - c 6 - c 7) := by linarith
-  have e4 : v 4 = v 0 + 2 * (-c 1 + c 2 + c 5 - c 6 - c 7) := by linarith
-  have e5 : v 5 = v 0 + 2 * (-c 0 + c 1 + c 5 - c 6 - c 7) := by linarith
-  have e6 : v 6 = v 0 + 2 * (c 0 + c 5 - c 6 - c 7) := by linarith
-  have e7 : v 7 = v 0 + 2 * (c 5 - c 7) := by linarith
-  have es : v 0 + v 1 + v 2 + v 3 + v 4 + v 5 + v 6 + v 7 = 4 * (c 7 - c 6) := by linarith
+  have e1 : v 1 = v 0 + 2 * (-c 0 + 2 * c 1 - c 2) := by linarith
+  have e2 : v 2 = v 0 + 2 * (-c 0 + c 1 + c 2 - c 3 - c 4) := by linarith
+  have e3 : v 3 = v 0 + 2 * (-c 0 + c 1 - c 3 + c 4 - c 5) := by linarith
+  have e4 : v 4 = v 0 + 2 * (-c 0 + c 1 - c 3 + c 5 - c 6) := by linarith
+  have e5 : v 5 = v 0 + 2 * (-c 0 + c 1 - c 3 + c 6 - c 7) := by linarith
+  have e6 : v 6 = v 0 + 2 * (-c 0 + c 1 - c 3 + c 7) := by linarith
+  have e7 : v 7 = v 0 + 2 * (c 1 - c 3) := by linarith
+  have es : v 0 + v 1 + v 2 + v 3 + v 4 + v 5 + v 6 + v 7 = 4 * (c 3 - c 0) := by linarith
   refine ⟨fun k ↦ ?_, ?_⟩
   · have r (x L : ℤ) (e : x = v 0 + 2 * L) : x % 2 = v 0 % 2 :=
       (congrArg (· % 2) e).trans (Int.add_mul_emod_self_left _ _ _)
@@ -878,10 +873,10 @@ private theorem latticeBwd (v : Fin 8 → ℤ) (hp : ∀ k : Fin 8, v k % 2 = v 
   obtain ⟨m7, hm7⟩ := w 7
   obtain ⟨t, ht⟩ := Int.dvd_of_emod_eq_zero hs
   rw [Fin.sum_univ_eight] at ht
-  refine ⟨![v 0 + m6 + m7, 2 * v 0 + m5 + m6 + 2 * m7, 3 * v 0 + m4 + m5 + m6 + 3 * m7,
-    4 * v 0 + m3 + m4 + m5 + m6 + 4 * m7, 5 * v 0 + m2 + m3 + m4 + m5 + m6 + 5 * m7,
-    3 * v 0 - (t - 2 * v 0) + m1 + m2 + m3 + m4 + m5 + m6 + 4 * m7, v 0 + 2 * m7,
-    3 * v 0 + (t - 2 * v 0) + 2 * m7], fun k ↦ ?_⟩
+  refine ⟨![v 0 + 2 * m7, 3 * v 0 - (t - 2 * v 0) + m1 + m2 + m3 + m4 + m5 + m6 + 4 * m7,
+    5 * v 0 + m2 + m3 + m4 + m5 + m6 + 5 * m7, 3 * v 0 + (t - 2 * v 0) + 2 * m7,
+    4 * v 0 + m3 + m4 + m5 + m6 + 4 * m7, 3 * v 0 + m4 + m5 + m6 + 3 * m7,
+    2 * v 0 + m5 + m6 + 2 * m7, v 0 + m6 + m7], fun k ↦ ?_⟩
   fin_cases k <;> simp [basisB, Fin.sum_univ_eight] <;> linarith
 
 
@@ -939,13 +934,13 @@ private theorem rootsOfLattice (v : Fin 8 → ℤ)
     omega
 
 /-- **The doubled-coordinate model is the $E_8$ lattice of Cohn's (3.1), with these roots.**
-The eight rows `b i` are integer vectors in doubled coordinates. After halving, their Gram
-matrix is `gram`, the Gram matrix of Cohn's basis of $E_8$ in (3.1): a chain of seven nodes with
-an eighth node attached to the fifth. In doubled coordinates the lattice they span consists of
+The eight rows `b i` are integer vectors in doubled coordinates. After halving, their Gram matrix is
+`gram`, the Gram matrix of Cohn's basis of $E_8$ in (3.1), whose diagram has nodes 1, 2, 3, 5, 6, 7,
+8 in a row, with node 4 attached to node 3. In doubled coordinates the lattice they span consists of
 exactly the integer vectors whose entries all have one parity and whose sum is divisible by four.
-Its vectors of squared length eight in doubled coordinates, that is of norm two after halving,
-are exactly the 120 vectors `coord i` of `intersections_of_e8_root_frames_through_one_root_line`
-and their negatives.
+Its vectors of squared length eight in doubled coordinates, that is of norm two after halving, are
+exactly the 120 vectors `coord i` of `intersections_of_e8_root_frames_through_one_root_line` and
+their negatives.
 
 Source: Henry Cohn, *A conceptual breakthrough in sphere packing*,
 [arXiv:1611.01685v1](https://arxiv.org/pdf/1611.01685v1#page=8) (2016), §3, (3.1) and the
@@ -967,13 +962,13 @@ public theorem e8_doubled_coordinate_model :
           if j.val = 7 then (-1 : ℤ) ^ (∑ k : Fin 6, (n.testBit k.val).toNat)
           else if n.testBit (j.val - 1) then -1 else 1
     let b : Fin 8 → Fin 8 → ℤ :=
-      ![![0, 0, 0, 0, 0, -2, 2, 0], ![0, 0, 0, 0, -2, 2, 0, 0], ![0, 0, 0, -2, 2, 0, 0, 0],
-        ![0, 0, -2, 2, 0, 0, 0, 0], ![0, -2, 2, 0, 0, 0, 0, 0], ![-2, 2, 0, 0, 0, 0, 0, 0],
-        ![1, -1, -1, -1, -1, -1, -1, 1], ![2, 2, 0, 0, 0, 0, 0, 0]]
+      ![![1, -1, -1, -1, -1, -1, -1, 1], ![-2, 2, 0, 0, 0, 0, 0, 0], ![0, -2, 2, 0, 0, 0, 0, 0],
+        ![2, 2, 0, 0, 0, 0, 0, 0], ![0, 0, -2, 2, 0, 0, 0, 0], ![0, 0, 0, -2, 2, 0, 0, 0],
+        ![0, 0, 0, 0, -2, 2, 0, 0], ![0, 0, 0, 0, 0, -2, 2, 0]]
     let gram : Fin 8 → Fin 8 → ℤ :=
-      ![![2, -1, 0, 0, 0, 0, 0, 0], ![-1, 2, -1, 0, 0, 0, 0, 0], ![0, -1, 2, -1, 0, 0, 0, 0],
-        ![0, 0, -1, 2, -1, 0, 0, 0], ![0, 0, 0, -1, 2, -1, 0, -1], ![0, 0, 0, 0, -1, 2, -1, 0],
-        ![0, 0, 0, 0, 0, -1, 2, 0], ![0, 0, 0, 0, -1, 0, 0, 2]]
+      ![![2, -1, 0, 0, 0, 0, 0, 0], ![-1, 2, -1, 0, 0, 0, 0, 0], ![0, -1, 2, -1, -1, 0, 0, 0],
+        ![0, 0, -1, 2, 0, 0, 0, 0], ![0, 0, -1, 0, 2, -1, 0, 0], ![0, 0, 0, 0, -1, 2, -1, 0],
+        ![0, 0, 0, 0, 0, -1, 2, -1], ![0, 0, 0, 0, 0, 0, -1, 2]]
     (∀ i j : Fin 8, ∑ k : Fin 8, b i k * b j k = 4 * gram i j) ∧
       (∀ v : Fin 8 → ℤ,
         (∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ i : Fin 8, c i * b i k = v k) ↔
