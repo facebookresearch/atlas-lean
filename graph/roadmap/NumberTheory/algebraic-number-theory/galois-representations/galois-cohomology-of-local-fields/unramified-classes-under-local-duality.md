@@ -25,15 +25,15 @@ pairing $H^i(k, A') \times H^{2-i}(k, A) \to \mathbb{Q}/\mathbb{Z}$.
 ## Depends on
 
 - [Local Tate duality](local-tate-duality.md), for the pairing
-- [Inflation, restriction and conjugation](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for inflation and restriction
+- [Inflation, restriction and conjugation](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for inflation and restriction
 
 ## Proof depends on
 
 - [Local Tate duality](local-tate-duality.md)
 - [Local Euler characteristic formula](local-euler-characteristic-formula.md), for $\# H^1(k, A) = \# H^0(k, A) \cdot \# H^2(k, A)$ when the order of $A$ is prime to $p$, which with duality gives $\# H^1_{\mathrm{nr}}(k, A) \cdot \# H^1_{\mathrm{nr}}(k, A') = \# H^1(k, A)$
-- [Cohomology of torsion-free procyclic groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-of-torsion-free-procyclic-groups.md), for the cohomology of $\hat{\mathbb{Z}}$ (cohomological dimension $1$, and $\# H^0 = \# H^1$ on finite modules), which makes the cup product of two unramified classes vanish
-- [The five term exact sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), for the inflation–restriction sequence
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the cohomological triviality of the units of the maximal unramified extension (its item 1), which gives the orthogonality in degrees $0$ and $2$ for unramified $A$ (NSW, proof of (7.2.15), through (7.1.2)(i))
+- [Cohomology of torsion-free procyclic groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-of-torsion-free-procyclic-groups.md), for the cohomology of $\hat{\mathbb{Z}}$ (cohomological dimension $1$, and $\# H^0 = \# H^1$ on finite modules), which makes the cup product of two unramified classes vanish
+- [The five term exact sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), for the inflation–restriction sequence
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the cohomological triviality of the units of the maximal unramified extension (its item 1), which gives the orthogonality in degrees $0$ and $2$ for unramified $A$ (NSW, proof of (7.2.15), through (7.1.2)(i))
 
 ## Sources
 
@@ -55,6 +55,6 @@ pairing $H^i(k, A') \times H^{2-i}(k, A) \to \mathbb{Q}/\mathbb{Z}$.
 - Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the unramified case as `ReciprocityTheory.Gal.UnramifiedOrthogonality`, and the unramified classes
   as `Formalism.GaloisCohomology.unrK`.

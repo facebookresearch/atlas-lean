@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/tsum-normalized-theta-term-add-int-cast.md"}], "id": "af_96048e2e2d5ea9bc6538cabb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Siegel.tsum_normalizedThetaTerm_add_intCast"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/probabilistic-oracle-program.md"}], "id": "af_54896c2e6167ed9f5d89590a", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.runProbabilisticOracle"}}]}

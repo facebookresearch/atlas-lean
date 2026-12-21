@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-evaluation/augmented-free-cech.md"}], "id": "af_48775731f1e90b26b1f78da5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerEvaluation.augmentedFreeCech"}}]}

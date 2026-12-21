@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/drift-and-hitting-bounds-for-iterated-random-map/stopped-of-not-le.md"}], "id": "af_3d9bc5bd3fa9de0534f57418", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IteratedRandomMap.stopped_of_not_le"}}]}

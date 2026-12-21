@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/exists-maximal-consistent-henkin.md"}], "id": "af_1a9f7c0150757510b8391d05", "object": [{"location": {"declaration": "Cslib.Logic.FOL.exists_maximalConsistent_henkin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/marginal-intervene-of-not-is-descendant.md"}], "id": "af_0af00924a6ebf1b039c4f53c", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.marginal_intervene_of_not_isDescendant"}}]}

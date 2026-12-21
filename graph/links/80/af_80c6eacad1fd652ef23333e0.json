@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/watts-strogatz-rewiring/newman-watts.md"}], "id": "af_80c6eacad1fd652ef23333e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.SmallWorld.newmanWatts"}}]}

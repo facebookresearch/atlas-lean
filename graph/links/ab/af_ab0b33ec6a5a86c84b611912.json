@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/pow-principal-units-properties.md"}], "id": "af_ab0b33ec6a5a86c84b611912", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.pow_principalUnits_properties"}}]}

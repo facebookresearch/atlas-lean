@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/is-definite-of-lists-iff.md"}], "id": "af_dce933b83725b4b5080399d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.GroundRule.isDefinite_ofLists_iff"}}]}

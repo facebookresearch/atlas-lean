@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/to-labels-mem-tree-language.md"}], "id": "af_605fb08f84aba8105d87e12a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.S2S.Formula.toLabels_mem_treeLanguage"}}]}

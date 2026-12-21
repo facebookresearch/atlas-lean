@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/unique-of-trichotomy.md"}], "id": "af_309d8a7988da9b9ed81eaaa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.HasDimension.unique_of_trichotomy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/ddh1-random-game.md"}], "id": "af_39865a4a850a2eebd410bad7", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.ddh1RandomGame"}}]}

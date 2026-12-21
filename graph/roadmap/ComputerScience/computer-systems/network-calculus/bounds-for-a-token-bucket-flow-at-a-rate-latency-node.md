@@ -6,6 +6,7 @@ Assume a flow with the affine [arrival curve](arrival-curves.md) $\gamma_{r,b}$ 
 
 - [Arrival curves](arrival-curves.md)
 - [Service curves](service-curves.md)
+- [Cumulative flows, backlog and virtual delay](cumulative-flows-backlog-and-virtual-delay.md)
 
 ## Proof depends on
 

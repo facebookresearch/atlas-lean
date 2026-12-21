@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/composition-laws-for-module-lifts-within-their-c/ulift-functor-within-iso-zero.md"}], "id": "af_e645d4ed612341b4c6b76cda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.uliftFunctorWithinIso_zero"}}]}

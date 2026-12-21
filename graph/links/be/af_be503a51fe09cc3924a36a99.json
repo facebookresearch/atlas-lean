@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/balanced-seat-reversal/extremum.md"}], "id": "af_be503a51fe09cc3924a36a99", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BalancedSeatReversal.extremum"}}]}

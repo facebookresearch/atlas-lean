@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/quadratic-overhead-of-single-tape-simulation/emulation-constant.md"}], "id": "af_cd8343a2528af918f0378820", "object": [{"location": {"declaration": "Cslib.Turing.TM2Time.emulationConstant"}}]}

@@ -15,8 +15,8 @@ The proof has two independent parts: [STRICT SERIALIZABILITY belongs to NP](stri
 
 - [STRICT SERIALIZABILITY belongs to NP](strict-serializability-mem-np.md)
 - [3SAT reduces to STRICT SERIALIZABILITY](sat3-dec-poly-many-one-red-strict-serial.md)
-- [3SAT is NP-complete](../../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

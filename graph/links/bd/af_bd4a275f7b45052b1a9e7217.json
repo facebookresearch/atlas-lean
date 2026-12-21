@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nerve-basic/bijective-from-nerve-app.md"}], "id": "af_bd4a275f7b45052b1a9e7217", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialNerve.bijective_fromNerve_app"}}]}

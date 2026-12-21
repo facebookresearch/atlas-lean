@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-repeat-law-sound.md"}], "id": "af_7e598d93d7556d6d8c952bec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsRepeatLaw_sound"}}]}

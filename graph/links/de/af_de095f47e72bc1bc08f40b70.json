@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/words-up-to-length.md"}], "id": "af_de095f47e72bc1bc08f40b70", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.wordsUpTo_length"}}]}

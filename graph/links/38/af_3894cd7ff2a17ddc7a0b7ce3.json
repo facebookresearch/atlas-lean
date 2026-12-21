@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/shifted-partial-derivative-lower-bounds/shifted-partials-dim-add-le.md"}], "id": "af_3894cd7ff2a17ddc7a0b7ce3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.shiftedPartialsDim_add_le"}}]}

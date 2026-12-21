@@ -1,8 +1,13 @@
 # Brin–Thompson groups
 
-The pages describe clopen boxes, membership in Brin–Thompson groups, and decision problems concerning torsion, transducers and subgroups.
+These pages describe the finite- and countable-dimensional Brin–Thompson groups, their algebraic structure and their actions on Cantor spaces. They also cover decision problems concerning torsion, transducers and subgroups.
 
 - [Brin–Thompson group nV](brin-thompson-group.md)
+- [The countable-dimensional Brin–Thompson group](omega-v.md)
+- [Simplicity of the Brin–Thompson groups](simplicity.md)
+- [Finite presentations of the Brin–Thompson groups](finite-presentations.md)
+- [Germs of the Brin–Thompson action at a point](germs-at-a-point.md)
+- [Distinct dimensions give non-isomorphic Brin–Thompson groups](distinct-dimensions.md)
 - [Is Clopen box](is-clopen-box.md)
 - [Mem group iff](mem-group-iff.md)
 - [The Brin–Thompson groups nV with n at least 2 have unsolvable torsion problem](brin-thompson-torsion-problem-unsolvable.md)

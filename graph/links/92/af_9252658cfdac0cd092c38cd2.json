@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/heat-energy-has-deriv-at.md"}], "id": "af_9252658cfdac0cd092c38cd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.heatEnergy_hasDerivAt"}}]}

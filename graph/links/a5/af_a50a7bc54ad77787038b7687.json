@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/spectral-collocation-methods/chebyshev-spectral-differentiation-matrix.md"}], "id": "af_a50a7bc54ad77787038b7687", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.chebDifferentiation"}}]}
