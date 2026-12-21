@@ -34,8 +34,7 @@ has smaller rank. An empty witness set has no owner.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34 and its first-clause assignment, pp. 29–30. Vadhan uses the first satisfied
-clause as the owner of a satisfying assignment. Here the common priority ordering is sampled
-uniformly. -/
+clause as the owner of a satisfying assignment. -/
 abbrev wins (σ : Perm I) (S : Finset I) (a : I) := a ∈ S ∧ ∀ b ∈ S,σ a ≤ σ b
 
 private noncomputable def pick (σ : Perm I) (S : Finset I) (hs : S.Nonempty) :=
