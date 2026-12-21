@@ -77,10 +77,7 @@ give the same class at every nonzero parameter and distinct classes at zero. In 
 the projection is not proper.
 
 Source: Example derived here to test the properness hypothesis in the fiber-component
-factorization. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology:
-Problem Textbook*, the authors' undated copy (the copy prints no edition or year), §21, 21.M,
-p. 114, gives the general saturated-neighborhood criterion for a Hausdorff quotient, not this
-example. -/
+factorization. -/
 theorem split_zero : Continuous pr ∧ Surjective pr ∧ IsOpenMap pr ∧
     (∀ t : ℝ, IsCompact (pr ⁻¹' {t})) ∧ ¬ T2Space (Quotient (relation pr)) ∧ ¬ IsProperMap pr ∧
     ∃ l r : C(ℝ, D), (∀ t, pr (l t) = t ∧ pr (r t) = t) ∧
@@ -120,9 +117,7 @@ is covered by two open embedded copies of the real line. In each chart the value
 coordinate. A point from each chart represents the same class exactly when their coordinates
 are equal and nonzero. Thus this middle space is the line with two origins.
 
-Source: Chart calculation derived here for the counterexample. Viro et al., *Elementary
-Topology: Problem Textbook*, the authors' undated copy (the copy prints no edition or year),
-§21, 21.M, p. 114, concerns saturated neighborhoods in general. -/
+Source: Chart calculation derived here for the counterexample. -/
 theorem split_charts : ∃ l r : ℝ → Quotient (relation pr), IsOpenEmbedding l ∧ IsOpenEmbedding r ∧
     range l ∪ range r = univ ∧ (∀ t, value pr (l t) = t ∧ value pr (r t) = t) ∧
     ∀ u v, l u = r v ↔ u = v ∧ u ≠ 0 := by
