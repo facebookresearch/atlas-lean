@@ -19,22 +19,12 @@ import Mathlib.Tactic
 @[expose] public section
 namespace AnswerFiber
 
-/-- **A local answer string must be constant on probes that read the same proof address.**
-The map sends each queried position to its global address. Consistency is required for a
-local string to arise from one deterministic proof, independently of the acceptance predicate.
-
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §19.6.2, p. 399 (free bit complexity),
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This spells out the repeated-address
-condition for the fixed random string. -/
-def Consistent {I X : Type*} (addr : I → X) (b : I → Bool) : Prop :=
-  ∀ i j, addr i=addr j → b i=b j
-
 /-- **Accepting global proofs split into realizable answers and arbitrary unused bits.**
 Fix one seed, its address list (indexed by any type), and a predicate on answer strings.
-The global proof induces a consistent accepted answer string and an assignment off the
-address image. Conversely these data extend to exactly one proof, without any injectivity
-requirement on the addresses. A locally allowed but inconsistent answer has no extension.
+The global proof induces a consistent accepted answer string (equal addresses give equal
+answers, `Function.FactorsThrough b addr`) and an assignment off the address image.
+Conversely these data extend to exactly one proof, without any injectivity requirement on the
+addresses. A locally allowed but inconsistent answer has no extension.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §19.6.2, p. 399 (free bit complexity),
@@ -43,18 +33,20 @@ accepting local strings. This equivalence makes explicit which of them can actua
 from a proof and counts their completions. -/
 noncomputable def split {I X : Type*} (addr : I → X) (P : (I → Bool) → Prop) :
     {f : X → Bool // P (f ∘ addr)} ≃
-      {b : I → Bool // Consistent addr b ∧ P b} × ({x : X // x ∉ Set.range addr} → Bool) := by
+      {b : I → Bool // Function.FactorsThrough b addr ∧ P b} ×
+        ({x : X // x ∉ Set.range addr} → Bool) := by
   classical
   let glue (b : I → Bool) (rest : {x : X // x ∉ Set.range addr} → Bool) (x : X) :=
     if h : x ∈ Set.range addr then b h.choose else rest ⟨x,h⟩
-  have onImage (b : I → Bool) (hb : Consistent addr b) (rest) : glue b rest ∘ addr = b := by
+  have onImage (b : I → Bool) (hb : Function.FactorsThrough b addr) (rest) :
+      glue b rest ∘ addr = b := by
     funext i; have hi : addr i ∈ Set.range addr := ⟨i,rfl⟩
     change (if h : addr i ∈ Set.range addr then b h.choose else _) = _
     split
-    · rename_i mem; exact hb mem.choose i mem.choose_spec
+    · rename_i mem; exact hb mem.choose_spec
     · contradiction
   exact {
-    toFun := fun f => (⟨f.1 ∘ addr,fun i j h => congrArg f.1 h,f.2⟩,fun x => f.1 x.1)
+    toFun := fun f => (⟨f.1 ∘ addr,fun ⦃_ _⦄ h => congrArg f.1 h,f.2⟩,fun x => f.1 x.1)
     invFun := fun p => ⟨glue p.1.1 p.2,by rw [onImage _ p.1.2.1]; exact p.1.2.2⟩
     left_inv := by
       intro f; apply Subtype.ext; funext x; dsimp [glue]; split
@@ -80,7 +72,7 @@ draft, §19.6.2, p. 399 (free bit complexity),
 of the local counting definition. -/
 theorem count {I X : Type*} [Finite X] (addr : I → X) (P : (I → Bool) → Prop) :
     Nat.card {f : X → Bool // P (f ∘ addr)} =
-    Nat.card {b : I → Bool // Consistent addr b ∧ P b} *
+    Nat.card {b : I → Bool // Function.FactorsThrough b addr ∧ P b} *
       2^Nat.card {x : X // x ∉ Set.range addr} := by
   classical
   have eq := Nat.card_congr (split addr P)
