@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2
-import all MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FactorialSuccessor
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Tactic.LinearCombination
 
@@ -36,6 +35,16 @@ private def pair (v : Bool) (x y : Entry) : Prop :=
     else (if v then x.1 < y.1 else x.1 ≠ y.1)
   else y.2 = true ∨ y.1 ≤ x.1
 
+private lemma avoids_iff_pair {B : Finset SignedPattern2} {n : ℕ} (e : Fin n → Entry) :
+    (∀ p ∈ B, ¬ SignedInvSeqContains e p) ↔
+      ∀ i j, i < j → (⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ : SignedPattern2) ∉ B := by
+  simp only [signedInvSeqContains_iff]
+  constructor
+  · intro h i j hij hm
+    exact h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
+  · rintro h p hp ⟨i, j, hij, h₁, h₂, h₃⟩
+    exact h i j hij (by simpa only [h₁, h₂, h₃] using hp)
+
 private lemma avoids {n} (v : Bool) (w : Fin n → Entry) :
     (∀ p ∈ patterns v, ¬ SignedInvSeqContains w p) ↔ ∀ i j, i < j → pair v (w i) (w j) := by
   let tag (x y : Entry) : SignedPattern2 := ⟨compare x.1 y.1, x.2, y.2⟩
@@ -44,7 +53,7 @@ private lemma avoids {n} (v : Bool) (w : Fin n → Entry) :
     cases v <;> cases b <;> cases d <;>
       simp [tag, patterns, pair, SignedPattern2.mk.injEq, compare_gt_iff_gt, compare_lt_iff_lt] <;>
       omega
-  rw [SignedInvFactorialSuccessor.avoids_iff_pair]
+  rw [avoids_iff_pair]
   exact forall_congr' fun i => forall_congr' fun j =>
     imp_congr_right fun _ => localRule (w i) (w j)
 
