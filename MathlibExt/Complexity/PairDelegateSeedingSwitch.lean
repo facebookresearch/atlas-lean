@@ -32,9 +32,7 @@ proves the statements about the defined score, not this model. The regression co
 verdicts under independent tie coins on each side of the switch, without connecting the
 count to the score.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, defines a finite product sampling space. The
-delegate seeding switch and local comparison pattern are derived here. -/
+Source: the delegate seeding switch and local comparison pattern are derived here. -/
 theorem pair_delegate_seeding_switch (z : ℝ) (hz : z ∈ Ioo (-10 : ℝ) (-3)) :
     let M : Fin 15 → Fin 3 → Fin 6 × Fin 6 := ![![(0,1),(2,3),(4,5)],
       ![(0,1),(2,4),(3,5)],
