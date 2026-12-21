@@ -8,19 +8,25 @@ and $q$ is again a polynomial, of degree at most $\deg p_{k-1} + \deg p_k$. By b
 
 ## Depends on
 
-- [Conditional polynomial-semigroup identity for martingale-problem solutions with triangular generators](conditional-polynomial-semigroup-identity-for-ma.md)
+- [Conditional polynomial-semigroup identity for martingale-problem solutions with triangular generators](conditional-polynomial-semigroup-identity-for-ma.md), for the interval and simplex cases
 - [Moment determinacy on compact subsets of Euclidean space](moment-determinacy-on-compact-subsets-of-r-d-sim.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 
-- [Martingale problems (generic definition)](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Martingale problems](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
 - [Tower property of conditional expectation](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md)
+- [Conditional polynomial moments on a compact state space](../../../../../Probability/markov-chains/martingale-problems/conditional-polynomial-moments-on-a-compact-state-space.md)
+- [Taking out what is known](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md)
+- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
+- [Total degree bound for a product of multivariate polynomials](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/total-degree-bound-for-a-product.md)
 
 ## Expansion
 
-A full proof page must still establish the recursion with its degree bookkeeping and the passage from joint polynomial moments to finite-dimensional laws.
+Remaining results: the joint moment recursion with its cumulative degree bound and the identification of joint laws from products of polynomial tests on the state space.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, Chapter 4 (duality and uniqueness by moments), <https://doi.org/10.1002/9780470316658>
+The recursion and uniqueness conclusion are derived here from the conditional identity and compact moment determinacy. The following reference is background only.
+
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, Chapter 4 (duality and uniqueness by moments), <https://doi.org/10.1002/9780470316658> (not read; unverified).

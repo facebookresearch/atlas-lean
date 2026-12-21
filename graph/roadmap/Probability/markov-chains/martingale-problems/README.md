@@ -11,6 +11,7 @@
 - [Martingale problems](martingale-problems-generic-definition.md)
 - [First properties of solutions of a martingale problem](first-properties-of-solutions-of-a-martingale-problem.md)
 - [Moment closure for polynomial-preserving generators](polynomial-preserving-generators-and-moment-clos.md)
+- [Conditional polynomial moments on a compact state space](conditional-polynomial-moments-on-a-compact-state-space.md)
 - [Product rule for martingale-problem martingales and continuous finite-variation factors](product-rule-for-mp-martingales-and-continuous-f.md)
 - [Regular conditional laws of a martingale-problem solution at a stopping time](regular-conditional-laws-of-a-martingale-problem.md)
 - [Solutions of a stochastic differential equation solve the martingale problem](strong-solutions-solve-the-martingale-problem.md)
