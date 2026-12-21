@@ -6,3 +6,4 @@
 - [Exp Obj Iso Chosen Exp hom app apply](exp-obj-iso-chosen-exp-hom-app-apply.md)
 - [Exp Obj Iso Chosen Exp inv app apply](exp-obj-iso-chosen-exp-inv-app-apply.md)
 - [Exp Obj Iso Chosen Exp hom naturality apply](exp-obj-iso-chosen-exp-hom-naturality-ap.md)
+- [The exponential bijection for set-valued functors](functor-to-types-hom-equiv.md)
