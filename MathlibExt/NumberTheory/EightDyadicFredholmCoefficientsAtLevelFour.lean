@@ -19,11 +19,18 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace BuzzardDyadic
 open Polynomial Matrix
+/-- **Indices $0,\ldots,7$**: the weight index $s$, for weight $k=2s+1$, and the rows and
+columns of the matrices. -/
 public abbrev I := Fin 8
+/-- **Indices $0,\ldots,8$** of the characteristic-polynomial coefficients. -/
 public abbrev J := Fin 9
+/-- **Entry $(i,j)$ of $A_k$**, $k=2s+1$: $0$ when $2i-j<0$, and otherwise $4^i$ times Mathlib's
+generalized binomial coefficient `Ring.choose` $(k-2j)$ $(2i-j)$, whose upper index may be
+negative. -/
 public def entry (s : I) (i j : I) : ℤ :=
   if 2*(i.val:ℤ)-j.val<0 then 0 else
     4^i.val*Ring.choose (2*(s.val:ℤ)+1-2*j.val) (2*(i.val:ℤ)-j.val).toNat
+/-- **The rational $8\times8$ matrix $A_k$**, $k=2s+1$, with entries `entry s`. -/
 public def A (s : I) : Matrix I I ℚ := fun i j => entry s i j
 -- A computable form of the generalized binomial coefficient, used by the kernel checks.
 private def binom (a b : ℤ) : ℤ := if b<0 then 0 else
@@ -1406,6 +1413,8 @@ private def up (s : I) (x : J) : Matrix I I ℚ := (#[up0,up1,up2,up3,up4,up5,up
     up36,up37,up38,up39,up40,up41,up42,up43,up44,up45,up46,up47,up48,up49,up50,up51,up52,
     up53,up54,up55,up56,up57,up58,up59,up60,up61,up62,up63,up64,up65,up66,up67,up68,up69,
     up70,up71] : Array (Matrix I I ℚ))[9*s.val+x.val]!
+/-- **Table of coefficients**: `c s r` is stated, and proved in the theorem, to be the coefficient
+of $T^{8-r}$ in $\det(TI-A_k)$, $k=2s+1$. -/
 public def c : I → J → ℤ := ![
   ![1,794022499,-8062042203268260,-2157329189950744100288,23369601935696220022099968,
     13851814896349077469127507968,-578823820455646018032166240256,
@@ -1426,6 +1435,8 @@ public def c : I → J → ℤ := ![
     72057594037927936],
   ![1,-16293,-1486108,-79192896,-576761856,-1297496408064,-398924078645248,-71657371805417472,
     72057594037927936]]
+/-- **Table of odd parts modulo 16**: the theorem proves that `oddParts s r` equals
+`c s r / 2 ^ (r * (r - 1)) % 16`, with Lean's integer division and remainder. -/
 public def oddParts : I → J → ℤ := ![
   ![1,3,7,9,13,3,7,9,1],
   ![1,11,5,7,13,11,13,7,1],
