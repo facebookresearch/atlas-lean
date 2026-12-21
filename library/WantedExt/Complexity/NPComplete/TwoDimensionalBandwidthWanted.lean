@@ -23,19 +23,13 @@ problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.TwoDimensionalBandwidthDefs
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BandwidthWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoDimensionalBandwidth
-
-open Bandwidth (BandwidthInstance)
 
 /-!
 # 2-DIMENSIONAL BANDWIDTH is NP-complete
@@ -49,54 +43,25 @@ This is Miller and Orlin's EDGE LENGTH problem ("Input: Graph G, integer k. Ques
 B₂(G) ≤ k?", where `B₂(G)` is the minimum, over one-to-one maps `f : V(G) → ℤ²`, of the maximum
 `L₁` distance between `f(x)` and `f(y)` over the edges `xy`), the two-dimensional analogue of
 BANDWIDTH ([GT40], `BandwidthWanted`). It stays NP-complete for `K = 1` and `G` a tree (Bhatt and
-Cosmadakis; `UnitLengthTreeGridEmbeddingWanted`, since an injective map with all edges at `ℓ¹`
-distance at most `1` sends every edge to a grid edge), so it is NP-complete in the strong sense.
+Cosmadakis; `UnitLengthTreeGridEmbeddingWanted`).
 
-The instance and the well-formedness condition are those of BANDWIDTH (`BandwidthWanted`):
+The instance and the well-formedness condition are those of BANDWIDTH (`BandwidthDefs`):
 vertex count `n` (vertices `Fin n`), simple edge list, bound, checked by `Bandwidth.WellFormed`.
 Miller and Orlin's `k` is any integer; `K : ℕ` covers every nonnegative bound (a negative bound is
 a trivial no-instance), and for `K = 0` the answer is yes exactly for edgeless graphs. No upper
-bound on `K` is imposed, as in `BandwidthWanted`; for `K ≥ n - 1` the answer is always yes (place
-the vertices on one row). The lattice points are MathlibExt's `StatMech.Lattice.Site 2 =
+bound on `K` is imposed, as in `BandwidthWanted`; for `K ≥ n - 1` the answer is always yes for a
+well-formed instance. The lattice points are MathlibExt's `StatMech.Lattice.Site 2 =
 Fin 2 → ℤ`, the sites of `hypercubicLattice 2`, and the distance is the `ℓ¹` distance
 `∑ j, |p j - q j|` that defines adjacency there.
-
-Membership in NP: a certificate gives the points of the vertices that lie on edges. A connected
-component spans at most `(n - 1) K` in each coordinate, so translating the components into
-disjoint boxes along one row keeps every coordinate below `n (2 (n - 1) K + 1)` in absolute value,
-which has polynomially many bits. Vertices outside the edge list are isolated and can be placed
-on any unused points, so they need no certificate and the binary vertex count does not make the
-problem succinct.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the remaining hardness obligation: a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`). Membership in NP is proved
+in `CSLibExt.Complexity.NPComplete.TwoDimensionalBandwidthMemNP`.
 -/
-
-/-- Some one-to-one map of the vertices into `ℤ²` puts the endpoints of every edge at `ℓ¹`
-distance at most `K`. -/
-def TwoDimensionalBandwidthFeasible (i : BandwidthInstance) : Prop :=
-  ∃ f : Fin i.1 → StatMech.Lattice.Site 2, Function.Injective f ∧
-    ∀ u v, (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).Adj u v →
-      ∑ j, (f u j - f v j).natAbs ≤ i.2.2
-
-open Classical in
-/-- 2-DIMENSIONAL BANDWIDTH as a decision problem over bitstrings. -/
-noncomputable def twoDimensionalBandwidthDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BandwidthInstance) x with
-  | some i => decide (Bandwidth.WellFormed i ∧ TwoDimensionalBandwidthFeasible i)
-  | none => false
-
-/-- **2-DIMENSIONAL BANDWIDTH belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted twoDimensionalBandwidth_mem_NP :
-    twoDimensionalBandwidthDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to 2-DIMENSIONAL BANDWIDTH.** The reduction is polynomial-time and preserves the
 decision on every bit string.
