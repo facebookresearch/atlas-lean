@@ -24,9 +24,7 @@ lowest label used exactly once wins; unanimous entry awards nothing. The paired
 entrants have joint law $w$, and the opponent chooses $k$ without seeing their draw.
 A win by either paired entrant counts as a win for the pair.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes randomized
-choices. The pair's joint draws and the contest are specified here. -/
+Source: derived here. -/
 def win (w : Fin 3 → Fin 3 → ℝ) (k : Fin 3) :=
   ∑ i,∑ j, if i≠j ∧ (k≠0 ∨ i=k ∨ j=k) then w i j else 0
 
@@ -38,9 +36,7 @@ any value from $\max(0,2/3-2t)$ to $\min(2/3,1-t)$ inclusive, and no other one.
 In particular zero and two thirds are both possible at the independent agreement
 rate of one third, despite identical individual frequencies and agreement rates.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, gives the independent
-choice convention. The dependence range for two coordinated entries is derived here. -/
+Source: derived here. -/
 theorem guarantees (t g : ℝ) (rangeT : t ∈ Set.Icc 0 1) :
     (∃ w : Fin 3 → Fin 3 → ℝ, (∀ i j, 0≤w i j) ∧ (∀ i, (∑ j, w i j)=1 / 3) ∧
       (∀ j, (∑ i, w i j)=1 / 3) ∧ (∑ i, w i i)=t ∧ IsLeast (Set.range (win w)) g) ↔
