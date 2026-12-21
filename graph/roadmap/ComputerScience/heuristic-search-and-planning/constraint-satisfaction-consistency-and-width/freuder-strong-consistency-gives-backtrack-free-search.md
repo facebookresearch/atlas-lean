@@ -9,8 +9,16 @@ the network has a solution, found without backtracking.
 ## Depends on
 
 - [Strong k-consistency](strong-k-consistency.md)
-- [Constraint graph, orderings and width](constraint-graph-orderings-and-width.md)
+- [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
+- [Simple constraint graph](constraint-graphs-and-orderings/simple-constraint-graph.md)
+- [Width of an ordering](constraint-graphs-and-orderings/order-width.md)
+- [Backtrack-free ordering](backtrack-free.md)
+- [Solution of a binary CSP within given domains](../ac-3-algorithm/is-solution.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
-- V. Kumar, *Algorithms for constraint-satisfaction problems: a survey*, AI Magazine 13(1) (1992) 32–44, Theorem 1 and the argument after it (p. 36), attributed there to E. C. Freuder, *A sufficient condition for backtrack-free search*, J. ACM 29 (1982) 24–32. Kumar states the existence of a backtrack-free order when $k$ exceeds the width of the graph; the argument shows that every ordering of width $w < k$ is one. <http://cse.unl.edu/~choueiry/Documents/kumar-survey.pdf>
+- V. Kumar, *Algorithms for constraint-satisfaction problems: a survey*, AI Magazine 13(1) (1992) 32–44, Theorem 1 and the argument after it (pp. 36–37), attributed there to E. C. Freuder, *A sufficient condition for backtrack-free search*, J. ACM 29 (1982) 24–32 (not read; unverified). Kumar states the existence of a backtrack-free order when $k$ exceeds the width of the graph; the argument shows that every ordering of width $w < k$ is one. <https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/download/976/894>
