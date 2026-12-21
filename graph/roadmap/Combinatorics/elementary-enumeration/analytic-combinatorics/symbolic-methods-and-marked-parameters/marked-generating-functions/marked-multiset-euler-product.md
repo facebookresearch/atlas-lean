@@ -14,6 +14,8 @@ For each $n$, only the finite set of objects with $w(x)\le n$ is needed in the p
 
 ## Proof depends on
 
+- [Degree cutoff for the marked multiset series](marked-multisets-degree-cutoff.md)
+- [Ordinary marked series of sequences](marked-sequences.md)
 - [Ordinary marked series of a Cartesian product](marked-cartesian-product.md)
 
 ## Sources
