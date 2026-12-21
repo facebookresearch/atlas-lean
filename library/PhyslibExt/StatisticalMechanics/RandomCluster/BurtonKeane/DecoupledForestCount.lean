@@ -84,7 +84,7 @@ lemma dfc_Tcount_le_boundary_succ_of_boxOpenForestSucc (ω : ConfigSpace (Sym2 (
   have hdeg3 : ∀ x, x ∈ box d n → IsTrifurcation d ω x → 3 ≤ F.degree (vx x) := by
     intro x hxbox htri
     obtain ⟨hvx, hreach, hcut⟩ := htriData x hxbox htri
-    exact bst_deg_ge_three_of_boxOpenForest hπ hxbox htri hvx hreach hcut
+    exact bst_deg_ge_three_of_boxOpenForest hπ hvx hreach hcut
   have hvxinjOn : Set.InjOn vx Tf := by
     intro x hx y hy hxy
     rw [Finset.mem_coe, tfc_mem_trifFinset] at hx hy
@@ -384,7 +384,7 @@ lemma dfc_canonTcount_le_boundary_succ_of_canonBoxOpenForestSucc
   have hdeg3 : ∀ x, x ∈ box d n → IsEncounterPoint d ω x → 3 ≤ F.degree (vx x) := by
     intro x hxbox htri
     obtain ⟨hvx, hreach, hcut⟩ := htriData x hxbox htri
-    exact bst_deg_ge_three_of_boxOpenForest hπ hxbox (ctc2_isTrifurcation_of_canonical htri) hvx
+    exact bst_deg_ge_three_of_boxOpenForest hπ hvx
       hreach hcut
   have hvxinjOn : Set.InjOn vx Cf := by
     intro x hx y hy hxy

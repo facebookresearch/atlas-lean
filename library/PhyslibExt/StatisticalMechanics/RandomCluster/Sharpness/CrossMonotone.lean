@@ -188,8 +188,8 @@ lemma cmn_M1_reassemble (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E
 /-! ## A. Cross terms and the tail law -/
 
 lemma cmn_cross_pred_eq (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
-    (_hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
-    (_hf : Monotone f) (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (htn : t < n)
+    {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
+    (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (htn : t < n)
     (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
     (∫ B, fiberCross μ σ f ((σ : Fin n → E) ⟨t, htn⟩) (t+1) t (acp_join t A B) ∂(ubfTail n t))
       = Lindeberg.mean μ f * Lindeberg.mean μ (Lindeberg.coord ((σ : Fin n → E) ⟨t, htn⟩)) := by
@@ -258,7 +258,7 @@ lemma cmn_tailCondLaw {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (h
     (hf : Monotone f) (hfC : ∀ ω, |f ω| ≤ 1) :
     acp_TailCondLaw μ σ f :=
   cvf_tailCondLaw_of_cross41 hpos hμ1 σ hfC
-    (fun t htn A => le_of_eq (cmn_cross_pred_eq μ hpos hμ1 hmono σ hf hfC t htn A).symm)
+    (fun t htn A => le_of_eq (cmn_cross_pred_eq μ hpos hμ1 σ hfC t htn A).symm)
 
 end AdaptDisintegration
 

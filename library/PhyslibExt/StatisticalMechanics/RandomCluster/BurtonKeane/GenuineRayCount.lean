@@ -281,7 +281,7 @@ lemma bc88_upperLines_boxOpenForest_fails {n : ℕ} (hn : 1 ≤ n) :
   have htri : IsTrifurcation 2 bc60_upperLines (faceCorner00 0 1) := bc88_upperLines_isTrifurcation
   obtain ⟨hvx, hreach, hcut⟩ := htriData (faceCorner00 0 1) hxbox htri
   have hdeg3 : 3 ≤ F.degree (vx (faceCorner00 0 1)) :=
-    bst_deg_ge_three_of_boxOpenForest hπ hxbox htri hvx hreach hcut
+    bst_deg_ge_three_of_boxOpenForest hπ hvx hreach hcut
   have hdeg2 : F.degree (vx (faceCorner00 0 1)) ≤ 2 :=
     bc88_center_open_degree_le_two F hπ (vx (faceCorner00 0 1)) hvx
   omega

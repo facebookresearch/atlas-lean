@@ -44,6 +44,6 @@ example {E : Type*} [Fintype E] [DecidableEq E] {μ : ConfigSpace E → ℝ} (hp
     {f : ConfigSpace E → ℝ} (hf : Monotone f) (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (htn : t < n)
     (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
     cvf_Cross41 μ σ f t htn A :=
-  le_of_eq (cmn_cross_pred_eq μ hpos hμ1 hmono σ hf hfC t htn A).symm
+  le_of_eq (cmn_cross_pred_eq μ hpos hμ1 σ hfC t htn A).symm
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.Sharpness.CrossMonotone
