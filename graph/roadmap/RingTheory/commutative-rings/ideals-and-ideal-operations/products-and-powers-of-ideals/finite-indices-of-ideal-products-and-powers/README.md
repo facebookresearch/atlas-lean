@@ -4,7 +4,7 @@ Let $I$ be a finitely generated ideal of a commutative ring $R$ with identity. I
 
 ## Idea
 
-Going from $I^n$ to $I^{n+1}$ introduces one more layer of residue classes. A finite generating set for $I$ gives finitely many products generating $I^n$, and the layer $I^n/I^{n+1}$ is spanned by their images, so it is a [finitely generated module](../../../modules/finitely-generated-module.md) over the finite [quotient ring](../../quotient-ring.md) $R/I$. This explains why finiteness survives each step, without implying an exact formula for the index.
+Going from $I^n$ to $I^{n+1}$ introduces one more layer of residue classes. A finite generating set for $I$ gives finitely many products generating $I^n$, and the layer $I^n/I^{n+1}$ is spanned by their images, so it is a [finitely generated module](../../../../modules/finitely-generated-module.md) over the finite [quotient ring](../../quotient-ring.md) $R/I$. This explains why finiteness survives each step, without implying an exact formula for the index.
 
 ## Statements
 
