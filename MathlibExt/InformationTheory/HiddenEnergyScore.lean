@@ -25,9 +25,10 @@ $S$ minus the sample size times its unconditional expectation.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
 University Press (2003), online version 7.2, fourth printing (March 28, 2005), §43.2,
-(43.14)–(43.18), p. 525: the likelihood of an observation in a Boltzmann machine with hidden
-units, and its gradient in an interaction weight, where the statistic is the product of two
-spins. Replacing that product by an arbitrary table $S$ with a baseline $B$ is derived here.
+(43.14)–(43.18), p. 525 (not read; unverified): the likelihood of an observation in a Boltzmann
+machine with hidden units, and its gradient in an interaction weight, where the statistic is the
+product of two spins. Replacing that product by an arbitrary table $S$ with a baseline $B$ is
+derived here.
 Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
 August 16, 2024, §15.6, (15.36), p. 310,
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, identifies the mean
