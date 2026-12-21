@@ -42,7 +42,8 @@ private lemma factorialMoment (N h k r : ℕ) (hh : h ≤ N) (hk : k ≤ N) (rr 
     rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => (h-r).choose i*(N-h).choose j),
       show h-r+(N-h)=N-r by omega] at v; exact v.symm
 
-/-- **A fixed-size subsample identifies exactly the targets spanned by low factorial counts.**
+/-- **A fixed-size subsample count estimates without bias exactly the targets spanned by low
+factorial counts.**
 Draw $k$ of $N$ binary items uniformly without replacement and retain only the sample head
 count $J$. A target depending on the full head count $h$ has an unbiased estimator based on
 $J$ exactly when it is a real combination of $\binom{h}{r}$ for $0\le r\le k$. Such an
@@ -52,9 +53,9 @@ no count statistic is unbiased for the indicator that all $N$ items are heads.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a–b), pp. 239–240, discusses bit counts, permutation paths
-and restrictions. The exact count-statistic identification space for fixed-size sampling without
-replacement is proved here. -/
-theorem subsample_count_identifiability (N k : ℕ) (hk : k ≤ N) :
+and restrictions. The exact space of targets with an unbiased count statistic for fixed-size
+sampling without replacement is proved here. -/
+theorem subsample_count_unbiased_estimable (N k : ℕ) (hk : k ≤ N) :
     let E := fun (g : Fin (k+1) → ℝ) (h : Fin (N+1)) =>
       ∑ j,hypergeometricReal N h.val k j.val*g j
     let F := fun (c : Fin (k+1) → ℝ) (h : Fin (N+1)) => ∑ r,c r*(h.val.choose r.val:ℝ)

@@ -20,4 +20,4 @@ open ProbabilityTheory
 example (N : ℕ) (h : 1<N) :
     ¬∃ f : Fin 2 → ℝ,∀ K : Fin (N+1),
       (∑ j : Fin 2,hypergeometricReal N K.val 1 j.val*f j)=if K.val=N then 1 else 0 := by
-  exact (subsample_count_identifiability N 1 h.le).2.2.2 h
+  exact (subsample_count_unbiased_estimable N 1 h.le).2.2.2 h
