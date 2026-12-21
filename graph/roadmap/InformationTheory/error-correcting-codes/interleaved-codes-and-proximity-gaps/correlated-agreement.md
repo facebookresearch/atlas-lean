@@ -5,6 +5,8 @@ Let $C \subseteq \mathbb{F}^n$ be a linear code over a field and $e \le n$. Word
 ## Depends on
 
 - [Interleaved linear codes](interleaved-linear-code.md)
+- [Interleaving preserves minimum distance](min-dist-interleave.md)
+- [Linear combinations of rows](sum-smul-rows-mem.md)
 
 ## Sources
 
