@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- The Stacks Project Authors, [*The Stacks Project*](https://github.com/stacks/stacks-project/tree/58aa52616ac4dd2abbe09658e4f090f126371076), revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Lemma 15.11.7, Tag 09XJ](https://stacks.math.columbia.edu/tag/09XJ), [statement and proof](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2737-L2750), first sentence of the proof, for the integral algebra case.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Lemma 15.11.7, Tag 09XJ](https://stacks.math.columbia.edu/tag/09XJ), statement and proof, first sentence of the proof, for the integral algebra case.

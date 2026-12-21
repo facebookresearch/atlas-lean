@@ -30,5 +30,5 @@ $$
 
 ## Sources
 
-- The Stacks Project Authors, [*The Stacks Project*](https://github.com/stacks/stacks-project/tree/58aa52616ac4dd2abbe09658e4f090f126371076), revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Lemma 15.11.7, Tag 09XJ](https://stacks.math.columbia.edu/tag/09XJ), [statement and proof](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2737-L2750), comparison of the two reduction maps in the proof.
-- The Stacks Project Authors, [*The Stacks Project*](https://github.com/stacks/stacks-project/tree/58aa52616ac4dd2abbe09658e4f090f126371076), revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Lemma 10.21.3, Tag 00EE](https://stacks.math.columbia.edu/tag/00EE), identification of clopen subsets with idempotents (not read; unverified).
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Lemma 15.11.7, Tag 09XJ](https://stacks.math.columbia.edu/tag/09XJ), statement and proof, comparison of the two reduction maps in the proof.
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *Algebra*, [Lemma 10.21.3, Tag 00EE](https://stacks.math.columbia.edu/tag/00EE), identification of clopen subsets with idempotents (not read; unverified).
