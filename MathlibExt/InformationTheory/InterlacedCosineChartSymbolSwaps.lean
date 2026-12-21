@@ -18,7 +18,9 @@ import Mathlib.Tactic
 /-!
 # Undetectable swaps between nonuniform evaluation keys
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), 2012,
 §5.1.3, Construction 5.14, p. 139. Vadhan evaluates polynomials on a fixed finite-field chart.
 This result instead concerns real nodes and changes of transmitted position labels.
 -/
@@ -31,7 +33,9 @@ open Real Polynomial Finset
 For a bank of size $m>0$, start with the midpoints of $m$ equal subintervals of
 $[0,\pi]$ and take their cosines. The index $i$ runs from zero through $m-1$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), 2012,
 §5.1.3, Construction 5.14, p. 139. Vadhan evaluates polynomials on distinct keys. These keys are
 real quadrature nodes rather than elements of the finite field in the book. -/
 noncomputable def key {m : ℕ} (i : Fin m) := cos ((2*(i.val:ℝ)+1)/(2*m)*π)
@@ -116,7 +120,9 @@ directions. Given one position in each bank, swapping just those two entries of 
 linear word of key values produces a non-codeword, so no cross-bank transposition
 preserves the code. Equal spacing of the evaluation keys is not assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), 2012,
 §5.1.3, Construction 5.14, p. 139. Vadhan constructs polynomial evaluation codes. The independent
 position permutations and the explicit cross-bank obstruction use real keys from two quadrature
 rules. -/

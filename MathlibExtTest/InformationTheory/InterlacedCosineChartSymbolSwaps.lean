@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Undetectable swaps between nonuniform evaluation keys
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139. Vadhan evaluates polynomials on a fixed finite-field chart. This result instead concerns real nodes and changes of transmitted position labels. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), *Foundations and Trends in Theoretical Computer Science* 7(1–3), 2012, §5.1.3, Construction 5.14, p. 139. Vadhan evaluates polynomials on a fixed finite-field chart. This result instead concerns real nodes and changes of transmitted position labels. -/
 
 namespace InterlacedCosineChartSymbolSwapsTest
 open MathlibExt.InformationTheory.InterlacedCosineChartSymbolSwaps
