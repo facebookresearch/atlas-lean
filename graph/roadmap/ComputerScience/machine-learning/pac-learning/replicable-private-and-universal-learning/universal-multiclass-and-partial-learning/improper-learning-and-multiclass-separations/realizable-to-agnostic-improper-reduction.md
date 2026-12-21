@@ -15,22 +15,27 @@ $$
 
 ## Depends on
 
+
 - [Proper and improper PAC learners and sample complexity](proper-and-improper-pac-sample-complexity.md)
 - [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Discretization of a hypothesis class under a loss](pac-hypothesis-class-discretization.md)
 
 ## Proof depends on
 
+
 - [Proper and improper PAC learners and sample complexity](proper-and-improper-pac-sample-complexity.md)
 - [Generalization bound for sample compression schemes](../../../../generalization-bounds-and-concentration/generalization-bound-for-sample-compression-schemes.md)
+- [Finite-label cover from a realizable learner](finite-label-cover-from-realizable-learner.md)
+- [Independent validation by finite-cover empirical risk minimization](finite-cover-erm-validation.md)
+- [An infinite-label separation of realizable and agnostic learning](infinite-label-realizable-agnostic-gap.md)
 
 ## Expansion
 
-A complete expansion follows Hopkins, Kane, Lovett, and Mahajan (2024, *TheoretiCS*):
-
-1. **Learning-to-cover on an unlabeled sample.** Draw an unlabeled sample $S_U$ of size $n$ and run the realizable learner on all realizable labelings of $S_U$ (or subsamples thereof) to construct a finite cover $C(S_U)$ containing with high probability a hypothesis within $O(\varepsilon)$ of the population risk minimizer $h_{\mathrm{OPT}}$.
-2. **Empirical risk minimization over the finite cover.** Use a fresh labeled validation sample of size $O(\log(|C(S_U)|/\delta)/\varepsilon^2)$ to select the empirically best predictor in $C(S_U)$ via Hoeffding's inequality.
-3. **Discretization for infinite label spaces.** Establish Proposition 6.1 (constructing a realizably but not agnostically learnable class over $Y = [0, 2]$ for every loss continuous in its first argument with identity of indiscernibles) and extend the reduction to discretely learnable classes under Theorem 1.3's loss assumptions.
+The infinite-label characterization still requires the discrete-learnability condition (Definition 6.3), the approximate triangle inequality and doubly bounded loss conditions (Definitions 6.4 and 7.1), and the two comparisons with agnostic learning. For bounded losses satisfying a $c$-approximate triangle inequality, establish both directions of Theorem 6.5, retaining the guarantee $c\,\mathrm{OPT}+\varepsilon$ rather than $\mathrm{OPT}+\varepsilon$. For doubly bounded losses, establish both directions of Theorem 7.2 with the additive guarantee, including the proper-learning variant. The converse must justify the existence of suitable discretizations and, for asymmetric losses, the orientation of the comparison it uses: Definition 6.2 places the discretized predictor in the first argument, while the reverse proof of Theorem 6.5 uses the original predictor in that argument. Finally, specify the conditions on losses that are only probably upper bounded under which finite-candidate validation and the polynomial sample comparison in Theorem 1.3 hold.
 
 ## Sources
 
+
 - M. Hopkins, D. Kane, S. Lovett, and G. Mahajan, *Realizable learning is all you need*, TheoretiCS 3 (2024), Article 2 (conference version: COLT 2022, PMLR 178, 3015–3069), Theorem 1.2, Theorem 1.3, Theorem 5.3, and Proposition 6.1. <https://doi.org/10.46298/theoretics.24.2>
+- M. Hopkins, D. M. Kane, S. Lovett, and G. Mahajan, "Realizable learning is all you need", TheoretiCS 3 (2024), Article 2, doi:10.46298/theoretics.24.2, Algorithm 1, proof of Theorem 2.2, and Definition 6.2.
+
