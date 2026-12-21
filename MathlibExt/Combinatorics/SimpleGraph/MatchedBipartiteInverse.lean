@@ -575,8 +575,7 @@ private def sign (b : Bool) : ℤ := if b then -1 else 1
 
 /-- **Signing the whole inverse reduces to signing the contracted inverse.** A diagonal
 signing makes the full integral inverse adjacency matrix entrywise nonnegative if and only
-if the signed path matrix of the contraction admits such a signing. In any successful
-signing, matched partners have equal signs because their inverse entry is one.
+if the signed path matrix of the contraction admits such a signing.
 
 Source: McLeman and McNicholas, [Theorem 2.2, p. 3](https://arxiv.org/pdf/1108.3588v1#page=3),
 for the equivalence of signability of the two matrices. Boolean labels encode the two signs. -/
