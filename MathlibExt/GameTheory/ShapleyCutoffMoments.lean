@@ -23,9 +23,12 @@ open Finset MathlibExt.GameTheory.ShapleyValue
 many teams. Team $k$ has $d_k$ other required players and dividend $c_k$. The credit at $p$ is
 the polynomial $\sum_k c_k p^{d_k}$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example 12.3.1, p. 206, and Theorem 12.3.5,
-p. 208, give veto games and random-arrival credit. The cutoff polynomial is introduced here. -/
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' 13
+December 2016 edition, Example 12.3.1, p. 206, and Theorem 12.3.5, p. 208, give veto games and
+random-arrival credit. The polynomial is the derivative along the diagonal in Owen's
+multilinear-extension formula for the Shapley value: G. Owen, *Multilinear extensions of games*,
+Management Science 18 (1972), no. 5, part 2, P64–P79 (not read; unverified). -/
 def credit {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) (p : ℝ) := ∑ k, c k * p ^ (d k)
 
 private theorem moment {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) :
@@ -40,9 +43,12 @@ private theorem moment {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) :
 $i$. For any real dividends, integrating the credit polynomial on $[0,1]$ gives $i$'s Shapley value
 in the sum of the corresponding unanimity games.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Theorem 12.3.5 and Remark 12.3.6, p. 208, express
-Shapley value through marginal contributions. This integral representation is proved here. -/
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' 13
+December 2016 edition, Theorem 12.3.5 and Remark 12.3.6, p. 208, express Shapley value through
+marginal contributions. The integral representation is Owen's multilinear-extension formula,
+specialised to sums of unanimity games: G. Owen, *Multilinear extensions of games*, Management
+Science 18 (1972), no. 5, part 2, P64–P79 (not read; unverified). -/
 theorem shapley_mean {I K : Type*} [Fintype I] [DecidableEq I] [Fintype K] (i : I)
     (T : K → Finset I) (c : K → ℝ) (member : ∀ k, i ∈ T k) :
     (∫ p : ℝ in 0..1, credit c (fun k => (T k).card - 1) p) =
