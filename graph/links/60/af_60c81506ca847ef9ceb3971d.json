@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/relative-pushout-pasting/to-large-mem.md"}], "id": "af_60c81506ca847ef9ceb3971d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.RelativePushoutPasting.Data.toLarge_mem"}}]}

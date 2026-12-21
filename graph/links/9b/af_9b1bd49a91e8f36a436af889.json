@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/clock-condition-of-c1-c2.md"}], "id": "af_9b1bd49a91e8f36a436af889", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.clockCondition_of_c1_c2"}}]}

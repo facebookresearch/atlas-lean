@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-constructions-in-a-monoidal-catego/monoidal-bar-d-last.md"}], "id": "af_8ce34a2c6b74f18b75e0d65e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.monoidalBar_dLast"}}]}

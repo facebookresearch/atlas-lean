@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/invariant.md"}], "id": "af_66f4b8f39f5f6baa9ff2c29e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.IndexedIntervalTree.Invariant"}}]}

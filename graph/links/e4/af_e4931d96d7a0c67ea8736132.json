@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/is-cohesive-iff-forall-is-integral-balan.md"}], "id": "af_e4931d96d7a0c67ea8736132", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.isCohesive_iff_forall_isIntegralBalancedWeights"}}]}

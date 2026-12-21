@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/inclusion-coding-is-interpretation.md"}], "id": "af_91b13480f14e3c3d69f22807", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.inclusionCoding_isInterpretation"}}]}

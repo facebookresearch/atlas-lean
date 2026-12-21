@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-separations-and-supercritical-tradeoffs/refutation-depth.md"}], "id": "af_79d088a7fc913d79db025129", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SupercriticalTradeoffsWanted.refutationDepth"}}]}

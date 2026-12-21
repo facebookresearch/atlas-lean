@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic-metatheory/guarded-commands-and-weakest-preconditions/guarded-commands.md"}], "id": "af_65cb5e1870f9130559846ffa", "object": [{"location": {"declaration": "Cslib.Languages.GuardedCommands.guardedCommands"}}]}

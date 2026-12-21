@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/local-power-of-the-likelihood-ratio-test/tendsto-in-measure-log-likelihood-ratio.md"}], "id": "af_d4a3e1761b804d5d92671c3b", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LikelihoodRatioLocalPower.tendstoInMeasure_logLikelihoodRatio_sub"}}]}

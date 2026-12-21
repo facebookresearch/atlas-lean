@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/erdos-graham-covering/sum-inv-divisors-one-lt-eq.md"}], "id": "af_35aadb310d1b6359d0335fe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosGrahamCoveringWanted.sum_inv_divisors_one_lt_eq"}}]}

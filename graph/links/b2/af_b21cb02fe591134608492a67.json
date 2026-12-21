@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/pairwise-coprime-iterates-iff.md"}], "id": "af_b21cb02fe591134608492a67", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.pairwise_coprime_iterates_iff"}}]}

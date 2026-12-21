@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/path-comp.md"}], "id": "af_daa5fc40174d676544b62a08", "object": [{"location": {"declaration": "Cslib.Complexity.Path.pathComp"}}]}

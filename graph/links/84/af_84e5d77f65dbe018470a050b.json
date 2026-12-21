@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/determinantal-ideal-comp-equiv-left.md"}], "id": "af_84e5d77f65dbe018470a050b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.determinantalIdeal_comp_equiv_left"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/prime-powers-multiplicities-and-radicals/exists-pow-smul-eq-and-not-dvd.md"}], "id": "af_f87be1342f426841352d53e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.exists_pow_smul_eq_and_not_dvd"}}]}

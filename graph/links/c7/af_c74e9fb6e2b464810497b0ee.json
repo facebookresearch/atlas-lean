@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/mem-of-refl-trans-gen-of-is-best-respons.md"}], "id": "af_c74e9fb6e2b464810497b0ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.mem_of_reflTransGen_of_isBestResponseToBelief"}}]}

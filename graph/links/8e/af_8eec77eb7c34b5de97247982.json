@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/sat-iff-restrict-true-or-false.md"}], "id": "af_8eec77eb7c34b5de97247982", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.sat_iff_restrict_true_or_false"}}]}

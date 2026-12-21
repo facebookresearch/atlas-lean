@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/schur-rado-theorems/modular-schur-numbers/le-modular-schur-number-iff.md"}], "id": "af_71e5945e9969e94c54ff24c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.le_modularSchurNumber_iff"}}]}

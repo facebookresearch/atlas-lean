@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md"}], "id": "af_633ab3ff79937136e476d8a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.PortfolioVariance.covMatrix"}}]}

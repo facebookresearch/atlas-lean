@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/combinatorial-substitutions/rule-vector.md"}], "id": "af_788846675d63de2ced6312c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CombinatorialSubstitutionWanted.RuleVector"}}]}

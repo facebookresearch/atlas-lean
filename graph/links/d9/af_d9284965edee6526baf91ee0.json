@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/selkov-glycolytic-oscillator/escapes-monotonically.md"}], "id": "af_d9284965edee6526baf91ee0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SelkovUnboundedOscillationsWanted.EscapesMonotonically"}}]}

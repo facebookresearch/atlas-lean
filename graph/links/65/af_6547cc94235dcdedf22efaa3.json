@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/hamming-sphere-packing-bound.md"}], "id": "af_6547cc94235dcdedf22efaa3", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.HammingSpherePacking.hamming_sphere_packing_bound"}}]}

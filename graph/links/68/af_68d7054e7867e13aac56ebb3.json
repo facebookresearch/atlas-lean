@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-i-sup-of-simplex.md"}], "id": "af_68d7054e7867e13aac56ebb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.finite_iSup_ofSimplex"}}]}

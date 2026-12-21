@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/cdf-student-tmeasure-neg.md"}], "id": "af_0ec5f8c0c3e45398b537589a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.cdf_studentTMeasure_neg"}}]}

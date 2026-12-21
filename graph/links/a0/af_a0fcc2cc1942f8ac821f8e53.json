@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/universal-functors/is-universal.md"}], "id": "af_a0fcc2cc1942f8ac821f8e53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HomologicalDeltaFunctor.IsUniversal"}}]}

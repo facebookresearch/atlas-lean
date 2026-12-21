@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md"}], "id": "af_b3affb8c42a396a3610df908", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork.helmholtzRate_nonpos"}}]}

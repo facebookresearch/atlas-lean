@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/rising-factorial-lcm/rising-lcm-eq-factorial-mul-tail-lcm.md"}], "id": "af_a98aef76b55eb43be7e8f722", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.RisingFactorialLCM.risingLCM_eq_factorial_mul_tailLCM"}}]}

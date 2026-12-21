@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/real-subfield-coefficients/complex-algebra.md"}], "id": "af_e565b83f32a690733362bca7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.RealSubfieldCoefficients.complexAlgebra"}}]}

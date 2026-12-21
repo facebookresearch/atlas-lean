@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/injective-holomorphic-maps/is-open-range-of-injective.md"}], "id": "af_b58118272bed6b1b91a6c47b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MDifferentiable.isOpen_range_of_injective"}}]}

@@ -12,7 +12,7 @@ The *dyadic closure* $\mathrm{cl}(\mathcal Q)$ of a set of quartet profiles is o
 
 **Representative profiles.** For each non-trivial cut-edge inducing the 2-circular order $(X_1,\dots,X_k)\,|\,(Y_1,\dots,Y_l)$, with representative leaves $x_i \in X_i$, $y_j \in Y_j$ closest to the edge, take $x_1 x_k | y_1 y_l$. For each cycle (blob) of length $k \ge 4$ with circular order $(X_1,\dots,X_k)$, $X_1$ below the reticulation, take $x_i x_{i+1}|x_{i+2}x_{i+3}$ for $2 \le i \le k-3$ and $(x_1 x_i x_{i+1} x_{i+2})$ for $2 \le i \le k-2$. These form the set $\mathcal R(N)$, and $|\mathcal R(N)| \le 2n - 7$.
 
-**Theorem (Section 3).** If $\mathcal R(N) \subseteq \mathcal Q \subseteq \mathcal Q(N)$, then $\mathrm{cl}(\mathcal Q) = \mathcal Q(N)$.
+**Theorem (Section 3).** If $\mathcal Q \subseteq \mathcal Q(N)$, then $\mathrm{cl}(\mathcal Q) \subseteq \mathcal Q(N)$ (R1–R4 are valid). The source states that $\mathrm{cl}(\mathcal Q) = \mathcal Q(N)$ whenever $\mathcal R(N) \subseteq \mathcal Q$; with the representatives chosen only as closest leaves, as here, this fails in general (two four-cycles joined by a bridge).
 
 **Corollary (Section 3).** Let $\overline N$ be the mixed graph obtained from $N$ by suppressing 2-cycles, 3-cycles and the reticulation vertices of 4-cycles. Then (a) some set of $O(n)$ quartet profiles of $N$ uniquely determines $\overline N$, and (b) some set of $O(n)$ four-leaf subnetworks (quarnets) of $N$ uniquely determines $N$.
 
@@ -20,7 +20,7 @@ The first statement uses that $\mathcal Q(N)$ determines $\overline N$ and that 
 
 ## Expansion
 
-R1 and R2 hold because any rule valid for every tree remains valid when all premises are trivial profiles, since then every displayed tree satisfies them. R3 and R4 are proved by splitting the displayed trees according to which quartet of $(abcd)$ they induce and applying R2 within each class. Completeness of the closure is proved first for a single cycle (sunlet) and then by induction on the number of non-trivial splits: splitting $N$ at a cut-edge into two smaller networks, the induction hypothesis gives their profiles, and three short case analyses produce every profile that straddles the edge using only R1 and R2. Linear size of $\mathcal R(N)$ follows by counting one profile per split and $2k - 7$ per $k$-cycle; sunlets maximize this. The $O(n)$ encoding does not contradict the $\Omega(n \log n)$ query lower bound for adaptive reconstruction from a quarnet oracle, since it presupposes knowing which quarnets to use.
+R1 and R2 hold because any rule valid for every tree remains valid when all premises are trivial profiles, since then every displayed tree satisfies them. R3 and R4 are proved by splitting the displayed trees according to which quartet of $(abcd)$ they induce and applying R2 within each class. The source argues completeness of the closure first for a single cycle (sunlet) and then by induction on the number of non-trivial splits: splitting $N$ at a cut-edge into two smaller networks, the induction hypothesis gives their profiles, and three short case analyses produce every profile that straddles the edge using only R1 and R2. Linear size of $\mathcal R(N)$ follows by counting one profile per split and $2k - 7$ per $k$-cycle; sunlets maximize this. The $O(n)$ encoding does not contradict the $\Omega(n \log n)$ query lower bound for adaptive reconstruction from a quarnet oracle, since it presupposes knowing which quarnets to use.
 
 ## Depends on
 

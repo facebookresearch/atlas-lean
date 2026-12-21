@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/determinant-inequalities/norm-det-le-sqrt-inv-card-mul-sum-norm-s.md"}], "id": "af_9036ce58ef32d42a29efffcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.norm_det_le_sqrt_inv_card_mul_sum_norm_sq_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/a-unit-square-cycle-refuting-the-inside-region-m/ceo-uv-adj.md"}], "id": "af_c72085725a162b1286ac4139", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.ceo_uv_adj"}}]}
