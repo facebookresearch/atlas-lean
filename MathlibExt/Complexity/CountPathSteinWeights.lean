@@ -18,17 +18,16 @@ namespace MathlibExt.Probability
 open Finset
 open scoped BigOperators
 
-/-- **Tail covariances give sharp Poincaré weights for a law on consecutive counts.**
+/-- **Tail covariances give Poincaré weights for a law on consecutive counts.**
 Give positive mass to every integer from zero through $n$. At edge $i$ let $w_i$ be the
 covariance of the count and the indicator that it exceeds $i$. Covariance with the count
 is the sum of $w_i$ times the successive score increments. Variance is at most the sum of
 $w_i$ times their squares. The difference is a nonnegative quadratic form in differences
-between increments, with equality precisely for affine scores. For $n>0$ the factor one
-is sharp.
+between increments, with equality precisely for affine scores.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.17, p. 37, gives an independent-copy expression for variance.
-The sharp weighted path inequality, equality criterion and integration-by-parts identity for a
+The weighted path inequality, equality criterion and integration-by-parts identity for a
 finite count law are proved here. -/
 theorem count_path_stein_weights (n : ℕ) (p : Fin (n + 1) → ℝ) (pos : ∀ i, 0 < p i)
     (unit : (∑ i, p i) = 1) :
