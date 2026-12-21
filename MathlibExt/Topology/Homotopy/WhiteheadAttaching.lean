@@ -206,9 +206,10 @@ map on the product of the two spheres if they agree along the attaching sphere. 
 result restricts to the given wedge map and pulls back along the characteristic map to
 the given disk map; both equations hold pointwise.
 
-Source: Derived here from the attaching description of the product cell in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Example 4.52, p. 381. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition: cell attachment as a quotient of the disjoint union, Chapter 0, p. 5; the product CW
+structure, with the product topology when one factor is compact, Theorem A.6, p. 524; and the
+attaching map of the product cell, p. 381. The normed disk coordinates are chosen here. -/
 theorem descend (a : C(Axes E F, X)) (k : C(Disk (E × F), X))
     (agree : ∀ z : Rim (E × F), k z.val = a (attach z)) :
     ∃! u : C(OnePoint E × OnePoint F, X), (∀ z : Axes E F, u z.val = a z) ∧
@@ -254,9 +255,11 @@ $E^+\times F^+$ restricting *exactly* to $f$ and $g$ on the two axes if and only
 the Whitehead attaching representative on the product-disk boundary is nullhomotopic.
 The homotopy need only end at some constant map; no connectivity hypothesis on $X$ is needed.
 
-Source: This extension criterion is derived here from the Whitehead product construction
-in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Example 4.52, p. 381 and the disk extension argument on p. 348. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, proof of Lemma 4.7, p. 348: a map extends over a cell exactly when the attaching map
+of the cell followed by the map is nullhomotopic. Applied to the top cell of the product of two
+spheres, whose attaching map followed by $f\vee g$ is the Whitehead product of p. 381, this is
+the criterion. The normed-disk model is a choice made here. -/
 theorem extends_iff (f : C(OnePoint E, X)) (g : C(OnePoint F, X)) (h : f ∞ = g ∞) :
     (∃ u : C(OnePoint E × OnePoint F, X), (∀ x, u (x, ∞) = f x) ∧ ∀ y, u (∞, y) = g y) ↔
       (bracket f g h).Nullhomotopic := by
