@@ -31,8 +31,7 @@ open Finset
 listed Bernoulli arm. Start with $k$ successes already counted and evaluate the supplied
 terminal score at the final count. This recursion allows unequal success probabilities.
 
-This recursion is defined here; the count of the other successes controls the amount of a
-uniformly divided winner prize. Background on independent finite trials: Salil P. Vadhan,
+This recursion is defined here. Background on independent finite trials: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, pp. 22–23; §2.3.1, p. 24. -/
 noncomputable def reward : List ℝ → ℕ → (ℕ → ℝ) → ℝ
