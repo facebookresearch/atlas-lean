@@ -9,3 +9,4 @@
 - [Mittag-Leffler theorem for a sequence of poles with polynomial principal parts](mittag-leffler-2.md)
 - [A family of principal parts that no grouping can sum](simple-principal-parts-that-no-finite-grouping-can-sum.md)
 - [Symmetric pairing of principal parts at the integers](symmetric-pairing-of-principal-parts-at-the-integers.md)
+- [Interlacing for a Herglotz series with locally finite real poles](interlacing-for-locally-finite-herglotz-poles.md)
