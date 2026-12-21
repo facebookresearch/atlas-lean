@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/exists-dra-of-complementary-nras-nested.md"}], "id": "af_eb57bd29aa1c4354977270f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.exists_dra_of_complementary_nras_nestedEq"}}]}

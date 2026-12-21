@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/zeckendorf-sum-of-digits/mem-zeck-niz-iff-prefix-values.md"}], "id": "af_da5b114de8407adcc22612fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_zeckNIZ_iff_prefix_values"}}]}

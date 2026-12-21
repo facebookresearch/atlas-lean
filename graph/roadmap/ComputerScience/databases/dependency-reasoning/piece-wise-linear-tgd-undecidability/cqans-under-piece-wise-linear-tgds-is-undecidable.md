@@ -6,7 +6,7 @@ There exist a finite [piece-wise linear](../piece-wise-linear-sets-of-tgds.md) s
 
 - [Piece-wise linear sets of TGDs](../piece-wise-linear-sets-of-tgds.md)
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

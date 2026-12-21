@@ -7,3 +7,8 @@ Day convolution, pointwise and external tensor products of diagrams, tensor prod
 - [Tensor powers and graded pairings](tensor-powers-and-graded-pairings/README.md)
 - [Braiding comparison of coefficient and shift indices in Day convolution](action-index-comparison/README.md)
 - [Right-associated tensor words with contraction, insertion and rotation](monoidal-tensor-word-models/README.md)
+- [The tensor product of graded objects](the-tensor-product-of-graded-objects/README.md)
+- [Pointwise monoidal structure on diagrams](pointwise-monoidal-structure-on-diagrams/README.md)
+- [Day convolution of two functors](day-convolution-of-two-functors/README.md)
+- [Distributivity of tensor over binary coproducts](distributivity-of-tensor-over-binary-coproducts/README.md)
+- [External tensor products of diagrams](external-tensor-products-of-diagrams/README.md)

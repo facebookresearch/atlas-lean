@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/ring-krull-dim-le.md"}], "id": "af_50d2496f10cd3b765720d84b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.ringKrullDim_le"}}]}

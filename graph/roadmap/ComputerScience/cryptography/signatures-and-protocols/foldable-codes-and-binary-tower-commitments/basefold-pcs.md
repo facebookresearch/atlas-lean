@@ -8,7 +8,7 @@ The IOPP folds the committed word $d$ times with verifier challenges and checks 
 
 ## Depends on
 
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 - [Foldable linear codes](foldable-linear-code.md)
 
 ## Proof depends on

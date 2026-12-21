@@ -11,6 +11,7 @@ Identities, sums, reciprocal series, determinants and generating functions speci
 - [Sury's identity and its extensions](sury-s-identity-and-its-extensions/README.md)
 - [Alfred's determinant of consecutive Fibonacci powers](alfred-consecutive-fibonacci-powers-dete.md)
 - [Brousseau's alternating series of reciprocal Fibonacci squares](brousseau-fibonacci-reciprocal-sum.md)
+- [Interval Sums](sum-icc-fib-odd-ne-fib-and-sum-icc-fib-e.md)
 
 - [Greatest common divisors of Fibonacci numbers](greatest-common-divisors-of-fibonacci-numbers/README.md)
 - [Cassini’s identity at integer indices](cassini-s-identity-at-integer-indices/README.md)

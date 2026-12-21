@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/manipulating-an-election/greedy-manipulation-maximin-iff.md"}], "id": "af_a05ff11702f3e59e169a040b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.greedyManipulation_maximin_iff"}}]}

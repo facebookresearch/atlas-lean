@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/not-is-normalized-zero.md"}], "id": "af_c3162808fea3d366c0b2d6a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.not_isNormalized_zero"}}]}

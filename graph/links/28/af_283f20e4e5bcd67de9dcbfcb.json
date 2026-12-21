@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/evaluation-fiber/evaluation-dense-range.md"}], "id": "af_283f20e4e5bcd67de9dcbfcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.EvaluationFiber.evaluation_denseRange"}}]}

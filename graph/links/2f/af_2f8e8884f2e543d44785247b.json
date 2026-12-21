@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/cyclic-orbit-projection/cyclic-orbit-projection.md"}], "id": "af_2f8e8884f2e543d44785247b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.cyclicOrbitProjection"}}]}

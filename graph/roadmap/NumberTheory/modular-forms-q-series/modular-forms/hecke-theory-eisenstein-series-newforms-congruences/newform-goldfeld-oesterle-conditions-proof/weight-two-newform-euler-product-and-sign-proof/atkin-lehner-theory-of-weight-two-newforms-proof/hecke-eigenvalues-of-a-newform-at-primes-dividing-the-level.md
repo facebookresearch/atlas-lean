@@ -12,7 +12,7 @@ The old space is the sum, over the primes $q\mid N$, of $S_2(\Gamma_0(N/q))$ and
 ## Depends on
 
 - [Is Gamma0 Newform](../../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
-- [q-expansion coefficients](../../../../fourier-expansions-of-modular-forms/q-coeff.md), for $a_p$
+- [q-expansion coefficients](../../../../modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/q-coeff.md), for $a_p$
 - [Atkin–Lehner matrices $W_Q$](../../../atkin-lehner-involutions/atkin-lehner-datum.md) and [Atkin–Lehner slash](../../../atkin-lehner-involutions/al-slash.md), for $W_p$
 
 ## Proof depends on

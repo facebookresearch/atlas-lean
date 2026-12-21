@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/one-exchange-bit-protocols/clock.md"}], "id": "af_03a0e095f2750caf106796e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.OneExchange.Program.clock"}}]}

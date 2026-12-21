@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
+public import MathlibExt.NumberTheory.MallowsTree
 
 /-!
 # The Mallows representation of the irrational numbers (wanted statements)
@@ -31,24 +32,6 @@ The irrational numbers of `(0, 1)` form the set `{α | α ∈ Set.Ioo 0 1 ∧ Ir
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **The Mallows alphabet.** The letters of Mallows representations are the three distinct
-letters $L$, $M$ and $R$, standing for "left", "middle" and "right".
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-inductive MallowsLetter
-  | L
-  | M
-  | R
-  deriving DecidableEq
-
-/-- The alphabet `{L, M, R}` is finite.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 4. -/
-instance : Fintype MallowsLetter :=
-  Fintype.ofList [.L, .M, .R] fun x => by cases x <;> simp
 
 /-- **Stern–Brocot letters.** The alphabet of Stern–Brocot representations: the two letters
 $L$ ("left") and $R$ ("right").
@@ -72,15 +55,6 @@ inductive MallowsParityLetter
   | OR
   | EL
   deriving DecidableEq
-
-/-- **Real value of a fraction encoded as a pair.** The pair $(n, m)$ of natural numbers encodes
-the fraction with numerator $n$ and denominator $m$, whose real value is $n / m$ (taken to be $0$
-when $m = 0$).
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2 (fractions `n / m` labelling the trees). -/
-noncomputable def natPairToReal (p : ℕ × ℕ) : ℝ :=
-  (p.1 : ℝ) / p.2
 
 /-- **The pair $(1, 2)$ encodes $1/2$.** The real value of the fraction encoded by the pair
 $(1, 2)$ is $1/2$.
@@ -106,19 +80,6 @@ pair $(1, 2)$.
 Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
 (2025), Article A78, Definition 1. -/
 theorem gapMediant_root : gapMediant ((0, 1), (1, 1)) = (1, 2) := rfl
-
-/-- **Mallows' insertion rule.** Let $n_1/m_1$ and $n_2/m_2$ be fractions, given as pairs of
-natural numbers (numerator, denominator). Mallows' insertion rule inserts between them the
-ordered pair of fractions
-$\langle (n_1 + n_2)/(m_1 + m_2),\ (n_1 + 2n_2)/(m_1 + 2m_2) \rangle$ if $n_1$ is even, and
-$\langle (2n_1 + n_2)/(2m_1 + m_2),\ (n_1 + n_2)/(m_1 + m_2) \rangle$ if $n_1$ is odd.
-The rule is applied to adjacent fractions $n_1/m_1 < n_2/m_2$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `MT_{i+1}`). -/
-def mallowsInsert (a b : ℕ × ℕ) : (ℕ × ℕ) × (ℕ × ℕ) :=
-  if a.1 % 2 = 0 then ((a.1 + b.1, a.2 + b.2), (a.1 + 2 * b.1, a.2 + 2 * b.2))
-  else ((2 * a.1 + b.1, 2 * a.2 + b.2), (a.1 + b.1, a.2 + b.2))
 
 /-- **Mallows insertion between $0/1$ and $1/1$.** Mallows' insertion rule inserts the pair
 $\langle 1/2, 2/3 \rangle$ between the fractions $0/1$ and $1/1$, so the first level of the
@@ -189,40 +150,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem mallowsLevel_one :
     mallowsLevel 1 = [(1, 3), (2, 5), (4, 7), (3, 5), (3, 4), (4, 5)] := by
   decide
-
-/-- **Children of a Mallows-tree vertex.** Let a vertex of the Mallows tree have gap $(a, b)$,
-where $a$ and $b$ are fractions, and let $\langle p, q \rangle$ be the pair of fractions that
-Mallows' insertion rule inserts between $a$ and $b$. The left, middle and right children of the
-vertex have gaps $(a, p)$, $(p, q)$ and $(q, b)$ respectively.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 3. -/
-def mallowsChild (I : (ℕ × ℕ) × (ℕ × ℕ)) : MallowsLetter → (ℕ × ℕ) × (ℕ × ℕ)
-  | .L => (I.1, (mallowsInsert I.1 I.2).1)
-  | .M => mallowsInsert I.1 I.2
-  | .R => ((mallowsInsert I.1 I.2).2, I.2)
-
-/-- **Gaps of the Mallows tree.** Fractions $n/m$ are written as pairs $(n, m)$ of natural
-numbers. The root of the Mallows tree has gap $(0/1, 1/1)$. If a vertex has gap $(a, b)$ and
-Mallows' insertion rule inserts $\langle p, q\rangle$ in $(a, b)$, then its children along the
-letters $L$, $M$ and $R$ have gaps $(a, p)$, $(p, q)$ and $(q, b)$. The node of a word $w$ over
-$L$, $M$, $R$ is the gap of the vertex reached from the root by following the letters of $w$
-from left to right.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 3. -/
-def mallowsNode (w : List MallowsLetter) : (ℕ × ℕ) × (ℕ × ℕ) :=
-  w.foldl mallowsChild ((0, 1), (1, 1))
-
-/-- **Labels of the Mallows tree.** For a word $w$ over the letters $L$, $M$, $R$, the label of
-the Mallows-tree vertex reached from the root by the path $w$ is the pair
-$\langle p, q\rangle$ of fractions that Mallows' insertion rule inserts in the gap $(a, b)$ of
-that vertex.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 3 and Figure 3. -/
-def mallowsLabel (w : List MallowsLetter) : (ℕ × ℕ) × (ℕ × ℕ) :=
-  mallowsInsert (mallowsNode w).1 (mallowsNode w).2
 
 /-- **Labels of the first Mallows-tree vertices.** In the Mallows tree, the root is labelled
 $\langle 1/2, 2/3\rangle$, its middle child is labelled $\langle 4/7, 3/5\rangle$ and its right
@@ -666,30 +593,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 public theorem_wanted image_sternBrocotRep :
     (fun α => sternBrocotRep α) '' {α : ℝ | α ∈ Set.Ioo 0 1 ∧ Irrational α} =
       {x | (¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .L) ∧ ¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .R}
-
-/-- **Each rational in $(0, 1)$ occurs once in the Mallows tree, in increasing order on each
-level.** For a finite word $w$ over $\{L, M, R\}$ let $\langle p_w, q_w \rangle$ be the label, a
-pair of fractions, of the vertex of the Mallows tree reached from the root by the path $w$;
-fractions are compared by their real values. Then: (i) for every rational number $r$ with
-$0 < r < 1$ there is exactly one pair $(w, s)$ of a path $w$ and a side
-$s \in \{\text{left}, \text{right}\}$ such that the fraction on side $s$ of the label of $w$
-($p_w$ for left, $q_w$ for right) has value $r$; (ii) $p_w < q_w$ for every path $w$; (iii) for
-all words $u$, $v_1$, $v_2$ over $\{L, M, R\}$ with $v_1$ and $v_2$ of the same length and every
-pair $(b, c)$ among $(L, M)$, $(L, R)$, $(M, R)$, we have $q_{u b v_1} < p_{u c v_2}$.
-
-Together, (ii) and (iii) say that on each level $\mathrm{MT}_i$ of the tree the left-to-right
-order of the fractions agrees with their increasing order.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 3 (`integers-2025-A78-prop-3`). -/
-public theorem_wanted mallowsTree_label_unique_order :
-    (∀ q : ℚ, 0 < q → q < 1 → ∃! p : List MallowsLetter × Bool,
-      natPairToReal (if p.2 then (mallowsLabel p.1).2 else (mallowsLabel p.1).1) = q) ∧
-    (∀ w : List MallowsLetter,
-      natPairToReal (mallowsLabel w).1 < natPairToReal (mallowsLabel w).2) ∧
-    ∀ (u v₁ v₂ : List MallowsLetter) (b c : MallowsLetter), v₁.length = v₂.length →
-      (b, c) ∈ [(.L, .M), (.L, .R), (.M, .R)] →
-      natPairToReal (mallowsLabel (u ++ b :: v₁)).2 < natPairToReal (mallowsLabel (u ++ c :: v₂)).1
 
 /-- **Mallows levels from the Stern–Brocot maps.** Encode each vertex of the Stern–Brocot tree
 (left subtree, root $1/2$) by its gap, so that the root is the gap $(0/1, 1/1)$, and extend

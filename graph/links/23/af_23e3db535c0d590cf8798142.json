@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps/omega-r-sq-nonneg.md"}], "id": "af_23e3db535c0d590cf8798142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KimNielsenOmega.omega_rSq_nonneg"}}]}

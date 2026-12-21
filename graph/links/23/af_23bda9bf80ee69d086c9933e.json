@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-attracting-order-models/attracting-image.md"}], "id": "af_23bda9bf80ee69d086c9933e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusAttractingOrderModels.attractingImage"}}]}

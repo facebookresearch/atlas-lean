@@ -7,7 +7,7 @@ $$J(\theta) = \operatorname{var}_\theta\{u(\theta; Y)\}, \qquad J(\theta)_{ab} =
 ## Depends on
 
 - [Composite score function](composite-score-function.md)
-- [Covariance matrix of a random vector](../../moments/covariance-matrices/cov-matrix.md)
+- [Covariance matrix of a random vector](../../moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
 - [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Probability density function of a random variable](../../distributions/distribution-functions/probability-density-functions/pdf.md)
 

@@ -34,7 +34,7 @@ Sipser and of Ajtai, parity is not in $\mathsf{AC}^0$ (Libkin, Theorem 6.7 and C
 ## Depends on
 
 - [Data, expression and combined complexity](data-expression-and-combined-complexity.md)
-- [Logics on finite structures as query languages](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics on finite structures as query languages](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 - [The class $\mathsf{AC}^0$](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ac0.md)
 
 ## Proof depends on

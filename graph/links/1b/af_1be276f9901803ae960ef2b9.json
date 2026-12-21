@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/reporting-fraction-bias-in-reproduction-number-estimation/renewal-exposure.md"}], "id": "af_1be276f9901803ae960ef2b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ThinnedPoissonRenewalWanted.renewalExposure"}}]}

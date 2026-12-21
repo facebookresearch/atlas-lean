@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/refinement/machine-behavior-iff-omega-execution.md"}], "id": "af_fcef515bb01b31bd59c447bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.machineBehavior_iff_omegaExecution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dual-certificates-for-ac-optimal-power-flow/two-bus-relaxed-point.md"}], "id": "af_c4942c463bdef5719b75b6f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACVoltageCertificate.twoBusRelaxedPoint"}}]}

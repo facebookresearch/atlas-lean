@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/genus-of-a-set-partition/genus-eq-set-partition-genus.md"}], "id": "af_9acf024ea353019859d7277c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PartialChordDiagram.genus_eq_setPartitionGenus"}}]}

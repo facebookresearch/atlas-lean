@@ -31,7 +31,7 @@ links it under the dependency sections.
 ## Depends on
 
 - [Data, expression and combined complexity](data-expression-and-combined-complexity.md)
-- [Logics on finite structures as query languages](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics on finite structures as query languages](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 
 ## Proof depends on
 

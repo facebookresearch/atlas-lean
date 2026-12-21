@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/chiu-jain-aimd-congestion-control/linear-step.md"}], "id": "af_59f5e303026cacd351452001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.Aimd.linearStep"}}]}

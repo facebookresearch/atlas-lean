@@ -9,10 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Data.Nat.Count
 public import Mathlib.NumberTheory.AlmostPrime
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeCounting
 import Mathlib.Algebra.IsPrimePow
+import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.Complex.Exponential
@@ -31,7 +33,9 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.PrimeCounting.CalzadoTotientsFifthToHalf
 import MathlibExt.NumberTheory.PrimeCounting.Chebyshev
+import MathlibExt.NumberTheory.PrimeCounting.ThetaLogLog
 import MathlibExt.NumberTheory.PrimeNumberTheorem
 
 namespace MetaMathlibExt
@@ -1906,6 +1910,23 @@ private theorem lapThetaSumIsEquivalent (k : ℕ) (hk : 1 ≤ k) :
     mul_le_mul_of_nonneg_right hcardR hK1nn
   linarith [e1, hcardK, hTK]
 
+/-- Counting `k`-almost primes up to and including `n` amounts to counting their predicate
+strictly below `n + 1`, since zero is not almost prime. -/
+public theorem almostPrimeCounting_eq_count (k n : ℕ) :
+    almostPrimeCounting k n = Nat.count (Nat.IsAlmostPrime k) (n + 1) := by
+  rw [Nat.count_eq_card_filter_range, almostPrimeCounting]
+  congr 1
+  ext m
+  simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range, Nat.lt_succ_iff]
+  exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨Nat.pos_of_ne_zero h.2.1, h.1⟩, h.2⟩⟩
+
+private theorem lapCountOne (n : ℕ) : almostPrimeCounting 1 n = Nat.primeCounting n := by
+  rw [almostPrimeCounting_eq_count]
+  simp only [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
+  congr 1
+  ext m
+  simp [Nat.isAlmostPrime_one_iff]
+
 /-- **Landau's theorem on almost primes.** Let $k \ge 1$ be a natural number and, for a natural
 number $x$, let $\pi_k(x)$ be the number of integers $n$ with $1 \le n \le x$ that have exactly
 $k$ prime factors, counted with multiplicity. Then, as the natural number $x$ tends to infinity,
@@ -1926,26 +1947,10 @@ public theorem landau_almostPrimeCounting_isEquivalent (k : ℕ) (hk : 1 ≤ k) 
       (fun x : ℕ => (x : ℝ) * (Real.log (Real.log (x : ℝ))) ^ (k - 1) /
         (((k - 1).factorial : ℝ) * Real.log (x : ℝ))) := by
   rcases eq_or_ne k 1 with rfl | hne
-  · have hcount : ∀ N : ℕ, almostPrimeCounting 1 N = Nat.primeCounting N := by
-      intro N
-      have e1 : Nat.primeCounting N = Nat.count Nat.Prime (N + 1) := rfl
-      have hset : (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime 1 m)
-          = (Finset.range (N + 1)).filter (fun m => Nat.Prime m) := by
-        ext m
-        simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range]
-        constructor
-        · rintro ⟨⟨hm1, hmN⟩, hmAP⟩
-          have hmp : Nat.Prime m := Nat.isAlmostPrime_one_iff.mp hmAP
-          exact ⟨by omega, hmp⟩
-        · rintro ⟨hmN, hmP⟩
-          exact ⟨⟨hmP.one_le, by omega⟩, Nat.isAlmostPrime_one_iff.mpr hmP⟩
-      rw [almostPrimeCounting_eq_card_filter,
-        ← show Finset.Icc 1 N = Finset.Ioc 0 N from Finset.Icc_succ_left_eq_Ioc 0 N,
-        e1, Nat.count_eq_card_filter_range, hset]
-    have eA : (fun x : ℕ => ((almostPrimeCounting 1 x : ℕ):ℝ))
+  · have eA : (fun x : ℕ => ((almostPrimeCounting 1 x : ℕ):ℝ))
         = (fun x : ℕ => ((Nat.primeCounting x : ℕ):ℝ)) := by
       funext N
-      rw [hcount N]
+      rw [lapCountOne N]
     have eT : (fun x : ℕ => (x:ℝ) * (Real.log (Real.log (x:ℝ)))^((1:ℕ) - 1) /
         ((((1:ℕ) - 1).factorial : ℝ) * Real.log (x:ℝ)))
         = (fun x : ℕ => (x:ℝ) / Real.log (x:ℝ)) := by
@@ -2070,6 +2075,272 @@ public theorem landau_almostPrimeCounting_isEquivalent (k : ℕ) (hk : 1 ≤ k) 
       rw [Nat.add_sub_cancel, mul_div_assoc, div_div, ← mul_div_assoc]
     rw [← hwant]
     exact hτeq.isEquivalent.trans hdiv
+
+namespace LandauError
+
+private noncomputable abbrev L (n : ℕ) := Real.log (Real.log n)
+
+private lemma mertens : ∃ A : ℝ, 0 < A ∧ ∀ᶠ n in atTop, |lapPrimeRecipSum n - L n| ≤ A := by
+  obtain ⟨c, hc⟩ :=
+    calzado_sum_inv_totient_fifth_to_half_tendsto.exists_tendsto_sum_prime_recip_sub_loglog
+  obtain ⟨A, ha, h⟩ := (hc.isBigO_one ℝ).exists_pos
+  refine ⟨A, ha, ?_⟩
+  filter_upwards [h.bound] with n hn
+  have he : (Finset.Icc 1 n).filter Nat.Prime = n.primesLE := by
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_Icc, Nat.mem_primesLE]
+    exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨h.2.one_le, h.1⟩, h.2⟩⟩
+  rw [lapPrimeRecipSum, he]
+  simpa [L] using hn
+
+private lemma recip_le (k : ℕ) : ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in atTop,
+    lapAlmostPrimeRecipSum k n ≤ B * L n ^ k := by
+  obtain ⟨B, hb, h⟩ := (lapRecipIsEquivalent k).isBigO.exists_pos
+  refine ⟨B, hb, ?_⟩
+  filter_upwards [h.bound, lapLogLogTendsto.eventually_ge_atTop 1] with n hn hl
+  have hf : (1 : ℝ) ≤ k.factorial := by exact_mod_cast Nat.factorial_pos k
+  rw [Real.norm_of_nonneg (lapRecipNonneg _ _), Real.norm_of_nonneg (by positivity)] at hn
+  exact hn.trans (mul_le_mul_of_nonneg_left (div_le_self (by positivity) hf) hb.le)
+
+private lemma sqrt_shift (k : ℕ) : ∀ᶠ n in atTop,
+    |L n.sqrt ^ (k + 1) / ((k + 1).factorial : ℝ) - L n ^ (k + 1) / (k + 1).factorial| ≤
+      Real.log 4 * (k + 1 : ℝ) * L n ^ k := by
+  filter_upwards [eventually_ge_atTop 16, lapSqrtTendsto.eventually
+    (lapLogLogTendsto.eventually_ge_atTop 1)] with n hn h1
+  obtain ⟨ha, hb⟩ := lapLogSqrtBound n hn
+  change L n - Real.log 4 ≤ L n.sqrt at ha
+  change L n.sqrt ≤ L n at hb
+  change 1 ≤ L n.sqrt at h1
+  have hn' := h1.trans hb
+  have hf : (1 : ℝ) ≤ (k + 1).factorial := by exact_mod_cast Nat.factorial_pos _
+  rw [← sub_div, abs_div, Nat.abs_cast]
+  apply (div_le_self (abs_nonneg _) hf).trans
+  have h := abs_pow_sub_pow_le (L n.sqrt) (L n) (k + 1)
+  rw [abs_of_nonneg (by linarith : 0 ≤ L n.sqrt), abs_of_nonneg (by linarith : 0 ≤ L n),
+    max_eq_right hb, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h
+  exact h.trans (by gcongr; rw [abs_of_nonpos (sub_nonpos.mpr hb)]; linarith)
+
+/-- Keep the first lower-order power of `log log n` in the reciprocal sum induction. -/
+private lemma recip_error (k : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
+    |lapAlmostPrimeRecipSum (k + 1) n - L n ^ (k + 1) / (k + 1).factorial| ≤ C * L n ^ k := by
+  obtain ⟨A, ha, hA⟩ := mertens
+  induction k with
+  | zero =>
+    refine ⟨A, ha, ?_⟩
+    filter_upwards [hA] with n hn
+    simpa [lapRecipOne] using hn
+  | succ k ih =>
+    obtain ⟨C, hc, hC⟩ := ih
+    obtain ⟨B, hb, hB⟩ := recip_le (k + 1)
+    obtain ⟨D, hd, hD⟩ := recip_le k
+    let E := A * B + C
+    have he : 0 < E := by unfold E; positivity
+    have hprod : ∀ᶠ n in atTop,
+        |lapPrimeRecipSum n * lapAlmostPrimeRecipSum (k + 1) n / (k + 2 : ℝ) -
+          L n ^ (k + 2) / (k + 2).factorial| ≤ E * L n ^ (k + 1) := by
+      filter_upwards [hC, hA, hB, lapLogLogTendsto.eventually_ge_atTop 1] with n hn hp hq hl
+      change 1 ≤ L n at hl
+      let S := lapAlmostPrimeRecipSum (k + 1) n
+      have hi : lapPrimeRecipSum n * S / (k + 2 : ℝ) - L n ^ (k + 2) / (k + 2).factorial =
+          ((lapPrimeRecipSum n - L n) * S + L n * (S - L n ^ (k + 1) / (k + 1).factorial)) /
+            (k + 2 : ℝ) := by
+        rw [Nat.factorial_succ (k + 1), Nat.cast_mul, Nat.cast_add, Nat.cast_add,
+          Nat.cast_one, show (k : ℝ) + 1 + 1 = k + 2 by ring, pow_succ _ (k + 1)]
+        field_simp
+        ring
+      rw [hi, abs_div, abs_of_pos (by positivity : (0 : ℝ) < k + 2)]
+      apply (div_le_self (abs_nonneg _) (by linarith : (1 : ℝ) ≤ k + 2)).trans
+      apply (abs_add_le _ _).trans
+      rw [abs_mul, abs_mul, abs_of_nonneg (lapRecipNonneg (k + 1) n),
+        abs_of_nonneg (by linarith : 0 ≤ L n)]
+      calc
+        _ ≤ A * (B * L n ^ (k + 1)) + L n * (C * L n ^ k) := by
+          have := lapRecipNonneg (k + 1) n
+          gcongr
+        _ = _ := by unfold E; rw [pow_succ]; ring
+    let F := Real.log 4 * ((k + 1 : ℕ) + 1 : ℝ)
+    have hf : 0 < F := by unfold F; positivity
+    refine ⟨E + F + D, by positivity, ?_⟩
+    filter_upwards [hprod, lapSqrtTendsto.eventually hprod, sqrt_shift (k + 1), hD,
+      lapSqrtTendsto.eventually (lapLogLogTendsto.eventually_ge_atTop 1), eventually_ge_atTop 16]
+      with n h1 h2 h3 h4 hl hn
+    change 1 ≤ L n.sqrt at hl
+    have hle : L n.sqrt ≤ L n := (lapLogSqrtBound n hn).2
+    have hln := hl.trans hle
+    have h5 : E * L n.sqrt ^ (k + 1) ≤ E * L n ^ (k + 1) := by gcongr
+    have h6 : D * L n ^ k ≤ D * L n ^ (k + 1) := by gcongr; omega
+    have hlow := (div_le_iff₀ (by positivity : (0 : ℝ) < k + 2)).mpr
+      (show lapPrimeRecipSum n.sqrt * lapAlmostPrimeRecipSum (k + 1) n.sqrt ≤
+        lapAlmostPrimeRecipSum (k + 2) n * (k + 2 : ℝ) by
+        simpa [mul_comm, add_assoc, one_add_one_eq_two] using lapRecipLower (k + 1) n)
+    have hupp : lapAlmostPrimeRecipSum (k + 2) n ≤
+        lapPrimeRecipSum n * lapAlmostPrimeRecipSum (k + 1) n / (k + 2 : ℝ) +
+          lapAlmostPrimeRecipSum k n := by
+      rw [← sub_le_iff_le_add, le_div_iff₀ (by positivity)]
+      linarith [lapRecipUpper k n]
+    have hn0 : 0 ≤ L n ^ (k + 1) := by positivity
+    rw [abs_le] at h1 h2 h3 ⊢
+    unfold F at *
+    constructor <;> linarith [mul_nonneg hf.le hn0, mul_nonneg hd.le hn0]
+
+private abbrev factors (j n : ℕ) := (Finset.Icc 1 n).filter (Nat.IsAlmostPrime j)
+
+/-- Sum the theta error over the complementary factors. For the small factors we save
+`log log n` by the theta estimate; for the remaining factors the reciprocal sum itself
+is one power of `log log n` smaller. -/
+private lemma theta_error (k : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
+    |(∑ e ∈ factors (k + 1) n, theta ((n / e : ℕ) : ℝ)) -
+      n * lapAlmostPrimeRecipSum (k + 1) n| ≤ C * n * L n ^ k := by
+  obtain ⟨A, ha, hA⟩ := theta_sub_isBigO_div_log_log.exists_pos
+  obtain ⟨B, hb, hB⟩ := recip_le (k + 1)
+  obtain ⟨C, hc, hC⟩ := recip_error k
+  let D := Real.log 4 + 1
+  have hd : 0 < D := by unfold D; positivity
+  let F := Real.log 4 * (k + 1 : ℝ)
+  have hf : 0 < F := by unfold F; positivity
+  refine ⟨2 * A * B + D * (C + F + C), by positivity, ?_⟩
+  obtain ⟨M, hM⟩ := eventually_atTop.mp hA.bound
+  filter_upwards [hC, lapSqrtTendsto.eventually hC, hB, sqrt_shift k, eventually_ge_atTop 16,
+    lapLogLogTendsto.eventually_ge_atTop (2 * Real.log 4 + 2),
+    (tendsto_natCast_atTop_atTop.comp lapSqrtTendsto).eventually_ge_atTop M]
+    with n h1 h2 h3 h4 hn hl hs
+  change M ≤ (n.sqrt : ℝ) at hs
+  change 2 * Real.log 4 + 2 ≤ L n at hl
+  obtain ⟨hx, hy⟩ := lapLogSqrtBound n hn
+  change L n - Real.log 4 ≤ L n.sqrt at hx
+  change L n.sqrt ≤ L n at hy
+  have hl' : 0 < L n := by linarith [Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 4)]
+  have hl'' : 0 < L n.sqrt := by linarith
+  have htail : lapAlmostPrimeRecipSum (k + 1) n - lapAlmostPrimeRecipSum (k + 1) n.sqrt ≤
+      (C + F + C) * L n ^ k := by
+    have hle : C * L n.sqrt ^ k ≤ C * L n ^ k := by gcongr
+    unfold F
+    linarith [(abs_le.mp h1).2, (abs_le.mp h2).1, (abs_le.mp h4).1]
+  let s := factors (k + 1) n
+  let t := factors (k + 1) n.sqrt
+  have hsub : t ⊆ s := Finset.filter_subset_filter _
+    (Finset.Icc_subset_Icc_right (Nat.sqrt_le_self n))
+  let E (e : ℕ) := theta ((n / e : ℕ) : ℝ) - n * (1 / (e : ℝ))
+  have he (e : ℕ) : E e = theta (n / (e : ℝ)) - n / (e : ℝ) := by
+    unfold E
+    rw [theta_eq_theta_coe_floor ((n : ℝ) / e), Nat.floor_div_natCast, Nat.floor_natCast,
+      mul_one_div]
+  have hsmall : (∑ e ∈ t, |E e|) ≤ (2 * A / L n * n) * lapAlmostPrimeRecipSum (k + 1) n.sqrt := by
+    rw [lapAlmostPrimeRecipSum, Finset.mul_sum]
+    refine Finset.sum_le_sum fun e he' => ?_
+    obtain ⟨he1, he2⟩ := Finset.mem_Icc.mp (Finset.mem_filter.mp he').1
+    have he0 : (0 : ℝ) < e := by exact_mod_cast he1
+    have hle : (n.sqrt : ℝ) ≤ n / (e : ℝ) := by
+      rw [le_div_iff₀ he0]
+      exact_mod_cast (Nat.mul_le_mul_left n.sqrt he2).trans (Nat.sqrt_le n)
+    have hsq : 1 < (n.sqrt : ℝ) := by
+      exact_mod_cast (show 2 ≤ n.sqrt from Nat.le_sqrt.mpr (by omega))
+    have hll := Real.log_le_log (Real.log_pos hsq) (Real.log_le_log (by linarith) hle)
+    change L n.sqrt ≤ Real.log (Real.log ((n : ℝ) / e)) at hll
+    have hpos := hl''.trans_le hll
+    have ht := hM _ (hs.trans hle)
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity :
+      0 ≤ ((n : ℝ) / e) / Real.log (Real.log ((n : ℝ) / e)))] at ht
+    rw [he]
+    refine ht.trans ?_
+    calc
+      _ ≤ A * (((n : ℝ) / e) / (L n / 2)) := by gcongr; linarith
+      _ = _ := by ring
+  have hlarge : (∑ e ∈ s \ t, |E e|) ≤ D * n *
+      (lapAlmostPrimeRecipSum (k + 1) n - lapAlmostPrimeRecipSum (k + 1) n.sqrt) := by
+    unfold lapAlmostPrimeRecipSum
+    rw [← Finset.sum_sdiff_eq_sub hsub, Finset.mul_sum]
+    refine Finset.sum_le_sum fun e _ => ?_
+    rw [he, abs_le]
+    have ht := theta_le_log4_mul_x (by positivity : 0 ≤ (n : ℝ) / e)
+    have h0 := theta_nonneg ((n : ℝ) / e)
+    have hdiv : 0 ≤ (n : ℝ) / e := by positivity
+    unfold D
+    rw [mul_assoc, mul_one_div]
+    constructor <;> nlinarith [mul_nonneg (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 4)) hdiv]
+  have hsmall' : (∑ e ∈ t, |E e|) ≤ 2 * A * B * n * L n ^ k := by
+    apply hsmall.trans
+    calc
+      _ ≤ (2 * A / L n * n) * (B * L n ^ (k + 1)) := by
+        gcongr
+        exact (lapRecipMono _ (Nat.sqrt_le_self n)).trans h3
+      _ = _ := by rw [pow_succ]; field_simp
+  rw [lapAlmostPrimeRecipSum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs E s).trans ?_
+  rw [← Finset.sum_sdiff hsub]
+  linarith [mul_le_mul_of_nonneg_left htail (by positivity : 0 ≤ D * n)]
+
+private lemma prime_error :
+    (fun n : ℕ => (almostPrimeCounting 1 n : ℝ) - n / Real.log n) =O[atTop]
+      fun n => ((n : ℝ) / Real.log n) / L n := by
+  obtain ⟨A, ha, hA⟩ := primeCounting_sub_theta_div_log_isBigO.exists_pos
+  obtain ⟨B, hb, hB⟩ := theta_sub_isBigO_div_log_log.exists_pos
+  apply IsBigO.of_bound (A + B)
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually hA.bound,
+    tendsto_natCast_atTop_atTop.eventually hB.bound, lapLogLogTendsto.eventually_gt_atTop 0,
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 0]
+    with n h1 h2 hl hr
+  change 0 < Real.log (n : ℝ) at hr
+  change 0 < L n at hl
+  rw [Nat.floor_natCast, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)] at h1
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)] at h2
+  rw [lapCountOne, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
+  apply (abs_sub_le _ (theta n / Real.log n) _).trans
+  rw [← sub_div, abs_div, abs_of_pos hr, add_mul]
+  refine add_le_add (h1.trans ?_) ((div_le_div_of_nonneg_right h2 hr.le).trans_eq (by ring))
+  rw [sq, div_mul_eq_div_div]
+  gcongr
+  exact Real.log_le_self hr.le
+
+private lemma composite_error (k : ℕ) :
+    (fun n : ℕ => (almostPrimeCounting (k + 2) n : ℝ) -
+      n / Real.log n * (L n ^ (k + 1) / (k + 1).factorial)) =O[atTop]
+    fun n => n / Real.log n * (L n ^ (k + 1) / (k + 1).factorial) / L n := by
+  obtain ⟨A, ha, hA⟩ := theta_error k
+  obtain ⟨B, hb, hB⟩ := recip_error k
+  let C := 1 + lapC + A + B
+  apply IsBigO.of_bound (C * (k + 1).factorial)
+  filter_upwards [hA, hB, lapLogLogTendsto.eventually_ge_atTop 1,
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 0]
+    with n ht hr hl hn
+  change 1 ≤ L n at hl
+  change 0 < Real.log (n : ℝ) at hn
+  have hc := lapCountingMulLogSubLe (k + 1) n
+  rw [lapThetaSumEq] at hc
+  have h0 := mul_le_mul_of_nonneg_left (one_le_pow₀ hl (n := k))
+    (by have := lapC_nonneg; positivity : 0 ≤ (1 + lapC) * (n : ℝ))
+  have h1 := mul_le_mul_of_nonneg_left (abs_le.mp hr).1 (Nat.cast_nonneg (α := ℝ) n)
+  have h2 := mul_le_mul_of_nonneg_left (abs_le.mp hr).2 (Nat.cast_nonneg (α := ℝ) n)
+  have h3 : 0 ≤ (1 + lapC) * (n : ℝ) * L n ^ k := by have := lapC_nonneg; positivity
+  have hm : |(almostPrimeCounting (k + 2) n : ℝ) * Real.log n -
+      n * (L n ^ (k + 1) / (k + 1).factorial)| ≤ C * n * L n ^ k := by
+    rw [abs_le] at ht ⊢
+    unfold factors at ht
+    unfold C
+    constructor <;> linarith
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
+  convert div_le_div_of_nonneg_right hm hn.le using 1
+  · rw [← abs_of_pos hn, ← abs_div, abs_of_pos hn, sub_div, mul_div_cancel_right₀ _ hn.ne']
+    congr 1
+    ring
+  · rw [pow_succ]
+    field_simp
+
+end LandauError
+
+open LandauError in
+/-- For each positive integer `k`, the count of `k`-almost primes up to a natural number `n`
+differs from `n (log log n)^(k-1) / ((log n) (k-1)!)` by at most a constant (depending on `k`)
+times that main term divided by `log log n`, for all sufficiently large `n`. -/
+public theorem almostPrimeCounting_sub_isBigO (k : ℕ) (hk : 1 ≤ k) :
+    (fun n : ℕ => (almostPrimeCounting k n : ℝ) -
+      n / Real.log n * (Real.log (Real.log n) ^ (k - 1) / (k - 1).factorial)) =O[atTop]
+    fun n => n / Real.log n * (Real.log (Real.log n) ^ (k - 1) / (k - 1).factorial) /
+      Real.log (Real.log n) := by
+  match k with
+  | 0 => omega
+  | 1 => simpa [L] using prime_error
+  | k + 2 => exact composite_error k
 
 end
 

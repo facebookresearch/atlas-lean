@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/horizontal-composition-in-a-bicategory/horizontal-assoc-right-functor.md"}], "id": "af_09886adbf73ade8c8a5fc2f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.horizontalAssocRightFunctor"}}]}

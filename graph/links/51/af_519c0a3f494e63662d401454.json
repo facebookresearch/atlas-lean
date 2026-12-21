@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/eq-ite-of-smul-unanimity.md"}], "id": "af_519c0a3f494e63662d401454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.eq_ite_of_smul_unanimity"}}]}

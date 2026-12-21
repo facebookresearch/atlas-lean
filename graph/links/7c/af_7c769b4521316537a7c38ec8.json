@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/dividend-discount-model/dividend-discount-infinite.md"}], "id": "af_7c769b4521316537a7c38ec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.InfiniteDividendDiscount.dividendDiscountInfinite"}}]}

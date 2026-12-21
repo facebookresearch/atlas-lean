@@ -15,3 +15,4 @@ Leibniz pullback and pushout constructions for bifunctors and their corner maps,
 - [Transport of fixed-fiber presentations along isomorphisms](trivial-bundle-with-fiber-iso/README.md)
 - [Fixed-fiber trivial bundles over a pullback presentation](trivial-bundle-with-fiber-over/README.md)
 - [Fixed-fiber trivial bundles over terminal bases](trivial-bundle-with-fiber-terminal/README.md)
+- [The Leibniz pushout of two arrows](the-leibniz-pushout-of-two-arrows/README.md)

@@ -85,4 +85,20 @@ example {j : ℕ} (hj : 1 ≤ j) :
       =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2) :=
   tsum_inv_almostPrimeIndexSet_triple_isBigO hj le_rfl
 
+open Asymptotics Filter Real
+
+-- With no iteration and a single factor, the product contributes exactly one.
+example : (fun x : ℝ =>
+    (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [] ∧ (n : ℝ) ≤ x} : ℝ) - x / log x)
+    =O[atTop] fun x => x / log x / log (log x) := by
+  simpa using almostPrimeIndexSet_count_asymptotic (k := 1) (ks := []) (by simp)
+
+-- Three indices with a nontrivial factorial and two powers of the iterated logarithm.
+example : (fun x : ℝ =>
+    (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet 1 [3, 1] ∧ (n : ℝ) ≤ x} : ℝ) -
+      x / log x ^ 3 * (log (log x) ^ 2 / 2))
+    =O[atTop] fun x => x / log x ^ 3 * (log (log x) ^ 2 / 2) / log (log x) := by
+  simpa [Nat.factorial] using
+    almostPrimeIndexSet_count_asymptotic (k := 1) (ks := [3, 1]) (by decide)
+
 end MetaMathlibExt.AlmostPrimeIndex

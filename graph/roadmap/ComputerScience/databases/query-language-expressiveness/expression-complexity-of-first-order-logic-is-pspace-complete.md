@@ -26,7 +26,7 @@ the source is a preliminary version of a book.
 ## Depends on
 
 - [Data, expression and combined complexity](data-expression-and-combined-complexity.md)
-- [Logics on finite structures as query languages](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics on finite structures as query languages](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 - [Relational calculus and domain independence](../relational-calculus/relational-calculus-and-domain-independence.md)
 - [Polynomial space for decision problems](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)

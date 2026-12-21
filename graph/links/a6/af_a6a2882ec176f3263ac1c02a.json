@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/deadweight-loss-of-a-tax/is-tax-equilibrium-linear.md"}], "id": "af_a6a2882ec176f3263ac1c02a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.DeadweightLoss.isTaxEquilibrium_linear"}}]}

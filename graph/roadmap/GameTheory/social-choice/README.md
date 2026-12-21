@@ -47,3 +47,4 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Three majority voters have a Condorcet winner with probability 17/18 under uniform rankings](three-voter-cycle-law.md)
 - [Complementary ballots detect neutrality of three unanimous comparison rules](unanimous-triangle-tests.md)
 - [Voting agreement and the extremal property of majority](vote-agreement-maximizers.md)
+- [Three Agent Two EFXChores](exists-allocation-two-efx-three-agents.md)

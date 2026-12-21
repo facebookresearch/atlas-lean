@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/generic-reed-solomon-list-decoding-capacity/is-higher-order-mds.md"}], "id": "af_cb4b18d5d2ac22693c5403f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.HigherOrderMDS.IsHigherOrderMDS"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/competing-risks/cumulative-incidence-le-one.md"}], "id": "af_f666c9a8f3dc616fb6289788", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CompetingRisks.CompetingRiskData.cumulativeIncidence_le_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/count-clt/count-lt-iff-lt-arrival-time.md"}], "id": "af_94425e6865877451ed21bb30", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PoissonProcess.count_lt_iff_lt_arrivalTime"}}]}

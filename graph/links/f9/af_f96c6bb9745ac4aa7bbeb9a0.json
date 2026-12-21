@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/par-swap-rate/par-swap-rate-eq-fixed-eq-floating.md"}], "id": "af_f96c6bb9745ac4aa7bbeb9a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.parSwapRate_eq_fixed_eq_floating"}}]}

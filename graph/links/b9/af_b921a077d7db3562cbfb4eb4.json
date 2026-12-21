@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/groups-and-monoids/additive-universal-property-of-grothendieck-grou/grothendieck-add-group.md"}], "id": "af_b921a077d7db3562cbfb4eb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddCommMonCat.grothendieckAddGroup"}}]}

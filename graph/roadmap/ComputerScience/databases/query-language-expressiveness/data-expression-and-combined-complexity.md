@@ -58,7 +58,7 @@ $\mathcal A$.
 ## Depends on
 
 - [Relational calculus and domain independence](../relational-calculus/relational-calculus-and-domain-independence.md)
-- [Logics on finite structures as query languages](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics on finite structures as query languages](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 - [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [Log-space many-one reductions](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space-red.md)
 

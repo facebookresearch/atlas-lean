@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-inductor-law-iff.md"}], "id": "af_7dcb281eaee459152d8d0fe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCMotorEnergyBridge.motor_inductor_law_iff"}}]}

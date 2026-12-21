@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/is-recurrent.md"}], "id": "af_00c244946f8b74063bd34fc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MarkovChainRecurrence.IsRecurrent"}}]}

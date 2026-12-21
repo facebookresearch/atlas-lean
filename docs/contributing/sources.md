@@ -42,10 +42,11 @@ if any of these checks fails.
 
 ## Citing papers and books
 
-Give each cited edition one BibTeX entry in
-[`docs/references.bib`](../references.bib): stable key (ASCII letter, then
-ASCII letters, digits, hyphens or underscores) and a public `url` on its own
-line (versioned when numbering/pagination varies); reuse the key across
+Give each cited edition one BibTeX entry, as its own file
+`graph/references/<key>.bib` (`python3 scripts/graph/fragments.py new bib FILE`
+writes it from the entry in FILE): stable key (ASCII letter, then ASCII
+letters, digits, hyphens or underscores) and a public `url` on its own line
+(versioned when numbering/pagination varies); reuse the key across
 locations. Declaration docstrings cite in a separate `Source:` paragraph with
 the exact locator in parentheses (the wiki generator moves it to **Sources**
 and links keys):

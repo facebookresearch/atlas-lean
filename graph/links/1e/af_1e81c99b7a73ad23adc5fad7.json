@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/limits-and-colimits-of-sheaves/monoid-points.md"}], "id": "af_1e81c99b7a73ad23adc5fad7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.monoidPoints"}}]}

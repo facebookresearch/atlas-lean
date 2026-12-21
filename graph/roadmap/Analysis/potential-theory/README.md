@@ -2,6 +2,7 @@
 
 Harmonic and subharmonic functions in the plane and in R^n, the maximum principle, harmonic conjugates, the Newton and logarithmic potentials and fundamental solutions of the Laplacian.
 
+- [Harmonicity at a point](harmonicity-at-a-point/README.md)
 - [Analytic capacity](analytic-capacity/README.md)
 - [Capacity and asymmetry](capacity-and-asymmetry/README.md)
 - [Equilibrium points of logarithmic potentials](equilibrium-points-of-logarithmic-potentials/README.md)

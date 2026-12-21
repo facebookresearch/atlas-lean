@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/ordered-to-binary-tree.md"}], "id": "af_e75d48b6c28c382f13d542d7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.ordered_toBinaryTree"}}]}

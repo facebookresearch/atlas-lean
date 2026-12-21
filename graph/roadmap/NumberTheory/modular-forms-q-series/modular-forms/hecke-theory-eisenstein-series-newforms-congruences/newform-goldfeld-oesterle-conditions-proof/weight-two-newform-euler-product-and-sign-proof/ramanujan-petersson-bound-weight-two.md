@@ -19,7 +19,7 @@ A normalized newform $f$ has $a_1 = 1$, so $f \ne 0$, and $T_p f = a_p f$ for ev
 For an eigenform whose Fourier coefficients $a_p$ at the good primes are the Frobenius traces of a Weierstrass model over
 $\mathbb{Z}$ whose bad primes divide $N$, as for the newform of an elliptic curve over $\mathbb{Q}$, the bound is Hasse's inequality
 $|p + 1 - \#E(\mathbb{F}_p)| \le 2\sqrt p$ (Darmon, §1.3, p. 6), the
-[Hasse bound](../../../../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound.md).
+[Hasse bound](../../../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/hasse-bound.md).
 
 ## Sources
 

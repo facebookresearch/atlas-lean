@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/hyperharmonic-euler-sums/has-sum-one-div-nat-add-half-pow.md"}], "id": "af_c8ce2de42a1a2f4c07705404", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasSum_one_div_nat_add_half_pow"}}]}

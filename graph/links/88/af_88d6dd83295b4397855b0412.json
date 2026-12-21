@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-corestriction/transversal-word-mul.md"}], "id": "af_88d6dd83295b4397855b0412", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerCorestriction.transversalWord_mul"}}]}

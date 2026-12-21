@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/lu-decomposition/exists-lu-decomposition-of-minors-ne-zer.md"}], "id": "af_f1a66f10e22b0c18801f2f34", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.LUDecompositionWanted.exists_lu_decomposition_of_minors_ne_zero"}}]}

@@ -17,7 +17,7 @@ Fortnow's original proof analyzes the simulator directly: on NO instances the si
 - [Okamoto: public-coin HVSZK equals HVSZK](okamoto-public-coin-hvszk-equals-hvszk.md)
 - [Okamoto: SZK is closed under complement](okamoto-szk-closed-under-complement.md)
 - [Goldwasser-Sipser: private coins add no power to interactive proofs](../../goldwasser-sipser-theorem/goldwasser-sipser.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

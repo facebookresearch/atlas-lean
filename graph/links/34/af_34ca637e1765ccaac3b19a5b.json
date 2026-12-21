@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/jensen-shannon-divergence/midpoint-pmf.md"}], "id": "af_34ca637e1765ccaac3b19a5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.midpointPMF"}}]}
