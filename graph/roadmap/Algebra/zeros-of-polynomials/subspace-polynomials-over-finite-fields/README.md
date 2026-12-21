@@ -10,8 +10,12 @@ Fix a prime power $q$ and $2<k<n$. For a $k$-dimensional subspace of $\mathbb F_
 
 ## Roots with multiplicity
 
+- [Root multiplicity of a polynomial](root-multiplicity.md)
+- [Multiplicity at zero and the least exponent](multiplicity-at-zero.md)
+- [An injective coefficient map preserves root multiplicity](multiplicity-under-embedding.md)
+- [When zero is a simple root of a linearized polynomial](simple-zero.md)
 - [All roots of a nonzero linearized polynomial have the same multiplicity](root-space-and-multiplicity.md)
-- [The coefficient of the linear term tests simplicity](linear-coefficient.md)
+- [The coefficient of the linear term tests simplicity](linear-coefficient-criterion.md)
 - [Factoring off the common multiplicity of a linearized polynomial](common-frobenius-power.md)
 
 ## Information in the coefficients
