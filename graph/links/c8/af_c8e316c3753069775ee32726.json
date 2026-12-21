@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/lefschetz-decomposition/lefschetz-power.md"}], "id": "af_c8e316c3753069775ee32726", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.LefschetzDecomposition.lefschetzPower"}}]}

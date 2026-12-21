@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/muscle/mathematical-biomechanics/hill-type-musculotendon-models/normalized-tendon-force.md"}], "id": "af_1cf384a7096fd5e1b28c112e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MuscleRedundancyWanted.Trajectory.normalizedTendonForce"}}]}

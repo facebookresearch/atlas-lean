@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/exists-le-choice.md"}], "id": "af_071403665350faefcfc73ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerturbedBestResponse.exists_le_choice"}}]}

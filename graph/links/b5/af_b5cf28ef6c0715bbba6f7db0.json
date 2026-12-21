@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/bath-field.md"}], "id": "af_b5cf28ef6c0715bbba6f7db0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.bathField"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/resolution-of-singularities/crossing-resolution-proper/torus-overlap.md"}], "id": "af_33e103ed39cc49f130d01d29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.CrossingQuotient.torusOverlap"}}]}

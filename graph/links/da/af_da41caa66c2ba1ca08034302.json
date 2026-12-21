@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/when-an-erroneous-majority-defeats-minimum-error/error-law.md"}], "id": "af_da41caa66c2ba1ca08034302", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.ReadData.errorLaw"}}]}

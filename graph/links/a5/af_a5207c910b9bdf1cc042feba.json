@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/is-dimensionless-mul-vec-iff.md"}], "id": "af_a5207c910b9bdf1cc042feba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantityCalculus.isDimensionless_mulVec_iff"}}]}

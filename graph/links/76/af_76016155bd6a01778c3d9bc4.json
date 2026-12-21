@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/weak-equivalence-counit.md"}], "id": "af_76016155bd6a01778c3d9bc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.IsQuillenEquivalence.weakEquivalence_counit"}}]}

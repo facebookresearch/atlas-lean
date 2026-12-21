@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/map-cdf.md"}], "id": "af_b807964a5b499360c8443a85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.IsCdfBijection.map_cdf"}}]}

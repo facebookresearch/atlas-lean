@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/string-constraints-syntax-and-semantics/and-chain.md"}], "id": "af_1efdddf0cb542b55c481fc06", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.andChain"}}]}

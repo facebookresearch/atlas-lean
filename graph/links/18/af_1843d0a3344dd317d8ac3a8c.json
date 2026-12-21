@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/bisimilar-of-deduplicated-members.md"}], "id": "af_1843d0a3344dd317d8ac3a8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.bisimilar_of_deduplicated_members"}}]}

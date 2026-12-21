@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/nat-tail/tail-comparison-iso-inv.md"}], "id": "af_927a432e9666fe0fb7c5a0dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.OriginalNatTailGeometry.tailComparisonIso_inv_ι"}}]}

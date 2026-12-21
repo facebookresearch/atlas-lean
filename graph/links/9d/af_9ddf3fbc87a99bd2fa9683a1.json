@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/of-real-exp-mul-of-real-exp.md"}], "id": "af_9ddf3fbc87a99bd2fa9683a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.ofReal_exp_mul_ofReal_exp"}}]}

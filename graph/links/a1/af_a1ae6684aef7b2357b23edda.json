@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/odd-formula/is-square-of-is-square-to-zmod.md"}], "id": "af_a1ae6684aef7b2357b23edda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicInt.isSquare_of_isSquare_toZMod"}}]}

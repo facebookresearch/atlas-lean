@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/the-commutative-monoid-of-finite-projection-clas/mk-eq-mk-iff.md"}], "id": "af_5db829734eed0f5be1095488", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.ProjectionV.mk_eq_mk_iff"}}]}

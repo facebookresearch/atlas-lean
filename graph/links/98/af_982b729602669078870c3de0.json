@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/norm-dirichlet-kernel-zero.md"}], "id": "af_982b729602669078870c3de0", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.norm_dirichletKernel_zero"}}]}

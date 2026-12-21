@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-multi-sconstruction/multi-sconstruction.md"}], "id": "af_11b0bcfda8d531f52caaebfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityMultiSConstruction.multiSConstruction"}}]}

@@ -6,7 +6,7 @@ $$
 e_\chi=\frac{1}{|K|}\sum_{s\in K}\chi(s)^{-1}s\;\in\mathbb{C}[K]\subseteq\mathbb{C}[G].
 $$
 
-Then $\operatorname{Ind}_K^G\mathbb{C}_\chi$ is naturally isomorphic, as a $G$-representation, to the left ideal $\mathbb{C}[G]e_\chi$, with $G$ acting by left multiplication.
+Then $\operatorname{Ind}_K^G\mathbb{C}_\chi$ is isomorphic, as a $G$-representation, to the left ideal $\mathbb{C}[G]e_\chi$, with $G$ acting by left multiplication.
 
 ## Depends on
 

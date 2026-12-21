@@ -4,6 +4,8 @@ For a convex surface, a supporting plane converts a normal direction into global
 
 ## Expansion
 
+- Prove that if a smooth surface $\Sigma \subset \mathbb{R}^3$ has everywhere nonvanishing Gaussian curvature and injective spherical map $\nu \colon \Sigma \to S^2$, then $\iint_\Sigma |K|\, dA = \operatorname{area}(\nu(\Sigma))$ (Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 10D, Corollary 10.7, p. 96).
+
 - Fix a smooth convex boundary and use its outward unit normal. Two distinct points with the same normal have the same supporting-plane equation: both maximise the same linear function over the solid. Their joining segment then lies in the boundary. This proves injectivity of the normal map when the solid is strictly convex; local existence of normals alone would not do so.
 - On a compact smooth convex boundary with $K>0$, every direction is realised because its linear height has a maximum. Strict convexity gives uniqueness, and the nonzero determinant of the differential makes the outward normal a diffeomorphism onto $S^2$. This is a statement about **signed unit vectors** and their multiplicities, not just surjectivity onto unoriented lines.
 - Consequently the integral of $K$ over that compact surface is $4\pi$: the positive area factor of the normal map is integrated over a single covering of the unit sphere. No Euler-characteristic formula for arbitrary closed surfaces is needed for this argument.
@@ -15,7 +17,7 @@ For a convex surface, a supporting plane converts a normal direction into global
 
 - [Convexity from the geometry of the boundary](convex-side.md)
 - [Radial parameters and recession directions](rays-and-graphs.md)
-- [The geometric tangent restriction of the level-set second form](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
+- [The geometric tangent restriction of the level-set second form](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
 - [Area as Riemannian volume in dimension two](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 ## Sources

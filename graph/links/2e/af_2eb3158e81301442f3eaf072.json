@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/kl-div-to-measure-eq-zero-iff.md"}], "id": "af_2eb3158e81301442f3eaf072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.klDiv_toMeasure_eq_zero_iff"}}]}

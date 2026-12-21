@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/stk-length-le.md"}], "id": "af_c7787b6542d2b7ed10cf9509", "object": [{"location": {"declaration": "Cslib.Complexity.Host.stk_length_le"}}]}

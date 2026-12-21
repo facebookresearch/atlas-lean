@@ -20,7 +20,7 @@ IsItGAC on $\mathcal C_2$ asks whether a single global constraint is GAC on its 
 ## Proof depends on
 
 - [Cook–Levin theorem: SAT is NP-complete](../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md): SAT, satisfiability of encoded CNF formulas of any clause width, is NP-hard; used in item 2.
-- [3-COLOR is NP-complete](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-3-coloring/part-09/col3-dec-np-complete.md): graph 3-colourability is NP-hard; used in item 3.
+- [3-COLOR is NP-complete](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-09/col3-dec-np-complete.md): graph 3-colourability is NP-hard; used in item 3.
 
 ## Expansion
 

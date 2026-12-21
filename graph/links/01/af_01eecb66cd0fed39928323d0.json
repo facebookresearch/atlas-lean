@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/path-from-distances-sound.md"}], "id": "af_01eecb66cd0fed39928323d0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.pathFromDistances_sound"}}]}
