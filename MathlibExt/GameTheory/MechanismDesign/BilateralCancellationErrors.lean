@@ -21,11 +21,12 @@ cost are independent uniform observations on the unit square. Delivery occurs if
 cost is at most $u$ and value is at least $l$, with $0≤l≤u≤1$. The first error is
 the probability of delivery when value is below cost. The second is the probability
 of cancellation when value exceeds cost. The two coordinates below are the areas
-of those regions, not the amount of monetary loss within them.
+of those regions, not the amount of monetary loss within them. Definition 4.3.4 of the cited
+book compares available choices. The participation rectangle and the two error criteria are
+specified here.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares available
-choices. The participation rectangle and the two error criteria are specified here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definition 4.3.4,
+p. 83)][karlin2016alive]. -/
 def errors (u l : ℝ) : ℝ × ℝ := ((u - l) ^ 2 / 2, ((1 - u) ^ 2 + l ^ 2) / 2)
 
 /-- **When only the seller should post a cancellation penalty.** Fix a price $p$ in
@@ -36,11 +37,11 @@ $U=\min(p+t,(1+t)/2)$. The unique best cutoffs for avoiding missed gains are
 $U$ and $U-t$. The minimum missed-trade probability is
 $((1-t)²+\max(0,1-2p-t)²)/4$. Thus the buyer's penalty is zero exactly when
 $t≤1-2p$. Above that boundary the optimal cutoffs are independent of the price,
-even though the two penalties still depend on it.
+even though the two penalties still depend on it. Definition 4.3.4 of the cited book concerns
+payoff comparisons. The constrained error frontier and one-sided fee regime are derived here.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, concerns payoff
-comparisons. The constrained error frontier and one-sided fee regime are derived here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definition 4.3.4,
+p. 83)][karlin2016alive]. -/
 theorem frontier (p t : ℝ) (price : p ∈ Set.Icc 0 (1 / 2)) (tol : t ∈ Set.Icc 0 1) :
     let U := fun g : ℝ => min (p + g) ((1 + g) / 2)
     let M := fun g : ℝ => ((1 - g) ^ 2 + (max 0 (1 - 2 * p - g)) ^ 2) / 4
