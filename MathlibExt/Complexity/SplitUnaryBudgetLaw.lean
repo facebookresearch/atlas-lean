@@ -18,9 +18,10 @@ import Mathlib.Tactic
 namespace BudgetSplit
 
 /-- **Mass of one ordered split of a positive unary budget.**
-Write the total length as $j+1$. The possible nonnegative time limits are indexed by
-$0,\ldots,j+1$, and the remaining length is the witness budget. Divide the telescoping
-shell weight by the number of these choices; all splits on a shell have equal probability.
+Write the total length as $n=j+1$. The possible nonnegative time limits are indexed by
+$0,\ldots,n$, and the remaining length is the witness budget. The shell of total length $n$ has
+weight $w_n=1/(n(n+1))$, and each of its $n+1$ splits gets mass $w_n/(n+1)$, which is
+$1/((j+1)(j+2)^2)$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §15.2.2, equation (10), p. 274 and §15.3, p. 278,
@@ -30,9 +31,10 @@ formula to the source. -/
 def mass (j : Nat) : ℚ := 1/(((j:ℚ)+1)*(j+2)*(j+2))
 
 /-- **Cumulative mass through a cutoff has the reciprocal tail.**
-Through total length $N$ the sum over all ordered splits is $1-1/(N+1)$. In particular the
-finite masses increase to one. Paying the entire unadjusted shell weight to each split
-instead gives one harmonic summand per shell, not a probability law on pairs.
+Through total length $N$, the sum of the masses `mass` over all ordered splits is $1-1/(N+1)$.
+If instead each of the $n+1$ splits of the shell of total length $n$ receives the whole
+unadjusted shell weight $w_n=1/(n(n+1))$, the sum through total length $N$ is
+$\sum_{n=1}^N 1/n$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §15.2.2, equation (10), p. 274 and §15.3, p. 278,
@@ -49,9 +51,10 @@ theorem cutoff (N : Nat) :
   · apply Finset.sum_congr rfl; intro j _; simp; field_simp
 
 /-- **Every doubling of the cutoff contributes at least another half unit without splitting.**
-Through total length $2^k-1$, assigning a full shell weight to each of its splits gives
-mass at least $k/2$. Thus even though the weights of the shells alone sum to one, that
-same quantity cannot be the individual weight of each pair. The lower bound includes $k=0$.
+Through total length $2^k-1$, giving each split of the shell of total length $n$ the whole
+unadjusted shell weight $w_n=1/(n(n+1))$ gives total mass at least $k/2$. Thus even though the
+weights of the shells alone sum to one, that same quantity cannot be the individual weight of
+each pair. The lower bound includes $k=0$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §15.2.2, equation (10), p. 274 and §15.3, p. 278,
