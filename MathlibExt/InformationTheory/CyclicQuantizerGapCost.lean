@@ -38,8 +38,8 @@ $c$, we have $cN-Kc^2\le\sum_i D(g_i)$, with equality exactly when $2c\le g_i+1$
 $g_i\le 2c+1$ for every $i$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §24.1.2, pp. 479–481, treats quantization by reconstruction regions, which
-motivates these sums. The closed forms, the bound and the equality window are derived here; no
+of August 16, 2024, §§24.1.2–24.1.3, pp. 479–481, treats quantization by reconstruction regions,
+which motivates these sums. The closed forms, the bound and the equality window are derived here; no
 cycle or codebook is formalized.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem sum_min_range_sub_ge_and_eq_iff {I : Type*} [Fintype I] (g : I → ℕ) (c : ℕ) :
