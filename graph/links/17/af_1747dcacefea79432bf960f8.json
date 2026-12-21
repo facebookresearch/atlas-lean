@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/minkowski-dimension/lower-minkowski-dim.md"}], "id": "af_1747dcacefea79432bf960f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lowerMinkowskiDim"}}]}

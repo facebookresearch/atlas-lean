@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-deontic-logic/standard-deontic-logic-subset-iff.md"}], "id": "af_60d873359a55aeb5d5491402", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.standardDeonticLogic_subset_iff"}}]}

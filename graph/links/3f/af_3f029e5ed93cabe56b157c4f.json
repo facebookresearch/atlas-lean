@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/jac-det-pos.md"}], "id": "af_3f029e5ed93cabe56b157c4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.jacDet_pos"}}]}

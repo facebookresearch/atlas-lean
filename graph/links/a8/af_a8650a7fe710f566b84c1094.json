@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-exists-unique-of-pos-def.md"}], "id": "af_a8650a7fe710f566b84c1094", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_existsUnique_of_posDef"}}]}

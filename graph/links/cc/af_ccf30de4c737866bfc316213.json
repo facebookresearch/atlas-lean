@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/phylogenetic-stochastic-context-free-grammars/solve-count.md"}], "id": "af_ccf30de4c737866bfc316213", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.ADP.TreeGrammar.solve_count"}}]}

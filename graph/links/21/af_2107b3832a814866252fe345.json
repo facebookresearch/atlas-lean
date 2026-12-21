@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/linear-shallow-water-waves/wave-eq-of-deriv-system.md"}], "id": "af_2107b3832a814866252fe345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.wave_eq_of_deriv_system"}}]}

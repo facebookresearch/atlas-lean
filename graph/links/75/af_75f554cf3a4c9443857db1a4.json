@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/age-of-infection-mckendrick-von-foerster-models/monotone-on-rising-profile.md"}], "id": "af_75f554cf3a4c9443857db1a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TimeSinceImmunizationSIR.monotoneOn_risingProfile"}}]}

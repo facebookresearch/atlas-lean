@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/responsive-admissions-as-contracts/congr-choices.md"}], "id": "af_bc4cbcd2e23dce02c4d993da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Admissions.Market.congr_choices"}}]}

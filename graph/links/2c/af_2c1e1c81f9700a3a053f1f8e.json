@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/coalescent-time.md"}], "id": "af_2c1e1c81f9700a3a053f1f8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LocalTreeSelectionHMM.coalescentTime"}}]}

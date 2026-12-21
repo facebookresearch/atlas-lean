@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/num-thompson-states-eq.md"}], "id": "af_9fc52570ad11378eefcd9b1c", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.numThompsonStates_eq"}}]}

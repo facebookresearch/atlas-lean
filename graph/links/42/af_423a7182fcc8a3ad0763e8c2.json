@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/katsuno-mendelzon-update/is-complete-iff-card-le-one.md"}], "id": "af_423a7182fcc8a3ad0763e8c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BeliefRevision.isComplete_iff_card_le_one"}}]}

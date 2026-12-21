@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/mul-tensor-conv-mul.md"}], "id": "af_48f6e27e3fc1972f6b540e26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WithConv.mulTensor_convMul"}}]}

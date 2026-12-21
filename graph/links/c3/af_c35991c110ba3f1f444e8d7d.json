@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/covered-interest-parity/asset-payoff.md"}], "id": "af_c35991c110ba3f1f444e8d7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.CoveredInterestParity.assetPayoff"}}]}

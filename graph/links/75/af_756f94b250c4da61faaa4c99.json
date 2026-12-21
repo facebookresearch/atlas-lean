@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/survival-prob-pos-of-gt-tree-pc.md"}], "id": "af_756f94b250c4da61faaa4c99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.survivalProb_pos_of_gt_treePc"}}]}

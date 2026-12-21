@@ -26,8 +26,8 @@ Statement prerequisites:
 - [Maynard's simplex](../gpy-maynard-sieve/maynard-simplex.md)
 - [Admissible profiles for $M_k$](../gpy-maynard-sieve/is-maynard-profile.md)
 - [Admissible finite sets of integers](../../prime-patterns/hardy-littlewood-prime-tuples-conjecture/is-admissible-finset.md)
-- [Möbius function](../../../arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Möbius function](../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Sources
 

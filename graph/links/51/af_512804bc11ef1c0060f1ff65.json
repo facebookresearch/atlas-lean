@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/le-eigenvalues-add.md"}], "id": "af_512804bc11ef1c0060f1ff65", "object": [{"location": {"declaration": "Matrix.IsHermitian.le_eigenvalues₀_add"}}]}

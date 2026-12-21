@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/rayleigh-form-eq-expansion.md"}], "id": "af_e05121c887ae81d1eadd8568", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.rayleighForm_eq_expansion"}}]}

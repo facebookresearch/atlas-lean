@@ -4,7 +4,7 @@ The kinetic tournament is weakly efficient for affine motion: for $n\geq 2$ the 
 
 **Derived finite bound.** Write $h=\lceil\log_2 n\rceil$. The failure bound is $nh$, and the largest number of root-winner changes is $n-1$. Since $n/(n-1)\leq 2$, the ratio of the two maxima is at most $2h$.
 
-For comparison, the [sorted-list example](kinetic-data-structure-certificates-and-performance-criteria.md) can process $\binom n2$ swap events. A [kinetic heap-ordered tree](kinetic-heap-ordered-trees-process-at-most-the-transitive-closure-size-events.md) has a different event-count analysis, even though it also maintains the maximum.
+For comparison, the [sorted-list example](kinetic-data-structure-certificates-and-performance-criteria.md) can process $\binom n2$ swap events. A [kinetic heap-ordered tree](kinetic-heap-ordered-tree-maximum-event-count.md) has a different event-count analysis, even though it also maintains the maximum.
 
 ## Depends on
 

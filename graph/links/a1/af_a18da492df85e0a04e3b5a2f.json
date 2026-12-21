@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/annihilator-quotient/restrict-scalars-full-of-surjective.md"}], "id": "af_a18da492df85e0a04e3b5a2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictScalars_full_of_surjective"}}]}

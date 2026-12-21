@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/consecutive-power-residues/conjecture-holds.md"}], "id": "af_0a6d45c58e47bc8da824f9a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem436Question1Wanted.conjecture_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/manipulating-an-election/maximin-trial-score-eq-maximin-score.md"}], "id": "af_7aebfdda4a55faa983836283", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.maximinTrialScore_eq_maximinScore"}}]}

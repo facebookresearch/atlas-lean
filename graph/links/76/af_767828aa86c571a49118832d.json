@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-butterflies-time.md"}], "id": "af_767828aa86c571a49118832d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftButterflies_time"}}]}

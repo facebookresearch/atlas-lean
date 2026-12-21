@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/bellman-costs-for-inventory-models/period-cost-of-nonneg.md"}], "id": "af_51be8394c6896e5164668170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.OperationsResearch.Inventory.periodCost_of_nonneg"}}]}

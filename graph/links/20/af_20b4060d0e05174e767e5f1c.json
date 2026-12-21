@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/auction-algorithm-for-assignment/row-potential.md"}], "id": "af_20b4060d0e05174e767e5f1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AssignmentDual.rowPotential"}}]}

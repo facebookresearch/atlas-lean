@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/correctness-of-the-alc-tableau-algorithm.md"}], "id": "af_081d8224f2ba5ee7c216a09f", "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.TableauWanted.tableau_correct"}}]}

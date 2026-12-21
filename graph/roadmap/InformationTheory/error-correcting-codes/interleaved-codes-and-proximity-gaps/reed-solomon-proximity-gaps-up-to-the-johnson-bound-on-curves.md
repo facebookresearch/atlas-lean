@@ -13,12 +13,12 @@ Run a Guruswami-Sudan interpolation with multiplicity $m$ over the field of rati
 ## Depends on
 
 - [Correlated agreement of a tuple of words with a code](correlated-agreement.md)
-- [Reed-Solomon code](../reed-solomon-codes/code.md)
-- [q-ary Johnson radius](../list-decoding/johnson-radius.md)
+- [Reed-Solomon code](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
+- [q-ary Johnson radius](../list-decoding-bounds/list-decoding/johnson-radius.md)
 
 ## Proof depends on
 
-- [Guruswami–Sudan list decoding](../list-decoding/exists-interpolant-dvd.md)
+- [Guruswami–Sudan list decoding](../list-decoding-bounds/list-decoding/exists-interpolant-dvd.md)
 - [Correlated agreement and proximity gap for Reed-Solomon codes on parameterized curves (unique-decoding regime)](reed-solomon-proximity-gap-on-curves-unique-decoding.md)
 
 ## Sources

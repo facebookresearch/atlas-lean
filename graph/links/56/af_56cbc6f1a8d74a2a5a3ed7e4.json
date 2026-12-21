@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/full-prog.md"}], "id": "af_56cbc6f1a8d74a2a5a3ed7e4", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.fullProg"}}]}

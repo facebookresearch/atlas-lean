@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/small-insertion-law.md"}], "id": "af_065e2c737973080e3bbca923", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GenomeSizeLogDrift.smallInsertionLaw"}}]}

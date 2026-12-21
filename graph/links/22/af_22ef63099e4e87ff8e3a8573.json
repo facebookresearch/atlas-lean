@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/inorder-erase.md"}], "id": "af_22ef63099e4e87ff8e3a8573", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.inorder_erase"}}]}

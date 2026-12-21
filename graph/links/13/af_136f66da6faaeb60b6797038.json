@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/to-bimod-tensor-obj-iso.md"}], "id": "af_136f66da6faaeb60b6797038", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.toBimodTensorObjIso"}}]}

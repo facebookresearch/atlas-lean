@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/bondy-chvatal/bondy-chvatal-closure-terminal.md"}], "id": "af_9eb8f1660584b07c4dcc82b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.bondyChvatalClosure_terminal"}}]}

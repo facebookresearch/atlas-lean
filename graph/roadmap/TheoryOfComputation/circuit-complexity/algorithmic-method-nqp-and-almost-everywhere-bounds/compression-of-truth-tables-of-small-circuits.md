@@ -10,7 +10,7 @@ The compression problem for a circuit class $\mathcal{C}$: given the truth table
 
 ## Expansion
 
-Each item extracts structure from the random-restriction proof of the corresponding lower bound and finds the structure greedily. For $\mathsf{AC}^0$, the switching lemma gives a DNF with few terms, and the greedy Set-Cover algorithm over all $3^n$ restriction terms finds a DNF at most $n$ times larger. For formulas, high-probability shrinkage gives a decision tree whose leaves are mostly sublinear-size subformulas; a generalized Set-Cover heuristic for functions of the form $C_1\vee\dots\vee C_\ell\vee C_{\ell+1}$, with small $C_1,\dots,C_\ell$ and $C_{\ell+1}$ accepting few inputs, recovers a small circuit. For read-once branching programs, the nodes at depth $n-k$ split the function into at most $3sn$ pairs of functions on disjoint variable sets. Such compression algorithms are a special kind of [natural property](../../hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md) in the sense of Razborov and Rudich.
+Each item extracts structure from the random-restriction proof of the corresponding lower bound and finds the structure greedily. For $\mathsf{AC}^0$, the switching lemma gives a DNF with few terms, and the greedy Set-Cover algorithm over all $3^n$ restriction terms finds a DNF at most $n$ times larger. For formulas, high-probability shrinkage gives a decision tree whose leaves are mostly sublinear-size subformulas; a generalized Set-Cover heuristic for functions of the form $C_1\vee\dots\vee C_\ell\vee C_{\ell+1}$, with small $C_1,\dots,C_\ell$ and $C_{\ell+1}$ accepting few inputs, recovers a small circuit. For read-once branching programs, the nodes at depth $n-k$ split the function into at most $3sn$ pairs of functions on disjoint variable sets. Such compression algorithms are a special kind of [natural property](../../computational-complexity/hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md) in the sense of Razborov and Rudich.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ Each item extracts structure from the random-restriction proof of the correspond
 
 ## Proof depends on
 
-- [AC0 circuits have DNFs with few terms](../lower-bounds-for-ac0-circuits/ac0-circuits-have-dnfs-with-few-terms.md)
+- [AC0 circuits have DNFs with few terms](../lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/ac0-circuits-have-dnfs-with-few-terms.md)
 - [High-probability shrinkage of formulas under greedy random restrictions](high-probability-shrinkage-under-greedy-restrictions.md)
 
 ## Sources

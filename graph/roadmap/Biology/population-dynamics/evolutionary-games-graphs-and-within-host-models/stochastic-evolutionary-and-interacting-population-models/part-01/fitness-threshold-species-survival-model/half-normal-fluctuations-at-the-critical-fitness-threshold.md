@@ -4,7 +4,7 @@
 
 $$\mathbb{E}I_-<\mathbb{E}I_+,\qquad \mathbb{E}(I^2)<\infty .$$
 
-Let $W_1,W_2$ be independent standard Brownian motions and $\mathrm{Br}_1(f)=W_1(f)-fW_1(1)$ the Brownian bridge of $W_1$. Put $\sigma_2=\sigma(f_cI_+-I_-)$, $\tilde\sigma_1=\sqrt{f_c(1-f_c)\mathbb{E}I_+}$, and let $Y_\infty=\tilde\sigma_1\tilde W_1+\sigma_2W_2$, where $\tilde W_1$ is a standard Brownian motion built from $W_1$ on $[0,f_c]$ and a randomly rotated portion of its increments on $[f_c,1]$ (with $\tilde W_1\equiv0$ if $f_c=0$). Let $\Psi(x)=x(1)-\inf_{0\le t\le1}x(t)$.
+Let $W_1,W_2$ be independent standard Brownian motions and $\mathrm{Br}_1(f)=W_1(f)-fW_1(1)$ the Brownian bridge of $W_1$. Put $\sigma_2=\sigma(f_cI_+-I_-)$, $\tilde\sigma_1=\sqrt{f_c(1-f_c)\mathbb{E}I_+}$, and let $Y_\infty=\tilde\sigma_1\tilde W_1+\sigma_2W_2$, where $\tilde W_1$ is the standard Brownian motion of the source's Lemma 2, built from the increments of $W_1$ on $[0,f_c]$ together with a rotation of its increments on $[f_c,1]$ by an independent uniformly distributed angle (with $\tilde W_1\equiv0$ if $f_c=0$); $W_1$ and $\tilde W_1$ are jointly Gaussian only conditionally on that rotation, and for $f_c>0$ the two coordinates of the limit below are dependent (both involve $W_1$ and $W_2$). Let $\Psi(x)=x(1)-\inf_{0\le t\le1}x(t)$.
 
 **Theorem (functional CLT).** For every $f_0\in(f_c,1]$,
 
@@ -18,7 +18,7 @@ where $\sigma_2^2$ is the variance of the mean-zero variable $f_cI_+-I_-$ (no cr
 
 $$\sqrt n\,\hat\Delta_n(f)\Rightarrow\begin{cases} g(f)\,Z, & f>f_c,\\ g(f_c)\,|Z|, & f=f_c,\end{cases}$$
 
-while $\sqrt n\,\hat\Delta_n\to0$ uniformly on compacts of $[0,f_c)$ in probability. The limit is thus zero below the threshold, half-normal at it, and a continuous Gaussian process above it with a nondegenerate right limit at $f_c$; in particular $(\sqrt n\,\hat\Delta_n)$ is not tight in $D([0,1])$ or $D([f_c,1])$. This differs from the Brownian bridge limit of classical empirical processes, including those with random sample sizes.
+while $\sqrt n\,\hat\Delta_n\to0$ uniformly on compacts of $[0,f_c)$ in probability. The limit is thus zero below the threshold, half-normal at it, and a continuous Gaussian process above it. If $f_c>0$ its right limit at $f_c$ is nondegenerate, $g(f_c)>0$, and in particular $(\sqrt n\,\hat\Delta_n)$ is not tight in $D([0,1])$ or $D([f_c,1])$; if $f_c=0$ nothing is ever removed, $g(f_c)=0$, and the limit is the Brownian bridge $\mathrm{Br}_1/\sqrt{\mathbb EI_+}$ of the classical empirical process. For $f_c>0$ this differs from the Brownian bridge limit of classical empirical processes, including those with random sample sizes.
 
 ## Expansion
 

@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the direction of traversal is part of the data.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the path integral is displayed in terms of its ordinary parameter integral.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the path integral is displayed in terms of its ordinary parameter integral.
 
 ## Proof depends on
 
