@@ -8,7 +8,12 @@ Construct $\tau_n$ by composing a formula of small width with a hardness condens
 
 ## Depends on
 
-- [Supercritical trade-offs in proof complexity](supercritical-tradeoff.md)
+- [Decision Tree Refutation](decision-tree-refutation.md)
+- [Resolution refutation](../../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
+- [Width of a derivation](../../../propositional-logic/resolution-size-and-width/derivation-width.md)
+- [Tree-like resolution derivation](../../../propositional-logic/resolution-size-and-width/resolution-tree.md)
+- [Width of a tree-like derivation](../../../propositional-logic/resolution-size-and-width/proof-width.md)
+- [Size of a tree-like derivation](../../../propositional-logic/resolution-size-and-width/proof-size.md)
 
 ## Proof depends on
 
