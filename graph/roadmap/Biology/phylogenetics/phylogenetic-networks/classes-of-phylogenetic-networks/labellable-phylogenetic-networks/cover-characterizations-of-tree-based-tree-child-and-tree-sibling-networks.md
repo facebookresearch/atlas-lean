@@ -11,6 +11,10 @@
 5. *Normal.* For a cover in labelling order, a *backtrack* for $x \in [m]$ is a sequence of sets $S_1,\dots,S_t$ of $\mathcal C$ such that the label of some set containing $x$ lies in $S_1$ and the label of $S_i$ lies in $S_{i+1}$ for $i < t$ (a path from $x$ towards the root). If $N$ is tree-child, then $N$ is normal (tree-child without shortcuts) iff for every $x \in [m]$ no backtrack for $x$ has a set containing $x$.
 6. *Spinal.* $N$ is *spinal* if it has a spine, a path from a leaf to the root through every non-leaf vertex; this holds iff $\mathcal C$ has exactly $i$ subsets of $[n+i-1]$ for each $i$.
 
+## Proof depends on
+
+- Francis, Marchei and Steel, arXiv:2306.06519, the proof of Theorem 3.6 (not read; unverified): the support trees of a binary tree-based network correspond to independent choices on the fences and crowns of the reduced cover $\mathcal C_1$, $r(f)+1$ on a fence $f$ and $2$ on a crown.
+
 ## Expansion
 
 Each set of the cover is the children of one vertex, and an integer occurring in several sets is a vertex with several parents. Choosing for every reticulation one of its occurrences (deleting the others) yields a partition embedded in the cover, and this partition has as many blocks as the cover exactly when every parent keeps at least one child, which is the condition that the chosen arcs form a spanning tree with the original leaves, i.e. a support tree. A set containing an integer that appears only once is a vertex with a tree child, giving the tree-child condition; in the binary tree-child case each of the $k$ reticulations can independently keep either parent, recovering the count $2^k$ of support trees. Shortcuts (an arc parallel to a directed path) appear in the cover as a backtrack that returns to a set containing the starting element. The source also tests whether the network is a binary orchard network (one that cherry and reticulated-cherry reductions reduce to a single vertex, as in [Orchard networks and cherry picking](../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)) by running these reductions directly on the cover (its Algorithm 4 and Theorem 7.1).
