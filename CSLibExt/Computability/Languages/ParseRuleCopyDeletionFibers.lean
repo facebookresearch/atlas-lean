@@ -52,11 +52,10 @@ def rules {R : Type*} : Tree R → List R
   | .leaf r => [r] | .fork r l h => r::(rules l++rules h)
 
 /-- **Forgetting rule identities has a product fiber with an exact one-copy deletion loss.**
-For any distinguished rule the lost count is the product from other occurrences times
-the difference of two powers at the distinguished occurrence count. If that rule is
-absent or its supply is already zero, deletion does nothing. On a finite collection of
-skeletons, the decorated count equals the number of supported skeletons exactly when
-every occurrence in each supported skeleton has one available identity.
+For any distinguished rule the lost count is the product from other occurrences times the difference
+of two powers at the distinguished occurrence count. On a finite collection of skeletons, the
+decorated count equals the number of supported skeletons exactly when every occurrence in each
+supported skeleton has one available identity.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, binary productions, p. 15,
