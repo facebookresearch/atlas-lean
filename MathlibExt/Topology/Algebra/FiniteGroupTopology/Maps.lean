@@ -50,8 +50,9 @@ isomorphism between their Hausdorff quotient groups.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+-/
 theorem hom_iff [Finite G] (T : GroupTopology G) (S : GroupTopology H) (f : G →* H) :
     Continuous[T.1, S.1] f ↔ (kernel T).val ≤ (kernel S).val.comap f :=
   label_hom_iff T (finite_labels T) S f
@@ -73,8 +74,9 @@ separation kernel. On a fixed group, this tests the automorphism orbit, not equa
 
 Source: Derived here from the correspondence posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+-/
 theorem group_iso_iff [Finite G] [Finite H] (T : GroupTopology G) (S : GroupTopology H) :
     (letI := T.1; letI := S.1; Nonempty (G ≃ₜ* H)) ↔
     ∃ e : G ≃* H, (kernel T).val.map e.toMonoidHom = (kernel S).val := by

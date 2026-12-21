@@ -64,8 +64,9 @@ both open and closed and form a basis, with no finiteness assumption in this dir
 
 Source: The finite-group correspondence and its coset basis are posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. The pullback for arbitrary groups is derived here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+The pullback for arbitrary groups is derived here. -/
 theorem coset_basis (N : Normals G) : letI := (partition N).1
     IsTopologicalBasis (range (cell N.val)) ∧ ∀ x, IsClopen (cell N.val x) := by
   let _ := (partition N).1

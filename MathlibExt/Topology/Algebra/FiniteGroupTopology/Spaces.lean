@@ -62,8 +62,9 @@ preserve either the group identity or multiplication.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+-/
 theorem space_iso_iff [Finite G] [Finite H] (N : Normals G) (M : Normals H) :
     (letI := (partition N).1; letI := (partition M).1; Nonempty (G ≃ₜ H)) ↔
     Nat.card (G ⧸ N.val) = Nat.card (H ⧸ M.val) ∧ Nat.card N.val = Nat.card M.val := by

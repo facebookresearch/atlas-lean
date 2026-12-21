@@ -47,8 +47,9 @@ so even an identity-preserving homeomorphism need not preserve the group law.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+-/
 theorem marked_shuffle :
     (∃ e : @Homeomorph G G (partition squareKernel).1 (partition shortKernel).1,
       ∀ x, e x = shuffle x) ∧

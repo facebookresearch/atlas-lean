@@ -82,8 +82,9 @@ condition is equivalent to discreteness of the Hausdorff quotient, not of the or
 
 Source: Derived here to delimit the finite-group correspondence posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+-/
 theorem boundary_iff (T : GroupTopology G) : partition (kernel T) = T ↔
     IsOpen[T.1] (kernel T).val := by
   constructor
@@ -104,8 +105,9 @@ kernel.
 
 Source: The finite-group correspondence is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. The marked formulation uses the separation homomorphism. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+The marked formulation uses the separation homomorphism. -/
 theorem recover [Finite G] (T : GroupTopology G) : partition (kernel T) = T := by
   exact (boundary_iff T).mpr ((labels_iff_open T).mp (finite_labels T))
 

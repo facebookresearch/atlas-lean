@@ -36,8 +36,9 @@ topologies on the fixed group, without identifying topologies related by an auto
 
 Source: The correspondence is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. The order isomorphism is derived here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+The order isomorphism is derived here. -/
 def order_chart [Finite G] : GroupTopology G ≃o Normals G where
   toFun := kernel
   invFun := partition
@@ -59,8 +60,9 @@ coset of each element to its canonical separation class.
 
 Source: Derived here from the correspondence posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+-/
 def hausdorff_chart [TopologicalSpace G] [IsTopologicalGroup G] :
     (G ⧸ (SeparationQuotient.mkMonoidHom : G →* SeparationQuotient G).ker) ≃ₜ*
       SeparationQuotient G := by

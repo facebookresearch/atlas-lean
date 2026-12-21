@@ -58,8 +58,9 @@ $C_2\times C_2$; projection to the first coordinate identifies the second with $
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. The exercise does not prescribe this example. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+The exercise does not prescribe this example. -/
 theorem two_quotients :
     (∃ e : G ⧸ squareKernel.val ≃* C₂ × C₂, ∀ x, e (QuotientGroup.mk x) = parity x) ∧
     (∃ e : G ⧸ shortKernel.val ≃* C₄, ∀ x, e (QuotientGroup.mk x) = x.1) :=
@@ -97,8 +98,9 @@ group automorphism is a homeomorphism from the first topology to the second.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§27, Problem 27.18x, printed p. 149. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
+-/
 theorem eight_distinction :
     Nonempty (@Homeomorph G G (partition squareKernel).1 (partition shortKernel).1) ∧
     IsEmpty (@ContinuousMulEquiv G (partition squareKernel).1 G (partition shortKernel).1 _ _) := by
