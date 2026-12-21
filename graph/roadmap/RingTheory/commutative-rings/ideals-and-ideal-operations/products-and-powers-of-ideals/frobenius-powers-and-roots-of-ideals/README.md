@@ -27,6 +27,9 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [Least critical exponents in height one](least-critical-exponents-in-height-one/README.md)
 - [Frobenius roots commute with localization](localization.md)
 - [Frobenius roots commute with completion of a local ring](completion.md)
+- [Frobenius powers commute with localization](bracket-power-localization.md) — extend the ideal before or after taking its bracket power.
+- [Frobenius powers of colons by an element](bracket-power-element-colon.md) — flat Frobenius carries a colon by an element to a colon by its corresponding power.
+- [Frobenius powers preserve saturation at a multiplicative set](bracket-power-saturation.md) — a saturated ideal stays saturated after taking a bracket power.
 
 ## F-pure thresholds
 
