@@ -18,3 +18,4 @@
 - [Minimum-modulus theorem at a local minimum](minimum-modulus-at-a-local-minimum.md)
 - [Order of vanishing as a local factorisation](analytic-order-eq-nat-cast.md)
 - [Order of a meromorphic function as a local factorisation](meromorphic-order-eq-int-iff.md)
+- [Equal meromorphic orders and holomorphic extension of a quotient](equal-orders-and-holomorphic-extension-of-a-quotient.md)
