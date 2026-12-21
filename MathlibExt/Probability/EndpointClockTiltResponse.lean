@@ -26,9 +26,8 @@ open Finset
 variable {I : Type*} [Fintype I]
 
 /-- **Mean duration at a reweighted endpoint.** Give each of finitely many terminal
-histories a nonnegative mass and a natural duration. Histories outside the endpoint of
-interest have mass zero. The conditional mean at clock factor $t$ weights each retained
-history by $t$ to the power of its duration. It is used only at positive total mass.
+histories a mass and a natural duration. The conditional mean at clock factor $t$ weights each
+retained history by $t$ to the power of its duration.
 
 Source: defined here. -/
 noncomputable def duration (p : I → ℝ) (n : I → ℕ) (t : ℝ) :=
