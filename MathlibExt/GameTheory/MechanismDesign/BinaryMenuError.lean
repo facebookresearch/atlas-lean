@@ -20,6 +20,9 @@ namespace MathlibExt.GameTheory.BinaryMenuError
 let $v_i$ be type $i$'s utility for true minus false, before payments, and let $f_i$ say which
 outcome the mechanism gives that report. Subtracting a type's false-outcome value changes no
 deviation gain. The transfer $p_j$ may depend on the reported type and the tolerance is $ε$.
+The rule is compatible when for every type $i$ and every report $j$, including $j=i$, the
+value for $i$ of the outcome assigned to $j$ (namely $v_i$ if $f_j$ is true and $0$ otherwise)
+minus $p_j$ is at most the truthful net utility of $i$ plus $ε$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 16.4, pp. 297–298, asks for the exact
@@ -30,7 +33,8 @@ def Compatible {I : Type*} (v : I → ℝ) (f : I → Bool) (p : I → ℝ) (ε 
 /-- **All approximately truthful two-price menus.** Suppose both outcomes occur. Among reports
 assigned false the largest value difference is $L$; among those assigned true the smallest
 is $H$, with both extrema witnessed. Normalizing the false price to zero, a true price $z$
-tolerates every misreport to accuracy $ε$ exactly when $ε≥0$ and $L-ε≤z≤H+ε$. The normalization
+meets the compatibility condition for every type and every report, including the truthful
+one, exactly when $ε≥0$ and $L-ε≤z≤H+ε$; the truthful report gives $ε≥0$. The normalization
 is harmless because common price offsets cancel.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
@@ -48,11 +52,12 @@ theorem price_interval {I : Type*} (v : I → ℝ) (f : I → Bool) (l h : I)
     cases hi : f i <;> cases hj : f j <;> simp only [hi, hj, Bool.false_eq_true,↓reduceIte] <;>
       first | linarith [low i hi] | linarith [high i hi]
 
-/-- **Least possible error, even with report-dependent transfers.** Under the same attained
-extrema for the two nonempty outcome classes, the minimum of the uniform deviation bound
-over all real payment functions is $\max(0,(L-H)/2)$. A menu with price difference $(L+H)/2$
-achieves it. Two opposite deviations give the lower bound without assuming equal payments
-within an outcome class. At positive overlap the optimal two-price spread is unique.
+/-- **Least possible error, even with report-dependent transfers.** Suppose both outcomes occur,
+let $L$ be the attained maximum of $v$ over reports assigned false and $H$ the attained minimum
+over reports assigned true. The minimum of the uniform deviation bound over all real payment
+functions is $\max(0,(L-H)/2)$. A menu with price difference $(L+H)/2$ achieves it. The truthful
+report gives $ε\ge0$, and two opposite deviations give $ε\ge(L-H)/2$, without assuming equal
+payments within an outcome class. At positive overlap the optimal two-price spread is unique.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 16.4, pp. 297–298, asks for the exact
