@@ -2,6 +2,8 @@
 
 - [Logarithmic lower bound for `arsinh`](log-two-mul-le-arsinh.md)
 - [Logarithmic upper bound for `arsinh`](arsinh-le-log-two-mul-add-one.md)
+- [Hyperbolic sine of the inverse hyperbolic cosine](hyperbolic-sine-of-the-inverse-hyperbolic-cosine.md)
+- [Integral of the inverse hyperbolic cosine at a linear onset](integral-of-arcosh-at-a-linear-onset.md)
 - [Derivative of the hyperbolic tangent](has-deriv-at-tanh.md)
 - [The hyperbolic tangent is smooth](cont-diff-tanh.md)
 - [The hyperbolic tangent is nonnegative on `(0, ∞)`](tanh-nonneg.md)
