@@ -49,4 +49,4 @@ version of the disintegration.
 ## Sources
 
 - M. Beiglböck, M. Goldstern, G. Maresch and W. Schachermayer, [*Optimal and Better Transport Plans*](https://arxiv.org/pdf/0802.0646v2), Journal of Functional Analysis 256 (2009), 1907–1927, Definition 1.1 and Theorem 1(a), p. 2 of arXiv:0802.0646v2; proof in §2, pp. 11–13.
-- M. Beiglböck and N. Juillet, [*On a problem of optimal transport under marginal martingale constraints*](https://arxiv.org/pdf/1208.1509v2), The Annals of Probability 44 (2016), 42–106, §1.1, problem (1), pp. 1–2, and §7.2, Theorem 7.2, p. 40 of the arXiv:1208.1509v2 reprint (not read; unverified).
+- M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal martingale constraints*, The Annals of Probability 44 (2016), 42–106, §1.1, problem (1), pp. 1–2, and §7.2, Theorem 7.2, p. 40 of the arXiv:1208.1509v2 reprint (not read; unverified).
