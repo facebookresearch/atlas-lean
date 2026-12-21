@@ -13,8 +13,8 @@ In particular, $A$ lies in the norm closure of the unitary orbit $\{UBU^*:U\ \ma
 
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a complex Hilbert space.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): $H$ is assumed separable.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the norm here is the operator norm. Compactness means that the image of the unit ball has compact closure.
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md): self-adjointness means $T=T^*$, and $UBU^*$ uses the adjoint of $U$. A unitary $U$ is a surjective linear isometry of $H$, with $U^{-1}=U^*$.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the norm here is the operator norm. Compactness means that the image of the unit ball has compact closure.
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): self-adjointness means $T=T^*$, and $UBU^*$ uses the adjoint of $U$. A unitary $U$ is a surjective linear isometry of $H$, with $U^{-1}=U^*$.
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](spectral-theorem-range-decomposition.md): the eigenspaces and the kernel of a compact self-adjoint operator.
 
 ## Proof depends on
@@ -36,7 +36,7 @@ A good expansion links:
 - [Maximum principle for compact self-adjoint operators](exists-nonzero-eigenvalue-enumeration.md)
 - [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md)
 - [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md)
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+- [Compact operators as a closed star ideal](../../compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md)
 
 ## Sources
 
