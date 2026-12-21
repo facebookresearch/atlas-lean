@@ -33,6 +33,7 @@ be followed, or a source is not exhausted, there is no cost because the schedule
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 25, p. 15, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise defines shuffles only; it does not define a switch count or its minimization.
 This attaches a switch count to each legal shuffle witness. -/
 def check {A : Type*} [DecidableEq A] (prev : Option Bool) (q : List A × List A) :
     List A → List Bool → Option Nat
@@ -51,6 +52,7 @@ cost is least.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 25, p. 15, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The exercise defines shuffles only; it does not define a switch count or its minimization.
 This refines membership in a shuffle to optimization over its source choices. -/
 @[no_expose] def best {A : Type*} [DecidableEq A] (prev : Option Bool) (q : List A × List A) :
     List A → Option (Nat × List Bool)
