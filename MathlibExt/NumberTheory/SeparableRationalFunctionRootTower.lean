@@ -153,10 +153,10 @@ private lemma dimension (n : ℕ) : finrank (S p) (lvl p n) = p ^ n := by
       show p ^ m * (p ^ k * p) = p ^ n by rw [hk, pow_succ, pow_add, mul_assoc]]
   change finrank (S p) (S p)⟮z⟯ = _; rw [adjoin.finrank ix, deg, mn]
 
-/-- **Successive purely inseparable layers above a separably closed function field.**
-Over the separable closure of the rational function field in one variable over the prime field,
-adjoining the unique $p^n$-th root of the variable gives exactly the elements whose $p^n$-th
-powers are separable. The degrees are $p^n$ and the strictly increasing layers exhaust the
+/-- **Successive purely inseparable layers above the separable closure of $\mathbb F_p(t)$.**
+Over the separable closure of the rational function field in one variable over $\mathbb F_p$, for a
+prime $p$, adjoining the unique $p^n$-th root of the variable gives exactly the elements whose
+$p^n$-th powers are separable. The degrees are $p^n$ and the strictly increasing layers exhaust the
 algebraic closure, although the variable has no $p$-th root in the separable closure itself.
 
 Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10, Proposition 6.5 and the separable-closure discussion, pp. 88–91. The explicit rational function tower and its degrees are derived here from the general separability statements.
