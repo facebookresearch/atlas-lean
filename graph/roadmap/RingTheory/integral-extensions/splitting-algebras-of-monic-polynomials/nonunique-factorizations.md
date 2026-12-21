@@ -10,7 +10,7 @@ The second pair of factors is not a reordering of $(T,T)$. This nonuniqueness of
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 
 ## Proof depends on
 

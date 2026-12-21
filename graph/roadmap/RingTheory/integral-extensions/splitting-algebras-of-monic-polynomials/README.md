@@ -6,7 +6,9 @@ A monic polynomial over a commutative ring need not split over that ring. Its sp
 
 - [The coefficient presentation of the splitting algebra](presentation.md)
 - [The universal roots give a complete factorization](universal-factorization.md)
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [A complete ordered factorization over an algebra](complete-ordered-factorization.md)
+- [Evaluation at a complete ordered factorization kills the coefficient ideal](evaluation-kills-the-coefficient-ideal.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [Complete factorizations over a ring need not be unique](nonunique-factorizations.md)
 - [Uniqueness with the universal roots fixed in order](uniqueness.md)
 - [Reordering the universal roots gives algebra automorphisms](permuting-universal-roots.md)
@@ -20,6 +22,15 @@ A monic polynomial over a commutative ring need not split over that ring. Its sp
 ## Changing coefficients
 
 - [Splitting algebras commute with extending the coefficient ring](change-of-scalars.md)
+
+## Evaluation and quotient maps
+
+- [Evaluation sends each variable to its assigned value](evaluation-on-a-variable.md)
+- [A polynomial algebra map is evaluation at the images of the variables](recover-evaluation-from-variable-images.md)
+- [Evaluation of an elementary symmetric polynomial](evaluation-of-elementary-symmetric-polynomials.md)
+- [Testing containment on generators of a left ideal](testing-containment-on-ideal-generators.md)
+- [The induced algebra map recovers the original map on representatives](algebra-lift-through-a-quotient.md)
+- [Algebra maps out of a quotient are determined on representatives](algebra-maps-agree-on-representatives.md)
 
 ## Related results
 

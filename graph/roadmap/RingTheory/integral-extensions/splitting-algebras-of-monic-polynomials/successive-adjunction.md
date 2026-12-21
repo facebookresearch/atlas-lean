@@ -9,14 +9,14 @@ In $A_{i-1}[T]$, divide the image of $f_i(T)$ by $T-u_i$ to obtain the residual 
 ## Depends on
 
 - [The coefficient presentation of the splitting algebra](presentation.md)
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [Uniqueness with the universal roots fixed in order](uniqueness.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 

@@ -4,12 +4,12 @@ Let $A$ be a commutative ring with identity and $f\in A[T]$ a monic polynomial o
 
 ## Depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [The universal roots give a complete factorization](universal-factorization.md)
 
 ## Proof depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 
 ## Expansion
 
