@@ -18,11 +18,12 @@ open Finset MathlibExt.InformationTheory
 open scoped BigOperators
 
 /-- **A unital Walsh level multiplier is positive exactly when its sphere masses are nonnegative.**
-On the $n$-cube write $K_j(k)$ for the unnormalized binary Krawtchouk values. A real level
-multiplier $a_j$ with $a_0=1$ gives a constant-preserving positive operator precisely when
-all $c_k=2^{-n}\sum_j a_j K_j(k)$ are nonnegative. Its transition probability to a specific
-site at distance $k$ is $c_k$. Thus its unique mixing weight for the uniform distance-$k$
-sphere is $\binom nk c_k$.
+On the $n$-cube write $K_j(k)$ for the unnormalized binary Krawtchouk values. For a real level
+multiplier $a_j$ with $a_0=1$, put $c_k=2^{-n}\sum_j a_j K_j(k)$. The operator sends $f$ to
+$\sum_k c_k$ times the sum of $f$ over the radius-$k$ sphere, the $c_k$ are the unique such
+coefficients, $\sum_k\binom nk c_k=1$, and the operator preserves constants. It is positive
+precisely when all $c_k$ are nonnegative; then its transition probability to a specific site at
+distance $k$ is $c_k$, and its probability of moving to distance $k$ is $\binom nk c_k$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.28, p. 137, asks about the character sums on a fixed level
