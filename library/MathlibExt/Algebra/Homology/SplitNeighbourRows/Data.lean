@@ -63,7 +63,7 @@ structure NeighbourSplitRows (K : HomologicalComplex C c) where
   /-- A native splitting of the actual term row. -/
   termSplitting : ∀ i, (ShortComplex.mk (z i) (q i) (zq i)).Splitting
   /-- An actual shape edge identifies its outgoing and incoming boundary objects. -/
-  edgeIso : ∀ i j, c.Rel i j → D i ≅ B j
+  edgeIso : ∀ i j, c.Rel i j → CategoryTheory.Iso (D i) (B j)
   /-- The original differential factors through the two boundary maps on each edge. -/
   differential : ∀ i j (h : c.Rel i j),
     K.d i j = q i ≫ (edgeIso i j h).hom ≫ b j ≫ z j
@@ -120,7 +120,9 @@ lemma incomingProjector_zero_of_missing (i : ι) (h : ¬ c.Rel (c.prev i) i) :
 /-- The outgoing projector vanishes at a missing successor. -/
 lemma outgoingProjector_zero_of_missing (i : ι) (h : ¬ c.Rel i (c.next i)) :
     R.outgoingProjector i = 0 := by
-  rw [outgoingProjector, R.outgoing_zero_of_missing i h, zero_comp]
+  change R.q i ≫ (R.termSplitting i).s = 0
+  exact (congrArg (fun q : K.X i ⟶ R.D i => q ≫ (R.termSplitting i).s)
+    (R.outgoing_zero_of_missing i h)).trans (zero_comp _)
 
 /-- The existing two-row splitting identity decomposes the original term into three projectors. -/
 lemma projector_decomposition (i : ι) :
