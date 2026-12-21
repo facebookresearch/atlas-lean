@@ -39,6 +39,9 @@ Decompose the proof (Bridson–Haefliger, Chapter II.7) into:
 - [When a geodesic triangle is flat](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/when-a-comparison-triangle-is-flat.md)
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](cat-0-comparison-and-metric-convexity.md)
 - [Displacement function and axes of an isometry](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
+- [Isometries of extended pseudometric spaces are continuous](../../../../Topology/metric-spaces/isometries-of-extended-pseudometric-spaces/continuity-of-isometries.md)
+- [The set where two continuous maps into a Hausdorff space agree is closed](../../../../Topology/general-topology/hausdorff-separation/hausdorff-agreement-set-closed.md)
+- [An arbitrary intersection of closed sets is closed](../../../../Topology/topological-spaces/open-and-closed-sets/closed-intersection-of-an-indexed-family.md)
 
 ## Sources
 
