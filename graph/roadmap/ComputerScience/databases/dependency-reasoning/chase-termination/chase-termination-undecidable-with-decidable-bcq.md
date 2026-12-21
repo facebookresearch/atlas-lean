@@ -16,19 +16,28 @@ The class consists of one rule set $\mathcal{R}_{\mathcal{M}}$ for each three-co
 
 ## Depends on
 
+
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
 - [Treewidth of a conjunctive query](../../conjunctive-queries-and-join-processing/tractable-conjunctive-queries/treewidth-of-a-conjunctive-query.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Three-counter machines with a time counter](three-counter-machine.md)
+- [Existential rules for the three-counter simulation](three-counter-chase-rules.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [The successor chain from a single End fact](end-seed-chase-chain.md)
 
 ## Expansion
 
-A three-counter machine is a two-counter machine with an extra counter that increases at every step, and its halting problem is undecidable. Following Gogacz and Marcinkowski, configurations are coded by natural numbers through prime factorizations, so that one step multiplies the code by a fixed fraction depending on the code modulo a fixed number. The rule set builds a chain of elements linked by a successor predicate and ending in a "well of positivity" $w$; each element simulates $\mathcal{M}$ from its own point of view with Datalog rules, and the single existential rule lets an element create a predecessor only when its simulation reaches $w$. The chain is infinite exactly when $\mathcal{M}$ never halts. A predicate $\mathsf{S}_0$ without a self-loop at $w$ blocks the homomorphisms that would let the restricted and equivalent chases stop early, and a flooding mechanism connects every element whose simulation reaches $w$ to all its successors. Termination when $\mathcal{M}$ halts goes through the critical instance; non-termination gives an infinite clique in the graph of one binary predicate, which excludes bts. A good expansion links pages for: termination of the oblivious chase on the critical instance implies termination on all instances (Marnette); the equivalent and core chases halt exactly when a finite universal model exists; the inclusions among the classes $\mathrm{CT}^{\mathbb{X}}_{Q}$ (Proposition 8 of the copy read); and an infinite clique in the graph of a binary predicate in a chase result rules out bts (Proposition 9, after Calì, Gottlob and Kifer).
+The linked definitions specify the three-counter machine, its prime-exponent coding, and the simulation rule set. The arithmetic reduction still needs undecidability of three-counter halting, the construction of the residue-indexed rational multipliers, and the equivalence between halting and boundedness of the encoded orbit.
+
+The rule set specifies the Datalog rules for each element's local simulation, the sole existential rule for creating a predecessor when the simulation reaches $w$, and the two flooding rules. Lemma 12 identifies the finite $S_0$-chain ending at $w$ and excludes an $S_0$ self-loop there. The remaining arguments must establish correctness of the local simulation, prove that the chain grows without bound exactly when the machine does not halt, and use the directed $S_0$-chain to rule out homomorphisms that would let the restricted or equivalent chase stop early. They must also show how predecessor creation floods the receiving element and connects it to its successors, and how nonhalting yields an infinite clique in the $R_0$-graph (Lemma 18).
+
+The halting direction still needs the comparison with the critical instance, which contains every schema fact over one constant, and Marnette's implication from oblivious termination on that instance to oblivious termination on every instance. Other remaining prerequisites are the equivalence between termination of the equivalent or core chase on a knowledge base and existence of a finite universal model, the equalities and strict inclusions among the classes $\mathrm{CT}^{\mathbb X}_{Q}$ (Proposition 8), and the criterion that an infinite clique in the graph of a binary predicate in a derivation result excludes bts membership (Proposition 9). The BCQ-entailment part uses the separate bounded-depth argument of §5.
 
 ## Sources
 
