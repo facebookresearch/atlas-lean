@@ -6,6 +6,9 @@ For a finite family, $v$ is subharmonic. For an infinite family, $v$ is subharmo
 
 ## Depends on
 
+- [Extended-real subharmonicity by comparison on closed discs](../uniqueness-and-growth-of-harmonic-functions/upper-circle-means-and-removal-on-the-zero-set/harmonic-majorants-on-closed-discs.md)
+- [Indexed supremum of the values $u_\alpha(z)$ at a fixed point $z$](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/indexed-suprema-from-set-suprema/indexed-suprema-from-set-suprema.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): suprema in $[-\infty,+\infty]$, with $\sup\varnothing=-\infty$.
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): subharmonicity here means upper semicontinuity and comparison on each closed disc contained in the open set.
 - [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): in the comparison test, a real function harmonic inside the disc and continuous on its closure that majorizes the boundary values must majorize the interior values.
 
@@ -13,10 +16,12 @@ For a finite family, $v$ is subharmonic. For an infinite family, $v$ is subharmo
 
 - [Topological space](../../../Topology/topological-spaces/topological-space.md): for a finite family the strict sublevel set of the supremum is the intersection of the corresponding strict sublevel sets, hence open.
 - [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): let $M_r(w)$ denote the normalized upper Darboux mean of $w$ on a circle about $p$ whose closed disc lies in $U$. For each index, $u_\alpha(p)\le M_r(u_\alpha)\le M_r(v)$ by subharmonicity and monotonicity. Taking the supremum only on the left gives $v(p)\le M_r(v)$; the extended-real sub-mean criterion then gives subharmonicity. The mean may be $-\infty$.
+- [Upper Darboux integral for bounded-above interval data](../uniqueness-and-growth-of-harmonic-functions/upper-circle-means-and-removal-on-the-zero-set/upper-darboux-integral.md): the integral in the normalized circle mean $M_r$.
+- [Extended-real circle sub-mean characterization](../uniqueness-and-growth-of-harmonic-functions/upper-circle-means-and-removal-on-the-zero-set/local-circle-submean-test.md): subharmonicity of an upper semicontinuous function from local circle sub-means.
 
 ## Expansion
 
-Attach the extended-real circle sub-mean characterization used in Lebl, §7.4.1, Theorem 7.4.3, p. 189, in the proof of Proposition 7.4.7, p. 192.
+Monotonicity of the normalized upper Darboux circle mean for bounded-above functions with values in $[-\infty,\infty)$, including the case of a mean equal to $-\infty$.
 
 ## Related topics
 
