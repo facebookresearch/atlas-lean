@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-complexes/branch-complex.md"}], "id": "af_24b30d871c5d46dbfdc38c80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HurwitzBranchComplexes.branchComplex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/tight-opt-welfare-eq-mul.md"}], "id": "af_11d5ee4b6d319574c27e34dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.tight_optWelfare_eq_mul"}}]}

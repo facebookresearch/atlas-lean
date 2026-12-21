@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/adiabatic-invariant-has-deriv-at.md"}], "id": "af_9b00ccdcd5fe2da74c6a8c83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.adiabatic_invariant_hasDerivAt"}}]}

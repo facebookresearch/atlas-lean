@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/sheaf-glued-iso-inv.md"}], "id": "af_fa2d9a1178945541bd359f17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.ι_sheafGluedIso_inv"}}]}

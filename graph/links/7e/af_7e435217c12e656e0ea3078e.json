@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/halts-from-iff-normalizable.md"}], "id": "af_7e435217c12e656e0ea3078e", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.haltsFrom_iff_normalizable"}}]}

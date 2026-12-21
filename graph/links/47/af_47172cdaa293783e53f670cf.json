@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/filter-inc-card.md"}], "id": "af_47172cdaa293783e53f670cf", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.filter_inc_card"}}]}

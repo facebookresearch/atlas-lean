@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/tangent-spaces-multiplicities-and-jets/jet-arc-functors/arc-functor.md"}], "id": "af_cfb2c9a9db9880d248215286", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.JetArcFunctors.arcFunctor"}}]}

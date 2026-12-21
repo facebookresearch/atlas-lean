@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/default-threshold-bounds.md"}], "id": "af_3eb08b844ee6caf009b1d577", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.VariantLogOdds.default_threshold_bounds"}}]}

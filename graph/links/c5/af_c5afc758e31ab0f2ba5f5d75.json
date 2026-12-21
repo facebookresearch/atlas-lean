@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/knuth-morris-pratt-algorithm/step.md"}], "id": "af_c5afc758e31ab0f2ba5f5d75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Array.PrefixTable.step"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-resolution/degreewise-finite-projective-resolution.md"}], "id": "af_39a3719178de792ec2b55d81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.degreewiseFiniteProjectiveResolution"}}]}

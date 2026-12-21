@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/extensions-of-discrete-valuation-rings/sum-ramification-idx-mul-inertia-deg-eq.md"}], "id": "af_e11d525495781d2698e8af34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIntegralClosure.sum_ramificationIdx_mul_inertiaDeg_eq_finrank"}}]}

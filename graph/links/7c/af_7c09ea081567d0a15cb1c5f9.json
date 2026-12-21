@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/expect-bool-noise-op-pow-four-le.md"}], "id": "af_7c09ea081567d0a15cb1c5f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.expect_boolNoiseOp_pow_four_le"}}]}

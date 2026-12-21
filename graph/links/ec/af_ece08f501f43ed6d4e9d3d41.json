@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/holds-2.md"}], "id": "af_ece08f501f43ed6d4e9d3d41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MetricExistsForall.Sentence.Holds"}}]}

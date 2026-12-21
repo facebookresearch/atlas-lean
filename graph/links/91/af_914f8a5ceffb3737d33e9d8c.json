@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/primrec-to-coded-cfg-init-cfg.md"}], "id": "af_914f8a5ceffb3737d33e9d8c", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.primrec_toCodedCfg_initCfg"}}]}

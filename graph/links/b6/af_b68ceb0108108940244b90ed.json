@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/knuth-bendix-terms/occurrence-count.md"}], "id": "af_b68ceb0108108940244b90ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.KnuthBendixOrderingWanted.occurrenceCount"}}]}

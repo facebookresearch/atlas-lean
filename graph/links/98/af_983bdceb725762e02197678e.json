@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/compatible-scalar-restriction/compatible-restrict-scalars-equiv-symm-a.md"}], "id": "af_983bdceb725762e02197678e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.compatibleRestrictScalarsEquiv_symm_apply"}}]}

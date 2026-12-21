@@ -17,4 +17,4 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, trace calculation preceding Theorem 5.22.1, p. 132. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, trace calculation preceding Theorem 5.22.1, p. 132.

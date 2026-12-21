@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/lattices-of-ancestral-configurations/root-config.md"}], "id": "af_74ef1989f2735d591da459e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.AncestralConfiguration.rootConfig"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-01/lookup-var.md"}], "id": "af_079d62880be8155a1f4179eb", "object": [{"location": {"declaration": "Cslib.CookLevin.lookupVar"}}]}

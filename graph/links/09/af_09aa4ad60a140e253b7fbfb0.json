@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/variant-calling-and-interpretation/genotype-likelihoods-from-sequencing-data/em-step.md"}], "id": "af_09aa4ad60a140e253b7fbfb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SiteAlleleFrequencyWanted.emStep"}}]}

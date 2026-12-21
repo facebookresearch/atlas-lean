@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/hasse-bound-of-is-char-ne-two-nf.md"}], "id": "af_7847f2f9010fbcde62d7bbd1", "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllipticCurve.ManinTwist.hasse_bound_of_isCharNeTwoNF"}}]}

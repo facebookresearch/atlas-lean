@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/empirical-risk-minimization/exists-is-ermlearner-of-finite.md"}], "id": "af_d703011f5336dfcde41255d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.exists_isERMLearner_of_finite"}}]}

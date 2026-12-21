@@ -11,9 +11,9 @@ $O$ at infinity, and let $\bar K$ be an algebraic closure of $K$.
 1. $E$, with the chord-and-tangent group law, is an
    [abelian variety](../abelian-varieties/abelian-schemes/abelian-scheme.md) of dimension $1$ over $K$ with zero $O$.
 2. The line bundle $L = \mathcal{O}_E((O))$ of the $K$-rational divisor $(O)$ is ample, and the homomorphism
-   $\varphi_L \colon E \to E^\vee$ to the [dual abelian variety](../abelian-varieties/dual-abelian-variety.md),
+   $\varphi_L \colon E \to E^\vee$ to the [dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md),
    $P \mapsto t_P^* L \otimes L^{-1}$, is an isomorphism of abelian varieties over $K$: a principal
-   [polarization](../abelian-varieties/polarization.md) of $E$, coming from a line bundle on $E$ over $K$. On points,
+   [polarization](../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md) of $E$, coming from a line bundle on $E$ over $K$. On points,
    since $t_P^* \mathcal{O}_E((O)) = \mathcal{O}_E((-P))$, $\varphi_L(P)$ is the class of $(-P) - (O)$ in
    $\operatorname{Pic}^0(E_{\bar K}) = E^\vee(\bar K)$.
 
@@ -44,13 +44,13 @@ A good expansion has pages for:
 ## Depends on
 
 - [Abelian scheme](../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties
-- [Dual abelian variety](../abelian-varieties/dual-abelian-variety.md), for $E^\vee$, $E^\vee(\bar K) = \operatorname{Pic}^0(E_{\bar K})$ and $\varphi_L$ (its items 1 and 2)
-- [Polarization](../abelian-varieties/polarization.md), for principal polarizations
+- [Dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $E^\vee$, $E^\vee(\bar K) = \operatorname{Pic}^0(E_{\bar K})$ and $\varphi_L$ (its items 1 and 2)
+- [Polarization](../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 
 ## Proof depends on
 
-- [Line bundles on abelian varieties](../abelian-varieties/line-bundles-on-abelian-varieties.md), for Mumford's Riemann–Roch theorem $\chi(\mathcal{O}(D)) = (D^g)/g!$ and $\deg \varphi_L = \chi(L)^2$ (its item 2)
-- [Dual abelian variety](../abelian-varieties/dual-abelian-variety.md), for $\varphi_L$ being an isogeny when $L$ is ample (its item 2)
+- [Line bundles on abelian varieties](../abelian-varieties/rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for Mumford's Riemann–Roch theorem $\chi(\mathcal{O}(D)) = (D^g)/g!$ and $\deg \varphi_L = \chi(L)^2$ (its item 2)
+- [Dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\varphi_L$ being an isogeny when $L$ is ample (its item 2)
 - [Isogenies of abelian schemes](../abelian-varieties/isogenies-of-abelian-schemes.md), for the degree of an isogeny as the rank of $f_* \mathcal{O}$ (its item 1), so that an isogeny of degree $1$ is an isomorphism
 
 ## Sources
