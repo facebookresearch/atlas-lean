@@ -50,14 +50,10 @@ attribute [local instance] Classical.propDecidable
 
 variable {d : ℕ}
 
-lemma pcl_contourEnergy_eq_pow (β : ℝ) (ℓ : ℕ) :
-    Real.exp (-(2 * β) * (ℓ : ℝ)) = (Real.exp (-(2 * β))) ^ ℓ := by
-  rw [← Real.exp_nat_mul, mul_comm]
-
 lemma pcl_summand_eq (d : ℕ) (β : ℝ) (ℓ : ℕ) :
     (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * (Real.exp (-(2 * β))) ^ ℓ
       = (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * Real.exp (-(2 * β) * (ℓ : ℝ)) := by
-  rw [pcl_contourEnergy_eq_pow]
+  rw [← Real.exp_nat_mul, mul_comm (ℓ : ℝ) (-(2 * β))]
 
 lemma pcl_summable_peierlsSummand (d : ℕ) (β : ℝ) (hx : peierlsRatio d β < 1) :
     Summable (fun ℓ : ℕ => (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * Real.exp (-(2 * β) * (ℓ : ℝ))) := by

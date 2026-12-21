@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/featherweight-java-type-soundness/field-value-typing.md"}], "id": "af_741226821c4bfdb07edcc2ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FeatherweightJava.fieldValue_typing"}}]}

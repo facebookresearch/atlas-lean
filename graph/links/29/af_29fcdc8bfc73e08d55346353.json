@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/is-stable-symm-of-swap.md"}], "id": "af_29fcdc8bfc73e08d55346353", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingDistribLattice.isStable_symm_of_swap"}}]}

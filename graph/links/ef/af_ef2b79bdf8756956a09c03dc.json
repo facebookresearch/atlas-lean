@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-algorithms/trace-oblivious-indirect-store.md"}], "id": "af_ef2b79bdf8756956a09c03dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IdealCache.CacheAlgorithm.trace_oblivious_indirect_store"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/cyclotomic-fields/ramification-and-inertia-in-cyclotomic-fields/is-unramified-in-div-max-pow.md"}], "id": "af_8e847d5f1fa57b0b5014cfb9", "object": [{"location": {"declaration": "IsCyclotomicExtension.Rat.isUnramifiedIn_divMaxPow"}}]}

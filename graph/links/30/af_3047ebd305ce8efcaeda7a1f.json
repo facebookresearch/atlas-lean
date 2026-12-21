@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/stored-insert-iff-of-ne.md"}], "id": "af_3047ebd305ce8efcaeda7a1f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.stored_insert_iff_of_ne"}}]}

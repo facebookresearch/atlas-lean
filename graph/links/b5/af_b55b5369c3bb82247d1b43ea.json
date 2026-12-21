@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/sum-mul-chain-value.md"}], "id": "af_b55b5369c3bb82247d1b43ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.sum_mul_chainValue"}}]}

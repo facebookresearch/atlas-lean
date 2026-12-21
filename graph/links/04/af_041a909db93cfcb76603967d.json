@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/workload.md"}], "id": "af_041a909db93cfcb76603967d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.Semaphore.Workload"}}]}

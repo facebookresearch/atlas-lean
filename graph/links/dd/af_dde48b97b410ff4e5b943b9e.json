@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/to-bialg-hom-dual-functor-map.md"}], "id": "af_dde48b97b410ff4e5b943b9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat.toBialgHom_dualFunctor_map"}}]}

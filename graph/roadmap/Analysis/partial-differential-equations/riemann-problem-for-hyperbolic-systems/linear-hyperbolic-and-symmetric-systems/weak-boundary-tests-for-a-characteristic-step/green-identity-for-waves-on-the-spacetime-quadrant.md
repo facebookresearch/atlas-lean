@@ -9,14 +9,14 @@ The signs here use increasing $x$ for the boundary derivative, not the outward n
 ## Depends on
 
 - [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md): the linked encoding puts time first; here the ordered coordinates of the plane are written $(x,t)$, with space first.
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): at a fixed value of the other coordinate, integrate a derivative such as $\partial_t(u_t v-u v_t)$; compact support of the test removes the upper endpoint.
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): apply the one-variable identities first in time and then in space.
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): apply the one-variable identities first in time and then in space.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/in-tree-time-lags-with-release-dates/well-formed.md"}], "id": "af_2f9e1ff030a886eeb21d3250", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.InTreeTimeLagReleaseMakespan.WellFormed"}}]}

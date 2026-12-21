@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/assignment-equiv-labeling-symm-apply.md"}], "id": "af_f688fffa5918f67503873898", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.S2S.assignmentEquivLabeling_symm_apply"}}]}

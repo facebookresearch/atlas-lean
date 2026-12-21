@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/complex-integral-dual-complex-riesz-meas.md"}], "id": "af_0115b8ef84b2e22a5f2f4183", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.complexIntegralDual_complexRieszMeasure"}}]}

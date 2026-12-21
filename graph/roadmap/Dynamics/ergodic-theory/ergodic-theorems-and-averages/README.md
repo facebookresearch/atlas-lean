@@ -2,6 +2,8 @@
 
 Pointwise and mean ergodic theorems for measure-preserving maps and flows: Birkhoff, von Neumann and Kingman theorems, maximal inequalities, orbit averages in discrete and continuous time, and polynomial and bilinear ergodic averages. Recurrence, mixing and entropy stay in the parent field.
 
+- [Birkhoff sums and averages](birkhoff-sums-and-averages/README.md)
+- [Measure-preserving transformations](measure-preserving-transformations/README.md)
 - [Bilinear polynomial ergodic averages](bilinear-polynomial-ergodic-averages/README.md)
 - [Bourgain's polynomial ergodic theorem](bourgain-s-polynomial-ergodic-theorem/README.md)
 - [Birkhoff ergodic theorem](birkhoff-ergodic-theorem/README.md)

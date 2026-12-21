@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-coisotropic-span-image-iff.md"}], "id": "af_01b2da4ca7ebf0c2b72bb3b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsSymplecticBasis.isCoisotropic_span_image_iff"}}]}

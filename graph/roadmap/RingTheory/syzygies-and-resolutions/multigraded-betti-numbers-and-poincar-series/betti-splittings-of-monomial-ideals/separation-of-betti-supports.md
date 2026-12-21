@@ -16,7 +16,7 @@ for every $i\ge0$ and $j$, with the last term interpreted as zero for $i=0$. The
 ## Depends on
 
 - [A Betti splitting is detected by Tor and by the mapping cone](vanishing-on-tor-and-the-minimal-cone.md), for the definition of a Betti splitting for a generator partition.
-- [Ideal of a ring](../../../commutative-rings/ideal.md), for the monomial ideals.
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md), for the monomial ideals.
 - [Augmentation of the polynomial ring](../multigraded-betti-numbers-after-residue-field-ba/zero-eval.md), for the residue field.
 - [Multigraded Betti number](../multigraded-betti-numbers-after-residue-field-ba/multigraded-betti-number.md), for the homological and internal indices.
 

@@ -17,7 +17,7 @@ Moreover $\sup_{x\in\mathbb T}|T_nf(x)-f(x)|\to0$. Thus every continuous functio
 ## Depends on
 
 - [Normalized powers of one plus cosine](normalized-powers-of-one-plus-cosine.md)
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): linearity lets the integral pass through the finite mode sum on p. 152.
 
@@ -26,7 +26,7 @@ Moreover $\sup_{x\in\mathbb T}|T_nf(x)-f(x)|\to0$. Thus every continuous functio
 - [Concentration of the cosine-power kernels](concentration-of-the-cosine-power-kernels.md)
 - [Uniform approximation by positive circle kernels](uniform-approximation-by-positive-circle-kernels.md)
 - [Binomial modes of the cosine-power kernel](binomial-modes-of-the-cosine-power-kernel.md)
-- [Convolution of a function with a Fourier character](../fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md): the single-character identity uses Haar probability; multiplying both sides by $2\pi$ converts it to length measure.
+- [Convolution of a function with a Fourier character](../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md): the single-character identity uses Haar probability; multiplying both sides by $2\pi$ converts it to length measure.
 
 ## Sources
 

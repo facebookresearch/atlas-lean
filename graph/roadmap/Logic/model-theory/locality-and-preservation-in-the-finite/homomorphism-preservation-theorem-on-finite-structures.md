@@ -25,7 +25,7 @@ function $\rho_\sigma : \mathbb N \to \mathbb N$ that depends only on $\sigma$.
 
 ## Proof depends on
 
-- [Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md): the source's proof characterizes agreement on the sentences of quantifier rank $n$ by $n$-back-and-forth systems of partial isomorphisms (Lemma 2.20, p. 16, used through Corollary 5.14, p. 43).
+- [Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md): the source's proof characterizes agreement on the sentences of quantifier rank $n$ by $n$-back-and-forth systems of partial isomorphisms (Lemma 2.20, p. 16, used through Corollary 5.14, p. 43).
 
 ## Sources
 

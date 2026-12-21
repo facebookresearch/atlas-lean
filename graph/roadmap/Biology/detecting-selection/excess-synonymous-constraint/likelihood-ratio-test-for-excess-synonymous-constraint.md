@@ -27,7 +27,7 @@ of windows tested.
 - [Codon as a triple of nucleotides](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
 - [Codons differing at exactly one position](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/is-single-change.md)
 - [Site likelihood of a phylogenetic tree](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
-- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 - [HKY85 rate matrix](../../phylogenetics/substitution-models/time-reversible-nucleotide-substitution-models/hky-rate.md)
 - [Muse–Gaut codon rate matrix](mg94-rate.md)
 - [F3x4 codon frequencies](f3x4-freq.md)

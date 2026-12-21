@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-resolution-source-coherence/map-source-target-complex.md"}], "id": "af_7bd9ba0821eb06d915fd8cb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.FiniteResolution.mapSourceTarget_complex"}}]}

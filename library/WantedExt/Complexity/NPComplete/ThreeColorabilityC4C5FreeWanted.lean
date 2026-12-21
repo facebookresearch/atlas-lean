@@ -25,18 +25,12 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ChromaticNumberHFreeGraphsWanted
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityC4C5FreeDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityC4C5Free
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC4C5Free
-
-open MetaMathlibExt.Complexity.NPComplete.GraphColoring (GraphColoringInstance)
 
 /-!
 # 3-COLORABILITY OF (C4,C5)-FREE GRAPHS is NP-complete
@@ -49,7 +43,7 @@ every edge `uv`?
 
 This is GRAPH K-COLORABILITY (Garey and Johnson [GT4]) with `K = 3`, restricted to the class of
 `(C_4, C_5)`-free graphs (ISGCI class `gc_367`). It restricts CHROMATIC NUMBER OF H-FREE GRAPHS
-(`ChromaticNumberHFreeGraphsWanted`) for `H = C_4`, whose instance type, graph,
+(`ChromaticNumberHFreeGraphsDefs`) for `H = C_4`, whose instance type, graph,
 well-formedness and question are reused: a vertex count, an edge list on `Fin n` and a bound
 `K` (`GraphColoring.GraphColoringInstance`, `GraphColoring.Graph`), the well-formedness
 `ChromaticNumberHFreeGraphs.WellFormed (SimpleGraph.cycleGraph 4)` (a simple edge list,
@@ -71,30 +65,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`), one of the two halves of NP-completeness described in
+`WantedExt/README.md`. The theorem `threeColorabilityC4C5Free_mem_NP`, membership in
+`Cslib.Complexity.NP`, is proved in `CSLibExt.Complexity.NPComplete.ThreeColorabilityC4C5Free`.
 -/
-
-/-- Well-formedness of an instance: a well-formed CHROMATIC NUMBER OF H-FREE GRAPHS instance for
-`H = C_4` (a simple edge list, a positive bound, and no induced `C_4` in the graph) whose graph
-also has no induced `C_5`, and whose bound is `K = 3`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  ChromaticNumberHFreeGraphs.WellFormed (SimpleGraph.cycleGraph 4) i ∧
-    ¬ (SimpleGraph.cycleGraph 5).IsIndContained (GraphColoring.Graph i) ∧ i.2.2 = 3
-
-open Classical in
-/-- 3-COLORABILITY OF (C4,C5)-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityC4C5FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
-
-/-- **3-COLORABILITY OF (C4,C5)-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeColorabilityC4C5Free_mem_NP :
-    threeColorabilityC4C5FreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to 3-COLORABILITY OF (C4,C5)-FREE GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

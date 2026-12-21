@@ -24,13 +24,13 @@ $$
 
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md) supplies the finite fields in the trace sum; the powers of the $q$-Frobenius give the conjugates over $\mathbb F_q$.
 - [Monic irreducible polynomials](../../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) gives the class of polynomials restricted here by their degree and two coefficients.
-- The [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) supplies the weights of the positive divisors in the sum.
+- The [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) supplies the weights of the positive divisors in the sum.
 
 ## Proof depends on
 
 - By (1), replacing a monic irreducible with nonzero constant term by its $d$th power multiplies its trace and its reciprocal trace by $d$ in the coefficient field.
 - Grouping elements by their minimal polynomial gives a contribution of $q^{n/p}$ when $p\mid n$ from elements of the subfield $\mathbb F_{q^{n/p}}$; for multiplicities prime to $p$ the two vanishing conditions still have to be imposed.
-- After separating that subfield contribution, the [Möbius inversion formula for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md) applied to the part of the degree prime to $p$ recovers the count in exact degree.
+- After separating that subfield contribution, the [Möbius inversion formula for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md) applied to the part of the degree prime to $p$ recovers the count in exact degree.
 
 ## Expansion
 

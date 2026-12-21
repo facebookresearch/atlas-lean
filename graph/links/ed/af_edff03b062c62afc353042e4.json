@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/right-iso-comparison/eq-comp-map-inv.md"}], "id": "af_edff03b062c62afc353042e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.RightIsoComparison.eq_comp_map_inv"}}]}

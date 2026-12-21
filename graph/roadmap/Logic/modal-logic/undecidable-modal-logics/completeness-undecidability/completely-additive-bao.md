@@ -11,7 +11,7 @@ This concerns joins that exist; lattice completeness is not required.
 ## Depends on
 
 - [Boolean algebra with unary modal operators](boolean-algebra-with-unary-operators.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

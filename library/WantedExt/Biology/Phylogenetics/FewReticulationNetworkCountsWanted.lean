@@ -214,23 +214,6 @@ theorem_wanted leafLabelledCount_eq (k ℓ : ℕ) :
       (ℓ.factorial : ℚ) / ((2 * ℓ + 2 * k - 1).factorial : ℚ) *
         (vertexLabelledNormalCount k (2 * ℓ + 2 * k - 1) : ℚ)
 
-/-- **Leaf-labelled tree-child networks with one reticulation** (Fuchs, Gittenberger and
-Mansouri, Theorem 3(i) with the display after Eq. (4)). For $\ell \ge 1$,
-
-$$\tilde T_{1,\ell} = \ell!\Bigl(\frac{\ell}{2^{\ell}}\binom{2\ell}{\ell}
-- 2^{\ell - 1}\Bigr),$$
-
-so that $\tilde T_{1,3} = 21$.
-
-Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
-networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
-Theorem 3(i) with the display after Eq. (4), as the formula of Zhang that they recover. -/
-theorem_wanted leafLabelledTreeChildCount_one (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    (leafLabelledTreeChildCount 1 ℓ : ℚ) =
-      (ℓ.factorial : ℚ) *
-        ((ℓ : ℚ) / 2 ^ ℓ * ((2 * ℓ).choose ℓ : ℚ) - 2 ^ (ℓ - 1)) ∧
-      leafLabelledTreeChildCount 1 3 = 21
-
 /-! ### Labelling the leaves
 
 The source's labelling theorem counts the leaf labellings of a network as $\ell!\,2^{-f}$,

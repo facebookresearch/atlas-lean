@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/init-state.md"}], "id": "af_e5cd62ad5a288f7dbe4a8869", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QMA.initState"}}]}

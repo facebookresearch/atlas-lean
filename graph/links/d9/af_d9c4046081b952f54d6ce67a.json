@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/critical-infusion-rate-in-saturable-elimination/lt-of-initial-lt.md"}], "id": "af_d9c4046081b952f54d6ce67a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableEliminationBoundary.lt_of_initial_lt"}}]}

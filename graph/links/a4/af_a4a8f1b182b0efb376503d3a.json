@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-free-evaluation/enriched-free-evaluation-adjunction-coun.md"}], "id": "af_a4a8f1b182b0efb376503d3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.enrichedFreeEvaluationAdjunction_counit"}}]}

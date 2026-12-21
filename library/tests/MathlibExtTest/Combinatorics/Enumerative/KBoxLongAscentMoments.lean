@@ -34,6 +34,29 @@ example : (∑ w ∈ kBoxPaths 1 2, skewLongAscents w) = 3 ∧
     show (3 : ℕ).choose (2 - 1) = 3 by decide] at h₂
   exact ⟨h₁, Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3) (h₂.trans (Nat.mul_comm 5 3))⟩
 
+-- The unique size-one path has one long ascent.
+example : ((kBoxPaths 1 1).filter fun w => skewLongAscents w = 1).card = 1 := by
+  rw [kBoxPaths_one_one]
+  decide
+
+-- A marker beyond the size contributes nothing, even if the first binomial is nonzero.
+example : ((kBoxPaths 2 2).filter fun w => skewLongAscents w = 3).card = 0 := by
+  apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3)
+  rw [card_kBoxPaths_longAscents (k := 2) (n := 2) (j := 3) (by decide) (by decide) (by decide)]
+  decide
+
+-- In the size-four extraction the degree-three marker coefficient is 4 times the count.
+open PowerSeries in
+example : (coeff 3 ((1 + X : PowerSeries (Polynomial ℤ)) ^ 6 *
+    (X + C Polynomial.X) ^ 4)).coeff 3 = 60 := by
+  exact (coeff_one_add_X_pow_mul_X_add_C_pow 6 4 (by decide : 1 ≤ 3)).trans (by decide)
+
+-- The cleared counting formula, in contrast, multiplies the count by 3.
+example : ((kBoxPaths 1 4).filter fun w => skewLongAscents w = 3).card = 15 := by
+  apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3)
+  rw [card_kBoxPaths_longAscents (k := 1) (n := 4) (j := 3) (by decide) (by decide) (by decide)]
+  decide
+
 -- At the square endpoint the path count is 4, not 8 (the cleared expression).
 example : ((kBoxPaths 1 3).filter fun w => skewLongAscents w = 2).card = 4 := by
   have h := second_polygonal_eq_card_kBoxPaths_two_longAscents (K := 4) (n := 2)

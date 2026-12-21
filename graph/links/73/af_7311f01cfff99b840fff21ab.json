@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/minimal-absent-words/neighbor-window.md"}], "id": "af_7311f01cfff99b840fff21ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.MinimalAbsentWords.neighborWindow"}}]}

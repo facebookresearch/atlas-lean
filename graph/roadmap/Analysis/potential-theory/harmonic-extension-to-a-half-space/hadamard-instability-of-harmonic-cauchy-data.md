@@ -18,18 +18,18 @@ The same modes give a wave-equation example. In spatial dimension $n\ge2$, put $
 
 ## Depends on
 
-- [Complex hyperbolic sine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
-- [Complex sine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
+- [Complex hyperbolic sine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
+- [Complex sine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md)
 - [The Euclidean plane](r2.md): the upper half-plane consists of the pairs $(x,y)$ with $y>0$.
 - [Laplacian](../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md): harmonic means that the sum of the two pure spatial second derivatives is zero.
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the second trace is the derivative in the increasing $y$ direction, evaluated at the boundary using the displayed smooth formula.
-- [Extended supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): measure each trace on the whole boundary line with this norm. The value trace has norm zero and the inward derivative trace has norm $1/j$; the solution norm on the line $y=b$ is the supremum displayed above.
+- [Extended supremum norm on a set](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): measure each trace on the whole boundary line with this norm. The value trace has norm zero and the inward derivative trace has norm $1/j$; the solution norm on the line $y=b$ is the supremum displayed above.
 
 ## Proof depends on
 
-- [Second derivative of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): rescaling the independent variable by $1/\pi$ and dividing by $\sqrt{2}$ gives $(\sin(jx))^{\prime\prime}=-j^2\sin(jx)$.
+- [Second derivative of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): rescaling the independent variable by $1/\pi$ and dividing by $\sqrt{2}$ gives $(\sin(jx))^{\prime\prime}=-j^2\sin(jx)$.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the hyperbolic factor has first derivative $j\cosh(jy)$ and second derivative $j^2\sinh(jy)$, so the spatial terms cancel; the constant time extension adds no second derivative.
-- [Explicit exponential bound on a fixed power](../../inequalities/elementary-bounds-for-exponentials-and-logarithm/pow-le-nat-ceil-mul-exp.md): with power two and rate $b/2$, $j^2\le C_b e^{jb/2}$, so the positive exponential in $\sinh(jb)=(e^{jb}-e^{-jb})/2$ dominates $j^2$. At $x=\pi/(2j)$ the sine attains one.
+- [Explicit exponential bound on a fixed power](../../inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/pow-le-nat-ceil-mul-exp.md): with power two and rate $b/2$, $j^2\le C_b e^{jb/2}$, so the positive exponential in $\sinh(jb)=(e^{jb}-e^{-jb})/2$ dominates $j^2$. At $x=\pi/(2j)$ the sine attains one.
 
 ## Sources
 
@@ -38,6 +38,6 @@ The same modes give a wave-equation example. In spatial dimension $n\ge2$, put $
 
 ## Related topics
 
-- [Hadamard well-posedness and ill-posedness of operator equations](../../operator-theory/compact-and-fredholm/ill-posed-equations-and-spectral-regularization/hadamard-well-posed-operator-equation.md): the example exhibits failure of continuous dependence, not failure of existence for the displayed data.
+- [Hadamard well-posedness and ill-posedness of operator equations](../../operator-theory/compact-and-fredholm/ill-posed-problems-and-regularization/ill-posed-equations-and-spectral-regularization/hadamard-well-posed-operator-equation.md): the example exhibits failure of continuous dependence, not failure of existence for the displayed data.
 - [Decay of bounded harmonic extensions of Schwartz data in a half-space](exists-abs-le-inv-one-add-abs-of-harmoni.md): that decay estimate assumes a bounded harmonic extension and boundary values alone.
 - [Finite speed of propagation and domain of dependence for the wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md): finite propagation concerns wave data on the initial time slice, not the lateral traces used here.

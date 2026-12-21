@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/forall-sum-le-iff-forall-le.md"}], "id": "af_d5721234235c3608a2e7b4c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.forall_sum_le_iff_forall_le"}}]}

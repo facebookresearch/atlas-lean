@@ -491,7 +491,8 @@ theorem log_normal_empirical_bayes_dispersion
   have hpseudoProb : ∀ b g i,
       IsProbabilityMeasure (countLaw 1 (pseudoMeans b g i) (Real.exp mHat)) := fun b g i =>
     isProbabilityMeasure_countLaw zero_le_one (NNReal.coe_nonneg _) (Real.exp_pos _)
-  have hνg : ∀ g, ∀ i, 0 ≤ nuHat (y g) s k i := fun g => nuHat_nonneg (y g) hs k
+  have hνg : ∀ g, ∀ i, 0 ≤ nuHat (y g) s k i := fun g i =>
+    mul_nonneg (groupMeanHat_nonneg (y g) hs k _) (hs i).le
   have hyg : ∀ g, ∀ i, nuHat (y g) s k i = 0 → y g i = 0 := fun g => nuHat_eq_zero_imp (y g) hs k
   have hex : ∀ g, ∃ φ, IsDispersionShrinkageEstimate mHat vHat (y g) (nuHat (y g) s k) φ :=
     fun g => exists_isDispersionShrinkageEstimate mHat hvHat0 (hνg g) (hyg g)

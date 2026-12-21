@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/cla-levels.md"}], "id": "af_9fa581cd83c23e420a6b3a99", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.claLevels"}}]}

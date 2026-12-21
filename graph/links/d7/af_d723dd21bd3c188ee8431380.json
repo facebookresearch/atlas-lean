@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/probabilistic-principal-component-analysis/log-lik.md"}], "id": "af_d723dd21bd3c188ee8431380", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.ProbabilisticPCA.logLik"}}]}

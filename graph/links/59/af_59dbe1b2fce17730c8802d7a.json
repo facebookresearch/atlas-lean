@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/exists-int-vector-abs-linear-form-sub-lt.md"}], "id": "af_59dbe1b2fce17730c8802d7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Real.exists_int_vector_abs_linearForm_sub_lt"}}]}

@@ -18,10 +18,12 @@ Suppose $F$ is a field of characteristic different from two and $f\in F[X]$ is a
 - [The roots of an irreducible polynomial form one Galois orbit](transitivity-on-roots.md)
 - [The discriminant detects even Galois permutations](the-alternating-fixed-field.md)
 - [Transitive action](../../../../../GroupTheory/permutation-groups/group-actions/transitive-action.md)
+- [Transitive subgroups of the symmetric group on three letters](transitive-subgroups-of-s3.md)
 
 ## Expansion
 
-The proof also uses the classification of transitive subgroups of the symmetric group on three letters (Conrad, proof of Theorem 2.1, p. 2).
+
+The [classification of transitive subgroups of the symmetric group on three letters](transitive-subgroups-of-s3.md) gives the two possible permutation groups in Conrad's proof of Theorem 2.1 (§2, p. 2). The proof invokes that classification without establishing it.
 
 ## Sources
 

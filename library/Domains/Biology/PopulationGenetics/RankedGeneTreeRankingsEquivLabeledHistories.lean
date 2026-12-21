@@ -343,9 +343,10 @@ private theorem history_eq_of_creation {n : ℕ} (h₁ h₂ : RankedHistory n) (
   have ht : t < n := by simpa only [length_partitionsOf] using ht₁
   simpa only [List.getD_eq_getElem _ _ ht₁, List.getD_eq_getElem _ _ ht₂] using hs t ht
 
-private theorem topology_atMost_two {n : ℕ} (h : RankedHistory n) (hn : 0 < n) :
-    IsAtMostFurcating 2 (topology h) := by
-  have hh := topology_isBinaryHierarchy h hn
+open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
+
+private theorem binary_atMost_two {H : Finset (Finset (Fin n))}
+    (hh : IsBinaryHierarchy univ H) : IsAtMostFurcating 2 H := by
   intro C hc
   obtain ⟨hcH, hcCard⟩ := mem_internalNodes.mp hc
   obtain ⟨X, hx, Y, hy, hd, hu⟩ := hh.2.2.2.2 C hcH hcCard
@@ -365,7 +366,7 @@ private theorem topology_atMost_two {n : ℕ} (h : RankedHistory n) (hn : 0 < n)
     ⟨hu ▸ subset_union_left, fun he => by rw [he] at hXlt; omega⟩
   have hYC : Y ⊂ C := (ssubset_iff_subset_ne).mpr
     ⟨hu ▸ subset_union_right, fun he => by rw [he] at hYlt; omega⟩
-  have hs : children (topology h) C ⊆ {X, Y} := by
+  have hs : children H C ⊆ {X, Y} := by
     intro D hD
     obtain ⟨hDH, hDC, hmax⟩ := mem_children.mp hD
     have side : D ⊆ X ∨ D ⊆ Y := by
@@ -395,6 +396,9 @@ private theorem topology_atMost_two {n : ℕ} (h : RankedHistory n) (hn : 0 < n)
     · simp only [mem_insert, mem_singleton]
       exact Or.inr (hmax Y hy hYC hDY).symm
   exact (card_le_card hs).trans (by simpa using card_insert_le X ({Y} : Finset _))
+
+private theorem topology_atMost_two (h : RankedHistory n) (hn : 0 < n) :
+    IsAtMostFurcating 2 (topology h) := binary_atMost_two (topology_isBinaryHierarchy h hn)
 
 private theorem total_binary_count {n : ℕ} (hn : 0 < n) :
     totalLabeledHistories 2 n = Fintype.card (RankedHistory n) := by
@@ -518,5 +522,35 @@ public theorem rankings_equiv_labeledHistories (G : RankedHistory n) (hn : 2 ≤
     have hgf := current_rank_lt h hn0 ht g.val hh.2 B htf (hc r B).1
     omega
   exact ⟨Equiv.ofBijective f ⟨hi, hs⟩, hc⟩
+
+/-- For a binary hierarchy `H` on `n` leaves, the number of pair-merger histories
+realizing `H`, times the product of `|B| - 1` over its nonsingleton clades `B`, is
+`(n - 1)!`. In particular the clade set need not be given by a merger history. -/
+theorem card_rankings_mul {H : Finset (Finset (Fin n))} (hh : IsBinaryHierarchy univ H) :
+    (rankings n H).card * ∏ B ∈ H.filter (fun B => 1 < B.card), (B.card - 1) =
+      (n - 1).factorial := by
+  have hn : 0 < n := by simpa using (hh.2.1 _ hh.1).1.card_pos
+  have hier := Cslib.Bioinformatics.Phylogenetics.Splits.IsBinaryHierarchy.isHierarchy hh
+  have hm : H ∈ atMostFurcatingTopologies (Fin n) 2 := by
+    simp only [atMostFurcatingTopologies, mem_filter, mem_univ, true_and]
+    exact ⟨hier, binary_atMost_two hh⟩
+  have hpos : 0 < (labeledHistories H).card := by
+    have hp := Nat.factorial_pos (internalNodes H).card
+    rw [← card_labeledHistories_mul_prod hier] at hp
+    exact Nat.pos_of_ne_zero fun h => by simp [h] at hp
+  obtain ⟨f, hf⟩ := card_pos.mp hpos
+  obtain ⟨F, hbij, hF⟩ := global_creation_bijection hn
+  obtain ⟨G, he⟩ := hbij.2 ⟨⟨H, hm⟩, ⟨f, hf⟩⟩
+  have ht := (hF G).1
+  rw [he] at ht
+  change H = topology G at ht
+  rw [ht]
+  by_cases h : 2 ≤ n
+  · obtain ⟨e, _⟩ := rankings_equiv_labeledHistories G h
+    exact card_rankings_mul_of_equiv G h e
+  · have : n = 1 := by omega
+    subst n
+    exact (by decide +kernel : ∀ g : RankedHistory 1, (rankings 1 (topology g)).card *
+      ∏ B ∈ (topology g).filter (fun B => 1 < B.card), (B.card - 1) = (1 - 1).factorial) G
 
 end Domains.Biology.PopulationGenetics.RankedGeneTree

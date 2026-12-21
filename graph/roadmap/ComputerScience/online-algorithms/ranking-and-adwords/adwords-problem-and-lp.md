@@ -1,18 +1,20 @@
-# The AdWords (online budgeted allocation) problem and its LP relaxation
+# AdWords instance data
 
-In the **AdWords problem**, bidders $j$ have budgets $B_j > 0$; queries $t = 1, 2, \dots$ arrive online, query $t$ revealing bids $b_{tj} \ge 0$, and each query must be assigned irrevocably to at most one bidder. In the **truncated-spend** model a bidder pays $\min(b_{tj}, \text{remaining budget})$; in the **all-or-nothing** model a query is assigned to $j$ only if the full bid fits in the remaining budget. Revenue is the total payment. The offline **fractional relaxation** is
+An AdWords instance has $q$ queries and $m$ bidders, the queries indexed from zero by $t \in \{0, \dots, q - 1\}$ and the bidders by $j \in \{0, \dots, m - 1\}$; either count may be zero. It records each bidder's initial budget, a real number $B_j > 0$, and each query–bidder pair's bid, a real number $b_{tj} \ge 0$. Bids need not fit the initial budgets ($b_{tj} > B_j$ is allowed), and zero bids are allowed. Query indices represent arrival order.
 
-$$
-\max \sum_{t,j} b_{tj}\, x_{tj} \quad \text{s.t.} \quad \sum_t b_{tj} x_{tj} \le B_j \ \forall j, \quad \sum_j x_{tj} \le 1 \ \forall t, \quad x \ge 0,
-$$
+## Remarks
 
-whose dual minimizes $\sum_j B_j \alpha_j + \sum_t \beta_t$ subject to $\beta_t \ge b_{tj}(1 - \alpha_j)$, $\alpha, \beta \ge 0$. Weak duality and complementary slackness hold. The **bid ratio** is the least $R$ with $b_{tj} \le R\, B_j$ for all $t, j$.
+Other pages state the rest of the AdWords problem and its LP relaxation:
 
-## Depends on
-
-- [Deterministic online bipartite matching algorithm](../online-bipartite-matching/online-matcher.md)
+- the truncated-spend and all-or-nothing spending modes: [AdWords spending conventions](spend-mode.md);
+- the remaining budgets, the revenue and the assignments of a run: [State of a finite AdWords run](ledger.md);
+- the settlement of one query, with its payment: [Settle one query](step.md);
+- the online, irrevocable assignment of the queries in arrival order and the total revenue: [Run a deterministic AdWords policy](run.md);
+- the offline fractional relaxation: [The AdWords primal as an inequality-form linear program](lp-relaxation/primal-lp.md), [Feasible fractions in the AdWords primal LP](lp-relaxation/primal-feasible.md) and [Primal AdWords objective](lp-relaxation/primal-objective.md);
+- its dual: [Feasible prices in the AdWords dual LP](lp-relaxation/dual-feasible.md) and [Dual AdWords objective](lp-relaxation/dual-objective.md);
+- [weak duality](lp-relaxation/primal-objective-le-dual-objective.md) and [complementary slackness](lp-relaxation/primal-objective-eq-dual-objective-iff.md);
+- the bid ratio: [Bid-to-budget ratio](bid-ratio.md) and [Least nonnegative uniform bid bound](bid-ratio-le-iff.md).
 
 ## Sources
 
-- A. Mehta, A. Saberi, U. Vazirani and V. Vazirani, "AdWords and Generalized Online Matching", Journal of the ACM 54(5), 2007.
-- S. Lahaie, D. M. Pennock, A. Saberi and R. V. Vohra, "Sponsored Search Auctions", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007.
+- A. Mehta, A. Saberi, U. Vazirani and V. Vazirani, "AdWords and Generalized Online Matching", Journal of the ACM 54(5), 2007, §§1, 1.1 and 6, for the budgeted input model.

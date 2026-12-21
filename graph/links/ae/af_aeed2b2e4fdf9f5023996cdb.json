@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/kinetic-energy-and-power-of-a-force/kinetic-energy-eq-planar.md"}], "id": "af_aeed2b2e4fdf9f5023996cdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PowerPorts.kineticEnergy_eq_planar"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/shop-scheduling-and-dedicated-processors/job-shop-scheduling/task.md"}], "id": "af_6f595593cfe321fe9d953e44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.JobShopScheduling.Task"}}]}

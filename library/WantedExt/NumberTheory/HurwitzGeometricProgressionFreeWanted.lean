@@ -92,30 +92,6 @@ set_option quotPrecheck false in
 local notation "IsUnitMulSq" Q:max r:max => ∃ U ∈ 𝐇, Quaternion.normSq U = 1 ∧
   ∃ R ∈ 𝐇, Quaternion.normSq R = ((r : ℕ) : ℚ) ∧ Q = U * R ^ 2
 
-/-- **Density of Hurwitz quaternions whose norm has prescribed prime exponents.** A Hurwitz
-quaternion is a quaternion whose four rational coordinates are either all integers or all halves
-of odd integers; its norm is the sum of the squares of its coordinates. For a natural number $N$
-let $S(N)$ be the set of nonzero Hurwitz quaternions of norm at most $N$. Let $A$ be a set of
-natural numbers, let $G$ be the set of positive integers $n$ such that for every prime $p$ the
-exponent $\nu_p(n)$ of $p$ in $n$ lies in $A$, and let $H_G$ be the set of Hurwitz quaternions
-whose norm lies in $G$. Then the ratio $|H_G \cap S(N)| / |S(N)|$ tends, as $N \to \infty$, to
-$$\frac{6}{\pi^2} \Bigl( \sum_{k \in A} 2^{-2k} \Bigr)
-\prod_{p > 2} \Bigl( \sum_{k \in A} p^{-k} - \frac{1}{p} \sum_{k \in A} p^{-2k} \Bigr),$$
-the product running over the odd primes $p$. Here $6/\pi^2 = 1/\zeta(2)$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Theorem 5. -/
-public theorem_wanted density_hurwitz_norm_valuations_in (A : Set ℕ) :
-    Filter.Tendsto
-      (fun N : ℕ => ρ (𝐒ᴳ (Set.ofPred fun n : ℕ =>
-        0 < n ∧ ∀ p : ℕ, p.Prime → n.factorization p ∈ A)) N)
-      Filter.atTop
-      (nhds (6 / Real.pi ^ 2 * (∑' k : A, 1 / (2 : ℝ) ^ (2 * (k : ℕ))) *
-        ∏' p : {p : ℕ // p.Prime ∧ 2 < p},
-          (∑' k : A, 1 / ((p : ℕ) : ℝ) ^ (k : ℕ) -
-            1 / ((p : ℕ) : ℝ) * ∑' k : A, 1 / ((p : ℕ) : ℝ) ^ (2 * (k : ℕ)))))
-
 /-- **Density of Hurwitz quaternions with norm in Rankin's greedy set.** A Hurwitz quaternion is a
 quaternion whose four rational coordinates are either all integers or all halves of odd integers;
 its norm is the sum of the squares of its coordinates. For a natural number $N$ let $S(N)$ be the
@@ -192,27 +168,6 @@ public theorem_wanted disjoint_progressions_hurwitz_card (R : Quaternion ℚ) (h
         Disjoint ({t.1, t.2.1, t.2.2} : Set (Quaternion ℚ)) {t'.1, t'.2.1, t'.2.2}) ∧
     ∃ C : ℝ, ∀ N : ℕ, 2 ≤ N →
       |((E N).ncard : ℝ) - Real.pi ^ 2 * (N : ℝ) ^ 2 / 21| ≤ C * N * Real.log N ^ 2
-
-/-- **Squarefree norms and the lower density of the quaternion greedy set.** A Hurwitz quaternion is
-a quaternion whose four rational coordinates are either all integers or all halves of odd integers;
-the norm $\mathrm{Nm}(q)$ of a quaternion $q$ is the sum of the squares of its coordinates. For a
-natural number $N$ let $S(N)$ be the set of nonzero Hurwitz quaternions of norm at most $N$. Let
-$\mathcal{G}$ be a set of quaternions such that a quaternion $q$ lies in $\mathcal{G}$ if and only
-if $q$ is a nonzero Hurwitz quaternion and there are no $a \in \mathcal{G}$ and Hurwitz quaternion
-$r \ne 0$ with norm $\mathrm{Nm}(r) \ne 1$, $ar \in \mathcal{G}$ and $q = ar^2$ (this recursion on
-the norm characterizes the quaternion greedy set). Then $\mathcal{G}$ contains every Hurwitz
-quaternion whose norm is a squarefree natural number, and
-$$\liminf_{N \to \infty} \frac{|\mathcal{G} \cap S(N)|}{|S(N)|} \ge \frac{60}{7 \pi^2 \zeta(3)},$$
-where $\zeta(3) = \sum_{n \ge 1} n^{-3}$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Proposition 17. -/
-public theorem_wanted quaternionGreedy_squarefree_norm_and_lowerDensity
-    (Gq : Set (Quaternion ℚ)) (hGq : IsQuaternionGreedy Gq) :
-    (∀ q ∈ 𝐇, (∃ n : ℕ, Squarefree n ∧ Quaternion.normSq q = (n : ℚ)) → q ∈ Gq) ∧
-      60 / (7 * Real.pi ^ 2 * ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 3) ≤
-        Filter.liminf (fun N : ℕ => ρ Gq N) Filter.atTop
 
 /-- **Hurwitz quaternions of square norm that are not a unit times a square.** A Hurwitz
 quaternion is a quaternion whose four rational coordinates are either all integers or all halves

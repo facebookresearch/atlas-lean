@@ -363,10 +363,7 @@ lemma PeriodicPlaneEmbedding.exists_boundaryConnection_sequence_tendsto_one
   choose S hS hbound using fun N =>
     E.exists_boundaryConnection_ge_orbitBox_sq mu hFKG hTI hunique r N
   refine ⟨S, hS, ?_⟩
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun omega h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   have hlower : Tendsto
       (fun N => (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)

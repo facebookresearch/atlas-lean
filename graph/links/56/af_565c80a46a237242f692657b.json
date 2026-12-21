@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/path-open-cover-grid/cell-target-eq-next-source.md"}], "id": "af_565c80a46a237242f692657b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SubordinatePathGrid.cell_target_eq_next_source"}}]}

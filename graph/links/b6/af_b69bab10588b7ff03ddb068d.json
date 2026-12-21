@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/tensor-products-and-base-change-of-algebras/pushouts-of-algebras/ker-base-change-augmentation.md"}], "id": "af_b69bab10588b7ff03ddb068d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.ker_baseChangeAugmentation"}}]}
