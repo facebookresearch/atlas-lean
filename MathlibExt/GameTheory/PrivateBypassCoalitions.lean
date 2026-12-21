@@ -70,12 +70,13 @@ theorem prefix_test (n : ℕ) (F : ℝ) (c : ℕ → ℝ) (hc : Antitone c) :
     · rintro ⟨S, h, eq⟩; exact (test k hk).2 (lifts h k eq)
     · intro h; exact ⟨_, h, card_range _⟩
 
-/-- **Sharp aggregate cost under strong stability.** For a population of $n$ sorted private
-bypass costs and one nonnegative common cost $F$, the largest possible total private cost
-at a strongly stable all-private profile is $F H_n$, where $H_n=\sum_{i=1}^n1/i$. The
-schedule $c_i=F/(i+1)$ realizes the bound. For $F>0$ and $n>0$, opening the common link and
-having everyone use it costs exactly $F$; thus the harmonic loss occurs even with one common
-link. This is a statement about a particular stable profile, not the best equilibrium.
+/-- **Sharp aggregate cost under strong stability.** For the first $n$ terms of a nonnegative,
+nonincreasing private-cost sequence and one nonnegative common cost $F$, the largest possible
+total private cost at a strongly stable all-private profile is $F H_n$, where
+$H_n=\sum_{i=1}^n1/i$. The schedule $c_i=F/(i+1)$ realizes the bound. For $F>0$ and $n>0$,
+opening the common link and having everyone use it costs exactly $F$; thus the harmonic loss
+occurs even with one common link. This is a statement about a particular stable profile, not
+the best equilibrium.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 8.2.2, p. 157, gives a harmonic existence
