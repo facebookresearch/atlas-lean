@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/welch-berlekamp-key-ratio/key-ratio-eq.md"}], "id": "af_7987054d65190cc77540842f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.keyRatio_eq"}}]}

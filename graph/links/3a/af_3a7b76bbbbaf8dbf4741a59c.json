@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/point-lt-iff.md"}], "id": "af_3a7b76bbbbaf8dbf4741a59c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.GridParams.point_lt_iff"}}]}

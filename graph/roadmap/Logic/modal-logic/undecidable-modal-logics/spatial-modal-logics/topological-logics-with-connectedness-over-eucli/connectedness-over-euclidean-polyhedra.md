@@ -2,18 +2,18 @@
 
 For every $n \geq 2$, $\mathit{Sat}(\mathcal{B}c, \mathrm{RCP}(\mathbb{R}^n))$, the set of $\mathcal{B}c$-formulas satisfiable over the polyhedra of $\mathbb{R}^n$ (as on the page on [the languages and their satisfiability](languages-and-satisfiability.md)), is r.e.-hard.
 
-The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
+The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
 
 ## Remarks
 
-The source states: "The results of this paper are as follows: (i) the satisfiability problem for $\mathcal{B}c$ over $\mathsf{RCP}(\mathbb{R}^n)$ is undecidable for all $n \geq 2$" (p. A:2), "we show in Sec. 4 that $\mathcal{C}c$, $\mathcal{C}c^\circ$ and $\mathcal{B}c$ (but not $\mathcal{B}c^\circ$) are r.e.-hard over $\mathsf{RCP}(\mathbb{R}^n)$, for all $n \geq 2$." (p. A:6), "For all $n \geq 1$, the Euclidean space $\mathbb{R}^n$ is (obviously) locally connected and (much less obviously) unicoherent [Kuratowski 1928]." (p. A:7), and "Evidently, $(\mathbb{R}^n, \mathsf{RCP}(\mathbb{R}^n))$ is finitely decomposible, since any product of half-spaces is connected." (p. A:8). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
+Among its results the source lists (i) undecidability of satisfiability for $\mathcal{B}c$ over $\mathsf{RCP}(\mathbb{R}^n)$ for every $n \geq 2$ (p. A:2), and it announces that its Section 4 proves $\mathcal{C}c$, $\mathcal{C}c^\circ$ and $\mathcal{B}c$, but not $\mathcal{B}c^\circ$, r.e.-hard over $\mathsf{RCP}(\mathbb{R}^n)$ for every $n \geq 2$ (p. A:6). It remarks that every Euclidean space $\mathbb{R}^n$ with $n \geq 1$ is locally connected, which is obvious, and unicoherent, which is far less so [Kuratowski 1928] (p. A:7), and that $(\mathbb{R}^n, \mathsf{RCP}(\mathbb{R}^n))$ is evidently finitely decomposible, a product of half-spaces being always connected (p. A:8). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
 
 ## Depends on
 
 - [Polyhedra in ℝⁿ](polyhedra.md)
 - [Topological logics with connectedness predicates and their satisfiability](languages-and-satisfiability.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

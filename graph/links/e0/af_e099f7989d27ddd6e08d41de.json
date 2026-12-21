@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/basic/ranking-outcome-reverse-ranking.md"}], "id": "af_e099f7989d27ddd6e08d41de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.QuantitativeArrow.rankingOutcome_reverseRanking"}}]}

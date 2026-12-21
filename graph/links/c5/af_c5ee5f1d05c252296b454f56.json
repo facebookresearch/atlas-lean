@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/reactant-charge.md"}], "id": "af_c5ee5f1d05c252296b454f56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionPorts.reactantCharge"}}]}

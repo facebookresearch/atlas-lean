@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/is-unit-tikhonov-operator.md"}], "id": "af_71b89996f0a31f323ab77cc3", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.TikhonovRegularization.isUnit_tikhonovOperator"}}]}

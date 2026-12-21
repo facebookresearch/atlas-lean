@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/frequency-sketch-confidence/one-percent.md"}], "id": "af_1bafb160bb56fce959980437", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Streaming.AMS.Confidence.one_percent"}}]}

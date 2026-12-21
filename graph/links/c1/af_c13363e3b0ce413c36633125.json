@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/schur-diagonal-eigenvalues-doubly-stocha.md"}], "id": "af_c13363e3b0ce413c36633125", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SchurHorn.schur_diagonal_eigenvalues_doublyStochastic"}}]}

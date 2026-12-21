@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/select-fractions.md"}], "id": "af_5b81a7cd706f6edfb60b48cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NuSVR.selectFractions"}}]}

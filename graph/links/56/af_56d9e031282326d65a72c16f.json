@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/feature-type-penalized-graphical-lasso/feature.md"}], "id": "af_56d9e031282326d65a72c16f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Transcriptomics.FeatureTypeGraphicalLasso.Feature"}}]}

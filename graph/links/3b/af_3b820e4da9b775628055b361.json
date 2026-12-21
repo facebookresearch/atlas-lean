@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/zero-form-collapse/zero-form-ordinary-conjugation.md"}], "id": "af_3b820e4da9b775628055b361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ExteriorAlgebra.zeroForm_ordinaryConjugation"}}]}

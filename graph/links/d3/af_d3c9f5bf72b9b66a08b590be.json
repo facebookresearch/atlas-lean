@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/sum-mul-tmul-eq-sum-tmul-mul.md"}], "id": "af_d3c9f5bf72b9b66a08b590be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.sum_mul_tmul_eq_sum_tmul_mul"}}]}

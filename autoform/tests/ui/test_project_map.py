@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from autoform_cli import map_levels
 from autoform_cli.ui import project_map, site_index
 from autoform_cli.ui.graph_views import GraphView, ViewEdge, ViewNode
 
@@ -500,3 +501,27 @@ def test_a_level_too_wide_to_show_is_paged_by_its_parent_and_reported() -> None:
     fitting: list[tuple[str, str, int]] = []
     project_map.build_project_map(*_library(), overwide_out=fitting)
     assert fitting == []
+
+
+def test_audit_counts_a_level_s_parts_as_the_map_lays_them_out() -> None:
+    # Big holds 20 topics directly and 22 more through two transparent parts and a collection: 42 parts in the map,
+    # which autoform_cli.map_levels counts from the folders alone, as audit and the graph batch read them.
+    records = [_scope("roadmap", None, "Library"), _scope("Big", "roadmap", "Big subject"),
+               _scope("Small", "roadmap", "Small subject")]
+    for part, navigation, count in (("Big", None, 20), ("Big/p1", "transparent", 12), ("Big/p1/c", "collection", 4),
+                                    ("Big/p2", "transparent", 6), ("Small", None, 3)):
+        if part not in ("Big", "Small"):
+            records.append(_scope(part, part.rsplit("/", 1)[0], part, navigation=navigation))
+        for index in range(count):
+            records.append(_scope(f"{part}/t{index:02d}", part, f"Topic {part} {index:02d}", navigation="module"))
+            records.append(_result(f"{part}/t{index:02d}/r", f"{part}/t{index:02d}", f"Result {part} {index:02d}"))
+    overwide: list[tuple[str, str, int]] = []
+    project_map.build_project_map(records, [], overwide_out=overwide)
+    scopes = [record for record in records if record["kind"] == "scope"]
+    counted = map_levels.overwide({str(record["id"]): record["parent"] for record in scopes},
+                                  {str(record["id"]): record.get("navigation") for record in scopes})
+    assert overwide == [("Big", "Big subject", 42)]
+    assert counted == {"Big": 42}
+    # Folders given as a cycle, which no directory tree makes, are each read once, and the count ends.
+    looped = {"x": "c", "a": "x", "b": "a", "c": "b"}
+    assert map_levels.map_widths(looped, {"a": "transparent", "b": "transparent", "c": "collection"}) == {"x": 0}

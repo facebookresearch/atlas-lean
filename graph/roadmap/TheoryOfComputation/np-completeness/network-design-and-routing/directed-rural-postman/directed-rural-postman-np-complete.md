@@ -16,7 +16,7 @@ The proof has two independent parts: [DIRECTED RURAL POSTMAN belongs to NP](dire
 - [DIRECTED RURAL POSTMAN belongs to NP](directed-rural-postman-mem-np.md)
 - [SAT reduces to DIRECTED RURAL POSTMAN](sat-dec-poly-many-one-red-directed-rural.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

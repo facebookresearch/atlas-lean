@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/is-xos-of-union-inter-le.md"}], "id": "af_4626d08df74347c6510a88b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Submodularity.isXOS_of_union_inter_le"}}]}

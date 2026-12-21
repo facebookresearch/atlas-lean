@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/coevolutionary-potts-landscapes-of-protein-families/potts-score.md"}], "id": "af_a7ff3bf4fc80ef354ba50105", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ProteinFamilyPottsWanted.pottsScore"}}]}

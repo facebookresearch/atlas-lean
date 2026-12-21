@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/turing-patterns-of-the-brusselator/trace-mode-matrix-brusselator-neg.md"}], "id": "af_c3c10b2182e77403d2156ca0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBrusselator.trace_modeMatrix_brusselator_neg"}}]}

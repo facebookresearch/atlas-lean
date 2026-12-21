@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/canonical-one-cell-outputs-after-a-marked-single/embed-injective.md"}], "id": "af_578812202023d38dcb40fd03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.Canonical.embed_injective"}}]}

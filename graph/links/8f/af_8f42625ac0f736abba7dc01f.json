@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/eval-bool-neg.md"}], "id": "af_8f42625ac0f736abba7dc01f", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.evalBool_neg"}}]}

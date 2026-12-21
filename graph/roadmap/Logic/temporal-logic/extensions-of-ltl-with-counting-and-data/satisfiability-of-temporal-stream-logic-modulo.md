@@ -15,12 +15,18 @@ Here the formula is the input, and the cells and symbols are those occurring in 
 
 ## Proof depends on
 
-- [Totality is not recognizable](../../../TheoryOfComputation/computability/totality-problem-for-programs/not-tm2-recognizable-total.md)
-- [Totality is not co-recognizable](../../../TheoryOfComputation/computability/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
+
+- [Totality is not recognizable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-recognizable-total.md)
+- [Totality is not co-recognizable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
+- [A TSL formula forces equality on encoded numerals](tsl-uninterpreted-numerals.md)
+- [Universal GOTO halting reduces to TSL satisfiability over uninterpreted symbols](goto-totality-to-tsl-sat.md)
+- [Satisfiable In iff not valid In not](satisfiable-in-iff-not-valid-in-not.md)
 
 ## Expansion
 
-In $T_U$ a TSL formula $\varphi_{\mathit{num}}$ forces a constant $z$, a unary function $f$ and a binary predicate $\approx$ to behave as zero, successor and equality: $f^a(z) \approx f^b(z)$ holds iff $a = b$. Using this encoding, every GOTO program $\mathcal{G}$ yields a formula $\varphi_{\mathcal{G}}$ that simulates $\mathcal{G}$ on inputs $0, 1, 2, \dots$, moving to the next input whenever the halting location is reached and requiring that this happens infinitely often; $\varphi_{\mathcal{G}} \wedge \varphi_{\mathit{num}}$ is satisfiable in $T_U$ iff $\mathcal{G}$ terminates on every input. The universal halting problem for GOTO programs, like that for Turing machines, is neither semi-decidable nor co-semi-decidable. Presburger arithmetic provides zero, successor and equality directly, and in $T_E$ a further formula enforces a function and a constant to behave as successor and zero. The full version (arXiv:2104.14988v2, Appendix C) states the general form: satisfiability is neither semi-decidable nor co-semi-decidable in every theory $T$ in which some TSL formula encodes resetting a cell to zero, incrementation and equality.
+The numeral encoding and the simulation over uninterpreted symbols give the reduction from universal GOTO halting. Its source problem still requires the transfer from Turing-machine totality to the GOTO instruction set, showing that universal GOTO halting is neither semi-decidable nor co-semi-decidable (Appendix C, Theorem 8).
+
+For Presburger arithmetic, the reduction uses the constant $0$, the successor term $x+1$, and interpreted equality directly. For the theory of equality, it requires a further TSL formula that makes a constant and a function serve as zero and successor on the encoded natural numbers, with interpreted equality as the test (Appendix C, Lemma 13). The general transfer statement also remains: satisfiability is neither semi-decidable nor co-semi-decidable in a theory $T$ in which a TSL formula encodes reset to zero, increment, and equality (Appendix C, Theorem 9).
 
 ## Sources
 

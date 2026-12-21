@@ -21,8 +21,8 @@ together with the physical blow-up condition $W(\mathbf{F}) \to +\infty$ as $\de
 ## Depends on
 
 - [Hyperelastic material](../../physiology/muscle/mathematical-biomechanics/fibre-reinforced-hyperelasticity/hyperelastic-material.md)
-- [Rank-one convex functions on 2×2 matrices](../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/rank-one-convexity-and-quasiconvexity/is-rank-one-convex.md)
-- [Morrey quasiconvex functions on 2×2 matrices](../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/rank-one-convexity-and-quasiconvexity/is-morrey-quasiconvex.md)
+- [Rank-one convex functions on 2×2 matrices](../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/rank-one-convexity-and-quasiconvexity/is-rank-one-convex.md)
+- [Morrey quasiconvex functions on 2×2 matrices](../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/rank-one-convexity-and-quasiconvexity/is-morrey-quasiconvex.md)
 
 ## Proof depends on
 

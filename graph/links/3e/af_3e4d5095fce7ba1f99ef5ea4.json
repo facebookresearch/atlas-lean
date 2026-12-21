@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy/to-chain-homotopy-hom.md"}], "id": "af_3e4d5095fce7ba1f99ef5ea4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SemiSimplicialObject.Homotopy.toChainHomotopy_hom"}}]}

@@ -15,7 +15,7 @@ For tile sets that are deterministic in only one pair of directions, undecidabil
 
 ## Proof depends on
 
-- [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

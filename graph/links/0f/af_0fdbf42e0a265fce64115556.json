@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/the-int-construction/trace-eq-of-rigid.md"}], "id": "af_0fdbf42e0a265fce64115556", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SymmetricTrace.trace_eq_of_rigid"}}]}

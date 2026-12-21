@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/line-cohomology/exists-homology-generator.md"}], "id": "af_a4a1226585069b2c382a5c1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ProjectiveLine.exists_homologyGenerator"}}]}

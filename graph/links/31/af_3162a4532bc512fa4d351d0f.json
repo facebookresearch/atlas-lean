@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/of-proposition-eq-iff.md"}], "id": "af_3162a4532bc512fa4d351d0f", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.ofProposition_eq_iff"}}]}

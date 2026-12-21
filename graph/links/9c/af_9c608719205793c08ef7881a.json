@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/mass-spectrometry-and-isotope-patterns/apply-eq-zero-of-not-mem.md"}], "id": "af_9c608719205793c08ef7881a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Spectrometry.FiniteMassDist.apply_eq_zero_of_notMem"}}]}

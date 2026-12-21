@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/resolution-cotangent/resolution-cotangent-term-hom-ext.md"}], "id": "af_30bc154cd82eefc599848614", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.resolutionCotangentTerm_hom_ext"}}]}

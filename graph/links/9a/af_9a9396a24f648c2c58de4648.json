@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/stable-order-invariant-for-count-run-s-descendin/normalize-full.md"}], "id": "af_9a9396a24f648c2c58de4648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.DescendingRunSpec.normalize_full"}}]}

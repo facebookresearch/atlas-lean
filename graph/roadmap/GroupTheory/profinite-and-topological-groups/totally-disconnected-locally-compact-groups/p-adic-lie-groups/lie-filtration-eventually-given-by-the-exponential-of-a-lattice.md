@@ -6,20 +6,23 @@ $$G(n)/G(n+r) \xrightarrow{\ \log\ } p^n\mathcal{L}/p^{n+r}\mathcal{L} \xrightar
 
 ## Depends on
 
+
 - [Lie filtration of a p-adic Lie group](lie-filtration-of-a-p-adic-lie-group.md), for $(G(n))$
-- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), for $p$-adic Lie groups
+- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for $p$-adic Lie groups
+- [Full lattice in a p-adic vector space](full-p-adic-lattice.md)
 
 ## Proof depends on
 
+
 - the $p$-adic Lie theory listed under Expansion
+- [Rescaling quotients of a p-adic lattice](rescaling-p-adic-lattice-quotients.md)
+- [Coordinates on a quotient of a p-adic lattice](p-adic-lattice-quotient-coordinates.md)
 
 ## Expansion
 
-A good expansion states and links:
-
-1. the Lie algebra $\operatorname{Lie}(G)$ of a $p$-adic Lie group, its exponential and logarithm on neighbourhoods of $0$ and $1$ (extending, for the series, [The p-adic exponential on a neighbourhood of zero](../../../../NumberTheory/p-adic-numbers/p-adic-exponential.md)), and orders $\mathcal{L}$ of $\operatorname{Lie}(G)$ on which $\exp$ is defined, each from a source read for it;
-2. the statement above, (1.65), with the index $(G : G(n)) = p^{nd}$;
-3. the facts that the proof of Fontaine–Ouyang's Lemma 1.94 uses: a subspace of $\operatorname{Lie}(G)$ stable under the adjoint action of $G$ is an ideal; for an ideal $I$ of $\mathcal{L}$ with $\mathcal{L}/I$ torsion free, $N = \exp I$ is a closed normal subgroup and $G/N$ is a $p$-adic Lie group filtered by $\exp p^n(\mathcal{L}/I)$; and such a group of dimension $0$ is trivial.
+1. The [full-lattice definition](full-p-adic-lattice.md) specifies the underlying module of an order. The remaining prerequisites are the Lie algebra of a $p$-adic Lie group, its exponential near $0$ and inverse logarithm near $1$, their relation to the corresponding power series (extending [The p-adic exponential on a neighbourhood of zero](../../../../NumberTheory/p-adic-numbers/p-adic-exponential.md)), and the conditions on an order $\mathcal L$ under which the exponential is defined on all of $\mathcal L$.
+2. [Rescaling](rescaling-p-adic-lattice-quotients.md) and [reduction in lattice coordinates](p-adic-lattice-quotient-coordinates.md) give the two additive identifications in (1.65). The remaining steps are the reduction after shifting the filtration to $G=\exp\mathcal L$ and $G(n)=\exp(p^n\mathcal L)$ with $[\mathcal L,\mathcal L]\subseteq p^3\mathcal L$, the index $(G:G(n))=p^{nd}$, and the proof that the logarithm induces a group isomorphism from $G(n)/G(n+r)$ to $p^n\mathcal L/p^{n+r}\mathcal L$ for integers $n\ge 1$ and $1\le r\le n+1$.
+3. The remaining facts used around Lemma 1.94 are that a subspace of $\operatorname{Lie}(G)$ stable under the adjoint action of $G$ is a Lie ideal; that for an ideal $I$ of $\mathcal L$ with $\mathcal L/I$ torsion free, $N=\exp I$ is a closed normal subgroup and $G/N$ is a $p$-adic Lie group with filtration given by $\exp(p^n(\mathcal L/I))$; and that a group with this exponential-lattice description is trivial if its dimension is $0$.
 
 ## Sources
 

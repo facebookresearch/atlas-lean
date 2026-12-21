@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/environmental-and-resource-economics/climate-economy-models/effective-discount.md"}], "id": "af_18129b32ba5ca9852a892b76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.CumulativeEmissionsWanted.effectiveDiscount"}}]}
