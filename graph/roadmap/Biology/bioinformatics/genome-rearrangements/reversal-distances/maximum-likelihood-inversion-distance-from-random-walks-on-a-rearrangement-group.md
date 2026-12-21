@@ -6,20 +6,28 @@
 
 $$L(\lambda \mid g) = \sum_{i\ge0}\frac{e^{-\lambda}\lambda^i}{i!}\,\frac{\alpha_i(g)}{n^i},$$
 
-and the maximum likelihood estimate $\hat\lambda_g$ is a corrected rearrangement distance. Since physical genomes have no preferred orientation or starting point, a genome is the coset $gD_N$ under the dihedral group, and because $D_N$ normalises $\mathcal{S}$,
+and the maximum likelihood estimates of $\lambda$, the maximisers of $L(\cdot \mid g)$ on $[0, \infty)$, are corrected rearrangement distances; write $\hat\lambda_g$ for their set, which may be empty. Since physical genomes have no preferred orientation or starting point, a genome is the coset $gD_N$ under the dihedral group $D_N$ of rotations and reflections of the $N$ regions, and its likelihood $L(\lambda \mid gD_N)$ is the probability that the walk from $e$ ends in $gD_N$. If $D_N \le \mathcal{G}$, then
 
 $$L(\lambda \mid gD_N) = \sum_{d\in D_N}L(\lambda \mid gd).$$
 
+If moreover $h^{-1}\mathcal{S}h = \mathcal{S}$ for every $h \in D_N$, as for adjacent-pair inversions on a circular chromosome, the source counts the walks of each length between the cosets $g_1D_N$ and $g_2D_N$ from the single representative $g_1$ of the first: for every $d \in D_N$ and every length $i$, as many words $s_1 \cdots s_i$ over $\mathcal{S}$ take $g_1d$ into $g_2D_N$ as take $g_1$ there (Section 6).
+
 For example, for a circular genome with three regions and adjacent-pair inversions ($\mathcal{G} = S_3$, $\mathcal{S} = \{(12),(23),(31)\}$): $L(\lambda \mid e) = \frac{e^{-\lambda}}{3}(2 + \cosh\lambda)$, $L(\lambda \mid (12)) = \frac{e^{-\lambda}}{3}\sinh\lambda$, $L(\lambda \mid (123)) = \frac{e^{-\lambda}}{3}(\cosh\lambda - 1)$.
 
-**Proposition.** Let $N_{\mathcal{G}}(\mathcal{S}) = \{h : h^{-1}\mathcal{S}h = \mathcal{S}\}$ be the normaliser of the generating set. If $g_1 = h^{-1}g_2h$ for some $h \in N_{\mathcal{G}}(\mathcal{S})$, then $L(\lambda \mid g_1) \equiv L(\lambda \mid g_2)$, hence $\hat\lambda_{g_1} = \hat\lambda_{g_2}$.
+**Proposition.** Let $N_{\mathcal{G}}(\mathcal{S}) = \{h : h^{-1}\mathcal{S}h = \mathcal{S}\}$ be the normaliser of the generating set. If $g_1 = h^{-1}g_2h$ for some $h \in N_{\mathcal{G}}(\mathcal{S})$, then $L(\lambda \mid g_1) \equiv L(\lambda \mid g_2)$, hence $\hat\lambda_{g_1} = \hat\lambda_{g_2}$ as sets of maximisers.
 
-**Non-monotonicity relative to minimal distance.** Because $\mathcal{G}$ is non-abelian, different elements at the same minimal distance $d_{\min}$ have very different walk counts, and the MLE can reverse the order induced by the minimal distance: there are pairs with $d_{\min}(g_1) > d_{\min}(g_2)$ but $\hat\lambda_{g_1} < \hat\lambda_{g_2}$ (e.g. $d_{\min}((2,7,6,5,3)) = 6 < 7 = d_{\min}((2,3)(4,6)(7,9))$ with reversed MLE order).
+**Non-monotonicity relative to minimal distance.** Elements at the same minimal distance $d_{\min}$ can have different walk counts: for the linear adjacent-pair inversions $s_i = (i, i+1)$, $1 \le i \le 8$, on nine regions, $(1,4,3,2)$ and $(2,3)(4,5)(8,9)$ both have $d_{\min} = 3$ but different numbers of walks of length $3$ (the source's Example 1). Elements conjugate under $N_{\mathcal{G}}(\mathcal{S})$ have equal walk counts and likelihoods (the Proposition and its proof). In the circular model on nine regions, $d_{\min}((2,7,6,5,3)) = 6 < 7 = d_{\min}((2,3)(4,6)(7,9))$; the source's Figure 2 shows the likelihoods of these two elements, computed from series truncated at finitely many walk lengths (Section 3), peaking near $\lambda = 16$ and $\lambda = 12$ respectively, in the reverse order, a numerical observation for this pair.
 
-## Proof sketch
+## Depends on
 
-Conditioning on the number $i$ of events gives the Poisson mixture, and uniform choice of events makes each length-$i$ walk equally likely, so $\Pr(g \mid i) = \alpha_i(g)/n^i$. Conjugation by $h \in N_{\mathcal{G}}(\mathcal{S})$ is a graph automorphism of the Cayley graph fixing $e$, mapping walks of length $i$ to walks of length $i$ bijectively, so walk counts and likelihoods agree; the same argument lets walks between two cosets be counted from a single representative. The MLE accounts for the many paths to a genome (saturation), which the minimal distance ignores, and the coset-MLE changes reconstructed phylogenies relative to minimal-distance methods.
+- [Walk counts on a rearrangement group](../maximum-likelihood-rearrangement-distance/walk-count.md)
+- [Likelihood of a rearrangement distance](../maximum-likelihood-rearrangement-distance/likelihood.md)
+- [Maximum likelihood estimates of a rearrangement distance](../maximum-likelihood-rearrangement-distance/mle-set.md)
+- [Likelihood of reaching a set of genome arrangements](../maximum-likelihood-rearrangement-distance/set-likelihood.md)
+- [Minimal rearrangement distance](../maximum-likelihood-rearrangement-distance/min-distance.md)
+- [Dihedral group of a circular genome](../maximum-likelihood-rearrangement-distance/dihedral-subgroup.md)
+- [Adjacent-pair inversions of a circular genome](../maximum-likelihood-rearrangement-distance/circular-swaps.md)
 
 ## Sources
 
-- Stuart Serdoz, Attila Egri-Nagy, Jeremy Sumner, Barbara R. Holland, Peter D. Jarvis, Mark M. Tanaka and Andrew R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", *Journal of Theoretical Biology* 423 (2017), 31–40, <https://doi.org/10.1016/j.jtbi.2017.04.015>. Preprint version: arXiv:1602.03962 (2016), Sections 2–6 (group-theoretic model, likelihood function, normaliser proposition, coset likelihood, comparison with minimal distance), <https://doi.org/10.48550/arXiv.1602.03962>.
+- Stuart Serdoz, Attila Egri-Nagy, Jeremy Sumner, Barbara R. Holland, Peter D. Jarvis, Mark M. Tanaka and Andrew R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", *Journal of Theoretical Biology* 423 (2017), 31–40, <https://doi.org/10.1016/j.jtbi.2017.04.015>. Version read: arXiv:1602.03962v3 (14 April 2017), announced there as to appear in the journal, Section 2 (group-theoretic model; Section 2.1, genomes as cosets under the dihedral group), Section 3 (likelihood function, Example 1, three-region example), Section 4 (comparison with minimal distance, Figure 2), Section 5 (Proposition 4) and Appendix A (its proof), Section 6 (coset likelihood), Section 7 (existence of maximum likelihood estimates), <https://doi.org/10.48550/arXiv.1602.03962>.
