@@ -55,6 +55,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Positive conjunctive formulas of Semënov arithmetic have restricted LAVASS](positive-conjunctive-semenov-formulas-have-restricted-lavass.md)
 - [Emptiness of restricted LAVASS is in nondeterministic exponential space](emptiness-of-restricted-lavass-is-in-nspace.md)
 - [Witnessing certificates for restricted LAVASS](witnessing-certificates-for-restricted-lavass.md)
+- [Abstractions and certificates for restricted LAVASS](witnessing-certificates/README.md)
 - [Enabled front](enabled-front.md)
 - [Budget advance lt](budget-advance-lt.md)
 - [Enabled nodup](enabled-nodup.md)
