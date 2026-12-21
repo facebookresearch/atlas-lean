@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int/boundary-resolution.md"}], "id": "af_de5104d73b42a9bf51928488", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.boundaryResolution"}}]}

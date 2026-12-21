@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/eval-at-zero-tail-map.md"}], "id": "af_b73689d612849c1f77f79aee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.holomorphicGerms.evalAtZero_tailMap"}}]}

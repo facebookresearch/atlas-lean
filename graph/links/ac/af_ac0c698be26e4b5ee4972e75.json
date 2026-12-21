@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/hom/from-completion.md"}], "id": "af_ac0c698be26e4b5ee4972e75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.fromCompletion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/exists-of-mem-vars-subst.md"}], "id": "af_cef130a7363c0df3cbf1d989", "object": [{"location": {"declaration": "Cslib.Unification.Term.exists_of_mem_vars_subst"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/order-statistic-tree/cached-size-eq-num-nodes.md"}], "id": "af_48b58d17de1750b1bf73a1df", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OrderStatisticTree.cachedSize_eq_numNodes"}}]}

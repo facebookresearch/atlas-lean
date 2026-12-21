@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-filtrations/cofiber-obj.md"}], "id": "af_c17b3b74b5fa3286470a4c76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.TruncationFiltration.Stage.cofiber_obj"}}]}

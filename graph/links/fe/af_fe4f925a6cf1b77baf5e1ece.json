@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/interaction-scoring-from-affinity-purification/trial-has-law.md"}], "id": "af_fe4f925a6cf1b77baf5e1ece", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.CopurificationSampling.trial_hasLaw"}}]}

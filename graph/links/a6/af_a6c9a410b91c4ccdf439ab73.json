@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/pure-polarization.md"}], "id": "af_a6c9a410b91c4ccdf439ab73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.RealCoefficientHodgeStructures.PurePolarization"}}]}

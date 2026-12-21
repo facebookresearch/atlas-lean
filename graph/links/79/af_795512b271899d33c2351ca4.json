@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/recursive-independence-testing/block-ci.md"}], "id": "af_795512b271899d33c2351ca4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RecursiveIndependence.BlockCI"}}]}

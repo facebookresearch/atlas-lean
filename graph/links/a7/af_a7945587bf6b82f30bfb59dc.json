@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/exact-solutions/magnetization.md"}], "id": "af_a7945587bf6b82f30bfb59dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Analysis.IsingChainTransferMatrixWanted.magnetization"}}]}

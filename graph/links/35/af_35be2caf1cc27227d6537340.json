@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/trigonometric-and-harmonic-series/arcsine-series-and-central-binomial-sums/norm-arcsin-integral-series-term-le.md"}], "id": "af_35be2caf1cc27227d6537340", "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries.norm_arcsinIntegralSeries_term_le"}}]}

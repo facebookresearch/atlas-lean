@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/dense-reflective-presentation/counit-generator-leg.md"}], "id": "af_530fffe0406507216771de30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DenseReflectivePresentation.counit_generatorLeg"}}]}

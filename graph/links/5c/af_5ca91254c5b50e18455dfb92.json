@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/bernoulli-s-inequality/is-big-o-inv-one-sub-pow-sub-one-sub-mul.md"}], "id": "af_5ca91254c5b50e18455dfb92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "isBigO_inv_one_sub_pow_sub_one_sub_mul"}}]}

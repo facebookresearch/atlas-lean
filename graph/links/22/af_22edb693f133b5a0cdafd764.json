@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/stage-tail-norm-bounded-below.md"}], "id": "af_22edb693f133b5a0cdafd764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.stageTailNorm_boundedBelow"}}]}

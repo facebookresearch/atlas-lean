@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-pos-is-complex-balanced.md"}], "id": "af_cc38f746c9084ab2058f816f", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork.exists_pos_isComplexBalanced"}}]}

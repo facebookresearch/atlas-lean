@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/tate-modules/finite-free-finrank-eq-of-nat-card-torsi.md"}], "id": "af_75131ae46a840e7b1bad6ff2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TateModule.finite_free_finrank_eq_of_natCard_torsionBy_pow_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/upper-lebesgue-sum/upper-lebesgue-sum.md"}], "id": "af_8e954fab43578500d64c5fbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.upperLebesgueSum"}}]}

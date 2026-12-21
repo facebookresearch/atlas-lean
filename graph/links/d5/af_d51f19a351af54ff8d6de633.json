@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/eval-steps.md"}], "id": "af_d51f19a351af54ff8d6de633", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.evalSteps"}}]}

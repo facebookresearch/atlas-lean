@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/predecessor-relation-acyclic.md"}], "id": "af_9ef2b7a6a759832beca3b5dd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.predecessor_relation_acyclic"}}]}

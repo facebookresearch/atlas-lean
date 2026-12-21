@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/graded-pairing/pair-cycles.md"}], "id": "af_bf3116bfb8a7abf7f0e888eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainGradedPairing.pairCycles"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/frequency-sketch-confidence/moment.md"}], "id": "af_d93168e1689763cab070e127", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Streaming.AMS.Confidence.moment"}}]}

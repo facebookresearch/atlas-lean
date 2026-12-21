@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/analytic-adic-spaces-and-their-torsors/analytic-tate-adic-models/valued-hom.md"}], "id": "af_bb4b849c4801544482773d39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AnalyticTateAdicModels.ValuedHom"}}]}

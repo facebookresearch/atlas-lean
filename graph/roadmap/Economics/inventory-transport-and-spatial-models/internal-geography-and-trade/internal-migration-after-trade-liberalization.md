@@ -12,7 +12,7 @@ In the [small open economy with internal geography](small-open-economy-with-inte
 ## Proof depends on
 
 - [Population density in the local equilibrium with internal geography](population-density-in-local-equilibrium.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

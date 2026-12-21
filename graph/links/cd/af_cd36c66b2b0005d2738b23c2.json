@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md"}], "id": "af_cd36c66b2b0005d2738b23c2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CellProbe.staticCellProbeStructure"}}]}

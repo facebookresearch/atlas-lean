@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/map-ring-equiv-mem-principal-units-iff.md"}], "id": "af_38a19c415c46548d5a1a0911", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.map_ringEquiv_mem_principalUnits_iff"}}]}

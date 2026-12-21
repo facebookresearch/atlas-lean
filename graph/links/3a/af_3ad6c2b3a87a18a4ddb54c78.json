@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/fourier-coefficients/riemann-lebesgue-lemma/norm-fourier-coeff-le-integral-norm.md"}], "id": "af_3ad6c2b3a87a18a4ddb54c78", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.RiemannLebesgue.norm_fourierCoeff_le_integral_norm"}}]}

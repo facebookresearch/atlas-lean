@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/overpartitions/of-partition-to-partition.md"}], "id": "af_a46214d78bdab2f88adb5e25", "object": [{"location": {"declaration": "Nat.Overpartition.ofPartition_toPartition"}}]}

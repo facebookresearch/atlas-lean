@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/ridge-posterior-le-iff.md"}], "id": "af_1cc1ca1b4efb6f0a4dacde5e", "object": [{"location": {"declaration": "Cslib.MachineLearning.LeastSquares.ridgePosterior_le_iff"}}]}

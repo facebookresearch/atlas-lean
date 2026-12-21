@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-top-kernels/mapped-top-differential-eq.md"}], "id": "af_9cc0ece0cb4df4199a4e7de9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.mappedTopDifferential_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/left-fence-anchor/lfa-left-fence-anchor.md"}], "id": "af_498e2930b16ad6978e5c5775", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lfa_leftFence_anchor"}}]}

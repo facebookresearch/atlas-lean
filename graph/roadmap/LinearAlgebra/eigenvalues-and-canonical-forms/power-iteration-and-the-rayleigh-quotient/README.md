@@ -18,9 +18,9 @@ Power iteration repeatedly applies $T$ and normalizes. In the eigenbasis, $T^k v
 
 ## Background
 
-- [Diagonalization](../diagonalization/README.md): the statements assume an eigenbasis, and the convergence argument expands the iterates in it.
+- [Diagonalization](../canonical-and-normal-forms-of-matrices/diagonalization/README.md): the statements assume an eigenbasis, and the convergence argument expands the iterates in it.
 
 ## Related topics
 
-- [The Arnoldi relation](../../matrix-decompositions/arnoldi-and-lanczos-iterations/arnoldi-relation.md): Krylov methods keep all the vectors $v_0, Tv_0, \dots, T^{k-1} v_0$, of which power iteration keeps only the last, and orthonormalize them.
+- [The Arnoldi relation](../../matrix-decompositions/iterative-methods-for-linear-systems/arnoldi-and-lanczos-iterations/arnoldi-relation.md): Krylov methods keep all the vectors $v_0, Tv_0, \dots, T^{k-1} v_0$, of which power iteration keeps only the last, and orthonormalize them.
 - [Principal component analysis](../../../Probability/linear-models-multivariate/principal-component-analysis/README.md)
