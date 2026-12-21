@@ -18,7 +18,7 @@ When these conditions hold, choose a realization regular at infinity and write $
 - [Domain](../../../../Algebra/rings-and-fields/domain.md) gives the integral domain $D$, and [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives $F=\operatorname{Frac}(D)$, the field in which the whole statement takes place.
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md) specifies the ring generated inside $F$ by the reciprocals; it need not contain $D$. The [Affine coordinate ring](../../../../AlgebraicGeometry/varieties-and-projective-geometry/regular-functions-on-algebraic-sets/affine-coordinate-ring.md) of the chosen realization is identified with $D$.
 - [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md) is the criterion at each boundary point. Normalization here is the finite birational morphism from the normal projective curve, so a boundary point on $\bar X$ can have several preimages on $Y$.
-- For the integral closure use [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../integral-extensions/integral-extension.md): keep the elements of $F$ satisfying a monic equation over $R(D)$.
+- For the [integral closure](../../../integral-extensions/algebraic-integers-ring.md) use [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../integral-extensions/integral-extension.md): keep the elements of $F$ satisfying a monic equation over $R(D)$.
 
 ## Proof depends on
 
