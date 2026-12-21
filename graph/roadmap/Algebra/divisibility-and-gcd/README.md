@@ -7,6 +7,7 @@
 ## Elements and finite families
 
 - [Prime elements in a commutative monoid with zero](prime-elements.md)
+- [Finite least common multiples and rational denominators](finite-lcms-and-rational-denominators/README.md)
 - [Irreducible elements in a monoid](irreducible-elements.md)
 - [A prime divisor of a product of primes](a-prime-divisor-of-a-product-of-primes/README.md)
 - [Association by a unit](association-by-a-unit/README.md)
