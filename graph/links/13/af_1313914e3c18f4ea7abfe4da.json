@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/re-comp-mul-vec-of-real.md"}], "id": "af_1313914e3c18f4ea7abfe4da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.re_comp_mulVec_ofReal"}}]}

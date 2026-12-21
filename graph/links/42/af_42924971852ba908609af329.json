@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/line-segment-intersection-reporting/orientation-det.md"}], "id": "af_42924971852ba908609af329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.orientationDet"}}]}

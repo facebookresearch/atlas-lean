@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/dual-matrix-multiplication-exponent.md"}], "id": "af_a641472831e60de9f1870377", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.dualMatrixMultiplicationExponent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/qft-rotation-gates-length.md"}], "id": "af_3f55b093a0a1557361c19a17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.qftRotationGates_length"}}]}

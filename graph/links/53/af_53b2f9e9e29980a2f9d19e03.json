@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-triangle/dg-differential-cone-rotate-hom.md"}], "id": "af_53b2f9e9e29980a2f9d19e03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.dgDifferential_coneRotateHom"}}]}

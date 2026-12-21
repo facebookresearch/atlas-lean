@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/jacobi-method/jacobi-iteration-converges.md"}], "id": "af_b0a67318730d9685e6f28869", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.JacobiIterationWanted.jacobi_iteration_converges"}}]}

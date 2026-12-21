@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/compressed-de-bruijn-graphs-of-pan-genomes/mem-preds.md"}], "id": "af_bc82c47588c7b27babb76a79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.CompressedDeBruijn.mem_preds"}}]}

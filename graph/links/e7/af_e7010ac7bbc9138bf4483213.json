@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/star-height/has-gen-height-le-zero-kstar-true.md"}], "id": "af_e7010ac7bbc9138bf4483213", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.hasGenHeightLe_zero_kstar_true"}}]}

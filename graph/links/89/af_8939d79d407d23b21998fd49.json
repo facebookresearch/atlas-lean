@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/weisfeiler-leman-complexity/input-word.md"}], "id": "af_8939d79d407d23b21998fd49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Computability.WLIdentification.inputWord"}}]}

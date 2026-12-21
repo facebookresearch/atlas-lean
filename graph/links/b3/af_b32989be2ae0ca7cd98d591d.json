@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/arrangements-and-duality/mem-vertices-iff.md"}], "id": "af_b32989be2ae0ca7cd98d591d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.LineArrangement.mem_vertices_iff"}}]}

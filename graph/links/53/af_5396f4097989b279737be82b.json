@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/profit-function/convex-on-profit-fn.md"}], "id": "af_5396f4097989b279737be82b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.convexOn_profitFn"}}]}

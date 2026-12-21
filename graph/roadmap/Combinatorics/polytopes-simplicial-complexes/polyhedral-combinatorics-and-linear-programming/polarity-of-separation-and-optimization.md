@@ -23,13 +23,13 @@ Write $P = \operatorname{conv}(V) + \operatorname{cone}(R)$ with finite rational
 ## Depends on
 
 - [Well-described polyhedra and separation/optimization oracles](well-described-polyhedra-and-oracles.md)
-- [Polar of a set](../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
+- [Polar of a set](../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md)
 
 ## Proof depends on
 
 - [Minkowski–Weyl decomposition theorem for polyhedra](minkowski-weyl-polyhedron-decomposition.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
-- [Polar of a set](../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
+- [Polar of a set](../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/a-complex-torus-modulo-z-z-is-homeomorphic-to-th/neg-setoid.md"}], "id": "af_73ebd2a4f511fd22ffb8cfd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.negSetoid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/group-homology-and-cohomology/is-zero-of-central-smul.md"}], "id": "af_a1c3668b63735c093ba3e0f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.isZero_of_central_smul"}}]}

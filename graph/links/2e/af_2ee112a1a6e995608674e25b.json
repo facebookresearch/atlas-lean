@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/single-cue-error-correction-convergence/error-correction-tendsto-iff-of-ne.md"}], "id": "af_2ee112a1a6e995608674e25b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AffineRecurrence.errorCorrection_tendsto_iff_of_ne"}}]}

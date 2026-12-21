@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/map-ncard-set-bernoulli.md"}], "id": "af_ff6e260f6afedce30fa3d4d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.map_ncard_setBernoulli"}}]}

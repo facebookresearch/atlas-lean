@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/hybrid-pseudoalignment-and-key-k-mers/mem-key-kmers.md"}], "id": "af_f3a66f4b2f647ce35572883e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HybridPseudoalignment.mem_keyKmers"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/variance-cond-exp-le.md"}], "id": "af_920aa16cdbf2a50bba6f9183", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ConditionalExpectationVariance.variance_condExp_le"}}]}

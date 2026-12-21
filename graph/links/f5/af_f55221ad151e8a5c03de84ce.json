@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/nonlocal-transport-model-of-tumour-growth/is-ess-bounded-on.md"}], "id": "af_f55221ad151e8a5c03de84ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NonlocalChemotherapy.IsEssBoundedOn"}}]}

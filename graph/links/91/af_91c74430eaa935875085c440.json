@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/galois-characters-of-dirichlet-characters/galois-char.md"}], "id": "af_91c74430eaa935875085c440", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirichletCharacter.galoisChar"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/not-is-finitely-axiomatizable.md"}], "id": "af_0a63ce7ca4361014d0cdbc8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FinitelyUndecidable.not_isFinitelyAxiomatizable"}}]}

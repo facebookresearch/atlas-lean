@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/haldane-s-survival-probability-of-a-beneficial-m/fixation-prob-spec.md"}], "id": "af_84dcf81da03df50e1601b510", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.EvolutionaryRescue.Model.fixationProb_spec"}}]}

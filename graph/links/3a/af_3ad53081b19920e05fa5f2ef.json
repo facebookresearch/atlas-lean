@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/geometric-view-of-bst-access/point-set.md"}], "id": "af_3ad53081b19920e05fa5f2ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.pointSet"}}]}

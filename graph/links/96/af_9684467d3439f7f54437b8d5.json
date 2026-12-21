@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/explore-then-commit-allocation/tuned-budget-mul-le.md"}], "id": "af_9684467d3439f7f54437b8d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ETC.tunedBudget_mul_le"}}]}

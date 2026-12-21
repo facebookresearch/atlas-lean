@@ -2,7 +2,7 @@
 
 For an indecomposable finite semisimple module category $\mathcal{M}$ over a fusion category $\mathcal{C}$, the dual category $\mathcal{C}^*_{\mathcal{M}} = \mathrm{Fun}_{\mathcal{C}}(\mathcal{M}, \mathcal{M})^{\mathrm{rev}}$ of $\mathcal{C}$-module endofunctors is a fusion category of equal Frobenius–Perron dimension.
 
-Let $\mathbb{F}$ be an algebraically closed field of characteristic $0$, let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md), and let $\mathcal{M}$ be an indecomposable finite semisimple left [$\mathcal{C}$-module category](module-category-over-a-fusion-category.md).
+Let $\mathbb{F}$ be an algebraically closed field of characteristic $0$, let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md), and let $\mathcal{M}$ be an indecomposable finite semisimple left [$\mathcal{C}$-module category](module-category-over-a-fusion-category.md).
 
 The **dual fusion category** of $\mathcal{C}$ with respect to $\mathcal{M}$ is the category
 
@@ -20,7 +20,7 @@ with the category of $A$-bimodules in $\mathcal{C}$. Over $\mathbb{C}$, $\mathca
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
 - [Semisimple module category over a fusion category](module-category-over-a-fusion-category.md)
@@ -28,7 +28,7 @@ with the category of $A$-bimodules in $\mathcal{C}$. Over $\mathbb{C}$, $\mathca
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 - [Quantum dimensions and global categorical dimension](../fusion-and-modular-tensor-categories/quantum-dimension-and-global-dimension.md)
 - [Semisimple module category over a fusion category](module-category-over-a-fusion-category.md)

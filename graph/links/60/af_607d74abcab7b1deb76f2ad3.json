@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/lexicographic-order/inner-strict-prefix.md"}], "id": "af_607d74abcab7b1deb76f2ad3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellularNormalization.innerStrictPrefix"}}]}

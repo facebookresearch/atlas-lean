@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/the-first-coordinate-of-a-tensor-power/cons-insert-tmul.md"}], "id": "af_082cbcb09943d9eb6b58711f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorPower.consInsert_tmul"}}]}

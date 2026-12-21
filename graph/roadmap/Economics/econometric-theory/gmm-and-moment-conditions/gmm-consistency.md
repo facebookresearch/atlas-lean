@@ -27,7 +27,7 @@ $$
 ## Proof depends on
 
 - [Generalized method of moments model and estimator](gmm-moment-model-and-estimator.md)
-- [Continuous mapping for convergence in probability to a constant](../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/comp-const-of-continuous-at.md)
+- [Continuous mapping for convergence in probability to a constant](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/comp-const-of-continuous-at.md)
 
 ## Sources
 

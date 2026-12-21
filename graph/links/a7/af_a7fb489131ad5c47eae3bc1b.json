@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cost-function/convex-cost-domain.md"}], "id": "af_a7fb489131ad5c47eae3bc1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.convex_costDomain"}}]}

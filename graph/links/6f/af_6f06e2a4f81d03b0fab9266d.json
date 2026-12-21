@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/regular-sequences/decimate-mem-span-k-kernel.md"}], "id": "af_6f06e2a4f81d03b0fab9266d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.decimate_mem_span_kKernel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/induced-ordinary/opposite-point-function.md"}], "id": "af_b4838fc95549be5bd57f1f58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedOrdinaryCategory.opposite_point_function"}}]}

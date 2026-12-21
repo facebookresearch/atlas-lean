@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/the-equilateral-example/equilateral-shape-sq-sub.md"}], "id": "af_131edcaf6d06febbc3de751a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.equilateralShape_sq_sub"}}]}

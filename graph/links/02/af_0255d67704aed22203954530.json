@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/sequence-and-structure-models/self-loop-chain.md"}], "id": "af_0255d67704aed22203954530", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HMMSegmentDuration.selfLoopChain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/observed-minus-expected.md"}], "id": "af_ebb994cfd023d62846364ccf", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.observedMinusExpected"}}]}

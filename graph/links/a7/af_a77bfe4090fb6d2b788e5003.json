@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/finite-schedule-stopping-equiv.md"}], "id": "af_a77bfe4090fb6d2b788e5003", "object": [{"location": {"declaration": "MetaMathlibExt.finiteScheduleStoppingEquiv"}, "role": "states"}, {"location": {"declaration": "MetaMathlibExt.finiteScheduleStoppingEquiv_apply"}, "role": "uses"}]}

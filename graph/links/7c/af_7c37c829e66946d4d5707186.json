@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/rate-shifting-reed-solomon-proximity-tests/rs-iopp.md"}], "id": "af_7c37c829e66946d4d5707186", "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.IOPP.interactiveOracleProofsOfProximity"}}]}
