@@ -23,8 +23,7 @@ its variance equals $t/\sqrt{s(2t-s)}-1$. At the threshold the weight is not squ
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
 University Press (2003), version 7.2 (fourth printing, 2005), solution to Exercise 29.13,
-(29.57)–(29.62), p. 386, with $\sigma_p^2=s$ and $\sigma_q^2=t$.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+(29.57)–(29.62), p. 386 (not read; unverified), with $\sigma_p^2=s$ and $\sigma_q^2=t$. -/
 public theorem gaussian_weight_variance (s t : ℝ≥0) (hs : 0 < s) (ht : 0 < t) :
     let Q := gaussianReal 0 t
     let w := fun x => gaussianPDFReal 0 s x / gaussianPDFReal 0 t x
