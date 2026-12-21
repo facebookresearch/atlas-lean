@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/left-and-right-module-functors-for-a-monad/precomp-monad-hom.md"}], "id": "af_0397c9ad5e588f4ccfd8c278", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.precompMonadHom"}}]}

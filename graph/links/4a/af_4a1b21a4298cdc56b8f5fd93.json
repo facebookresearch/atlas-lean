@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/wild-type-only.md"}], "id": "af_4a1b21a4298cdc56b8f5fd93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SupercriticalPowerLawMutants.Landscape.wildTypeOnly"}}]}

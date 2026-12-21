@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/finite-boundaries/latching-is-empty-of-degree-eq-bot.md"}], "id": "af_670289ec534e43f247599f42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.latching_isEmpty_of_degree_eq_bot"}}]}

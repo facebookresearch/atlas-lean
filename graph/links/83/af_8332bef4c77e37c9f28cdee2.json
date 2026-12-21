@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/weighted-congestion-games/weighted-social-cost-one.md"}], "id": "af_8332bef4c77e37c9f28cdee2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.weightedSocialCost_one"}}]}

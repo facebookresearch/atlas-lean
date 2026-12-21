@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/is-cyclic-quotient-units-zmod-and-card.md"}], "id": "af_37c463f86fecddea8987c85e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.isCyclic_quotient_units_zmod_and_card"}}]}

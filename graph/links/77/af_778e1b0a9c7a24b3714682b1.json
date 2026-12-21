@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/endofunctor-cone/cofiber-to-double-double-to-cofiber.md"}], "id": "af_778e1b0a9c7a24b3714682b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalScalarCone.cofiberToDouble_doubleToCofiber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/halving-sequences-of-natural-numbers/le-log-of-halving-of-pos.md"}], "id": "af_18e15c841cdad2e18f0593d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Nat.le_log_of_halving_of_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/statistical-distance-and-couplings/card-parity-selector.md"}], "id": "af_2f640ae6c5c605914aa417f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.XorConstruction.card_paritySelector"}}]}

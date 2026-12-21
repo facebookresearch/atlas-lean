@@ -13,7 +13,7 @@ Hybrid over the queries: the $i$-th hybrid answers the first $i$ queries with $O
 ## Depends on
 
 - [Probabilistic oracle program and its semantics against a stateful handler](../../cryptography/security-games/probabilistic-oracle-programs/probabilistic-oracle-program.md)
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

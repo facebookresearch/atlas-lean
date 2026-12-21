@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-prism-face-descent/faces.md"}], "id": "af_6579b74f1bf42aa51017bd50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.SplittingPrismFaceDescent.Faces"}}]}

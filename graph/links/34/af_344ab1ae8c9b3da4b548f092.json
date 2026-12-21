@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/dixon-s-identity/dixon-summation-inv-fact.md"}], "id": "af_344ab1ae8c9b3da4b548f092", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.dixon_summation_invFact"}}]}

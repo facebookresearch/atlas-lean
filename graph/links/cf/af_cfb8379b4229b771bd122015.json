@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/cnot-at-mem-unitary-group.md"}], "id": "af_cfb8379b4229b771bd122015", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.cnotAt_mem_unitaryGroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/quadratic-forms-of-real-matrices-under-congruenc/orthogonalizes-transpose-mul-mul-add.md"}], "id": "af_3a513bd3a162454d354978e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.orthogonalizes_transpose_mul_mul_add"}}]}

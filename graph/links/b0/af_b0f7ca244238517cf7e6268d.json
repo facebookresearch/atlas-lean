@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/min-path-cover-size-add-matching-num.md"}], "id": "af_b0f7ca244238517cf7e6268d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.minPathCoverSize_add_matchingNum"}}]}

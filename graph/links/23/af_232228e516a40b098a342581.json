@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/cell-tree-predecessor-cocone.md"}], "id": "af_232228e516a40b098a342581", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.cellTreePredecessorCocone"}}]}

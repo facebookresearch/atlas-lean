@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/trace-dispersion-of-real-symmetric-matrices/trace-dispersion-eq-zero-iff.md"}], "id": "af_1e5174bfc67a2dfa1571a923", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.trace_dispersion_eq_zero_iff"}}]}

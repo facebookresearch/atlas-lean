@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/lists-and-multisets/adjacent-inversion/inversion-weight-lt-of-length-lt.md"}], "id": "af_f5e35468dfcbe9a8be8e3e70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.inversionWeight_lt_of_length_lt"}}]}

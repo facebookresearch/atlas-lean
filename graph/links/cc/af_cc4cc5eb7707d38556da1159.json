@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/chi-boundedness-and-hereditary-graph-classes/perfect-graphs/perfect-implies-ineq.md"}], "id": "af_cc4cc5eb7707d38556da1159", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.perfect_implies_ineq"}}]}

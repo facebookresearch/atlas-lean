@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measures/signed-measure-fourier-uniqueness/to-signed-measure-sub-eq-of-char-fun-sub.md"}], "id": "af_7e24bfdadc04e1fece75cac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SignedMeasureFourierUniqueness.toSignedMeasure_sub_eq_of_charFun_sub_eq"}}]}

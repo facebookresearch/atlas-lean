@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-time-measurable.md"}], "id": "af_ff00e5985aee6b221ba0be5d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_time_measurable"}}]}
