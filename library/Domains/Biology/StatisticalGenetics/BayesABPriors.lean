@@ -1089,7 +1089,7 @@ theorem bayesA_bayesB_marker_priors (m : ℕ) (hm : 0 < m) (d : Fin m → ℕ)
     (∀ j,
       (segmentPrior (d j) ν s2 π) {z | z.2 = 0} = ENNReal.ofReal π ∧
       (∀ᵐ z ∂segmentPrior (d j) ν s2 π, z.1 = 0 ↔ z.2 = 0)) ∧
-    (∀ j (n : ℕ), (hn : 0 < n) → ∀ (X : Matrix (Fin n) (Fin (d j)) ℝ)
+    (∀ j (n : ℕ) (hn : 0 < n) (X : Matrix (Fin n) (Fin (d j)) ℝ)
         (b y : EuclideanSpace ℝ (Fin n)) (σe2 : ℝ≥0), 0 < σe2 →
       let P := segmentPosterior (d j) n ν s2 π X b y σe2
       let C := collapsedPosterior (d j) n ν s2 π X b y σe2
