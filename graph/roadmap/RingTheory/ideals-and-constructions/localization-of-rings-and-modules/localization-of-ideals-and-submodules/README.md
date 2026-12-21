@@ -15,3 +15,4 @@
 - [Localization inside the total ring of fractions](localization-in-the-total-ring-of-fractions.md)
 - [The total ring of fractions after localization at non-zero-divisors](total-ring-of-fractions-after-localization.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](localization-prime-correspondence.md)
+- [The radical of an ideal commutes with localization](radical-commutes-with-localization.md)
