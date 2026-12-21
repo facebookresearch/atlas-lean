@@ -35,8 +35,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, §14.1, pp. 276–277, formulates testing with one error constrained;
 Theorem 14.11 (Neyman–Pearson Lemma), §14.4, p. 284, gives the most-powerful property of the
 randomized likelihood-ratio test at each fixed odds ratio, since the likelihood ratio
-$\theta^i$ is nondecreasing in $i$. The conditional identity and the fact that one test serves
-every $\theta\ge1$ are derived here.
+$\theta^i$ is nondecreasing in $i$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fixed_margin_odds_test (n m k : ℕ) (u θ γ : ℝ) (hu : 0 < u) (hθ : 1 ≤ θ)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (c : ℕ) :
