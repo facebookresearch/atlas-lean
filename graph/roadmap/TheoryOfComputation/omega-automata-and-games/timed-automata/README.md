@@ -7,7 +7,7 @@ complementation, and whose universality problem is undecidable; deterministic ti
 all Boolean operations. Emptiness is decided by the region construction, in
 [timed and infinite-state verification](../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/README.md).
 
-- [Timed words and timed languages](timed-words-and-timed-languages.md)
+- [Timed words and timed languages](timed-words/README.md)
 - [Timed Büchi automata and timed regular languages](timed-buchi-automata.md)
 - [Timed Muller automata](timed-muller-automata.md)
 - [Timed Büchi and timed Muller automata accept the same timed languages](timed-buchi-and-timed-muller-automata-are-equally-expressive.md)

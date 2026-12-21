@@ -4,7 +4,7 @@ Deciding whether a timed Büchi automaton is equivalent to a deterministic one, 
 language is accepted by a timed Büchi automaton, is $\Pi^1_1$-hard, so both problems lie beyond the arithmetical hierarchy.
 
 Let $\mathcal{A}$ range over [timed Büchi automata](../timed-buchi-automata.md), with diagonal-free clock constraints and no
-$\varepsilon$-transitions, and let $L_\omega(\mathcal{A})$ be the set of infinite [timed words](../timed-words-and-timed-languages.md)
+$\varepsilon$-transitions, and let $L_\omega(\mathcal{A})$ be the set of infinite [timed words](../timed-words/timed-word.md)
 it accepts. Each of the following problems is $\Pi^1_1$-hard:
 
 1. given $\mathcal{A}$, is $L_\omega(\mathcal{A})$ accepted by some [deterministic](../deterministic-timed-automata.md) timed Büchi
@@ -15,13 +15,13 @@ it accepts. Each of the following problems is $\Pi^1_1$-hard:
 The bounded-resource versions, which ask for a witness in $TBA(n, K)$, the timed Büchi automata with at most $n$ clocks and
 constants at most $K$, are $\Pi^1_1$-hard as well. In particular all these problems are undecidable. Following the source (Section 2), an infinite timed word is a sequence
 $t_1 a_1 t_2 a_2 \cdots$ of positive delays $t_i$ and letters $a_i$, with no condition that time diverges, and complements
-are taken in the set $(\mathbb{R}_{>0} \times \Sigma)^\omega$ of all such words; the [linked page](../timed-words-and-timed-languages.md)
+are taken in the set $(\mathbb{R}_{>0} \times \Sigma)^\omega$ of all such words; the [linked page](../timed-words/time-sequence.md)
 instead requires the time stamps to be unbounded, a convention the source does not use.
 
 ## Depends on
 
 - [Timed Büchi automata and timed regular languages](../timed-buchi-automata.md)
-- [Timed words and timed languages](../timed-words-and-timed-languages.md)
+- [Timed word](../timed-words/timed-word.md)
 - [Deterministic timed automata](../deterministic-timed-automata.md)
 - [$\Pi^1_n$-hardness under injective reductions](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-hard.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
