@@ -20,26 +20,27 @@ namespace EarthScience
 open Real
 
 /-- **Milankovitch–Berger insolation theorem.** A sphere of radius `R > 0` orbits with semimajor
-axis `a > 0`, eccentricity `0 ≤ e < 1`, period `T > 0` and obliquity `ε`. The flux at `a` is
-`S₀`. True longitude `L` increases bijectively with time, advancing one turn from time `0` to
-`T`. At distance `r = a (1 - e²) / (1 + e cos (L - ϖ))`, Kepler's area law gives
-`r² dL/dt = 2π a² √(1 - e²) / T`. All angles are in radians. Longitude is measured from the
-vernal equinox without reduction modulo `2π`; `ϖ` is the longitude of perihelion.
+axis `a > 0`, eccentricity `0 ≤ e < 1` and period `T > 0`. The flux `S₀` at `a`, obliquity `ε`
+and longitude of perihelion `ϖ` are arbitrary reals. True longitude `L : ℝ → ℝ` is a strictly
+increasing bijection of time with `L(T) = L(0) + 2π`. For `r = a (1 - e²) / (1 + e cos (L - ϖ))`,
+assume Kepler's area law `r² dL/dt = 2π a² √(1 - e²) / T` at every real time. All angles are
+in radians. Longitude is measured from the vernal equinox without reduction modulo `2π`.
 
 For latitude `-π/2 ≤ φ ≤ π/2` and declination `δ = arcsin (sin ε sin L)`, put
 `u = sin φ sin δ` and `v = cos φ cos δ`. The sunset angle `h` is zero for `u ≤ -v` (polar
 night, including the Sun staying on the horizon), `π` for `u ≥ v` in the remaining polar day
 case, and `arccos (-u / v)` otherwise. This avoids dividing by zero even at the poles.
 With `Ψ = h u + v sin h` the daily mean at the top of the atmosphere is `Q = S₀ (a/r)² Ψ / π`.
-For the global energy `E`, integrate one quarter of the incident flux times the sphere's area
-as in `EarthScience.global_mean_solar_input_eq`. Positivity of `R` is for that surface mean;
-the resulting power formula also makes sense at zero radius.
+At incident flux `F = S₀ (a/r)²`, the global mean is the intercepted power divided by the
+sphere's area, `F π R² / (4π R²) = F / 4` by `EarthScience.global_mean_solar_input_eq` since
+`R > 0`. For the global energy `E` on a longitude arc, integrate this mean times `4π R²`
+over the corresponding time interval.
 
-The time average of `Q` over the year is the longitude integral of `Ψ` over a turn times
-`S₀ / (2π² √(1 - e²))`. Global energy on any arc is proportional to its angular width, with
-coefficient `π R² S₀ T / (2π √(1 - e²))`. Thus the two equinox-to-equinox arcs `[0, π]` and
+The time average of `Q` over `[0, T]` is the longitude integral of `Ψ` from `0` to `2π` times
+`S₀ / (2π² √(1 - e²))`. For any real `x ≤ y`, global energy on the arc from `x` to `y` is
+`π R² S₀ T / (2π √(1 - e²))` times `y - x`. The equinox-to-equinox arcs `[0, π]` and
 `[π, 2π]` receive equal global energy, although their durations differ if `e sin ϖ ≠ 0`.
-A half-turn reflects latitude in `Ψ`. The time integral `W` of `Q` over the first arc at `φ`
+For all real `l`, `Ψ(φ, l + π) = Ψ(-φ, l)`. The time integral `W` of `Q` on the first arc at `φ`
 equals that over the second at `-φ`, and is the integral of `Ψ` over the first arc at `φ`
 times `S₀ T / (2π² √(1 - e²))`. None of the three formulas involves `ϖ` on the right.
 
