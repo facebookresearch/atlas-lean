@@ -92,7 +92,7 @@ is one half.
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 7.2.1, p. 142, motivates coordination with
 different favorite agreements. This binary equality construction is proved here. -/
-theorem sharp : let μ := fun i j : Bool => if i=j then (1 / 2 : ℝ) else 0
+theorem coordination_example : let μ := fun i j : Bool => if i=j then (1 / 2 : ℝ) else 0
     let π := fun _ _ : Bool => (1 / 4 : ℝ); let A := fun i j : Bool => if i && j then (1 : ℝ) else 0
     let B := fun i j : Bool => if !i && !j then (1 : ℝ) else 0
     (∀ i, pay μ (fun _ j => A i j) ≤ pay μ A) ∧ (∀ j, pay μ (fun i _ => B i j) ≤ pay μ B) ∧
