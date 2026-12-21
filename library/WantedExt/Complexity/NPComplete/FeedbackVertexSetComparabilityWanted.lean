@@ -20,18 +20,13 @@ doi:10.1016/j.tcs.2012.10.030.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetComparabilityDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetComparability
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
 
 /-!
 # FEEDBACK VERTEX SET on comparability graphs is NP-complete
@@ -43,10 +38,10 @@ QUESTION: is there a set `V' ⊆ V` with `|V'| ≤ K` such that `G - V'` is a fo
 
 A comparability graph is a graph with a transitive orientation, i.e. the comparability graph of a
 partial order; this is `ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
+`MathlibExt.Combinatorics.SimpleGraph.Comparability` (some strict partial order `r`
 on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
 comparable under `r`). The instance, its well-formedness and the question are those of the
-undirected FEEDBACK VERTEX SET (`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted`: a
+undirected FEEDBACK VERTEX SET (`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs`: a
 simple graph on `Fin n` given by an edge list and the bound `K`; the question asks for at most
 `K` vertices whose removal leaves an acyclic induced subgraph, Mathlib's
 `SimpleGraph.IsAcyclic`). The restriction adds that the graph is a comparability graph (ISGCI
@@ -66,29 +61,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The definitions are in `CSLibExt.Complexity.NPComplete.FeedbackVertexSetComparabilityDefs` and
+membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetComparabilityMemNP`. This module states the
+remaining polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance whose graph is a
-comparability graph. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ ComparabilityGraphSandwich.IsComparabilityGraph (Graph i)
-
-open Classical in
-/-- FEEDBACK VERTEX SET on comparability graphs as a decision problem over bitstrings. -/
-noncomputable def feedbackVertexSetComparabilityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
-
-/-- **FEEDBACK VERTEX SET on comparability graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted feedbackVertexSetComparability_mem_NP :
-    feedbackVertexSetComparabilityDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FEEDBACK VERTEX SET on comparability graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
