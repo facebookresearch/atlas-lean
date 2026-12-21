@@ -51,12 +51,11 @@ theorem transfer {X Y I J : Type*} [Fintype I] [Fintype J] (A : X → Y → ℝ)
     simp_rw [mul_add] at e; rw [sum_add_distrib,← sum_mul, Q, one_mul] at e; linarith [col i]
   exact ⟨lower, upper, fun x y => by linarith [lower y, upper x]⟩
 
-/-- **Mixed deviations and an off-grid security interval.** Suppose a row lottery guarantees
-at least $L$ against every pure column, and a column lottery allows at most $U$ to any pure
-row. Deviations by any independent finite lotteries have the same bounds. In particular the
-increase in row payoff from a best unilateral deviation plus the decrease available to column
-is at most $U-L$, because the common undeviated payoff cancels. This statement uses only the
-pure-response functions and therefore also covers finite lotteries on infinite action spaces.
+/-- **Averages of bounded functions.** Let `col` be a real function bounded below by $L$ and
+`row` a real function bounded above by $U$, on arbitrary sets. Every weighted average of values
+of `col`, with finitely many nonnegative weights summing to one, is at least $L$, and every such
+average of values of `row` is at most $U$. Hence the `row` average minus the `col` average is at
+most $U-L$ (written with an arbitrary real $z$ added and subtracted).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §2.2, equation (2.2), p. 37: the least value of $z^\top y$
