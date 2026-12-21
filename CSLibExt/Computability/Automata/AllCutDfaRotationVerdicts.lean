@@ -23,35 +23,38 @@ suffix the start state has not moved. The suffix endpoints appear in increasing 
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Exercise 6(i), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. These summaries
-implement simultaneous checks for the cyclic language operation. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def suffixes {A Q : Type*} (M : DFA A Q) : List A → (Q → Q) × List Q
   | [] => (id,[M.start])
   | a::w => let (g,qs) := suffixes M w
             (fun q => g (M.step q a),g (M.step M.start a)::qs)
 
 /-- **Apply each prefix action to the endpoint computed for its complementary suffix.**
-After consuming the next symbol, extend the action on its output side. With a suffix
-table of the right length the final entry is included, even when it repeats cut zero.
+Given an input action $f$, a word $w$ and a list of states $qs$, entry $i$ of the output, for
+$i<\min(|qs|,|w|+1)$, is the state reached from $f(qs_i)$ by reading the first $i$ letters of
+$w$; the output stops at that bound. After consuming the next symbol the action is extended on
+its output side.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Exercise 6(i), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This pairs the two
-transition summaries instead of materializing rotated inputs. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def scan {A Q : Type*} (M : DFA A Q) : (Q → Q) → List A → List Q → List Q
   | _,_,[] => [] | f,[],q::_ => [f q]
   | f,a::w,q::qs => f q::scan M (fun x => M.step (f x) a) w qs
 
 /-- **The paired passes compute the DFA endpoint of each rotated input in cut order.**
-For a word of length $n$ keep all $n+1$ cuts, so the full-length and initial cuts both
-occur. Filtering the resulting endpoints by the accepting set counts successful cut
-positions, not distinct rotated strings. No representation cost for functions is assumed.
+Take $f=\mathrm{id}$ and, as the state list, the table of start-state evaluations of the
+suffixes $w_{\ge i}$ (the second component of `suffixes`). For a word of length $n$, entry $i$
+of the scan, for $0\le i\le n$, is the endpoint of the DFA on the rotation that reads the
+suffix $w_{\ge i}$ followed by the prefix $w_{<i}$; there is one cut when $n=0$. With decidable
+membership in the accepting set, counting the accepting entries counts successful cut
+positions, not distinct rotated strings. The exercise below asks about cyclic shifts of
+languages; this ordered endpoint table and its count, for one fixed DFA and input, are derived
+here.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Exercise 6(i), p. 18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks
-about cyclic shifts of languages. The ordered endpoint table and its multiplicity statement
-here concern one fixed DFA and input. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 theorem profile {A Q : Type*} (M : DFA A Q) [DecidablePred (· ∈ M.accept)] (w : List A) :
     let states := scan M id w (suffixes M w).2
     states=(List.range (w.length+1)).map (fun i => M.eval (w.rotate i)) ∧
