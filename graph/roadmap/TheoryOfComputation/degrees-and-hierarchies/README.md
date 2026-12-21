@@ -5,6 +5,7 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [Productive, creative, simple and immune sets](productive-creative-simple-and-immune-sets/README.md)
 - [Many-one reduction by precomposition with a computable map](many-one-reducible-mk.md)
 - [Recursive isomorphism and 1-equivalence](recursive-isomorphism-and-1-equivalence/README.md)
+- [Many-one reducibility is transitive](many-one-reducible-trans.md)
 - [Turing reducibility](turing-reducibility/README.md)
 - [Arithmetical hierarchy](arithmetical-hierarchy/README.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](analytical-class-sigma-1-1.md)
