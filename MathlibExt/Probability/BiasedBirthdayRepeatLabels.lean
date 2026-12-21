@@ -43,9 +43,9 @@ noncomputable def fiber (p : A → ℝ) (S : Finset A) (a : A) :=
 For a finite label set and a nonnegative iid law, fixing a distinct prefix support of
 size $r$ leaves $r!$ possible orders. Each has the same mass. If the next draw repeats,
 the conditional probability of a given member is its mass normalized by the total
-mass of the support, not $1/r$ unless its members are equiprobable. No conditioning is
-asserted on a zero-mass event. At positive repeat mass the conditional law is uniform
-on the support exactly when the original probabilities there are all equal.
+mass of the support. No conditioning is asserted on a zero-mass event. At positive repeat
+mass the conditional law is uniform on the support exactly when the original probabilities
+there are all equal.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, random functions and collisions, Definition 3.21, pp. 64, 66–67. Vadhan bounds
