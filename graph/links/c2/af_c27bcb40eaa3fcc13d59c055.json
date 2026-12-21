@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/source-cut-elimination-for-the-locked-cll-calcul/present-tail-for-cut.md"}], "id": "af_c27bcb40eaa3fcc13d59c055", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Sequent.presentTailForCut"}}]}

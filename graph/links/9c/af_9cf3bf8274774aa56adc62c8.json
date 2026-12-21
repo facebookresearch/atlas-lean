@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/tip-count-mass.md"}], "id": "af_9cf3bf8274774aa56adc62c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.tipCount_mass"}}]}

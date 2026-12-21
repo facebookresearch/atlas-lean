@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/infinite-galois-theory/target-module.md"}], "id": "af_b41f0a75c71c3dcdee9055f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaloisUnits.FieldMap.targetModule"}}]}

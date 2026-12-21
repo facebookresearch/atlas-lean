@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/comma-interval-step-eventually-periodic.md"}], "id": "af_ce6383299bc0ec8e4cca7a0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.commaIntervalStep_eventually_periodic"}}]}

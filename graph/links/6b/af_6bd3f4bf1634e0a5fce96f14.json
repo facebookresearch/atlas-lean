@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/binary-constraint-satisfaction/rc.md"}], "id": "af_6bd3f4bf1634e0a5fce96f14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Karp.CspVerify.rc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescents/lambda-fdd.md"}], "id": "af_5c0fe88ffa994f5cabbe11a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent.lambdaFDD"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/binary-ee-no-root.md"}], "id": "af_8eb041faf6c75dea49def024", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.Triangular.binaryEE_no_root"}}]}

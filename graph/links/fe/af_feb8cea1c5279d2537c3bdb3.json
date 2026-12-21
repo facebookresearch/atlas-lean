@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/length-add-card-inter-le.md"}], "id": "af_feb8cea1c5279d2537c3bdb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsAugmentingWalk.length_add_card_inter_le"}}]}

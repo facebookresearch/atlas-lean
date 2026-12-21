@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/min-weight-base/forall-sum-le-iff.md"}], "id": "af_c34a7681ec4d1eab70cde52b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.IsBase.forall_sum_le_iff"}}]}

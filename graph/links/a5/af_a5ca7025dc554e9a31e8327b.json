@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/is-coherent.md"}], "id": "af_a5ca7025dc554e9a31e8327b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.IsCoherent"}}]}

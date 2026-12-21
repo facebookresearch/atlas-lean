@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/advanced-type-systems/var-iff.md"}], "id": "af_1b596b784ac30ff165c0cb38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Fsub.Deterministic.D.var_iff"}}]}

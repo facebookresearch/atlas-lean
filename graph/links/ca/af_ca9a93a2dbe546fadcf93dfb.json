@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/integral-continuous-riesz-measure.md"}], "id": "af_ca9a93a2dbe546fadcf93dfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.integral_continuousRieszMeasure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/unit-ball-graphs/is-unit-ball-graph-induce-of.md"}], "id": "af_27d31a26e62e01e3dfad7977", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.UnitBall.isUnitBallGraph_induce_of"}}]}

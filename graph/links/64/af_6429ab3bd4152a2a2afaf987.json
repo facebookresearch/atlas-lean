@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/complex-riesz-measure-smul.md"}], "id": "af_6429ab3bd4152a2a2afaf987", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.complexRieszMeasure_smul"}}]}

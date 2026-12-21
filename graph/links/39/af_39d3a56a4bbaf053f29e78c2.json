@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/ironing-and-irregular-distributions/tail-quantile-mem-icc.md"}], "id": "af_39d3a56a4bbaf053f29e78c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.FiniteValuePrior.tailQuantile_mem_Icc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/split-conformal-prediction/measurable-strict-lower-count.md"}], "id": "af_784adad993a1b3003fb99951", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.SplitConformalExactCoverage.measurable_strictLowerCount"}}]}

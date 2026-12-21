@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/polygons-and-triangulations/chord.md"}], "id": "af_1dc71b38e4e711e9877b8ef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.PolygonTriangulation.chord"}}]}

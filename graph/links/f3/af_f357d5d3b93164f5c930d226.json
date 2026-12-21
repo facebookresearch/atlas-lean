@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/odd-weird-number-existence/odd-weird-number-exists.md"}], "id": "af_f357d5d3b93164f5c930d226", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OddWeirdNumberExistenceWanted.odd_weird_number_exists"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/is-nwdeterministic-iff.md"}], "id": "af_0b6e32d35a69ee047affef3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.WangTile.isNWDeterministic_iff"}}]}

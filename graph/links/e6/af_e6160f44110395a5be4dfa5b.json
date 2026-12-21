@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-negative-cycle-iff.md"}], "id": "af_e6160f44110395a5be4dfa5b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.bellmanFord_returns_negativeCycle_iff"}}]}

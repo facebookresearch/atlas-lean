@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coface-comparison/inv-comparison.md"}], "id": "af_572922c22f88384f9337daa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CosimplicialCup.CofaceIso.invComparison"}}]}

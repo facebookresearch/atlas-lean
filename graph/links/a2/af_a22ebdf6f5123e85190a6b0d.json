@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/integral-min-nat-floor-eq-sum.md"}], "id": "af_a22ebdf6f5123e85190a6b0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.CurtateTruncation.integral_min_natFloor_eq_sum"}}]}

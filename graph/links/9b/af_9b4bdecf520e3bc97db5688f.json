@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/strip-scan-time-le.md"}], "id": "af_9b4bdecf520e3bc97db5688f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.stripScan_time_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/banach-ne-as-babu-ka-theorem/exists-apply-eq-and-norm-le.md"}], "id": "af_85837b6ff15cd28a8ee82fb1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BanachNecasBabuska.exists_apply_eq_and_norm_le"}}]}

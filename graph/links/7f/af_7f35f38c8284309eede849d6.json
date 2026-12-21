@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/unbounded-fan-in-circuits/output-depths-to-circuit-eq.md"}], "id": "af_7f35f38c8284309eede849d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.outputDepths_toCircuit_eq"}}]}

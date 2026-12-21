@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-load-balancing/is-pure-nash.md"}], "id": "af_48f23a83abe9a926b5b3ba48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LoadBalancing.IsPureNash"}}]}

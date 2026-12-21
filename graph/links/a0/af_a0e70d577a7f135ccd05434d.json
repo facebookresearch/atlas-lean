@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/sum-sign-of-bit-bit-dot.md"}], "id": "af_a0e70d577a7f135ccd05434d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BernsteinVazirani.sum_signOfBit_bitDot"}}]}

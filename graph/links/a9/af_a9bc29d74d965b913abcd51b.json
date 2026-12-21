@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/divisible-resource-allocation/allocation-is-feasible.md"}], "id": "af_a9bc29d74d965b913abcd51b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.Kelly.Model.allocation_isFeasible"}}]}

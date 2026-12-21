@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/extended-description-logics/arguments.md"}], "id": "af_f9d54240aade58a7d0f8a7f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.Circumscription.Arguments"}}]}

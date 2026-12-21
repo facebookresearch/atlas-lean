@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/valuation-subrings-of-field-extensions/forall-mem-iff-is-integral-and-eq-of-hen.md"}], "id": "af_fae73fa708682ec6ead6a61f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.forall_mem_iff_isIntegral_and_eq_of_henselianLocalRing"}}]}

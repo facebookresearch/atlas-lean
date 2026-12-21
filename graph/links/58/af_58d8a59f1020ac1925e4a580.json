@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/joint-coherent-tensor-frames/frame-object.md"}], "id": "af_58d8a59f1020ac1925e4a580", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.JointCoherentTensorFrames.frameObject"}}]}

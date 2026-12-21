@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/sum-antidiagonal-nat-cast-mul.md"}], "id": "af_351819dcdfe38dfa4a25f81f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.Nat.sum_antidiagonal_natCast_mul"}}]}

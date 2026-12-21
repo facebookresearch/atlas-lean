@@ -24,4 +24,4 @@ For $h = 1$ and $g \ne 1$ this is [Column orthogonality at the identity](../../.
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, Theorem 3.9 and the remark after its proof, p. 38.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Theorem 3.9 and the remark after its proof, p. 38.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/basic/minority-becomes-majority.md"}], "id": "af_6c479ec5ad33946f2936a47d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.MajorityDynamics.MinorityBecomesMajority"}}]}

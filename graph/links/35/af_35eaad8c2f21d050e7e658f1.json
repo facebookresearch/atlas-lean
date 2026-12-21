@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-compact-source-models/compact-stable-skeleton.md"}], "id": "af_35eaad8c2f21d050e7e658f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeCompactSourceModels.CompactStableSkeleton"}}]}

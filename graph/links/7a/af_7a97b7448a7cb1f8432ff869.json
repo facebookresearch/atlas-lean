@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/cost-sub-eq-of-log-score-claim.md"}], "id": "af_7a97b7448a7cb1f8432ff869", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LMSR.cost_sub_eq_of_logScoreClaim"}}]}

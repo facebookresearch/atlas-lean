@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-model-structures-and-factorizations/latching-colim-map-trivial-cofibration.md"}], "id": "af_f5077f3c4bd0f48a45095e7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ReedyModel.latchingColimMap_trivialCofibration"}}]}

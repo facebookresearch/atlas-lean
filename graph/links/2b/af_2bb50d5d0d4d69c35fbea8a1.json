@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/water-filling-kkt.md"}], "id": "af_2bb50d5d0d4d69c35fbea8a1", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.WaterFillingCertificate.waterFilling_kkt"}}]}

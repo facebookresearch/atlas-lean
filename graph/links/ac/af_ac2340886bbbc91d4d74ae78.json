@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/gaussian-observation-laws/has-deriv-at-gaussian-pdfreal-argument.md"}], "id": "af_ac2340886bbbc91d4d74ae78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasDerivAt_gaussianPDFReal_argument"}}]}

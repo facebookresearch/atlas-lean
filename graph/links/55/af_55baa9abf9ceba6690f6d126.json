@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/hmac-eq-of-inner-key-eq.md"}], "id": "af_55baa9abf9ceba6690f6d126", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.hmac_eq_of_innerKey_eq"}}]}

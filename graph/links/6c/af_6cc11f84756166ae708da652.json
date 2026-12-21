@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/aho-corasick-automata-for-motif-counting/automaton.md"}], "id": "af_6cc11f84756166ae708da652", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.AhoCorasick.automaton"}}]}

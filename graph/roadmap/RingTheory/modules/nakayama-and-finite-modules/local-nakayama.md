@@ -15,4 +15,4 @@ A module is zero precisely when its additive group has only one element.
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, Exercise 10.17(1), p. 62, and its solution, p. 193.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 2013 edition, vanishing of a finite module over a local ring is posed as Exercise 10.17(1), p. 62, and proved in its solution, p. 193, using the tensor product with the residue field on the right.

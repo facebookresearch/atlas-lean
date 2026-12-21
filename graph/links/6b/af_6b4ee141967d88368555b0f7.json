@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/neural-differential-cryptanalysis/differential-characteristic-estimate.md"}], "id": "af_6b4ee141967d88368555b0f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.differentialCharacteristicEstimate"}}]}

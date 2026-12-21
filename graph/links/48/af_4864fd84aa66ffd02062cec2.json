@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/luria-delbruck-zero.md"}], "id": "af_4864fd84aa66ffd02062cec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SitewiseLuriaDelbruck.luriaDelbruck_zero"}}]}

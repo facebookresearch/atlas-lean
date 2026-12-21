@@ -15,8 +15,8 @@ The proof has two independent parts: [INTEGRITY PRESERVING CUT belongs to NP](in
 
 - [INTEGRITY PRESERVING CUT belongs to NP](integrity-preserving-cut-mem-np.md)
 - [3SAT reduces to INTEGRITY PRESERVING CUT](sat3-dec-poly-many-one-red-integrity-pre.md)
-- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

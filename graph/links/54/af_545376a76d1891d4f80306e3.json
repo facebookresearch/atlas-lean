@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-02/strong-coloring/is-strongly-colorable.md"}], "id": "af_545376a76d1891d4f80306e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsStronglyColorable"}}]}

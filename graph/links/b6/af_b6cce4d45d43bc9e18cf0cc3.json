@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/eventually-periodic-sequences/is-ultimately-periodic-iff-exists-append.md"}], "id": "af_b6cce4d45d43bc9e18cf0cc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ωSequence.isUltimatelyPeriodic_iff_exists_append"}}]}

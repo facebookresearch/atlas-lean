@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/value-commutes-word-involution.md"}], "id": "af_c7445fe46d98586b7c0dbfa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.EDT0L.System.value_commutes_wordInvolution"}}]}
