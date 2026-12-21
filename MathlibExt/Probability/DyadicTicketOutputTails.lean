@@ -16,12 +16,14 @@ public import Mathlib.Data.Fintype.Sigma
 import Mathlib.Tactic
 
 /-!
-# Variable-length exact extraction from uniform tickets
+# Length histograms for variable-length exact extraction from uniform tickets
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.1 and the biased-source example, pp. 167–169. Vadhan defines deterministic
-extractors with a fixed output size. This result instead discloses a variable output length and
-requires exact fairness at each attained length.
+extractors with a fixed output size. This module instead studies length histograms, the counts
+of tickets assigned to each word of each length, for a variable output length with exact
+fairness at each attained length. No declaration here shows that every such extractor has a
+histogram; the statements concern histograms only.
 -/
 
 @[expose] public section
@@ -31,8 +33,9 @@ open Finset
 /-- **Tickets represented by a flat length histogram.** Entry $c_i$ is the number of
 tickets assigned to each individual bit string of length $i$. Counting all strings at that
 length costs $2^ic_i$ tickets. Recursing on the tail doubles the cost because each longer
-string has two possible first bits. This describes exact uniformity conditional on length,
-not independence between the length and a preselected infinite bit stream.
+string has two possible first bits. Read as an extractor, such a histogram gives exact
+uniformity conditional on length, not independence between the length and a preselected
+infinite bit stream; the statements below concern histograms only.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.1 and the biased-source example, pp. 167–169. The source defines extraction
@@ -56,10 +59,12 @@ def pack : ℕ → ℕ → List ℕ
   | 0,N => [N]
   | L+1,N => N%2 :: pack L (N/2)
 
-/-- **All tail bounds are sharp together.** For a histogram of $N$ equally likely
-tickets, the number producing at least $j$ bits is a multiple of $2^j$ no greater than
-$N$. It is consequently at most $2^j\lfloor N/2^j\rfloor$. The same packing with length
-cap $L$ attains equality at each $j\le L$, not just at a single chosen threshold.
+/-- **All tail bounds are sharp together.** For a histogram $c$ with $\sum_i 2^ic_i=N$, the
+tail mass $\sum_{i\ge j}2^ic_i$ (the tickets assigned to words of length at least $j$) is a
+multiple of $2^j$ no greater than $N$, hence at most $2^j\lfloor N/2^j\rfloor$. The packing
+with length cap $L$ has total mass $N$ and $L+1$ entries, and attains equality at each
+$j\le L$, not just at a single chosen threshold. These are statements about histograms; no
+declaration here shows that every fair variable-length extractor has such a histogram.
 
 Source: the packing is Elias's binary-expansion construction, credited at `pack`
 (not read; unverified). Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published
