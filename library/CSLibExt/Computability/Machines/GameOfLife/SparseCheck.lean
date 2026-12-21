@@ -44,10 +44,10 @@ def pointLt (p q : Point) : Prop := p 0 < q 0 ∨ p 0 = q 0 ∧ p 1 < q 1
 instance decidablePointLt (p q : Point) : Decidable (pointLt p q) := inferInstanceAs
   (Decidable (p 0 < q 0 ∨ p 0 = q 0 ∧ p 1 < q 1))
 
+-- Without search-order invariants, lookup can miss a listed position.
 /-- Search the tree at a query: an empty tree returns `.const false`; at a node, equality
 with its position returns its expression, a lexicographically smaller query searches left,
-and every other query searches right. Without search-order invariants a listed site can be
-missed; being listed alone does not determine the lookup result. -/
+and every other query searches right. -/
 def Sparse.lookup : Sparse → Field
   | .empty, _ => .const false
   | .node q value left right, p =>
@@ -64,7 +64,8 @@ def Sparse.rename (f : Variable → Variable) : Sparse → Sparse
   | .empty => .empty
   | .node p value left right => .node p (value.rename f) (left.rename f) (right.rename f)
 
-/-- Renaming sparse data agrees with renaming the whole-plane symbolic lookup. -/
+/-- At every point `p`, looking up `s.rename f` yields `(s.lookup p).rename f` for any
+variable map `f`. -/
 theorem Sparse.lookup_rename (s : Sparse) (f : Variable → Variable) (p : Point) :
     (s.rename f).lookup p = (s.lookup p).rename f := by
   induction s with
@@ -74,7 +75,8 @@ theorem Sparse.lookup_rename (s : Sparse) (f : Variable → Variable) (p : Point
     · simp [rename, lookup, hp]
     · by_cases hl : pointLt p q <;> simp [rename, lookup, hp, hl, ihl, ihr]
 
-/-- Sparse variable renaming is interpreted by advancing or reassigning the environment. -/
+/-- For any variable map `f`, including non-injective maps, renaming the sparse tree and
+evaluating it under `env` gives its original state under the assignment `v ↦ env (f v)`. -/
 theorem Sparse.state_rename (s : Sparse) (f : Variable → Variable) (env : Environment) :
     (s.rename f).lookup.state env = s.lookup.state (env ∘ f) := by
   ext p
@@ -148,9 +150,10 @@ repetitions; the empty list passes. This tests the list, not just the actual inf
 def Sparse.checkInfluence (s : Sparse) (area : Point → Prop) [DecidablePred area] : Bool :=
   s.influencePoints.all fun p => decide (area p)
 
-/-- If the predicate passes at every influence-list entry, it holds throughout the actual
-influence area for every Boolean assignment. The converse is not asserted: a constant-false
-node has nine list entries but empty actual influence. -/
+-- A single node at `(0,0)` with `.const false` and two empty children has nine
+-- influence-list entries and empty actual influence for every environment.
+/-- If `s.checkInfluence area = true`, then every site in the actual influence area of
+`s.lookup.state env` satisfies `area`, for every Boolean assignment `env`. -/
 theorem Sparse.influence_subset_of_checkInfluence {s : Sparse} {area : Point → Prop}
     [DecidablePred area] (h : s.checkInfluence area = true) (env : Environment) :
     influence (s.lookup.state env) ⊆ {p | area p} := by
@@ -162,19 +165,21 @@ theorem Sparse.influence_subset_of_checkInfluence {s : Sparse} {area : Point →
 def Sparse.checkPoints (source target : Sparse) : List Point :=
   source.influencePoints ++ target.points
 
-/-- Check all local truth tables on the source influence list and the target data. -/
+/-- Check local B3/S23 truth tables on `source.influencePoints ++ target.points`,
+in that order and retaining repetitions. -/
 def Sparse.checkStep (source target : Sparse) : Bool :=
   (source.checkPoints target).all fun p =>
     checkCell (fun i => source.lookup (p + mooreOffsets i)) (target.lookup p)
 
 /-- Conjoin successful local `checkCell` checks for every list entry, including repetitions;
-the empty list is `True`. Certificates can be shared between repeated sites and shapes. -/
+the empty list is `True`. -/
 def Sparse.CheckedList (source target : Sparse) : List Point → Prop
   | [] => True
   | p :: ps => checkCell (fun i => source.lookup (p + mooreOffsets i)) (target.lookup p) = true ∧
     source.CheckedList target ps
 
-/-- A list of checked local transitions implies the Boolean finite check. -/
+/-- `source.CheckedList target ps` implies that the Boolean local check succeeds at every
+entry of that same list `ps`, including repetitions. -/
 theorem Sparse.all_of_checkedList (source target : Sparse) (ps : List Point)
     (h : source.CheckedList target ps) :
     ps.all (fun p => checkCell (fun i => source.lookup (p + mooreOffsets i)) (target.lookup p)) =
@@ -183,7 +188,8 @@ theorem Sparse.all_of_checkedList (source target : Sparse) (ps : List Point)
   | nil => rfl
   | cons p ps ih => simp only [List.all_cons, h.1, ih h.2, Bool.true_and]
 
-/-- Shared proofs of local transitions establish the ordinary sparse step checker. -/
+/-- Local checks certified on `source.checkPoints target` give `source.checkStep target = true`:
+the source influence list is followed by the target's root-left-right position list. -/
 theorem Sparse.checkStep_of_checkedList {source target : Sparse}
     (h : source.CheckedList target (source.checkPoints target)) : source.checkStep target = true :=
   Sparse.all_of_checkedList source target _ h
@@ -198,8 +204,9 @@ theorem Sparse.checkedList_append (source target : Sparse) (xs ys : List Point) 
     simp only [List.cons_append, CheckedList, ih]
     exact and_assoc.symm
 
-/-- A successful finite sparse check proves a simultaneous update on all of ℤ².
-The theorem explicitly handles every site outside the checked finite list. -/
+/-- If `source.checkStep target = true`, then for every Boolean assignment `env`, one
+B3/S23 step of the evaluated source equals the target evaluated under that same `env`,
+at every site of the infinite plane. -/
 theorem Sparse.step_of_checkStep {source target : Sparse}
     (h : source.checkStep target = true) (env : Environment) :
     step (source.lookup.state env) = target.lookup.state env := by

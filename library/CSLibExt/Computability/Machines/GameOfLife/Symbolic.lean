@@ -53,9 +53,10 @@ def Expr.eval (env : Environment) : Expr → Bool
   | .conj x y => x.eval env && y.eval env
   | .disj x y => x.eval env || y.eval env
 
-/-- The finite set of syntactically occurring variables. Constants contribute nothing,
-a variable contributes itself, negation keeps support, and each binary operator takes the
-union. This is not essential-variable support: `x ∧ ¬x` still contains `x`. -/
+-- Support is syntactic: `x ∧ ¬x` still has `x` in its support.
+/-- The finite set of syntactically occurring variables: constants contribute nothing,
+a variable contributes itself, negation preserves support, and each binary operator takes
+the union of its inputs' supports. -/
 def Expr.support : Expr → Finset Variable
   | .const _ => ∅
   | .var v => {v}
@@ -84,7 +85,8 @@ def Expr.rename (f : Variable → Variable) : Expr → Expr
   | .conj x y => .conj (x.rename f) (y.rename f)
   | .disj x y => .disj (x.rename f) (y.rename f)
 
-/-- Renaming is interpreted by precomposing the environment. -/
+/-- For every variable map `f`, evaluating `e.rename f` under `env` equals evaluating
+`e` under the assignment `v ↦ env (f v)`, including non-injective `f`. -/
 theorem Expr.eval_rename (e : Expr) (f : Variable → Variable) (env : Environment) :
     (e.rename f).eval env = e.eval (env ∘ f) := by
   induction e <;> simp_all only [rename, eval, Function.comp_apply]

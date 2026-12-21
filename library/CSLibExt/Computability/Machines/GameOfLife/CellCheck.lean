@@ -86,7 +86,8 @@ theorem eval_eq_of_checkEqual {left right : Expr} (h : checkEqual left right = t
     eval_finiteEnvironment right Finset.subset_union_right env] at ht
   exact ht
 
-/-- A kernel-checked finite truth table proves local evolution for every input stream. -/
+/-- For every Boolean assignment `env`, the certificate gives `localRule` applied to the
+nine evaluated inputs equal to the output evaluated under the same `env`. -/
 theorem CellCertificate.sound {vars : Finset Variable} {inputs : Fin 9 → Expr}
     {output : Expr} (h : CellCertificate vars inputs output) (env : Environment) :
     output.eval env = localRule (fun i => (inputs i).eval env) := by
@@ -99,8 +100,8 @@ theorem CellCertificate.sound {vars : Finset Variable} {inputs : Fin 9 → Expr}
   rw [hi] at ht
   exact ht
 
-/-- A local check can be reused after any variable renaming, including changing stream ages.
-Injectivity is unnecessary: identifying variables preserves the proved Boolean identity. -/
+/-- If `checkCell inputs output = true`, renaming all nine input expressions and the
+output by any variable map `f` preserves the successful check, including non-injective maps. -/
 theorem checkCell_rename {inputs : Fin 9 → Expr} {output : Expr}
     (h : checkCell inputs output = true) (f : Variable → Variable) :
     checkCell (fun i => (inputs i).rename f) (output.rename f) = true := by
@@ -124,8 +125,9 @@ abbrev Field := Point → Expr
 def Field.state (field : Field) (env : Environment) : State :=
   alive (fun p => (field p).eval env)
 
-/-- Local finite certificates establish one ordinary Game of Life step on the whole plane.
-Certificates outside a finite grid must also justify the default dead cells. -/
+-- Outside a finite grid, the certificate premises must still cover the default dead cells.
+/-- If every site has the stated local certificate, then for every Boolean assignment
+`env`, one B3/S23 step of `source.state env` equals `target.state env` on the whole plane. -/
 theorem step_of_cellCertificates (source target : Field) (vars : Point → Finset Variable)
     (h : ∀ p, CellCertificate (vars p) (fun i => source (p + mooreOffsets i)) (target p))
     (env : Environment) : step (source.state env) = target.state env := by

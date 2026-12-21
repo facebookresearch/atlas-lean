@@ -121,7 +121,8 @@ def localCount (v : Fin 9 → Bool) : ℕ :=
 def localRule (v : Fin 9 → Bool) : Bool :=
   decide (localCount v = 3 ∨ v 0 = true ∧ localCount v = 2)
 
-/-- Conway's Game of Life as an instance of the existing lattice cellular-automaton model. -/
+/-- The two-dimensional Boolean lattice automaton with the nine offsets `mooreOffsets`
+in their specified index order and `localRule` as its rule. -/
 def automaton : CellularAutomaton 2 Bool where
   n := 9
   offsets := mooreOffsets
