@@ -15,6 +15,7 @@ separate condition, that the relations too have a finite generating set.
 - [Descent of polynomial evaluation along a finite free cover](polynomial-evaluation-descent.md)
 - [The determinant trick for a chosen family of generators](matrix-on-generators.md)
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
+- [Trace ideals and central endomorphisms](trace-ideals-and-central-endomorphisms/README.md)
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md)
 
 ## Nakayama and local generators
