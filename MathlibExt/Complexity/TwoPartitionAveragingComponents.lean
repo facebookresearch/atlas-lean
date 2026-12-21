@@ -24,7 +24,9 @@ Let a finite site space have strictly positive masses, and label its sites in tw
 conditional resampling step draws in proportion to mass among sites with the same label.
 Connect sites whenever either label agrees. The steps commute exactly when a full sweep
 resamples in proportion to mass on the whole connected component of the starting site.
-The joint masses of the two labels also give the sweep probabilities explicitly.
+For a sweep first by `a` then by `b`, the probability of going from $x$ to $y$ is the mass of $y$
+times the mass of the intersection of the `a`-fiber of $x$ and the `b`-fiber of $y$, divided by
+the product of those two fiber masses; this formula does not require commutation.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.7, p. 236, asks for projection and self-adjointness of
