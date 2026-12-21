@@ -65,7 +65,7 @@ example : (∃ x : Sym2 (Fin 3) → ℤ, ((K 3).incMatrix ℤ).mulVec x = fun i 
 -- Two separate triangles each have one requested unit. The total in F₂ is
 -- zero, but these two component obstructions cannot cancel one another.
 private abbrev twoTri := (K 3).sum (K 3)
-private instance : DecidableRel twoTri.Adj := by
+private instance instDecidableRelTwoTriAdj : DecidableRel twoTri.Adj := by
   intro u v; cases u <;> cases v <;> first
     | exact (inferInstance : Decidable (false = true))
     | exact (inferInstance : Decidable ((_ : Fin 3) ≠ _))
