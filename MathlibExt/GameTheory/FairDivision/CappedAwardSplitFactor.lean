@@ -27,7 +27,7 @@ private theorem parts_ge {I : Type*} [Fintype I] (c : I → ℝ) (hc : ∀ i, 0 
     rwa [min_eq_right hi] at e
   · push Not at sat; simp_rw [fun i => min_eq_left (sat i).le]; exact min_le_left ..
 
-/-- **Sharp relative advantage from splitting a claim.** Under constrained equal awards,
+/-- **Relative advantage from splitting a claim.** Under constrained equal awards,
 replace one nonnegative claim by $k≥1$ nonnegative claims of the same total; keep $m$
 other claims and the estate unchanged. Let $P$ be the parent award and $Q$ the sum of the
 new parts' awards. Then $P≤Q$ and $(m+k)Q≤k(m+1)P$. Any nonnegative cap attaining the
