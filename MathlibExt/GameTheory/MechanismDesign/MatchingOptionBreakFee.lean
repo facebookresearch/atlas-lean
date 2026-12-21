@@ -34,9 +34,6 @@ polynomial $\bigl((1/2-u-b_s(1/2-u))^2+(1/2+u-b_s(1/2+u))^2\bigr)/4$, where $b_s
 that best quote, is minimized by the largest fee precisely when $12u²≤1$. Beyond this threshold
 the unique optimal coordinate is $(1-4u²)/(1+4u²)$; at maximal dispersion the
 best fee is zero. All quotes and both optimization domains include their endpoints.
-Read probabilistically, the loss is the expected surplus lost to inefficient matching relative
-to assigning to the higher user; the theorem treats it as the stated polynomial and does not
-derive this reading.
 
 Source: derived here. -/
 theorem efficient (u : ℝ) (hu : u ∈ Set.Icc 0 (1 / 2)) :
