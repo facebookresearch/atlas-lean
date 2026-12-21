@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/basis-vector.md"}], "id": "af_e2e7ad483c9ee305740e7cfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.basisVector"}}]}

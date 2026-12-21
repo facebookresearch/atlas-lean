@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/undecidable-billiard-trajectory-problems/is-billiard-table.md"}], "id": "af_ac08a11f2a2316a89dc2a3f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.BilliardTablesAndFlows.IsBilliardTable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/quotient-map-map-bijective.md"}], "id": "af_13de67aa8c5d243ace421fb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.quotientMap_map_bijective"}}]}

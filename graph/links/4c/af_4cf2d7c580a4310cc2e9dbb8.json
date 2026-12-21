@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-group-model-with-deeply-embedded-program/run-prog.md"}], "id": "af_4cf2d7c580a4310cc2e9dbb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.GenericGroup.runProg"}}]}

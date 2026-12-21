@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/column-buckling/column-buckling-explicit-eigenpairs-and-the-pinn/integral-pinned-mode-curvature-sq.md"}], "id": "af_0d8b3433d78ea516184ee8b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.integral_pinnedMode_curvature_sq"}}]}

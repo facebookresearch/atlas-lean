@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-basis-sqrt-asymptotic/basis-nonempty.md"}], "id": "af_77099c897024dfbe334a821c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.AdditiveBasisSqrtAsymptoticWanted.basisNonempty"}}]}

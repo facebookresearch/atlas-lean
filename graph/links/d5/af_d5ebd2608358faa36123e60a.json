@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/expand-contract-of-comp-neg-x-eq.md"}], "id": "af_d5ebd2608358faa36123e60a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.expand_contract_of_comp_neg_X_eq"}}]}

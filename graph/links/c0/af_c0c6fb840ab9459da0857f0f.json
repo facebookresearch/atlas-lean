@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/is-compact-price-simplex.md"}], "id": "af_c0c6fb840ab9459da0857f0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RentalHarmony.isCompact_priceSimplex"}}]}

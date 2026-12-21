@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/optimality-of-stationary-policies/n-stage-value-le-iterate.md"}], "id": "af_82566c7aa08985d005296736", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.nStageValue_le_iterate"}}]}

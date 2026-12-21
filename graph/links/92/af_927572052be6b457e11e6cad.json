@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/kernel-matrix.md"}], "id": "af_927572052be6b457e11e6cad", "object": [{"location": {"declaration": "Cslib.MachineLearning.GaussianProcessRegression.kernelMatrix"}}]}

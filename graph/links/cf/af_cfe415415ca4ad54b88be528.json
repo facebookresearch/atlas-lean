@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/reachable-configs-subset-gamma-config.md"}], "id": "af_cfe415415ca4ad54b88be528", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Abstract.ValueDomain.reachableConfigs_subset_gammaConfig"}}]}

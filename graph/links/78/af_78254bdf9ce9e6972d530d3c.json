@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/geometric-cotangent-complex/polynomial-resolution.md"}], "id": "af_78254bdf9ce9e6972d530d3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricCotangentComplex.PolynomialResolution"}}]}

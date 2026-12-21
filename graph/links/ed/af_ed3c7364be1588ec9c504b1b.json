@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functor/map-homology-iso-hom-comp-app-homology.md"}], "id": "af_ed3c7364be1588ec9c504b1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.mapHomologyIso_hom_comp_app_homology"}}]}
