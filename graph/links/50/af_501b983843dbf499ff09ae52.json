@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/sell-quantile-eq-of-eq-on-icc.md"}], "id": "af_501b983843dbf499ff09ae52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.sellQuantile_eq_of_eqOn_Icc"}}]}

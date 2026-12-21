@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/identification-of-a-mean-with-a-missing-outcome/ipw-mean.md"}], "id": "af_38e422bb1ba389f9cb8b8c55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.ipwMean"}}]}

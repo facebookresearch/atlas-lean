@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-bernstein.md"}], "id": "af_1d1c4b25abb0f470b2f6d2b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixConcentrationWanted.matrix_bernstein"}}]}

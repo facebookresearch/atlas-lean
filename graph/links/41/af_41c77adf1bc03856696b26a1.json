@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/hs-operator-hs-trunc-eq-sum.md"}], "id": "af_41c77adf1bc03856696b26a1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.hsOperator_hsTrunc_eq_sum"}}]}

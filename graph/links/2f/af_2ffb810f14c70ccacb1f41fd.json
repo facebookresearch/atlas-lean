@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/joint-cocone.md"}], "id": "af_2ffb810f14c70ccacb1f41fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.jointCocone"}}]}

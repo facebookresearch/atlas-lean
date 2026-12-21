@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/holds-weak-of-strict.md"}], "id": "af_5c78e6698a8c71254e14e5e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.HalpernShohamHorn.Relation.holds_weak_of_strict"}}]}

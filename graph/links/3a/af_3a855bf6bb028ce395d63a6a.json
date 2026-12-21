@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/class-group-order-of-conductor-exact.md"}], "id": "af_3a855bf6bb028ce395d63a6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.classGroup_orderOfConductor_exact"}}]}

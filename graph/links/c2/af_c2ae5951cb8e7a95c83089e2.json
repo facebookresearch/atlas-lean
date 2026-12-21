@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/neutral-indel-model/allocated-overhang.md"}], "id": "af_c2ae5951cb8e7a95c83089e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NeutralOverhangBoundsWanted.allocatedOverhang"}}]}

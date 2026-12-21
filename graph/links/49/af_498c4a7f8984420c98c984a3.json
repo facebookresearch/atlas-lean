@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/grouped-edge-reachability/mem-covered.md"}], "id": "af_498c4a7f8984420c98c984a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.AtomTransferPathway.mem_covered"}}]}

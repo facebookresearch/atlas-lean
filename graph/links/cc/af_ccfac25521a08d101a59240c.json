@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded-functor/map-cochain-complex-bounded-id-iso.md"}], "id": "af_ccfac25521a08d101a59240c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapCochainComplexBoundedIdIso"}}]}

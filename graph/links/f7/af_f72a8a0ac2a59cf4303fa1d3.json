@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/operator-bidual/operator-bidual-retraction.md"}], "id": "af_f72a8a0ac2a59cf4303fa1d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.operatorBidualRetraction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/duality-and-weak-topologies/locally-convex-spaces/seminorm.md"}], "id": "af_274f7c7a342f183530f06356", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.Projective.seminorm"}}]}

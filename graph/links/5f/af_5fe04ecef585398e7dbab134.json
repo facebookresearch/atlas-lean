@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/wavelet-scattering-transform/is-scattering-wavelet.md"}], "id": "af_5fe04ecef585398e7dbab134", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.Scattering1D.IsScatteringWavelet"}}]}

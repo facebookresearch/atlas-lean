@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/chaos-game-representation/forward-at-test-bit.md"}], "id": "af_c8cff13b912b6328355846d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.ChaosGameRepresentation.forwardAt_testBit"}}]}

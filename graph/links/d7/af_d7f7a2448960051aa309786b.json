@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graph-operations/expect-normalized-walk.md"}], "id": "af_d7f7a2448960051aa309786b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RotationMap.expect_normalizedWalk"}}]}

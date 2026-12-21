@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/ac-power-injections-and-network-losses/per-unit-complex-power.md"}], "id": "af_3fd560d5fd49df1b6115b6df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACInjectionLossBalance.perUnitComplexPower"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/actions-and-coarse-geometry/comparing-generating-sets/exists-word-length-bilipschitz.md"}], "id": "af_3977804f7ab14dd0f2f72896", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.Generators.exists_wordLength_bilipschitz"}}]}

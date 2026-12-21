@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/dg-total-leibniz-combination.md"}], "id": "af_58f8a53f4116508ab0484e12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.dgTotal_leibniz_combination"}}]}

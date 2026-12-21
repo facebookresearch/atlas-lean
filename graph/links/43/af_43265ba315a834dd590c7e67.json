@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/spatial-lambda-fleming-viot-pair-coalescence/parental-density.md"}], "id": "af_43265ba315a834dd590c7e67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SpatialLFVPairwiseCoalescence.parentalDensity"}}]}

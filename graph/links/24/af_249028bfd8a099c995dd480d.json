@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/inertia-and-places-above-a-prime/add-monoid-algebra-alg-hom-apply-mem-of.md"}], "id": "af_249028bfd8a099c995dd480d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.addMonoidAlgebra_algHom_apply_mem_of_isOfFinAddOrder"}}]}

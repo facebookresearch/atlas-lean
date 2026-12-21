@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/interatomic-pair-potentials/lennard-jones-deriv-at-min.md"}], "id": "af_bbe738fba2c657b70aa76767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairPotentials.lennardJones_deriv_at_min"}}]}

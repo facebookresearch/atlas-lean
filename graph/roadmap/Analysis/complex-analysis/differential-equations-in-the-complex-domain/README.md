@@ -10,6 +10,10 @@ The pages here define analytic initial-value problems, regular singular points o
 - [Taylor coefficient recursion for a scalar analytic differential equation](taylor-recursion-for-an-analytic-ode.md)
 - [Global analytic solutions of linear systems on a simply connected domain](global-solutions-of-analytic-linear-systems.md)
 
+## First-order scalar equations
+
+- [A first-order scalar equation has a normalized power solution exactly when its coefficient has at most a simple pole](normalized-power-factor-for-a-first-order-scalar-equation.md)
+
 ## Second-order equations at a regular singular point
 
 - [Regular singular point of a second-order linear equation](fuchs-pole-condition-for-a-scalar-equation.md)
@@ -25,5 +29,7 @@ The pages here define analytic initial-value problems, regular singular points o
 - [Simple singularity of a complex linear system](simple-singularity-of-a-linear-system.md)
 - [Fundamental matrix at an isolated singularity](fundamental-matrix-at-an-isolated-singularity.md)
 - [Analytic factor of a fundamental matrix at a simple singularity](analytic-factor-at-a-simple-singularity.md)
+- [A regular singular point permits at most poles in the coefficient matrix](regular-singular-systems-have-meromorphic-coefficients.md)
+- [Regular singular two-dimensional systems can have arbitrarily high coefficient poles](regular-singular-systems-with-arbitrarily-high-coefficient-poles.md)
 - [Frobenius recurrence and the residue eigenvector](frobenius-recurrence-and-the-residue-eigenvector.md)
 - [Leading coefficients in a logarithmic Frobenius chain](leading-coefficients-in-a-logarithmic-frobenius-chain.md)

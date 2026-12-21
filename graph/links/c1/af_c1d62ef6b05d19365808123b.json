@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/complex-tori-as-complex-manifolds/is-discrete-lattice.md"}], "id": "af_c1d62ef6b05d19365808123b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.isDiscrete_lattice"}}]}

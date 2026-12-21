@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/trust-region-methods/trust-region-model.md"}], "id": "af_b355bdda72b59d7bda34bc1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.TrustRegion.trustRegionModel"}}]}

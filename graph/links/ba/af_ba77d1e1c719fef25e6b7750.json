@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/regular-representation-with-basis.md"}], "id": "af_ba77d1e1c719fef25e6b7750", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.regularRepresentationWithBasis"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-data-to-simplicial-objects/to-gen-rel-nat-trans.md"}], "id": "af_f7fe5f661a951f8e96435011", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.toGenRelNatTrans"}}]}

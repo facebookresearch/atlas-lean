@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-left-to-right-max-count-rev.md"}], "id": "af_0686a406f5f2b86dfd25fb49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.permLeftToRightMaxCount_rev"}}]}

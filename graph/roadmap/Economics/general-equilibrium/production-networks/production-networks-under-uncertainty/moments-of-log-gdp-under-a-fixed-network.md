@@ -12,7 +12,7 @@ where for $i \ne j$ the derivative in $\Sigma_{ij}$ changes $\Sigma_{ij}$ and $\
 
 $$\mathbb E[y(\alpha)] = \sum_i \omega_i \mu_i + \omega^{\top} a(\alpha).$$
 
-Adding the constant $\omega^{\top} a(\alpha)$ does not change $y - \mathbb E y$, so by the [variance of a finite sum](../../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md) applied to $X_i = \omega_i \varepsilon_i$,
+Adding the constant $\omega^{\top} a(\alpha)$ does not change $y - \mathbb E y$, so by the [variance of a finite sum](../../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md) applied to $X_i = \omega_i \varepsilon_i$,
 
 $$\mathbb V[y(\alpha)] = \sum_{i,j} \operatorname{cov}(\omega_i \varepsilon_i, \omega_j \varepsilon_j) = \sum_{i,j} \omega_i \omega_j \Sigma_{ij} = \omega^{\top} \Sigma\, \omega.$$
 
@@ -25,7 +25,7 @@ The mean is affine in $\mu$ with coefficient $\omega_i$ on $\mu_i$ and does not 
 ## Proof depends on
 
 - [Log prices and GDP under a fixed network](log-prices-and-gdp-under-a-fixed-network.md)
-- [Variance of a finite sum](../../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md)
+- [Variance of a finite sum](../../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
 
 ## Sources
 

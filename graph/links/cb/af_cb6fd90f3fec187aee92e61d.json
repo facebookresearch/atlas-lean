@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/nonlinear-turing-instability/exists-escape-of-is-unstable-mode.md"}], "id": "af_cb6fd90f3fec187aee92e61d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringInstability.exists_escape_of_isUnstableMode"}}]}

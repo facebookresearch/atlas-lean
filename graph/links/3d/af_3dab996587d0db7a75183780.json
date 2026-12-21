@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/laplace-and-exponential-mechanisms/laplace-mechanism-pi-differentially-priv.md"}], "id": "af_3dab996587d0db7a75183780", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.laplaceMechanism_pi_differentiallyPrivate"}}]}

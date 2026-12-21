@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/direct-sums-of-operators/prod-map-smul.md"}], "id": "af_812907102f242732207eae4f", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Operator.DirectSumOperators.prodMap_smul"}}]}

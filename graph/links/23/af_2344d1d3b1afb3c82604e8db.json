@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/completions-of-dedekind-domains-at-primes/adic-completion-properties.md"}], "id": "af_2344d1d3b1afb3c82604e8db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.adicCompletion_properties"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/stable-polynomials/is-real-rooted-univariate-specialization.md"}], "id": "af_3834e724aacdcd6385f1f966", "object": [{"location": {"declaration": "MvPolynomial.isRealRooted_univariateSpecialization_of_isRealStable"}}]}

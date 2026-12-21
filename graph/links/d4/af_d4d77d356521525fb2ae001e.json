@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/stein-method-approximations-in-population-genetics/moran-step.md"}], "id": "af_d4d77d356521525fb2ae001e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MoranBetaApproximationWanted.moranStep"}}]}

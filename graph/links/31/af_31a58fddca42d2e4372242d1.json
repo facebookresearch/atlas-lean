@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/hmac-scheme-on-mac-advantage-le-of-unifo.md"}], "id": "af_31a58fddca42d2e4372242d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.hmacSchemeOn_macAdvantage_le_of_uniform"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/fu-s-covariances-of-the-site-frequency-spectrum/fu-sigma.md"}], "id": "af_54da24683b13776024ddf2f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SFSFuClosedForm.fuSigma"}}]}

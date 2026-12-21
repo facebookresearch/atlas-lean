@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/cone-ring/tail-projection-mul-first-inclusion.md"}], "id": "af_a7754f0b112e845124e71952", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.tailProjection_mul_firstInclusion"}}]}

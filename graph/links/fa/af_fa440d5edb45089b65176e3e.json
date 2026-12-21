@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/bridge/ranking-equiv-strict-total-order-apply-l.md"}], "id": "af_fa440d5edb45089b65176e3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.QuantitativeArrow.rankingEquivStrictTotalOrder_apply_lt_iff"}}]}
