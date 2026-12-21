@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/exit-time/link-exit-time-eq-add-delay.md"}], "id": "af_50485e4be45b47575724c5ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ExitTime.linkExitTime_eq_add_delay"}}]}

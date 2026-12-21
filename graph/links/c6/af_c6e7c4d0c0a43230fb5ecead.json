@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/linear-elastostatics/cauchy-stress-small-strain-and-mohr-s-circle/engineering-shear-small-strain.md"}], "id": "af_c6e7c4d0c0a43230fb5ecead", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.engineeringShear_smallStrain"}}]}

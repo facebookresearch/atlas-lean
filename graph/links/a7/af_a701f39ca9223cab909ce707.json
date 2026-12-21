@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/shadowing/tree-continuous-iff-continuous.md"}], "id": "af_a701f39ca9223cab909ce707", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.FullShift.TreeShift.treeContinuous_iff_continuous"}}]}

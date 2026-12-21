@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/dvrgraded-section-families/reverse-filtration.md"}], "id": "af_8636fac4880a2518ce834bed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DVRGradedSectionFamilies.TwoModels.reverseFiltration"}}]}

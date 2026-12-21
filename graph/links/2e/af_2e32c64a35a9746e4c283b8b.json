@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/soft-threshold-block-optimization/residual.md"}], "id": "af_2e32c64a35a9746e4c283b8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SoftThresholdBlock.residual"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/finite-response-of-query-then.md"}], "id": "af_45bbee8cd009a64bd87c6c8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.FiniteTree.finite_response_of_queryThen"}}]}

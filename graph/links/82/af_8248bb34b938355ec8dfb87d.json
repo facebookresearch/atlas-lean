@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/has-norm-dense-integration-domain.md"}], "id": "af_8248bb34b938355ec8dfb87d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.Weight.HasNormDenseIntegrationDomain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-cochains-of-ordered-affine-covers/cochain-pullback/sort-idx.md"}], "id": "af_0dceadbc90b1382894c29764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.OrderedAffineCover.sortIdx"}}]}

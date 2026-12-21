@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-model-group-laws/exists-unique-grp-obj.md"}], "id": "af_291f9b2a5abc1aa724b8d44a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.existsUnique_grpObj"}}]}

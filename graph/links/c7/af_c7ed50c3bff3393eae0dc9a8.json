@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/cole-hopf-on-open-time-space-domains/time-derivative.md"}], "id": "af_c7ed50c3bff3393eae0dc9a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ColeHopf.OnInterval.time_derivative"}}]}

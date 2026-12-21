@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/linkage-separator/mfm-separator-nonempty-of-reachable.md"}], "id": "af_18f3ff0d949d6f00570e12c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Combinatorics.mfm_separator_nonempty_of_reachable"}}]}

@@ -6,9 +6,9 @@ Throughout, rings are commutative with identity, ring homomorphisms preserve the
 
 ## 1. Prime ideals and the spectrum
 
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../commutative-rings/maximal-ideal-field.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../commutative-rings/jacobson-radical-unit-characterization.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Units characterization of the Jacobson radical of a commutative ring](../commutative-rings/ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
 
 Further standard results:
 
@@ -25,8 +25,8 @@ Examples and exercises: describe $\operatorname{Spec} \mathbb Z$, $\operatorname
 - [Nakayama's lemma for finitely generated submodules](../local-rings/nakayama-lemma.md)
 - [Nakayama's lemma for maps onto a finite module](../local-rings/nakayama-surjectivity-criterion.md)
 - [Tensor products and multilinear algebra](../../LinearAlgebra/multilinear-algebra/README.md)
-- [Tensoring with a flat module preserves exactness](../modules/tensor-with-a-flat-module-preserves-exactness.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../modules/flatness-ideal-criterion.md)
+- [Tensoring with a flat module preserves exactness](../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 
 Further standard results:
 
@@ -38,9 +38,9 @@ Examples and exercises: compute $\mathbb Z/m \otimes_{\mathbb Z} \mathbb Z/n \co
 ## 3. Localization
 
 - [Localization of a module at a multiplicatively closed subset](../../Algebra/modules/module-localization.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Residue field of a local ring](../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
-- [An ideal is the intersection of its contracted localizations at maximal ideals](localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md)
+- [An ideal is the intersection of its contracted localizations at maximal ideals](localization-of-rings-and-modules/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md)
 - [Support of a module](../modules/module-support.md)
 
 Further standard results:
@@ -115,8 +115,8 @@ Examples and exercises: show that $\mathbb Z[i]$ and $\mathbb Z[(1 + \sqrt 5)/2]
 - [Krull's principal ideal theorem for commutative Noetherian rings](../local-rings/krull-principal-ideal-theorem.md)
 - [Krull's height theorem for commutative Noetherian rings](../local-rings/krull-height-theorem.md)
 - [The Krull dimension of a Noetherian local ring is at most the number of generators of its maximal ideal](../local-rings/noetherian-local-dimension-bound.md)
-- [Artin–Rees lemma for modules over a commutative Noetherian ring](../local-rings/artin-rees-lemma.md)
-- [Krull's intersection theorem for finitely generated modules over a Noetherian local ring](../local-rings/krull-intersection-theorem.md)
+- [Artin–Rees lemma for modules over a commutative Noetherian ring](../local-rings/adic-and-derived-completion/artin-rees-lemma.md)
+- [Krull's intersection theorem for finitely generated modules over a Noetherian local ring](../local-rings/adic-and-derived-completion/krull-intersection-theorem.md)
 
 Further standard results:
 
@@ -144,7 +144,7 @@ Examples and exercises: factor $(6)$ into prime ideals in $\mathbb Z[\sqrt{-5}]$
 
 ## Beyond this route
 
-The following continue the subject and are not part of the core above: filtrations, Hilbert polynomials and Hilbert–Samuel functions, [adic completion](../local-rings/adic-completion/README.md), [depth and regular sequences](../local-rings/depth-and-regular-sequences/README.md), [regular local rings](../local-rings/regular-local-rings/README.md), Cohen–Macaulay rings, [Henselian rings and Hensel's lemma](../valuation-rings/henselian-rings-and-hensel-s-lemma/README.md), [syzygies and free resolutions](../syzygies-and-resolutions/README.md), [Kähler differentials](../algebras-and-differentials/k-hler-differentials/README.md) and [ramification theory](../ramification/README.md).
+The following continue the subject and are not part of the core above: filtrations, Hilbert polynomials and Hilbert–Samuel functions, [adic completion](../local-rings/adic-and-derived-completion/adic-completion/README.md), [depth and regular sequences](../local-rings/depth-and-regular-sequences/README.md), [regular local rings](../local-rings/regular-local-rings/README.md), Cohen–Macaulay rings, [Henselian rings and Hensel's lemma](../valuation-rings/henselian-rings-and-hensel-s-lemma/README.md), [syzygies and free resolutions](../syzygies-and-resolutions/README.md), [Kähler differentials](../algebras-and-differentials/kahler-differentials-and-derivations/k-hler-differentials/README.md) and [ramification theory](../ramification/README.md).
 
 ## Sources
 

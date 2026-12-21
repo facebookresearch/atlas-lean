@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parametrized-additive-cochains/coface-apply.md"}], "id": "af_f8a8bc9d5f6bfaa0c7563bc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SimplicialCochains.coface_apply"}}]}

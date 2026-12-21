@@ -22,3 +22,4 @@
 - [Word Step](word-step.md)
 - [Word Fold](word-fold.md)
 - [Extend Words](extend-words.md)
+- [Fixed-point FIR filter on signed machine words](fixed-point-firword-refinement/README.md)

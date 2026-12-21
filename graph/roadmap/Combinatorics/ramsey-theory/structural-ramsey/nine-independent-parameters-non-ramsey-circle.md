@@ -19,5 +19,5 @@ Check denominators never vanish and recover $t$ from a point on the image, which
 
 ## Sources
 
-- [Comparator statement: `OAI.EuclideanRamsey.NineStatement.nine_circle_configuration`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyNine.lean#L24-L32)
+- [Claimed statement: `OAI.EuclideanRamsey.NineStatement.nine_circle_configuration`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyNine.lean#L24-L32)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)

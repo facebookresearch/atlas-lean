@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/cumulative-loss-induced-loss.md"}], "id": "af_07e4c4b12643bf70fa4f0566", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.cumulativeLoss_inducedLoss"}}]}

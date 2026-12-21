@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/has-deriv-at-laplace-exponent-left.md"}], "id": "af_e3c51dd4f7e94d6d22e00836", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.hasDerivAt_laplaceExponent_left"}}]}

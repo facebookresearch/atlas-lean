@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/additive-complements-of-the-powers-of-two/ruzsa-set.md"}], "id": "af_8a1ecff01f7862a80d1453bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.PowersOfTwoComplement.ruzsaSet"}}]}

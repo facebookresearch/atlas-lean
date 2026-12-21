@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units.md"}], "id": "af_76d5cdf082bc1faafad8e16a", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["IsLocalRing.mem_principalUnits_iff"]}}, "object": [{"location": {"declaration": "IsLocalRing.principalUnits"}}]}
