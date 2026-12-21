@@ -22,3 +22,8 @@ example {n : ℕ} (a b : Fin n → ℝ) (ha : ∀ i,0<a i) (hb : ∀ i,0<b i)
   intro P; by_contra! all
   obtain ⟨r,_,h⟩ := (head_count_likelihood_sufficiency a b ha hb).2.2.1.mpr all
   exact ne (by rw [h i,h j]; ac_rfl)
+
+-- With no coordinates the singleton comparison is vacuous, yet a positive common factor exists.
+example (a b : Fin 0 → ℝ) : ∃ r : ℝ, 0 < r ∧ ∀ i, b i = r * a i :=
+  (head_count_likelihood_sufficiency a b (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)).2.2.1.mpr
+    (fun i => Fin.elim0 i)
