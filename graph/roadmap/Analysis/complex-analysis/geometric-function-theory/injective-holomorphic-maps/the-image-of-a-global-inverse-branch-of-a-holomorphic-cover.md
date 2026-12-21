@@ -1,6 +1,6 @@
 # The image of a global inverse branch of a holomorphic cover
 
-Let $p:E\to B$ be a holomorphic covering map of nonempty plane domains: each point of $B$ has a neighborhood whose preimage splits into disjoint open sheets, each mapped biholomorphically onto that neighborhood. Suppose that a global holomorphic inverse branch $g:B\to E$ has already been obtained, so $p(g(w))=w$ for every $w\in B$. Its image is the fixed-point set
+Let $p:E\to B$ be a surjective holomorphic covering map between nonempty plane domains: each point of $B$ has a neighborhood whose preimage splits into disjoint connected open sheets, each mapped biholomorphically onto that neighborhood. Suppose that a global holomorphic inverse branch $g:B\to E$ has already been obtained, so $p(g(w))=w$ for every $w\in B$. Its image is the fixed-point set
 
 $$g(B)=\{z\in E:g(p(z))=z\}.$$
 
@@ -8,6 +8,7 @@ This set is both open and closed **in $E$**. Consequently $g(B)=E$, and $p$ and 
 
 ## Depends on
 
+- [Holomorphic covering maps and universal covers of plane domains](../../analytic-function-spaces/holomorphic-covering-maps/holomorphic-covering-map.md)
 - [Is Plane Domain](../univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 - [Biholomorphic maps between open sets of the plane](../riemann-mapping-theorem/is-biholomorphic-on.md)
@@ -27,7 +28,6 @@ This set is both open and closed **in $E$**. Consequently $g(B)=E$, and $p$ and 
 
 A good expansion links:
 
-- a page defining a holomorphic covering map of plane domains, with the convention of Lebl v1.10, Definition 10.2.7, p. 226;
 - a page for the continuity of a function at each point where it is complex differentiable;
 - [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md), applied to the inverse branch;
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md), for the clopen-subset argument.
