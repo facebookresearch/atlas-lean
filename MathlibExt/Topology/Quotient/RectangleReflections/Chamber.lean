@@ -60,9 +60,9 @@ a homeomorphism from $[0,a]\times[0,b]$ to the closed square $[-1,1]^2$. Its two
 coordinates are the principal arccosines scaled by the corresponding side length divided by π.
 
 Source: Derived here for the rectangle orbit space posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.6x, printed p. 158. -/
+N. Netsvetaev and V. Kharlamov, [*Elementary Topology: Problem
+Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf), the
+authors' undated copy (the copy prints no edition or year), §29, Problem 29.6x, printed p. 158. -/
 def chamber_chart {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : chamber a b ≃ₜ board where
   toFun p := basepoint (torus a b p.val)
   invFun u := ⟨(unfoldAngle a u.val.1,unfoldAngle b u.val.2),⟨angle_range ha _,angle_range hb _⟩⟩
