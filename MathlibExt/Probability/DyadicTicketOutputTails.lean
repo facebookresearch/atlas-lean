@@ -46,9 +46,12 @@ def mass : List ℕ → ℕ
 length, pair the rest to supply a fair bit and recurse. At the cap all remaining tickets
 are used. In particular powers of two need no shorter output until the cap is reached.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.1 and the biased-source example, pp. 167–169. Vadhan motivates randomness
-extraction. The finite variable-length packing is derived here. -/
+Source: P. Elias, *The efficient construction of an unbiased random sequence*, Ann. Math.
+Statist. 43(3), 865–870, 1972 (not read; unverified), packs $N$ equally likely outcomes by
+the binary expansion of $N$: the $2^j$ words of length $j$ are used exactly when the binary
+digit of $N$ at position $j$ is one. The chapter notes of Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.5, p. 209, point to it. This definition caps that packing at length $L$. -/
 def pack : ℕ → ℕ → List ℕ
   | 0,N => [N]
   | L+1,N => N%2 :: pack L (N/2)
@@ -58,10 +61,11 @@ tickets, the number producing at least $j$ bits is a multiple of $2^j$ no greate
 $N$. It is consequently at most $2^j\lfloor N/2^j\rfloor$. The same packing with length
 cap $L$ attains equality at each $j\le L$, not just at a single chosen threshold.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.1 and the biased-source example, pp. 167–169. The book discusses converting
-weak sources to nearly uniform strings. These simultaneous exact length-tail bounds are for a
-uniform finite ticket source. -/
+Source: the packing is Elias's binary-expansion construction, credited at `pack`
+(not read; unverified). Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published
+December 2012 version, §6.1.1, Definition 6.1, pp. 167–169, defines extractors with a fixed
+output size and states no such bound. The tail bounds for length histograms and their
+simultaneous attainment by the capped packing are proved here. -/
 theorem tails (N L : ℕ) : mass (pack L N)=N ∧ (pack L N).length=L+1 ∧
     (∀ j ≤ L,mass ((pack L N).drop j)=N/2^j) ∧
       ∀ cs : List ℕ,mass cs=N → ∀ j,2^j*mass (cs.drop j) ≤ 2^j*(N/2^j) := by
