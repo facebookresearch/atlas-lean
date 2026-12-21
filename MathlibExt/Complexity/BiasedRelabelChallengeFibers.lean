@@ -31,12 +31,14 @@ uniform relabeling by a weighted finite table. -/
 def mass {G X : Type*} [Group G] [Fintype G] [MulAction G X] [DecidableEq X]
     (w : G → Nat) (x y : X) := ∑ g, if g • x=y then w g else 0
 
-/-- **The best side guess selects the heavier event in each observed relabeling fiber.**
-Let the two starting objects be $x$ and $h\cdot x$, with equal side priors. Twice the best
-weighted correct count less the combined mass equals the sum of absolute differences of
-the two fiber weights. Thus all observation advantages vanish exactly when right-translating
-the relabeling weights preserves their sums on the fibers, not necessarily the individual
-weights. For an injective orbit map this condition is pointwise. Counts are unnormalized.
+/-- **Optimal side-guessing score in a weighted relabeling challenge.**
+Let the two starting objects be $x$ and $h\cdot x$, and score a guessing rule by the weighted
+number of relabelings on which it names the correct side, counting both sides once. Some rule
+attains the largest score, and twice that score equals twice the total weight plus the sum over
+observations of the distance between the two fiber weights. The fiber weights of $h\cdot x$ are
+those of $x$ under the right-translated weights $g \mapsto w(gh^{-1})$. If the orbit map of $x$
+is injective, the two fiber weights agree at every observation exactly when $w(g) = w(gh^{-1})$
+for every $g$. Counts are unnormalized.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §8.3, graph nonisomorphism challenge, pp. 150–151,
