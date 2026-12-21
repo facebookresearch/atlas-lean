@@ -21,7 +21,7 @@ open scoped ENNReal
 For a standard Gaussian observation $X$, let $g(X)$ be $aX$ clipped to $[-M,M]$, with both
 $a,M>0$. Among measurable scores bounded by $M$, centered at the null, and with calibration
 $E[Xh(X)]=E[Xg(X)]$, $g$ has the least variance. Its advantage is the squared distance plus
-a nonnegative penalty supported on the clipped tails. Equality is equality almost surely.
+a penalty supported on the clipped tails. Equality is equality almost surely.
 The same comparison of second moments holds without centering. At fixed cap the
 calibration is strictly increasing in $a$, so two slopes cannot specify
 the same optimization problem.
