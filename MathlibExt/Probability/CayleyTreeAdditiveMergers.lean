@@ -48,8 +48,9 @@ $x\exp(-x^2/2-tx)$ on the positive half-line. The finite sum is an integral of s
 functions; a Gaussian bound controls its tail uniformly. No continuum-tree limit is used.
 
 Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§20.1, printed p. 445](https://www.math.cmu.edu/~af1p/Book.pdf#page=455), for the uniform
-labeled-tree and Prüfer model only. The ordered process and its laws are derived here.
+authors' version of 1 September 2025, [§16.1](https://www.math.cmu.edu/~af1p/Book.pdf)
+(not read; unverified), for the uniform labeled-tree and Prüfer model only. The ordered process and
+its laws are derived here.
 -/
 
 noncomputable section
@@ -64,7 +65,8 @@ private abbrev Graph (n : ℕ) := SimpleGraph (Fin n)
 /-- **Uniform labeled tree outcomes.** Vertices retain their distinct labels and
 trees are counted as undirected simple graphs, not modulo isomorphism.
 
-Source: Frieze–Karoński [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) for the model. -/
+Source: Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified) for the model. -/
 public abbrev Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}
 
 private noncomputable instance (n : ℕ) : Fintype (Tree n) := Fintype.ofFinite _
@@ -81,13 +83,14 @@ open scoped Classical in
 by the edges seen so far.
 
 Source: derived for the uniform tree model of Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+(authors' version of 1 September 2025) [§16.1](https://www.math.cmu.edu/~af1p/Book.pdf)
+(not read; unverified). -/
 public def block {V} [Fintype V] (G : SimpleGraph V) (x : V) := univ.filter (G.Reachable x)
 
 /-- **Component partition.** The blocks are nonempty and each appears exactly once.
 
-Source: derived here for Frieze–Karoński's
-[§20.1 tree model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński's (authors' version of 1 September 2025)
+[§16.1 tree model](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public def blocks {V} [Fintype V] [DecidableEq V] (G : SimpleGraph V) := univ.image (block G)
 
 private lemma mem_blk {V} [Fintype V] (G : SimpleGraph V) (x y) :
@@ -511,8 +514,8 @@ private lemma prefix_card {α} [DecidableEq α] (s : Finset α) (l : List α) (n
 open scoped Classical in
 /-- **Undirected edge set.** Read each edge once, independent of direction.
 
-Source: the uniform labeled-tree model of Frieze–Karoński,
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: the uniform labeled-tree model of Frieze–Karoński (authors' version of 1 September 2025),
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public def edges {V} [Fintype V] (G : SimpleGraph V) := G.edgeFinset
 
 private lemma in_edges {V} [Fintype V] (G : SimpleGraph V) (x y) :
@@ -532,19 +535,21 @@ private lemma edges_sz {V} [Fintype V] (G : SimpleGraph V) :
 /-- **Uniform ordered tree.** An outcome consists of a labeled tree and a permutation
 of its full edge set, represented as a list. Each tree admits the same number of orders.
 
-Source: Frieze–Karoński [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455) supplies the
-uniform tree. The independent edge order and merger process are added here. -/
+Source: Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified) supplies the uniform
+tree. The independent edge order and merger process are added here. -/
 public abbrev History (n : ℕ) := (T : Tree n) × ↥(orders (edges T.val))
 
 /-- **Edge reveal order.** Read the entire order of the sampled edges.
 
-Source: derived here for the
-[§20.1 tree model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for the [§16.1 tree model](https://www.math.cmu.edu/~af1p/Book.pdf)
+(not read; unverified) of Frieze–Karoński (authors' version of 1 September 2025). -/
 public def order {n} (h : History n) := h.2.val
 
 /-- **Finished tree.** Forget the edge reveal order.
 
-Source: Frieze–Karoński [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public def tree {n} (h : History n) : Tree n := h.1
 
 private lemma tree_edges {n} (T : Tree n) : (edges T.val).card = n - 1 := by
@@ -569,8 +574,8 @@ private def pr {α} [Fintype α] (P : α → Prop) :=
 /-- **Probability for the ordered-tree experiment.** This is a finite average over
 all labeled trees and their independent uniform edge orders.
 
-Source: derived from Frieze–Karoński's
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived from Frieze–Karoński's (authors' version of 1 September 2025)
+[§16.1 model](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public def probability {n} (P : History n → Prop) := pr P
 
 private lemma pr_sum {α} [Fintype α] (P : α → Prop) [DecidablePred P] :
@@ -839,7 +844,8 @@ private lemma contains_take {α} [DecidableEq α] (S A : Finset α) {k} (fit : k
 /-- **Revealed forest.** The first $k$ edges of the random order are present. All
 labels remain as vertices, including isolated singleton components.
 
-Source: derived for Frieze–Karoński [§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived for Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public def forest {n} (h : History n) (k : ℕ) : SimpleGraph (Fin n) :=
     fromEdgeSet (↑((order h).take k).toFinset)
 
@@ -1942,8 +1948,8 @@ private lemma window_law {M R : ℕ → ℕ} {t : ℝ} (large : Tendsto M atTop 
 then $n$ times its number of Cayley tree completions is $n^{b-1}$ times the product
 of its component sizes. This form includes a completed tree without negative powers.
 
-Source: derived for the Frieze–Karoński
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived for the Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1 model](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem completion_count {n : ℕ} (hn : 0 < n) {G : SimpleGraph (Fin n)} (acy : G.IsAcyclic) :
     (Nat.card {T : Tree n // G ≤ T.val} : ℝ) * n =
       (n : ℝ) ^ ((blocks G).card - 1) * ∏ A ∈ blocks G, (A.card : ℝ) := ext_law hn acy
@@ -1952,9 +1958,8 @@ public theorem completion_count {n : ℕ} (hn : 0 < n) {G : SimpleGraph (Fin n)}
 labels the nonempty blocks. After $n-b$ edges have appeared, the probability of that
 partition is the product of the rooted Cayley counts divided by the normalization.
 
-Source: derived here from the
-[§20.1 uniform tree model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455)
-of Frieze–Karoński. -/
+Source: derived here from the [§16.1 uniform tree model](https://www.math.cmu.edu/~af1p/Book.pdf)
+(not read; unverified) of Frieze–Karoński (authors' version of 1 September 2025). -/
 public theorem partition_law {n : ℕ} {I : Type*} [Fintype I] [DecidableEq I] (hn : 2 ≤ n)
     (c : Fin n → I) (onto : Surjective c) :
     let b := Fintype.card I
@@ -1966,8 +1971,8 @@ public theorem partition_law {n : ℕ} {I : Type*} [Fintype I] [DecidableEq I] (
 distinct blocks, the chance that their edge comes next is proportional to the sum
 of the reciprocal block sizes. This conditions on the specified order, not just its length.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem next_edge {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (acy : G.IsAcyclic)
     {l : List (Sym2 (Fin n))} (hl : l ∈ orders (edges G)) {x y} (sep : ¬ G.Reachable x y) :
     probability (fun h : History n ↦ l ++ [s(x, y)] <+: order h) /
@@ -1980,8 +1985,8 @@ two specified distinct components merge next with probability $(a+c)/(n(b-1))$.
 Here $a,c$ are their sizes and $b$ is the number of current components. Consequently
 the partition transition does not depend on the internal edges or their order.
 
-Source: derived here for the Frieze–Karoński
-[§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for the Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1 model](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem next_merger {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (acy : G.IsAcyclic)
     {l : List (Sym2 (Fin n))} (hl : l ∈ orders (edges G)) {A B : Finset (Fin n)}
     (a : A ∈ blocks G) (b : B ∈ blocks G) (diff : A ≠ B) :
@@ -1993,8 +1998,8 @@ public theorem next_merger {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (acy : G
 /-- **Uniform endpoints given the merger.** Once the next pair of blocks is fixed,
 all choices of one attachment label in each block are equally likely.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem merger_endpoints {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (acy : G.IsAcyclic)
     {l : List (Sym2 (Fin n))} (hl : l ∈ orders (edges G)) {A B : Finset (Fin n)}
     (a : A ∈ blocks G) (b : B ∈ blocks G) (diff : A ≠ B) {x y} (hx : x ∈ A) (hy : y ∈ B) :
@@ -2023,9 +2028,8 @@ public theorem merger_endpoints {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (ac
 joint mass of tree distance $d$ and connection by that time is
 $(d+1)(k)_d/((n-1)n^d)$. Set $k=n-1-r$ to read the same event after $r$ deletions.
 
-Source: derived here from the
-[§20.1 labeled-tree model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455)
-of Frieze–Karoński. -/
+Source: derived here from the [§16.1 labeled-tree model](https://www.math.cmu.edu/~af1p/Book.pdf)
+(not read; unverified) of Frieze–Karoński (authors' version of 1 September 2025). -/
 public theorem distance_and_connection {n} (hn : 2 ≤ n) {x y : Fin n} (ne : x ≠ y)
     {k} (fit : k ≤ n - 1) {d : ℕ} (pos : 0 < d) :
     probability (fun h : History n ↦ (tree h).val.dist x y = d ∧ (forest h k).Reachable x y) =
@@ -2038,8 +2042,8 @@ last $r$ edges in reverse reveal order. If $r/\sqrt n$ tends to $t$, the chance 
 labels are still connected tends to the Rayleigh Laplace transform at $t$. No
 continuum-tree convergence is assumed.
 
-Source: the window is derived here for the Frieze–Karoński
-[§20.1 uniform tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: the window is derived here for the Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1 uniform tree](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem separation_window {M R : ℕ → ℕ} {t : ℝ} (large : Tendsto M atTop atTop)
     (hr : Tendsto (fun i ↦ (R i : ℝ) / Real.sqrt (M i)) atTop (𝓝 t))
     (x y : (i : ℕ) → Fin (M i)) (ne : ∀ i, x i ≠ y i) :
@@ -2052,8 +2056,8 @@ public theorem separation_window {M R : ℕ → ℕ} {t : ℝ} (large : Tendsto 
 of a forest on these labels can actually occur as the initial segment of a uniform
 ordered tree. Thus the conditional merger probabilities do not divide by zero.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem prefix_positive {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (acy : G.IsAcyclic)
     {l : List (Sym2 (Fin n))} (hl : l ∈ orders (edges G)) :
     0 < probability (fun h : History n ↦ l <+: order h) := pref_pos hn acy hl
@@ -2061,8 +2065,8 @@ public theorem prefix_positive {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (acy
 /-- **What the prefix reveals.** On a history starting with this list, the actual
 prefix forest is precisely the graph with these edges.
 
-Source: derived here from the [§20.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=455)
-of Frieze–Karoński. -/
+Source: derived here from the [§16.1 model](https://www.math.cmu.edu/~af1p/Book.pdf)
+(not read; unverified) of Frieze–Karoński (authors' version of 1 September 2025). -/
 public theorem prefix_forest {n} {G : SimpleGraph (Fin n)} {l : List (Sym2 (Fin n))}
     (hl : l ∈ orders (edges G)) (h : History n) (hp : l <+: order h) : forest h l.length = G := by
   have eq : edges (forest h l.length) = edges G := by
@@ -2075,8 +2079,8 @@ public theorem prefix_forest {n} {G : SimpleGraph (Fin n)} {l : List (Sym2 (Fin 
 /-- **The actual next partition.** After the specified crossing edge is revealed,
 the two endpoint blocks are replaced by their union and every other block is unchanged.
 
-Source: derived here for the [§20.1 tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=455)
-of Frieze–Karoński. -/
+Source: derived here for the [§16.1 tree](https://www.math.cmu.edu/~af1p/Book.pdf)
+(not read; unverified) of Frieze–Karoński (authors' version of 1 September 2025). -/
 public theorem reveal_merges {n} {G : SimpleGraph (Fin n)} {l : List (Sym2 (Fin n))}
     (hl : l ∈ orders (edges G)) {x y} (sep : ¬ G.Reachable x y) (h : History n)
     (hp : l ++ [s(x, y)] <+: order h) :
@@ -2089,8 +2093,8 @@ public theorem reveal_merges {n} {G : SimpleGraph (Fin n)} {l : List (Sym2 (Fin 
 /-- **A given forest at its reveal time.** The chance is its completion fraction
 among all labeled trees divided by the number of edge subsets of that size in each tree.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem specified_forest {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (acy : G.IsAcyclic) :
     probability (fun h : History n ↦ forest h (edges G).card = G) =
       (Nat.card {T : Tree n // G ≤ T.val} : ℝ) / (n : ℝ) ^ (n - 2) /
@@ -2100,8 +2104,8 @@ public theorem specified_forest {n} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)} (ac
 /-- **Finite survival after deletions.** Sum the joint distance masses to get the
 chance of no separating cut among the last $r$ revealed edges. If $r=n-1$ the sum is zero.
 
-Source: derived here for Frieze–Karoński
-[§20.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=455). -/
+Source: derived here for Frieze–Karoński (authors' version of 1 September 2025)
+[§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified). -/
 public theorem unseparated {n} (hn : 2 ≤ n) (r : ℕ) {x y : Fin n} (ne : x ≠ y) :
     probability (fun h : History n ↦ (forest h (n - 1 - r)).Reachable x y) =
       ∑ j ∈ range n, (j + 2 : ℝ) / (n - 1 : ℝ) *
