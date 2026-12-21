@@ -29,4 +29,4 @@ A good expansion of this node states:
 ## Sources
 
 - Matthias Hammerl, Katja Sagerschnig, Josef Šilhan, Arman Taghavi-Chabert and Vojtěch Žádník, [*Conformal Patterson–Walker metrics*](https://www.fuw.edu.pl/~ataghavi/assets/pdf/Hammerl_et_al-2019.pdf#page=9), *Asian Journal of Mathematics* 23 (2019), §3.1, p. 711, (22)–(24) and the sentence following (24). The authors give the projective change, its action on a fixed volume form and the unique choice that makes the form parallel.
-- Frédéric Paulin, *Groupes et géométries*, Paris-Saclay / Institut Polytechnique de Paris, 2026–27, E.44(2), (3), (5), pp. 224–225, and solution, pp. 231–232.
+- Frédéric Paulin, *Groupes et géométries*, Paris-Saclay / Institut Polytechnique de Paris, 2026–27, E.44(2), (3), (5), pp. 224–225, and solution, pp. 231–232 (not read; unverified).
