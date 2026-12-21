@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/two-stage-genome-wide-association-designs/genotype-metric.md"}], "id": "af_082bd8defe472564c135e02d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.SnpDistanceCovariance.GenotypeMetric"}}]}

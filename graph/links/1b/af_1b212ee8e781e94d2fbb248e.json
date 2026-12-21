@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/two-stage-genome-wide-association-designs/weight-mul.md"}], "id": "af_1b212ee8e781e94d2fbb248e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.SnpDistanceCovariance.weight_mul"}}]}
