@@ -345,7 +345,7 @@ shapes $a,b$ and common positive rate $r$, the map $(x,y)\mapsto(x+y,x/(x+y))$ h
 $\operatorname{Gamma}(a+b,r)\otimes\operatorname{Beta}(a,b)$. Thus the share and sum are
 independent, and their full distributions are specified, not just their moments.
 
-Source: C.-W. Chou and W.-J. Huang, [§2, opening paragraph and (2), p. 4](https://www.stat.nuk.edu.tw/huangwj/paper_new/2004-1.pdf#page=4), give independence and both normalized laws in the common-scale convention. Here the rate is the reciprocal of their scale and the result is an equality of pushforward measures. -/
+Source: C.-W. Chou and W.-J. Huang, [§2, opening paragraph and (2), p. 4](https://www.stat.nuk.edu.tw/huangwj/paper_new/2004-1.pdf#page=4), give independence and both normalized laws. Here the result is an equality of pushforward measures. -/
 public theorem map_sum_share_gamma {a b r : ℝ} (ha : 0 < a) (hb : 0 < b) (hr : 0 < r) :
     ((gammaMeasure a r).prod (gammaMeasure b r)).map (fun z ↦ (z.1 + z.2, z.1 / (z.1 + z.2))) =
       (gammaMeasure (a + b) r).prod (betaMeasure a b) := by
