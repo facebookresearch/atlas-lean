@@ -17,19 +17,18 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Real Set
 
-/-- **The optimal single threshold for measuring an exponential rate with one bit.**
-A rate-$r$ exponential waiting time is reported only as exceeding an inspection time $t$ or
-not. In the scaled coordinate $z=rt>0$, the retained Fisher information, relative to the
-full observation, is $F(z)=z^2/(e^z-1)$. There is exactly one positive maximizer; it lies
-between one and two and obeys $(2-z)e^z=2$. At that point the information fraction equals
-$z(2-z)$. Thus changing the rate rescales the optimal inspection time but not the peak fraction.
+/-- **The function $z^2/(e^z-1)$ has a unique maximum on the positive reals.**
+Let $F(z)=z^2/(e^z-1)$. For every $z>0$, $F(z)$ equals $(ze^{-z})^2/(e^{-z}(1-e^{-z}))$, the
+square of $ze^{-z}$ divided by $e^{-z}(1-e^{-z})$. There is exactly one $c>0$ at which $F$ is
+largest on $(0,\infty)$: it lies strictly between one and two, satisfies $(2-c)e^c=2$, and
+$F(c)=c(2-c)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercises III.6, p. 330, and I.46, pp. 184–185, concern exponential-rate
-testing and Fisher information after processing. The optimally timed one-bit inspection is
-derived here; the full-observation testing curve is not the asserted result.
+of August 16, 2024, Exercises III.6, p. 330, and I.46, p. 184, concern exponential-rate
+testing and Fisher information after processing. The identity and the maximum are derived
+here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem exponential_bit_inspection :
+public theorem sq_div_exp_sub_one_max :
     let F := fun z : ℝ => z^2/(exp z-1)
     (∀ z > (0:ℝ), (z*exp (-z))^2/(exp (-z)*(1-exp (-z))) = F z) ∧
       ∃ c ∈ Ioo (1:ℝ) 2, (2-c)*exp c=2 ∧ F c = c*(2-c) ∧
