@@ -273,8 +273,7 @@ is required to be nonzero or invertible.
 Source: A. R. Miller and D. Stanton, *Orthogonal polynomials and Smith normal form*, Monatshefte
 für Mathematik 187 (2018), no. 1, 125–145 ([DOI](https://doi.org/10.1007/s00605-017-1082-6)),
 read in [arXiv:1704.03539v1, Theorem 1, Eq. (6), p. 3](https://arxiv.org/pdf/1704.03539v1#page=3).
-The source exhibits the congruence over the universal integer polynomial ring. Its extension by
-specialization to a nontrivial commutative ring and the transfer-operator proof are given here. -/
+-/
 public theorem hankel_unitriangular_congruence [Nontrivial R] (b l : ℕ → R) (n : ℕ) :
     let P : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
       Matrix.of fun i j ↦ (recurrencePolynomial b l i.val).coeff j.val
