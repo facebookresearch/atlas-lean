@@ -2,6 +2,8 @@
 
 Strong-operator closures, commutants and the bicommutant theorem, Kaplansky density, generated von Neumann algebras, the bidual of B(H), finite von Neumann algebras and free group factors.
 
+- [Concrete von Neumann algebras](concrete-von-neumann-algebras/README.md)
+- [Fuglede–Putnam theorem](fuglede-putnam-theorem/README.md)
 - [Kaplansky density theorem](kaplansky-density-theorem/README.md)
 - [Von Neumann bicommutant theorem](von-neumann-bicommutant-theorem/README.md)
 - [Generation and invariants of finite von Neumann algebras](generation-and-invariants-of-finite-von-neumann/README.md)

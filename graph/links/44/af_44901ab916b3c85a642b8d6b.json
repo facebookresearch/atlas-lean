@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/covariance-at.md"}], "id": "af_44901ab916b3c85a642b8d6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.LinearModel.AverageInformation.covarianceAt"}}]}

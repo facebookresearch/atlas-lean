@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/bochner-riesz-critical-exponent3-d/conjectural-value-holds.md"}], "id": "af_18a97048bd112e8c7a8bb082", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BochnerRieszCriticalExponent3DWanted.conjecturalValue_holds"}}]}

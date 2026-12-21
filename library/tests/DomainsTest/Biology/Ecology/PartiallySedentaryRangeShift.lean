@@ -32,6 +32,26 @@ example : stepIndex 1 (2 / 5) '' Icc (-(1 / 2)) (1 / 2) = Icc 1 3 := by
   congr 1
   rw [show ⌊(1 : ℝ) / (2 / 5)⌋₊ = 2 from (Nat.floor_eq_iff (by norm_num)).2 (by norm_num)]
 
+/-- When $L/c = 2$, only the left endpoint takes three years to leave. There are just two
+positive-length steps. -/
+example : {x ∈ Icc (-1 : ℝ) 1 | stepIndex 2 1 x = 3} = {-1} ∧
+    {j : ℕ | 0 < MeasureTheory.volume {x ∈ Icc (-1 : ℝ) 1 | stepIndex 2 1 x = j}}.ncard = 2 := by
+  have hl := (stepIndex_last_step (L := 2) (c := 1) (by norm_num) (by norm_num)).2
+  have hp := (stepIndex_positive_steps (L := 2) (c := 1) (by norm_num) (by norm_num)).2
+  norm_num at hl hp
+  exact ⟨hl, hp⟩
+
+/-- When $L/c = 5/2$, the third step has positive length and includes both endpoints. -/
+example : {x ∈ Icc (-(5 / 2 : ℝ)) (5 / 2) | stepIndex 5 2 x = 3} = Icc (-(5 / 2)) (-(3 / 2)) ∧
+    {j : ℕ | 0 < MeasureTheory.volume {x ∈ Icc (-(5 / 2 : ℝ)) (5 / 2) | stepIndex 5 2 x = j}} =
+      Set.Icc 1 3 := by
+  have hl := (stepIndex_last_step (L := 5) (c := 2) (by norm_num) (by norm_num)).1
+  have hp := (stepIndex_positive_steps (L := 5) (c := 2) (by norm_num) (by norm_num)).1
+  have hf : ⌊(5 : ℝ) / 2⌋₊ = 2 := (Nat.floor_eq_iff (by norm_num)).2 (by norm_num)
+  have hc : ⌈(5 : ℝ) / 2⌉₊ = 3 := (Nat.ceil_eq_iff (by norm_num)).2 (by norm_num)
+  norm_num [hf, hc] at hl hp ⊢
+  exact ⟨hl, hp⟩
+
 /-- The indicator of the patch $[-1/2, 1/2]$. -/
 noncomputable def patchIndicator (x : ℝ) : ℝ :=
   if x ∈ Icc (-(1 / 2 : ℝ)) (1 / 2) then 1 else 0

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/koenigsmann-r7-nat-cast-prime.md"}], "id": "af_07716d3e908ed589fc76a9ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.koenigsmannR7_natCast_prime"}}]}

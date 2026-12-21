@@ -11,7 +11,7 @@ The level $H^{-1}(2)$ consists of the inverted equilibrium $([\pi],0)$ and two n
 ## Proof depends on
 
 - [Invariant levels and resting positions of the pendulum](invariant-levels-and-resting-positions.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): uniqueness prevents a nonconstant lifted solution from reaching an equilibrium at a finite time.
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): uniqueness prevents a nonconstant lifted solution from reaching an equilibrium at a finite time.
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/membrane-transport/two-compartment-pump-leak-model/concentration.md"}], "id": "af_aadb376a769be365c0428962", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PassiveDonnanEquilibriumWanted.concentration"}}]}

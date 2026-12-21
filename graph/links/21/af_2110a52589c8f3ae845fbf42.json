@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/plain-product.md"}], "id": "af_2110a52589c8f3ae845fbf42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.plainProduct"}}]}

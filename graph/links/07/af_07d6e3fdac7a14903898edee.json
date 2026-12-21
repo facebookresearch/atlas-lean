@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/collision-resistant.md"}], "id": "af_07d6e3fdac7a14903898edee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.CollisionResistant"}}]}

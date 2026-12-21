@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/is-vertex-minor-local-complement.md"}], "id": "af_891dafb031c03e1d7bdef008", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.isVertexMinor_localComplement"}}]}

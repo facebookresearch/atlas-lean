@@ -44,7 +44,13 @@ private theorem prime_dvd_of_nontrivial_divisor {p k d : ℕ} (hp : p.Prime)
   have hi : 0 < i := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at hd₁
   simpa only [pow_one] using pow_dvd_pow p (show 1 ≤ i from hi)
 
-private theorem tendsto_card_filter_Icc_modEq_div_atTop {d : ℕ} (hd : 0 < d) (z : ℤ) :
+/-- **Density of a residue class.** For a natural number $d \ge 1$ and an integer $z$, the
+proportion $\#\{x \in \mathbb{N} : 1 \le x \le N,\ x \equiv z \pmod d\} / N$ tends to $1/d$ as
+$N \to \infty$.
+
+Source: derived here from Mathlib's `Nat.count_modEq_card`, which counts the class in one period of
+length $d$, and `MathlibExt.NumberTheory.ExactlyOneDivisorDensity.tendsto_count_below_pos_div`. -/
+public theorem tendsto_card_filter_Icc_modEq_div_atTop {d : ℕ} (hd : 0 < d) (z : ℤ) :
     Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter fun x : ℕ =>
       (x : ℤ) ≡ z [ZMOD (d : ℤ)]).card : ℝ) / N) atTop (𝓝 (1 / (d : ℝ))) := by
   let P : ℕ → Prop := fun x => (x : ℤ) ≡ z [ZMOD (d : ℤ)]
@@ -89,6 +95,25 @@ private theorem tendsto_card_filter_Icc_modEq_div_atTop {d : ℕ} (hd : 0 < d) (
   dsimp only [P]
   field_simp
 
+/-- **Sum of reciprocal prime powers.** For a prime $p$ and a natural number $k$,
+$$\sum_{j=1}^{k} \frac{1}{p^j} = \frac{p^k - 1}{p^k (p - 1)}.$$
+
+Source: derived here from Mathlib's geometric sum `geom_sum_Ico'`. -/
+public theorem sum_Icc_one_div_prime_pow (p k : ℕ) (hp : p.Prime) :
+    ∑ j ∈ Finset.Icc 1 k, (1 : ℝ) / (p : ℝ) ^ j =
+      ((p : ℝ) ^ k - 1) / ((p : ℝ) ^ k * ((p : ℝ) - 1)) := by
+  have hp₀ : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hp₁ : (p : ℝ) ≠ 1 := by exact_mod_cast hp.ne_one
+  have hinv : (p : ℝ)⁻¹ ≠ 1 := by
+    intro h
+    exact hp₁ (by simpa only [inv_inv, inv_one] using congrArg Inv.inv h)
+  have hIco : Finset.Icc 1 k = Finset.Ico 1 (k + 1) := by ext j; simp
+  rw [hIco]
+  simp only [one_div, ← inv_pow]
+  rw [geom_sum_Ico' hinv (by omega : 1 ≤ k + 1), pow_one, pow_succ, inv_pow]
+  have hden : 1 - (p : ℝ)⁻¹ ≠ 0 := sub_ne_zero.mpr hinv.symm
+  field_simp
+
 private theorem sum_inv_prime_pow (p k : ℕ) (hp : p.Prime) :
     ∑ d ∈ (p ^ k).divisors.filter (1 < ·), (1 : ℝ) / d =
       ((p : ℝ) ^ k - 1) / ((p : ℝ) ^ k * ((p : ℝ) - 1)) := by
@@ -96,22 +121,13 @@ private theorem sum_inv_prime_pow (p k : ℕ) (hp : p.Prime) :
     cases i with
     | zero => simp
     | succ i => simp [one_lt_pow₀ hp.one_lt]
-  rw [Nat.divisors_prime_pow hp, Finset.filter_map, Finset.sum_map]
+  rw [Nat.divisors_prime_pow hp, Finset.filter_map, Finset.sum_map,
+    ← sum_Icc_one_div_prime_pow p k hp]
   simp only [Function.comp_apply, Function.Embedding.coeFn_mk, Nat.cast_pow, hpow]
-  have hp₀ : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hp₁ : (p : ℝ) ≠ 1 := by exact_mod_cast hp.ne_one
-  have hinv : (p : ℝ)⁻¹ ≠ 1 := by
-    intro h
-    exact hp₁ (by simpa only [inv_inv, inv_one] using congrArg Inv.inv h)
-  have hIco : (Finset.range (k + 1)).filter (0 < ·) = Finset.Ico 1 (k + 1) := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
-    omega
-  rw [hIco]
-  simp only [one_div, ← inv_pow]
-  rw [geom_sum_Ico' hinv (by omega : 1 ≤ k + 1), pow_one, pow_succ, inv_pow]
-  have hden : 1 - (p : ℝ)⁻¹ ≠ 0 := sub_ne_zero.mpr hinv.symm
-  field_simp
+  refine Finset.sum_congr ?_ fun _ _ => rfl
+  ext i
+  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+  omega
 
 /-- **Proposition 4.1**: `p ^ k` (`p` prime, `k ≥ 1`)
 is non-intersecting, and every CD congruence set of

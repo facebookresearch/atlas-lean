@@ -3,8 +3,8 @@
 Let $K \ge 2$, and consider a [Bernoulli bandit](bernoulli-environment.md) with $K$ arms of means
 $\mu_1, \dots, \mu_K$, numbered so that $\mu_1 > \mu_2 \ge \dots \ge \mu_K$, with $\mu_1 < 1$. Run
 [Thompson sampling](thompson-sampling.md) with uniform priors, and let $N_{a,t}$ be the
-[number of pulls](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/pull-count.md) of arm $a$ in the rounds $1, \dots, t$, under the
-[law of the run](../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md). Let
+[number of pulls](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/pull-count.md) of arm $a$ in the rounds $1, \dots, t$, under the
+[law of the run](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md). Let
 
 $$
 K(p, q) = p \ln \frac{p}{q} + (1 - p) \ln \frac{1 - p}{1 - q}
@@ -28,8 +28,8 @@ $$
 - [Pull counts of the optimal arm under Bernoulli Thompson sampling](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md)
 - [Bernoulli Thompson sampling](thompson-sampling.md)
 - [Bernoulli bandit](bernoulli-environment.md)
-- [Pull count of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/pull-count.md)
-- [Stochastic k-armed bandits: canonical history law](../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
+- [Pull count of an arm](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/pull-count.md)
+- [Stochastic k-armed bandits: canonical history law](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
 

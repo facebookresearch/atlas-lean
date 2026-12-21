@@ -202,7 +202,7 @@ private theorem card_filter_not_dvd_sub (a t : ℕ) (Q : Finset ℕ) :
     exact add_le_add ih1 ih2
 
 /-- **Counting integers with a given least prime factor in an interval.** Let $a$ and $t$ be
-positive integers and let $p$ be a prime. Let $N$ be the number of integers $m$ with
+natural numbers and let $p$ be a prime. Let $N$ be the number of integers $m$ with
 $a + 1 \le m \le a + t$ that are divisible by $p$ and by no prime $q < p$. Then
 
 $$\left| N - \frac{t}{p} \prod_{q < p,\ q \text{ prime}} \left(1 - \frac{1}{q}\right) \right|
@@ -211,16 +211,14 @@ $$\left| N - \frac{t}{p} \prod_{q < p,\ q \text{ prime}} \left(1 - \frac{1}{q}\r
 where $\pi$ is the prime-counting function.
 
 Source: Omkar Baraskar and Ingrid Vukusic, *Bounds for Sets of Remainders*, Journal of
-Integer Sequences 29 (2026), Article 26.1.4, Lemma 6 (`lem:Dp`). -/
-public theorem card_leastPrimeFactor_interval_error {a t p : ℕ} (ha : 0 < a)
-    (ht : 0 < t) (hp : p.Prime) :
+Integer Sequences 29 (2026), Article 26.1.4, Lemma 6 (`lem:Dp`).
+The source assumes $a > 0$ and $t > 0$; the cases $a = 0$ and $t = 0$ are derived here. -/
+public theorem card_leastPrimeFactor_interval_error {a t p : ℕ} (hp : p.Prime) :
     |((((Finset.Icc (a + 1) (a + t)).filter
           (fun m => p ∣ m ∧ ∀ q < p, q.Prime → ¬ q ∣ m)).card : ℕ) : ℝ) -
         t * (1 / (p : ℝ)) * ∏ q ∈ (Finset.range p).filter Nat.Prime, (1 - 1 / (q : ℝ))| ≤
       2 ^ Nat.primeCounting (p - 1)
     := by
-  have _ := ha
-  have _ := ht
   have hp2 : 2 ≤ p := hp.two_le
   have hQ' : ∀ r ∈ (Finset.range p).filter Nat.Prime, r.Prime :=
     fun r hr => (Finset.mem_filter.mp hr).2

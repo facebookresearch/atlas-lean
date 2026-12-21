@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/baum-welch-algorithm/log-joint.md"}], "id": "af_01b8e9b33d4965fda07887f0", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.BaumWelch.log_joint"}}]}

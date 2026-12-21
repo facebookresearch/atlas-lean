@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/tensor-generated-monodromy/tensor-fibre.md"}], "id": "af_5fa87007c40362816082f6d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.TensorGeneratedMonodromy.tensorFibre"}}]}

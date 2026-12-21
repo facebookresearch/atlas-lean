@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks-and-simulation/chemical-reaction-networks-gillespie-direct-meth/step-none-of-empty.md"}], "id": "af_75b52543b77b38cca0fdbe87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRN.step_none_of_empty"}}]}

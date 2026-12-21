@@ -20,8 +20,8 @@ import MathlibExt.NumberTheory.EulerPrime
 We prove that an odd perfect number has a prime divisor whose exponent is even and different
 from `2`; that is, the even exponents in Euler's form of an odd perfect number cannot all equal `2`.
 
-The proof first reads off from `euler_odd_perfect_form` that exactly one prime `q` has an odd
-exponent and that `q ≡ 1 (mod 4)`. It then assumes that all other exponents equal `2`, so that
+The proof first reads off from `euler_odd_perfect_factorization` that exactly one prime `q` has an
+odd exponent and that `q ≡ 1 (mod 4)`. It then assumes that all other exponents equal `2`, so that
 `r ^ 2 + r + 1 ∣ 2 * N` for every prime divisor `r ≠ q` of `N`. If `3 ∣ N`, a short chain of such
 primes gives three distinct prime divisors `r` of `N` with `3 ∣ r ^ 2 + r + 1`, so `27 ∣ N`,
 contradicting that the exponent of `3` is `2`. If `3 ∤ N`, all prime divisors other than `q` are
@@ -92,34 +92,6 @@ private lemma prod_G_eq {N : ℕ} (hperf : N.Perfect) :
     ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul hN.ne'] at h
   simpa using h
 
-/-- Euler's form of an odd perfect number, in terms of the factorization: exactly one prime has an
-odd exponent, and it is `1 (mod 4)`. -/
-private lemma euler_form {N : ℕ} (hodd : Odd N) (hperf : N.Perfect) :
-    ∃ q ∈ N.primeFactors, Odd (N.factorization q) ∧ q % 4 = 1 ∧
-      ∀ p ∈ N.primeFactors, p ≠ q → Even (N.factorization p) := by
-  obtain ⟨q, k, m, hq, hN, hq4, hk4, hcop⟩ := euler_odd_perfect_form N hodd hperf
-  have hN0 : N ≠ 0 := hperf.2.ne'
-  have hm0 : m ≠ 0 := by rintro rfl; apply hN0; rw [hN]; simp
-  have hqm : ¬ q ∣ m := (Nat.Prime.coprime_iff_not_dvd hq).1 hcop
-  have hk4' : k % 4 = 1 := hk4
-  have hfac : ∀ p, N.factorization p = k * q.factorization p + 2 * m.factorization p := by
-    intro p
-    rw [hN, Nat.factorization_mul (pow_ne_zero _ hq.ne_zero) (pow_ne_zero _ hm0),
-      Finsupp.add_apply, Nat.factorization_pow, Nat.factorization_pow]
-    simp
-  have hvq : N.factorization q = k := by
-    rw [hfac, hq.factorization_self, Nat.factorization_eq_zero_of_not_dvd hqm]
-    simp
-  have hvp : ∀ p, p ≠ q → N.factorization p = 2 * m.factorization p := by
-    intro p hp
-    rw [hfac, hq.factorization]
-    simp [Ne.symm hp]
-  refine ⟨q, Nat.mem_primeFactors.2 ⟨hq, ?_, hN0⟩, ?_, hq4, fun p _ hp => ?_⟩
-  · rw [hN]
-    exact dvd_mul_of_dvd_left (dvd_pow_self q (by omega)) _
-  · rw [hvq]; exact Nat.odd_iff.2 (by omega)
-  · rw [hvp p hp]; exact even_two_mul _
-
 end oddPerfect_steuerwald
 
 open oddPerfect_steuerwald in
@@ -133,7 +105,8 @@ public theorem oddPerfect_exists_even_factorization_ne_two (N : ℕ) (hodd : Odd
     ∃ p ∈ N.primeFactors, Even (N.factorization p) ∧ N.factorization p ≠ 2 := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨q, hq, hqodd, hq4, hothers⟩ := euler_form hodd hperf
+  obtain ⟨q, hq, hq4, hk4, hothers, -⟩ := euler_odd_perfect_factorization N hodd hperf
+  have hqodd : Odd (N.factorization q) := Nat.odd_iff.2 (by omega)
   have hN0 : N ≠ 0 := hperf.2.ne'
   have hNodd : N % 2 = 1 := Nat.odd_iff.mp hodd
   have hv2 : ∀ p ∈ N.primeFactors, p ≠ q → N.factorization p = 2 := fun p hp hpq =>

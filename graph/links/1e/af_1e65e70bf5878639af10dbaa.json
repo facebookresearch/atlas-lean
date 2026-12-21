@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cells-and-tissues/cell-and-tissue-dynamics/stem-cell-lineage-branching/absorption-time.md"}], "id": "af_1e65e70bf5878639af10dbaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NeutralClonalDriftWanted.absorptionTime"}}]}

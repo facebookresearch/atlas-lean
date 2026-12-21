@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/init-marks.md"}], "id": "af_6bfda8362d33b36a9185d470", "object": [{"location": {"declaration": "Cslib.Complexity.Path.initMarks"}}]}

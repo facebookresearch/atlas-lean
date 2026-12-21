@@ -4,7 +4,7 @@ Let $N,M$ be positive integers and let $c$ be an integer with $0\le c\le\min(N,M
 
 In each discrete generation:
 
-- The active individuals produce $N-c$ active offspring by [multinomial](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md) sampling with equal parental weights.
+- The active individuals produce $N-c$ active offspring by [multinomial](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md) sampling with equal parental weights.
 - A uniformly chosen sample of $c$ dormant individuals, taken without replacement, becomes active and leaves the seed bank.
 - The active individuals produce $c$ new dormant individuals by multinomial sampling with equal parental weights.
 - The remaining $M-c$ dormant individuals stay in the seed bank.
@@ -29,7 +29,7 @@ for a positive integer $L$. Write $\mathbb P_{x,y}$ and $\mathbb E_{x,y}$ for it
 
 ## Depends on
 
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 ## Sources
 

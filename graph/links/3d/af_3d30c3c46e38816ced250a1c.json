@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/tokens-append-of-parse-fuel-eq-some.md"}], "id": "af_3d30c3c46e38816ced250a1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Formula.tokens_append_of_parseFuel_eq_some"}}]}

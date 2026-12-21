@@ -6,7 +6,7 @@ Proof. $f$ is feasible exactly when $g = f - l$ satisfies $0 \le g \le u - l$ an
 
 ## Proof depends on
 
-- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md): maximum flows exist and are bounded by cut capacities.
+- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md): maximum flows exist and are bounded by cut capacities.
 
 ## Expansion
 

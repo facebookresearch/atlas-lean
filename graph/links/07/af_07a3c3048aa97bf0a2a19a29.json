@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks-and-simulation/chemical-reaction-networks-gillespie-direct-meth/step-some-of-pos.md"}], "id": "af_07a3c3048aa97bf0a2a19a29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRN.step_some_of_pos"}}]}

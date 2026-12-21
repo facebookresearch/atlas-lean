@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks-and-simulation/chemical-reaction-networks-gillespie-direct-meth/select-aux-mem.md"}], "id": "af_181438a195f62818ae0456f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRN.selectAux_mem"}}]}

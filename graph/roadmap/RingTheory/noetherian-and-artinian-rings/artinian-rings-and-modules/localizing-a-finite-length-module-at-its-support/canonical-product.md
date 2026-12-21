@@ -8,8 +8,8 @@ is an isomorphism. The product is taken once over each distinct prime in $S$, a 
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [A module has finite length iff it is both Artinian and Noetherian](../finite-length-iff-artinian-noetherian.md), for the definition of finite length by a composition series.
 - [Support of a module](../../../modules/module-support.md)
@@ -20,7 +20,7 @@ is an isomorphism. The product is taken once over each distinct prime in $S$, a 
 
 - [Local lengths count composition factors with a given annihilator](factor-multiplicities.md), for the finite support and the factors that survive at each of its points.
 - [Id Of Bijective Smul](../../../../Algebra/not-yet-classified/localization-unit-iso/id-of-bijective-smul.md), for the localization that leaves a module unchanged when the denominators already act invertibly.
-- [Membership is detected at the maximal ideals](../../../ideals-and-constructions/localization-of-ideals-and-submodules/mem-of-forall-mem-localized-at-maximal.md), for detecting a zero kernel and a full image by localizing at maximal ideals.
+- [Membership is detected at the maximal ideals](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-of-forall-mem-localized-at-maximal.md), for detecting a zero kernel and a full image by localizing at maximal ideals.
 
 ## Expansion
 

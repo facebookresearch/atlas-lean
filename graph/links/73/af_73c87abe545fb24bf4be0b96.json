@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight-vec-mul-class-generator.md"}], "id": "af_73c87abe545fb24bf4be0b96", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.SystemsBiology.poissonWeight_vecMul_classGenerator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/quickselect/quickselect-eq-get-elem-insertion-sort.md"}], "id": "af_189a4b5b2e84c2a23f0d6022", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.quickselect_eq_getElem?_insertionSort"}}]}

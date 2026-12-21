@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/harmonic-functions-in-the-plane/the-logarithm-of-the-modulus-has-no-global-harmonic-conjugate.md"}], "id": "af_8dd99423fb80061e26f58777", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "AnalyticAt.harmonicAt_log_norm", "relation": "variant"}]}}}

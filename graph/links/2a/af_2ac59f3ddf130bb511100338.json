@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/protein-folding-energy-landscapes/density-of-states.md"}], "id": "af_2ac59f3ddf130bb511100338", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.RandomEnergyModel.densityOfStates"}}]}

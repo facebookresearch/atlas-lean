@@ -174,11 +174,6 @@ namespace System
 
 variable {n : ℕ} {α θ : ℝ} {tie : Bool}
 
--- A weight of an active variable is at most the active weight sum.
-theorem le_activeSum (W : System n α θ tie) (S : List ((Fin n → Bool) × Bool))
-    (x : Fin n → Bool) {i : Fin n} (hi : x i = true) : W.weights S i ≤ activeSum (W.weights S) x :=
-  Finset.single_le_sum (fun j _ => W.nonneg S j) (by simp [hi])
-
 -- Multiplying the active weights by `α` adds `(α - 1)` times the active weight sum to the total.
 theorem sum_promote (w : Fin n → ℝ) (x : Fin n → Bool) :
     ∑ i, (if x i = true then α * w i else w i) = ∑ i, w i + (α - 1) * activeSum w x := by
@@ -258,7 +253,8 @@ theorem potential_le (W : System n α θ tie) (hα : 1 < α) (hαθ : 1 ≤ α *
         · rw [hupd]
           dsimp only
           split_ifs with hxi
-          · have hle := le_activeSum W h x hxi
+          · have hle : W.weights h i ≤ activeSum (W.weights h) x :=
+              Finset.single_le_sum (fun j _ => W.nonneg h j) (by simp [hxi])
             exact ⟨mul_pos hα0 (hR i hi).1, by nlinarith⟩
           · exact hR i hi
         · rw [hupd, sum_promote, Finset.sum_congr rfl hlog, Finset.sum_add_distrib]

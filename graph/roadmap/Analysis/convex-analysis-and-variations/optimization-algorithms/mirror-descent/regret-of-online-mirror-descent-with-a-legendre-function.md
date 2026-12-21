@@ -29,8 +29,8 @@ where $D_{F^*}$ is the Bregman divergence built from the conjugate $F^*$ on $D^*
 - [Gradient of the conjugate of a Legendre function](gradient-of-the-conjugate-of-a-legendre-function.md)
 - [Bregman projection onto a closed convex set](bregman-projection-onto-a-closed-convex-set.md)
 - [Three-point identity for Bregman divergences](bregman-three-point.md)
-- [Optimality criterion for convex problems](../../first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
-- [First-order condition for convexity](../../first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [Optimality criterion for convex problems](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
+- [First-order condition for convexity](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 

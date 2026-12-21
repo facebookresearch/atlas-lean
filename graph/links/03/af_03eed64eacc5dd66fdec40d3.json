@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/gene-expression-and-protein-aggregation/gene-regulatory-network-dynamics/cyclic-matrix.md"}], "id": "af_03eed64eacc5dd66fdec40d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.SecantCriterionWanted.cyclicMatrix"}}]}

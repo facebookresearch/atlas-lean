@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/receptor-signalling-and-adaptation/autophosphorylation-dynamics-of-lck/jacobian.md"}], "id": "af_bd1700694e57ac9a2e40518c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LckBogdanovTakensWanted.jacobian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks-and-simulation/chemical-reaction-networks-gillespie-direct-meth/step-eq-none-iff.md"}], "id": "af_11fc1af6e70a7921cd517dce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CRN.step_eq_none_iff"}}]}

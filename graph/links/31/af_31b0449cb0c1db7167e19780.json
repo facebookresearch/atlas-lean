@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/membrane-transport/two-compartment-pump-leak-model/potential.md"}], "id": "af_31b0449cb0c1db7167e19780", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PassiveDonnanEquilibriumWanted.potential"}}]}

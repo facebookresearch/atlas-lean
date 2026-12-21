@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/finite-positive-weights/norm-sum-sqrt-sandwich-le.md"}], "id": "af_1fc23845c04765ea70415845", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.norm_sum_sqrt_sandwich_le"}}]}
