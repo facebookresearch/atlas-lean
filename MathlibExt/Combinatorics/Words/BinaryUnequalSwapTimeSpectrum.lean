@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.List.Count
+public import MathlibExt.Data.List.AdjacentInversion
+public import Mathlib.Data.Bool.Basic
 import Mathlib.Tactic
 
 /-! # Exact move budgets for adjacent binary swaps -/
@@ -16,15 +18,18 @@ import Mathlib.Tactic
 @[expose] public section
 namespace SwapClock
 
-/-- **An inversion is an earlier true bit followed by a later false bit.**
-The count is over ordered positions, not over distinct values.
+private lemma inv_nil : ([] : List Bool).inversionCount = 0 := rfl
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 11, pp. 10–11,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
-specifies the sorted binary word. Defined here. -/
-def inv : List Bool → Nat
-  | [] => 0 | false::s => inv s | true::s => s.count false+inv s
+private lemma inv_false (s : List Bool) : (false :: s).inversionCount = s.inversionCount := by
+  simp [List.inversionCount]
+
+private lemma inv_true (s : List Bool) :
+    (true :: s).inversionCount = s.count false + s.inversionCount := by
+  simp only [List.inversionCount, List.count_eq_countP]
+  congr 1
+  apply List.countP_congr
+  intro j _
+  cases j <;> decide
 
 /-- **A move exchanges unequal adjacent bits, in either direction, without an idle step.**
 The surrounding words remain unchanged. In particular a constant word has no move.
@@ -57,14 +62,21 @@ specifies the sorted binary word. Proved here. -/
 theorem spectrum (s : List Bool) (n : Nat) :
     let target := fun w : List Bool =>
       List.replicate (w.count false) false++List.replicate (w.count true) true
-    Steps n s (target s) ↔ ∃ k, n=inv s+2*k ∧ (k=0 ∨ false ∈ s ∧ true ∈ s) := by
+    Steps n s (target s) ↔ ∃ k, n=s.inversionCount+2*k ∧ (k=0 ∨ false ∈ s ∧ true ∈ s) := by
   intro target
+  let inv := fun w : List Bool => w.inversionCount
+  have inv_nil' : inv [] = 0 := inv_nil
+  have inv_false' (w : List Bool) : inv (false :: w) = inv w := inv_false w
+  have inv_true' (w : List Bool) : inv (true :: w) = w.count false + inv w := inv_true w
+  change Steps n s (target s) ↔ ∃ k, n=inv s+2*k ∧ (k=0 ∨ false ∈ s ∧ true ∈ s)
+  clear_value inv
   have append (l r : List Bool) : inv (l++r)=inv l+inv r+l.count true*r.count false := by
     induction l with
-    | nil => simp [inv]
-    | cons b l ih => cases b <;> simp [inv,ih,Nat.add_mul]; omega
+    | nil => simp [inv_nil']
+    | cons b l ih => cases b <;> simp [inv_false',inv_true',ih,Nat.add_mul]; omega
   have single {u v} (h : Move u v) : (inv u=inv v+1 ∨ inv v=inv u+1) ∧ false ∈ u ∧ true ∈ u := by
-    obtain ⟨p,a,v,rfl,rfl⟩ := h; cases a <;> simp [append,inv,Nat.mul_add] <;> omega
+    obtain ⟨p,a,v,rfl,rfl⟩ := h
+    cases a <;> simp [append,inv_false',inv_true',Nat.mul_add] <;> omega
   have cat {a b c : List Bool} (k j : Nat) (l : Steps k a b) (r : Steps j b c) :
       Steps (k+j) a c := by
     induction k generalizing a with
@@ -81,16 +93,16 @@ theorem spectrum (s : List Bool) (n : Nat) :
     | succ k ih => exact ⟨_,⟨[],true,_,rfl,rfl⟩,front false k ih⟩
   have sort (w : List Bool) : Steps (inv w) w (target w) := by
     induction w with
-    | nil => rfl
+    | nil => rw [inv_nil']; rfl
     | cons b w ih => cases b with
-      | false => simpa [target,inv,List.replicate_succ] using front false _ ih
+      | false => simpa [target,inv_false',List.replicate_succ] using front false _ ih
       | true => have res := cat _ _ (front true _ ih)
                   (cross (w.count false) (List.replicate (w.count true) true))
-                simpa [target,inv,List.replicate_succ,Nat.add_comm] using res
+                simpa [target,inv_true',List.replicate_succ,Nat.add_comm] using res
   have mono (a : Bool) (k : Nat) : inv (List.replicate k a)=0 := by
     induction k with
-    | zero => rfl
-    | succ k ih => cases a <;> simp_all [List.replicate_succ,inv,List.count_replicate]
+    | zero => exact inv_nil'
+    | succ k ih => cases a <;> simp_all [List.replicate_succ,List.count_replicate]
   have low {u v} (j : Nat) (run : Steps j u v) : ∃ k, j+inv v=inv u+2*k := by
     induction j generalizing u with
     | zero => exact ⟨0,by rw [show u=v from run]; omega⟩

@@ -12,5 +12,5 @@ public import MathlibExt.Combinatorics.Words.BinaryUnequalSwapTimeSpectrum
 public meta import MathlibExt.Combinatorics.Words.BinaryUnequalSwapTimeSpectrum
 
 open SwapClock
-#guard inv [true,true,false,false] == 4
+example : [true,true,false,false].inversionCount = 4 := by decide
 example : Steps 1 [true,false] [false,true] := ⟨_,⟨[],true,[],rfl,rfl⟩,rfl⟩
