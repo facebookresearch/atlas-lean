@@ -31,18 +31,22 @@ private theorem packed (s : Finset ℕ) (k : ℕ) (room : ∀ i ∈ s, i ≤ k) 
     rw [card_insert_of_notMem ne,sum_insert ne]; push_cast; nlinarith only [old,size]
 
 /-- **Half-tick regret hidden by two integer offer audits has a sharp triangular bound.**
-A uniform ticket offers one of two integer prices for each hint, the hint being disclosed
-before a known alternative price must be accepted or declined. The two ticket prices
-under one hint are equally likely. Lower prices index the hints and must be distinct;
-upper prices may repeat. A seller with foresight takes the higher offer. Write $D(x)$ for
-the seller's loss relative to foresight when the alternative pays $x/2$, multiplied by
-four times the number of hints. At an odd half-tick between two integer audits, twice
-$D$ exceeds the sum of the two audited losses by exactly twice the number $c$ of hints
-centered at that half-tick. The two audited losses must each be at least $c(c-1)$.
-The missed loss need not be detectable by any further integer audit: for every even
-number of nested hints, swapping the two upper prices in each successive pair of hints
-preserves all integer readings but changes the half-tick reading by the number of hints.
-The two books use the same tickets and the same number of hints.
+Prices are nonnegative integers. Each hint is indexed by its lower price $a$, distinct across
+hints, and has an upper price $b_a>a$; upper prices may repeat. Let
+$T_{a,b}(x)=\max(0,\min(x-2a,2b-x))$ and let $D(x)=\sum_a T_{a,b_a}(x)$ over the hints, so that
+$D=0$ when there are no hints. For every nonnegative integer $k$, with $c$ the number of hints
+centered at the half-tick, that is with $a+b_a=2k+1$, we have $2D(2k+1)=D(2k)+D(2k+2)+2c$, and
+$D(2k)$ and $D(2k+2)$ are each at least $c(c-1)$. The missed loss need not be detectable by any
+integer audit: for each positive even $n$, take the hints $(i,2n-1-i)$ for $0\le i<n$ and swap
+the upper prices of the hints with indices $2j$ and $2j+1$. Both books have the same tickets and
+the same number of hints, they agree at $x=2u$ for every nonnegative integer $u$, and the original
+exceeds the swapped one by $n$ at $x=2n-1$.
+
+Read with at least one hint, a uniform ticket offering one of the two prices of a uniformly
+chosen hint, the hint being disclosed before a known alternative paying $x/2$ must be accepted
+or declined, and a seller with foresight taking the higher offer, $D(x)$ is the seller's loss
+relative to foresight multiplied by four times the number of hints; the theorem proves the
+statements about $D$ above, not this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent uniform choices of hint and
