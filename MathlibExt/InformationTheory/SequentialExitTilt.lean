@@ -52,10 +52,9 @@ and the expected duration. For a sequential test of distinct complementary coin 
 head and a tail change the log-likelihood score by opposite nonzero amounts, so after scaling
 by that step magnitude the score is such a walk.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §16.3, pp. 319–324, develops sequential testing. The finite lattice
-boundary formulas here solve the first-step equations rather than invoking an asymptotic bound.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (§16.3,
+pp. 319–324)][polyanskiy2024itbook]. The book develops sequential testing. The finite lattice
+boundary formulas here solve the first-step equations rather than invoking an asymptotic bound. -/
 public theorem sequential_exit_tilt (N : ℕ) (hN : 0 < N) (p : ℝ) (hp : 0 < p) (hq : p < 1)
     (H T : ℕ → ℝ) (h0 : H 0 = 0) (h1 : H N = 1) (t0 : T 0 = 0) (t1 : T N = 0)
     (prob : ∀ j, j + 2 ≤ N → H (j + 1) = (1 - p) * H j + p * H (j + 2))
