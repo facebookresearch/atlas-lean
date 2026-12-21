@@ -80,7 +80,8 @@ Source: J. Certório, N. C. Martins and R. J. La, "Epidemic Population Games Wit
 Nonnegligible Disease Death Rate", IEEE Control Systems Letters 6 (2022), 3229–3234,
 https://doi.org/10.1109/lcsys.2022.3183477; arXiv:2204.00953,
 https://doi.org/10.48550/arXiv.2204.00953, Sections II–IV, Assumptions 1–4,
-Definition 3, Theorem 1 and equations (18)–(23). -/
+Definition 3, Theorem 1 and equations (18)–(23). The source does not prove that forward
+trajectories exist, or the minimality clause; those are derived here. -/
 theorem_wanted global_asymptotic_stability
     (n : ℕ) (params : Parameters) (β c : Fin (n + 2) → ℝ) (cstar υ : ℝ)
     (T : (Fin (n + 2) → ℝ) → (Fin (n + 2) → ℝ) →
