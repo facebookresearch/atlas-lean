@@ -116,7 +116,11 @@ four products $(1\pm\sqrt7)(1\pm\sqrt{10})$ reduce, up to units, to the four coo
 A generator's image takes at most three values on four coordinates, so no power order can be the
 full ring of integers.
 
-Source: posed as an exercise in J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08, Exercise 2-6, pp. 44–45, with Milne's solution on p. 154. The residue coordinates and common index divisor are derived here.
+Source: posed as an exercise in J. S. Milne,
+[*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08, Exercise 2-6,
+pp. 44–45, with Milne's solution on p. 154. The decomposition of $\mathcal O_K/3\mathcal O_K$ is
+the complete splitting of 3 noted in Milne's solution; the index divisibility follows from that
+solution's factorization argument together with Milne's Remark 3.43, p. 63.
 -/
 public theorem biquadratic_seven_ten_common_index_three (K : Type*) [Field K]
     [NumberField K] (x y : 𝓞 K) (hx : x ^ 2 = 7) (hy : y ^ 2 = 10)
