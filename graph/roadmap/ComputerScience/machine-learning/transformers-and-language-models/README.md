@@ -13,3 +13,7 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [Hard attention retrieves the input symbol at a clamped position](hard-attention-input-position-lookup.md)
 - [Hard attention computes scaled tape-head positions](hard-attention-averages-head-moves.md)
 - [Hard attention retrieves the last write to the next tape cell](hard-attention-last-tape-write.md)
+- [The factoid sampling model](factoid-sampling-model.md)
+- [Coarsening a distribution by a partition](factoid-partition-coarsening.md)
+- [Generative miscalibration with adaptive bins](adaptive-generative-miscalibration.md)
+- [Expected positive mass loss under coarsening](expected-coarsening-mass-loss.md)
