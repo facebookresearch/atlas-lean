@@ -25,7 +25,7 @@ A complete expansion of this theorem should establish:
 - [Tensorial geodesic X-ray transform and solenoidal injectivity](geodesic-x-ray-transform-and-s-injectivity.md)
 - [Pestov energy identity on unit tangent bundles](pestov-energy-identity.md)
 - [Smooth Livšic regularity theorem](../anosov-and-contact-flows/smooth-livsic-theorem.md)
-- [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](../anosov-and-contact-flows/anosov-ergodicity-and-transitivity-of-contact-flows.md)
+- [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](../anosov-and-contact-flows/volume-ergodicity-and-contact-mixing.md)
 
 ## Sources
 
