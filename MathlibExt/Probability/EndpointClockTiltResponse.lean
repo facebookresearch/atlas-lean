@@ -25,9 +25,10 @@ namespace MathlibExt.Probability.EndpointClockTiltResponse
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Mean duration at a reweighted endpoint.** Give each of finitely many terminal
-histories a mass and a natural duration. The conditional mean at clock factor $t$ weights each
-retained history by $t$ to the power of its duration.
+/-- **Duration ratio at a reweighted endpoint.** Give each of finitely many terminal
+histories a real mass $p_i$ and a natural duration $n_i$. At clock factor $t$, `duration` is the
+ratio of $\sum_i p_i t^{n_i} n_i$ to $\sum_i p_i t^{n_i}$, over all histories; it is $0$ when the
+second sum is $0$.
 
 Source: defined here. -/
 noncomputable def duration (p : I → ℝ) (n : I → ℕ) (t : ℝ) :=
