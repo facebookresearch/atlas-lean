@@ -17,8 +17,9 @@ import Mathlib.Tactic
 namespace AnchoredEmbedding
 
 /-- **Compute how much of the text a greedy prefix embedding consumes.**
-A zero result embeds the empty pattern. If the next text letter agrees, use it; otherwise
-skip it and charge one position. Failure means even the complete text does not suffice.
+Scan the text from the left: on a matching letter advance in both lists, otherwise advance in
+the text only, counting one for each text letter consumed. The result is `some 0` for the empty
+pattern and `none` when the text runs out first.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, definition of subsequence, p. 77,
@@ -28,10 +29,9 @@ def needed {A : Type*} [DecidableEq A] : List A → List A → Option Nat
   | [],_ => some 0 | _::_,[] => none
   | a::s,b::t => if a=b then (needed s t).map (·+1) else (needed (a::s) t).map (·+1)
 
-/-- **Return precisely the positions that can realize the marked pattern letter.**
-Compute the minimum space for the left and reversed right pieces. A position must leave
-that much text on both sides and must hold the distinguished letter. Other occurrences
-of the same letter in the pattern do not stand for the marked occurrence.
+/-- **Candidate positions for the marked pattern letter.**
+The indices `i < t.length` with `t[i]? = some a`, `l ≤ i` and `i + r < t.length`, where
+`l = needed u t` and `r = needed v.reverse t.reverse`; the empty list if either is `none`.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, definition of subsequence, p. 77,
@@ -45,7 +45,7 @@ def positions {A : Type*} [DecidableEq A] (u : List A) (a : A) (v t : List A) :=
 
 /-- **An index survives exactly when the prefix and suffix embeddings can meet at that index.**
 All matching positions in the computed interval work independently of the chosen greedy
-witnesses. The ordered result has no duplicates, so a singleton certifies that every
+witnesses. The result has no duplicates, so a singleton certifies that every
 embedding uses this same text coordinate for the marked occurrence.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
