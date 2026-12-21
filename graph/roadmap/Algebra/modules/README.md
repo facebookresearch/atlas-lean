@@ -8,6 +8,7 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Module over a semiring](module.md)
 - [Submodule](submodule.md)
 - [Localization of a module at a multiplicatively closed subset](module-localization.md)
+- [When a localized module is zero](when-a-localized-module-is-zero.md)
 - [Exact pair of maps and exact sequences of groups](exact-sequence-groups.md)
 - [Exactness of two consecutive linear maps](exactness-of-two-linear-maps.md)
 - [Baer's criterion for injective modules](baer-criterion.md)

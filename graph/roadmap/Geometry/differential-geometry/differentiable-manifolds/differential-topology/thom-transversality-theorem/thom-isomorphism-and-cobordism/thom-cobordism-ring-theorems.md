@@ -24,14 +24,17 @@ Because each group $\Omega_n^{SO} \cong \pi_n(MSO)$ is finitely generated (via S
 - [Pontryagin–Thom theorem for unoriented and oriented cobordism](pontryagin-thom-collapse-real-cobordism.md)
 - [Cobordism invariance of Stiefel–Whitney and Pontryagin numbers](stiefel-whitney-and-pontryagin-numbers.md)
 - [Thom class and real de Rham Thom isomorphism](de-rham-thom-class-and-isomorphism.md)
+- [Tensoring with a localized semiring localizes a semimodule](../../../../../../Algebra/associative-algebras/embedding-domains-in-skew-fields/skew-polynomial-arithmetic-and-fractions/localizing-by-tensor-product.md)
+- [When a localized module is zero](../../../../../../Algebra/modules/when-a-localized-module-is-zero.md)
+- [Torsion subgroup of a finitely generated abelian group is finite](../../../../../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/finite-torsion-of-fg.md)
 
 ## Expansion
 
-A complete expansion should factor Thom's theorem into:
-
-1. Computation of $H^*(MO; \mathbb{F}_2)$ as a free module over the mod-$2$ Steenrod algebra $\mathcal{A}_2$, splitting $MO$ as a wedge of Eilenberg–MacLane spectra $H\mathbb{F}_2$, with even-degree generators $[\mathbb{RP}^{2j}]$ and odd-degree generators given by Dold manifolds.
-2. Rational homotopy computation of $MSO$ via Serre's finiteness theorem for $\pi_*(S^m) \otimes \mathbb{Q}$ and the Thom isomorphism applied over finite Grassmannians $BSO(k, N)$ (passing to the colimit to identify $H^*(MSO; \mathbb{Q}) \cong \mathbb{Q}[p_1, p_2, \dots]$).
-3. Explicit computation of the Pontryagin numbers of products $\mathbb{CP}^{2i_1} \times \cdots \times \mathbb{CP}^{2i_s}$ proving nonsingularity of the symmetric-function pairing in every degree $4k$.
+1. Freeness of $H^*(MO;\mathbb F_2)$ over the mod-two Steenrod algebra and the splitting of $MO$ into a wedge of suspensions of $H\mathbb F_2$.
+2. Polynomial generators of unoriented cobordism represented by even-dimensional real projective spaces and odd-dimensional Dold manifolds, and detection by Stiefel–Whitney numbers.
+3. The Thom isomorphism over the finite oriented Grassmannians, the rational homotopy of $MSO$ and the rational polynomial presentation by even-dimensional complex projective spaces.
+4. Finite generation of the integral oriented cobordism groups and finiteness in degrees not divisible by four.
+5. The Pontryagin-number pairing on products of even-dimensional complex projective spaces and its nonsingularity in degree $4k$.
 
 ## Sources
 
