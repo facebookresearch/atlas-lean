@@ -11,6 +11,7 @@ Tiling a region by translated copies of finitely many tiles is undecidable alrea
 - [Translational tilings by finitely many tiles](translational-tilings-by-finitely-many-tiles.md)
 - [Translational monotiling of virtually ℤ² spaces is undecidable](translational-monotiling-of-virtually-z2-spaces.md)
 - [Translational monotiling of periodic subsets of ℤ^d is undecidable](translational-monotiling-of-periodic-subsets-of.md)
+- [Pulling back monotilings to periodic lattice regions](pulling-back-monotilings-to-periodic-lattice-regions.md)
 - [Tiling the plane with translates of 8 polyominoes is undecidable](tiling-the-plane-with-8-polyominoes-is.md)
 - [Augmentability of a region by polyominoes is undecidable](augmentability-by-polyominoes-is-undecidable.md)
 - [Tiling 3-space with translates of 5 polycubes is undecidable](tiling-z3-with-5-polycubes-is-undecidable.md)
