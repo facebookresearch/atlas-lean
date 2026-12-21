@@ -6,15 +6,15 @@ The following formula works for all scalar Abel responses
 
 $$Y_j(t)=\int_0^t (t-s)^{\beta-1}j(s)\,ds,\qquad 0<\beta<1.$$
 
-The physical temperature at the source is $Y_j/\sqrt{4\pi\kappa}$ for $\beta=1/2$. Write $C=Y_c$ for the full-rate response, $B_\beta=\int_0^1 v^{\beta-1}(1-v)^{-\beta}\,dv$, and let $M\ge0$ be a proposed ceiling on $Y_j$. **The maximum deliverable mass at that ceiling** is
+Extend $j$ by zero after $T$. Its response peak is $\sup_{t\ge0} Y_j(t)=\sup_{0\le t\le T}Y_j(t)$, since after switch-off the positive kernel decreases with time. The physical temperature at the source is $Y_j/\sqrt{4\pi\kappa}$ for $\beta=1/2$. Write $C=Y_c$ for the full-rate response, $B_\beta=\int_0^1 v^{\beta-1}(1-v)^{-\beta}\,dv$, and let $M\ge0$ be a proposed ceiling on $Y_j$. **The maximum deliverable mass at that ceiling** is
 
 $$Q_{\max}(M)=\frac1{B_\beta}\int_0^T\frac{\min(C(t),M)}{(T-t)^\beta}\,dt.$$
 
-It is attained by a unique rate with response $V_M(t)=\min(C(t),M)$. Take the unique ceiling $M\in[0,C(T)]$ satisfying $Q_{\max}(M)=Q$ for $0\le Q\le\int c$; no other budget is feasible. The least peak is $M$, and the unique schedule is
+It is attained by a unique rate with response $V_M(t)=\min(C(t),M)$. Take the unique ceiling $M\in[0,C(T)]$ satisfying $Q_{\max}(M)=Q$ for $0\le Q\le\int c$; no other budget is feasible. The minimum response peak is $M$. For $\beta=1/2$ the minimum peak temperature at the source is $M/\sqrt{4\pi\kappa}$. The unique schedule is
 
 $$ j_*(t)=\frac1{B_\beta}\int_{[0,t)}(t-s)^{-\beta}\,dV_M(s)\qquad\text{almost everywhere}.$$
 
-In particular it runs at the full cap until the ceiling is reached, then tapers to maintain that temperature. With zero budget it is zero and with the full budget it equals $c$. For a constant cap $c=J>0$ and $\beta=1/2$, the switching time is $a=(M/(2J))^2$. Before $a$ the rate is $J$ and after $a$ it is $(2J/\pi)\arcsin\sqrt{a/t}$.
+In particular it runs at the full cap until the ceiling is reached, then tapers to maintain $Y_j=M$ (source temperature $M/\sqrt{4\pi\kappa}$ for $\beta=1/2$). With zero budget it is zero and with the full budget it equals $c$. For a constant cap $c=J>0$ and $\beta=1/2$, the switching time is $a=(M/(2J))^2$. Before $a$ the rate is $J$ and after $a$ it is $(2J/\pi)\arcsin\sqrt{a/t}$.
 
 Among schedules of the same budget, convergence of the peaks to the minimum forces convergence of the responses in $L^1((T-t)^{-\beta}dt)$ and uniform convergence of the cumulative delivered masses on $[0,T]$. It does **not** in general force strong $L^1$ convergence of the rates themselves, even at constant cap.
 
