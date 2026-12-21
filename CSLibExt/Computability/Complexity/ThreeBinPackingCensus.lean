@@ -21,8 +21,9 @@ Items are read in list order and remain distinct even if their sizes coincide. A
 branch place the next item in one bin with enough remaining capacity. The empty suffix
 has one feasible assignment for any capacities.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Exercise 6.5, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Exercise 6.5,
+p. 236)][maheshwari2024toc].
+
 This recurrence counts the indexed packing witnesses in the exercise. -/
 def count : List Nat → Nat → Nat → Nat → Nat
   | [],_,_,_ => 1
@@ -33,8 +34,9 @@ def count : List Nat → Nat → Nat → Nat → Nat
 For each remaining assignment produce one triple of loads. Equal triples may occur many
 times; each occurrence represents a different assignment of item indices, not a new load value.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Exercise 6.5, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Exercise 6.5,
+p. 236)][maheshwari2024toc].
+
 This unpruned enumeration is the comparison specification for the recurrence. -/
 def loads : List Nat → List (Nat × Nat × Nat)
   | [] => [(0,0,0)]
@@ -47,8 +49,9 @@ Filter the exhaustive load list against three capacity bounds. Its length equals
 branching count, while the unfiltered list has three choices per input item. This works
 for nonnegative integer weights and includes zero weights and empty bins.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Exercise 6.5, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Exercise 6.5,
+p. 236)][maheshwari2024toc].
+
 The algorithmic census and its proof are supplied here for use on the listed instance. -/
 theorem exactCount (ws : List Nat) (a b c : Nat) : count ws a b c =
     ((loads ws).filter (fun (x,y,z) => decide (x ≤ a ∧ y ≤ b ∧ z ≤ c))).length ∧
@@ -85,8 +88,9 @@ is thirty at capacity $(90,90,90)$ and zero at $(90,90,0)$, so the minimum is th
 In item order the sizes are $(15,45,18,10,54,18,45,55)/90$. This counts the two half-sized and two
 fifth-sized items by their indices as in the exercise, with labeled bins.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Exercise 6.5, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Exercise 6.5,
+p. 236)][maheshwari2024toc].
+
 The exercise gives one arrangement. The exact census and optimal bin count are proved here. -/
 theorem eight : let ws := [15,45,18,10,54,18,45,55]
     count ws 90 90 90 = 30 ∧ count ws 90 90 0 = 0 := by decide
