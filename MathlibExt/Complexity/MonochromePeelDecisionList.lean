@@ -18,8 +18,7 @@ namespace PeelList
 open Finset
 
 /-- **A first-match list emits the bit attached to the first true test or its default bit.**
-Tests are chosen from a supplied Boolean menu. Repeating a guard is allowed but cannot
-reach any additional input once its first occurrence has been passed.
+Tests are chosen from a supplied Boolean menu. Repeating a guard is allowed.
 
 Source: R. L. Rivest, *Learning Decision Lists*, Machine Learning 2 (1987), 229–246,
 <https://people.csail.mit.edu/rivest/pubs/Riv87b.pdf>, §2.6, p. 234, defines decision lists
@@ -39,7 +38,7 @@ def Fits {I X : Type*} (ask : I → X → Bool) (v : X → Bool) (S : Finset X) 
 
 /-- **An obstruction core is mixed and every nonempty guard slice in it is mixed.**
 Mixed means there is no single correct constant label. An always-false guard on the
-core imposes no condition. A core cannot be empty.
+core imposes no condition.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, decision trees and observed bits, pp. 211–212,
