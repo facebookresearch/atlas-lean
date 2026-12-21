@@ -61,9 +61,10 @@ For positive integers $A,B$, $(AG_4)^3-27(BG_6)^2\to0$ as $\operatorname{Im}\tau
 $G_k$ the unnormalized Eisenstein sums on $\mathbb Z\tau+\mathbb Z$, exactly when $A=60m^2$ and
 $B=140m^3$ for a positive integer $m$. The smallest pair, $(60,140)$, is $m=1$.
 
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 16,
-proof of Theorem 16.11, pp. 7–8, <https://math.mit.edu/classes/18.783/2019/LectureNotes16.pdf#page=7>.
-The classification of all pairs is derived from the cusp limits, which are taken as known. -/
+The classification of all pairs is derived here from the cusp limits, which are taken as known.
+
+Source: [A. V. Sutherland, *18.783 Elliptic Curves* (Spring 2019, Lecture 16,
+proof of Theorem 16.11, pp. 7–8)][sutherland2019lecture16]. -/
 public theorem positive_integral_eisenstein_scalings_with_zero_discriminant_limit
     (A B : ℕ) (ha : 0 < A) (hb : 0 < B) :
     Tendsto (fun τ : ℍ ↦ ((A : ℂ) * (PeriodPair.ofTau τ τ.im_pos.ne').G 4) ^ 3 -
