@@ -44,8 +44,7 @@ have count zero, with one empty placement when all counts are zero.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, repetition and error reduction, pp. 121–123,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source motivates comparing binary
-trials. Proved here. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. Proved here. -/
 theorem census (m k a : Nat) :
     let V := (univ : Finset (Layout m)).filter (fun v => (mixed v).card=k ∧ (v.1 ∩ v.2).card=a)
     V.card=m.choose k*2^k*(m-k).choose a ∧
