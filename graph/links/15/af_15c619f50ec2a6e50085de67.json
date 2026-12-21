@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/finite-horizon-optimal-stopping-on-a-binomial-tree/is-greatest-snell.md"}], "id": "af_15c619f50ec2a6e50085de67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.BinomialOptimalStopping.isGreatest_snell"}}]}

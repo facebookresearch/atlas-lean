@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-eval-mul-le-sum-card-pow.md"}], "id": "af_4b57e8036b64ae8e038903ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.rank_of_eval_mul_le_sum_card_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/arithmetic-progressions-of-primes/z-param.md"}], "id": "af_abdc61a0e7a65f3d1242393e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GreenTao.zParam"}}]}

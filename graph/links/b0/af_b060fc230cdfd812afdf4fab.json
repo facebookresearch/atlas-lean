@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/is-ffstep.md"}], "id": "af_b060fc230cdfd812afdf4fab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.FordFulkersonIrrationalNonconvergenceWanted.IsFFStep"}}]}

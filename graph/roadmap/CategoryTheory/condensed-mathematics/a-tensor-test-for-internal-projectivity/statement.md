@@ -1,0 +1,5 @@
+# A tensor test for internal projectivity: statement
+
+Fix a universe $u$, a commutative ring $R$ in $u$ and a light condensed $R$-module $P$. Here test spaces are second-countable profinite spaces in $u$. For such a space $S$, let $R[S]$ be the free light condensed module on its associated light condensed set; for $p:T\to S$ write $R[p]:R[T]\to R[S]$ for the induced map. Internal projectivity means that the internal hom from $P$ preserves epimorphisms. It holds exactly when for every epimorphism $e:A\to B$ of light condensed $R$-modules, every test space $S$ and every $g:P\otimes R[S]\to B$, there exist a surjection $p:T\to S$ of test spaces and $h:P\otimes R[T]\to A$ with $e\circ h=g\circ(1_P\otimes R[p])$, where $1_P$ is the identity of $P$.
+
+Source: Mathlib, [`LightCondensed.internallyProjective_iff_tensor_condition`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/InternallyProjective.lean#L102 "LightCondensed.internallyProjective_iff_tensor_condition").

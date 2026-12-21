@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/respiratory-rhythm-generation/reduced-model.md"}], "id": "af_89bcb81c21498be2d1ae7339", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PreBotzingerThreeNeuronWanted.Params.ReducedModel"}}]}

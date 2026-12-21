@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/haplotype-assembly-from-sequence-fragments/weight.md"}], "id": "af_4e9c5e94040b4e7420cf673d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HaplotypeCompassGraph.weight"}}]}

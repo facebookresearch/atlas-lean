@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-solution.md"}], "id": "af_0438af2457d01d6d16c68cf0", "object": [{"location": {"declaration": "MathlibExt.Analysis.HeatKernelWanted.Analysis.ODE.heatSolution"}}]}

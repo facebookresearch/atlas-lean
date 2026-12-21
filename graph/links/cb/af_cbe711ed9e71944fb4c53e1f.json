@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/single-machine-scheduling/srpt-optimal.md"}], "id": "af_cbe711ed9e71944fb4c53e1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.Preemptive.srpt_optimal"}}]}

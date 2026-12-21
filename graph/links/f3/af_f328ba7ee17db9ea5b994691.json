@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/gaussian-binomial-root-of-unity/add-pow-eq-sum-gauss-binom-smul-of-mul-e.md"}], "id": "af_f328ba7ee17db9ea5b994691", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.add_pow_eq_sum_gaussBinom_smul_of_mul_eq_smul_mul"}}]}

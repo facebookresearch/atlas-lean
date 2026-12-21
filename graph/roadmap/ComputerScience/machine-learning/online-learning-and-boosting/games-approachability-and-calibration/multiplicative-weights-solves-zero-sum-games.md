@@ -8,12 +8,12 @@ Best responses make each stage payoff at least $v$, so the average payoff is at 
 
 ## Depends on
 
-- [Multiplicative weights (polynomial weights) algorithm](../regret-in-the-experts-setting/polynomial-weights-algorithm.md)
+- [Multiplicative weights (polynomial weights) algorithm](../prediction-with-expert-advice/regret-in-the-experts-setting/polynomial-weights-algorithm.md)
 - [Von Neumann's minimax theorem](../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
 
 ## Proof depends on
 
-- [Regret of multiplicative weights: $\eta \sum |\ell| + \ln n/\eta$ and $2\sqrt{T \ln n}$ at every horizon](../regret-in-the-experts-setting/multiplicative-weights-regret-bound.md)
+- [Regret of multiplicative weights: $\eta \sum |\ell| + \ln n/\eta$ and $2\sqrt{T \ln n}$ at every horizon](../prediction-with-expert-advice/regret-in-the-experts-setting/multiplicative-weights-regret-bound.md)
 
 ## Sources
 

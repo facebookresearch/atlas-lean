@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-in-a-cost-annotated-programming/computes-in-declared-poly-time.md"}], "id": "af_8c7d40c212b83dd6a8e5579c", "object": [{"location": {"declaration": "Cslib.TimeMComplexity.ComputesInDeclaredPolyTime"}}]}

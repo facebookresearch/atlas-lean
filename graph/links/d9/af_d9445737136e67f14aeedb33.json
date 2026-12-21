@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/centered-colorings/is-phi-center-iff-exists-unique.md"}], "id": "af_d9445737136e67f14aeedb33", "object": [{"location": {"declaration": "SimpleGraph.isPhiCenter_iff_existsUnique"}}]}

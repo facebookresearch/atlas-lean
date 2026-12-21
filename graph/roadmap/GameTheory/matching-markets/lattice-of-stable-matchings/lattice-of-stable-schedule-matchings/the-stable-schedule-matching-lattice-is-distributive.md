@@ -10,7 +10,7 @@ In a market of [stable schedule matchings](../../many-to-many-stability/stable-s
 
 - [Stable schedule matchings are complementary](stable-schedule-matchings-are-complementary.md)
 - [Firm joins of stable schedule matchings equal worker meets](firm-joins-of-stable-schedule-matchings-equal-worker-meets.md)
-- [A lattice is distributive exactly when it has no sublattice $M_3$ or $N_5$](../../../../Order/lattices-boolean-algebras/a-lattice-is-distributive-exactly-when-it-has-no-sublattice-m3-or-n5.md)
+- [A lattice is distributive exactly when it has no sublattice $M_3$ or $N_5$](../../../../Order/lattices-boolean-algebras/lattices-sublattices-and-lattice-homomorphisms/a-lattice-is-distributive-exactly-when-it-has-no-sublattice-m3-or-n5.md)
 
 *Cancellation.* Let $X, X', X''$ be stable with $X \curlyvee_F X' = X \curlyvee_F X''$ and $X \curlywedge_F X' = X \curlywedge_F X''$. By complementarity, applied to $X, X'$ and to $X, X''$:
 
@@ -18,7 +18,7 @@ $$X \vee X' = (X \curlyvee_F X') \vee (X \curlywedge_F X') = X \vee X'', \qquad 
 
 At each entry $fw$, $\max$ and $\min$ of $x(fw)$ with $x'(fw)$ and with $x''(fw)$ agree. Their sums give $x(fw) + x'(fw) = x(fw) + x''(fw)$, so $X' = X''$. Hence the cancellation law holds for $\curlyvee_F, \curlywedge_F$.
 
-*Distributivity.* If the lattice were not distributive, by [Birkhoff's characterization](../../../../Order/lattices-boolean-algebras/a-lattice-is-distributive-exactly-when-it-has-no-sublattice-m3-or-n5.md) it would have a sublattice $\{0, a, b, c, 1\}$ isomorphic to $M_3$ or to $N_5$, with the operations $\curlyvee_F, \curlywedge_F$. In $M_3$, $a \curlyvee_F b = a \curlyvee_F c$ and $a \curlywedge_F b = a \curlywedge_F c$ although $b \ne c$. In $N_5$, $c \curlyvee_F a = c \curlyvee_F b$ and $c \curlywedge_F a = c \curlywedge_F b$ although $a \ne b$. Either contradicts cancellation.
+*Distributivity.* If the lattice were not distributive, by [Birkhoff's characterization](../../../../Order/lattices-boolean-algebras/lattices-sublattices-and-lattice-homomorphisms/a-lattice-is-distributive-exactly-when-it-has-no-sublattice-m3-or-n5.md) it would have a sublattice $\{0, a, b, c, 1\}$ isomorphic to $M_3$ or to $N_5$, with the operations $\curlyvee_F, \curlywedge_F$. In $M_3$, $a \curlyvee_F b = a \curlyvee_F c$ and $a \curlywedge_F b = a \curlywedge_F c$ although $b \ne c$. In $N_5$, $c \curlyvee_F a = c \curlyvee_F b$ and $c \curlywedge_F a = c \curlywedge_F b$ although $a \ne b$. Either contradicts cancellation.
 
 *Workers.* By [lattice polarity](firm-joins-of-stable-schedule-matchings-equal-worker-meets.md), $\curlyvee_W = \curlywedge_F$ and $\curlywedge_W = \curlyvee_F$ on stable matchings. The cancellation law is symmetric in join and meet, so it holds for $\curlyvee_W, \curlywedge_W$ too.
 

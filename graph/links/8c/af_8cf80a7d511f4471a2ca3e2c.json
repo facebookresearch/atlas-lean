@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/mutate-seq-rank-two-matrix.md"}], "id": "af_8cf80a7d511f4471a2ca3e2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.mutateSeq_rankTwoMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/finite-inflation/finite-inflation-one.md"}], "id": "af_b2a1cb1b6b89a9c4db43751d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.finiteInflation_one"}}]}

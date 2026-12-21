@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/folner-sequences/is-right-folner-sequence-iff-sdiff.md"}], "id": "af_b0801d1373f1b91c94c5b608", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RightFolner.isRightFolnerSequence_iff_sdiff"}}]}

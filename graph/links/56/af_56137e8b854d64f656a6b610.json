@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/mon/braiding-inv-whisker-right-mul.md"}], "id": "af_56137e8b854d64f656a6b610", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonObj.braiding_inv_whiskerRight_mul"}}]}

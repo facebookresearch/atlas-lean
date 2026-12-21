@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/fisher-yates-shuffle/randomly-permute-distribution-eq-map-uni.md"}], "id": "af_e2a29e1b5ef67d08966daa39", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.randomlyPermuteDistribution_eq_map_uniform"}}]}

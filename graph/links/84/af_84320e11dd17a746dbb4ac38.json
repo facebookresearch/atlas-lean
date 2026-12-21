@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/binary-cost.md"}], "id": "af_84320e11dd17a746dbb4ac38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.BinaryCostAdapter.binaryCost"}}]}

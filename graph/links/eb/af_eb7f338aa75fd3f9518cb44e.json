@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/monomial-sub-monomial-mem-toric-ideal-if.md"}], "id": "af_eb7f338aa75fd3f9518cb44e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ToricIdeal.monomial_sub_monomial_mem_toricIdeal_iff"}}]}

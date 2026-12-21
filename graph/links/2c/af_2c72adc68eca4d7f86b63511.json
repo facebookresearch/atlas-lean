@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/sampled-registers-and-polling-drivers/operation.md"}], "id": "af_2c72adc68eca4d7f86b63511", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.OverwriteNewestRegister.Operation"}}]}
