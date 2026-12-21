@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/frobenius-density/rat-prime-ideal.md"}], "id": "af_059abf586fc3cd6c0a2e262c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrobeniusDensity.ratPrimeIdeal"}}]}

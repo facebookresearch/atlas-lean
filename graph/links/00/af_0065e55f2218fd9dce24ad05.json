@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/nested-kingman-coalescent/jump-pmf-apply.md"}], "id": "af_0065e55f2218fd9dce24ad05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.NestedKingman.jumpPMF_apply"}}]}

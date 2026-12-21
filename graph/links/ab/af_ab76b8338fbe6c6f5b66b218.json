@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/of-head-eq-left.md"}], "id": "af_ab76b8338fbe6c6f5b66b218", "object": [{"location": {"declaration": "Cslib.Language.LBABoundary.ofHead_eq_left"}}]}

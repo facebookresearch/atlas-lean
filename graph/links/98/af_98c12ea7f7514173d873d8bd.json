@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/disjoint-insert-owned.md"}], "id": "af_98c12ea7f7514173d873d8bd", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.disjoint_insert_owned"}}]}

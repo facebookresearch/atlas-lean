@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/voronoi-diagrams/connected-component-in-voronoi-nearest-s.md"}], "id": "af_6d005ef1d3bc652ae8658671", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.connectedComponentIn_voronoiNearestSites_card_eq_two"}}]}

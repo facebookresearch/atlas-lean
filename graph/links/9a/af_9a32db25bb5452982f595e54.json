@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/lipschitz-with-tanh.md"}], "id": "af_9a32db25bb5452982f595e54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Variational.lipschitzWith_tanh"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/double-centering-of-squared-euclidean-distances/double-center-sq-euclidean-dist.md"}], "id": "af_e0182a919e0fc7d30296f6b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.double_center_sqEuclideanDist"}}]}

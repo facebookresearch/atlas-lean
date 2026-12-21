@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/is-poly-time-path-check.md"}], "id": "af_f90a29ee0ac076ab123bb003", "object": [{"location": {"declaration": "Cslib.Complexity.Path.isPolyTime_pathCheck"}}]}

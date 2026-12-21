@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/superprocesses/survival-laplace.md"}], "id": "af_0f1f17e4293e43ed3d2e383a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeFellerDiffusion.survivalLaplace"}}]}

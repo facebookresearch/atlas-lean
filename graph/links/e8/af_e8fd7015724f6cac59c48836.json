@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/mac-game-hmac-scheme-relabel.md"}], "id": "af_e8fd7015724f6cac59c48836", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.macGame_hmacScheme_relabel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/monotone-likelihood-ratio/power-and-sample-size-of-the-z-test/power-ge-of-le-ceil.md"}], "id": "af_3fabe90d07dcb54fa54fe3c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Experiment.power_ge_of_le_ceil"}}]}

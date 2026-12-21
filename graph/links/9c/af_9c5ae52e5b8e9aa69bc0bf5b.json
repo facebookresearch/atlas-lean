@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/homology-inclusion-homology-projection.md"}], "id": "af_9c5ae52e5b8e9aa69bc0bf5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.homologyInclusion_homologyProjection"}}]}

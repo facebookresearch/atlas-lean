@@ -149,12 +149,12 @@ In particular, the pair is a correlated shifted-GOE pair plus perturbations supp
 
 - [Conditional two-point gradient density and value law](subag-two-point-gradient-value-law.md): the aligned frame, $\Sigma_U(r)$, and the functions $a_2,a_4,b_1,b_2$
 - [Conditional shifted-GOE Hessian law of the pure spherical p-spin model](../conditional-hessian-law-of-pure-spherical-p-spin.md): the one-point shifted-GOE marginal law
-- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): the conditional Gaussian mean and covariance formulas
+- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): the conditional Gaussian mean and covariance formulas
 
 ## Proof depends on
 
 - [Pure spherical p-spin Hamiltonian and critical-point counters](../pure-spherical-p-spin-hamiltonian.md): covariance differentiation for the joint Gaussian derivative array
-- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): successive conditioning on the gradients and values
+- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): successive conditioning on the gradients and values
 
 ## Sources
 

@@ -6,7 +6,7 @@ The class $\mathrm{str}\text{-}\mathrm{TISP}[t(n),s(n)]$ consists of probabilist
 
 ## Depends on
 
-- [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
+- [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/sketching-streaming-and-similarity-hashing/frequency-moments-of-data-streams/streaming-algorithm.md)
 
 ## Sources
 
