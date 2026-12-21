@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Directional error of pooling before collision conditioning
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares event probabilities of finite laws. The extremal displacement caused by reordering two sampling operations is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares event probabilities of finite laws. The extremal displacement caused by reordering two sampling operations is local. -/
 
 namespace CollisionPoolingDisplacementTest
 open MathlibExt.Probability.CollisionPoolingDisplacement

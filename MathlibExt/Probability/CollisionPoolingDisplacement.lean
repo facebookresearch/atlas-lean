@@ -17,7 +17,8 @@ import Mathlib.Tactic
 /-!
 # Directional error of pooling before collision conditioning
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares event probabilities of finite laws.
 The extremal displacement caused by reordering two sampling operations is local.
 -/
@@ -34,7 +35,8 @@ are first pooled, two draws need only land in the same row, and its whole mass i
 instead. Sum over the supplied rows. Unnormalized input weights give unnormalized
 collision masses; their common scale cancels in conditional event probabilities.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan discusses independent samples and
 comparisons of events. These two collision surveys are defined here. -/
 def collision {I : Type*} [Fintype I] {n : ℕ} (pooled : Bool) (p : I → Fin n → ℝ) :=
@@ -81,7 +83,8 @@ greatest increase is $(\sqrt n-1)/(\sqrt n+1)$ and is attained. In particular th
 number of unmarked fine labels does not enter this *directional* price. Zero cell
 weights are allowed, and one common input law must underlie both surveys.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7 (2012), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical difference using event
 probabilities. The price of exchanging a pooling operation with collision conditioning is derived
 here. -/
