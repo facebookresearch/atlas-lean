@@ -9,4 +9,5 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Lamperti representation of continuous-state branching processes](lamperti-representation-of-csbp.md)
 - [Le Gall's Brownian snake construction of super-Brownian motion](le-gall-brownian-snake.md)
 - [Norris's hydrodynamic limit of the stochastic coalescent](norris-stochastic-coalescent-hydrodynamic-limit.md)
+- [Sharp space-time increment bound for the one-dimensional heat kernel](sharp-space-time-increments-of-the-heat-kernel.md)
 - [Super-Brownian motion as the scaling limit of branching Brownian particle systems](super-brownian-motion-scaling-limit.md)
