@@ -675,7 +675,7 @@ translation $x\mapsto x-r$. Cyclicity is proved by an explicit isomorphism, chec
 against tables of the group law in the slope coordinate $t=y/(x-r)$.
 
 Source: The underlying problem is posed as an exercise in William Stein,
-*Elementary Number Theory: Primes, Congruences, and Secrets*,
+*Elementary Number Theory: Primes, Congruences, and Secrets*, author's copy of January 23, 2017,
 [Exercise 6.1, p. 146](https://wstein.org/ent/ent.pdf#page=153). -/
 public theorem
     smooth_group_orders_on_forty_two_nodal_cubics_over_the_field_of_forty_three_elements :
