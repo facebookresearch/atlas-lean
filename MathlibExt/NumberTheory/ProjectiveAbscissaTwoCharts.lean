@@ -109,8 +109,7 @@ private lemma branch (a b : K) [NeZero (2 : K)] (P : (chartCubic a b).toProjecti
 /-- **Two homogeneous charts for the abscissa and its geometric fibers modulo negation.**
 Points of $\mathbb P^1$ are written as affine values or $\infty$.
 The two base loci are disjoint. A fiber consists of a point and its negative; it is a
-singleton exactly over infinity or a root of the smooth cubic. That two affine points share an
-abscissa exactly when they are equal or opposite is taken as known.
+singleton exactly over infinity or a root of the smooth cubic.
 
 Source: Andrew Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 24,
 Example 24.1, p. 1; Example 24.8, p. 3, and the discussion of the degree of $x$ after it,
