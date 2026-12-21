@@ -81,8 +81,8 @@ $15,35,1071,2104830$ closed points of these respective degrees. These four tests
 suffice to conclude that an embedding exists.
 
 Source: Bjorn Poonen, [Sieve methods for varieties over finite fields and arithmetic schemes](https://math.mit.edu/~poonen/papers/sieve.pdf#page=6),
-§8, pp. 5–6, for the closed-point obstruction. The disjoint unions and census are derived
-here. -/
+author's version dated 7 January 2006, §8, pp. 5–6, for the closed-point obstruction. The disjoint
+unions and census are derived here. -/
 public theorem hidden_degree_two_and_four_closed_point_obstructions_for_unions_of_lines :
     let extN (a b c r : ℕ) : ℕ :=
       (a + (if 2 ∣ r then 2 * b else 0) + (if 4 ∣ r then 4 * c else 0)) * (2 ^ r + 1)
