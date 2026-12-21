@@ -16,6 +16,7 @@ matters both for the topology on the submodule and for the intersection of all t
 - [Artin–Rees for a stable filtration](artin-rees-stable-filtration.md)
 - [Quotient degree bounds for Artin–Rees](quotient-degree-bounds-for-artin-rees/README.md)
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
+- [One Artin–Rees index for all ideals](one-artin-rees-index-for-all-ideals.md)
 - [Stable filtrations give the adic topology](stable-filtration-topology.md)
 - [The induced and intrinsic adic topologies on a submodule](submodule-adic-topology.md)
 
