@@ -67,6 +67,8 @@ private def rotate : D ≃ₜ D :=
     change z ∈ ball (0 : ℂ) 1 ↔ -I * z ∈ ball 0 1
     simp)
 
+/-- **Interior chart.** A homeomorphism from the open upper half-plane onto the open unit disk:
+$x+iy\mapsto x+iy^{-1}$, then the inverse Cayley map onto the disk, then multiplication by $-i$. -/
 def interior_chart : H ≃ₜ D := flip.trans (cayley.symm.trans rotate)
 
 lemma interior_read (p : H) :
@@ -79,6 +81,8 @@ private lemma den_ne (p : half) : den p ≠ 0 := by
   intro h; have e := congrArg Complex.im h
   simp [den] at e; linarith [show 0 ≤ p.val.im from p.property]
 
+/-- **Disk value of a half-plane point.** With $x=\operatorname{Re}p$ and
+$y=\operatorname{Im}p$, the complex number $i\bigl(1-2iy/(xy+i(1+y))\bigr)$. -/
 def disk_value (p : half) : ℂ := I * (1 - 2 * I * (p.val.im : ℂ) / den p)
 
 lemma value_zero (p : half) (h : p.val.im = 0) : disk_value p = I := by simp [disk_value,h]

@@ -19,6 +19,7 @@ public noncomputable section
 open Set Filter Metric Complex Topology
 namespace Topology.CollapsedPlaneRay
 
+/-- **Disk with one boundary point.** The open unit disk together with the point $i$. -/
 @[expose]
 def candidate : Set ℂ := ball 0 1 ∪ {I}
 

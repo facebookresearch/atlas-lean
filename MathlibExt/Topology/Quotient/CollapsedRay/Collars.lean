@@ -20,6 +20,8 @@ public noncomputable section
 open Set Filter Metric Complex Topology
 namespace Topology.CollapsedPlaneRay
 
+/-- **Collar below a graph.** The image under `point` of the points $p\in$ `half` with
+$\operatorname{Im} p<f(\operatorname{Re} p)$. -/
 @[expose]
 def collar (f : C(ℝ, ℝ)) : Set (Quotient (identify ray)) :=
   point '' {p : half | p.val.im < f p.val.re}

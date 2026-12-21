@@ -23,26 +23,35 @@ public noncomputable section
 open Set Complex Function Topology
 namespace Topology.CollapsedPlaneRay
 
+/-- **The collapsed ray.** The nonnegative real ray $\{z : \operatorname{Im} z=0,\
+\operatorname{Re} z\ge0\}$ in $\mathbb C$. -/
 @[expose]
 def ray : Set ℂ := {z | z.im = 0 ∧ 0 ≤ z.re}
 
+/-- **Closed upper half-plane.** The set $\{z : \operatorname{Im} z\ge0\}$. -/
 @[expose]
 def half : Set ℂ := {z | 0 ≤ z.im}
 
+/-- **Boundary axis.** The points of `half` on the real axis. -/
 @[expose]
 def axis : Set half := {p | p.val.im = 0}
 
+/-- **Collapse a set to one class.** The equivalence relation on $X$ in which two points are
+related when they are equal or both lie in $S$. -/
 @[expose]
 def identify {X : Type*} (S : Set X) : Setoid X where
   r x y := x = y ∨ x ∈ S ∧ y ∈ S
   iseqv := ⟨fun _ => Or.inl rfl, fun {_ _} h => by tauto, fun {_ _ _} h k => by grind⟩
 
+/-- **Squaring chart.** The class of $p^2$ in the quotient of $\mathbb C$ that collapses `ray`. -/
 @[expose]
 def point (p : half) : Quotient (identify ray) := Quotient.mk _ (p.val ^ 2)
 
+/-- **Boundary point.** The real number $x$ as a point of `half`. -/
 @[expose]
 def foot (x : ℝ) : half := ⟨(x : ℂ), by simp [half]⟩
 
+/-- **Collapsed class.** The class `point (foot 0)`, which is the class of the collapsed ray. -/
 @[expose]
 def tip := point (foot 0)
 
