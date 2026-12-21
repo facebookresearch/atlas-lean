@@ -13,7 +13,7 @@ $$\mathcal{H}^k(M) \xrightarrow{\;\sim\;} H^k_{\mathrm{dR}}(M).$$
 ## Depends on
 
 - [Hodge decomposition theorem](hodge-decomposition-theorem.md)
-- [Wedge duality from a finite smooth cover](../../../../differential-topology/compactly-supported-forms-and-duality/finite-cover-wedge-duality.md)
+- [Wedge duality from a finite smooth cover](../../../../differential-forms-and-integration/compactly-supported-forms-and-duality/finite-cover-wedge-duality.md)
 
 ## Proof depends on
 

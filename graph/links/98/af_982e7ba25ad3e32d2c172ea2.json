@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/extension/lower-latching-functor-map.md"}], "id": "af_982e7ba25ad3e32d2c172ea2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.lowerLatchingFunctor_map"}}]}

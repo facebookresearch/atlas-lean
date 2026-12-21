@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/beam-modes-simply-supported-mode-and-clamped-fre/cantilever-mode.md"}], "id": "af_5e0eb78e59a5102d5fdd4bdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BeamModes.cantileverMode"}}]}

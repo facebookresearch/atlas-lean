@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/cooper-normalization/lower-bounds-list.md"}], "id": "af_4acc04d62dcb7eb0e62a0b64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CooperWanted.CooperFormula.lowerBoundsList"}}]}

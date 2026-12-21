@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-dynamics-and-control/momentum-polhode.md"}], "id": "af_f9a2153d5f6d0587df499dd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.Poinsot.momentumPolhode"}}]}

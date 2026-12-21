@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/eval-iso-inv-apply-apply.md"}], "id": "af_8eb31e2d9c7f98008f3979ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat.evalIso_inv_apply_apply"}}]}

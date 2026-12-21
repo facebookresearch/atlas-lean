@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/ornstein-isomorphism.md"}], "id": "af_66a775c7e80c86b276136b20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.KolmogorovSinaiWanted.ornstein_isomorphism"}}]}

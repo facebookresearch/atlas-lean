@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/modular-functions/coeff-jq-one.md"}], "id": "af_e0436b31ee4994ed4a0a39e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.coeff_jq_one"}}]}

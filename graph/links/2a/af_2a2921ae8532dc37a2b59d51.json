@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/next-state.md"}], "id": "af_2a2921ae8532dc37a2b59d51", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.nextState"}}]}

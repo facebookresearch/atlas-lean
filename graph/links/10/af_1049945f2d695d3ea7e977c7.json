@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/secret-real.md"}], "id": "af_1049945f2d695d3ea7e977c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.secretReal"}}]}

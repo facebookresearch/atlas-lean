@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md"}], "id": "af_6cd78f7e588729259ad21d47", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.HistoryPolicy.law"}}]}

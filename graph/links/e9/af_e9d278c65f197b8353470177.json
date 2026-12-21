@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/blocks-iff-of-nonempty.md"}], "id": "af_e9d278c65f197b8353470177", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NTUGame.blocks_iff_of_nonempty"}}]}

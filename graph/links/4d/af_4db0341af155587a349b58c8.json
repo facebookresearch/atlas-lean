@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/d-vector-covering/d-vector-covering-dec.md"}], "id": "af_4db0341af155587a349b58c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DVectorCovering.dVectorCoveringDec"}}]}

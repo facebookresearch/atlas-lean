@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/coev-nat-trans-app-comp.md"}], "id": "af_88bce4d1a481ca164f45120b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.coev_natTrans_app_comp_π"}}]}

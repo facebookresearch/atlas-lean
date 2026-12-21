@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/not-yet-classified/reconstruction/graph-pseudo-metric.md"}], "id": "af_3bf7d454ca2db4c49ff801fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.graphPseudoMetric"}}]}
