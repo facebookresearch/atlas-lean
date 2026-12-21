@@ -14,7 +14,7 @@ namespace TreeSquareRootTest
 open SimpleGraph SimpleGraph.TreeSquareRoot
 
 private abbrev P := pathGraph 5
-private instance : DecidableRel P.square.Adj := fun x y =>
+private instance instDecidableRelPSquareAdj : DecidableRel P.square.Adj := fun x y =>
   inferInstanceAs (Decidable (x ≠ y ∧ (P.Adj x y ∨ ∃ z, P.Adj x z ∧ P.Adj z y)))
 private abbrev left : Finset (Fin 5) := {0, 1, 2}
 private abbrev middle : Finset (Fin 5) := {1, 2, 3}
