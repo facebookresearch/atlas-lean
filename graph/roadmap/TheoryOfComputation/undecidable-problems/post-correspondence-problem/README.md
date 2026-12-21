@@ -64,6 +64,8 @@
 - [MPCP is undecidable](exists-not-tm2-decidable-mpcp.md)
 - [The Post correspondence problem is undecidable](exists-not-tm2-decidable-pcp.md)
 - [The Post correspondence problem over two letters with nonempty words is undecidable](pcp-with-nonempty-words-over-two-letters-is-undecidable.md)
+- [Deciding the assertions of normal systems on two letters is recursively unsolvable](normal-system-assertions-are-undecidable.md)
+- [Post's reduction of normal-system assertions to the correspondence problem](normal-system-assertions-reduce-to-pcp.md)
 - [Boolean test for control symbols](is-ctl-b.md)
 - [Number of control symbols](ctl-count.md)
 - [A word with one control symbol splits at it](exists-split-of-ctl-count-eq-one.md)
