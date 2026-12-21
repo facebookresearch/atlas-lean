@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction-coherence/cancellation-factory-iso.md"}], "id": "af_c5870f771c80debd9e55a7e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.cancellationFactoryIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/same-component-b-eq-true.md"}], "id": "af_2aa8f70dba30cd98cf738c89", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.sameComponentB_eq_true"}}]}

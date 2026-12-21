@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-oracle/query-oracle-fst.md"}], "id": "af_f1693416d081cd4227074b99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.queryOracle_fst"}}]}

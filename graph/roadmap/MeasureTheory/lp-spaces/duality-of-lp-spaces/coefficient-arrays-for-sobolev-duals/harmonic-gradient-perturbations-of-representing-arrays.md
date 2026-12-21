@@ -18,14 +18,14 @@ Here $D_j u$ is a weak partial derivative. Representing arrays need not be uniqu
 ## Depends on
 
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
-- [Weak partial derivative on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
+- [Weak partial derivative on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [The space $L^p$ of a measure](../../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Is Harmonic On](../../../../Analysis/potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
-- [Test function on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): for each compactly supported test $\varphi$, coordinate integration by parts gives $\int_\Omega (\partial_jh)\,\partial_j\varphi=-\int_\Omega(\partial_j^2h)\,\varphi$. Summing gives zero because $\Delta h=0$; it is the sum, not necessarily each term, that vanishes.
+- [Test function on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): for each compactly supported test $\varphi$, coordinate integration by parts gives $\int_\Omega (\partial_jh)\,\partial_j\varphi=-\int_\Omega(\partial_j^2h)\,\varphi$. Summing gives zero because $\Delta h=0$; it is the sum, not necessarily each term, that vanishes.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): approximate the zero-boundary function by smooth compactly supported tests in Sobolev norm; the gradient of the globally twice continuously differentiable function is bounded on the bounded domain, so its components give continuous pairings.
 
 ## Sources

@@ -14,7 +14,7 @@ These are successive Hilbert-space expansions on vectors. The input coefficients
 - [Symmetric operator](../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of domains.
 - [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md): the defect space consists of those $v\in D(A^*)$ with $A^*v=wv$.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): both resolvents, and hence their difference, are bounded on the original Hilbert space.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): both resolvents, and hence their difference, are bounded on the original Hilbert space.
 
 ## Proof depends on
 

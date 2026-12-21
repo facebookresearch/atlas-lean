@@ -28,7 +28,7 @@ $$S^*=\frac{\gamma+\mu}{\beta\Theta},\qquad I^*=\frac{\Lambda}{\gamma+\mu}-\frac
 
 ## Proof depends on
 
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Informally uses
 

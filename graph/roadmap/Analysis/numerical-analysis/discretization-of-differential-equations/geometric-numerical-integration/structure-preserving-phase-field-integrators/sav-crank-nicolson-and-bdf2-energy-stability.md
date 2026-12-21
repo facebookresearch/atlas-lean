@@ -41,7 +41,7 @@ $$
 ## Depends on
 
 - [SAV-BDF1 unconditional modified energy stability](sav-bdf1-unconditional-energy-stability.md)
-- [Crank–Nicolson unconditionally stable for the 1D periodic heat equation](../../stability-of-finite-difference-schemes/crank-nicolson-periodic-1d-heat-stability.md)
+- [Crank–Nicolson unconditionally stable for the 1D periodic heat equation](../../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/crank-nicolson-periodic-1d-heat-stability.md)
 
 ## Proof depends on
 

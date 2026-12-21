@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/multi-item-revenue-and-lotteries/revenue-lt-of-is-deterministic.md"}], "id": "af_8dd03dbe4f194bdeb0211ed4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.LotteryRevenueGap.revenue_lt_of_isDeterministic"}}]}

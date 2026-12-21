@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/site-mass.md"}], "id": "af_223a8a4f9251603af7e1ebfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence.siteMass"}}]}

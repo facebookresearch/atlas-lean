@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-derived-spectrum-models/derived-loop-functor.md"}], "id": "af_a8d0033e662bd2e9c2e9ff26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeDerivedSpectrumModels.derivedLoopFunctor"}}]}

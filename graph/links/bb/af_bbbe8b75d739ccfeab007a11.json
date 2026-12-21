@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/string-graph-representations-of-pangenomes/is-kcomplete.md"}], "id": "af_bbbe8b75d739ccfeab007a11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.PangenomeRepresentation.IsKComplete"}}]}

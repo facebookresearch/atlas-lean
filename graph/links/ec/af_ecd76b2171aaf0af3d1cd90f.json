@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/concurrent-history-operations/complete.md"}], "id": "af_ecd76b2171aaf0af3d1cd90f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ConcurrentHistories.History.complete"}}]}

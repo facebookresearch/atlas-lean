@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/oeis-a115257/poly-q.md"}], "id": "af_2d851a259143fa777c49ea89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA115257Wanted.polyQ"}}]}

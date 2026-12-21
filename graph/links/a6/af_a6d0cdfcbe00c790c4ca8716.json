@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-rank-one-operators/has-eigenvalue-smul-right.md"}], "id": "af_a6d0cdfcbe00c790c4ca8716", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RankOneSpectrum.hasEigenvalue_smulRight"}}]}

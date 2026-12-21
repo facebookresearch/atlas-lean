@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/tensor-products-with-central-simple-algebras-are-simple.md"}], "id": "af_f0e97b9817bf2488011b62a8", "object": [{"location": {"declaration": "MathlibExt.Algebra.Central.SkolemNoether.isSimpleRing_tensorProduct"}}]}

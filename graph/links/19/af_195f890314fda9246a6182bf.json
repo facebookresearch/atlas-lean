@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-model-group-laws/eq-grp-obj-of-is-mon-hom.md"}], "id": "af_195f890314fda9246a6182bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.eq_grpObj_of_isMonHom"}}]}

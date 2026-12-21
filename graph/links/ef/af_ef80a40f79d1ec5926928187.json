@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/ons-gram.md"}], "id": "af_ef80a40f79d1ec5926928187", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.OnlineNewtonToBatch.onsGram"}}]}

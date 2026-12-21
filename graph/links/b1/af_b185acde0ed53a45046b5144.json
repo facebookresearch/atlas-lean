@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/filtrations-and-hilbert-samuel-functions/function/hilbert-samuel-function-monotone.md"}], "id": "af_b185acde0ed53a45046b5144", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.hilbertSamuelFunction_monotone"}}]}

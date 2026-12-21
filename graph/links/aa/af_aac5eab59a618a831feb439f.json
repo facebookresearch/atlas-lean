@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/bilinear-systems-and-their-growth-rate/exists-root-entry-bound.md"}], "id": "af_aac5eab59a618a831feb439f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BilinearGrowth.System.exists_rootEntry_bound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/slow-nim/exists-reachable.md"}], "id": "af_23898966a1efd9dd44c3e8d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SlowANimLegalSeq.exists_reachable"}}]}

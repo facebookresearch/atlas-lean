@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-nat-cast/nat-cast-mul-mem-iff.md"}], "id": "af_3e848dda8dc3818eab45285e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subalgebra.natCast_mul_mem_iff"}}]}

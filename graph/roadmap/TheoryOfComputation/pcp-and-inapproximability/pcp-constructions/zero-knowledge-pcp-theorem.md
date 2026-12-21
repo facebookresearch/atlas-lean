@@ -24,7 +24,7 @@ The source's claims beyond the statement above. For $\mathrm{NEXP}$, Theorem 1 (
 ## Informally uses
 
 - [Cook–Levin theorem: SAT is NP-complete](../../np-completeness/cook-levin/cook-levin-sat-np-complete.md)
-- [The sum-check protocol](../../randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [The sum-check protocol](../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/the-sum-check-protocol.md)
 
 ## Sources
 

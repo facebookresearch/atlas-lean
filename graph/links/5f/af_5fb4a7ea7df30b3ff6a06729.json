@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/tensor-unit-hom-ext.md"}], "id": "af_5fb4a7ea7df30b3ff6a06729", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.tensor_unit_hom_ext"}}]}

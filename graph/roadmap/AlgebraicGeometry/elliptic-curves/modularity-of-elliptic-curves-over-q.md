@@ -37,8 +37,8 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Isogeny of abelian schemes](../abelian-varieties/gaudron-r-mond-isogeny-estimate/is-isogeny.md), for the isogeny over $\mathbb{Q}$ from $E$ to $E_f$
 - [Shimura's abelian variety attached to a weight-two eigenform](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/shimura-abelian-variety-of-an-eigenform.md), for $E_f$
-- [Hecke TLin](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operator/hecke-tlin-2.md), for the Hecke operators $T_p$, $p \nmid N$, on cusp forms of weight $2$ for $\Gamma_0(N)$, of which $f$ is an eigenvector
-- [Hecke ULin](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operator/hecke-ulin-2.md), for the Hecke operators $U_p$, $p \mid N$, on the same space, of which $f$ is an eigenvector
+- [Hecke TLin](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operator/hecke-tlin-2.md), for the Hecke operators $T_p$, $p \nmid N$, on cusp forms of weight $2$ for $\Gamma_0(N)$, of which $f$ is an eigenvector
+- [Hecke ULin](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operator/hecke-ulin-2.md), for the Hecke operators $U_p$, $p \mid N$, on the same space, of which $f$ is an eigenvector
 
 ## Proof depends on
 

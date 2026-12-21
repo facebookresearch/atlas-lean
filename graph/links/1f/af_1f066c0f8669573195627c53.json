@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/marking-paging-algorithms/mark-step-tr.md"}], "id": "af_1f066c0f8669573195627c53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MarkingPaging.markStep_tr"}}]}

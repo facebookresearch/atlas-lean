@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/pointed-maps-of-degree-n-between-commutative-gro/is-pointed-of-degree-two-apply-self.md"}], "id": "af_1e8621d2ee8499f36ec020ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.isPointedOfDegree_two_apply_self"}}]}

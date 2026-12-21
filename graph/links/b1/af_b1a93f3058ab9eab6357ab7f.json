@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/circuit-matrices-and-register-pair-layouts/circuit-matrix.md"}], "id": "af_b1a93f3058ab9eab6357ab7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.circuitMatrix"}}]}

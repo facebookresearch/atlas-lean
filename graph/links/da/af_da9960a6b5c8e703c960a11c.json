@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/whisker-left-ihom-map-comp-uncurry-ihom.md"}], "id": "af_da9960a6b5c8e703c960a11c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.whiskerLeft_ihom_map_comp_uncurry_ihomι"}}]}

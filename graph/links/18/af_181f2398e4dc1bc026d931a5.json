@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/convex-feasible.md"}], "id": "af_181f2398e4dc1bc026d931a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.LinearProgram.convex_feasible"}}]}

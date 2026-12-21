@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-01/col-st-2.md"}], "id": "af_4f959073bcea853ca225a1b6", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.colSt"}}]}

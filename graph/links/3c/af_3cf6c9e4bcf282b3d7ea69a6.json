@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/tur-n-problems-in-the-hypercube/hypercube-parity-subgraph-free-cycle-gra.md"}], "id": "af_3cf6c9e4bcf282b3d7ea69a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.hypercubeParitySubgraph_free_cycleGraph_six"}}]}

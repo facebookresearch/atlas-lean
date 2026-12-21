@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/not-mem-threshold-set-of-lt-price.md"}], "id": "af_4974a3cf094abfd815eb3231", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker.notMem_thresholdSet_of_lt_price"}}]}

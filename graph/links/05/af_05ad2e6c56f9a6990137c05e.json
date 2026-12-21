@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/extensions-of-ltl-with-counting-and-data/satisfies-at-not.md"}], "id": "af_05ad2e6c56f9a6990137c05e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TSL.Computation.satisfiesAt_not"}}]}

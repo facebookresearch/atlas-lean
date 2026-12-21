@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/complex-network-structure-and-cascades/pa-intermediate-deg.md"}], "id": "af_c66d3d269e08d211694d1548", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.BarabasiAlbertWanted.paIntermediateDeg"}}]}

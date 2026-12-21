@@ -16,3 +16,4 @@
 - [Monic polynomials close in L1 norm have the same degree](nat-degree-eq-of-monic-of-l1-norm-sub-lt.md)
 - [Cauchy radii and polynomial multipliers](cauchy-radii-and-polynomial-multipliers/README.md)
 - [Root bound by the L1 norm](aeval-lt-l1-norm-of-monic-of-aeval-eq-ze.md)
+- [Counting complex polynomial roots with Pellet’s test and Graeffe iteration](pellet-tests-and-graeffe-root-squaring/README.md)

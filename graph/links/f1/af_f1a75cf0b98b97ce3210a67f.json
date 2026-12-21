@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/ctx-equiv-iff-mutual-ciu-approx.md"}], "id": "af_f1a75cf0b98b97ce3210a67f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PCF.Tm.ctxEquiv_iff_mutual_ciuApprox"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/concurrent-program-verification/asynchronous-programs/asynchronous-programs-with-cancel.md"}], "id": "af_b125e210f0560166bf25e69f", "object": [{"location": {"declaration": "Cslib.AsyncPrograms.asyncProgramSemantics"}}]}

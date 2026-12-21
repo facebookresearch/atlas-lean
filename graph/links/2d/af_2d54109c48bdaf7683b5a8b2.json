@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/stiffness-cast-succ-succ.md"}], "id": "af_2d54109c48bdaf7683b5a8b2", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.stiffness_castSucc_succ"}}]}

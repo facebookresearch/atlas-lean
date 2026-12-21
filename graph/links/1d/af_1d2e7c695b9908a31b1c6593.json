@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-diffusion-exists-unique.md"}], "id": "af_1d2e7c695b9908a31b1c6593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.weak_diffusion_exists_unique"}}]}

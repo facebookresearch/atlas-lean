@@ -5,7 +5,7 @@ Let $H$ be an infinite-dimensional separable complex Hilbert space. The space $\
 ## Depends on
 
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability of the underlying Hilbert space and separability of the operator space refer to their respective norm topologies.
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): the operator norm measures uniform size over the closed unit ball of the domain.
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the operator norm measures uniform size over the closed unit ball of the domain.
 
 ## Proof depends on
 

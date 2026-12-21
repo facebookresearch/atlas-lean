@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/flood-frequency-and-return-period/weighted-geometric-tsum-one-hundredth.md"}], "id": "af_4638ce92d52908b10b360cbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.weighted_geometric_tsum_one_hundredth"}}]}

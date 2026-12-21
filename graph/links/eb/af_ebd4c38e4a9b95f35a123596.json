@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/measure-real-loss.md"}], "id": "af_ebd4c38e4a9b95f35a123596", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Diffusion.measureReal_loss"}}]}

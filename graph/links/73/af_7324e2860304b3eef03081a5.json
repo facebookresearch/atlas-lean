@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/trivial-bundle-with-fiber-iso/map-fiber.md"}], "id": "af_7324e2860304b3eef03081a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TrivialBundleWithFiber.mapFiber"}}]}

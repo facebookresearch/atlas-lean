@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-prism-face-descent/to-homotopy.md"}], "id": "af_b70467521ebec3e0dd9fc4d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.SplittingPrismFaceDescent.toHomotopy"}}]}
