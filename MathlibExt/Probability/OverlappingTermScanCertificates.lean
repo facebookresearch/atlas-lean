@@ -40,8 +40,8 @@ inputs still unresolved, then removes the inputs it covers. The total is a weigh
 for nonnegative weights with total 1 it is the expected work, including inputs with no match.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Computational Problem 2.33 and Theorem 2.34, pp. 29–30. The source tests whether a term
-is first to accept. Here differing per-term costs make the scan order matter. -/
+§2.3.3, proof of Theorem 2.34, pp. 29–30, for assigning each input to its first satisfied clause;
+the passage has no inspection costs or scan schedules. -/
 noncomputable def work (A : Finset I) (E : K → Finset I) (p : I → ℝ) (c : K → ℝ) :
     Finset K → List K → ℝ
   | _,[] => 0
@@ -71,8 +71,8 @@ theorem adjacent (A : Finset I) (E : K → Finset I) (p : I → ℝ) (c : K → 
 Completeness checks only the schedule, not whether a particular input will reach its end.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Computational Problem 2.33 and Theorem 2.34, pp. 29–30. The source chooses the first
-satisfied term in a list. This relation tracks which partial schedules still need completion. -/
+§2.3.3, proof of Theorem 2.34, pp. 29–30, for assigning each input to its first satisfied clause;
+the passage has no scan schedules, and this completion relation is defined here. -/
 inductive Complete (T : Finset K) : Finset K → List K → Prop
   | done : Complete T T []
   | take {S i L} : i ∈ T → i ∉ S → Complete T (insert i S) L → Complete T S (i::L)
