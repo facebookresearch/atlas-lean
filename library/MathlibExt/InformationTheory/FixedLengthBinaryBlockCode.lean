@@ -46,8 +46,10 @@ noncomputable def errorProbability {X : Type*} [Finite X] [Nonempty X] {n : ℕ+
 /-- **Rounded fixed-length bit budget.** For block length $n\ge 1$ and target rate $R\ge 0$
 bits per symbol, use $\lceil nR\rceil$ bits per block.
 
-Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, Definition 11.1 (the
-fixed output length); the source does not state the rounding of $nR$. -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Definition 11.1, p. 213, specifies a fixed integer output length. Choosing
+the ceiling of block length times rate is a convention of this formalization.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 noncomputable def bitBudget (n : ℕ+) (R : ℝ≥0) : ℕ := ⌈(n : ℕ) * R⌉₊
 
 end FixedLengthBinaryBlockCode
