@@ -22,14 +22,19 @@ Consequently the set of configurations from which $M$ must terminate, although d
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [An infinite lossy run exists exactly when a loop is reachable](lossy-nontermination-reachable-loop.md)
+- [Reliable loops correspond to lossy loops on a budget](budgeted-machine-loop-equivalence.md)
 
 ## Expansion
 
-*Membership.* By Dickson's lemma and monotonicity, a lossy counter machine has an infinite run from $\sigma$ exactly when it has a loop $\sigma \to^\ast \sigma' \to^+ \sigma'$, so the complement of uniform termination is the $\Sigma^0_1$ property $\exists \sigma : \sigma \to^+ \sigma$; similarly, repeated inevitability fails exactly when some reachable loop avoids $X$.
+**Membership.** The reachable-loop criterion uses Dickson's lemma to find an ordered pair of configurations along an infinite run. Strong monotonicity permits lowering the final endpoint of that segment to its initial configuration. Thus the complement of uniform termination is $\exists s\; s\to^+s$, where $\to^+$ denotes a nonempty finite sequence of lossy steps. A finite loop can be enumerated and checked, giving a $\Sigma^0_1$ complement. For repeated inevitability, the finite witness is a reachable nonempty loop all of whose configurations lie outside $X$; the prefix reaching the loop may visit $X$. An infinite counterexample has a suffix outside $X$. Apply the ordered-pair argument in that suffix, lowering only the last step's endpoint to the earlier configuration. The intermediate configurations therefore remain outside $X$. Conversely, repeating the loop gives an infinite counterexample. The semilinear description makes avoidance checkable on the finite loop.
 
-*Hardness.* A Minsky machine $M$ is put "on a budget": an extra counter $B$ is decremented whenever another counter is incremented and conversely, so the total of all counters is constant, and a lossy run of the budgeted machine is a reliable run exactly when this total does not drop. Then $M$ has a loop $\langle \ell, \vec{a} \rangle \to^+_{\mathrm{std}} \langle \ell, \vec{a} \rangle$ if and only if the budgeted machine has a lossy loop $\langle \ell, B, \vec{a} \rangle \to^+ \langle \ell, B, \vec{a} \rangle$ for some budget $B$. Whether a Minsky machine has a loop from some configuration is $\Sigma^0_1$-complete, so uniform termination is $\Pi^0_1$-hard (Corollary 7.2 of the source).
+**Uniform termination hardness.** Between original control locations, completed reliable simulation blocks conserve the sum of the counters, including the budget. Losses strictly reduce the endpoint sum relative to that balance; individual steps inside a block need not conserve it. A sufficiently large budget permits any fixed reliable loop of the original machine, and a lossy loop at an original location preserves the total and therefore runs reliably. A loop starting at an intermediate location can be rotated to an original location, since intermediate locations only lead back to original locations and a terminal location cannot lie on a loop. Corollary 7.2 then reduces the existence of a reliable Minsky-machine loop from some configuration to failure of uniform termination. Its remaining prerequisite is the $\Sigma^0_1$-completeness of existence of such a reliable loop: Section 7.2 states this claim, but footnote 3 gives neither a proof nor a reference.
+
+**Repeated inevitability hardness.** Corollary 7.2 treats only uniform termination. A reduction establishing $\Pi^0_1$-hardness for repeated inevitability from a specified initial configuration is a separate step.
 
 ## Sources
 
