@@ -12,19 +12,31 @@ and solving it recovers $\gamma^{1/2}(z) = \lim_{k \to 0} \mu(z, k)$.
 
 ## Expansion
 
-Decompose Nachman's theorem into four self-contained sub-results: (1) absence of exceptional points for conductivity-type potentials $q = \gamma^{-1/2} \Delta(\gamma^{1/2})$ (existence and uniqueness of $\mu(\cdot, k)$ for every nonzero $k \in \mathbb{C}$ via a Vekua-type generalized analytic factorization) and derivation of the Beals–Coifman–Nachman $\bar\partial_k$-equation; (2) determination of $\psi(\cdot, k)|_{\partial\Omega}$ from $\Lambda_\gamma$ via the uniquely solvable Faddeev single-layer boundary integral equation $(I + S_k(\Lambda_\gamma - \Lambda_1))\psi|_{\partial\Omega} = e^{ikz}|_{\partial\Omega}$; (3) Alessandrini-type boundary integral recovery of $\mathbf{t}(k) = \int_{\partial\Omega} e^{i\bar{k}\bar{z}}(\Lambda_\gamma - \Lambda_1)\psi(z, k)\, ds(z)$; and (4) global solvability of the $\bar\partial_k$ integral equation and justification of the low-frequency limit $\lim_{k \to 0} \mu(z, k) = \gamma^{1/2}(z)$.
+- Boundary determination and Liouville reduction for $W^{2,p}$ conductivities on Lipschitz domains, and determination of the Dirichlet-to-Neumann map on a smooth enclosing domain for a fixed exterior extension.
+- Direct scattering for $q = \gamma^{-1/2} \Delta(\gamma^{1/2})$ at every $k \ne 0$: absence of exceptional points, unique solvability of the Faddeev single-layer equation for the CGO trace, and the Alessandrini-type boundary formula for $\mathbf{t}(k)$.
+- The Beals–Coifman–Nachman $\bar\partial_k$-equation for $\mu$, existence and uniqueness of the normalized solution of its integral equation on $\mathbb{C}$, and the low-frequency limit $\lim_{k \to 0} \mu(z, k) = \gamma^{1/2}(z)$.
 
 ## Depends on
 
 - [Weak Dirichlet-to-Neumann map for electrical impedance tomography](dirichlet-to-neumann-map.md)
 - [Nachman's planar CGO solutions and $\bar\partial$ scattering transform](planar-dbar-scattering-transform.md)
 - [Planar domains with Lipschitz boundary](../regularity-of-domain-boundaries/has-lipschitz-boundary.md)
+- [The Sobolev class $W^{2,p}(\Omega)$](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
+- [The whole-plane Sobolev space $W^{2,p}(\mathbb{R}^2)$](../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [$C^k$ and $C^{k,\alpha}$ boundary regularity of open sets in $\mathbb{R}^n$](../../../../function-spaces/sobolev-spaces-and-variational-foundations/ck-and-holder-boundary-regularity-on-rn.md)
+- [The Wirtinger derivative $\partial/\partial\bar{k}$](../../../../complex-analysis/several-complex-variables/hartogs-extension-theorem/bar-deriv.md)
 
 ## Proof depends on
 
 - [Nachman's planar CGO solutions and $\bar\partial$ scattering transform](planar-dbar-scattering-transform.md)
 - [Liouville reduction from conductivity to the Schrödinger equation](liouville-reduction-to-schrodinger.md)
 - [Boundary determination of conductivity and normal derivatives](boundary-determination-of-conductivity.md)
+- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../../numerical-analysis/discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md)
+- [Stein's bounded Sobolev extension operator on Lipschitz domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/stein-universal-sobolev-extension.md)
+- [Alessandrini's identity for conductivity Dirichlet-to-Neumann maps](alessandrini-identity.md)
+- [The conjugated Laplacian and Faddeev multiplier at $\zeta = (ik,-k)$](weighted-l2-spaces-and-faddeev-operator.md)
+- [The Fredholm alternative for compact operators on Banach spaces](../../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md)
+- [The Cauchy–Green transform on the spectral plane](../../../../complex-analysis/cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/cauchy-green-transform.md)
 
 ## Sources
 
