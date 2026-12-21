@@ -26,11 +26,11 @@ The same comparison of second moments holds without centering. At fixed cap the
 calibration is strictly increasing in $a$, so two slopes cannot specify
 the same optimization problem.
 
-Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Notation 11.1, p. 328, specifies the standard Gaussian density. The least
-second moment of the clipped score among bounded scores with the same calibration is Hampel's
-optimality theorem for the normal location model, stated and proved as Theorem 2 in the course
-notes *Optimally Bounding the GES (Hampel's Problem)*, University of British Columbia, 2015,
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
+2021 arXiv edition, Notation 11.1, p. 328, specifies the standard Gaussian density. The least second
+moment of the clipped score among non-decreasing bounded scores with the same calibration is
+Hampel's optimality theorem for the normal location model, stated and proved as Theorem 2 in the
+course notes *Optimally Bounding the GES (Hampel's Problem)*, University of British Columbia, 2015,
 <https://www.stat.ubc.ca/~ruben/RobCourseWebsite/Slides_5_2015.pdf> (not read; unverified). -/
 theorem gaussian_clipped_score_optimum (M a : ℝ) (pM : 0 < M) (pa : 0 < a) :
     let G := gaussianReal 0 1
