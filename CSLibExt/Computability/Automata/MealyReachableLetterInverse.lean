@@ -24,8 +24,8 @@ using the selected letter; it never needs to look ahead.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Mealy-machine exercise, pp. 17–18,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is a partial
-inverse built from the source's letter-output semantics. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. It is built from the
+source's letter-output semantics. -/
 def decode {Q A B : Type*} [DecidableEq B] (letters : List A) (M : MealyMachine Q A B) (q : Q) :
     List B → Option (List A)
   | [] => some []
