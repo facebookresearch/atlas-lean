@@ -32,25 +32,6 @@ open Filter
 open QPochhammer
 
 /--
-**Asymptotic formula for the overpartition r-mex sums.** Let $r$ be a positive integer and let
-$\sigma_r\overline{\mathrm{mex}}(n)$ be the sum over all overpartitions $\pi$ of $n$ of
-$\overline{\mathrm{mex}}_r(\pi)$, the least positive integer occurring fewer than $r$ times among
-the non-overlined parts of $\pi$. Then
-$\sigma_r\overline{\mathrm{mex}}(n) \sim e^{\pi\sqrt{n}} / (8 \sqrt{r}\, n^{3/4})$ as
-$n \to \infty$, that is, the ratio of the two sides tends to $1$.
-
-The denominator $8\sqrt{r}$ follows the published version of the paper; arXiv v1 prints $8r$.
-
-Source: Victor Manuel R. Aricheta, Judy Ann L. Donato, *A Minimal Excludant over Overpartitions*,
-Journal of Integer Sequences 27 (2024), Article 24.7.1, Theorem 7.
--/
-public theorem_wanted sigmaMexOverpartition_r_asymptotic (r : ℕ) (hr : 0 < r) :
-    Asymptotics.IsEquivalent atTop
-      (fun n : ℕ => (sigmaMexOverpartition r n : ℝ))
-      (fun n => Real.exp (Real.pi * Real.sqrt n) /
-        (8 * Real.sqrt r * (n : ℝ) ^ ((3 : ℝ) / 4)))
-
-/--
 **Density of overpartition r-mex sums divisible by powers of two.** Let $m$, $e$ and $k$ be
 natural numbers with $k \ge 1$, let $r = 2^m 3^e$, and let
 $\sigma_r\overline{\mathrm{mex}}(n)$ be the sum over all overpartitions $\pi$ of $n$ of
