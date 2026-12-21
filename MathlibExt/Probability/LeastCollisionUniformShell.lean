@@ -26,9 +26,8 @@ namespace MathlibExt.Probability.LeastCollisionUniformShell
 open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **Two-level probability profile.** Starting from the uniform mass $u$, add equal
+/-- **Two-level profile.** Starting from the uniform mass $u$, add equal
 shares of $e$ on a nonempty proper set $S$ and remove equal shares on its complement.
-This is nonnegative exactly when the lower level can supply the displaced mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §6.1.2, Definition 6.7, p. 171. Vadhan defines
