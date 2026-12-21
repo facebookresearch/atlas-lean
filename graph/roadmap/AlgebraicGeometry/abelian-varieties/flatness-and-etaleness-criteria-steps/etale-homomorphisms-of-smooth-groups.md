@@ -13,7 +13,7 @@ does not divide $n$.
   $\operatorname{Spec} k$
 - [Tangent space at the identity of a group scheme](tangent-space-at-the-identity.md), for the
   differential
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md), for
   étaleness
 
 ## Proof depends on

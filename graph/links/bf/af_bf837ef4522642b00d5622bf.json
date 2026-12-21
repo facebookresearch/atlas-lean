@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/inner-eigenvector-basis-eq-zero-of-mem-s.md"}], "id": "af_bf837ef4522642b00d5622bf", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.inner_eigenvectorBasis_eq_zero_of_mem_span"}}]}

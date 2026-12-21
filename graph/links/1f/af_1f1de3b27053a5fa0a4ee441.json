@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/k-supplier/ksupplier-feasible.md"}], "id": "af_1f1de3b27053a5fa0a4ee441", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KSupplier.KSupplierFeasible"}}]}

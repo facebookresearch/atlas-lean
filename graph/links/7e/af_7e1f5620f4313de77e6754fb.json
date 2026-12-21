@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/sufficient-contig-breaking-sets/unique-end.md"}], "id": "af_7e1f5620f4313de77e6754fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.ContigBreaking.Cover.unique_end"}}]}

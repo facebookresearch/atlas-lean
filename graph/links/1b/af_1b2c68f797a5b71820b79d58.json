@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/metered-parking-functions/is-metered-parking-function-iff-none-not.md"}], "id": "af_1b2c68f797a5b71820b79d58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isMeteredParkingFunction_iff_none_notMem_meteredOutcome"}}]}

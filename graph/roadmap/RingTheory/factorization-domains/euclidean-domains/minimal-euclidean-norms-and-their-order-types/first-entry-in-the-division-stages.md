@@ -20,7 +20,7 @@ This is a Euclidean norm, and $\tau(d)\leq\varphi(d)$ for every Euclidean norm $
 
 ## Proof depends on
 
-- [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md)
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 The recursion tests each nonzero residue class modulo $d$ for a representative at an earlier stage. For a given norm $\varphi$, induction on $\varphi(d)$ bounds the stage at which each nonzero $d$ must have appeared. Conversely, at the first stage containing $d$, the defining test supplies the smaller remainder whenever the division is not exact.
 
@@ -31,7 +31,7 @@ Formalize (3.1) for all $d$, including $0$, then the first-entry and image asser
 ## Related results
 
 - [A natural-number Euclidean function on an integral domain](../euclidean-division.md), for a natural-number convention with a separate multiplicative monotonicity axiom.
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Sources
 

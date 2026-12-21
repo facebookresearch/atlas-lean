@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/int-mahler-measure-lehmer-polynomial-le.md"}], "id": "af_54bc44ee707dade7ba300ede", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LehmerConstant.intMahlerMeasure_lehmerPolynomial_le"}}]}

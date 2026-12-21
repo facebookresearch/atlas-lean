@@ -13,7 +13,7 @@ $p^{h(D)} = (a^2 + |D| b^2)/4 \ge |D|/4$.
 
 ## Depends on
 
-- [Gauss class number of a discriminant](../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/kronecker-s-class-number-sums/gauss-class-number.md)
+- [Gauss class number of a discriminant](../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/class-number-bounds/kronecker-s-class-number-sums/gauss-class-number.md)
 - [Fundamental imaginary quadratic discriminant](../imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)
 - [Kronecker symbol](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md)
 - [Prime number](../../../primes-primality/prime-number.md)

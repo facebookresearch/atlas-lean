@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/cameron-martin/translation-dichotomy.md"}], "id": "af_163bfcf380af4ffd70e38626", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsGaussian.translation_dichotomy"}}]}

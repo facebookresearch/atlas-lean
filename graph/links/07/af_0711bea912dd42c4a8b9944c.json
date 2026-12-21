@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/sum-mul-sub-eq-zero-of-is-regret-invaria.md"}], "id": "af_0711bea912dd42c4a8b9944c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.sum_mul_sub_eq_zero_of_isRegretInvariant"}}]}

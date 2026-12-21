@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/is-some-eval-steps-iff-step-eq-none.md"}], "id": "af_5a470d67b83dfe52b54acd76", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.isSome_evalSteps_iff_step_eq_none"}}]}

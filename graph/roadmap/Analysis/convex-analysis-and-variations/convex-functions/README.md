@@ -2,6 +2,13 @@
 
 Convex, concave, quasiconvex and strongly convex functions: operations preserving convexity, second-order conditions, secant slopes, continuity, affine minorants, extrema and minimizers, sublinear and supermodular compositions, convexity of powers, exponentials, logarithms and falling factorials.
 
+- [Affine minorants of convex functions](affine-minorants-of-convex-functions/README.md)
+- [Continuity of convex functions](continuity-of-convex-functions/README.md)
+- [Local and global extrema of convex functions](local-and-global-extrema-of-convex-functions/README.md)
+- [Quasiconvex functions](quasiconvex-functions/README.md)
+- [Secant slopes of convex functions](secant-slopes-of-convex-functions/README.md)
+- [Convexity of powers, exponentials and logarithms](convexity-of-powers-exponentials-and-logarithms/README.md)
+- [Convexity of falling factorial polynomials](convexity-of-falling-factorial-polynomials/README.md)
 - [Operations preserving convexity](operations-preserving-convexity/README.md)
 - [Second-order condition for convexity](second-order-condition-for-convexity/README.md)
 - [Uniformly and strongly convex functions](uniformly-and-strongly-convex-functions/README.md)

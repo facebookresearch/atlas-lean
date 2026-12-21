@@ -23,8 +23,8 @@ gives $P(|S_n / n - \mu| \ge \varepsilon) \le \varepsilon^{-2} E(S_n / n - \mu)^
 
 ## Proof depends on
 
-- [Variance of a finite sum](../../moments/variance-of-a-finite-sum/variance-sum.md)
-- [Chebyshev's inequality](../../moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Variance of a finite sum](../../moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
+- [Chebyshev's inequality](../../moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Monotonicity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
 - [Additivity and positive homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-nonnegative-additive-homogeneous.md)
 - [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)

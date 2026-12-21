@@ -124,14 +124,9 @@ theorem cumLoss_horizon (L : Fin T → K → ℝ) (a : K) : cumLoss L T a = ∑ 
   simp [cumLoss]
 
 omit [DecidableEq K] in
-theorem sum_hedgeWeight_pos (η : ℝ) (L : Fin T → K → ℝ) (m : ℕ) :
-    0 < ∑ b, hedgeWeight η L m b :=
-  Finset.sum_pos (fun _ _ ↦ exp_pos _) univ_nonempty
-
-omit [DecidableEq K] in
 theorem isSimplex_hedgePlay (η : ℝ) (L : Fin T → K → ℝ) (t : Fin T) :
     IsSimplex (hedgePlay η L t) := by
-  have hW := sum_hedgeWeight_pos η L t
+  have hW : 0 < ∑ b, hedgeWeight η L t b := Finset.sum_pos (fun _ _ ↦ exp_pos _) univ_nonempty
   refine (isSimplex_iff _).2 ⟨fun a ↦ div_nonneg (exp_pos _).le hW.le, ?_⟩
   simp only [hedgePlay, ← Finset.sum_div]
   exact div_self hW.ne'

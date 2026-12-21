@@ -22,8 +22,8 @@ The source's claims beyond the statement above. Its proof technique does not car
 - [The three-variable guarded fragment with one functional relation is undecidable](../../guarded-and-fluted-fragments/three-variable-guarded-fragment-with-one.md)
 - [The functionality sentence forces its relation F to be a partial function](functionality-sentence-forces-a-partial-function.md)
 - [In a structure with at least two elements, every partial function extends to a model of the functionality sentence](partial-functions-extend-to-models-of-the-functionality-sentence.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

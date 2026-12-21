@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/replacement-data-from-cofibrant-generation/from-generation-2.md"}], "id": "af_c841a96c35889743796b8477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FibrantReplacementData.fromGeneration"}}]}

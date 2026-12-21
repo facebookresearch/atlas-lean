@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/subcomplex-functor/subcomplex-cocone-is-colimit.md"}], "id": "af_f11e2466db0982a3e4262fce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.subcomplexCoconeIsColimit"}}]}

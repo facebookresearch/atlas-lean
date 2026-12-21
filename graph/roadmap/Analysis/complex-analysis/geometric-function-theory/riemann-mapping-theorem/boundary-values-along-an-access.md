@@ -20,6 +20,9 @@ Let $f:\Omega\to\mathbb D$ be a conformal bijection from a bounded simply connec
 
 Attach the arc-uniqueness result (Lemma 2.6.4) applied to the translated inverse map to give both the limit and its independence of the approach curve within one access.
 
+- Prove that if $f$ maps $\Omega$ univalently onto $\Omega'$ and $z_n\in\Omega$ tends to the boundary of $\Omega$, then $f(z_n)$ tends to the boundary of $\Omega'$ (Beliaev, 2015, §2.6, Proposition 2.6.1 and its proof, p. 18).
+- Prove that if $h$ is analytic and bounded in $\mathbb D$ and $\sup_{\gamma_n}|h|\to0$ along Jordan arcs $\gamma_n$ in $\mathbb D$ outside a fixed neighbourhood of $0$ whose endpoints converge to two distinct points of the unit circle, then $h\equiv0$ (Beliaev, 2015, §2.6, Lemma 2.6.4 (Koebe) and its proof, pp. 20–21).
+
 ## Sources
 
 - D. Beliaev, [*Conformal Maps and Geometry*](https://people.maths.ox.ac.uk/belyaev/TCC/lecture_notes.pdf#page=18), June 8, 2015, §2.6, Definition 2.6.2, pp. 18–19; first assertion of Theorem 2.6.3, p. 19, proof pp. 21–22 (Lemma 2.6.4, pp. 20–21).

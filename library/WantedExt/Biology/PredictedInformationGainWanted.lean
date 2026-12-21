@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.InformationTheory.FiniteEntropy
-public import WantedExt.Biology.BayesianMissingInformationWanted
+public import MathlibExt.InformationTheory.BayesianMissingInformation
 public import Mathlib.Probability.Independence.Basic
 
 /-! # Predicted information gain of an action -/
