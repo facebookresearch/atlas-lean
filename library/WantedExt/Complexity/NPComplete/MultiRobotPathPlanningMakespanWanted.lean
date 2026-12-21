@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiRobotPathPlanningMakespanDefs
+public import CSLibExt.Complexity.NPComplete.MultiRobotPathPlanningMakespanSatDecPolyManyOneRedMultiRobotPathPlanningMakespan
 
 @[expose] public section
 
@@ -62,14 +63,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted multiRobotPathPlanningMakespan_mem_NP :
     multiRobotPathPlanningMakespanDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MULTI-ROBOT PATH PLANNING with bounded makespan.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Surynek (2010), Theorem 1 and the membership argument that
-follows it. -/
-public theorem_wanted satDec_polyManyOneRed_multiRobotPathPlanningMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiRobotPathPlanningMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiRobotPathPlanningMakespan
