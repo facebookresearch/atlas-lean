@@ -17,7 +17,12 @@ The position of a factor matters in a skew polynomial ring. Right division write
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
 - [Centers for a twist of finite order](centers.md)
 - [A skew Laurent polynomial has a common central multiple on both sides](central-multiple.md)
-- [Central polynomial denominators suffice for skew rational functions](central-denominators.md)
+- [Extending a skew Laurent ring over its center](central-scalar-extension.md)
+- [Tensoring with a localized semiring localizes a semimodule](localizing-by-tensor-product.md)
+- [A single central denominator for a Laurent tensor](single-laurent-fraction.md)
+- [Inverting a skew Laurent fraction by a central multiple](inverting-laurent-fractions.md)
+- [Extending a ring map to skew fractions](extending-to-skew-fractions.md)
+- [Central polynomial denominators for skew rational functions](polynomial-fraction-model.md)
 
 ## Sources
 
