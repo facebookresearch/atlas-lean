@@ -30,8 +30,9 @@ variable {α : Type*}
 /-- **Free-vertex pairs in their left-to-right order.** Each occurrence contributes a
 pair with each later occurrence. For a list without duplicates no ordered pair is repeated.
 
-Source: Caroppo, Da Lozzo and Di Battista, [Lemma 3, p. 5](https://arxiv.org/pdf/2409.01942v1#page=5),
-for crossings contributed by ordered blocks. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Lemma 3, p.
+5](https://arxiv.org/pdf/2409.01942v1#page=5), for crossings contributed by ordered blocks. -/
 def pairs : List α → List (α × α)
   | [] => []
   | a::xs => xs.map (Prod.mk a) ++ pairs xs
@@ -39,7 +40,9 @@ def pairs : List α → List (α × α)
 /-- **Score of a free-layer order.** Sum the directed pair costs, once per pair in
 left-to-right order. A cost for `a` before `b` need not equal that for `b` before `a`.
 
-Source: Caroppo et al., [Lemma 3 and Eq. (2)](https://arxiv.org/pdf/2409.01942v1#page=5). -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Lemma 3 and Eq.
+(2)](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 def value (c : α → α → ℕ) (l : List α) : ℕ := ((pairs l).map (fun p => c p.1 p.2)).sum
 
 private theorem cons_value (c : α → α → ℕ) (a : α) (xs : List α) :
@@ -50,14 +53,17 @@ private theorem cons_value (c : α → α → ℕ) (a : α) (xs : List α) :
 their contribution sums `c a b` for `a` in `L`, `b` in `R` independently of the two
 internal orders.
 
-Source: Caroppo et al., [Lemma 3, Eq. (2), p. 5](https://arxiv.org/pdf/2409.01942v1#page=5). -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Lemma 3, Eq. (2), p.
+5](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 def between (c : α → α → ℕ) (L R : List α) := (L.map (fun a => (R.map (c a)).sum)).sum
 
 /-- **Two-block decomposition.** The cost of a concatenation is the two internal costs
 plus the crossings between the blocks. The identity also holds for repeated list entries.
 
-Source: Caroppo et al., [Lemma 3, Eq. (2), p. 5](https://arxiv.org/pdf/2409.01942v1#page=5),
-specialized here to an explicit pair matrix. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Lemma 3, Eq. (2), p.
+5](https://arxiv.org/pdf/2409.01942v1#page=5), specialized here to an explicit pair matrix. -/
 theorem value_append (c : α → α → ℕ) (L R : List α) :
     value c (L ++ R) = value c L + value c R + between c L R := by
   induction L with
@@ -68,7 +74,9 @@ theorem value_append (c : α → α → ℕ) (L R : List α) :
 /-- **Appending a last vertex.** The new cost depends only on the preceding vertex
 multiset and on the new last vertex, not the order used to achieve the prefix optimum.
 
-Source: singleton split of Caroppo et al., [Eq. (3), p. 6](https://arxiv.org/pdf/2409.01942v1#page=6). -/
+Source: singleton split of S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for
+One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [Eq. (3), p.
+6](https://arxiv.org/pdf/2409.01942v1#page=6). -/
 theorem value_snoc (c : α → α → ℕ) (l : List α) (x : α) :
     value c (l ++ [x]) = value c l + (l.map (fun a => c a x)).sum := by
   rw [value_append]; simp [between,value,pairs]
@@ -77,7 +85,8 @@ theorem value_snoc (c : α → α → ℕ) (l : List α) (x : α) :
 The equality is written additively so that neither orientation loses information to
 truncated natural subtraction.
 
-Source: derived here from the ordered-block decomposition of Caroppo et al.,
+Source: derived here from the ordered-block decomposition of S. Caroppo, G. Da Lozzo and G. Di
+Battista, *Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024),
 [Lemma 3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 theorem swap_cost (c : α → α → ℕ) (L R : List α) (a b : α) :
     value c (L ++ a::b::R) + c b a = value c (L ++ b::a::R) + c a b := by
@@ -97,8 +106,9 @@ private theorem symm_perm (c : α → α → ℕ) (sym : ∀ x y, c x y = c y x)
 for every pair gives a lower bound on every permutation. These choices can form a cycle,
 so equality is not automatic.
 
-Source: derived here from the pair decomposition of Caroppo et al.,
-[Lemma 3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
+Source: derived here from the pair decomposition of S. Caroppo, G. Da Lozzo and G. Di Battista,
+*Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [Lemma
+3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 theorem pair_lower_bound (c : α → α → ℕ) {L R : List α} (perm : L.Perm R) :
     value (fun a b => min (c a b) (c b a)) L ≤ value c R := by
   rw [symm_perm _ (fun _ _ => min_comm ..) perm]
@@ -110,7 +120,8 @@ theorem pair_lower_bound (c : α → α → ℕ) {L R : List α} (perm : L.Perm 
 for orienting pairs in the more expensive direction. Equal-cost pairs never contribute.
 This equality accounts for the fact that pair choices must fit a single permutation.
 
-Source: derived here from the additive block costs of Caroppo et al.,
+Source: derived here from the additive block costs of S. Caroppo, G. Da Lozzo and G. Di
+Battista, *Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024),
 [Lemma 3, p. 5](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 theorem excess_eq (c : α → α → ℕ) {W q : List α} (perm : q.Perm W) :
     value c q = value (fun a b => min (c a b) (c b a)) W +
@@ -126,7 +137,8 @@ theorem excess_eq (c : α → α → ℕ) {W q : List α} (perm : q.Perm W) :
 every earlier-later pair of free vertices is oriented in a cheapest direction. Thus a
 cycle of strict preferences prevents attainment even though each pair can be optimized alone.
 
-Source: criterion derived here from the pair decomposition of Caroppo et al.,
+Source: criterion derived here from the pair decomposition of S. Caroppo, G. Da Lozzo and G. Di
+Battista, *Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024),
 [Lemma 3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 theorem hits_bound_iff (c : α → α → ℕ) {W q : List α} (perm : q.Perm W) :
     value c q = value (fun a b => min (c a b) (c b a)) W ↔

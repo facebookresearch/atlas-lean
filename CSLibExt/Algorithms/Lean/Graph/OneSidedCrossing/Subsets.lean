@@ -119,8 +119,10 @@ private theorem stage_ok (c : β → β → ℕ) (W : List β) (k : ℕ) (S : Fi
 layer for the given subset. Its members must come from the free bank for the cell to
 have its mathematical interpretation.
 
-Source: Caroppo et al., [Eq. (3), p. 6](https://arxiv.org/pdf/2409.01942v1#page=6), for
-the optimum on a free subset; the routed table and witness are supplied here. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Eq. (3), p.
+6](https://arxiv.org/pdf/2409.01942v1#page=6), for the optimum on a free subset; the routed
+table and witness are supplied here. -/
 def subsetOrder (c : β → β → ℕ) (W : List β) (S : Finset β) : ℕ × List β :=
   readAt S W (stage c W S.card)
 
@@ -128,8 +130,9 @@ def subsetOrder (c : β → β → ℕ) (W : List β) (S : Finset β) : ℕ × L
 nonrepeating order of these labels is a competitor, not only prefixes of a selected
 full-bank optimum.
 
-Source: classical subset recurrence of Caroppo et al.,
-[Eq. (3), p. 6](https://arxiv.org/pdf/2409.01942v1#page=6). -/
+Source: classical subset recurrence of S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum
+Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [Eq. (3), p.
+6](https://arxiv.org/pdf/2409.01942v1#page=6). -/
 theorem subsetOrder_spec (c : β → β → ℕ) (W : List β) (S : Finset β) (sub : S ⊆ W.toFinset) :
     let z := subsetOrder c W S
     z.2.Nodup ∧ z.2.toFinset = S ∧ value c z.2 = z.1 ∧
@@ -139,8 +142,10 @@ theorem subsetOrder_spec (c : β → β → ℕ) (W : List β) (S : Finset β) (
 subset, appending each possible last vertex to an optimal order of the remainder. Labels
 in the result are the supplied labels, not re-numbered positions.
 
-Source: Caroppo, Da Lozzo and Di Battista, [Eq. (3), p. 6](https://arxiv.org/pdf/2409.01942v1#page=6),
-with the second block a singleton; this is a classical, not quantum, table. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Eq. (3), p.
+6](https://arxiv.org/pdf/2409.01942v1#page=6), with the second block a singleton; this is a
+classical, not quantum, table. -/
 def minimumOrder (c : β → β → ℕ) (W : List β) : ℕ × List β :=
   readAt W.toFinset W (stage c W W.length)
 
@@ -148,8 +153,10 @@ def minimumOrder (c : β → β → ℕ) (W : List β) : ℕ × List β :=
 contains every supplied label, including isolates, and attains the reported cost. No
 competing permutation has lower cost. Repeated input labels are not covered by this claim.
 
-Source: the singleton-last recurrence of Caroppo et al., [Eq. (3)](https://arxiv.org/pdf/2409.01942v1#page=6).
-The original-label reconstruction and all-permutations proof are given here. -/
+Source: the singleton-last recurrence of S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum
+Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [Eq.
+(3)](https://arxiv.org/pdf/2409.01942v1#page=6). The original-label reconstruction and
+all-permutations proof are given here. -/
 theorem minimumOrder_spec (c : β → β → ℕ) {W : List β} (nd : W.Nodup) :
     let z := minimumOrder c W
     z.2.Perm W ∧ value c z.2 = z.1 ∧ ∀ q, q.Perm W → z.1 ≤ value c q := by
@@ -163,8 +170,9 @@ theorem minimumOrder_spec (c : β → β → ℕ) {W : List β} (nd : W.Nodup) :
 sum of the cheaper pair costs exactly when one permutation respects all strict pair
 preferences simultaneously; ties impose no constraint.
 
-Source: criterion derived here from the ordered-block identity of Caroppo et al.,
-[Lemma 3, p. 5](https://arxiv.org/pdf/2409.01942v1#page=5). -/
+Source: criterion derived here from the ordered-block identity of S. Caroppo, G. Da Lozzo and G.
+Di Battista, *Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1
+(2024), [Lemma 3, p. 5](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 theorem optimum_hits_bound_iff (c : β → β → ℕ) (W : List β) (nd : W.Nodup) :
     (minimumOrder c W).1 = value (fun a b => min (c a b) (c b a)) W ↔
       ∃ q : List β, q.Perm W ∧ q.Pairwise (fun a b => c a b ≤ c b a) := by

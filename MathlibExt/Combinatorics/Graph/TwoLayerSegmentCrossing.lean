@@ -30,15 +30,17 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- **Horizontal position of a straight edge.** Both endpoints lie on fixed parallel
 lines, at heights zero and one. The open strip has heights strictly between them.
 
-Source: the two-level straight-line drawing model in Caroppo, Da Lozzo and Di Battista,
-[§1, p. 2](https://arxiv.org/pdf/2409.01942v1#page=2). -/
+Source: the two-level straight-line drawing model in S. Caroppo, G. Da Lozzo and G. Di Battista,
+*Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [§1, p.
+2](https://arxiv.org/pdf/2409.01942v1#page=2). -/
 @[expose] def position (a b t : K) := (1-t)*a + t*b
 
 /-- **Strict reversal is exactly a proper crossing.** Suppose the starts are in strict
 increasing order. There is a unique common point in the open strip if and only if the
 ends are in strict decreasing order. A tie at the far layer does not count.
 
-Source: Caroppo, Da Lozzo and Di Battista, [§1, p. 2](https://arxiv.org/pdf/2409.01942v1#page=2),
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [§1, p. 2](https://arxiv.org/pdf/2409.01942v1#page=2),
 for the inversion test. The common-height formula and uniqueness are verified here. -/
 theorem crossing_iff {a b c d : K} (before : a < c) :
     (∃! t : K, 0 < t ∧ t < 1 ∧ position a b t = position c d t) ↔ d < b := by

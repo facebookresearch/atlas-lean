@@ -42,8 +42,10 @@ in that bank, the last-vertex subset program returns an optimal permutation of i
 including isolates. This raw function does not validate the banks or edges. Repeated edge
 occurrences count with multiplicity; `checked` enforces the simple-graph convention.
 
-Source: Caroppo, Da Lozzo and Di Battista, [Lemma 3 and Eq. (3), p. 6](https://arxiv.org/pdf/2409.01942v1#page=6),
-for the ordered block split. The classical witness implementation is given here. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Lemma 3 and Eq. (3), p.
+6](https://arxiv.org/pdf/2409.01942v1#page=6), for the ordered block split. The classical
+witness implementation is given here. -/
 def solve (U : List α) (W : List β) (E : List (α × β)) : ℕ × List β :=
   let D := matrix U W E
   minimumOrder (lookup W D) W
@@ -53,8 +55,10 @@ no repeated label and contains every free endpoint. The returned permutation att
 reported strict-inversion count and no other permutation has fewer. A shared endpoint does not
 count as a crossing. Distinct edge occurrences contribute separately, even for repeated entries.
 
-Source: Caroppo et al., [§1 and Eq. (3)](https://arxiv.org/pdf/2409.01942v1#page=6), for the
-fixed-bank objective and recurrence. The edge-list equality and reconstruction are verified here. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [§1 and Eq.
+(3)](https://arxiv.org/pdf/2409.01942v1#page=6), for the fixed-bank objective and recurrence.
+The edge-list equality and reconstruction are verified here. -/
 theorem solve_spec (U : List α) (W : List β) (E : List (α × β)) (nd : W.Nodup)
     (ends : ∀ e ∈ E, e.2 ∈ W) :
     let z := solve U W E
@@ -74,8 +78,9 @@ theorem solve_spec (U : List α) (W : List β) (E : List (α × β)) (nd : W.Nod
 repeated edges, or endpoints absent from their respective banks. Otherwise return the
 attaining order and minimum, including a valid zero for empty or crossing-free drawings.
 
-Source: simple bipartite drawing convention in Caroppo et al.,
-[§1, p. 2](https://arxiv.org/pdf/2409.01942v1#page=2). -/
+Source: simple bipartite drawing convention in S. Caroppo, G. Da Lozzo and G. Di Battista,
+*Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [§1, p.
+2](https://arxiv.org/pdf/2409.01942v1#page=2). -/
 @[expose] def checked (U : List α) (W : List β) (E : List (α × β)) : Option (ℕ × List β) :=
   if U.Nodup ∧ W.Nodup ∧ E.Nodup ∧ ∀ e ∈ E, e.1 ∈ U ∧ e.2 ∈ W then some (solve U W E) else none
 
@@ -84,7 +89,8 @@ validated return whose cost is at most the bound exactly when the instance is we
 and some permutation gives at most that many crossing pairs. Neither assertion allows
 reordering the fixed bank.
 
-Source: fixed-layer decision and optimization formulations in Caroppo et al.,
+Source: fixed-layer decision and optimization formulations in S. Caroppo, G. Da Lozzo and G. Di
+Battista, *Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024),
 [§1, p. 2](https://arxiv.org/pdf/2409.01942v1#page=2). -/
 theorem threshold_iff (U : List α) (W : List β) (E : List (α × β)) (k : ℕ) :
     (∃ z, checked U W E = some z ∧ z.1 ≤ k) ↔

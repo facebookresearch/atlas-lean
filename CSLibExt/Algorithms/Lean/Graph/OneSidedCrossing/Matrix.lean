@@ -73,8 +73,10 @@ count incident edge pairs whose fixed endpoint at `b` is strictly earlier than t
 `a`. Parallel entries are occurrences, not a deduplicated set. Diagonal entries are never
 used by an order of distinct free vertices.
 
-Source: Caroppo, Da Lozzo and Di Battista, [Lemma 3, Eq. (2), p. 5](https://arxiv.org/pdf/2409.01942v1#page=5),
-for the constant crossing contribution between two ordered blocks. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [Lemma 3, Eq. (2), p.
+5](https://arxiv.org/pdf/2409.01942v1#page=5), for the constant crossing contribution between
+two ordered blocks. -/
 def pairCost (U : List α) (E : List (α × β)) (a b : β) := (records U E).count (a,b)
 
 /-- **Exact original crossing count.** The matrix score equals the literal strict-rank
@@ -83,8 +85,10 @@ once, and sharing either endpoint makes both orientations fail. Isolated free ve
 may occur anywhere. Membership of the fixed endpoints is only needed to interpret their
 indices as vertex positions, not for this counting identity.
 
-Source: Caroppo et al., [§1, p. 2 and Lemma 3, p. 5](https://arxiv.org/pdf/2409.01942v1#page=5).
-The identity for the explicit edge-list count is proved here. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [§1, p. 2 and Lemma 3, p.
+5](https://arxiv.org/pdf/2409.01942v1#page=5). The identity for the explicit edge-list count is
+proved here. -/
 theorem score_eq_edge_pairs (U : List α) (E : List (α × β)) (l : List β) (nd : l.Nodup)
     (ends : ∀ e ∈ E, e.2 ∈ l) : value (pairCost U E) l = (E.product E).countP (fun p =>
       decide (U.idxOf p.1.1 < U.idxOf p.2.1 ∧ l.idxOf p.2.2 < l.idxOf p.1.2)) := by
@@ -98,8 +102,9 @@ parallel lines, regarded as rational numbers. If one edge starts earlier, the ot
 earlier exactly when there is a unique common height strictly inside the drawing. This
 counts crossing edge pairs rather than distinct intersection points.
 
-Source: Caroppo et al., [§1, p. 2](https://arxiv.org/pdf/2409.01942v1#page=2), for the
-straight-line two-level drawing. -/
+Source: S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum Algorithms for One-Sided Crossing
+Minimization*, arXiv:2409.01942v1 (2024), [§1, p. 2](https://arxiv.org/pdf/2409.01942v1#page=2),
+for the straight-line two-level drawing. -/
 theorem rank_crossing (U : List α) (l : List β) (e f : α × β) (h : U.idxOf e.1 < U.idxOf f.1) :
     (∃! t : ℚ, 0 < t ∧ t < 1 ∧ TwoLayerDrawing.position (U.idxOf e.1 : ℚ) (l.idxOf e.2 : ℚ) t =
       TwoLayerDrawing.position (U.idxOf f.1 : ℚ) (l.idxOf f.2 : ℚ) t) ↔
@@ -111,8 +116,9 @@ theorem rank_crossing (U : List α) (l : List β) (e f : α × β) (h : U.idxOf 
 list of oriented records once; tabulate their counts for the supplied free labels.
 Subsequent subset transitions read stored entries, not the original edge pairs.
 
-Source: classical ordered-pair contribution in Caroppo et al.,
-[Lemma 3, p. 5](https://arxiv.org/pdf/2409.01942v1#page=5); the array representation is given here. -/
+Source: classical ordered-pair contribution in S. Caroppo, G. Da Lozzo and G. Di Battista,
+*Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [Lemma 3,
+p. 5](https://arxiv.org/pdf/2409.01942v1#page=5); the array representation is given here. -/
 def matrix (U : List α) (W : List β) (E : List (α × β)) : Array (Array ℕ) :=
   let P := records U E
   (W.map fun a => (W.map fun b => P.count (a,b)).toArray).toArray
@@ -121,15 +127,18 @@ def matrix (U : List α) (W : List β) (E : List (α × β)) : Array (Array ℕ)
 An absent label has index `W.length`, so it gives zero for the square matrix built from
 `W`, but not necessarily for a larger array supplied directly.
 
-Source: matrix interface here for Caroppo et al., [Lemma 3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
+Source: matrix interface here for S. Caroppo, G. Da Lozzo and G. Di Battista, *Quantum
+Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [Lemma
+3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 @[expose] def lookup (W : List β) (D : Array (Array ℕ)) (a b : β) : ℕ :=
   ((D[W.idxOf a]?.getD #[])[W.idxOf b]?).getD 0
 
 /-- **Reading the matrix recovers the original pair cost.** Free labels need not be
 contiguous integers, numbered in input order, or incident to an edge.
 
-Source: verified here for the block contribution of Caroppo et al.,
-[Lemma 3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
+Source: verified here for the block contribution of S. Caroppo, G. Da Lozzo and G. Di Battista,
+*Quantum Algorithms for One-Sided Crossing Minimization*, arXiv:2409.01942v1 (2024), [Lemma
+3](https://arxiv.org/pdf/2409.01942v1#page=5). -/
 theorem lookup_matrix (U : List α) (W : List β) (E : List (α × β)) {a b : β} (ha : a ∈ W)
     (hb : b ∈ W) : lookup W (matrix U W E) a b = pairCost U E a b := by
   simp [lookup,matrix,pairCost,List.getElem?_idxOf ha,List.getElem?_idxOf hb]
