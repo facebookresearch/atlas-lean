@@ -313,8 +313,7 @@ $5\cdot11^{k+3}$, compared with 22 and 132 at the first two precisions.
 
 Source: K. Conrad, [*Strassmann’s theorem and an application*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/strassmannapplication.pdf),
 §6, pp. 12–13, and Appendix B, pp. 14–15. Conrad identifies the three local roots;
-the full congruence fibers and their counts are derived here. In this comparison,
-the integer level sets are taken as known. -/
+the full congruence fibers and their counts are derived here. -/
 public theorem all_eleven_adic_congruence_fibers_of_the_conrad_recurrence_at_minus_241
     (v : ℕ → ℤ) (V0 : v 0 = 1) (V1 : v 1 = 1) (H : ∀ n, v (n + 2) = 2 * v (n + 1) - 3 * v n) :
     letI recurrenceElevenPrime : Fact (Nat.Prime 11) := ⟨by decide⟩
