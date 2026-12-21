@@ -17,15 +17,15 @@ No classical boundary trace at the top is asserted for arbitrary $L^2$ data.
 ## Depends on
 
 - [Continuous derivatives up to the boundary](../../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
-- [Sine basis functions on $[0, 1]$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Sine basis functions on $[0, 1]$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the operator acts on $L^2(D)$ for Lebesgue measure on $D$, with real scalars.
 - [Positive operator on a real or complex inner product space](../../bounded-operators/positive-operator-hilbert.md): positivity of the extension is meant in this sense, symmetric with nonnegative quadratic form.
-- [Singular value expansion of a compact operator](../regularization-of-ill-posed-linear-equations/singular-value-expansion-of-a-compact-operator.md): the singular values are those of this expansion on the real Hilbert space $L^2(D)$.
+- [Singular value expansion of a compact operator](../ill-posed-problems-and-regularization/regularization-of-ill-posed-linear-equations/singular-value-expansion-of-a-compact-operator.md): the singular values are those of this expansion on the real Hilbert space $L^2(D)$.
 
 ## Proof depends on
 
-- [The sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
+- [The sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
 - [Eckart–Young theorem in operator norm](../../eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md)
 - [Weak maximum principle for subharmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-laplaci.md)
 
