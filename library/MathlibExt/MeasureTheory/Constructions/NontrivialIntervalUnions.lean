@@ -74,7 +74,7 @@ a countable set of indices $C$ with $\bigcup_{j\in C}I_j=\bigcup_j I_j$; bounded
 any particular endpoint convention are unnecessary.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Exercises 2D,
-Exercise 4(a). -/
+Exercise 4(a) (not read; unverified). -/
 theorem exists_countable_subfamily_iUnion_intervals {ι : Type*} (I : ι → Set ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hn : ∀ i, (I i).Nontrivial) :
     ∃ C : Set ι, C.Countable ∧ ⋃ i ∈ C, I i = ⋃ i, I i := by
@@ -98,8 +98,8 @@ is an interval of the real line containing two distinct points, then $\bigcup_j 
 to the Borel σ-algebra, even when the indexing set is uncountable.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Exercises 2D,
-Exercise 4(b). See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
-Exercise 4.18, p. 41. -/
+Exercise 4(b) (not read; unverified). See also R. F. Bass, *Real Analysis for Graduate
+Students*, v5.0, §4.6, Exercise 4.18, p. 41 (not read; unverified). -/
 theorem measurableSet_iUnion_nontrivial_intervals {ι : Type*} (I : ι → Set ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hn : ∀ i, (I i).Nontrivial) : MeasurableSet (⋃ i, I i) := by
   obtain ⟨C, hc, he⟩ := exists_countable_subfamily_iUnion_intervals I hI hn
@@ -109,8 +109,8 @@ theorem measurableSet_iUnion_nontrivial_intervals {ι : Type*} (I : ι → Set �
 of the real line such that $\bigcup_{x\in S}[x,x]$ is not Borel measurable.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Exercises 2D,
-Exercise 4(c). See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.4, proof
-of Theorem 4.16, pp. 35–36. -/
+Exercise 4(c) (not read; unverified). See also R. F. Bass, *Real Analysis for Graduate
+Students*, v5.0, §4.4, proof of Theorem 4.16, pp. 35–36 (not read; unverified). -/
 theorem exists_not_measurableSet_biUnion_singleton_intervals :
     ∃ S : Set ℝ, ¬MeasurableSet (⋃ x ∈ S, Icc x x) := by
   obtain ⟨S, hs⟩ := vitali_nonmeasurable
