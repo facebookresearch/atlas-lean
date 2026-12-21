@@ -24,11 +24,11 @@ on the negative-parity class, endpoints included. Every test expectation varies 
 that interval, with slope its full-parity coefficient. Thus proper marginals can identify a
 law uniquely even with zeros, precisely when both parity classes contain a zero.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 2.24, p. 49, gives the coordinate averaging operator. The
-exact feasible interval of all nonnegative densities agreeing on every one-coordinate deletion
-marginal, its endpoint witnesses and the interval for a further test expectation are proved
-here. -/
+The reference gives the coordinate averaging identity. The feasible interval, its endpoint
+witnesses, the range of test expectations and the uniqueness criterion are derived here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Proposition 2.24, p. 49)][odonnell2021boolean]. -/
 theorem cube_deletion_marginal_interval {n : ℕ} (hn : 0 < n) (p : BoolCube n → ℝ)
     (nn : ∀ x, 0 ≤ p x) (mass : (𝔼 x, p x) = 1) :
     let h := cubeChi n univ
