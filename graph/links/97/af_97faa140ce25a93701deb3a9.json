@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/adiabatic-evolution/adiabatic-error.md"}], "id": "af_97faa140ce25a93701deb3a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuantumAdiabaticEvolution.adiabaticError"}}]}

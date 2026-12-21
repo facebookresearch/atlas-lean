@@ -18,7 +18,7 @@ and each of the $k-l$ rows of this matrix identity is an independent type 1 comp
 
 $$[\text{OmpR-P}] = \frac{k_1k_3k_5(k_{11}+k_{12})(k_{14}+k_{15})}{k_1k_3k_{10}k_{12}(k_{14}+k_{15}) + k_2k_{13}k_{15}(k_4+k_5)(k_{11}+k_{12})},$$
 
-so OmpR-P has absolute concentration robustness: its steady-state value does not depend on the amounts of OmpR or EnvZ. For the PFK-2/F-2,6-BPase glycolytic regulator one of the invariants is $k_5x_{C_4} - k_8x_{C_6} - k_{11}x_{C_8} + (k_{18} - k_{19})x_{C_{11}} = 0$; it gives a bound, not a fixed value: if $k_{18} > k_{19}$ the steady-state concentration of F6P is held below a level that depends only on the rate constants, and if $k_{18} < k_{19}$ the same holds for F2,6BP.
+so OmpR-P has absolute concentration robustness: its steady-state value does not depend on the amounts of OmpR or EnvZ. For the PFK-2/F-2,6-BPase glycolytic regulator one of the invariants is $k_5x_{C_4} - k_8x_{C_6} - k_{11}x_{C_8} + (k_{18} - k_{19})x_{C_{11}} = 0$; it relates only enzyme-bound forms ($C_4$ = E-ATP-F6P, $C_6$ = E-F2,6BP, $C_8$ = E-ATP-F2,6BP, $C_{11}$ = E-ATP-F6P-F2,6BP). The source reports, crediting earlier work, that for $k_{18} > k_{19}$ it holds the steady-state concentration of F6P below a level depending only on the rate constants, and for $k_{18} < k_{19}$ that of F2,6BP; the first claim fails, since the invariant involves no free F6P, and for some rate constants with $k_{18} > k_{19}$ the steady-state F6P grows without bound as the total amount of fructose phosphates is raised.
 
 ## Proof sketch
 

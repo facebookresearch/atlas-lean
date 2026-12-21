@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-feasible-flow.md"}], "id": "af_acd2c7bf3c41203949e81423", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow"}}]}

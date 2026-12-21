@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/refined-ritz/refined-ritz-projection-bound.md"}], "id": "af_1cd8b3f6d73d0f713647c4ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.refined_ritz_projection_bound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/to-tape.md"}], "id": "af_a0901e6c6bda19823172cadb", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.toTape"}}]}

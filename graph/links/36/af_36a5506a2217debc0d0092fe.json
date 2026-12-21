@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-step-process-apply.md"}], "id": "af_36a5506a2217debc0d0092fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.skorokhodStepProcess_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/pairing-heap/part-08/tinsert.md"}], "id": "af_b680d3e49d5b7577673be0f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PairingHeap.Tree.Tinsert"}}]}

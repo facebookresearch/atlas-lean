@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/sullivan-minimum-neighborhood/conjecture.md"}], "id": "af_ac43d6701ea66305e42bcf37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SullivanMinimumNeighborhoodWanted.conjecture"}}]}

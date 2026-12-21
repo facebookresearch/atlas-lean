@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/non-additivity-of-chain-linked-volume-measures/laspeyres-volume-growth.md"}], "id": "af_8308c316632c6b9d356f4339", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.ChainedIndex.laspeyresVolumeGrowth"}}]}

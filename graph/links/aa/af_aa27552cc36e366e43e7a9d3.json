@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/alpha-class.md"}], "id": "af_aa27552cc36e366e43e7a9d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.Chow.alphaClass"}}]}

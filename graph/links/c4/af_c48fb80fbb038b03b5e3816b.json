@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-support-zero.md"}], "id": "af_c48fb80fbb038b03b5e3816b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.spectralSupport_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister-correctness/degree-reg-poly-lt.md"}], "id": "af_7bf8c1fdb6a4c77350b7c1a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.degree_regPoly_lt"}}]}

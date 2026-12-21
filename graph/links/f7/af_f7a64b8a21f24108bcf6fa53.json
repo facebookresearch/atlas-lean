@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/triple-comonad/conjugate-equiv-unit-eq-counit.md"}], "id": "af_f7a64b8a21f24108bcf6fa53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.Triple.conjugateEquiv_unit_eq_counit"}}]}

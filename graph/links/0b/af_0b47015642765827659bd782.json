@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/logistic-shift/strict-decrease-no-fixed-point.md"}], "id": "af_0b47015642765827659bd782", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.LogisticShift.strict_decrease_no_fixed_point"}}]}

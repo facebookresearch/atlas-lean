@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/optimum-le-radius.md"}], "id": "af_2e17987812a233cd282f0a9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.KCenterObjective.optimum_le_radius"}}]}

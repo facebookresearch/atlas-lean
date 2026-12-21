@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/finite-gram/nonneg-of-quadratic-form-nonneg.md"}], "id": "af_31bc78a20cfab4e72900a642", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.nonneg_of_quadraticForm_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/sylvester-and-lyapunov-matrix-equations/exists-mul-sub-mul-eq-of-disjoint.md"}], "id": "af_1371297b08beb636f5bc9443", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_mul_sub_mul_eq_of_disjoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/abel-s-theorem-on-a-complex-torus/exists-is-elliptic-function-meromorphic.md"}], "id": "af_efefd0bb4b8fc08d78912958", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.exists_isEllipticFunction_meromorphicOrderAt_eq"}}]}

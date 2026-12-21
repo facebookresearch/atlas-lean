@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-unit-le-of-submodule.md"}], "id": "af_4c2cc1064603f9c368d3477c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.exists_unit_le_of_submodule"}}]}

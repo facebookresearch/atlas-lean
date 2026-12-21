@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/successor-empty.md"}], "id": "af_beb424d9b0c0cb61339f8e0d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.VanEmdeBoas.successor_empty"}}]}

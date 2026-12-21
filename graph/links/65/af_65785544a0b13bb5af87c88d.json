@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/not-yet-classified/mazur-admissible/nat-card-eq-pow-filt-length.md"}], "id": "af_65785544a0b13bb5af87c88d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MazurAdmissible.AdmissibleChain.natCard_eq_pow_filtLength"}}]}

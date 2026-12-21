@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/augmented-inverse-probability-weighting/hahn-variance/augmented-ipwscore.md"}], "id": "af_aa9bacbbbe623693c4d7d25b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.AugmentedIPW.HahnVariance.augmentedIPWScore"}}]}

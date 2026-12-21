@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/fair-queue-merge-likelihood/suffix-class.md"}], "id": "af_b799673f1f3b5e8584fe8651", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MergeTail.suffixClass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/accelerated-zeckendorf-game/zeckendorf-state-apply.md"}], "id": "af_7b2f301afb4e4a0e48cdb946", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckendorfState_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-cliques/exists-clique-free-subgraph-of-free.md"}], "id": "af_be84063dd071401657697613", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.exists_cliqueFree_subgraph_of_free"}}]}

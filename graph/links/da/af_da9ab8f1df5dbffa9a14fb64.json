@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/e-2.md"}], "id": "af_da9ab8f1df5dbffa9a14fb64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Henkin.Eω"}}]}

@@ -13,8 +13,8 @@ $$
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Hilbert–Samuel function of a module over a Noetherian local ring](hilbert-samuel-function.md)
 - [Length of a module](module-length.md)
 

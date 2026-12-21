@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/riccati-cost-to-go.md"}], "id": "af_ba3f4c16f86396ceb9041f3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.LinearQuadraticRegulator.riccatiCostToGo"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/elasticity-boundary-value-problems/the-weak-bar-problem-and-virtual-work-on-a-box/scaled-load.md"}], "id": "af_f03b72fce8efc04a495ed77a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.WeakAndVirtualWork.scaledLoad"}}]}

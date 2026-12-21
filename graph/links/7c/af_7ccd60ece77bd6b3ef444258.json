@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/le-max-mul-exp-of-pulses.md"}], "id": "af_7ccd60ece77bd6b3ef444258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ImpulsiveLinear.le_max_mul_exp_of_pulses"}}]}

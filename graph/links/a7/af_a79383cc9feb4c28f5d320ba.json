@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/deck-transformation-groups/mem-range-map-of-eq-iff-monodromy-eq.md"}], "id": "af_a79383cc9feb4c28f5d320ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.mem_range_mapOfEq_iff_monodromy_eq"}}]}

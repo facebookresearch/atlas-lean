@@ -9,3 +9,6 @@ Boolean and Cartesian predicate abstraction, precision-versus-cost tradeoffs, in
 - [CEGAR divergence and predicate completeness on infinite-state transition systems](cegar-divergence-and-predicate-completeness-on-infinite-state-systems.md)
 - [Relative inductiveness and inductive clause generalization in IC3](relative-inductiveness-and-clause-generalization.md)
 - [SMT-based property-directed reachability and constrained Horn clauses](smt-pdr-and-chc-solving-frontier.md)
+- [Inductive safety certificates for recursive procedure summaries](recursive-procedure-safety-certificate.md)
+- [Model-based projection](model-based-projection.md)
+- [Model-guided test selection for rational projection](rational-projection-test-selection.md)

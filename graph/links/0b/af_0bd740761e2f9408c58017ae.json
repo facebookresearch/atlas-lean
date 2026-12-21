@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/eq-sol-of-sat.md"}], "id": "af_0bd740761e2f9408c58017ae", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.eq_sol_of_sat"}}]}

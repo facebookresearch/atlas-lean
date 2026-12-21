@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/mass-spectrometry-and-isotope-patterns/coeff-atom-pattern-isotope-shift.md"}], "id": "af_0ad01763f6aedb4ab3896d03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Spectrometry.coeff_atomPattern_isotopeShift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/partial-hilbert-operators/local-resolvent-series-and-distance-to-the-spectrum.md"}], "id": "af_4b6f5d0fdafd4bf7abf0cfcf", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "spectrum.hasDerivAt_resolvent_const_left", "relation": "variant"}]}}}

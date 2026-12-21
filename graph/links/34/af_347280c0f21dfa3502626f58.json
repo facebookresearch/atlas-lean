@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/le-gall-urrutia2018-lower.md"}], "id": "af_347280c0f21dfa3502626f58", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted.leGallUrrutia2018Lower"}}]}

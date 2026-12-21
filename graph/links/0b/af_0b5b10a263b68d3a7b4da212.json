@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/routing-and-shortest-paths/shortest-weight-constrained-path/graph.md"}], "id": "af_0b5b10a263b68d3a7b4da212", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ShortestWeightConstrainedPath.Graph"}}]}

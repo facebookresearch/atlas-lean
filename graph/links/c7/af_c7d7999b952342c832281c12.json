@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/variant-calling-and-interpretation/gene-constraint-scores-pli-and-loeuf/sum-mass.md"}], "id": "af_c7d7999b952342c832281c12", "object": [{"location": {"declaration": "Cslib.Bioinformatics.StatisticalGenetics.PoissonClassEM.sum_mass"}}]}

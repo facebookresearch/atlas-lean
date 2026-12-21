@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/one-add-jin-three-tail-revenue.md"}], "id": "af_0c5d72b4383d7e71efcad294", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.one_add_jinThreeTail_revenue"}}]}

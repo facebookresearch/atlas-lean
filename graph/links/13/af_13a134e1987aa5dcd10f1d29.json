@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/sum-mem-unit-interval.md"}], "id": "af_13a134e1987aa5dcd10f1d29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RegionalMutationBurden.sum_mem_unitInterval"}}]}

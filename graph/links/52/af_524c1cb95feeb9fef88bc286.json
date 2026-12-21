@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/dbm-domain-eq-and-not-le-of-nonneg-lt.md"}], "id": "af_524c1cb95feeb9fef88bc286", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.dbmDomain_eq_and_not_le_of_nonneg_lt"}}]}

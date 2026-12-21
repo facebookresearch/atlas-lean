@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-law/photon-identify-iff.md"}], "id": "af_e71a81a4952c7b6f3fb2dbcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonObservation.photon_identify_iff"}}]}

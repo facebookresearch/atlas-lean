@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/identity-normalization-and-unit-coherence/comparison.md"}], "id": "af_34f4a7446dbd99959218cae0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.NormalizedIdentityTriangles.comparison"}}]}

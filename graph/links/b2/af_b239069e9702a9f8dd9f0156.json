@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/laws-of-random-variables-and-identical-distribut/prefix-dependent-finite-horizon-probability-law/mass-cons.md"}], "id": "af_b239069e9702a9f8dd9f0156", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FinitePrefix.mass_cons"}}]}

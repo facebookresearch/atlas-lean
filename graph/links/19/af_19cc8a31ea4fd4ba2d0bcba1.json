@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/walk-succ-iff.md"}], "id": "af_19cc8a31ea4fd4ba2d0bcba1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.walk_succ_iff"}}]}

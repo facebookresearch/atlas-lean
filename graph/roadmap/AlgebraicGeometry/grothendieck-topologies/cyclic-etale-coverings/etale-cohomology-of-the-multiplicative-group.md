@@ -31,7 +31,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Multiplicative Sheaf](../../not-yet-classified/small-etale-torsion-coefficients/multiplicative-sheaf.md),
+- [Multiplicative Sheaf](../etale-cohomology/small-etale-torsion-coefficients/multiplicative-sheaf.md),
   for the sheaf $\mathbb{G}_m$ on the small étale site
 
 ## Sources

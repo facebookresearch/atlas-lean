@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/riesz-schauder-theory/is-closed-range-smul-one-sub.md"}], "id": "af_c26a098f24a76cfb76e511bb", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Operator.Compact.RieszSchauder.isClosed_range_smul_one_sub"}}]}
