@@ -25,7 +25,7 @@ when they end in the same configuration.
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 9, §9.4, Theorem 1 and breadth-first simulation, pp. 2–3,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source
-describes breadth-first computation-tree exploration. Defined here. -/
+describes breadth-first computation-tree exploration. -/
 def level {Q : Type*} (next : Q → List Q) (roots : List Q) : Nat → List Q
   | 0 => roots | n+1 => level next (roots.flatMap next) n
 
