@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.CentralBinomProductEquationSubOne
 public import MathlibExt.NumberTheory.CentralBinomProductEquationSubTwo
 public import MathlibExt.NumberTheory.CentralBinomProductInequality
 public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddNeCentralBinomMulChooseSubThree
+public import MathlibExt.NumberTheory.CentralBinomProductEquationCentralBinomAddNeOfLargeA
 
 /-!
 # Solvability of `C(2k, k) = C(2a, a) C(x + 2b, b)`
@@ -27,6 +28,9 @@ $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*, INTEGERS 26 (2026), Article A26
 (arXiv 2406.10404). Throughout, `k = a + b` is substituted, `C(2k, k)` is
 `Nat.centralBinom`, and the prime-factor lemmas quoted from Hanson, Shanta-Shorey and
 Nair-Shorey are stated for `∏_{i<m} (n + i) = n (n+1) ⋯ (n+m-1)`.
+
+Proved targets (`centralBinom_add_ne_of_large_a`) are re-exported via the module header
+above.
 -/
 
 namespace MetaMathlibExt
@@ -87,17 +91,6 @@ Shorey. -/
 public theorem_wanted exists_prime_dvd_prod_consecutive_gt_four_point_four_two (n m : ℕ)
     (hm : 3 < m) (hmn : 4 * m < n) (h150 : 150 ≤ n + m) :
     ∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 442 * m < 100 * p
-
-/-- **No large solutions of the central binomial product equation with a dominant central factor.**
-For natural numbers $a$, $b$, $x$ with $b \ge 1$, $x \ge 2$, $a + b \ge 150$ and
-$a \ge \frac{171}{121} x$, we have
-$\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{x+2b}{b}$.
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 12 (`integers-2026-A26-lem-12`). -/
-public theorem_wanted centralBinom_add_ne_of_large_a (x a b : ℕ) (hx : 2 ≤ x) (hb : 0 < b)
-    (hk : 150 ≤ a + b) (ha : 171 * x ≤ 121 * a) :
-    (a + b).centralBinom ≠ a.centralBinom * (x + 2 * b).choose b
 
 /-- **No large solutions of the central binomial product equation with shift at least two.**
 For natural numbers $a$, $b$, $x$ with $a \ge 1$, $b \ge 1$, $x \ge 2$ and $a + b \ge 150$, we have
