@@ -21,8 +21,8 @@ A leaf lists the outcomes of its single-bit query, once per sample. At a gate, f
 Cartesian product of the left and right sample spaces. True flags denote conjunction.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The text uses an AND/OR tree for query
+draft, Chapter 11, Definition 11.1, p. 211, Example 11.6, p. 212, and §11.3, Definition 11.15,
+p. 216, <https://theory.cs.princeton.edu/complexity/book.pdf>. The text uses an AND/OR tree for query
 complexity; this is a finite input model. -/
 inductive Expr where | leaf (samples : List Bool) | gate (conj : Bool) (l r : Expr)
 
@@ -31,8 +31,8 @@ For a conjunction only a pair of true outcomes passes; for a disjunction only a 
 false outcomes fails. List multiplicity at a leaf supplies integer weights.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This gives the input counts for
+draft, Chapter 11, Definition 11.1, p. 211, Example 11.6, p. 212, and §11.3, Definition 11.15,
+p. 216, <https://theory.cs.princeton.edu/complexity/book.pdf>. This gives the input counts for
 averaging the cost of a query tree. -/
 def counts : Expr → Nat × Nat
   | .leaf s => (s.count false,s.count true)
@@ -46,8 +46,8 @@ continuation outcome incur right cost: true for AND, false for OR. Costs count q
 summed over all input pairs, not just those pairs that reach the second child.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the short-circuit cost used for
+draft, Chapter 11, Definition 11.1, p. 211, Example 11.6, p. 212, and §11.3, Definition 11.15,
+p. 216, <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the short-circuit cost used for
 the product input distribution. -/
 def before (c : Bool) (l r : Nat × Nat) (x y : Nat) :=
   x*(r.1+r.2)+(if c then l.2 else l.1)*y
@@ -57,8 +57,8 @@ A leaf has cost the length of its sample list. At a gate, either child may go fi
 `before` applied to the two children's `counts` and costs, in the chosen order.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This defines the restricted class of
+draft, Chapter 11, Definition 11.1, p. 211, Example 11.6, p. 212, and §11.3, Definition 11.15,
+p. 216, <https://theory.cs.princeton.edu/complexity/book.pdf>. This defines the restricted class of
 evaluation strategies compared here. -/
 inductive Cost : Expr → Nat → Prop
   | leaf (s) : Cost (.leaf s) s.length
@@ -70,8 +70,8 @@ At each gate, take the smaller of the two `before` values, using the children's 
 as their costs. Nothing is divided by the number of inputs, so empty lists need no convention.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This recursive optimization is derived
+draft, Chapter 11, Definition 11.1, p. 211, Example 11.6, p. 212, and §11.3, Definition 11.15,
+p. 216, <https://theory.cs.princeton.edu/complexity/book.pdf>. This recursive optimization is derived
 here for the stated order policy. -/
 def best : Expr → Nat
   | .leaf s => s.length
@@ -86,8 +86,8 @@ with `Cost e z` has `best e ≤ z`. This does not optimize over general adaptive
 algorithms that might interleave the two subtrees.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The chapter defines the query-cost
+draft, Chapter 11, Definition 11.1, p. 211, Example 11.6, p. 212, and §11.3, Definition 11.15,
+p. 216, <https://theory.cs.princeton.edu/complexity/book.pdf>. The chapter defines the query-cost
 model. The product accounting and optimization here concern independent samples and fixed
 short-circuit orders. -/
 theorem optimal (e : Expr) (c : Bool) (L R : List (Bool × Nat)) :
