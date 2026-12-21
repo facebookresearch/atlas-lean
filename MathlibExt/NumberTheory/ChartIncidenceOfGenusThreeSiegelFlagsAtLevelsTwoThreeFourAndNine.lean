@@ -1091,10 +1091,11 @@ when its reduction is nonzero. In one chart a symmetric matrix has six free
 entries. Counting the same summand once per invertible projection gives the
 incidence counts without distinguishing bases of a summand.
 
-Source: Ana Caraiani,
-[Lecture notes on perfectoid Shimura varieties](https://swc-math.github.io/aws/2017/2017CaraianiNotes.pdf#page=44),
-§5.1, p. 44. The isotropic flag variety motivates the finite split model;
-the incidence numbers and the lift counts are derived here. -/
+Source: A. Caraiani,
+[*Lecture notes on perfectoid Shimura varieties*](https://swc-math.github.io/aws/2017/2017CaraianiNotes.pdf#page=44),
+expanded version of the 2017 Arizona Winter School lecture notes, §5.1, p. 44. The isotropic
+flag variety motivates the finite split model; the incidence numbers and the lift counts are
+derived here. -/
 public theorem
   chart_incidence_of_genus_three_siegel_flags_at_levels_two_three_four_and_nine
     (b : Fin 2) :
