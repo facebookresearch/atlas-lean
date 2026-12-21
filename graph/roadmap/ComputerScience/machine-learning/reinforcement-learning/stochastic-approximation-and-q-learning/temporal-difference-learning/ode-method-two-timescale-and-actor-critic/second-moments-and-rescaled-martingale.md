@@ -21,9 +21,9 @@ $$
 
 - [Borkar-Meyn hypotheses for synchronous stochastic approximation](borkar-meyn-hypotheses.md)
 - [Block rescaling of stochastic approximation](block-rescaling-of-stochastic-approximation.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Martingales indexed by a preordered set](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
-- [Natural filtration of a family of functions](../../../../../Probability/stochastic-processes/filtrations/filtration-natural.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Martingales indexed by a preordered set](../../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Natural filtration of a family of functions](../../../../../../Probability/stochastic-processes/filtrations/filtration-natural.md)
 
 ## Proof depends on
 

@@ -12,13 +12,13 @@ $$
 
 - [Borkar-Meyn hypotheses for synchronous stochastic approximation](borkar-meyn-hypotheses.md)
 - [Block rescaling of stochastic approximation](block-rescaling-of-stochastic-approximation.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Almost everywhere](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 
 - [Second moments and the rescaled noise martingale](second-moments-and-rescaled-martingale.md)
-- [Martingale almost-sure convergence theorem](../../../../../Probability/martingales/martingale-convergence-theorems/exists-ae-tendsto-of-pos-part-bdd-2.md) (coordinatewise).
+- [Martingale almost-sure convergence theorem](../../../../../../Probability/martingales/martingale-convergence-theorems/exists-ae-tendsto-of-pos-part-bdd-2.md) (coordinatewise).
 
 ## Expansion
 

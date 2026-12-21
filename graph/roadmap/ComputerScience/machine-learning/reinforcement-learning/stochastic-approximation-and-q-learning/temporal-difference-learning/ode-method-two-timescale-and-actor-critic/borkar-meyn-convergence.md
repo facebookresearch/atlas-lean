@@ -15,17 +15,17 @@ $$
 ## Depends on
 
 - [Borkar-Meyn hypotheses for synchronous stochastic approximation](borkar-meyn-hypotheses.md)
-- [Is Globally Asymptotically Stable](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-globally-asymptotically-stable.md)
-- [Forward solution of an autonomous ODE](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
-- [Is Stable](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md)
-- [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Is Globally Asymptotically Stable](../../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-globally-asymptotically-stable.md)
+- [Forward solution of an autonomous ODE](../../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
+- [Is Stable](../../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md)
+- [Almost everywhere](../../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 
 - [Borkar-Meyn stability with tapering steps](borkar-meyn-stability.md)
 - [Block rescaling of stochastic approximation](block-rescaling-of-stochastic-approximation.md)
 - [Almost sure tracking of the rescaled ODE](tracking-of-the-rescaled-ode.md), for the limit (2.1) of the unscaled interpolation.
-- [Continuous dependence on initial data](../../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-solutions-of-locally-lipsc.md), for a time $T$ that serves every initial point of a bounded set in step (ii) of the proof.
+- [Continuous dependence on initial data](../../../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-solutions-of-locally-lipsc.md), for a time $T$ that serves every initial point of a bounded set in step (ii) of the proof.
 
 ## Sources
 
