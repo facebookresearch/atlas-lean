@@ -20,10 +20,12 @@ namespace MathlibExt.GameTheory.PathDividendCore
 open Finset
 
 /-- **Allocation total in a coalition on a path.** Vertices are $0,\ldots,n$, with edge $i$
-joining $i$ and $i+1$. Edge $i$ contributes its dividend $w_i$ only when both endpoints
-participate. The coalition is represented by its Boolean membership test. A formal split
-$t_i$ sends $t_i$ left and $w_i-t_i$ right; this definition allows either formal share to be
-negative until the core test enforces its sign. It gives the total paid to the coalition.
+joining $i$ and $i+1$. The coalition is represented by its Boolean membership test. A formal
+split $t_i$ sends $t_i$ left and $w_i-t_i$ right; this definition allows either formal share
+to be negative until the core test enforces its sign. The total paid to the coalition counts
+$t_i$ when the left endpoint $i$ is a member and, independently, $w_i-t_i$ when the right
+endpoint $i+1$ is a member. (The coalition's worth, by contrast, gets $w_i$ from edge $i$
+only when both endpoints are members.)
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §12.2, p. 205, defines coalition stability and
@@ -32,11 +34,11 @@ def paid (n : ℕ) (w t : ℕ → ℝ) (m : ℕ → Bool) := ∑ i ∈ range n,
   ((if m i then t i else 0) + (if m (i + 1) then w i - t i else 0))
 
 /-- **All path coalitions are stable exactly for nonnegative endpoint shares.** Suppose edge
-$i<n$ pays $w_i$ only if both its endpoints belong to the coalition. For any formal split
-the grand coalition receives all edge dividends. Every coalition receives at least its worth
-exactly when $0≤t_i≤w_i$ for every edge. Necessity already follows from testing the prefix
-ending at each $i$ and its complement: their slacks are $t_i$ and $w_i-t_i$. This includes
-zero dividends and the path without any edges.
+$i<n$ adds $w_i$ to a coalition's worth when both its endpoints are members and zero
+otherwise. For any formal split the grand coalition is paid all edge dividends. Every
+coalition is paid at least its worth exactly when $0≤t_i≤w_i$ for every edge. Necessity
+already follows from testing the prefix ending at each $i$ and its complement: their slacks
+are $t_i$ and $w_i-t_i$. This includes zero dividends and the path without any edges.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §12.2, p. 205, and Example 12.3.1, p. 206,
