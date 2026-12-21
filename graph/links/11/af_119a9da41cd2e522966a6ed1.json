@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/diagnostic-plots-and-inhibition/is-mixed.md"}], "id": "af_119a9da41cd2e522966a6ed1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LinearMixedInhibitionWanted.IsMixed"}}]}

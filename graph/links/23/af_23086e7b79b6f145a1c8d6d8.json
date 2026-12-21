@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits/evaluate-context-circuit.md"}], "id": "af_23086e7b79b6f145a1c8d6d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.StraightLineProgram.evaluate_contextCircuit"}}]}

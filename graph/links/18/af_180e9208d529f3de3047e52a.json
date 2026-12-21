@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/transport-of-affine-weierstrass-points/map-point-bijective.md"}], "id": "af_180e9208d529f3de3047e52a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.mapPoint_bijective"}}]}

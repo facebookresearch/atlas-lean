@@ -6,11 +6,13 @@ Nfer is a rule language for runtime verification that builds named intervals fro
 
 **Theorem (Kauffman, Larsen and Zimmermann).** The satisfiability problem for data-free nfer is undecidable.
 
-The same work shows that satisfiability is decidable for cycle-free specifications (Theorem 3 of arXiv:2407.03155v4) and in polynomial time for specifications with inclusive rules only (Theorem 2); the extended journal version, accepted for the special issue of the International Journal on Software Tools for Technology Transfer dedicated to RV 2024, adds a NEXPTIME lower bound for the cycle-free case (Theorem 4 in Section 3.3 of arXiv:2407.03155v4).
-
 ## Proof sketch
 
 The proof reduces nonemptiness of the intersection of two context-free languages. Exclusive rules first discard events whose timestamps are shared with differently named events and then cut the trace into minimal contiguous intervals labeled by their starting events, so that the remaining intervals spell a word in order. For grammars in Chomsky normal form, recursive inclusive rules then label an interval by each nonterminal that derives the corresponding factor of that word, and a final rule produces a target interval when the start symbols of two grammars $G_1$ and $G_2$ label the same interval. So the specification is satisfiable exactly when $L(G_1) \cap L(G_2)$ is nonempty.
+
+## Remarks
+
+The source's claims beyond the statement above. Quoted from Kauffman, Larsen and Zimmermann, arXiv:2407.03155v4, CC BY 4.0: Theorem 2 (Section 3.2), "The data-free, inclusive nfer satisfiability problem is in PTime."; Theorem 3 (Section 3.3), "The cycle-free data-free nfer satisfiability problem is decidable."; Theorem 4 (Section 3.3), "The cycle-free data-free nfer satisfiability problem is NExpTime-hard." The lower bound is from the extended preprint, not the RV 2024 paper.
 
 ## Depends on
 
@@ -20,8 +22,9 @@ The proof reduces nonemptiness of the intersection of two context-free languages
 
 - [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
 - [The Post correspondence problem is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Chomsky normal form theorem](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/exists-chomsky-normal-form.md)
+- [Chomsky normal form theorem](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/exists-chomsky-normal-form.md)
 
 ## Sources
 
-- Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4.
+- Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191, <https://doi.org/10.1007/978-3-031-74234-7_11>: syntax and semantics, and Theorems 1–3.
+- The same authors, *The Complexity of Data-Free Nfer*, extended preprint, [arXiv:2407.03155v4](https://arxiv.org/abs/2407.03155v4) (CC BY 4.0): Theorem 2 (§3.2) and Theorems 3–4 (§3.3).

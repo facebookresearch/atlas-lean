@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/mean-and-asymptotic-normality-of-tajima-s-d/tajima-variance-pos.md"}], "id": "af_76029515ea8b102fca25f280", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.tajimaVariance_pos"}}]}

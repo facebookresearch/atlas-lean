@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/difference-equations-in-sequences/equivariant-ext.md"}], "id": "af_5e7b2be03ebf73338bde55af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidSequences.equivariant_ext"}}]}

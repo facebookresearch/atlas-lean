@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/metric-on-the-orbit-space-of-an-isometric-action/is-open-iff-inf-dist.md"}], "id": "af_6b6f1443facab17c5d17bea0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.orbitRel.Quotient.isOpen_iff_infDist"}}]}

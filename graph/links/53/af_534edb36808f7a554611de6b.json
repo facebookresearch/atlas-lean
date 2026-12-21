@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/conformal-invariance-of-percolation/cardy-integral.md"}], "id": "af_534edb36808f7a554611de6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CardyConformalCrossingWanted.cardyIntegral"}}]}

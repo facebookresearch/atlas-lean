@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/coalescing-walks-and-voter-chains/initial-walk.md"}], "id": "af_9119235c5889c0b85204658f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.Degrees.initialWalk"}}]}

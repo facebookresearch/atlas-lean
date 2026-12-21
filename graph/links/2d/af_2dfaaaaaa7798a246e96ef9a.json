@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/await-erase-iff.md"}], "id": "af_2dfaaaaaa7798a246e96ef9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.OwickiGries.Program.await_erase_iff"}}]}

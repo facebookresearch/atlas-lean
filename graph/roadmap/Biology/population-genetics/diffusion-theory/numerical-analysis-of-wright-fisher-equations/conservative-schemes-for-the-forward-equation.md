@@ -8,7 +8,7 @@ Fix the scheme and the treatment of the endpoints and of mutation influx, then s
 
 Prerequisites:
 
-- [Wright's stationary density solves the zero-flux equation](../wright-fisher-diffusion/deriv-flux-wright-density.md)
+- [Wright's stationary density solves the zero-flux equation](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/deriv-flux-wright-density.md)
 
 ## Sources
 

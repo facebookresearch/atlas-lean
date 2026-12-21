@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/coface-precomposition/alternating-functor-comm.md"}], "id": "af_ec539a5aef61b949061ca43f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CosimplicialCup.alternatingFunctor_comm"}}]}

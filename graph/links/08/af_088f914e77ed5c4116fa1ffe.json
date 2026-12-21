@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/hyperharmonic-euler-sums/generalized-hyperharmonic-half-eq.md"}], "id": "af_088f914e77ed5c4116fa1ffe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.generalizedHyperharmonic_half_eq"}}]}

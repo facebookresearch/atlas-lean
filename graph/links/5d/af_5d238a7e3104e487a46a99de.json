@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/identifiability-of-causal-quantities/exists-eq-comp.md"}], "id": "af_5d238a7e3104e487a46a99de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.IdentifiedOn.exists_eq_comp"}}]}

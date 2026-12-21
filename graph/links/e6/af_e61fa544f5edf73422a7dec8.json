@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/nonempty-iff.md"}], "id": "af_e61fa544f5edf73422a7dec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StableSemialgebraicIsomorphism.IsStablyIsomorphic.nonempty_iff"}}]}
