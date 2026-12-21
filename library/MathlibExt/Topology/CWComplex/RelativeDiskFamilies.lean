@@ -111,7 +111,7 @@ of $D^r\times D^j$ extends to the product is equivalent to the property that eve
 from the boundary of a single $(r+j)$-disk extends across that disk.
 
 Source: Derived here from the disk extension test in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition (not read; unverified),
 §4.1, pp. 346, 348. -/
 public theorem rectangle_iff (r j : ℕ) (Y : TopCat.{u}) :
     (∀ (l : C(diskBoundary.{u} r × disk.{u} j, Y)) (s : C(disk.{u} r × diskBoundary.{u} j, Y)),
@@ -178,7 +178,7 @@ for every occurring relative cell dimension $j$. A zero-dimensional disk filling
 chooses a target point. No bound on the number of cells is needed.
 
 Source: Derived here from the cellwise extension lemma of A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition (not read; unverified),
 §4.1, Lemma 4.7, p. 348. -/
 public theorem extend {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCWComplex inc) (r : ℕ)
     (l : C(diskBoundary.{u} r × X, Y)) (s : C(disk.{u} r × A, Y))
