@@ -72,7 +72,7 @@ theorem exists_nine_term_arithmetic_progression_binary_quadratic
   refine ⟨a * u, a * d, mul_ne_zero ha hd, ?_⟩
   intro i hi
   obtain ⟨x, y, hxy⟩ : ∃ x y : ℤ, u + i * d = x ^ 2 + q * y ^ 2 := by
-    simpa [u, d] using exists_representation_nine_term_diagonal_quadratic 1 q g 1 hdiag i hi
+    simpa [u, d] using exists_representation_nine_term_diagonal_quadratic 1 q g 1 i hi
   -- The integral substitution scales the diagonal values by `a`.
   refine ⟨x - b * y, 2 * a * y, ?_⟩
   calc
