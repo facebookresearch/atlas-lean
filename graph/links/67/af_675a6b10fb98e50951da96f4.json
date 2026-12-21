@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/three-gap-theorem/fract-int-cast-mul-pos-of-irrational.md"}], "id": "af_675a6b10fb98e50951da96f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.fract_intCast_mul_pos_of_irrational"}}]}

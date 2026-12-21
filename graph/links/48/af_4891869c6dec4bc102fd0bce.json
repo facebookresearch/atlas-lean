@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/josephus-problem/is-low-extremal-iff-le.md"}], "id": "af_4891869c6dec4bc102fd0bce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.JosephusWanted.isLowExtremal_iff_le"}}]}

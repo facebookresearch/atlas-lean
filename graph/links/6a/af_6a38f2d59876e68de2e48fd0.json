@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/modules-over-product-rings/prod-embedding-fst.md"}], "id": "af_6a38f2d59876e68de2e48fd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.prodEmbeddingFst"}}]}

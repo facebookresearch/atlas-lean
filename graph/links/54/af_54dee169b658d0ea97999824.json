@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/const-command-admissible-iff.md"}], "id": "af_54dee169b658d0ea97999824", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.AttitudePorts.constCommand_admissible_iff"}}]}

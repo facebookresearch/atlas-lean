@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/matrix-of-qft-qft-gates.md"}], "id": "af_7c1613a347eadb111379bae0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.UnitaryCircuit.matrix_ofQFT_qftGates"}}]}

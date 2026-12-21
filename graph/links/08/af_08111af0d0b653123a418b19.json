@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/has-prefix-free-queries.md"}], "id": "af_08111af0d0b653123a418b19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PrefixFreePRFEncoding.HasPrefixFreeQueries"}}]}

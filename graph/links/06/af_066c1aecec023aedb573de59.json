@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/multiplier-recovery/fst-apply-to-bounded-continuous-function.md"}], "id": "af_066c1aecec023aedb573de59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.fst_apply_toBoundedContinuousFunction"}}]}

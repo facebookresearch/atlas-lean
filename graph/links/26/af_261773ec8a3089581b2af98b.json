@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/is-distribution-empirical.md"}], "id": "af_261773ec8a3089581b2af98b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.isDistribution_empirical"}}]}

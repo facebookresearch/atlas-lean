@@ -28,13 +28,13 @@ Decompose the modern unicorn-arc proof (Hensel–Przytycki–Webb, 2015) and the
 ## Depends on
 
 - [Harvey's curve complex of a surface](curve-complex-of-a-surface.md)
-- [Nielsen–Thurston classification of surface homeomorphisms](nielsen-thurston-classification.md)
+- [Nielsen–Thurston classification of surface homeomorphisms](classification-of-mapping-classes.md)
 - [Gromov $\delta$-hyperbolic space](../../../Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)
 
 ## Proof depends on
 
 - [Harvey's curve complex of a surface](curve-complex-of-a-surface.md)
-- [Nielsen–Thurston classification of surface homeomorphisms](nielsen-thurston-classification.md)
+- [Nielsen–Thurston classification of surface homeomorphisms](classification-of-mapping-classes.md)
 - [Mapping class group of an orientable surface](mapping-class-group-of-a-surface.md)
 
 ## Sources

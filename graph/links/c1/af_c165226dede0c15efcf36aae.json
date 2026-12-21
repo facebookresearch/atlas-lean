@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/hamiltonian.md"}], "id": "af_c165226dede0c15efcf36aae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.hamiltonian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/subobjects-and-subfunctors/preimage-pullback/preimage-i-sup.md"}], "id": "af_c3bd5e56544d77bfc8970eb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.preimage_iSup"}}]}

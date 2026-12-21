@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/deligne-symbol-models/symbol-sources.md"}], "id": "af_35aaa99ec9ae30b76251c0d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneSymbolModels.SymbolSources"}}]}

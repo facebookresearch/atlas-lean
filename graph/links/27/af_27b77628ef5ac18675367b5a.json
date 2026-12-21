@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/blelloch-list-t-work-eq.md"}], "id": "af_27b77628ef5ac18675367b5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.blellochListT_work_eq"}}]}

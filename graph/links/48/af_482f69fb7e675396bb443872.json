@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/reusable-unary-count-to-canonical-binary-nat-con/emit-label.md"}], "id": "af_482f69fb7e675396bb443872", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.UnaryNat.emitLabel"}}]}

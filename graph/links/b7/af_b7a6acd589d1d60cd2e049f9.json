@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/run-is-chain.md"}], "id": "af_b7a6acd589d1d60cd2e049f9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.run_isChain"}}]}

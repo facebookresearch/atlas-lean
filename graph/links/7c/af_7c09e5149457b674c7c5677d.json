@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/deadlock-and-circular-wait/ordered.md"}], "id": "af_7c09e5149457b674c7c5677d", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Deadlock.AllocState.Ordered"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/pcp-characterization-of-a-string-constraint-fami/pcp-iff-string-sat.md"}], "id": "af_881f44cd809577d84fc45bee", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.pcp_iff_stringSat"}}]}

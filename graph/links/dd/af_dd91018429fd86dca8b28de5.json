@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/trajectory-generation-and-time-scaling/rest-to-rest.md"}], "id": "af_dd91018429fd86dca8b28de5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubicTimeScaling.RestToRest"}}]}

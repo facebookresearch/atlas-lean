@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/digits-of-multiples-powers-and-concatenations/oeis-a70823/num-digits-base10.md"}], "id": "af_8cf27a58bf210b651a6ffe05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA70823Wanted.numDigitsBase10"}}]}

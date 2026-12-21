@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/adaptive-therapy-and-tumour-control/colon-cancer-fokker-planck-variation/dose-drift.md"}], "id": "af_644c640f57fa4b47b82b5b48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ColonCancerFokkerPlanck.doseDrift"}}]}

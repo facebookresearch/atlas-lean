@@ -2,7 +2,7 @@
 
 In abstract interpretation, backward completeness requires $\rho \circ f \circ \rho = \rho \circ f$ while forward completeness requires $f(\rho(C)) \subseteq \rho(C)$, and both admit unique coarsest complete domain refinements (forward for any $f$; backward for completely additive $f$).
 
-Let $(C, \sqsubseteq)$ be a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md), let $f : C \to C$ be a concrete semantic transformer, and identify abstract domains of $C$ (up to isomorphism of [Galois insertions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md) $(\alpha, \gamma)$) with upper closure operators $\rho = \gamma \circ \alpha \in \operatorname{uco}(C)$, ordered pointwise ($\rho_1 \sqsubseteq \rho_2 \iff \rho_2(C) \subseteq \rho_1(C)$, so smaller operators are more precise). Equivalently, each $\rho \in \operatorname{uco}(C)$ is determined by its image $\rho(C)$, a Moore family (subset of $C$ closed under arbitrary meets in $C$).
+Let $(C, \sqsubseteq)$ be a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md), let $f : C \to C$ be a concrete semantic transformer, and identify abstract domains of $C$ (up to isomorphism of [Galois insertions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md) $(\alpha, \gamma)$) with upper closure operators $\rho = \gamma \circ \alpha \in \operatorname{uco}(C)$, ordered pointwise ($\rho_1 \sqsubseteq \rho_2 \iff \rho_2(C) \subseteq \rho_1(C)$, so smaller operators are more precise). Equivalently, each $\rho \in \operatorname{uco}(C)$ is determined by its image $\rho(C)$, a Moore family (subset of $C$ closed under arbitrary meets in $C$).
 
 1. **Backward versus forward completeness.** For monotone $f : C \to C$, $\rho$ is *backward complete* (standard completeness) for $f$ if $\rho \circ f \circ \rho = \rho \circ f$ (equivalently $\alpha \circ f = (\alpha \circ f \circ \gamma) \circ \alpha$), and *forward complete* for $f$ if $\rho \circ f \circ \rho = f \circ \rho$ (equivalently $f(\rho(C)) \subseteq \rho(C)$, or $f \circ \gamma = \gamma \circ (\alpha \circ f \circ \gamma)$). Backward and forward completeness are incomparable in general.
 2. **Forward-complete shell.** For any map $f : C \to C$ (no additivity or monotonicity hypothesis required), the family of Moore families containing $\rho(C)$ and closed under $f$ is closed under arbitrary set intersections. Taking the intersection yields a unique coarsest (greatest in $\operatorname{uco}(C)$) forward-complete refinement $\mathcal{S}_F^f(\rho) \sqsubseteq \rho$, obtained by closing $\rho(C)$ under $f$ and arbitrary meets in $C$.
@@ -12,7 +12,7 @@ Let $(C, \sqsubseteq)$ be a [complete lattice](../../../../Order/lattices-boolea
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Sound, optimal and complete abstractions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md)
 
 ## Proof depends on

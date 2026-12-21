@@ -16,9 +16,9 @@ with interaction kernel $\psi = c\,\phi$, where $k \star \bar p_t(x) = \int_0^1 
 
 **Proposition (no density stationary states).** Suppose the growth rates have the forms
 
-$$g^P(R) = \frac{\alpha_PR}{\beta_P + \gamma_PR} - (d_P + \delta_PR), \qquad g^A(R) = \frac{\alpha_AR}{\beta_A + \gamma_AR} - d_A,$$
+$$g^P(R) = \frac{\alpha_PR}{\beta_P + \gamma_PR} - (d_P + \delta_PR), \qquad g^A(R) = \frac{\alpha_AR}{\beta_A + \gamma_AR} - d_A.$$
 
-with all parameters positive (the plant pays a cost for interacting), suppose $k$ and $h$ are constant, and suppose $\psi(x_0, \cdot)$ and $\psi(\cdot, y_0)$ are continuous and increasing for every $x_0, y_0$. Then the continuum system has no non-null stationary state with densities with respect to Lebesgue measure. Every non-null stationary state is a pair of atomic measures $\bar P^\infty = \bar p_1\delta_{\bar x_1} + \bar p_2\delta_{\bar x_2}$, $\bar A^\infty = \bar a_0\delta_{\bar y_0}$ with $\bar p_1, \bar a_0 > 0$, $\bar p_2 \ge 0$, satisfying
+Take all parameters positive (the plant pays a cost for interacting) and let $k$ and $h$ be nonnegative constants. Assume $\psi\ge0$ on $[0,1]^2$ and that $\psi(x_0,\cdot)$ and $\psi(\cdot,y_0)$ are continuous and strictly increasing for every $x_0,y_0\in[0,1]$. Then the continuum system has no non-null stationary state with densities with respect to Lebesgue measure. Every non-null stationary state is a pair of atomic measures $\bar P^\infty = \bar p_1\delta_{\bar x_1} + \bar p_2\delta_{\bar x_2}$, $\bar A^\infty = \bar a_0\delta_{\bar y_0}$ with $\bar p_1, \bar a_0 > 0$, $\bar p_2 \ge 0$, satisfying
 
 $$g^P(\bar a_0\psi(\bar x_1, \bar y_0)) = g^P(\bar a_0\psi(\bar x_2, \bar y_0)) = k(\bar p_1 + \bar p_2), \qquad g^A\big(\bar p_1\psi(\bar x_1,\bar y_0) + \bar p_2\psi(\bar x_2, \bar y_0)\big) = h\bar a_0.$$
 
@@ -28,4 +28,4 @@ Step 1 is a standard law of large numbers for density-dependent jump processes d
 
 ## Sources
 
-- Sylvain Billiard, Hélène Leman, Thomas Rey and Viet Chi Tran, "Continuous limits of large plant-pollinator random networks and some applications", *MathematicS In Action* 14 (2026), 23–54, <https://doi.org/10.5802/msia.42>. Preprint version: arXiv:2201.05219 (2022), Assumption 1.5, Propositions 2.1, 2.3, 3.2 and 4.5, Lemma 4.4, <https://doi.org/10.48550/arXiv.2201.05219>.
+- Sylvain Billiard, Hélène Leman, Thomas Rey and Viet Chi Tran, "Continuous limits of large plant-pollinator random networks and some applications", *MathematicS In Action* 14 (2026), 23–54, <https://doi.org/10.5802/msia.42>, Proposition 4.4, pp. 39–41. Preprint version: [arXiv:2201.05219v3](https://arxiv.org/abs/2201.05219v3), Assumption 1.5, Propositions 2.1, 2.3, 3.2 and 4.5, Lemma 4.4, <https://doi.org/10.48550/arXiv.2201.05219>.

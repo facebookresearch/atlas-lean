@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/primitive-non-deficient-numbers/abundancy-index-prime-pow-succ.md"}], "id": "af_0466cab1cd487c2ff6cc04dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.abundancyIndex_prime_pow_succ"}}]}

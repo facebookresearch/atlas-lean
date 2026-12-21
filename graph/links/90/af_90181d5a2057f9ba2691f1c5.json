@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/temporary-merge-storage-representation-invariant/cells-size-eq.md"}], "id": "af_90181d5a2057f9ba2691f1c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.TempStorageInv.cells_size_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/hoeffding-s-inequality/sum-abs-sub-eq-two-mul-sum-filter.md"}], "id": "af_19dd94590541deb77f8ee0df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.EmpiricalL1Deviation.sum_abs_sub_eq_two_mul_sum_filter"}}]}

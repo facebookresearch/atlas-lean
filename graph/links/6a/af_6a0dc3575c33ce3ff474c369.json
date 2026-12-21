@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/monotone-chain-convex-hull-algorithm/upper-hull-get-last.md"}], "id": "af_6a0dc3575c33ce3ff474c369", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.upperHull_getLast?"}}]}

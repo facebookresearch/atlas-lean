@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/weighted-edmonds-matrix-of-edge.md"}], "id": "af_da4344eb655e9f9a7075f7a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.weightedEdmondsMatrix_of_edge"}}]}

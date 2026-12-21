@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/hall-type-theorems/exists-injective-sigma-of-sum-le-card-bi.md"}], "id": "af_b7fbc8fa11c01300f76e0794", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.exists_injective_sigma_of_sum_le_card_biUnion"}}]}

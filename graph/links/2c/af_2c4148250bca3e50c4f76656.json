@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/weighted-edmonds-matrix-prod-matching.md"}], "id": "af_2c4148250bca3e50c4f76656", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.weightedEdmondsMatrix_prod_matching"}}]}

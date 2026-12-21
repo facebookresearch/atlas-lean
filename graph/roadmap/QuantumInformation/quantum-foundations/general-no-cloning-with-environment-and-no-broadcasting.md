@@ -7,19 +7,9 @@ every quantum channel arises this way.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **No-broadcasting.** The pair $\{\rho_0, \rho_1\}$ can be broadcast, that is, some such evolution
-   yields a state of $AB$ whose two marginals both equal $\rho_s$ when the input is $\rho_s$ for
-   $s = 0, 1$, if and only if $\rho_0 \rho_1 = \rho_1 \rho_0$.
-2. **Mixed-state no-cloning.** The pair can be cloned, that is, mapped to $\rho_s \otimes \rho_s$, if
-   and only if $\rho_0 = \rho_1$ or $\rho_0 \rho_1 = 0$. In particular two pure states with
-   $0 < \lvert \langle \psi_0, \psi_1 \rangle \rvert < 1$ can be neither cloned nor broadcast by any
-   channel, with any environment.
-3. The equivalence between the unitary-with-environment model and arbitrary channels (Stinespring
-   dilation), stated as its own page.
-
-The pure-state unitary case of item 2 for two states is a separate page (see Related topics); it is a special case, not a proof input for mixed states.
+1. **No-broadcasting.** Commuting states can be broadcast, and any broadcasting channel preserves fidelity. The converse must connect this preservation to commutativity: for invertible inputs, construct an optimal projective measurement, apply the measurement equality criterion to its lifts to the two output factors, and derive commutativity from the resulting operator identities. The converse must also cover pairs in which either input is singular.
+2. **Mixed-state no-cloning.** The cloning criterion rules out cloning pure states represented by unit vectors with $0<\lvert\langle\psi_0,\psi_1\rangle\rvert<1$. To rule out broadcasting these states, one can show that a bipartite state with both marginals equal to a given pure state must be the product of those marginals, or apply the general broadcasting converse. The separate two-state unitary result is a special case, not a proof input.
+3. **Unitary dilation.** Establish the finite-dimensional equivalence between a channel from one input system to two copies of its space and a realization that adjoins a fixed blank state and a fixed environment state, applies a fixed unitary, and traces out the environment.
 
 ## Depends on
 
@@ -28,7 +18,12 @@ The pure-state unitary case of item 2 for two states is a separate page (see Rel
 
 ## Proof depends on
 
+
 - [Monotonicity of fidelity under channels](../quantum-operations/monotonicity-of-fidelity-under-channels.md)
+- [Commuting density operators can be broadcast](commuting-states-can-be-broadcast.md)
+- [Equality in the measurement bound for fidelity](measurement-fidelity-equality.md)
+- [Broadcasting preserves fidelity](broadcasting-preserves-fidelity.md)
+- [Cloning criterion for two density operators](mixed-state-cloning-criterion.md)
 
 ## Related topics
 

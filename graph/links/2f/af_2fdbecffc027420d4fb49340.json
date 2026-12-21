@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/mean-payoff-inf-shift.md"}], "id": "af_2fdbecffc027420d4fb49340", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.meanPayoffInf_shift"}}]}

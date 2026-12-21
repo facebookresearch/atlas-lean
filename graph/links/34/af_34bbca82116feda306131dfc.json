@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/b-nat-trans-comp-whisker-a-nat-trans.md"}], "id": "af_34bbca82116feda306131dfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.bNatTrans_comp_whisker_aNatTrans"}}]}

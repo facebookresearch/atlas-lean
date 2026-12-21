@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/affine-and-projective-geometry/projective-line/one-point-compactification/continuous-equiv-projectivization.md"}], "id": "af_f7284647bf69a67bb92ea8ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OnePoint.continuous_equivProjectivization"}}]}

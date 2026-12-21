@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/symmetric-exponential-time-circuit-lower-bounds/soft-bound.md"}], "id": "af_92f1f659fa698216aab076ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GGMTreeEvaluationWanted.softBound"}}]}

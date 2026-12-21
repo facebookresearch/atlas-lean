@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/new-atom-snd-rhs.md"}], "id": "af_7ce65a9b5db12a9999f728a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.INDChase.newAtom_snd_rhs"}}]}

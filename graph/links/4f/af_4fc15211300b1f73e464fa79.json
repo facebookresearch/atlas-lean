@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/union-eq-self-of-equivalent.md"}], "id": "af_4fc15211300b1f73e464fa79", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnionFind.union_eq_self_of_equivalent"}}]}

@@ -21,4 +21,4 @@ The source's proof (Appendix C.3, Lemma 18, p. 300) extends the zero functional 
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.3, Lemma 18 and its proof (p. 300).
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.3, Lemma 18 and its proof (p. 300). (not read; unverified)

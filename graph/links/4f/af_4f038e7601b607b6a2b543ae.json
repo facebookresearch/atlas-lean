@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/the-coaugmented-cosimplicial-coresolution-of-a-m/coresolution-obj-iso.md"}], "id": "af_4f038e7601b607b6a2b543ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.coresolutionObjIso"}}]}

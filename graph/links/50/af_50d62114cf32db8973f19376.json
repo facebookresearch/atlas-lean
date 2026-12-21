@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/stagnation-energy-not-isentropic.md"}], "id": "af_50d62114cf32db8973f19376", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.stagnation_energy_not_isentropic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/representability-of-matroids/is-multilinear-over-iff-exists-c-arrange.md"}], "id": "af_30fcd49355ecff1446a5a0e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.isMultilinearOver_iff_exists_cArrangement"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-polynomials/sums-of-powers-of-gibonacci-polynomials/aeval-one-fib-poly.md"}], "id": "af_2baa6dad2fa108e71475d899", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.aeval_one_fibPoly"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/ambiguity-problem-for-context-free-grammars/many-one-reducible-pcp-is-ambiguous.md"}], "id": "af_6a22c45776637650258084b6", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.manyOneReducible_pcp_isAmbiguous"}}]}

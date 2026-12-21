@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/summable-of-prime-power-bound.md"}], "id": "af_df107218ee54cc2843dd227e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.summable_of_prime_power_bound"}}]}

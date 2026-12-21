@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/structural-and-system-reliability/system-lifetime/mem-parallel-event.md"}], "id": "af_0de742cfbce65b7c7924a182", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.mem_parallelEvent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/eq-sum-smul-vec-mul-vec-of-mul-vec-eq.md"}], "id": "af_60420153dbe7c7b6a2f44fc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.eq_sum_smul_vecMulVec_of_mulVec_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/accepts-b-iff.md"}], "id": "af_81c95499ce812617150d4f78", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.acceptsB_iff"}}]}
