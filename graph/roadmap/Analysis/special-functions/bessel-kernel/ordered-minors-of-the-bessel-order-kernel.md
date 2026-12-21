@@ -21,7 +21,7 @@ The two lists need not coincide. In particular, for every $v\in\mathbb R$ and $h
 ## Proof depends on
 
 - [Integrability of the Bessel integrand](integrable-on-exp-neg-mul-add-inv-mul-cp.md)
-- [Rolle's theorem](../../real-functions/differential-calculus/rolle-theorem.md)
+- [Rolle's theorem](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md)
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Related topics
