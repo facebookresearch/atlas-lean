@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
@@ -25,8 +26,9 @@ namespace MathlibExt.Probability.ParityConditionedPeakTransfer
 /-- **Zero-atom score on a three-coordinate slice of an even-parity source.**
 Freeze the other independent error bits, whose parity mean is $k$. For three
 remaining probabilities $a,b,c$, divide their all-zero probability by one
-plus the full parity mean. This is proportional to the zero atom conditional
-on even parity: the omitted factor is twice the frozen all-zero probability.
+plus the full parity mean. By `conditional_zero_atom`, this is proportional to
+the zero atom conditional on even parity: the omitted factor is twice the
+frozen all-zero probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, Definition 6.9, p. 173. Vadhan uses atom probabilities to define min-entropy. Here parity
@@ -34,6 +36,46 @@ conditioning changes the largest-atom design problem even when the sum of error 
 fixed. -/
 noncomputable def score (k a b c : ℝ) :=
   (1-a)*(1-b)*(1-c)/(1+k*(1-2*a)*(1-2*b)*(1-2*c))
+
+/-- **Conditioned on even parity, the zero atom is twice the frozen zero mass times `score`.**
+Three bits are independent, equal to one with probabilities $a,b,c$, and independent of a
+finite family of frozen outcomes $i$ with masses $q_i$ summing to one and parities
+$\pi(i)$, whose parity mean is $k=\sum_i q_i(-1)^{\pi(i)}$. The even-parity mass of the
+joint law is $(1+k(1-2a)(1-2b)(1-2c))/2$. If the frozen outcome $i_0$ has even parity, the
+mass of the event "the three bits are zero, the frozen outcome is $i_0$ and the total parity
+is even", divided by the even-parity mass, equals $2q_{i_0}\,\mathrm{score}(k,a,b,c)$. -/
+theorem conditional_zero_atom {R : Type*} [Fintype R] [DecidableEq R] (q : R → ℝ)
+    (par : R → Bool) (i₀ : R) (hq : ∑ i, q i = 1) (h₀ : par i₀ = false) (k a b c : ℝ)
+    (hk : k = ∑ i, q i * (if par i then -1 else 1)) :
+    let m : ℝ → Bool → ℝ := fun p x ↦ if x then p else 1 - p
+    let joint : Bool × Bool × Bool → R → ℝ := fun x i ↦ m a x.1 * m b x.2.1 * m c x.2.2 * q i
+    let even : Bool × Bool × Bool → R → Bool := fun x i ↦
+      !(xor (xor x.1 (xor x.2.1 x.2.2)) (par i))
+    let evenMass := ∑ x, ∑ i, if even x i then joint x i else 0
+    let zeroMass := ∑ x, ∑ i,
+      if x = (false, false, false) ∧ i = i₀ ∧ even x i = true then joint x i else 0
+    evenMass = (1 + k * (1 - 2 * a) * (1 - 2 * b) * (1 - 2 * c))/2 ∧
+      zeroMass / evenMass = 2 * q i₀ * score k a b c := by
+  intro m joint even evenMass zeroMass
+  have hE : evenMass = (1 + k * (1 - 2 * a) * (1 - 2 * b) * (1 - 2 * c))/2 := by
+    have inner (i : R) : (∑ x : Bool × Bool × Bool, if even x i then joint x i else 0) =
+        q i / 2 +
+          q i * (if par i then -1 else 1) * ((1 - 2 * a) * (1 - 2 * b) * (1 - 2 * c) / 2) := by
+      simp only [even, joint, m, Fintype.sum_prod_type, Fintype.sum_bool]
+      cases par i <;> simp <;> ring
+    simp only [evenMass]
+    rw [Finset.sum_comm, Finset.sum_congr rfl (fun i _ ↦ inner i), Finset.sum_add_distrib,
+      ← Finset.sum_div, hq, ← Finset.sum_mul, ← hk]
+    ring
+  have hZ : zeroMass = (1 - a) * (1 - b) * (1 - c) * q i₀ := by
+    simp only [zeroMass, Fintype.sum_prod_type, Fintype.sum_bool, Prod.mk.injEq,
+      Bool.true_eq_false, false_and, and_false, ↓reduceIte, Finset.sum_const_zero,
+      zero_add, true_and]
+    rw [Finset.sum_eq_single i₀ (fun i _ hi ↦ by simp [hi]) (by simp)]
+    simp [h₀, even, joint, m]
+  refine ⟨hE, ?_⟩
+  rw [hZ, hE, score]
+  field_simp
 
 private noncomputable def slope (k a b c : ℝ) := 1+k*(1-2*c)*(2*(a+b)-3)
 
