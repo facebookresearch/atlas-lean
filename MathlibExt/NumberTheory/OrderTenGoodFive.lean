@@ -33,7 +33,7 @@ private abbrev model (R : Type*) [CommRing R] : WeierstrassCurve R :=
 private abbrev W :=
   (model ℚ).toAffine.baseChange ℚ
 
-private abbrev F (p : ℕ) [Fact p.Prime] :=
+private abbrev F (p : ℕ) :=
   (model (ZMod p)).toAffine.baseChange (ZMod p)
 
 private lemma points :
@@ -114,7 +114,7 @@ private lemma count7 : Nat.card (F 7).Point = 10 := by
         ring_nf)
   rw [Nat.card_congr e, Nat.card_eq_fintype_card]; decide +kernel
 
-private lemma counts (p : ℕ) [Fact p.Prime] (hp : p = 5 ∨ p = 7) :
+private lemma counts (p : ℕ) (hp : p = 5 ∨ p = 7) :
     Nat.card (F p).Point = 10 := by
   rcases hp with rfl | rfl
   · exact count5
