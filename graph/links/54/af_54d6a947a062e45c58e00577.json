@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/mono-2.md"}], "id": "af_54d6a947a062e45c58e00577", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.HasMatrixMultiplicationRankExponent.mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/bivariant-enriched-hom-maps/functor.md"}], "id": "af_2d9bfce9e7b7e5a16d17c103", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.BivariantHomChange.functor"}}]}

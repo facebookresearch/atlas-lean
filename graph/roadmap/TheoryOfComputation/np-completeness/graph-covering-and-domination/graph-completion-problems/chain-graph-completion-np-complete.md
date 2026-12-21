@@ -16,7 +16,7 @@ The proof has two independent parts: [CHAIN GRAPH COMPLETION belongs to NP](chai
 - [CHAIN GRAPH COMPLETION belongs to NP](chain-graph-completion-mem-np.md)
 - [SAT reduces to CHAIN GRAPH COMPLETION](sat-dec-poly-many-one-red-chain-graph-co.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

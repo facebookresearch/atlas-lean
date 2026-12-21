@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/chow-groups-and-intersection-degrees/field-chow-operators/flat-cycle-descent.md"}], "id": "af_6fd057ced69e0142df162354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FieldChowOperators.FlatCycleDescent"}}]}

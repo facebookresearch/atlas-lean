@@ -14,7 +14,9 @@ $$D > \sup_{p \in \Omega} \Bigl(\sqrt{S(p)} + \sqrt{S(p) + 2}\Bigr)^2.$$
 
 ## Depends on
 
-- [Diffusion-driven instability (Turing 1952)](../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
+- [Hurwitz matrix](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md)
+- [Linearly unstable Fourier mode](../turing-patterns-and-diffusion-driven-instability/is-unstable-mode.md)
+- [Neumann wavenumber on an interval](../turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
 
 ## Proof depends on
 

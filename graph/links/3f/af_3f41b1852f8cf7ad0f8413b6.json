@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/measurable-set-vickrey-winner-update-eq.md"}], "id": "af_3f41b1852f8cf7ad0f8413b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.measurableSet_vickreyWinner_update_eq"}}]}

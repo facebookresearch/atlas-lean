@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/tensor-delta-ordered-triple.md"}], "id": "af_c720d0ca1b54a3069f601797", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.SphereOperator.tensorDelta_ordered_triple"}}]}

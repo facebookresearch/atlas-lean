@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/max-cut-weight-le-two-mul-integral.md"}], "id": "af_aa03964b3c71ce6752c9c97c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.maxCutWeight_le_two_mul_integral"}}]}

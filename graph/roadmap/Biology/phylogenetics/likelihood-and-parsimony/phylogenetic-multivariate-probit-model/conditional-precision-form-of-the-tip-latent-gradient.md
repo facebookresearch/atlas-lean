@@ -15,7 +15,7 @@ where $(\mathbf{V}_{\mathcal{G}})_{kl}$ is the shared root-to-tip path length of
 
 ## Remarks
 
-The source's claims beyond the statement above. Zhang et al., arXiv:1912.09185v4, Section 2.1: "A Brownian diffusion process characterizes the evolutionary relationship between latent parameters, such that $\mathbf{X}_{i}$ is multivariate normal (MVN) distributed, $\mathbf{X}_{i}\sim\mathcal{N}\left(\mathbf{X}_{\text{pa}\left(i\right)},t_{i}\mathbf{\Omega}\right),$ centered at its parent node value $\mathbf{X}_{\text{pa}\left(i\right)}$ with across-trait, per-unit-time, $P\times P$ variance matrix $\mathbf{\Omega}$ that is shared by all branches along $\mathscr{F}$." (display set inline) Section 2.1, after Eq. (2.2): "As a result, latent parameters at the tips and a threshold (that we set to zero without loss of generality) determine the corresponding binary traits, and continuous traits can be seen as directly observed." Section 2.2: "Therefore, we need to fix the marginal variances for latent parameters underlying binary traits." Section 2.2: "Specifically, we decompose $\mathbf{\Omega}=\mathbf{D}\mathbf{R}\mathbf{D}$, where $\mathbf{R}$ is the $P\times P$ correlation matrix and $\mathbf{D}$ is a diagonal matrix with elements $D_{ii}=1,\text{ for }i=1,\dots,P_{b}$ and $D_{ii}=\sigma_{i}>0\text{ for }i=P_{b}+1,\dots,P$." Section 3.1.3: "When the tree is random, the ${\cal O}\hskip-1.00006pt\left(N^{3}\right)$ cost to get $\mathbf{\Upsilon}^{-1}$ seems unavoidable."
+The source's claims beyond the statement above. Zhang et al., arXiv:1912.09185v4, Section 2.1: how the latent parameters are related through evolution is described by a Brownian diffusion process, under which $\mathbf{X}_{i}$ has a multivariate normal (MVN) distribution, $\mathbf{X}_{i}\sim\mathcal{N}\left(\mathbf{X}_{\text{pa}\left(i\right)},t_{i}\mathbf{\Omega}\right),$ with mean the value $\mathbf{X}_{\text{pa}\left(i\right)}$ at its parent node and with a $P\times P$ across-trait variance matrix $\mathbf{\Omega}$, per unit time, common to every branch along $\mathscr{F}$. Section 2.1, after Eq. (2.2): the binary traits are therefore determined by the latent parameters at the tips together with a threshold (set to zero, which loses no generality), while the continuous traits may be regarded as observed directly. Section 2.2: hence the marginal variances of the latent parameters behind the binary traits have to be fixed. Section 2.2: more precisely, $\mathbf{\Omega}$ is decomposed as $\mathbf{\Omega}=\mathbf{D}\mathbf{R}\mathbf{D}$, with $\mathbf{R}$ the $P\times P$ correlation matrix and $\mathbf{D}$ diagonal, with entries $D_{ii}=1,\text{ for }i=1,\dots,P_{b}$ and $D_{ii}=\sigma_{i}>0\text{ for }i=P_{b}+1,\dots,P$. Section 3.1.3: for a random tree, the ${\cal O}\hskip-1.00006pt\left(N^{3}\right)$ cost of obtaining $\mathbf{\Upsilon}^{-1}$ appears impossible to avoid.
 
 
 ## Expansion
@@ -24,7 +24,7 @@ The identity is the coordinate form of the Gaussian conditional: with $\boldsymb
 
 Proof prerequisites:
 
-- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
+- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
 ## Sources
 

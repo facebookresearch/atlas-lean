@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/stochastic/weakly-lipschitz-function.md"}], "id": "af_54ddc847d89fcda6f638ffd4", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.IsWeaklyLipschitz"}}]}

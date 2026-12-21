@@ -16,7 +16,7 @@ The proof has two independent parts: [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION
 - [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](part-01/parallel-fixed-machines-weighted-complet-2-2.md)
 - [SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm||Σw_iC_i`)](part-01/sat-dec-poly-many-one-red-parallel-fixed-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

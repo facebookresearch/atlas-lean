@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/regret-swap-internal/not-exists-swap-regret-le-external-regre.md"}], "id": "af_ffd7093b06e214a0f87b5432", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.not_exists_swapRegret_le_externalRegret"}}]}

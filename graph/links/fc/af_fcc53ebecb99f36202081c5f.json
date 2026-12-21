@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/is-split-of-homotopy-equiv-zero-differen.md"}], "id": "af_fcc53ebecb99f36202081c5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isSplit_of_homotopyEquiv_zeroDifferential"}}]}

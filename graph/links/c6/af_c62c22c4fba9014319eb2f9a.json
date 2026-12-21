@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/spherical-gaussian-schwartz.md"}], "id": "af_c62c22c4fba9014319eb2f9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Chemistry.ContractedGaussianBasisFunctionWanted.sphericalGaussian_schwartz"}}]}
