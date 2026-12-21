@@ -1,5 +1,6 @@
 # Free monoids and words
 
+- [Free monoid of finite words](free-monoid-of-finite-words.md)
 - [Cut of a word at a position](cut-at.md)
 - [Cuts of a word](cuts.md)
 - [The cuts are the factorizations](mem-cuts.md)
