@@ -7,7 +7,7 @@ A point summand merely translates the other summand; it does not give a proper d
 ## Depends on
 
 - [Lattice polytopes](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/lattice-polytope.md)
-- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
+- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
 - [Convex polytope](../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md)
 
 ## Proof depends on

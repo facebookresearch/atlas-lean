@@ -19,7 +19,7 @@ This is one gcd across all four coordinates. It does not require every edge to b
 
 - [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
 - [Integral summands from closed selections of edge vectors](closed-edge-selections.md)
-- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
+- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
 
 ## Expansion
 

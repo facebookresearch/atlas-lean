@@ -8,7 +8,7 @@ This is a sufficient test. Finding a decomposition of the polygon does not by it
 
 - [Field](../../../rings-and-fields/field.md)
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Newton polygon](../newton-polygon.md)
 - [Newton support](../newton-support.md)
 - [Integral Minkowski decompositions](integral-decomposition.md)
@@ -19,7 +19,7 @@ This is a sufficient test. Finding a decomposition of the polygon does not by it
 - [Membership in the Newton support](../mem-newton-support.md)
 - [The Newton support lies in the Newton polygon](../newton-support-subset-newton-polygon.md)
 - [Lattice polytopes](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/lattice-polytope.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for extending the coefficients to an algebraically closed field.
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for extending the coefficients to an algebraically closed field.
 
 ## Expansion
 
