@@ -50,8 +50,10 @@ section Compositions
 
 variable {M : Type*} [AddCommMonoid M]
 
-/-- A sum over the compositions of `0` is the value at the empty composition. -/
-private theorem sum_zero (f : List ℕ → M) : ∑ c : Composition 0, f c.blocks = f [] := by
+/-- **Sum over compositions of zero.** For any function `f` from lists of natural numbers to
+an additive commutative monoid, the sum of `f` over the block lists of all compositions of zero
+is its value on the empty list. -/
+public theorem sum_zero (f : List ℕ → M) : ∑ c : Composition 0, f c.blocks = f [] := by
   simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card]
 
 /-- Remove the first part `a + 1` of a composition. -/
@@ -92,8 +94,11 @@ private theorem exists_blocks_eq_cons {n : ℕ} (c : Composition (n + 1)) :
     rw [hc, List.sum_cons] at hs
     omega
 
-/-- A sum over the compositions of `n + 1`, split according to the first part `a + 1`. -/
-private theorem sum_succ (n : ℕ) (f : List ℕ → M) :
+/-- **Sum over compositions by first part.** Let `n` be a natural number and `f` a function
+from lists of natural numbers to an additive commutative monoid. The sum of `f` over the block
+lists of all compositions of `n + 1` equals the sum, over all natural pairs `a + b = n` and
+all compositions of `b`, of `f` on the block list with `a + 1` prepended. -/
+public theorem sum_succ (n : ℕ) (f : List ℕ → M) :
     ∑ c : Composition (n + 1), f c.blocks =
       ∑ p ∈ antidiagonal n, ∑ c : Composition p.2, f ((p.1 + 1) :: c.blocks) := by
   rw [← Finset.sum_fiberwise_of_maps_to

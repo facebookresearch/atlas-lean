@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/social-distancing-game/escape-prob.md"}], "id": "af_560800aad4572900e94072b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SocialDistancingGame.DistancingGameParams.escapeProb"}}]}

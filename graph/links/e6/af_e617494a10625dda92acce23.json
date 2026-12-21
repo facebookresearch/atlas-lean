@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/wigner-matrix-is-hermitian.md"}], "id": "af_e617494a10625dda92acce23", "object": [{"location": {"declaration": "MathlibExt.Analysis.WignerSemicircleWanted.Analysis.WignerSemicircleProblem.wignerMatrix_isHermitian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/private-information-retrieval/coalition-law-2.md"}], "id": "af_9c81b27b0b5edcf59fded526", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.coalitionLaw"}}]}

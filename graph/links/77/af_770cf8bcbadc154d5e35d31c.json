@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/extract-min-mem-of-ne-iff.md"}], "id": "af_770cf8bcbadc154d5e35d31c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.extractMin_mem_of_ne_iff"}}]}

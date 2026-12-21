@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/normalized-counit.md"}], "id": "af_6cb43643b089ec4b2ba9b00d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.normalizedCounit"}}]}

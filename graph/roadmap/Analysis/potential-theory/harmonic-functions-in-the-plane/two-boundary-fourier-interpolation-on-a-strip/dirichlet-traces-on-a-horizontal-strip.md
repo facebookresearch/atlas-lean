@@ -9,7 +9,7 @@ These values are traces from inside the strip. The tangential transform acts in 
 ## Depends on
 
 - [The Euclidean plane](../../harmonic-extension-to-a-half-space/r2.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Fourier transform in angular frequency](../../../harmonic-analysis/wavelets/wavelet-scattering-transform/angular-fourier.md): the same angular frequency, with the additional forward factor $1/(2\pi)$ used here.
 
 ## Sources

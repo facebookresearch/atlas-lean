@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/dining-philosophers-problem/ordered-can-eat.md"}], "id": "af_f37561eecd58cee8bf29daf2", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DiningPhilosophers.ordered_can_eat"}}]}

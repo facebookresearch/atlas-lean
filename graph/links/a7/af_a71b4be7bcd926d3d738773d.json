@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tate-module/map-id.md"}], "id": "af_a71b4be7bcd926d3d738773d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Module.Torsion.TateModule.map_id"}}]}

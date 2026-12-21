@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/integer-units-to-units-hom-apply.md"}], "id": "af_a538fcf3942242f0f0311b3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.FiniteSIdele.integerUnitsToUnits_hom_apply"}}]}

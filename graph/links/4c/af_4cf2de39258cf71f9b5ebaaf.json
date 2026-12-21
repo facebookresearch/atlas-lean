@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/a-unit-witness-from-a-cofibrant-approximant-with/approximant-lift.md"}], "id": "af_4cf2de39258cf71f9b5ebaaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.UnitApproximant.approximantLift"}}]}

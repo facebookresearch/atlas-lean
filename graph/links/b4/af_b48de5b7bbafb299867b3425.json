@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-module-curve-extension/local-power-series.md"}], "id": "af_b48de5b7bbafb299867b3425", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension.LocalPowerSeries"}}]}

@@ -17,9 +17,9 @@ $$H(b_n)=u^2.$$
 ## Proof depends on
 
 - [Non-squares in a finite field](../../../../GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/exists-eq-mul-mul-self-of-not-is-square.md), for square classes of nonzero values in the base field.
-- [The Galois group acts faithfully on the roots](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md), for the action on the roots in a splitting field.
-- [Polynomial evaluation commutes with the Frobenius power](../../../../FieldTheory/finite-fields/aeval-pow-card-eq-pow-card.md), for Frobenius acting compatibly with polynomial evaluation.
-- [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), for recognizing coefficients fixed by the Galois group as elements of the base field.
+- [The Galois group acts faithfully on the roots](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md), for the action on the roots in a splitting field.
+- [Polynomial evaluation commutes with the Frobenius power](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/aeval-pow-card-eq-pow-card.md), for Frobenius acting compatibly with polynomial evaluation.
+- [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), for recognizing coefficients fixed by the Galois group as elements of the base field.
 
 ## Expansion
 

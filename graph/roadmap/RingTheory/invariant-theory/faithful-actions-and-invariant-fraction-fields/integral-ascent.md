@@ -5,7 +5,7 @@ Let $A\subseteq B$ be domains and write $K=\operatorname{Frac}(A)$ and $L=\opera
 ## Related results
 
 - [Faithful action with the prescribed fixed base](fixed-base-action.md)
-- [Fixed elements commute with localization](../../not-yet-classified/invariant-localization/is-localization-of-mem-range-iff.md)
+- [Fixed elements commute with localization](../invariant-localization/is-localization-of-mem-range-iff.md)
 
 ## Sources
 

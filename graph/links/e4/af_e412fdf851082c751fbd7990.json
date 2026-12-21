@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/exists-price-iff-is-cyclically-monotone.md"}], "id": "af_e412fdf851082c751fbd7990", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RochetLottery.exists_price_iff_isCyclicallyMonotone"}}]}

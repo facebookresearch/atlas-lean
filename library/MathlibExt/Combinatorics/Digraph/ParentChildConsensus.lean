@@ -62,9 +62,6 @@ def distance (T R : Tree V) : ℕ := (T.1 \ R.1).card + (R.1 \ T.1).card
   simp only [distance, Nat.add_eq_zero_iff, card_eq_zero, sdiff_eq_empty_iff_subset]
   exact ⟨fun h ↦ Subtype.ext (Subset.antisymm h.1 h.2), fun h ↦ h ▸ ⟨Subset.rfl, Subset.rfl⟩⟩
 
-/-- Swapping the trees preserves the parent-child distance. -/
-theorem distance_comm (T R : Tree V) : distance T R = distance R T := Nat.add_comm ..
-
 /-- Triangle inequality for the symmetric-difference distance. -/
 theorem distance_triangle (T R S : Tree V) : distance T S ≤ distance T R + distance R S := by
   have step (A B C : Finset (V × V)) : (A \ C).card ≤ (A \ B).card + (B \ C).card := by

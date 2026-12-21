@@ -267,8 +267,10 @@ public lemma _root_.MetaMathlibExt.pentagonal_mul_overpartitionOddPartsSeries {D
       rw [Nat.mul_add]
   simpa only [mul_comm] using hcancel.unique hsplit
 
-/- The convolution with a dilated Euler series, indexed with the paper's plus sign. -/
-private lemma coeff_expanded_pentagonal_mul (d : ℕ) (hd : d ≠ 0) (F : ℤ⟦X⟧) (n : ℕ) :
+/-- For nonzero `d`, the coefficient of degree `n` in the product of the pentagonal series
+at `X ^ d` and an integer series `F` is the alternating sum of the coefficients of `F`
+at `n - d * pentagonal (-k)` over `-n ≤ k ≤ n` with `d * pentagonal (-k) ≤ n`. -/
+public lemma coeff_expanded_pentagonal_mul (d : ℕ) (hd : d ≠ 0) (F : ℤ⟦X⟧) (n : ℕ) :
     coeff n (expand d hd (pentagonalSeries ℤ) * F) =
       ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k => d * pentagonal (-k) ≤ n),
         (-1 : ℤ) ^ k.natAbs * coeff (n - d * pentagonal (-k)) F := by

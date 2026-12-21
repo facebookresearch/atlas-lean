@@ -138,7 +138,8 @@ theorem reserveReceipt_eq_ite {r : ℝ} (hr : 0 ≤ r) (b : Fin n → ℝ) :
     by_cases h : r ≤ highestBid b
     · rw [ite_eq_left (hiff.2 h), ite_eq_left h]
     · rw [ite_eq_right (mt hiff.1 h), ite_eq_right h]
-  · rw [ite_eq_left (highestBid_nonneg b), max_eq_right (secondHighestBid_nonneg b)]
+  · rw [ite_eq_left (show 0 ≤ highestBid b from NNReal.coe_nonneg _),
+      max_eq_right (secondHighestBid_nonneg b)]
     split_ifs with h
     · rfl
     · push Not at h

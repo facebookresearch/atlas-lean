@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/associator-of-the-derived-tensor/left-bracket-contraction-app.md"}], "id": "af_32294a63a02d96fbe24feb49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.leftBracketContraction_app"}}]}

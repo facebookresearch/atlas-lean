@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/equiv-unit-euclidean-sphere-symm-apply-c.md"}], "id": "af_9e9a6b8603bed9219c8060e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.UnitVector.equivUnitEuclideanSphere_symm_apply_coord"}}]}

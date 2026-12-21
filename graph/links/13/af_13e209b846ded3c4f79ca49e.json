@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/shtuka-partial-frobenius/rotation-cokernel-tcomparison.md"}], "id": "af_13e209b846ded3c4f79ca49e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ShtukaPartialFrobenius.Shtuka.rotationCokernelTComparison"}}]}

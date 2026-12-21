@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/is-split-s-union-diff-chain-two.md"}], "id": "af_2f7a7c88be5106c8dedbb0fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.FiniteSets.isSplit_sUnion_diff_chain_two"}}]}

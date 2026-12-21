@@ -21,7 +21,7 @@ A tolerance that does not tend to zero gives no concentration: for fixed $\varep
 ## Proof depends on
 
 - [ABC with discrete summaries: exact limit and a model-choice counterexample](abc-with-discrete-summaries-exact-limit-and-a-mo.md)
-- [Asymptotic normality of a consistent root of an estimating equation](../../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/tendsto-in-distribution-sqrt-mul-sub-of.md)
+- [Asymptotic normality of a consistent root of an estimating equation](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/tendsto-in-distribution-sqrt-mul-sub-of.md)
 
 ## Expansion
 

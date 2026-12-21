@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/unordered-rooted-tree-alignment/feasible.md"}], "id": "af_d7f1c0633c5f7bb6feb1b2c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnorderedTreeAlignment.feasible"}}]}

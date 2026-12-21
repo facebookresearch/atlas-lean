@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/periodic-mod/periodic-choose-zmod.md"}], "id": "af_d573a3e2826ccbc77dd765ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.periodic_choose_zmod"}}]}

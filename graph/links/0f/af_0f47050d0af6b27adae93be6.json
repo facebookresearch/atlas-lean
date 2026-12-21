@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/exists-finally-order-hom.md"}], "id": "af_0f47050d0af6b27adae93be6", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsFinallyOrderHom"}}]}

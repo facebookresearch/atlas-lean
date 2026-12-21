@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/induced-characters-and-brauer-induction/exists-trace-eq-sum-zsmul-induced.md"}], "id": "af_ab66012c898b1eda8b27a091", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BrauerInduction.exists_trace_eq_sum_zsmul_induced"}}]}

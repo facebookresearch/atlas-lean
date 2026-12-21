@@ -10,7 +10,7 @@ and $G$ is a *(directed) $\phi$-expander* if it has no $\phi$-sparse cut. Thus a
 
 ## Depends on
 
-- [Volume of a vertex set](../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/volume.md)
+- [Volume of a vertex set](../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/volume.md)
 - [Strongly connected vertices](../../../ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected.md)
 - [Cut capacity](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/cut-capacity.md)
 

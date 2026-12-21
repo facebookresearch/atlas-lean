@@ -30,9 +30,9 @@ Theorem 5.6 itself; no individual theorem page is assigned.
 
 | Page and clauses | Literal construction and source locator |
 | --- | --- |
-| [CP tensor form](../roadmap/Analysis/operator-algebras/completely-positive-maps/cp-induced-module-tensor-form.md): sesquilinearity, right action, Hermitian positivity and finite Gram sum | The discussion defining $E\otimes_\rho F$ gives $\langle x_1\otimes y_1,x_2\otimes y_2\rangle=\langle y_1,\rho(\langle x_1,x_2\rangle)y_2\rangle$. It states that this is a semi-inner-product $B$-module even though $\rho$ need not be multiplicative. Taking the first module to be $A$ gives the page's formula and its finite-sum expansion. |
-| [CP completion](../roadmap/Analysis/operator-algebras/completely-positive-maps/cp-correspondence-completion.md): radical, coefficient-inner-product norm, completion, dense map and left representation | The same discussion defines $N_\rho=\{z:\langle z,z\rangle=0\}$ and the completion of the quotient. The norm is the Chapter 1 inner-product-module norm. It defines $\rho_*(t)(x\mathbin{\dot\otimes}y)=tx\mathbin{\dot\otimes}y$, an adjointable unital star representation. The estimate (4.6), explicitly reused there for $\rho$, gives the contractive left action. Theorem 5.6 supplies the compression representation and dense span. |
-| [CP vacuum map](../roadmap/Analysis/operator-algebras/completely-positive-maps/adjointable-cp-vacuum-map.md): vacuum value, adjoint formula and compression | The discussion states that strictness is automatic when $A$ is unital. It constructs $w(a\mathbin{\dot\otimes}x)=\rho(a)x$, $v_i(x)=e_i\mathbin{\dot\otimes}x$, and $v=w^*$. The constant approximate unit $e_i=1_A$ therefore gives $Vx=\kappa(1\otimes x)$ and $V^*\kappa(a\otimes x)=\Phi(a)x$. Theorem 5.6(i), equation (5.5), gives $\Phi(a)=V^*\pi(a)V$. |
+| [CP tensor form](../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/cp-induced-module-tensor-form.md): sesquilinearity, right action, Hermitian positivity and finite Gram sum | The discussion defining $E\otimes_\rho F$ gives $\langle x_1\otimes y_1,x_2\otimes y_2\rangle=\langle y_1,\rho(\langle x_1,x_2\rangle)y_2\rangle$. It states that this is a semi-inner-product $B$-module even though $\rho$ need not be multiplicative. Taking the first module to be $A$ gives the page's formula and its finite-sum expansion. |
+| [CP completion](../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/cp-correspondence-completion.md): radical, coefficient-inner-product norm, completion, dense map and left representation | The same discussion defines $N_\rho=\{z:\langle z,z\rangle=0\}$ and the completion of the quotient. The norm is the Chapter 1 inner-product-module norm. It defines $\rho_*(t)(x\mathbin{\dot\otimes}y)=tx\mathbin{\dot\otimes}y$, an adjointable unital star representation. The estimate (4.6), explicitly reused there for $\rho$, gives the contractive left action. Theorem 5.6 supplies the compression representation and dense span. |
+| [CP vacuum map](../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/adjointable-cp-vacuum-map.md): vacuum value, adjoint formula and compression | The discussion states that strictness is automatic when $A$ is unital. It constructs $w(a\mathbin{\dot\otimes}x)=\rho(a)x$, $v_i(x)=e_i\mathbin{\dot\otimes}x$, and $v=w^*$. The constant approximate unit $e_i=1_A$ therefore gives $Vx=\kappa(1\otimes x)$ and $V^*\kappa(a\otimes x)=\Phi(a)x$. Theorem 5.6(i), equation (5.5), gives $\Phi(a)=V^*\pi(a)V$. |
 
 The exact norm equality is a unital deduction: the constructed representation
 is unital, so compression at $1_A$ gives $V^*V=\Phi(1_A)$, and the C-star
@@ -45,11 +45,11 @@ retained; the new quotient norm is the one defined by the CP form.
 
 ## Mathematical pages
 
-- [Norm-compatible C-star modules](../roadmap/Analysis/operator-algebras/gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
-- [CP tensor form](../roadmap/Analysis/operator-algebras/completely-positive-maps/cp-induced-module-tensor-form.md)
-- [CP correspondence completion](../roadmap/Analysis/operator-algebras/completely-positive-maps/cp-correspondence-completion.md)
-- [Adjointable vacuum map](../roadmap/Analysis/operator-algebras/completely-positive-maps/adjointable-cp-vacuum-map.md)
-- [Modular data](../roadmap/Analysis/operator-algebras/gns-construction/hilbert-cstar-modules-and-weights/normal-semifinite-weight-modular-data.md)
+- [Norm-compatible C-star modules](../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
+- [CP tensor form](../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/cp-induced-module-tensor-form.md)
+- [CP correspondence completion](../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/cp-correspondence-completion.md)
+- [Adjointable vacuum map](../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/completely-positive-maps/adjointable-cp-vacuum-map.md)
+- [Modular data](../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/hilbert-cstar-modules-and-weights/normal-semifinite-weight-modular-data.md)
 
 ## References
 

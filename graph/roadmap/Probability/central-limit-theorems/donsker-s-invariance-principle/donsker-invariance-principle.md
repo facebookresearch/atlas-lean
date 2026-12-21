@@ -19,7 +19,7 @@ and uniqueness of laws on $C([0,1], \mathbb{R})$ from finite-dimensional distrib
 
 ## Background
 
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md):
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md):
   the statement takes a Brownian motion $B$ as a hypothesis, and such a process exists, so the
   invariance principle is not vacuous.
 

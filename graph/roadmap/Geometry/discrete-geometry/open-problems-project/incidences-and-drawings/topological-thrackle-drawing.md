@@ -4,7 +4,7 @@ A topological thrackle drawing of a finite simple graph represents vertices by d
 
 ## Depends on
 
-- [Plane arc](../../../../GraphTheory/not-yet-classified/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md).
+- [Plane arc](../../../../GraphTheory/planar-graphs-and-minors/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md).
 
 ## Proof depends on
 

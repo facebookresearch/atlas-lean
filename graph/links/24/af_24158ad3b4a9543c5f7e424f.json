@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/boussinesq-point-load-on-an-elastic-half-space/integrable-on-boussinesq-resultant.md"}], "id": "af_24158ad3b4a9543c5f7e424f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.integrableOn_boussinesq_resultant"}}]}

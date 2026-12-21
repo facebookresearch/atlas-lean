@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/predecessor-chain-unique.md"}], "id": "af_bdfdc0b4e43b6b64a20beaae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.predecessor_chain_unique"}}]}

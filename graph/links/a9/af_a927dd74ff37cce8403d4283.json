@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/geometric-measure-theory/euclidean-hausdorff-measure/hausdorff-measure-closed-ball.md"}], "id": "af_a927dd74ff37cce8403d4283", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.EuclideanSpace.hausdorffMeasure_closedBall"}}]}

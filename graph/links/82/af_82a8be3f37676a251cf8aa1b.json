@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/counted-link-aux.md"}], "id": "af_82a8be3f37676a251cf8aa1b", "object": [{"location": {"declaration": "Batteries.UnionFind.LinkInternal.countedLinkAux"}}]}

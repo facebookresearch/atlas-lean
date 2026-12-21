@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cellular-extension/exists-extension-attach-cells-iff.md"}], "id": "af_f8879d9390481420859696c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.RelativeCWComplex.exists_extension_attachCells_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/units-of-a-field-modulo-roots-of-unity/eq-one-of-finite-of-is-mul-torsion-free.md"}], "id": "af_0658a693c10001238ac601bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.eq_one_of_finite_of_isMulTorsionFree"}}]}

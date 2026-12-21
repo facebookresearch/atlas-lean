@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/consistent-hashing/is-monotone-of-ranks.md"}], "id": "af_b73be36f1873b0ad2681f3ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangedHashFunction.isMonotone_ofRanks"}}]}

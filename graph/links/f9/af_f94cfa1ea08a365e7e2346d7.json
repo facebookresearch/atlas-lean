@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/eq-iff-rep-eventually-eq.md"}], "id": "af_f94cfa1ea08a365e7e2346d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.eq_iff_rep_eventuallyEq"}}]}

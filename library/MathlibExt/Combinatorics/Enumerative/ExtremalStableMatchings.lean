@@ -40,9 +40,6 @@ theorem stableMatchingCount_le_factorial {n : ℕ} (P : PreferenceProfile n) :
   simpa only [stableMatchingCount, Nat.card_eq_fintype_card, Fintype.card_perm,
       Fintype.card_fin] using h
 
-theorem maxStableMatchingCount_le_factorial (n : ℕ) : maxStableMatchingCount n ≤ n.factorial :=
-  Finset.sup_le (fun P _ => stableMatchingCount_le_factorial P)
-
 private theorem eq_factorial_of_all_stable {n : ℕ} {P : PreferenceProfile n}
     (h : ∀ μ, IsStableMatching P μ) : stableMatchingCount P = n.factorial := by
   let e : {μ : Equiv.Perm (Fin n) // IsStableMatching P μ} ≃ Equiv.Perm (Fin n) :=
@@ -53,7 +50,7 @@ private theorem eq_factorial_of_all_stable {n : ℕ} {P : PreferenceProfile n}
 private theorem maximum_eq_of_witness {n : ℕ} {P : PreferenceProfile n} (h
     : ∀ μ, IsStableMatching P μ) :
     maxStableMatchingCount n = n.factorial := by
-  apply le_antisymm (maxStableMatchingCount_le_factorial n)
+  apply le_antisymm (Finset.sup_le fun P _ => stableMatchingCount_le_factorial P)
   rw [← eq_factorial_of_all_stable h]
   exact Finset.le_sup (Finset.mem_univ P)
 

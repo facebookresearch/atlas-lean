@@ -269,7 +269,7 @@ theorem requiredStorageAt_succ {n : ℕ} (R Q : Fin n → ℝ)
     {t : ℕ} (ht : t < n) :
     requiredStorageAt R Q (t + 1)
       = max 0 (requiredStorageAt R Q t + (R ⟨t, ht⟩ - Q ⟨t, ht⟩)) :=
-  requiredStorageAt_succ_of lindley_concat R Q ht
+  requiredStorageAt_succ_of ProbabilityTheory.ReflectedWalk.endpoint_concat R Q ht
 
 /-- Required storage at `t` is the walk maximum of the
 time-reversed first `t` deficits. -/

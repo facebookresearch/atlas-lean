@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-kernels-on-complex-domains/square-integrable-holomorphic-functions.md"}], "id": "af_3990205d4e13daf061fa4d4c", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "MathlibExt.Analysis.BergmanCyclicityWanted.Bergman", "relation": "variant"}]}}}

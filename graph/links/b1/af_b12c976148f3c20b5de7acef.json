@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/abs-norm-eq-and-nat-cast-not-mem-sq-of-s.md"}], "id": "af_b12c976148f3c20b5de7acef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.RingOfIntegers.absNorm_eq_and_natCast_notMem_sq_of_span_eq_mul"}}]}

@@ -13,7 +13,7 @@ For $n = 1$ the problem is decidable (Proposition 7 of the source). For recursiv
 
 - [Automatic structure](automatic-structure.md)
 - [Arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 - [Turing equivalence of predicates](../../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-equivalent-pred.md)
 - [Complete theory of a first-order structure](../../../../Logic/first-order-logic/theory-of-structure.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-additive-approx-bimatrix-nash-zero-if.md"}], "id": "af_bc26a9c566860f083921e19c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isAdditiveApproxBimatrixNash_zero_iff_isBimatrixNash"}}]}

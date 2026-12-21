@@ -75,26 +75,23 @@ private theorem genFun_signChar : (genFun signChar : ℤ⟦X⟧) = pentagonalSer
   have := PowerSeries.WithPiTopology.hasProd_one_sub_X_pow ℤ
   rwa [← hf] at this
 
+/-- For a natural number `j`, twice `pentagonal j` is `j * (3 * j - 1)` and twice
+`pentagonal (-j)` is `j * (3 * j + 1)`, as equations in `ℕ` (with truncated subtraction). -/
+private theorem two_mul_pentagonal_natCast (j : ℕ) :
+    2 * pentagonal (j : ℤ) = j * (3 * j - 1) ∧ 2 * pentagonal (-(j : ℤ)) = j * (3 * j + 1) := by
+  refine ⟨?_, by exact_mod_cast two_mul_natCast_pentagonal_neg (j : ℤ)⟩
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp [pentagonal_def]
+  · zify [(by omega : 1 ≤ 3 * j)]
+    exact two_mul_natCast_pentagonal (j : ℤ)
+
 private theorem exists_pentagonal_of_two_mul {n j : ℕ}
     (h : 2 * n = j * (3 * j + 1) ∨ 2 * n = j * (3 * j - 1)) :
     ∃ k : ℤ, pentagonal k = n ∧ k.natAbs = j := by
+  obtain ⟨h1, h2⟩ := two_mul_pentagonal_natCast j
   rcases h with h | h
-  · refine ⟨-(j : ℤ), ?_, by simp⟩
-    have h2 := two_mul_natCast_pentagonal_neg (j : ℤ)
-    have : 2 * (pentagonal (-(j : ℤ)) : ℤ) = 2 * n := by rw [h2]; exact_mod_cast h.symm
-    exact_mod_cast (by omega : (pentagonal (-(j : ℤ)) : ℤ) = n)
-  · refine ⟨(j : ℤ), ?_, by simp⟩
-    have h2 := two_mul_natCast_pentagonal (j : ℤ)
-    rcases Nat.eq_zero_or_pos j with rfl | hj
-    · simp at h
-      simp [pentagonal_def, h]
-    · have h3 : 2 * n = j * (3 * j - 1) := h
-      have : (j : ℤ) * (3 * j - 1) = ((j * (3 * j - 1) : ℕ) : ℤ) := by
-        push_cast [Nat.cast_sub (by omega : 1 ≤ 3 * j)]
-        ring
-      have : 2 * (pentagonal (j : ℤ) : ℤ) = 2 * n := by
-        rw [h2, this, ← h3]; push_cast; ring
-      exact_mod_cast (by omega : (pentagonal (j : ℤ) : ℤ) = n)
+  · exact ⟨-(j : ℤ), by omega, by simp⟩
+  · exact ⟨(j : ℤ), by omega, by simp⟩
 
 /-- **Legendre's identity for partitions into distinct parts.** For a natural number $n$, let
 $E(n)$ and $O(n)$ be the numbers of partitions of $n$ into distinct parts with an even and an
@@ -115,27 +112,12 @@ public theorem sum_distincts_neg_one_pow_card (n : ℕ) :
     rw [← hk, coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow, hkj]
   · rw [coeff_pentagonalSeries_eq_zero]
     rintro ⟨k, hk⟩
-    rcases le_total 0 k with h0 | h0
-    · obtain ⟨j, rfl⟩ := Int.eq_ofNat_of_zero_le h0
-      refine (hj j).2 ?_
-      have h2 := two_mul_natCast_pentagonal (j : ℤ)
-      rw [hk] at h2
-      have h1 : 1 ≤ 3 * j ∨ j = 0 := by omega
-      rcases h1 with h1 | rfl
-      · have : ((2 * n : ℕ) : ℤ) = ((j * (3 * j - 1) : ℕ) : ℤ) := by
-          push_cast [Nat.cast_sub h1]
-          linarith
-        exact_mod_cast this
-      · simp at h2 ⊢
-        omega
-    · obtain ⟨j, hjk⟩ := Int.eq_ofNat_of_zero_le (neg_nonneg.2 h0)
-      obtain rfl : k = -(j : ℤ) := by omega
-      refine (hj j).1 ?_
-      have h2 := two_mul_natCast_pentagonal_neg (j : ℤ)
-      rw [hk] at h2
-      have : ((2 * n : ℕ) : ℤ) = ((j * (3 * j + 1) : ℕ) : ℤ) := by
-        push_cast
-        linarith
-      exact_mod_cast this
+    obtain ⟨j, rfl | rfl⟩ := Int.eq_nat_or_neg k
+    · refine (hj j).2 ?_
+      rw [← hk]
+      exact (two_mul_pentagonal_natCast j).1
+    · refine (hj j).1 ?_
+      rw [← hk]
+      exact (two_mul_pentagonal_natCast j).2
 
 end MetaMathlibExt

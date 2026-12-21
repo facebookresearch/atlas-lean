@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/eq-goldbeter-koshland.md"}], "id": "af_95bf6f6087d4ea96f8c92824", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.GoldbeterKoshland.eq_goldbeterKoshland"}}]}

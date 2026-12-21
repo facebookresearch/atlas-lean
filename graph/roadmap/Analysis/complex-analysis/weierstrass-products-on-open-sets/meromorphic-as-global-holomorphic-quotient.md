@@ -4,16 +4,16 @@ If $U\subseteq\mathbb C$ is open and $f$ is meromorphic there (holomorphic off a
 
 ## Depends on
 
-- [A pole is a quotient $g(z)/(z - z_0)^m$ with $g(z_0) \neq 0$](../cauchy-theory/isolated-singularities/pole-as-quotient-by-a-power.md)
+- [A pole is a quotient $g(z)/(z - z_0)^m$ with $g(z_0) \neq 0$](../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/pole-as-quotient-by-a-power.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Multiplicity of a root of $f = w$](../entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Multiplicity of a root of $f = w$](../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Isolated singularity, removable singularity, pole and essential singularity](../cauchy-theory/isolated-singularities/isolated-singularity-and-its-types.md)
+- [Isolated singularity, removable singularity, pole and essential singularity](../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/isolated-singularity-and-its-types.md)
 
 ## Proof depends on
 
 - [Prescribing zero orders on an arbitrary open subset of the plane](prescribed-zero-orders-in-an-open-set.md): choose the denominator with exactly the desired pole-canceling zeros.
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../cauchy-theory/isolated-singularities/riemann-removable-singularity.md): multiplication by the matching zero order removes the local pole, producing the holomorphic numerator.
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md): multiplication by the matching zero order removes the local pole, producing the holomorphic numerator.
 
 ## Sources
 

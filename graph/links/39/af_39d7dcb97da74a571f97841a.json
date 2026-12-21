@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/shearer-s-entropy-inequality/shearer-marginal-entropy-mono.md"}], "id": "af_39d7dcb97da74a571f97841a", "object": [{"location": {"declaration": "MathlibExt.InformationTheory.Shearer.shearerMarginalEntropy_mono"}}]}
