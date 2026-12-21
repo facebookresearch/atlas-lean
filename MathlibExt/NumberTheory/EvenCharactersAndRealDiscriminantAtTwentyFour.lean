@@ -334,9 +334,14 @@ private lemma quadraticAction {K : Type} [Field K] [CharZero K] (z : K) (Z : IsP
   simp
 
 /-- **The four even characters modulo twenty-four account for the real field discriminant.**
-If $t=ζ_{24}+ζ_{24}^{-1}$, then $t^3-3t$ and $t^2-2$ are square roots of 2 and 3
-and generate $\mathbb Q(t)$. The powers $1,t,t²,t³$ form an integral basis. The field
-discriminant is the product $1\cdot8\cdot12\cdot24=2304$ of the four even conductors.
+Let $K$ be a 24th cyclotomic field over $\mathbb Q$, $ζ$ a primitive 24th root of unity in $K$, and
+$t=ζ+ζ^{-1}$. The even Dirichlet characters modulo 24 are exactly four distinct characters, of
+conductors 1, 8, 12 and 24. The minimal polynomial of $t$ over $\mathbb Q$ is $X^4-4X^2+1$. The
+elements $t^3-3t$ and $t^2-2$ square to 2 and 3, and together they generate $\mathbb Q(t)$. The
+powers $1,t,t^2,t^3$ form an integral basis of $\mathbb Q(t)$, whose discriminant is
+$2304=1\cdot8\cdot12\cdot24$, the product of the four conductors. If an automorphism $σ$ of $K$
+sends $ζ$ to $ζ^a$ for a unit $a$ modulo 24, then $σ$ fixes $t^3-3t$, $t^2-2$ or their product
+exactly when the character of conductor 8, 12 or 24, respectively, takes the value 1 at $a$.
 
 Source: K. Conrad, [*History of class field theory*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/cfthistory.pdf),
 Theorem 5.8 and Example 5.9, p. 13, for the conductor–discriminant formula and its
