@@ -24,9 +24,7 @@ output are combined by OR; an empty group therefore gives false.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 14 exercises, Exercise 1, p. 265 and §14.1, p. 256,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source poses, as an exercise, that
-over a finite field arithmetic circuits have the same power up to constant factors as Boolean
-circuits; this definition is used for the arithmetic-to-Boolean direction. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. -/
 def wires {Q : Type*} [Fintype Q] [DecidableEq Q] (op : Q → Q → Q) (a b : Q → Bool) (z : Q) :=
   decide (∃ p : Q × Q, op p.1 p.2=z ∧ a p.1=true ∧ b p.2=true)
 
