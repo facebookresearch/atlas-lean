@@ -28,7 +28,7 @@ For any $A\subseteq\mathbb R^n$, $\operatorname{cap}_p(A)$ is the infimum of $\i
 ## Proof depends on
 
 - [Existence of a quasicontinuous Sobolev representative](../../quasicontinuity-of-sobolev-functions/existence-of-a-quasicontinuous-sobolev-representative.md): supplies the whole-space representative to restrict.
-- [Quasieverywhere uniqueness of quasicontinuous functions](../../quasicontinuity-of-sobolev-functions/quasieverywhere-uniqueness-of-quasicontinuous-functions.md): independence of the choice of representative on $\mathbb R^n$.
+- [Quasieverywhere uniqueness of quasicontinuous functions](../../quasicontinuity-of-sobolev-functions/quasicontinuous-equality-quasieverywhere.md): independence of the choice of representative on $\mathbb R^n$.
 - [Sobolev capacity is an outer measure](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/sobolev-capacity-is-an-outer-measure.md): the empty set, subsets and finite unions of capacity-zero sets in the equivalence relation and the restriction to $E$.
 
 ## Sources
