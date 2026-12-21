@@ -26,8 +26,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12, p. 276.
 The exercise asks for local list decoding with finite-query and asymptotic efficiency guarantees.
-The punctured vote and quantified advice and success conditions are proved here, not a general
-machine-time result. -/
+No general machine-time result is proved here. -/
 
 public section
 
@@ -65,7 +64,7 @@ Use every nonzero parameter $y$ and vote with $r(x+V(y))-a(y)$, where $a$ encode
 restriction's basis values. A tie returns zero. Omitting parameter zero does not forbid a
 physical query at $x$ when $V$ has nontrivial kernel. Queries are counted with multiplicity.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12(1), p. 276; the exercise asks for recovery with $2^d-1$ queries. The advice-indexed vote is defined here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12(1), p. 276; the exercise asks for recovery with $2^d-1$ queries. -/
 @[expose] def candidate {d m : ℕ} (r : (Fin m → ZMod 2) → ZMod 2) (V : Fin d → Fin m → ZMod 2)
     (a : Fin d → ZMod 2) (x : Fin m → ZMod 2) : ZMod 2 :=
   let U := (univ : Finset (Fin d → ZMod 2)).erase 0
@@ -294,8 +293,7 @@ error at every target. This holds separately for each close codeword, not simult
 every codeword or coin.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.6, Definition 7.54, p. 254,
-and §7.8, Problem 7.12(2), p. 276; the exercise asks for local list decoding. The two-stage finite
-probability guarantee and sufficient constants are proved here for every linear codeword symbol.
+and §7.8, Problem 7.12(2), p. 276; the exercise asks for local list decoding.
 -/
 theorem list_success {d m : ℕ} (hd : 0 < d) {ε : ℝ} (he : 0 < ε)
     (hk : 9 / 2 ≤ ((2 : ℝ) ^ d - 1) * ε ^ 2) (r : (Fin m → ZMod 2) → ZMod 2)
