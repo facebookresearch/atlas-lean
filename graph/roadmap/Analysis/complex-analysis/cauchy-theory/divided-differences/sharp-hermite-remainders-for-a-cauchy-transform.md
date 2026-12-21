@@ -24,8 +24,8 @@ The lower bound is attained exactly by $M\delta_b$ and the upper bound exactly b
 
 - [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): $\mu$ is a positive finite Borel measure on $\mathbb R$ with $\mu(\mathbb R\setminus[a,b])=0$ and $\mu(\mathbb R)=M$.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the integrals against $\mu$ are of bounded continuous complex-valued functions on $[a,b]$.
-- [Divided differences](../../../numerical-analysis/polynomial-and-spline-interpolation/divided-differences.md): defined there for distinct real nodes $x_0,\dots,x_j$ as the coefficient of $x^j$ in the interpolant at those nodes; the statement uses the same definition for complex, possibly repeated nodes, with Hermite interpolation.
-- [Newton form of the interpolating polynomial](../../../numerical-analysis/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md): the formula for $P$ is in this form, with the products $\omega_0,\dots,\omega_{m-1}$.
+- [Divided differences](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/divided-differences.md): defined there for distinct real nodes $x_0,\dots,x_j$ as the coefficient of $x^j$ in the interpolant at those nodes; the statement uses the same definition for complex, possibly repeated nodes, with Hermite interpolation.
+- [Newton form of the interpolating polynomial](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md): the formula for $P$ is in this form, with the products $\omega_0,\dots,\omega_{m-1}$.
 - [The divided difference is symmetric](dslope-comm.md): the case of two nodes.
 
 ## Proof depends on
@@ -35,16 +35,16 @@ The lower bound is attained exactly by $M\delta_b$ and the upper bound exactly b
 
 ## Related topics
 
-- [Error of Hermite interpolation](../../../numerical-analysis/polynomial-and-spline-interpolation/hermite-interpolation-error.md): gives a mean-value remainder for real first-derivative data at distinct nodes; it does not give the exact remainder $\omega_mH$ for a Cauchy transform or its extremal measures.
+- [Error of Hermite interpolation](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/hermite-interpolation-error.md): gives a mean-value remainder for real first-derivative data at distinct nodes; it does not give the exact remainder $\omega_mH$ for a Cauchy transform or its extremal measures.
 
 ## Expansion
 
 A good expansion links:
 
-- Existence and uniqueness of the Hermite interpolant of degree less than $m$ at complex, possibly repeated nodes, for a function holomorphic near the nodes (no page yet); [Hermite interpolant in Lagrange form](../../../numerical-analysis/polynomial-and-spline-interpolation/eval-hermite-interpolant.md) covers first-derivative data at distinct nodes.
-- Confluent divided differences at complex, possibly repeated nodes, and their symmetry in the nodes (no page yet), extending [Divided differences](../../../numerical-analysis/polynomial-and-spline-interpolation/divided-differences.md) and [The divided difference is symmetric](dslope-comm.md).
+- Existence and uniqueness of the Hermite interpolant of degree less than $m$ at complex, possibly repeated nodes, for a function holomorphic near the nodes (no page yet); [Hermite interpolant in Lagrange form](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/eval-hermite-interpolant.md) covers first-derivative data at distinct nodes.
+- Confluent divided differences at complex, possibly repeated nodes, and their symmetry in the nodes (no page yet), extending [Divided differences](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/divided-differences.md) and [The divided difference is symmetric](dslope-comm.md).
 - Holomorphy off $[a,b]$ of the Cauchy transform of a finite measure on $[a,b]$, and of $z\mapsto\int g\,d\mu/(t-z)$ for bounded continuous $g$ (no page yet); [Cauchy-type integral of a continuous density](../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md) is the contour version.
-- The exact Newton-form remainder of $1/(t-z)$ at the nodes, $\frac{1}{t-z}=\sum_{j=1}^m\frac{\omega_{j-1}(z)}{\omega_j(t)}+\frac{\omega_m(z)}{(t-z)\omega_m(t)}$ (no page yet), with [Newton form of the interpolating polynomial](../../../numerical-analysis/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md).
+- The exact Newton-form remainder of $1/(t-z)$ at the nodes, $\frac{1}{t-z}=\sum_{j=1}^m\frac{\omega_{j-1}(z)}{\omega_j(t)}+\frac{\omega_m(z)}{(t-z)\omega_m(t)}$ (no page yet), with [Newton form of the interpolating polynomial](../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md).
 
 ## Sources
 
