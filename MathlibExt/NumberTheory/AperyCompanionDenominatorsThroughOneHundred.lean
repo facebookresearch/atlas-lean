@@ -877,16 +877,19 @@ end ZagierCompanion
 open ZagierCompanion
 
 /-- **Sharp denominator cutoffs for the Apéry companion through one hundred.**
-Zagier gives the Apéry recurrence, the companion $b_n$ and the integrality bound
-for $c_n=b_n/6$. Write $D_N=\operatorname{lcm}(1,\ldots,N)$. The following finite
+Write $D_N=\operatorname{lcm}(1,\ldots,N)$. Zagier gives the Apéry recurrence, the companion
+$b_n$ and the bound $D_n^3b_n\in\mathbb Z$; here $c_n=b_n/6$. The following finite
 sharpness statements for $1\le N\le100$ are derived here. The least common denominator
 of $c_1,\ldots,c_N$ is $D_N^3$. The denominator of $c_n$ alone equals $D_n^3$ exactly
 at $1,2,3,4,5,9,10,12,14,15,17,50,52$. The largest ratio of $D_n^3$ to this individual
 denominator is $14145615=3^2\cdot5\cdot11\cdot17\cdot41^2$, attained only at 71.
 The normalized recurrence also gives $a_{n-1}c_n-a_nc_{n-1}=1/n^3$ throughout the range.
 
-Source: Don Zagier, *Elliptic Modular Forms and Their Applications*,
-[§5.4, eqs. (75)–(76), pp. 64–65](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=64). -/
+Source: Don Zagier, *Elliptic Modular Forms and Their Applications*, in *The 1-2-3 of Modular
+Forms*, Universitext, Springer (2008), 1–103,
+[§5.4, eqs. (75)–(76), pp. 64–65](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=64),
+gives the recurrence (75), the companion $b_n$ and the bound $D_n^3b_n\in\mathbb Z$ of (76). The
+normalization $c_n=b_n/6$ is defined here. -/
 public theorem sharp_denominator_cutoffs_for_the_apery_companion_through_one_hundred :
     (∀ (N:Fin 100) (m:ℕ), (∀ j∈Finset.Icc 1 (N.val+1),denom j∣m) ↔ (D (N.val+1))^3∣m) ∧
     (∀ n:Fin 100, let j:=n.val+1; (denom j=(D j)^3 ↔ j∈attained) ∧
