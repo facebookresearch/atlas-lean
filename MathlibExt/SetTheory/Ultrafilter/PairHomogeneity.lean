@@ -109,11 +109,14 @@ Let $p$ be an ultrafilter on the natural numbers. It is a Ramsey ultrafilter in 
 partition-selector sense if and only if, for every relation $R$ on the natural numbers, some
 $H\in p$ has either all its strictly increasing pairs in $R$ or none of them in $R$.
 
-Source: The classical Ramsey homogeneous-set formulation is recalled in N. Dobrinen and
+Source: L. J. Halbeisen, *Combinatorial Set Theory: with a gentle introduction to forcing*,
+Springer, 2012, Chapter 10, the definition of a Ramsey ultrafilter and Proposition 10.7, with its
+proof, which shows that Ramsey ultrafilters are exactly the selective ones. See also Booth,
+"Ultrafilters on a countable set", Ann. Math. Logic 2 (1970), 1–24, Theorem 4.9
+(not read; unverified). The Ramsey homogeneous-set formulation is also recalled in N. Dobrinen and
 S. Navarro Flores, [*Ramsey degrees of ultrafilters, pseudointersection numbers, and the tools
 of topological Ramsey spaces*](https://arxiv.org/pdf/1911.09225v1), arXiv:1911.09225v1 (2019),
-§1, p. 1, equation (1). Here the two-color pair formulation is compared to the existing
-partition-selector definition. -/
+§1, p. 1, equation (1). -/
 theorem isRamseyUltrafilter_iff_pairs (p : Ultrafilter ℕ) : IsRamseyUltrafilter p ↔
     ∀ R : Set (ℕ × ℕ), ∃ H ∈ p, (∀ x ∈ H, ∀ y ∈ H, x < y → (x,y) ∈ R) ∨
       (∀ x ∈ H, ∀ y ∈ H, x < y → (x,y) ∉ R) := by
