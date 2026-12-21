@@ -26,8 +26,8 @@ symbol, is $\log_2((1+\sqrt5)/2)$ bits per channel use.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
 University Press (2003), §17.1 (Example 17.1), §17.2 ((17.10)) and §17.3 (Figure 17.5(a),
-(17.11)–(17.12)), counts the admissible words by Fibonacci numbers and gives the capacity as the
-base-two logarithm of the golden ratio.
+(17.11)–(17.12)) (not read; unverified), counts the admissible words by Fibonacci numbers and
+gives the capacity as the base-two logarithm of the golden ratio.
 
 Source: R. Tonelli, *Fibonacci-like sequences and shift spaces in symbolic dynamics*,
 arXiv:0708.4370v1 (2007), §III.A, Lemma 1 and (6), and §V, (15)–(17), gives the Fibonacci word
