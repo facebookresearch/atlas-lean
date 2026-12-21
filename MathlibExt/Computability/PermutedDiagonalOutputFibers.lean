@@ -25,7 +25,8 @@ each coordinate, so every row is used exactly once.
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.6.2, binary diagonalization, pp. 181–182,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source treats
-binary diagonalization. Defined here. -/
+binary diagonalization. At the identity permutation this is the source's diagonal word from
+the proof of Lemma 5.6.2, p. 182; the permuted version is defined here. -/
 def output {I : Type*} (T : I → I → Bool) (p : Perm I) (i : I) := !(T (p i) i)
 
 /-- **The disagreement matrix records the entries that would give a specified output.**
@@ -49,7 +50,10 @@ rows agree at both of the exchanged coordinates.
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §5.6.2, binary diagonalization, pp. 181–182,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source treats
-binary diagonalization. Proved here. -/
+binary diagonalization. That every attainable output differs from every input row is
+Cantor's diagonal argument from the proof of Lemma 5.6.2, p. 182, applied to the reordered
+rows. The permanent count of each fiber, the nonemptiness criterion, the factorial sum and the
+swap criterion are proved here. -/
 theorem census {I : Type*} [Fintype I] [DecidableEq I] (T : I → I → Bool) :
     (∀ y : I → Bool, (disagree T y).permanent=(univ.filter (fun p : Perm I => output T p=y)).card ∧
       ((0<(disagree T y).permanent) ↔ ∃ p : Perm I, ∀ i, T (p i) i≠y i)) ∧
