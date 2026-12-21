@@ -49,6 +49,8 @@ Matching on $D,H$ pays one and minus four respectively; a sole $H$ earns three a
 earns zero. For independent lotteries $x,y$, the complete list of Nash pairs in terms of their
 probabilities of $D$ is $(1,0),(0,1),(2/3,2/3)$. Nash compares a player's expected payoff
 against every unilateral mixed alternative while the other player's lottery is unchanged.
+This is the crossing case of `MathlibExt.GameTheory.TwoByTwo.isBimatrixNash_iff_of_crossing`
+evaluated at this table.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Exercise 4.13, p. 96, asks for the Nash equilibria of its two-action table.
