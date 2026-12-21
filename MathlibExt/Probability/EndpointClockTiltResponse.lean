@@ -15,9 +15,9 @@ import Mathlib.Tactic
 /-!
 # Discount response of an endpoint clock
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite random-walk transition probabilities, pp. 35–36. Vadhan describes finite walks
-through their transitions. The endpoint-conditioned clock response is proved here.
+The identity and the inequality of `response` are the weighted Chebyshev sum inequality, with its
+double-sum identity, applied to the durations and to $r$ to the power of the durations; this
+repository states the inequality as `MonovaryOn.sum_mul_mul_sum_mul_le_sum_mul_sum_mul_mul`.
 -/
 
 @[expose] public section
@@ -30,9 +30,7 @@ histories a nonnegative mass and a natural duration. Histories outside the endpo
 interest have mass zero. The conditional mean at clock factor $t$ weights each retained
 history by $t$ to the power of its duration. It is used only at positive total mass.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite random-walk transition probabilities, pp. 35–36. Vadhan defines finite walks by
-their transitions. This finite-history clock statistic is defined here. -/
+Source: defined here. -/
 noncomputable def duration (p : I → ℝ) (n : I → ℕ) (t : ℝ) :=
   (∑ i,p i*t^(n i)*n i)/(∑ i,p i*t^(n i))
 
@@ -43,9 +41,9 @@ equals a nonnegative sum indexed by pairs of histories. If the endpoint has posi
 mass, equality of the two means is equivalent to all supported durations being equal.
 If the endpoint is absent, both unnormalized totals vanish and no conditioning is asserted.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite random-walk transition probabilities, pp. 35–36. Vadhan uses finite transition
-probabilities. The duration-response identity and its strictness criterion are proved here. -/
+Source: the weighted Chebyshev sum inequality, with its double-sum identity, applied to the
+durations and to $r$ to the power of the durations; this repository states the inequality as
+`MonovaryOn.sum_mul_mul_sum_mul_le_sum_mul_sum_mul_mul`. -/
 theorem response (p : I → ℝ) (n : I → ℕ) (nn : ∀ i, 0 ≤ p i) (t r : ℝ)
     (pt : 0 < t) (pr : 1 < r) :
     let w := fun i ↦ p i*t^(n i); let k := fun i ↦ r^(n i)
