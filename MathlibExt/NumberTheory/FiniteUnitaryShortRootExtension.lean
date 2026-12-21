@@ -161,7 +161,8 @@ diagonal torus scales the two coordinates with weights one and two.
 
 Source: Brian Conrad, *Examples of relative roots*, Math 249B, Example 4.2, pp. 5–6,
 <https://math.stanford.edu/~conrad/249BW16Page/handouts/relroots.pdf#page=5>. The finite-field
-orders, full commutator image and nonsplitting on rational points are derived here. -/
+orders, the identification of the kernel with the center, full commutator image and nonsplitting
+on rational points are derived here. -/
 public theorem finite_unitary_short_root_extension :
     let ρ := conradRootMatrix k E
     let π := conradRootProjection k E
