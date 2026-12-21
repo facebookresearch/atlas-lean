@@ -28,7 +28,7 @@ namespace MathlibExt.Combinatorics.ExtensionProbeDegreeBudget
 open Finset Polynomial
 variable {K L : Type*} [Field K] [Field L] [Algebra K L] [DecidableEq L]
 
-/-- **Blind extension probes.** Count the selected algebraic extension points
+/-- **Blind extension probes.** The selected extension points
 at which a polynomial with base-field coefficients evaluates to zero. Points remain
 separate probes even when they have the same minimal polynomial.
 
