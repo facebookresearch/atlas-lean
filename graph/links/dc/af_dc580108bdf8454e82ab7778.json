@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjoint-strings-and-cohesion/triple-composition/unit.md"}], "id": "af_dc580108bdf8454e82ab7778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.TripleComposition.unit"}}]}

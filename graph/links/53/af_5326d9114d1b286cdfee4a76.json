@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-02/fg-cif-slope.md"}], "id": "af_5326d9114d1b286cdfee4a76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayBands.fgCifSlope"}}]}

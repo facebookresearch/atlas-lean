@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/lefschetz-decomposition/cohomology-functor-obj-mem-heart.md"}], "id": "af_1829d7ed5ecbe51c22383ffd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.LefschetzDecomposition.cohomologyFunctor_obj_mem_heart"}}]}

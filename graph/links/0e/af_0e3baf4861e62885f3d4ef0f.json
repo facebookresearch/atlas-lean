@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/basis-trace-eq-trace.md"}], "id": "af_0e3baf4861e62885f3d4ef0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.basisTrace_eq_trace"}}]}

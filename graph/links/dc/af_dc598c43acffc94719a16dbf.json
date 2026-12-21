@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/ddh-real-ddh-of-cdh.md"}], "id": "af_dc598c43acffc94719a16dbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.ddhReal_ddhOfCdh"}}]}

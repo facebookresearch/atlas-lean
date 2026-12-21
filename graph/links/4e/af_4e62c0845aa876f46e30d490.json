@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/range-guarded-empirical-heat-transfer-correlatio/applies.md"}], "id": "af_4e62c0845aa876f46e30d490", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CorrelationDomains.NusseltCorrelation.Applies"}}]}

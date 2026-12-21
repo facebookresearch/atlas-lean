@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/mul-tensor-apply-tmul.md"}], "id": "af_4d3578920434f66f9df822a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WithConv.mulTensor_apply_tmul"}}]}

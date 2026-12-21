@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/discrepancy-of-two-colourings-of-pairs/upper-bound.md"}], "id": "af_a8187840b0480f35a286c377", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1028Wanted.upperBound"}}]}

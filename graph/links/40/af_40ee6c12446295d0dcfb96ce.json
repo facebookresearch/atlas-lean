@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/trace-reconstruction/trace-law-apply.md"}], "id": "af_40ee6c12446295d0dcfb96ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.TraceReconstruction.traceLaw_apply"}}]}

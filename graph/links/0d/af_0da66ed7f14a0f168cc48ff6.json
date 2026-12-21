@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-bounds-on-boxes/sum-eval-bernstein.md"}], "id": "af_0da66ed7f14a0f168cc48ff6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.sum_eval_bernstein"}}]}

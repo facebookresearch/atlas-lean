@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/log-affine-root-le-of-log-affine-gap-non.md"}], "id": "af_d71a160d2eb9f27213d10c86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.logAffineRoot_le_of_logAffineGap_nonpos"}}]}

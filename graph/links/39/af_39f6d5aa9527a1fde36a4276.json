@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/tree-diet-treewidth-reduction/is-dtree-diet-iff.md"}], "id": "af_39f6d5aa9527a1fde36a4276", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.isDTreeDiet_iff"}}]}

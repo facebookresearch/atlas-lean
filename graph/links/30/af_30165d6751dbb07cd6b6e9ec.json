@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/inner-pos-part-mixed-payoff-urm.md"}], "id": "af_30165d6751dbb07cd6b6e9ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnconditionalRegretMatching.inner_posPart_mixedPayoff_urm"}}]}

@@ -33,7 +33,7 @@ If $D_U$, $D_V$ and $D_{U \cap V}$ are isomorphisms for open $U, V \subseteq M$,
 
 - [Original Grp Cat five Lemma](../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
 - [The singular homology Mayer–Vietoris sequence](../homology-cohomology/mayer-vietoris.md)
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 - [Mayer–Vietoris diagram for Poincaré duality with compact supports over a union of two open sets](mayer-vietoris-duality-diagram.md)
 - [The direct limit of singular homology over a directed family of subspaces containing all compact sets](../homology-cohomology/part-01/singular-homology-directed-union.md)
 - [Excision in relative singular homology](../homology-cohomology/excision.md)

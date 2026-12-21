@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pseudofunctors-and-their-coherence/iso-level-pseudofunctor-constraint-laws/map-iso-right-unitor.md"}], "id": "af_b2fd905f363b92172a0f5c8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.map₂Iso_rightUnitor"}}]}

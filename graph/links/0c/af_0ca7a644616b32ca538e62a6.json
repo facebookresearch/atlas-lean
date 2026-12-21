@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/hotelling-s-lemma/has-fderiv-at-profit-eq-net-supply.md"}], "id": "af_0ca7a644616b32ca538e62a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.hasFDerivAt_profit_eq_netSupply"}}]}

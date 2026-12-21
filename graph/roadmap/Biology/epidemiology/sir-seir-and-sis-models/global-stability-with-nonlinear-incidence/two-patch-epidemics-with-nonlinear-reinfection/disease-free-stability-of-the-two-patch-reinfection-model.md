@@ -18,7 +18,7 @@ Then, for $S_u^*,S_r^*>0$ with $\delta_{ur}S_u^*=\delta_{ru}S_r^*$, the disease-
 
 ## Remarks
 
-The source's claims beyond the statement above. Calvo, Hernández, Porter and Sanchez, arXiv:1907.08887v1, Abstract: "From our analysis and computational experiments, we illustrate that population movement plays an important role in disease dynamics. In some cases, it can be rather beneficial, as it can enlarge the region of stability of a disease-free steady state."
+The source's claims beyond the statement above. Calvo, Hernández, Porter and Sanchez, arXiv:1907.08887v1, Abstract: the authors' analysis and numerical experiments illustrate that the movement of the population has an important part in disease dynamics, and can sometimes help, by enlarging the stability region of a disease-free steady state.
 
 ## Sources
 

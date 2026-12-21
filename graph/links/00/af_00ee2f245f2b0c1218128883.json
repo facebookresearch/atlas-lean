@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/positive-definiteness-of-schur-complements/interior-pos-def.md"}], "id": "af_00ee2f245f2b0c1218128883", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.SchurStrictPositivity.interior_posDef"}}]}

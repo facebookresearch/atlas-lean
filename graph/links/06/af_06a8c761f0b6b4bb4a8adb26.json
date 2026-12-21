@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/rabin-and-streett-automata/language-to-muller.md"}], "id": "af_06a8c761f0b6b4bb4a8adb26", "object": [{"location": {"declaration": "Cslib.Automata.NA.Rabin.language_toMuller"}}]}

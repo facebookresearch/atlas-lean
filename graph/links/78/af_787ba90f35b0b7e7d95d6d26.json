@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/valuative-fano-geometry/stalk-differential-map.md"}], "id": "af_787ba90f35b0b7e7d95d6d26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ValuativeFanoGeometry.stalkDifferentialMap"}}]}

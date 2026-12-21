@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/decision-at-congr.md"}], "id": "af_10fc7ed99ec71b6a7ed97406", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MatroidPrefix.PrefixRule.decisionAt_congr"}}]}

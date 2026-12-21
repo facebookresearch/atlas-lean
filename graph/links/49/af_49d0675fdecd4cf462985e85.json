@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/sum-sum-sum-mul-mul-sq-le.md"}], "id": "af_49d0675fdecd4cf462985e85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.sum_sum_sum_mul_mul_sq_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-constructions/ug-sat-count.md"}], "id": "af_e1504ee1dd48bee7cd652960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.UniqueGamesConjecture.ugSatCount"}}]}

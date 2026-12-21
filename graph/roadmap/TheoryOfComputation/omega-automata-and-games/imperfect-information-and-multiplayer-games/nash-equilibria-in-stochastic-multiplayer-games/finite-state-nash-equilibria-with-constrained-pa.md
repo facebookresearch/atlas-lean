@@ -27,7 +27,7 @@ finite Markov chain and finitely many finite Markov decision processes; the plai
 
 - [Constrained Nash equilibria in simple stochastic multiplayer games are not recursively enumerable](constrained-nash-equilibria-in-simple-stochastic.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

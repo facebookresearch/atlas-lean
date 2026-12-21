@@ -20,18 +20,21 @@ Calderbank and Shor apply it.
 
 ## Expansion
 
-A sound expansion states and checks the counting argument of MacWilliams, Sloane and Thompson (*Good self dual codes
-exist*, Discrete Math. 3 (1972), 153–162, Theorem 2.1 and its proof), which Calderbank and Shor cite in the strengthened
-form stated here, and Calderbank and Shor's reduction of the count of codes with $v \in C^{\perp}$ to $\sigma_{n,k,2}$ and
-$\sigma_{n,k+1,2}$ (Section V).
+The dual-incidence formula reduces the count for each even-weight $v\notin\langle 1_n\rangle$ to the two extension counts for the fixed plane $\langle 1_n,v\rangle$, with an empty extension family contributing zero. The remaining step is to state and check the counting argument in the proof of Theorem 2.1 of MacWilliams, Sloane, and Thompson, Good self dual codes exist, Discrete Math. 3 (1972), 153–162. The strengthened form cited by Calderbank and Shor says that for $1\le s\le k\le n/2$, the number $\sigma_{n,k,s}$ of $k$-dimensional weakly self-dual extensions of a given $s$-dimensional weakly self-dual code is independent of the starting code. This is what makes the two extension counts in the dual-incidence formula independent of the plane whenever the corresponding family is nonempty.
 
 ## Depends on
 
+
 - [Dual code](../../../InformationTheory/error-correcting-codes/linear-codes/dual.md)
+- [Weakly self-dual binary code](weakly-self-dual-binary-code.md)
 
 ## Related topics
 
 - [The greedy Gilbert–Varshamov lemma for code families](greedy-gilbert-varshamov-lemma-for-code-families.md): applies this uniformity to the codes $C^{\perp}$
+
+## Proof depends on
+
+- [Dual incidence from two extension counts](weakly-self-dual-dual-incidence-count.md)
 
 ## Sources
 

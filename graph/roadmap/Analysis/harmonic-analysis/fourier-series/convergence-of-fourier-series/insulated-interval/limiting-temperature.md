@@ -11,7 +11,7 @@ $$
 - [Heat problem on an interval with insulated ends](insulated-interval-heat-problem.md)
 - [Cosine-series temperature field on an interval](cosine-series-temperature-field.md)
 - [Cosine coefficient of a cable profile](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/mode-coeff.md): at frequency zero the unnormalized coefficient is the integral of the profile.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

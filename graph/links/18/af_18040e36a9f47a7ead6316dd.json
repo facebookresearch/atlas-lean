@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/strong-eventual-consistency-iff.md"}], "id": "af_18040e36a9f47a7ead6316dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Replication.strongEventualConsistency_iff"}}]}

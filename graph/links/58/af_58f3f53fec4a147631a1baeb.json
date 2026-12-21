@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-flat-target-tensor/projective-coefficient-tensor-preserves.md"}], "id": "af_58f3f53fec4a147631a1baeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.projectiveCoefficientTensor_preservesFiniteColimits"}}]}

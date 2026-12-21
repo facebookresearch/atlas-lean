@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-log-native-category/forget.md"}], "id": "af_ca3e149fd2bdaace2d87a7d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleLogNativeCategory.NativeCategoryModel.forget"}}]}

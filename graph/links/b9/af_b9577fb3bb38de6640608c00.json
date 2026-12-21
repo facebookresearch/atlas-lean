@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-constructions/ug-edge-sat.md"}], "id": "af_b9577fb3bb38de6640608c00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.UniqueGamesConjecture.ugEdgeSat"}}]}

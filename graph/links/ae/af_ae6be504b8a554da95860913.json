@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/test-function-pullbacks/norm-iterated-fderiv-affine-precomp-le.md"}], "id": "af_ae6be504b8a554da95860913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContDiffMapSupportedIn.norm_iteratedFDeriv_affinePrecomp_le"}}]}

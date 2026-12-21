@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-tree-two-leaves.md"}], "id": "af_a7779647504f31ee73f53dc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.ftt_tree_two_leaves"}}]}

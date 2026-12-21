@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/key-det-empty.md"}], "id": "af_dc148a05d574b5fc9443075e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.keyDet_empty"}}]}

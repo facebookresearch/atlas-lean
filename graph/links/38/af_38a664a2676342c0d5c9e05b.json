@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/finite-etale-sections-ring-equiv-symm-co.md"}], "id": "af_38a664a2676342c0d5c9e05b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.finiteEtaleSectionsRingEquiv_symm_comp_algebraMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/circular-convolution-equivariance/conv-layer-comp-shift.md"}], "id": "af_486af6613e413ec313a58faa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Convolution.convLayer_comp_shift"}}]}

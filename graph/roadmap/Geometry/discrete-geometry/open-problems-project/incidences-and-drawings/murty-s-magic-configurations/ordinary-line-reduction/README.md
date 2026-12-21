@@ -5,6 +5,7 @@ An ordinary line of a planar point set is a line through exactly two of its poin
 - [Kelly–Moser lower bound for ordinary lines](kelly-moser-affine-ordinary-line-bound.md)
 - [The residence and neighbours of a point](kelly-moser-residence-and-neighbours.md)
 - [Near-pencils of projective lines](kelly-moser-near-pencil.md)
+- [A sole neighbour is the only connecting line avoiding the point](kelly-moser-one-neighbour-only-avoiding-line.md)
 - [One neighbour forces a near-pencil](kelly-moser-one-neighbour.md)
 - [Two neighbours force a near-pencil](kelly-moser-two-neighbours.md)
 - [At least three neighbours outside a near-pencil](kelly-moser-three-neighbours.md)

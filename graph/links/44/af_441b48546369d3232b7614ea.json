@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/size-bounds-for-the-canonical-framed-codecs/list-nat-encode-length-le.md"}], "id": "af_441b48546369d3232b7614ea", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le"}}]}
