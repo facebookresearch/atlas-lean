@@ -23,6 +23,13 @@ Unit-circle roots require half their multiplicity in the numerator and contribut
 - [Rouché's theorem on a disc](../../complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
 - [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- Real spectral factors of the measured power and the possible reciprocal root choices.
+- Recovery of interface reflections by removing one layer at a time, including the possible initial delays.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=81), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6, Example 2.6.5, printed p. 71, for matching two traveling profiles across one interface with continuous displacement and scaled derivative. The main result is derived here.
