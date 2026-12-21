@@ -40,10 +40,8 @@ private lemma at_seven : ∃ a b c d : ℤ_[7], a*d-b*c=1 ∧ ∀ x y : ℤ_[7],
 
 /-- **A single genus contains two different integral classes of discriminant −328.**
 The forms $x^2+82y^2$ and $2x^2+41y^2$ are properly isometric over $\mathbb Q$ and over every
-$\mathbb Z_p$, but not over $\mathbb Z$. The rational determinant-one substitution also works over
-every $\mathbb Z_p$ except at seven, where a square root of two gives a diagonal substitution. The
-second form cannot represent one over the integers, so even allowing determinant minus one does not
-identify them.
+$\mathbb Z_p$, but not over $\mathbb Z$. Over $\mathbb Z$ no substitution of determinant $1$ or
+$-1$ carries $2x^2+41y^2$ to $x^2+82y^2$.
 
 Source: Brian Conrad, *Class groups for imaginary quadratic fields*, Math 248A, §1, p. 2,
 <https://math.stanford.edu/~conrad/248APage/handouts/picgroup.pdf#page=2>. The comparison over
