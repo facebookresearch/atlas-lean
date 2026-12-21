@@ -19,11 +19,15 @@ The proofs show that both statements already hold for the future fragments of th
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Next-time term formulas retain satisfiability over Aleksandrov spaces](next-fragment-aleksandrov-satisfiability.md)
+- [Striped closure detects a change of stripe along a spatial path](striped-closure-relational-reading.md)
+- [Pair markers select one index at each step before the comparison time](pcp-range-pair-index-sequence.md)
 
 ## Expansion
 
-Both theorems are proved in Appendix B.2 of the source by a reduction of Post's correspondence problem: each instance is mapped to a formula of the respective fragment that is satisfiable iff the instance has a solution. The proof of Theorem 3.6 also uses Lemma B.1(ii) of the source, by which $\mathrm{PTL} \circ \mathrm{S4}_u$ formulas need only be considered in tt-models based on Aleksandrov topological spaces; a good expansion links that lemma. Decidability is regained when spatial variables are restricted to regions (regular closed sets) and the interaction between spatial and temporal constructors is limited, as in the decidable logics of the same paper.
+The linked lemmas cover the same-flow Aleksandrov transfer from Lemma B.1(ii), the striped-closure calculation, and the extraction of pair indices along the uninterrupted marked range. The remaining steps for Theorem 3.6 are the computable construction of the future-fragment formula, the path-length and word-label arguments that recover a PCP solution from a satisfying model, and the construction of a finite-state satisfying model from a solution. The treatment of integer time and the equivalence with satisfiability over arbitrary finite flows also remain outside these lemmas. For Theorem 3.7, the future-box replacements and both directions of their PCP correctness argument remain separate, including the natural-number and integer cases with and without the finite state assumption and the case of arbitrary finite flows. The decidability contrast likewise remains separate: Section 3.3 restricts variables to regular closed sets and limits the interaction of the spatial and temporal constructors, for example in the decidable logic of Theorem 3.8.
 
 ## Sources
 
