@@ -44,11 +44,10 @@ def cost (c : ℝ) : List (Bool → ℝ) → Bool → ℝ
   | [], _ => 0
   | l::ls, i => l i + min (cost c ls i) (cost c ls (!i) + c)
 
-/-- **The recursion attains the least path cost.** For every finite loss history and each
-specified terminal expert, the conditional value equals the minimum over all comparator
-histories ending there, with a fee whenever adjacent states differ. The two predecessor
-choices include a stay and a switch, so this is not restricted to a bounded number of
-changes. At a tie either minimizing predecessor may be used.
+/-- **The recursion attains the least path cost.** For a nonnegative switching fee $c$, every
+finite loss history and either terminal expert, the recursion gives the least realizable total
+loss. The first choice is free; thereafter each change costs $c$, with no limit on the number of
+changes.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §18.2, p. 315, compares to a fixed expert. The
