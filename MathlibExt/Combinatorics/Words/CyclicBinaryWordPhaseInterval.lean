@@ -37,11 +37,12 @@ def Phase (S : Nat → Int) (n : Nat) (h a : Int) :=
   0 ≤ a ∧ a < n ∧ ∀ i,S i=((i : Int)*h+a)/(n : Int)
 
 /-- **The compatible integer phases form one explicit interval, nonempty exactly at balance.**
-Subtract proportional population from the scaled prefix count. Its largest discrepancy
-is the first legal phase; its smallest discrepancy plus the period minus one is the
-last. The gap between these bounds counts all phases for this particular word, not
-words modulo rotation. Equal-length factor balance is equivalent to this interval
-being nonempty. The statement also applies to integer ledgers with periodic increments.
+Let $n>0$, and let $S$ be an integer ledger with $S(0)=0$ and $S(i+n)=S(i)+h$ for all $i$.
+Let $lo$ and $hi$ be the minimum and maximum of $nS(i)-ih$ over $0\le i<n$. Then the phases
+are exactly the integers in $[hi,lo+n)$, so there are $\max(0,n-(hi-lo))$ of them for this
+particular ledger, not ledgers modulo rotation. This interval is nonempty if and only if the
+ledger is balanced. The statement applies to integer ledgers, not only to prefix counts of
+binary words.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed factors, pp. 6–7,
