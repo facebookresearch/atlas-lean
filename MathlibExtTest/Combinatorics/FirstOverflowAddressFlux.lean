@@ -11,9 +11,9 @@ module
 import MathlibExt.Combinatorics.FirstOverflowAddressFlux
 import Mathlib.Tactic
 
-/-! # First overflow at a named address
+/-! # Capacity-boundary identities for safe masses
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, Definition 3.21, p. 64 and static hashing, pp. 66–67. Vadhan defines pairwise independent hashing and discusses static collisions. Full independence is assumed for the successive keys here; the named overflow law is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, Definition 3.21, p. 64 and static hashing, pp. 66–67. Vadhan defines pairwise independent hashing and discusses static collisions. Full independence is assumed for the successive keys here. -/
 
 open MathlibExt.Combinatorics.FirstOverflowAddressFlux
 namespace FirstOverflowAddressFluxTest
