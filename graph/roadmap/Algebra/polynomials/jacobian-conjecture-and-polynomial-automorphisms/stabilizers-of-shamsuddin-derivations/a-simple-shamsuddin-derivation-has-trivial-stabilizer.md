@@ -14,7 +14,7 @@ The **isotropy group** of $d$ is its stabilizer under conjugation by $K$-algebra
 
 ## Remarks
 
-The source's claims beyond the statement above. For two variables ($n=1$), the authors credit Baltazar with the result for simple Shamsuddin derivations, and Mendes and Pan with the extension to arbitrary simple plane derivations, in the form that such a derivation is simple if and only if its isotropy group is trivial (arXiv:1608.04027v1, abstract and pp. 1–2).
+The source's claims beyond the statement above. For two variables ($n=1$), the authors credit Baltazar with the result for simple Shamsuddin derivations, and Mendes and Pan with its extension to every simple derivation of $K[X,Y]$ (arXiv:1608.04027v1, abstract and pp. 1–2).
 
 ## Depends on
 
