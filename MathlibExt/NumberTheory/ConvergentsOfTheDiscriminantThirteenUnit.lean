@@ -295,7 +295,7 @@ solutions of the two norm congruences are two disjoint opposite cycles of length
 The norm classifications refine the continued-fraction evaluation.
 
 Source: The underlying problem is posed as an exercise in William Stein,
-*Elementary Number Theory: Primes, Congruences, and Secrets*,
+*Elementary Number Theory: Primes, Congruences, and Secrets*, version of January 23, 2017,
 [Exercise 5.4, p. 121](https://wstein.org/ent/ent.pdf#page=128). -/
 public theorem convergents_at_discriminant_thirteen_and_two_dyadic_norm_cycles :
     (⌊alpha⌋=2 ∧ ⌊tail⌋=3 ∧ (alpha-2)⁻¹=tail ∧ (tail-3)⁻¹=tail) ∧
