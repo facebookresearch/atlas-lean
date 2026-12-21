@@ -30,10 +30,11 @@ DFA runs and substring operations. Defined here. -/
 def endings {A : Type*} : List A → List (List A)
   | [] => [] | a::w => (a::w)::endings w
 
-/-- **One new symbol updates both the multiplicity and the sum of lengths at each state.**
-For a finite DFA, the first component counts nonempty suffixes ending at the state. The
-second adds their lengths. Both coordinates include the one-symbol suffix whenever that
-suffix ends at the indicated state.
+/-- **Update step for the count and length-sum table.**
+For a finite DFA, a table $F$ of pairs and a symbol $a$, the pair at $q$ adds up the pairs of
+$F$ over the states $p$ with `M.step p a = q`, with each second coordinate increased by the
+first, plus one in each coordinate when `M.step M.start a = q`. `inventory` evaluates the
+fold of this step over a word.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 finite-state evaluation, pp. 3–4; Lecture 4, Exercise 6(g–h), p. 18,
@@ -45,10 +46,10 @@ def advance {A Q : Type*} [Fintype Q] [DecidableEq Q] (M : DFA A Q) (F : Q → N
   (seed+∑ p, if M.step p a=q then (F p).1 else 0,
    seed+∑ p, if M.step p a=q then (F p).2+(F p).1 else 0)
 
-/-- **The streaming ledger recovers the exact count and length sum at each endpoint.**
-For every prefix of a word, its ledger partitions the nonempty suffixes by their ending
-state. Each accepting state contributes its entries, with their original lengths, to
-the census of accepted factors ending there. No distinct-word deduplication is performed.
+/-- **The streaming ledger recovers the exact count and length sum at each state.**
+Folding `advance` over a word from the all-zero table gives, at each state `q`, the number of
+nonempty suffixes `u` of the word with `M.eval u = q`, and the sum of their lengths. Suffixes
+are counted as entries of `endings w`, one per starting position, not as distinct words.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 finite-state evaluation, pp. 3–4; Lecture 4, Exercise 6(g–h), p. 18,
@@ -95,7 +96,7 @@ theorem inventory {A Q : Type*} [Fintype Q] [DecidableEq Q] (M : DFA A Q) (w : L
   | nil => simp [bin]
   | cons x L ih => by_cases e : M.eval x=q <;> simp_all [bin]; omega
 
-/-- **Summing over accepting endpoints gives the count and length mass for the current prefix.**
+/-- **Summing over accepting states gives the count and length mass for the current prefix.**
 A finite DFA with decidable state equality and decidable final-state membership supplies
 two numbers: the number of its accepted nonempty suffixes and the sum of their lengths.
 Each starting position counts independently, and both numbers vanish on the empty word.
