@@ -11,6 +11,7 @@ Continuous cochains and cohomology of topological and profinite groups with coef
 - [Short exact sequences of continuous cochains](map-cochains-module-cat-functor-short-ex.md)
 - [Short exact sequences of discrete topological representations](of-discrete.md)
 - [The connecting map on cocycles](apply.md)
+- [Continuous coinduction from the trivial group](coinduction-from-the-trivial-group.md)
 - [Topology of iterated coinduction](continuous-coind-smul.md)
 - [Derived Discrete GModules](axiom-derived-cohomology.md)
 - [Continuous one-cocycles, homogeneous and inhomogeneous](h1-cocycles/README.md)
