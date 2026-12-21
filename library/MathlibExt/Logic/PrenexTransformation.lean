@@ -24,11 +24,14 @@ namespace MathlibExt.Logic.PrenexTransformation
 open FirstOrder.Language
 
 /-- **Prenex transformation preserves equivalence.** If a closed formula `F` reaches a
-prenex formula `G` by a finite sequence of contextual prenex rewrites, they have the same
-truth value in every nonempty first-order structure. Closedness is represented by the empty
-free-variable type and zero bound variables in scope. `PrenexFormula.Step` includes all the
-prenex rules and replacement under every connective and binder; its bound-index renaming
-keeps moved binders fresh. `IsPrenex` requires a quantifier prefix and a quantifier-free matrix.
+formula `G` by a finite sequence of contextual prenex rewrites (`G` need not yet be in prenex
+form), they have the same truth value in every nonempty first-order structure. Closedness is
+represented by the empty free-variable type and zero bound variables in scope.
+`PrenexFormula.Step` includes all the prenex rules and replacement under every connective and
+binder; its bound-index renaming keeps moved binders fresh.
+
+Waldmann (Theorem 3.9(i)) states this for a prenex target `G`; the result for any formula `G`
+reached by prenex rewrites is derived here.
 
 Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20, §3.5 and Theorem 3.9(i),
 pp. 55–56, https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf. Waldmann assumes that
@@ -36,7 +39,7 @@ first-order structures have nonempty universes. -/
 public theorem prenex_transformation_preserves_equivalence
     (L : FirstOrder.Language) (F G : PrenexFormula L Empty 0)
     (h_reduction : Relation.ReflTransGen PrenexFormula.Step F G)
-    (_h_prenex : G.IsPrenex) (M : Type*) [L.Structure M] [Nonempty M] :
+    (M : Type*) [L.Structure M] [Nonempty M] :
     F.toBoundedFormula.Realize (Empty.elim : Empty → M) (Fin.elim0 : Fin 0 → M) ↔
       G.toBoundedFormula.Realize (Empty.elim : Empty → M) (Fin.elim0 : Fin 0 → M) := by
   exact FirstOrder.Language.PrenexFormula.realize_iff_of_prenex_reduction

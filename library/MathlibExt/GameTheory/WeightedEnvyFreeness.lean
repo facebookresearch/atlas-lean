@@ -38,10 +38,13 @@ def IsWEF1 {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ] [Decidable
       ∃ g ∈ bundle A j,
         bundleValue v i ((bundle A j).erase g) / w j ≤ value v A i / w i
 
-/-- For finite agents and finite indivisible goods with additive, nonnegative real valuations,
-weighted envy-freeness up to one good coincides with envy-freeness up to one good when all
-entitlements are equal and strictly positive. The common entitlement need not be one.
+/-- For finite agents and finite indivisible goods with additive real valuations (no nonnegativity
+assumption is needed), weighted envy-freeness up to one good coincides with envy-freeness up to one
+good when all entitlements are equal and strictly positive. The common entitlement need not be one.
 An allocation assigns each good to exactly one agent.
+
+Chakraborty, Igarashi, Suksompong, and Zick work with nonnegative valuations; the equivalence for
+arbitrary real valuations is derived here.
 
 Source: M. Chakraborty, A. Igarashi, W. Suksompong and Y. Zick,
 *Weighted Envy-Freeness in Indivisible Item Allocation*, ACM Transactions on Economics and
@@ -49,11 +52,10 @@ Computation 9(3) (2021); AAMAS 2020; arXiv:1909.10502. -/
 public theorem isWEF1_iff_isEF1_of_equal_entitlements
     {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ] [DecidableEq ι]
     (v : ι → γ → ℝ) (w : ι → ℝ) (A : γ → ι)
-    (hv : ∀ i g, 0 ≤ v i g) (hw : ∀ i, 0 < w i)
+    (hw : ∀ i, 0 < w i)
     (h_equal : ∀ i j, w i = w j) :
     IsWEF1 v w A ↔ IsEF1 v A
     := by
-  have _nonneg := hv
   constructor
   · rintro ⟨-, hWEF1⟩ i j hne
     obtain ⟨g, hmem, hle⟩ := hWEF1 i j hne
