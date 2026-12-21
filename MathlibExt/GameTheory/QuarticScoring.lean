@@ -21,8 +21,9 @@ realized binary outcome for the potential $(q-1/2)^4+a q^2$. Both arguments may 
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 16.3.5 and equation (16.7), p. 295, build a
-proper score from a convex potential by this tangent construction; here the potential is
-$\varphi(q)=(q-1/2)^4+aq^2$ on the first coordinate. This polynomial family is defined here. -/
+proper score from a convex potential by this tangent construction; for $a\ge0$ the potential
+here is $\varphi(q)=(q-1/2)^4+aq^2$ on the first coordinate. This polynomial family is
+defined here. -/
 def score (a q : ℝ) (b : Bool) : ℝ :=
   (q - 1 / 2) ^ 4 + a * q ^ 2 + (4 * (q - 1 / 2) ^ 3 + 2 * a * q) * ((if b then 1 else 0) - q)
 
