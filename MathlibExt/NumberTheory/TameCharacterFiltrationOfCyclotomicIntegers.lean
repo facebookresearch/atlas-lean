@@ -393,7 +393,9 @@ $\frac1d\sum_{a}\omega(a)^{-j}\sigma_a$, where $\omega$ is the Teichmüller char
 
 Source: K. Conrad, [*Kummer's lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/kummer.pdf),
 Lemmas 3–4 and the trace computation following Corollary 6, pp. 2–3, supply the normalized
-uniformizer and character action. The integral projection and quotient formulas are derived. -/
+uniformizer and character action; Appendix A, the proof of Theorem 9, display (5) and the
+paragraph after Corollary 10, pp. 7–8, supply the successive quotients. The integral projection
+formula is derived. -/
 public theorem the_tame_character_projections_of_every_uniformizer_power_in_a_prime_cyclotomic_field
     (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] [CharZero K] [Algebra ℤ_[p] K] [Algebra ℚ_[p] K]
     [IsScalarTower ℤ_[p] ℚ_[p] K] [IsCyclotomicExtension {p} ℚ_[p] K]
