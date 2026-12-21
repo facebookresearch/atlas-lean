@@ -22,9 +22,7 @@ strengths $x,y$, the first wins with probability $x/(x+y)$, independently of all
 other match draws. Place strength $a$ against $b$ and $c$ against $d$. The title
 probability for $a$ includes both possible opponents from the other semifinal.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, treats randomized
-choices. The bracket and probabilistic match rule are specified here. -/
+Source: derived here. The bracket and probabilistic match rule are specified here. -/
 def title (a b c d : ℝ) := a / (a + b) * (c / (c + d) * (a / (a + c)) + d / (c + d) * (a / (a + d)))
 
 /-- **A top-two final requirement can rule out the best draw for the favorite.**
@@ -37,9 +35,7 @@ the sole best policy for the favorite chooses the $c$ opener with probability $t
 and the $d$ opener otherwise. Opening against $b$ is never optimal, even at the
 extremal promises.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, concerns randomized
-choices. The seeding conflict and optimal constrained draw are proved here. -/
+Source: derived here. The seeding conflict and optimal constrained draw are proved here. -/
 theorem bracket (a b c d : ℝ) (weak : 0 < d) (dc : d < c) (cb : c < b) (ba : b < a) :
     let D := title a d b c; let C := title a c b d; let B := title a b c d
     let f := a / (a + d) * (b / (b + c)); let g := a / (a + c) * (b / (b + d))
