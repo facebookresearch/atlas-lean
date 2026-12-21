@@ -91,7 +91,8 @@ example : ∃ r > (0 : ℝ), ∀ᶠ n in atTop, flat ⁻¹' {0} ⊆ slide n ⁻�
     slide n ⁻¹' cthickening r {0} ⊆ Iio threeQuarters :=
   trap_thickenings slide_cont slide_lim isCompact_singleton isOpen_Iio flat_inside
 
-private instance : LocallyPathConnectedSpace I := (convex_Icc (0 : ℝ) 1).locallyPathConnectedSpace
+private instance instLocallyPathConnectedUnitInterval : LocallyPathConnectedSpace I :=
+  (convex_Icc (0 : ℝ) 1).locallyPathConnectedSpace
 
 -- The same enclosing target neighborhood works for every sufficiently late slide.
 example : ∃ V : Set I, IsOpen V ∧ IsConnected V ∧ {(0 : I)} ⊆ V ∧ ∀ᶠ n in atTop,
@@ -109,7 +110,8 @@ private abbrev Bits := ℕ → Bool
 
 noncomputable section
 
-local instance : MetricSpace Bits := PiNat.metricSpaceOfDiscreteUniformity fun _ ↦ rfl
+local instance instMetricSpaceBits : MetricSpace Bits :=
+  PiNat.metricSpaceOfDiscreteUniformity fun _ ↦ rfl
 
 private def rotate (n : ℕ) : Equiv.Perm ℕ where
   toFun i := if i < n then i + 1 else if i = n then 0 else i
