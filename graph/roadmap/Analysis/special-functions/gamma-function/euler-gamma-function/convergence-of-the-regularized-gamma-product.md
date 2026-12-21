@@ -16,9 +16,9 @@ The series $\sum_{n\ge1}|(1+s/n)e^{-s/n}-1|$ converges uniformly on each compact
 
 ## Proof depends on
 
-- [First-order Taylor remainder bound for the exponential](../../../operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-exp-sub-one-sub-id-le.md): controls the remainder after the linear term in the exponential factor.
+- [First-order Taylor remainder bound for the exponential](../../../operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/norm-exp-sub-one-sub-id-le.md): controls the remainder after the linear term in the exponential factor.
 - [Summability of the Basel series](../digamma-and-trigamma-functions/summable-one-div-add-nat-succ-sq.md): bounds the sum of the quadratic errors on a fixed disc.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): applied to the absolute deviations of the tail factors from one.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): applied to the absolute deviations of the tail factors from one.
 - [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): compact convergence of the holomorphic partial products gives holomorphy of the limit.
 
 ## Expansion

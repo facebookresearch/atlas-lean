@@ -22,7 +22,7 @@ The remaining prerequisite is the definition of an idempotent element.
 ## Related results
 
 - [Idempotent element for a multiplication](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotent-element.md)
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../ideals-and-ideal-operations/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Sources
 

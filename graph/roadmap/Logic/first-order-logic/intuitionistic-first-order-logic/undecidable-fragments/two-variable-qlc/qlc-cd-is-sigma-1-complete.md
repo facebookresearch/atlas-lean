@@ -2,7 +2,7 @@
 
 Let $\mathcal{L}$ be the language of [superintuitionistic predicate logics](superintuitionistic-predicate-logics.md). Then [$\mathbf{QLC.cd}$](predicate-logic-qlc-cd.md) is $\Sigma^0_1$-complete in $\mathcal{L}_2$.
 
-The page assumes that the language with two individual variables, a single binary predicate letter and infinitely many unary predicate letters is the set $\mathcal{L}_2$ of formulas of $\mathcal{L}$ whose individual variables, free or bound, are among two distinct variables $x$ and $y$ and whose predicate letters are among one binary letter and countably many unary letters $P_0, P_1, \dots$, all fixed. It assumes that the formulas of $\mathcal{L}_2$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula of $\mathcal{L}_2$ and, if it does, the formula. A set $X$ of formulas is *$\Sigma^0_1$-complete in $\mathcal{L}_2$* when the set of codes of the formulas in $X \cap \mathcal{L}_2$ is [m-complete for the recursively enumerable sets](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md): it is recursively enumerable, and every recursively enumerable set of natural numbers many-one reduces to it.
+The page assumes that the language with two individual variables, a single binary predicate letter and infinitely many unary predicate letters is the set $\mathcal{L}_2$ of formulas of $\mathcal{L}$ whose individual variables, free or bound, are among two distinct variables $x$ and $y$ and whose predicate letters are among one binary letter and countably many unary letters $P_0, P_1, \dots$, all fixed. It assumes that the formulas of $\mathcal{L}_2$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula of $\mathcal{L}_2$ and, if it does, the formula. A set $X$ of formulas is *$\Sigma^0_1$-complete in $\mathcal{L}_2$* when the set of codes of the formulas in $X \cap \mathcal{L}_2$ is [m-complete for the recursively enumerable sets](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-complete.md): it is recursively enumerable, and every recursively enumerable set of natural numbers many-one reduces to it.
 
 ## Remarks
 
@@ -12,7 +12,7 @@ The source's Corollary 6.3 (p. 13): $\mathbf{QLC.cd}$ is $\Sigma^0_1$-complete i
 
 - [Superintuitionistic predicate logics](superintuitionistic-predicate-logics.md)
 - [The superintuitionistic predicate logic QLC.cd](predicate-logic-qlc-cd.md)
-- [m-complete for the recursively enumerable sets](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md)
+- [m-complete for the recursively enumerable sets](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-complete.md)
 
 ## Proof depends on
 

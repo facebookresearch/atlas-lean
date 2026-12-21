@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/semantic-security-and-indistinguishability/ind-advantage.md"}], "id": "af_b3b1ecc9f5d603f6e9b77a1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.SemanticSecurity.indAdvantage"}}]}

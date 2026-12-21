@@ -7,7 +7,7 @@ The stage may depend on $u$. The representative $t$ is a tensor-product element;
 ## Related results
 
 - [The tensor product as a direct limit over finitely generated subsemimodules](tensor-product-as-a-direct-limit.md)
-- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Sources
 

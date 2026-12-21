@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/sigma-kdouble-distance/twice-breakpoint-formula.md"}], "id": "af_0e53e7047344096ff7f49a86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.SigmaKDoubleDistance.twiceBreakpointFormula"}}]}

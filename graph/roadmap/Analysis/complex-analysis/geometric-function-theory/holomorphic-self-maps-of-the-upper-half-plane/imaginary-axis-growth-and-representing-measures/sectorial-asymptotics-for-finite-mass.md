@@ -18,7 +18,7 @@ The remainder multiplied by $|z|$ tends to zero within the chosen sector.
 
 
 - [Removing the compensator for a finite representing measure](finite-measure-form-and-real-constant.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Pointwise bound for the sectorial remainder kernel](sectorial-remainder-kernel-bound.md)
 
 ## Sources

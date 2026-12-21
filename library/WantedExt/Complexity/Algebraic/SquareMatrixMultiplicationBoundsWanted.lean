@@ -111,16 +111,6 @@ theorem_wanted pan1981Upper :
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((25161 : ℝ) / 10000)
 
-/-- **Romani's 1982 bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.5166$.
-
-Source: C15a [R1982], Romani's decimal bound `2.5166`. -/
-theorem_wanted romani1982Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((25166 : ℝ) / 10000)
-
 /-- **Coppersmith–Winograd 1982 bound on the square exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
 $\omega(F) \le 2.495548$.
@@ -130,16 +120,6 @@ theorem_wanted coppersmithWinograd1982Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((2495548 : ℝ) / 1000000)
-
-/-- **Strassen's 1987 bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.4785$.
-
-Source: C15a [S1987], Strassen's laser-method bound `2.4785`. -/
-theorem_wanted strassen1987Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((24785 : ℝ) / 10000)
 
 /-- **Coppersmith–Winograd 1990 bound on the square exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies

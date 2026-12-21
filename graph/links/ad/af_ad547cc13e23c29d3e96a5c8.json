@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/exists-is-indep-set-degree-le-two.md"}], "id": "af_ad547cc13e23c29d3e96a5c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTree.exists_isIndepSet_degree_le_two"}}]}

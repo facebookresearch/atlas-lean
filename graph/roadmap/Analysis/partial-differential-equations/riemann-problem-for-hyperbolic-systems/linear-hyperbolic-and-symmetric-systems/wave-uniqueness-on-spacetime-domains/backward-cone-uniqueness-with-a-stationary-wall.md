@@ -18,7 +18,7 @@ Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, extending
 
 ## Proof depends on
 
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 - [Product rule for partial derivatives](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
 - [Sign of the normalized wave flux form](sign-of-the-normalized-wave-flux-form.md): the sloping cone has an outgoing characteristic normal; only use the normalized form there, not on the stationary wall.
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md)

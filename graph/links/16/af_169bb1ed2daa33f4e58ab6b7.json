@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/tensor-sketching-of-sequences/cross-collision.md"}], "id": "af_169bb1ed2daa33f4e58ab6b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Sketching.TensorEmbedding.cross_collision"}}]}

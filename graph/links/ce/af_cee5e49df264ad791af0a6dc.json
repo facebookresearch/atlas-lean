@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/parameter-estimation-for-dynamic-models/one-step-estimation-in-ode-models/jacobian.md"}], "id": "af_cee5e49df264ad791af0a6dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.OneStepODEEfficiencyWanted.jacobian"}}]}

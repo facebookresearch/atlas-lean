@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/disguised-toric-locus/toric-steady-states/sigma-matrix.md"}], "id": "af_d663205c4c39ca81fd4b259f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.ToricSteadyStatesWanted.sigmaMatrix"}}]}

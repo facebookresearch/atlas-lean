@@ -12,7 +12,7 @@ For $M,\delta>0$ and $m>1$ suppose that $p_m=m/(m-1)$ is not an integer. Let $a_
 ## Proof depends on
 
 - [Separated solution of the root equation](separated-solution-of-the-root-equation.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): apply on every concentric closed disc with radius less than $a_m$.
 
 ## Expansion

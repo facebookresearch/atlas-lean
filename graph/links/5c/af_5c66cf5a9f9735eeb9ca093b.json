@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/dbmf-disease-free-attracts.md"}], "id": "af_5c66cf5a9f9735eeb9ca093b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ActivityDrivenSIS.dbmf_disease_free_attracts"}}]}

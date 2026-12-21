@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/unpredictable-bit-obstruction/optimal-error.md"}], "id": "af_dc9ddaa75ed2b1dcde00bac3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.UnpredictableBits.optimal_error"}}]}

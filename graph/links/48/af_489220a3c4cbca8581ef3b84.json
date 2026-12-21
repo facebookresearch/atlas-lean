@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/mem-fin-immediate-consequence.md"}], "id": "af_489220a3c4cbca8581ef3b84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.mem_finImmediateConsequence"}}]}

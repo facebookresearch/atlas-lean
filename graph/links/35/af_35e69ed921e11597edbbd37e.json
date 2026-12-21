@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/ternary-rewrite/node-count-node.md"}], "id": "af_35e69ed921e11597edbbd37e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WType.Ternary.nodeCount_node"}}]}

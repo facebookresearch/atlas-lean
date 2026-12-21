@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/to-euclidean.md"}], "id": "af_7c2efa738a7f9fa1a739f519", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.PoincareBall.toEuclidean"}}]}

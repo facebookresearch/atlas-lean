@@ -17,7 +17,7 @@ Source: J. R. B. Cockett, G. S. H. Cruttwell and J.-S. P. Lemay, [*Differential 
 
 See also:
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics **180** (2010).
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics **180** (2010) (not read; unverified).
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed. (2006), §I.8, Exercise 8.2.
 - A. Kock and G. E. Reyes, *Ordinary Differential Equations and Their Exponentials*, Central European Journal of Mathematics **4** (2006), 64–81.
 

@@ -21,6 +21,10 @@ modulo `3`), so it is a pseudosquare. The residuosity experiment with this pseud
 therefore, in its world `true`, a uniform pseudosquare: a non-vacuous instance of
 `compositeJacobi`. The unit `2` has Jacobi symbol `(2 / 3)(2 / 7) = (-1) · 1 = -1`.
 
+Modulo `21`, squaring permutes the three square units `1`, `4` and `16`, and of the four square
+roots `2`, `5`, `16` and `19` of `4` only `16` is a square: an instance of
+`bijOn_sq_quadraticResidues`.
+
 The key with primes `2` and `3` (modulus `6`) has an even prime, so `compositeJacobi` does not
 apply to it, but `compositeJacobi_key` does: the Jacobi symbol of the unit `5` modulo `6` is
 `(5 / 2)(5 / 3) = 1 · (-1) = -1`. At `2` the symbols are Mathlib's: the Legendre symbol is the
@@ -133,6 +137,22 @@ example (n m : ℕ) (D : List Bool × ℕ × ℕ × List Bool → Bool) :
           D (List.replicate n true, key21.n, (z : ZMod key21.n).val, List.ofFn r) := by
   simp only [uniformModulusExp, PMF.pure_bind, ↓reduceIte]
   rw [dite_eq_left ⟨y, y_mem_pseudosquares⟩]
+
+/-- `bijOn_sq_quadraticResidues` on the Blum key `key21`: `-1 = 20` is a pseudosquare. -/
+example : y ∈ pseudosquares key21.n := (bijOn_sq_quadraticResidues key21 ⟨rfl, rfl⟩).2.2.1
+
+/-- Modulo the Blum integer `21`, there are `φ(21) / 4 = 3` square units and `3`
+pseudosquares. -/
+example : (quadraticResidues key21.n).card = 3 ∧ (pseudosquares key21.n).card = 3 := by
+  obtain ⟨-, -, -, h1, h2⟩ := bijOn_sq_quadraticResidues key21 ⟨rfl, rfl⟩
+  have ht : key21.n.totient = 12 := by
+    rw [show key21.n = 21 from rfl]
+    decide
+  omega
+
+/-- The square roots of `4` modulo `21` are `2`, `5`, `16` and `19`. -/
+example : (Finset.univ.filter fun r : ZMod key21.n => r ^ 2 = 4) = {2, 5, 16, 19} := by
+  decide
 
 /-- `compositeJacobi_key` applies to the even prime `2`: the Jacobi symbol of `5` modulo `6` is
 `-1`, the product of `(5 / 2) = 1` and `(5 / 3) = -1`, where Mathlib's Legendre symbol at `2` is

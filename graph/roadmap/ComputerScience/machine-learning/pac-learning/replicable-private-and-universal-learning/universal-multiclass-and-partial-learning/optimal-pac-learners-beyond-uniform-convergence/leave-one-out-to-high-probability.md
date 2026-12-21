@@ -22,13 +22,13 @@ View the predictors trained on growing prefixes as an online learner: on an i.i.
 
 - [Permutation-invariant learners and leave-one-out error](permutation-invariant-learner-leave-one-out.md)
 - [One-inclusion hypergraphs, orientations and out-degree](../list-learning-and-multiclass-pseudo-cubes/one-inclusion-hypergraph.md)
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 - [Partial concept classes and their VC and Littlestone dimensions](../partial-concept-classes-and-disambiguation/partial-concept-class.md)
 
 ## Proof depends on
 
 - [Online-to-batch conversion](../../../../online-learning-and-boosting/online-to-batch-conversion.md)
-- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
+- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
 
 ## Sources
 

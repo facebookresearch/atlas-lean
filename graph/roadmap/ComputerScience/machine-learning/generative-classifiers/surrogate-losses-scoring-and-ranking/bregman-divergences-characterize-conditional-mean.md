@@ -15,11 +15,11 @@ For $2\Rightarrow1$, expand $\mathbb E D_\phi(X,y)-\mathbb E D_\phi(X,\mathbb EX
 
 ## Depends on
 
-- [Bregman divergence (prox-function) of a distance-generating function](../../../../Analysis/convex-analysis-and-variations/mirror-descent/bregman.md)
+- [Bregman divergence (prox-function) of a distance-generating function](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman.md)
 
 ## Proof depends on
 
-- [Bregman divergence (prox-function) of a distance-generating function](../../../../Analysis/convex-analysis-and-variations/mirror-descent/bregman.md)
+- [Bregman divergence (prox-function) of a distance-generating function](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman.md)
 
 ## Sources
 

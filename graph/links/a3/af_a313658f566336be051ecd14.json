@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/single-tape-decidable.md"}], "id": "af_a313658f566336be051ecd14", "object": [{"location": {"declaration": "Cslib.URM.Decidable.singleTapeDecidable"}}]}

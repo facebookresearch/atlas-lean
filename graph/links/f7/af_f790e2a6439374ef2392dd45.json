@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/score-eq-log-target-freq.md"}], "id": "af_f790e2a6439374ef2392dd45", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.score_eq_log_targetFreq"}}]}

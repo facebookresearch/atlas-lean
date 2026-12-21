@@ -11,7 +11,7 @@ roots of all $S$-units, in a fixed algebraic closure. Then:
 3. every finite place of $K$ outside $S$ is unramified in $M$.
 
 Part 1: if $a^p \in U(S)$ with $a \in K^\times$, then $a \in U(S)$; and by
-[Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md),
+[Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md),
 $U(S) \cong \mu(K) \times \mathbb{Z}^{s-1}$ with $\mu(K)$ cyclic of order divisible by $p$. Part 2 follows
 from [Kummer theory](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md) for the group
 $B = U(S) K^{\times p}$, which gives $[M : K] = (B : K^{\times p}) = (U(S) : U(S) \cap K^{\times p})$.
@@ -25,7 +25,7 @@ of extensions unramified at $v$ is unramified at $v$.
 
 ## Proof depends on
 
-- [Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md)
+- [Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md)
 - [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md), for $n = p$
 
 ## Sources

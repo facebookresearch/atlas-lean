@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/growth-accounting/labour-elasticity.md"}], "id": "af_ecd4914d55ef0c7959f6c3fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGrowthAccounting.labourElasticity"}}]}

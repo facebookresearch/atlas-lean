@@ -6,15 +6,15 @@ After [inverting](../../../../Algebra/modules/module-localization.md) $X_{mn}$, 
 
 $$K[X][X_{mn}^{-1}]\cong K[Y][X_{m1},\dots,X_{mn},X_{1n},\dots,X_{m-1,n}][X_{mn}^{-1}].$$
 
-Under this isomorphism, the extension of $I_t(X)$ is the extension of $I_{t-1}(Y)$. Writing $x_{mn}$ for the residue class of $X_{mn}$ in the [quotient ring](../../../commutative-rings/quotient-ring.md) $K[X]/I_t(X)$, also
+Under this isomorphism, the extension of $I_t(X)$ is the extension of $I_{t-1}(Y)$. Writing $x_{mn}$ for the residue class of $X_{mn}$ in the [quotient ring](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md) $K[X]/I_t(X)$, also
 
 $$(K[X]/I_t(X))[x_{mn}^{-1}]\cong (K[Y]/I_{t-1}(Y))[X_{m1},\dots,X_{mn},X_{1n},\dots,X_{m-1,n}][X_{mn}^{-1}].$$
 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for minors as determinants.
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md), for $I_t(X)$ and $I_{t-1}(Y)$.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md), for inverting $X_{mn}$.

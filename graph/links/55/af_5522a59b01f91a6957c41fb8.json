@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/timestamp-le-vector.md"}], "id": "af_5522a59b01f91a6957c41fb8", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.timestamp_le_vector"}}]}

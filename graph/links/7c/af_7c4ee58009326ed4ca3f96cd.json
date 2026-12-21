@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-linear-list-witness/rank-witness.md"}], "id": "af_7c4ee58009326ed4ca3f96cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.RandomLinearListWitness.rank_witness"}}]}

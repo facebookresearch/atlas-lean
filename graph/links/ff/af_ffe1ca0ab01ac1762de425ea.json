@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/certainty-equivalents/exists-unique-is-certainty-equivalent.md"}], "id": "af_ffe1ca0ab01ac1762de425ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.existsUnique_isCertaintyEquivalent"}}]}

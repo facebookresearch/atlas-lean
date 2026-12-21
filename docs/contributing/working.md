@@ -7,13 +7,16 @@
   sync, leaving its new declarations' pages, annotation rows, folder-list items
   and placements to the next
   [graph-sync batch](../graph/maintaining.md#graph-sync-batches).
-- **A graph PR** changes the wiki (`graph/`, `scripts/taxonomy.json`,
-  the card move ledger `scripts/card-moves.jsonl` and `scripts/card-moves.d/`,
-  `scripts/mathgraph-map.jsonl`), changes Lean only as the
-  [graph rules](../graph/rules.md) allow (an expansion's wanted statements, the
-  docstring a page's fix needs), and runs the sync for its own declarations.
+- **A graph PR** changes the wiki (`graph/`, its rows, taxonomy and
+  bibliography included; the card move ledger `scripts/card-moves.jsonl` and
+  `scripts/card-moves.d/`; `scripts/mathgraph-map.jsonl`), changes Lean only as
+  the [graph rules](../graph/rules.md) allow (an expansion's wanted statements,
+  the docstring a page's fix needs), and runs the sync for its own declarations.
   Any other mix of Lean and pages is a graph PR in full; split it
-  when you can.
+  when you can. One made before the graph's data were split into files of one
+  entity each catches up as
+  [A pull request from before the cutover](../graph/rules.md#a-pull-request-from-before-the-cutover)
+  says.
 
 ## Say how a pull request touches the graph
 
@@ -41,12 +44,12 @@ place, write `Place: <module> -> <field>` or
 `Place: <module> -> <field> | <topic>` on a plain line after the `Graph:` line,
 outside code blocks, lists, quotations and comments, such as
 `Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields`; leave
-`scripts/taxonomy.json` alone. The module is its path without `library/` and
-`.lean`, and the field a field or subfield of `scripts/taxonomy.json`. A topic
-is one line of at most 160 characters, without ``<>[]{}|`\@#`` or `://`; its
-folder is its title's slug cut at 48 characters, unless a placement of that
-topic in `scripts/taxonomy.json` names an existing folder of that field with
-`"folder"`.
+the taxonomy (`graph/taxonomy/`) alone. The module is its path without
+`library/` and `.lean`, and the field a field or subfield of the taxonomy
+(`graph/taxonomy.json`). A topic is one line of at most 160 characters, without
+``<>[]{}|`\@#`` or `://`; its folder is its title's slug cut at 48 characters,
+unless a placement of that topic (`graph/taxonomy/<module>.json`) names an
+existing folder of that field with `"folder"`.
 
 - A module taking declarations only from modules in one place gets that place;
   naming another leaves it unplaced.
@@ -88,13 +91,17 @@ in the PR). A Lean PR's required changed-declaration edits and a
 graph-sync batch do not make it a graph PR and need no issue.
 Wiki edits consisting only of declarations-sync output for the PR's
 own declarations need no issue for those edits. Any other wiki edit, including
-a new taxonomy placement, makes it a graph PR in full. A graph PR:
+a new placement in `graph/taxonomy/`, makes it a graph PR in full. A graph PR:
 
 - changes under 3,000 files and names its issue (`Closes #…` or `Part of #…`),
   unless its only wiki changes are the sync's;
 - changes no Lean outside `WantedExt` when expanding a node;
 - leaves [tool-owned files](../graph/rules.md#what-the-tools-own) alone and
   carries no unrelated sync change or build output;
+- adds, changes or removes a page's row, a module's placement or a
+  bibliography entry in its own file, as
+  [The data files](../graph/rules.md#the-data-files) says: a new page's row
+  comes from `python3 -I scripts/graph/fragments.py new links PAGE`;
 - runs `autoform check graph --lean-root .` from the
   [documented checkout](../../web/README.md#graph-data) (read warnings and
   failures), plus touched card checks or Lean tests;
@@ -165,10 +172,11 @@ Removing a reference from the tip does not erase published history.
 
 Hand in the PR once it is very likely to pass review. Review your
 diff against [Reviewing](reviewing.md) as if someone else wrote it. Run
-`scripts/check.sh`, the focused checks for your changes and these graph sync
+`scripts/check.sh`, the focused checks for your changes and these graph
 checks, which CI does not run on PRs. Fix what they find:
 
 ```sh
+python3 -I scripts/graph/fragments.py check --base "$(git merge-base origin/main HEAD)"
 python3 scripts/graph/sync_wiki.py declarations --base "$(git merge-base origin/main HEAD)" --check
 python3 scripts/graph/check_pages.py --base "$(git merge-base origin/main HEAD)" --head HEAD
 ```

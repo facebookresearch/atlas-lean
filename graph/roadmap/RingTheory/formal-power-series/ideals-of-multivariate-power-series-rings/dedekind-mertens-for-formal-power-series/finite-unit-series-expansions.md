@@ -17,7 +17,7 @@ In **every** such expression one has $c(f)=(a_0,\ldots,a_d)$. Each $u_j$ is itse
 
 - [Units of the power series ring](../../units-order-and-completion/unit-criterion.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), with one letter: a word of length $i$ labels the coefficient of $X^i$.
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Content estimates for the sum and product of two series](sum-and-product-estimates.md)

@@ -136,7 +136,7 @@ theorem spectrumCandidates_eq_empty_of_pool_deficit {ι : Type*} {widths : Finse
     apply max_le_max_right
     simp only [Pi.sub_apply, Finset.sum_apply]
     exact sub_le_sub_left (Finset.single_le_sum
-      (f := fun j => spectrum k (seq j) w) (fun j _ => spectrum_nonneg k (seq j) w) hmem) _
+      (f := fun j => spectrum k (seq j) w) (fun _ _ => Int.natCast_nonneg _) hmem) _
   exact (not_lt_of_ge (hle.trans (hpass k hw hk))) h
 
 end CSLibExt.Bioinformatics.KmerSpectrumEditDistanceBound
