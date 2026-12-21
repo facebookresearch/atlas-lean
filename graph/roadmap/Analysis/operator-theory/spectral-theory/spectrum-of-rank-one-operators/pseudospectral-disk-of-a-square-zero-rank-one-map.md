@@ -41,4 +41,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), (2.69)–(2.71), printed p. 83: the resolvent convention. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), (2.69)–(2.71), printed p. 83: the resolvent convention.
+
+- F. Gong, O. Meyerson, J. Meza, M. Stoiciu and A. Ward, *Explicit bounds for the pseudospectra of various classes of matrices and operators*, Involve 9 (2016), 517–540, Proposition 3.1 and (3-1), pp. 523–524. Their computation gives the open disk for a nondiagonalizable two-dimensional block under the strict resolvent convention of Definition 2.1, p. 518.
+
+The reduction to the two-dimensional block with scalar resolvent bound on its complement, the displayed expression for the resolvent norm and inclusion of the boundary in the closed convention are derived here.
