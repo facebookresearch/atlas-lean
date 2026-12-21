@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/commitment-schemes/commitments-and-zero-knowledge-for-np/naor-bit-commitment.md"}], "id": "af_b167fa15a8af7fdeb868106b", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.Commitment.Naor.protocol"}}]}

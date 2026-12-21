@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/raw-upper-tail-deviation.md"}], "id": "af_7e66429852d7a7d491c74cdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.RefittedCorrelation.rawUpperTail_deviation"}}]}

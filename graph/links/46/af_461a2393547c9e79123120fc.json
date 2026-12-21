@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/trans-sweep-m.md"}], "id": "af_461a2393547c9e79123120fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.BaumWelch.transSweepM"}}]}

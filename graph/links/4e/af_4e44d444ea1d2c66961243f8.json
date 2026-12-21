@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/zero-at-infty-open/vanishing-at.md"}], "id": "af_4e44d444ea1d2c66961243f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.vanishingAt"}}]}

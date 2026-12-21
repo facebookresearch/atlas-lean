@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/tendsto-mrp-value.md"}], "id": "af_775960a8952b446739e652db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.tendsto_mrpValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/eilenberg-mac-lane/eilenberg-mac-lane-smul.md"}], "id": "af_9b49e497f244f7e951af2578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.eilenbergMacLane_smul"}}]}

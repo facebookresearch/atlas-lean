@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/top-to-random/uniform-below-bottom.md"}], "id": "af_5aa37dab026daa3df3cf3fa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.TopToRandom.uniform_below_bottom"}}]}

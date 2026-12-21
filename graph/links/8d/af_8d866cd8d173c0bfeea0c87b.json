@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/car-following-gain/denom.md"}], "id": "af_8d866cd8d173c0bfeea0c87b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CarFollowingGain.denom"}}]}

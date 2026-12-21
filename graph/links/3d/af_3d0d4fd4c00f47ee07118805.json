@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/from-blocks-one-monoid-hom.md"}], "id": "af_3d0d4fd4c00f47ee07118805", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.fromBlocksOneMonoidHom"}}]}

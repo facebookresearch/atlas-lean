@@ -13,7 +13,7 @@ Given ALCQIO TBoxes $\mathcal T_1$ and $\mathcal T_2$ and a signature $\Gamma \s
 
 - [The bordered finite-rectangle domino problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/bordered-domino-problem-is-undecidable.md)
 - [Finite-rectangle domino tiling reduces to ALCQIO non-conservativity](domino-tiling-reduces-to-nonconservativity.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/girard-s-translation-into-linear-logic/derivable-of-derivation.md"}], "id": "af_ac2f158f2a1dd52990d016cc", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Girard.derivable_of_derivation"}}]}

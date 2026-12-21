@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/exact-rational-linear-algebra/prefix-bit-count.md"}], "id": "af_adc2d7588f822c227ebd9b95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Numerical.RationalPrefix.prefixBitCount"}}]}

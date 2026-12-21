@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/elastic-net-regression/convex-on-elastic-net-objective.md"}], "id": "af_cd340598366eea1cc3d1ca1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ElasticNet.convexOn_elasticNetObjective"}}]}

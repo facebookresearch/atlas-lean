@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/exponential-diophantine/exists-eq-prime-pow-of-prime-repunit.md"}], "id": "af_eabb32699428cb55e2de97f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.exists_eq_prime_pow_of_prime_repunit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flatness-and-faithfully-flat-descent/the-initial-tensor-ech-sequence-for-a-faithfully/cech-scalar-action-tmul.md"}], "id": "af_b90606cc5409b584d2c4f1f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.cechScalarAction_tmul"}}]}

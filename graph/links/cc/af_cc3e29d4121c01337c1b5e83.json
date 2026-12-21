@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/abs-graphon-hom-density-sub-le.md"}], "id": "af_cc3e29d4121c01337c1b5e83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimitsWanted.abs_graphonHomDensity_sub_le"}}]}

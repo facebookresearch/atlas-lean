@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/dividend-discount-model/dividend-term.md"}], "id": "af_0a151b39168788192c9cc33e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.InfiniteDividendDiscount.dividendTerm"}}]}

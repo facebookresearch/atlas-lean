@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/illumination-of-mirrored-rooms/reflect-in-line.md"}], "id": "af_4dbee9604f4501ac9c431fd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MirroredRoomIlluminationAMR38Problem0009Wanted.reflectInLine"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/lookup-set-child-of-ne.md"}], "id": "af_cd443c920dfb82515e32eab0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.lookup_setChild_of_ne"}}]}

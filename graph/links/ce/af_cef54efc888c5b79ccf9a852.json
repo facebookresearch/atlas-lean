@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/successive-stable-sorting-and-lexicographic-labe/successive-stable-labels-equiv.md"}], "id": "af_cef54efc888c5b79ccf9a852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Tuple.successiveStableLabelsEquiv"}}]}
