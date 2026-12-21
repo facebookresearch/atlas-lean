@@ -63,7 +63,7 @@ def wins : (g : Game) → Policy g → Bool
 
 /-- **Compute total policies, winning policies and the alternating truth verdict together.**
 At a pick the unplayed subtree contributes all its policies; at a test both stored
-policies must win. Totals remain positive even for an always-false game.
+policies must win.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.3, TQBF recursion and perfect-information strategies, pp. 81–83,
