@@ -23,9 +23,7 @@ minorant satisfying all the discrete Jensen inequalities. Half the largest diffe
 between the original score and this minorant is the minimum uniform repair radius. Raising
 the minorant by that radius gives the pointwise greatest optimal fit, including at endpoints.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.31(a), p. 239, uses the count layers of bit strings. The
-sharp uniform convex repair and its extremal lower envelope are proved here. -/
+Source: the sharp uniform convex repair and its extremal lower envelope are proved here. -/
 theorem count_score_convex_repair {n : ℕ} (f : Fin (n + 1) → ℝ) :
     let E := fun (p h : Fin (n+1) → ℝ) => ∑ i,p i*h i
     let law := fun (j : Fin (n+1)) p => (∀ i,0≤p i) ∧ (∑ i,p i)=1 ∧ E p (fun k => (k.val:ℝ))=j.val
