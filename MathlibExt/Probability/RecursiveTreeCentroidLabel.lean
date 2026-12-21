@@ -44,11 +44,11 @@ $k\sum_{r\ge k} 2^{-r}/r$. Its sharp tail is $2^{1-k}$ and its root mass is $1-\
 The exact rootward mean is $1/2+N(N+1)/(2h(h+1))$, hence tends to $5/2$. An even
 population has two centroids with probability $4/(N+2)$; an odd population never does.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, [DOI](https://doi.org/10.1017/CBO9781316339831), §20.2, printed pp. 452–453
-(not read; unverified), for the uniform increasing-tree model only. The section and page
-numbers are not verified against this edition. The graph characterization, enumeration,
-finite probabilities and limit results are derived here.
+Source: A. Frieze and M. Karoński,
+[*Introduction to Random Graphs*](https://www.math.cmu.edu/~af1p/Book.pdf), authors' PDF dated
+12 December 2026, §20.2, printed pp. 452–453 (not read; unverified), for the uniform
+increasing-tree model only. The graph characterization, enumeration, finite probabilities and
+limit results are derived here.
 -/
 
 noncomputable section
@@ -58,13 +58,13 @@ namespace MathlibExt.Probability.RecursiveTreeCentroidLabel
 /-- **Uniform recursive attachment histories.** With $n+1$ vertices, birth index
 $i+1$ chooses a parent from indices $0$ through $i$. Birth labels are indices plus one.
 
-Source: Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: Frieze–Karoński (authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public abbrev History (n : ℕ) := (i : Fin n) → Fin (i.val + 1)
 
 /-- **Parent index.** The root, and unused indices beyond the population, are fixed.
 
 Source: the increasing-tree model of Frieze–Karoński
-(2015), §20.2 (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 @[expose] public def parent {n} (t : History n) (x : ℕ) : ℕ := if h :
     0 < x ∧ x ≤ n then (t ⟨x - 1, by omega⟩).val else x
 
@@ -140,7 +140,7 @@ private lemma bounds {n} (t : History n) {x a} (le : x ≤ n) :
 own root. An index larger than `n` has no descendants among the vertices `0,…,n`.
 
 Source: defined here for Frieze–Karoński
-(2015), §20.2 (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 @[expose] public def subtree {n} (t : History n) (a : ℕ) :=
     (range (n + 1)).filter (fun x ↦ a ∈ (range (x + 1)).image (fun j ↦ (parent t)^[j] x))
 
@@ -215,7 +215,8 @@ private lemma inV {n a x} : x ∈ V n a ↔ x ≠ a ∧ x ≤ n := by
 /-- **Parent graph restricted to a vertex set.** Take the underlying undirected tree
 on all indices, or delete one vertex by passing its complement.
 
-Source: the model of Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: the model of Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 @[expose] public def graphOn {n} (t : History n) (s : Finset ℕ) :=
     SimpleGraph.fromRel (fun x y : s ↦ parent t x = y.val)
 
@@ -224,7 +225,7 @@ open scoped Classical in
 from the indicated index by edges whose endpoints both survive the deletion.
 
 Source: derived for the Frieze–Karoński
-(2015), §20.2 model (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 model (not read; unverified). -/
 public def deletionBlock {n} (t : History n) (a x : ℕ) :=
     (V n a).filter (fun y ↦ ∃ hx : x ∈ V n a, ∃ hy : y ∈ V n a, (graphOn t (V n a)).Reachable ⟨x,
     hx⟩ ⟨y, hy⟩)
@@ -233,7 +234,7 @@ public def deletionBlock {n} (t : History n) (a x : ℕ) :=
 contains at most half the original vertices.
 
 Source: branch-size criterion applied here to Frieze–Karoński
-(2015), §20.2 (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public def IsCentroid {n} (t : History n) (a : ℕ) :=
     a ≤ n ∧ ∀ x ∈ (range (n + 1)).erase a, 2 * (deletionBlock t a x).card ≤ n + 1
 
@@ -390,7 +391,7 @@ majority chain is selected. The graph criterion below establishes that this pick
 the earlier centroid in the two-centroid case.
 
 Source: defined here for Frieze–Karoński
-(2015), §20.2 (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public def label {n} (t : History n) := (big t).max' ⟨0, big_root t⟩ + 1
 
 private def top {n} (t : History n) := (big t).max' ⟨0, big_root t⟩
@@ -759,7 +760,7 @@ private def q (n h r : ℕ) : ℝ := ((n + 1 - h).choose r : ℝ) / n.choose r
 /-- **Uniform probability on recursive trees.** Each of the $n!$ parent-choice
 histories on $n+1$ labels is equally likely.
 
-Source: Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: Frieze–Karoński (authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public def probability {n} (P : History n → Prop) := (Nat.card {t // P t} : ℝ) / n.factorial
 
 private lemma pr {n} (P : History n → Prop) [DecidablePred P] :
@@ -1364,14 +1365,15 @@ private theorem tree_graph {n} (t : History n) : (graphOn t (range (n + 1))).IsT
 /-- **The graph is a tree.** The parent-choice representation is connected and has
 no undirected cycles, including at the singleton boundary.
 
-Source: Frieze–Karoński (2015), §20.2 (not read; unverified) for the model. -/
+Source: Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified) for the model. -/
 public theorem isTree {n} (t : History n) : (graphOn t (range (n + 1))).IsTree := tree_graph t
 
 /-- **Majority-chain algorithm.** Maximize the birth index over subtrees strictly
 larger than half the population, then convert to a one-based label.
 
 Source: derived for the Frieze–Karoński
-(2015), §20.2 model (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 model (not read; unverified). -/
 public theorem majority_label {n} (t : History n) :
     label t = ((range (n + 1)).filter (fun a ↦ n + 1 < 2 * (subtree t a).card)).sup id + 1 := by
   change top t + 1 = (big t).sup id + 1
@@ -1385,7 +1387,7 @@ is the complement of its subtree (empty at the root). Each other component is th
 subtree of one child. Checking these sizes tests the graph centroid condition.
 
 Source: derived here for the Frieze–Karoński
-(2015), §20.2 model (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 model (not read; unverified). -/
 public theorem deletion_criterion {n} (t : History n) {a} (ha : a ≤ n) :
     IsCentroid t a ↔ n + 1 ≤ 2 * (subtree t a).card ∧
       ∀ b ≤ n, b ≠ a → parent t b = a → 2 * (subtree t b).card ≤ n + 1 := by
@@ -1396,7 +1398,8 @@ public theorem deletion_criterion {n} (t : History n) {a} (ha : a ≤ n) :
 /-- **Rootward graph centroid.** The selected index is a centroid in the vertex-deletion
 sense and is an ancestor of every centroid. It therefore selects the earlier label in a tie.
 
-Source: derived for Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: derived for Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem rootward {n} (t : History n) :
     IsCentroid t (label t - 1) ∧ ∀ a, IsCentroid t a → ∃ j : ℕ, (parent t)^[j] a = label t - 1 := by
   change IsCentroid t (top t + 1 - 1) ∧ _
@@ -1410,7 +1413,8 @@ public theorem rootward {n} (t : History n) :
 /-- **When the graph has two centroids.** The selected centroid is unique unless a
 nonroot descendant subtree has exactly half the population; there is at most one such subtree.
 
-Source: derived for the (2015), §20.2 model (not read; unverified). -/
+Source: derived for the Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 model (not read; unverified). -/
 public theorem centroid_cases {n} (t : History n) {a} (ha : a ≤ n) :
     (IsCentroid t a ↔ a + 1 = label t ∨ 2 * (subtree t a).card = n + 1) ∧
       ∀ b ≤ n, 2 * (subtree t a).card = n + 1 → 2 * (subtree t b).card = n + 1 → a = b := by
@@ -1425,7 +1429,7 @@ among $r$ older labels. Its eventual subtree size is independent of which of the
 labels it chose, with an explicit binomial-ratio tail.
 
 Source: derived here for Frieze–Karoński
-(2015), §20.2 (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem parent_subtree_tail {n r k h} (hr : 1 ≤ r) (le : r ≤ n) (hk : k ≤ r) (hh : 1 ≤ h) :
     probability (fun t : History n ↦ parent t r < k ∧ h ≤ (subtree t r).card) =
       (k : ℝ) / r * ((n + 1 - h).choose r : ℝ) / n.choose r := by
@@ -1439,7 +1443,8 @@ public theorem parent_subtree_tail {n r k h} (hr : 1 ≤ r) (le : r ≤ n) (hk :
 centroid is later exactly when a single strict-majority subtree crosses the prefix
 boundary. The parent must be in the prefix, not just any ancestor.
 
-Source: derived for Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: derived for Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem label_tail {n k} (hk : 0 < k) :
     probability (fun t : History n ↦ k < label t) =
       ∑ r ∈ Ico k (n + 1), (k : ℝ) / r * (((n / 2).choose r : ℝ) / n.choose r) := by
@@ -1451,13 +1456,14 @@ open scoped Classical in
 condition before choosing the rootward one.
 
 Source: defined for the Frieze–Karoński
-(2015), §20.2 model (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 model (not read; unverified). -/
 public def centroidCount {n} (t : History n) := ((range (n + 1)).filter (IsCentroid t)).card
 
 /-- **One or two centroids.** A half-size subtree gives exactly one further centroid,
 not an arbitrary multiplicity. The rule tests all birth indices in the actual tree.
 
-Source: derived for Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: derived for Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem centroid_count {n} (t : History n) :
     centroidCount t = 1 +
       if ((range (n + 1)).filter (fun a ↦ 2 * (subtree t a).card = n + 1)).Nonempty
@@ -1470,7 +1476,8 @@ public theorem centroid_count {n} (t : History n) :
 /-- **Parity and ties.** For odd population size there are no ties. On $2m+2$
 vertices the probability of two centroids is $4/(2m+4)$.
 
-Source: derived for the random tree of Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: derived for the random tree of Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem tie_law (m : ℕ) :
     (∀ t : History (2 * m), centroidCount t = 1) ∧
     probability (fun t : History (2 * m + 1) ↦ centroidCount t = 2) = 4 / (2 * m + 4 : ℝ) := by
@@ -1503,14 +1510,15 @@ public theorem tie_law (m : ℕ) :
 the one-based label exceeds $k$ is $k$ times the tail of the logarithmic series at one half.
 At zero this formula evaluates to zero, whereas the label always exceeds zero.
 
-Source: derived for Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: derived for Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public def tailSeries (k : ℕ) : ℝ := ∑' i : ℕ, ((k : ℝ) / (k + i)) * (1 / 2 : ℝ) ^ (k + i)
 
 /-- **Limit law and its sharp tail.** First let the population grow for fixed $k$;
 then as $k$ grows the limiting tail is equivalent to $2^{1-k}$.
 
 Source: derived here for Frieze–Karoński
-(2015), §20.2 (not read; unverified). -/
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem limit_law :
     (∀ k > 0, Tendsto (fun n ↦ probability (fun t : History n ↦ k < label t))
       atTop (𝓝 (tailSeries k))) ∧
@@ -1520,7 +1528,8 @@ public theorem limit_law :
 /-- **Root probability.** The chance that the root is selected tends to $1-\log 2$.
 The statement is about the rootward tie rule.
 
-Source: derived for Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: derived for Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem root_limit :
     Tendsto (fun n ↦ probability (fun t : History n ↦ label t = 1)) atTop (𝓝 (1 - Real.log 2)) := by
   simp_rw [root_prob]
@@ -1529,13 +1538,15 @@ public theorem root_limit :
 
 /-- **Mean birth label.** Average over the actual finite uniform parent tables.
 
-Source: derived for the (2015), §20.2 model (not read; unverified). -/
+Source: derived for the Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 model (not read; unverified). -/
 public def meanLabel (n : ℕ) := (∑ t : History n, (label t : ℝ)) / (n.factorial : ℝ)
 
 /-- **Exact and limiting mean.** With $N=n+1$ vertices and $h=\lfloor N/2\rfloor+1$,
 the mean label is $1/2+N(N+1)/(2h(h+1))$. Its limit is $5/2$, not a multiple of $N$.
 
-Source: derived for Frieze–Karoński (2015), §20.2 (not read; unverified). -/
+Source: derived for Frieze–Karoński
+(authors' PDF of 12 December 2026), §20.2 (not read; unverified). -/
 public theorem mean_law :
     (∀ n : ℕ, let h : ℕ := (n + 1) / 2 + 1
       meanLabel n = 1 / 2 + (n + 1 : ℝ) * (n + 2) / (2 * (h : ℝ) * (h + 1))) ∧
