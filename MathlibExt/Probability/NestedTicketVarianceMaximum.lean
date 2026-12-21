@@ -50,7 +50,7 @@ def initial (n d : ℕ) := (univ : Finset (Fin n)).filter (fun t ↦ t.val<d)
 arbitrary uniform-ticket inclusion design with the nested one having its quotas gives an exact
 deficit: for each ordered pair of the finitely many items, its weight product times the missing
 intersection count. In particular the second moment of the arbitrary design is at most that of the
-nested one, whose pairwise intersections all have the largest possible size $\min(|A_i|,|A_j|)$.
+nested one.
 Equality holds just when every pair with positive weight product attains full possible overlap;
 zero-weight items are irrelevant.
 
