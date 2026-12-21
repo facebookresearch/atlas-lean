@@ -17,8 +17,9 @@ open Finset
 open scoped BigOperators
 
 /-- **A diagonal filter minimizes noise variance under a uniform ellipsoidal bias bound.**
-Work on any finite band of Walsh coefficients with positive semiaxes $w_S$, multipliers
-$r^{|S|}$ for $r>0$, and positive noise variances $v_S$ in uncorrelated directions.
+Work on any finite band of Walsh coefficients with positive semiaxes $w_S$ and multipliers
+$r^{|S|}$ for $r>0$. The observations have means $r^{|S|}c_S$ and pairwise uncorrelated errors
+of positive variances $v_S$.
 For ellipsoid radius one and allowed bias norm $t\ge0$, the unique minimum-variance linear
 estimator scales observation $S$ by $\max(0,1-t/w_S)/r^{|S|}$. Competitors can mix labels.
 
