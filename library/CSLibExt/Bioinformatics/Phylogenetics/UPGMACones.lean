@@ -37,8 +37,8 @@ nonnegative) on which UPGMA returns the chain (`UpgmaReturns`).
 
 The traversals of a partition (`IsTraversal`), their induced vectors (`inducedVector`), comb
 chains (`IsCombChain`), the clusters of a chain (`chainClusters`) and the UPGMA region of a tree
-(`upgmaRegion`) are defined here for the statements of `WantedExt.Biology.UPGMAConesWanted`: the
-`O(n³)` bound on the facets, the extreme rays and their number, and the source's Section 4.
+(`upgmaRegion`) are defined here for the source's other results: the `O(n³)` bound on the
+facets, the extreme rays and their number, and its Section 4.
 
 ## Implementation notes
 

@@ -21,6 +21,7 @@ Local existence and uniqueness follow from the method of steps: on each interval
 ## Proof depends on
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- The Mackey–Rudnicki bound (source work not identified): for a general class of decreasing entry rates that includes the Hill function, nonnegative solutions have bounded $\limsup_{t\to\infty}Q(t)$ (not read; unverified).
 
 ## Sources
 
