@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/time-dependent-serological-prevalence-estimation/model.md"}], "id": "af_03f5c7a73fc47fdb4ea58428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Diagnostics.SerologicalIncidence.Model"}}]}
