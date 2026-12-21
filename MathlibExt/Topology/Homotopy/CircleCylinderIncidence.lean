@@ -317,7 +317,7 @@ positive turn starting at $x$.
 
 Source: Derived here for the CW structure posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 17(a), printed p. 19. -/
+Chapter 0, Exercise 17(a), printed p. 19 (not read; unverified). -/
 lemma incidence_row :
     (incidence f x 0, incidence f x 1, incidence f x 2) = (1, -degree f x, 0) := by
   have h (i : Fin 3) :
