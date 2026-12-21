@@ -15,13 +15,13 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Finset
 
-/-- **Exact order selection for Rice coding of a geometric source.**
-For a nonnegative integer with tail $\Pr[X\ge j]=q^j$, $0<q<1$, the Rice code of order $k$
-uses $k$ remainder bits and a unary quotient. Its expected length is
-$k+1+z/(1-z)$ with $z=q^{2^k}$. Doubling the block size changes this length by
-$(1-z-z^2)/(1-z^2)$. The order $k$ minimizes over all Rice orders exactly when its own $z+z^2$
-is at most one and its predecessor, if present, has that quantity at least one. Equality
-at either boundary permits a tie. The length includes all unary continuation bits.
+/-- **Closed form and minimizing orders of $k+1+\sum_{j\ge1}q^{2^kj}$.**
+Fix $0<q<1$, put $z_k=q^{2^k}$, and let $s(k)=k+1+\sum_{j\ge1}q^{2^kj}$. Then
+$s(k)=k+1+z_k/(1-z_k)$ and $s(k+1)-s(k)=(1-z_k-z_k^2)/(1-z_k^2)$. An order $k$ minimizes $s$
+over all natural numbers exactly when $z_k+z_k^2\le1$ and, for $k\ge1$,
+$z_{k-1}+z_{k-1}^2\ge1$; ties are allowed at either boundary. Read as a code length, for a
+source with $\Pr[X\ge j]=q^j$ the value $s(k)$ is the expected length of the order-$k$ Rice
+code; the theorem proves the statements about $s$, not this reading.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercises I.4, p. 175 (geometric entropy), and II.18, p. 270
