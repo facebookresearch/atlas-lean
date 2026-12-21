@@ -19,14 +19,24 @@ namespace MetaMathlibExt
 namespace TernarySections
 open Polynomial Matrix
 noncomputable section
+/-- **The 28 exponent triples.** The triples $(a,b,c)$ with $a\le b\le c\le5$ and $a+b+c$ even;
+the main theorem shows that the list has exactly these, each once. -/
 public def triples : Fin 28 → Fin 6 × Fin 6 × Fin 6 := ![(0, 0, 0),(0, 0, 2),(0, 0, 4),(0, 1,
     1),(0, 1, 3),(0, 1, 5),(0, 2, 2),(0, 2, 4),(0, 3, 3),(0, 3, 5),(0, 4, 4),(0, 5, 5),(1, 1,
       2),(1, 1, 4),(1, 2, 3),(1, 2, 5),(1, 3, 4),(1, 4, 5),(2, 2, 2),(2, 2, 4),(2, 3, 3),(2,
       3, 5),(2, 4, 4),(2, 5, 5),(3, 3, 4),(3, 4, 5),(4, 4, 4),(4, 5, 5)]
+/-- **Truncation bounds.** `bound a` is the largest $r$ with $2^ar^2\le4096$; the main theorem
+proves this characterization. -/
 public def bound (a : Fin 6) : ℕ := (![64,45,32,22,16,11]:Fin 6 → ℕ) a
+/-- **Truncated theta series.** `unary a` is $1+\sum_{1\le r\le\mathrm{bound}\,a}2q^{2^ar^2}$,
+the series $\theta_{2^a}$ truncated at degree 4096. -/
 public def unary (a : Fin 6) : ℕ[X] := 1 + ∑ j ∈ Finset.range (bound a),
     C 2*X^(2^a.val*(j+1)^2)
+/-- **Truncated theta products.** For `triples t` $=(a,b,c)$, the product of `unary a`,
+`unary b` and `unary c`. -/
 public def triple (t : Fin 28) := let (a,b,c):=triples t; unary a*unary b*unary c
+/-- **Coefficient matrices.** `sectionM k n t` is the coefficient of $q^{4^kn}$ in `triple t`,
+for $0\le n\le64$. -/
 public def sectionM (k : Fin 4) : Matrix (Fin 65) (Fin 28) ℚ := fun n t =>
   ((triple t).coeff (4^k.val*n.val):ℚ)
 private def base : ℕ := 4194304
@@ -634,6 +644,8 @@ private def C0At12 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,
 private def C0At13 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]
 private def C0At14 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0]
 private def C0At15 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1]
+/-- **Initial coordinates.** A $16\times28$ rational table; the main theorem shows
+`sectionM k = E * (U ^ k * C0)`. -/
 public def C0 : Matrix (Fin 16) (Fin 28) ℚ := fun i j =>
   ((#[C0At0,C0At1,C0At2,C0At3,C0At4,C0At5,C0At6,C0At7,C0At8,C0At9,C0At10,C0At11,C0At12,
     C0At13,C0At14,C0At15] : Array (Array ℚ))[i.val]!).getD j.val 0
@@ -653,6 +665,8 @@ private def UAt12 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
 private def UAt13 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
 private def UAt14 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
 private def UAt15 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+/-- **The endomorphism.** A $16\times16$ rational table; the main theorem shows that it realizes the
+four extractions and satisfies $U^4=U^3$. -/
 public def U : Matrix (Fin 16) (Fin 16) ℚ := fun i j =>
   ((#[UAt0,UAt1,UAt2,UAt3,UAt4,UAt5,UAt6,UAt7,UAt8,UAt9,UAt10,UAt11,UAt12,UAt13,UAt14,
     UAt15] : Array (Array ℚ))[i.val]!).getD j.val 0
@@ -769,6 +783,7 @@ private lemma up (k : Fin 5) : U^k.val=T k := by
   refine Fin.induction ?_ (fun j ih => ?_) k
   · exact zero
   · rw [Fin.val_succ,pow_succ,show U^j.val=T j.castSucc from ih,inc]
+/-- **Initial basis.** The columns of `sectionM 0` for 16 chosen products. -/
 public def E : Matrix (Fin 65) (Fin 16) ℚ := fun n i => sectionM 0 n ((![0,1,2,3,4,5,7,9,12,
     13,14,15,16,17,21,25]:Fin 16 → Fin 28) i)
 private def E' : Matrix (Fin 65) (Fin 16) ℚ := fun n i => V 0 n ((![0,1,2,3,4,5,7,9,12,13,14,
@@ -906,6 +921,8 @@ private lemma desc (k : Fin 4) : sectionM k=E*(U^k.val*C0) := by
   · exact extract1 |>.trans (congrArg (E' * ·) coord1.symm)
   · exact extract2 |>.trans (congrArg (E' * ·) coord2.symm)
   · exact extract3 |>.trans (congrArg (E' * ·) coord3.symm)
+/-- **Truncated coefficient matrices.** `sectionM k` with the rows of index above `d` set to
+zero. -/
 public def truncatedM (k : Fin 4) (d : ℕ) : Matrix (Fin 65) (Fin 28) ℚ := fun n t =>
   if n.val≤d then sectionM k n t else 0
 private def truncV (k : Fin 4) (d : ℕ) : Matrix (Fin 65) (Fin 28) ℚ := fun n t =>
@@ -1250,7 +1267,9 @@ private lemma k3d64 : (truncatedM 3 64).rank=1 := by
   refine rankCert a (a.submatrix id g) Bk3d64 f g Invk3d64 ?_ ?_
   · apply matEq; decide +kernel
   · apply matEq; decide +kernel
+/-- **Recorded dimensions.** $16,6,2,1$. -/
 public def ranks : Fin 4 → ℕ := ![16,6,2,1]
+/-- **Recorded first degrees.** $20,5,1,0$. -/
 public def bounds : Fin 4 → ℕ := ![20,5,1,0]
 private lemma full (k : Fin 4) : (sectionM k).rank=ranks k := by
   have e:sectionM k=truncatedM k 64 := by ext i j; simp [truncatedM,show i.val≤64 by omega]
@@ -1302,6 +1321,8 @@ private def basisJAt12 : Array ℚ := #[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]
 private def basisJAt13 : Array ℚ := #[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,-1]
 private def basisJAt14 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0]
 private def basisJAt15 : Array ℚ := #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]
+/-- **Jordan basis.** A $16\times16$ rational table; the main theorem shows that it is invertible
+and that `U * basisJ = basisJ * jordan`. -/
 public def basisJ : Matrix (Fin 16) (Fin 16) ℚ := fun i j =>
   ((#[basisJAt0,basisJAt1,basisJAt2,basisJAt3,basisJAt4,basisJAt5,basisJAt6,basisJAt7,
     basisJAt8,basisJAt9,basisJAt10,basisJAt11,basisJAt12,basisJAt13,basisJAt14,basisJAt15] :
@@ -1366,8 +1387,12 @@ private def upperB : Matrix (Fin 16) (Fin 16) ℚ := fun i j =>
   ((#[upperBAt0,upperBAt1,upperBAt2,upperBAt3,upperBAt4,upperBAt5,upperBAt6,upperBAt7,
     upperBAt8,upperBAt9,upperBAt10,upperBAt11,upperBAt12,upperBAt13,upperBAt14,upperBAt15] :
       Array (Array ℚ))[i.val]!).getD j.val 0
+/-- **Jordan form.** The matrix with entry 1 at $(0,0)$ and at $(i,i+1)$ for
+$i\in\{1,2,4,6,8\}$, and 0 elsewhere. -/
 public def jordan : Matrix (Fin 16) (Fin 16) ℚ := fun i j =>
   if (i=0 ∧ j=0) ∨ ((i=1 ∨ i=2 ∨ i=4 ∨ i=6 ∨ i=8) ∧ i.val+1=j.val) then 1 else 0
+/-- **Minor rows.** The 16 coefficient degrees of the square minor of `E` whose determinant
+the main theorem computes. -/
 public def detDegrees : Fin 16 → Fin 65 := ![0,1,4,3,5,8,10,16,6,11,9,14,12,2,17,20]
 private lemma detWitness : (E.submatrix detDegrees id).det=2^42 := by
   have e:E.submatrix detDegrees id=lowerB*upperB := by rw [ee]; apply matEq; decide +kernel
