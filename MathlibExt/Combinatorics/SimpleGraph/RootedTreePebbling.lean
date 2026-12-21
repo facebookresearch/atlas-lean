@@ -41,8 +41,8 @@ public structure Frame (V : Type*) where
 
 Source: Bunde et al., [§2, p. 5](https://faculty.knox.edu/dbunde/pubs/pebbling.pdf#page=5), for the target-oriented tree and its path partitions. -/
   root : V
-  /-- **Parent toward the target.** At a nonroot vertex this is the next vertex on the way to the
-  target.
+  /-- **Parent toward the target.** On a finite vertex type, at a nonroot vertex this is the
+  next vertex on the way to the target.
 
 Source: Bunde et al., [§2, p. 5](https://faculty.knox.edu/dbunde/pubs/pebbling.pdf#page=5), for the target-oriented tree and its path partitions. -/
   parent : V → V
@@ -808,9 +808,9 @@ termination_by @room V (Fintype.ofFinite V) T.height v
 decreasing_by exact @room_lt V (Fintype.ofFinite V) T.height _ _ (T.climb v eq)
 
 omit [Fintype V] [DecidableEq V] in
-/-- **The parent graph is a tree.** Every framed vertex reaches the root, and the parent
-edge map bijects nonroot vertices with undirected edges. Thus the computable input format
-also certifies Mathlib's tree predicate.
+/-- **The parent graph is a tree.** On a finite vertex type, every framed vertex reaches the
+root, and the parent edge map bijects nonroot vertices with undirected edges. Thus the
+computable input format also certifies Mathlib's tree predicate.
 
 Source: Bunde et al., [§2, p. 5](https://faculty.knox.edu/dbunde/pubs/pebbling.pdf#page=5), for orienting all edges toward the root; the representation certificate is derived here. -/
 public theorem Frame.isTree [Finite V] (T : Frame V) : T.graph.IsTree := by
