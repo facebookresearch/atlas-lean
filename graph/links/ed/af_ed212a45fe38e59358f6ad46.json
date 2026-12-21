@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/with-seeding.md"}], "id": "af_ed212a45fe38e59358f6ad46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TypeGraphHittingTime.Model.withSeeding"}}]}

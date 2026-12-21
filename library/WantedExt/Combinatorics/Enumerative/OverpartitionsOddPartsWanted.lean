@@ -1,0 +1,116 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.Partition.DistinctPartsPentagonalRecurrence
+public import Mathlib.Data.Int.Interval
+public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.Partition.DistinctOddPartsTriangularParity
+public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
+public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
+public import MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven
+public import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
+public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumDistinctOddPartsTriangular
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumOverpartitionSquare
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddTriangularSumEqDistincts
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition
+
+/-!
+# Linear relations for overpartitions into odd parts (statements)
+
+Statement-only targets from Deepthi G. and S. Chandankumar, *Linear Relations for
+Overpartitions into Odd Parts*. `po(m)` is `overpartitionOddPartsCount m`, counted with the
+existing `Nat.Overpartition` structure; `p(m)` is `Fintype.card (Nat.Partition m)`. The
+paper's sums over all `k` (with `po`, `p` vanishing at negative arguments) become finite
+sums over the `k` whose shifted argument is nonnegative. The paper's `p̄(m)` (overpartitions),
+`pd(m)` (distinct parts) and `pdo(m)` (distinct odd parts) are `Nat.card (Nat.Overpartition m)`,
+`(Nat.Partition.distincts m).card` and `(Nat.Partition.oddDistincts m).card`. Statements of
+Theorems 1-2, 6, 8-14 and Corollaries 1, 3-5 were checked against the arXiv version
+(arXiv:2403.05866v1, numbered Theorems 1.1-1.2 and 3.1-3.9, Corollaries 3.1-3.5).
+Theorem 2 is proved in `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
+Theorem 5 is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence`, and
+Corollary 4 is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence`. Corollary 3
+is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourTriangularSumEven`.
+Corollary 5 is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.DistinctPartsPentagonalRecurrence`.
+`distinctPartsBipartition_eq_sum_partition_triangular` is proved, and
+`distinctPartsBipartitionCount` is defined, in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular`.
+`overpartitionOdd_eq_sum_distinctOddParts_triangular` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumDistinctOddPartsTriangular`.
+`overpartitionOdd_eq_sum_partsNotTwoModFour_triangular` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular`.
+`overpartitionOdd_eq_sum_overpartition_square` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumOverpartitionSquare`.
+`overpartitionOdd_triangular_sum_eq_distincts` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddTriangularSumEqDistincts`.
+`overpartitionOdd_even_eq_sum_overpartition` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Values at zero of the restricted partition counts.** The number $\operatorname{ped}(0)$ of
+partitions of $0$ in which no even part is repeated, the number $\operatorname{pod}(0)$ of
+partitions of $0$ in which no odd part is repeated, the number $P_2(0)$ of partitions of $0$ with
+no part congruent to $2$ modulo $4$, and the number $q(0)$ of ordered pairs of partitions into
+distinct parts with sizes adding up to $0$ are all equal to $1$, as only the empty partition (or
+the pair of empty partitions) is counted.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Sections 1 and 3 (definitions of `ped`, `pod`,
+`P_2`, `q`). -/
+public theorem distinctEvenParts_distinctOddParts_partsNotTwoModFour_bipartition_zero :
+    distinctEvenPartsCount 0 = 1 ∧ distinctOddPartsCount 0 = 1 ∧
+      partsNotTwoModFourCount 0 = 1 ∧ distinctPartsBipartitionCount 0 = 1 := by
+  decide
+
+/-- **Merca's triangular recurrence for partitions with distinct even parts.** Let
+$\operatorname{ped}(m)$ be the number of partitions of $m$ in which no even part is repeated. For
+every $n \ge 0$, the sum $\sum_{j \ge 0} (-1)^{\lceil j/2 \rceil} \operatorname{ped}(n - j(j+1)/2)$
+over the $j$ with $j(j+1)/2 \le n$ equals $1$ if $n = k(k+1)$ for some integer $k \ge 0$, and $0$
+otherwise.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 1, quoting M. Merca (via da Silva and Sakai)
+(`integers-2026-A60-thm-1`). -/
+public theorem_wanted distinctEvenParts_triangular_recurrence (n : ℕ) :
+    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
+      = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0
+
+/-- **Overpartitions of odd numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
+overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
+For every natural number $n$,
+$\mathrm{po}(2n+1) = 2 \sum_k \overline{p}(n - 2k(k+1))$, the sum running over the natural
+numbers $k$ with $2k(k+1) \le n$.
+
+With the partition function $p$ in place of $\overline{p}$ the identity fails at $n = 1$.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 9 (`integers-2026-A60-thm-9`). -/
+public theorem_wanted overpartitionOdd_odd_eq_two_mul_sum_overpartition (n : ℕ) :
+    overpartitionOddPartsCount (2 * n + 1) =
+      2 * ∑ k ∈ (Finset.range (n + 1)).filter (fun k => 2 * k * (k + 1) ≤ n),
+        Nat.card (Nat.Overpartition (n - 2 * k * (k + 1)))
+
+
+end
+
+end MetaMathlibExt

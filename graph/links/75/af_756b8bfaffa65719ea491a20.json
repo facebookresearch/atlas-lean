@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/shift.md"}], "id": "af_756b8bfaffa65719ea491a20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CyclicShift.shift"}}]}

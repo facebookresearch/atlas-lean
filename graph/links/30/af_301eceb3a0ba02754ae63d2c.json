@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/to-grade-hom.md"}], "id": "af_301eceb3a0ba02754ae63d2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedModuleCat.toGradeHom"}}]}

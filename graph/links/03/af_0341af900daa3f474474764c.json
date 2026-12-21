@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/follow-the-leader-and-fictitious-play/is-ftl-ftl-two.md"}], "id": "af_0341af900daa3f474474764c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.FollowTheLeader.isFTL_ftlTwo"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/embedding-imp-in-the-imperative-language-with-ar/project.md"}], "id": "af_902c0c6d959d6109b4278b1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.IMPBridge.project"}}]}

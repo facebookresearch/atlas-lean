@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/solow-growth-model/solow-effective-labor-factor.md"}], "id": "af_1e7228e5abdce3b293e5966e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowLaw.solow_effectiveLabor_factor"}}]}

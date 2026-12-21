@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/model-count-compact.md"}], "id": "af_0418075e580d7c3588d5acc5", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.modelCount_compact"}}]}

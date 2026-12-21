@@ -27,14 +27,14 @@ No tuning sample with both genotypes and phenotypes is needed: the inputs are as
 - [Prevalence of the threshold model](../prevalence.md)
 - [Standard normal density at the threshold](../threshold-density.md)
 - [Independent Gaussian G and E make G and G + E jointly Gaussian](../has-gaussian-law-liability.md)
-- [Calibration slope of a polygenic score](../../../genomic-prediction-from-summary-statistics/calib-slope.md)
+- [Calibration slope of a polygenic score](../../../polygenic-scores/genomic-prediction-from-summary-statistics/calib-slope.md)
 - [Case indicator of the threshold model](../case-ind.md): the disorder indicator $D = 1\{L > t\}$
 - [Bayes' rule for densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-ae-eq-of-mul-eq.md): the conversion formula from the class densities and the prior $\pi$
 
 ## Proof depends on
 
 - [Partial first moment of the liability above the threshold](../integral-mul-case-ind.md): $\mathbb E[L \mid L > t] = z/K$
-- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): $L \mid S = s \sim \mathcal N(s, 1 - R^2)$ in the consistency check
+- [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): $L \mid S = s \sim \mathcal N(s, 1 - R^2)$ in the consistency check
 
 ## Expansion
 

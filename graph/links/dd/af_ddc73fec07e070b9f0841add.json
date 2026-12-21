@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/homothetic-complex-period-lattices/scale.md"}], "id": "af_ddc73fec07e070b9f0841add", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.scale"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/css-codes/codeword-eq-of-add-mem-dual.md"}], "id": "af_1f7e9630683616f5fb3cfbe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CSS.codeword_eq_of_add_mem_dual"}}]}

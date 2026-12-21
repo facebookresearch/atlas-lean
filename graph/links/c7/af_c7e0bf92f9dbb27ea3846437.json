@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/ctx-approx-nat-iff.md"}], "id": "af_c7e0bf92f9dbb27ea3846437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PCF.Tm.ctxApprox_nat_iff"}}]}

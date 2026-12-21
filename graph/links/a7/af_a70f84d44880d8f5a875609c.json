@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits/outer-product-evaluate.md"}], "id": "af_a70f84d44880d8f5a875609c", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.ArithmeticCircuit.outerProduct_evaluate"}}]}

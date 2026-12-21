@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/affine-obstruction-complexes/presented-derived.md"}], "id": "af_d1bdbb8927cc2d7cd432faba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineObstructionComplexes.presentedDerived"}}]}

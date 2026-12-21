@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/subgraphs-minors-and-embeddings/tree-minor-containment/well-formed.md"}], "id": "af_826f790bf8606a0eed6dbfe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TreeMinorContainment.WellFormed"}}]}

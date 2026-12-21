@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/tendsto-expected-ones.md"}], "id": "af_85c45a7265431737522e6038", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.tendsto_expectedOnes"}}]}

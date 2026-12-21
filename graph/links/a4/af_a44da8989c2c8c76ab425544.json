@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md"}], "id": "af_a44da8989c2c8c76ab425544", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrderHom.lfp_eq_iSup_iterate_of_wellFoundedGT"}}]}

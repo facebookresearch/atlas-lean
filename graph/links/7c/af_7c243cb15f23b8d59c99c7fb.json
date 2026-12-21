@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/open-cube-cover-count/exists-small-cover.md"}], "id": "af_7c243cb15f23b8d59c99c7fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "OpenCubeCoverCount.exists_small_cover"}}]}

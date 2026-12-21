@@ -33,8 +33,8 @@ Consequently, two time-frequency shifts $\pi(x_1, \omega_1)$ and $\pi(x_2, \omeg
 
 - [Translation, modulation, and time-frequency shift operators](time-frequency-shift-operators.md)
 - [Plancherel inner-product identity on $L^2$](plancherel-inner-product-identity.md)
-- [Time-shift rule for the Fourier transform](../../control-theory/signals-and-linear-systems/fourier-shift.md)
-- [Modulation rule for the Fourier transform](../../control-theory/signals-and-linear-systems/fourier-modulation.md)
+- [Time-shift rule for the Fourier transform](../../control-theory/transfer-functions-and-feedback/signals-and-linear-systems/fourier-shift.md)
+- [Modulation rule for the Fourier transform](../../control-theory/transfer-functions-and-feedback/signals-and-linear-systems/fourier-modulation.md)
 
 ## Sources
 

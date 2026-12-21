@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/closed-graph-transform/closed-graph-transform-inner-difference.md"}], "id": "af_d0f3d091e74784d750dd1878", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearPMap.closedGraphTransform_inner_difference"}}]}

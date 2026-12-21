@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/oeis-a108866/numerator-expression-eq.md"}], "id": "af_3f977796b8aeca7930cd3562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA108866Wanted.numeratorExpression_eq"}}]}

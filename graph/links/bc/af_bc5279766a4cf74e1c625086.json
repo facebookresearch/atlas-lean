@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/stochastic-seir-epidemic-with-vital-dynamics/deviation-to-path.md"}], "id": "af_bc5279766a4cf74e1c625086", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.StochasticSEIRVital.deviation_toPath"}}]}

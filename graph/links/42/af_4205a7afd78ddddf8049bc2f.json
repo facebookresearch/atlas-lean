@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/diagnostic-plots-and-inhibition/inhibitor-factor.md"}], "id": "af_4205a7afd78ddddf8049bc2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LinearMixedInhibitionWanted.inhibitorFactor"}}]}

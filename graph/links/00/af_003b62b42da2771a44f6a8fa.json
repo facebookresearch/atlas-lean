@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/soft-score-quantization/weight-norm.md"}], "id": "af_003b62b42da2771a44f6a8fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SoftScoreQuantization.weightNorm"}}]}

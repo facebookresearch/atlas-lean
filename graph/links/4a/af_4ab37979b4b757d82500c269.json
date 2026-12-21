@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-cell-shift/clause-run.md"}], "id": "af_4ab37979b4b757d82500c269", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Shift.clause_run"}}]}

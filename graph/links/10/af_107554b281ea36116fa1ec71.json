@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/corner/corner-chain-map-f-tprod.md"}], "id": "af_107554b281ea36116fa1ec71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.cornerChainMap_f_tprod"}}]}

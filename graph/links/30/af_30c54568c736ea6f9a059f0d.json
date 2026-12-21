@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/price-eq-of-utility-eq.md"}], "id": "af_30c54568c736ea6f9a059f0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.IsEquilibrium.price_eq_of_utility_eq"}}]}

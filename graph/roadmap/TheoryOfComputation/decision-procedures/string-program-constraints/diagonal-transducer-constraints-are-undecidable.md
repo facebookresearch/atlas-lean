@@ -2,12 +2,12 @@
 
 It is undecidable whether a transducer relates some word to itself. Hence satisfiability of string constraints with concatenation and transducers is undecidable, already for a single atom $R(x, x)$ or for $x = y \wedge R(x, y)$.
 
-Use the string constraints of [string constraints with concatenation and transducers](string-constraints-with-concatenation-and-transducers.md). There is a finite alphabet $\Sigma$ for which no algorithm decides, given a transducer realizing a [rational relation](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md) $R \subseteq \Sigma^* \times \Sigma^*$, whether $(w, w) \in R$ for some word $w$, that is, whether the constraint $R(x, x)$ is satisfiable. Since $x = y \wedge R(x, y)$ is satisfiable exactly when $R(x, x)$ is, satisfiability of string constraints of that form, and of string constraints in general, is undecidable.
+Use the string constraints of [string constraints with concatenation and transducers](string-constraints-with-concatenation-and-transducers.md). There is a finite alphabet $\Sigma$ for which no algorithm decides, given a transducer realizing a [rational relation](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md) $R \subseteq \Sigma^* \times \Sigma^*$, whether $(w, w) \in R$ for some word $w$, that is, whether the constraint $R(x, x)$ is satisfiable. Since $x = y \wedge R(x, y)$ is satisfiable exactly when $R(x, x)$ is, satisfiability of string constraints of that form, and of string constraints in general, is undecidable.
 
 ## Depends on
 
 - [String constraints with concatenation and transducers](string-constraints-with-concatenation-and-transducers.md)
-- [Rational relations and transducers](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md)
+- [Rational relations and transducers](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
 
 ## Proof depends on
 

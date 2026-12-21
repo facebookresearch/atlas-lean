@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/mem-language-side-grammar.md"}], "id": "af_116b260087371b5975f118cd", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.mem_language_sideGrammar"}}]}

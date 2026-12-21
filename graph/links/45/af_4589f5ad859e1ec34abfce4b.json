@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/reverse-oriented-complete-scan-transport/canonical-reverse-scan-state.md"}], "id": "af_4589f5ad859e1ec34abfce4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.canonicalReverseScanState"}}]}

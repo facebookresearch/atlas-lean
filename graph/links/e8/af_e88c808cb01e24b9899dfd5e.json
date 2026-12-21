@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/eq-arrhenius-conductance-iff-log.md"}], "id": "af_e88c808cb01e24b9899dfd5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.eq_arrheniusConductance_iff_log"}}]}

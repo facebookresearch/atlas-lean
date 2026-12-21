@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/contact-and-tribology/contact-and-lubrication/inner-eq-and-nonpos.md"}], "id": "af_24c343d80d458a25eec9b123", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.ContactAndLubrication.IsCoulombTraction.inner_eq_and_nonpos"}}]}

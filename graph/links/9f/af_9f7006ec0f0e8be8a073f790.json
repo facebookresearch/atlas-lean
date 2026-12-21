@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/sir-epidemics-on-configuration-model-graphs/epidemic-prob.md"}], "id": "af_9f7006ec0f0e8be8a073f790", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted.epidemicProb"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/lpo-data.md"}], "id": "af_14ccb60600c34e0950b6a28d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.LexicographicPathOrderingWanted.LpoData"}}]}

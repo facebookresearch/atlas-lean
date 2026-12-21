@@ -1,0 +1,140 @@
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * All rights reserved.
+ *
+ * This source code is licensed under the license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+/* Modified for the ATLAS website from atlas-lean 190c90124f62 (Apache-2.0, see LICENSE and README.md). */
+/* The Graph page's map: one continuous, zoomable map of every result. Its colours come from the page's palette
+   (styles.module.css, .frame): the page is a surface, and boxes take the card tone. Every rule is under the map's pm-
+   classes. */
+.pm-app { position: absolute; inset: 0; color: var(--pm-fg); font: 14px/1.45 var(--pm-font); }
+.pm-stage { position: absolute; inset: 0; overflow: hidden; background: var(--pm-bg); }
+/* The map is laid out in the browser's own box model, where Infima sizes every box by its border. */
+:where(.pm-app, .pm-app *:not(button, input, select, textarea), .pm-app *::before, .pm-app *::after) { box-sizing: content-box; }
+.pm-stage svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
+.pm-stage svg.pm-dragging { cursor: grabbing; }
+.pm-hint[hidden] { display: none; }
+.pm-hint { position: absolute; left: 14px; bottom: 12px; padding: 4px 8px; border-radius: 6px; background: color-mix(in srgb, var(--pm-bg) 82%, transparent); color: var(--pm-muted); font-size: 12px; pointer-events: none; }
+.pm-hint.pm-hint-strong { left: 50%; bottom: 50%; transform: translate(-50%, 50%); padding: 10px 14px; background: var(--pm-panel); border: 1px solid var(--pm-border); color: var(--pm-fg); font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.pm-part > rect { fill: var(--pm-region); stroke: var(--pm-region-stroke); stroke-width: 1; cursor: zoom-in; }
+.pm-part.pm-open > rect { fill: color-mix(in srgb, var(--pm-bg) 55%, var(--pm-region)); cursor: grab; }
+/* A part's own results beside its children: a box for clicks, outlined only while hovered, focused, picked, or a
+   neighbour of the part shown. Between the cards it pans, as the open part around them does. */
+.pm-part.pm-own > rect { fill: transparent; stroke: none; cursor: grab; }
+.pm-tile-done > rect { fill: color-mix(in srgb, var(--pm-proved) 10%, var(--pm-region)); }
+.pm-tile-progress > rect, .pm-tile-waiting > rect { fill: color-mix(in srgb, var(--pm-progress) 10%, var(--pm-region)); }
+/* What the search finds, outlined. */
+.pm-part.pm-match > rect, .pm-result.pm-match > rect { stroke: var(--pm-accent); stroke-width: 2; }
+/* The part or result under the pointer. */
+.pm-part.pm-hover > rect { stroke: color-mix(in srgb, var(--pm-accent) 70%, var(--pm-region-stroke)); stroke-width: 2; }
+.pm-result.pm-hover > rect { stroke: var(--pm-accent); stroke-width: 2; }
+.pm-part:hover > rect { stroke: color-mix(in srgb, var(--pm-accent) 55%, var(--pm-region-stroke)); }
+.pm-part:focus-visible > rect, .pm-part.pm-focus > rect { stroke: var(--pm-accent); stroke-width: 2; outline: none; }
+.pm-part.pm-on-path > rect { stroke: var(--pm-select); stroke-width: 1.8; }
+/* The shown part's neighbours: what it builds on, what uses it, or both, in the panel's colours. */
+.pm-uses, .pm-used-by, .pm-both { --pm-role: var(--pm-accent); }
+.pm-part.pm-uses > rect, .pm-part.pm-used-by > rect, .pm-part.pm-both > rect { stroke: var(--pm-role); stroke-width: 2.5; }
+.pm-part.pm-link-hover > rect { stroke-width: 4; fill: color-mix(in srgb, var(--pm-role, var(--pm-accent)) 10%, var(--pm-region)); }
+.pm-part.pm-picked > rect { stroke: var(--pm-select); stroke-width: 3; }
+.pm-part.pm-own.pm-picked > rect { stroke: var(--pm-select); stroke-width: 2; }
+.pm-part.pm-stage-wide:is(.pm-focus, .pm-on-path, .pm-picked) > rect { stroke: var(--pm-region-stroke); stroke-width: 1; }
+/* An own box has no outline at rest, so as wide as the stage it keeps none. */
+.pm-part.pm-own.pm-stage-wide:is(.pm-focus, .pm-picked) > rect { stroke: none; }
+/* A picked part's arrows to its neighbours, over the boxes they cross, with a halo in the page colour. */
+.pm-link { fill: none; stroke: var(--pm-accent); stroke-linecap: round; opacity: .55; filter: drop-shadow(0 0 1.5px var(--pm-bg)); pointer-events: stroke; }
+.pm-link.pm-link-away { opacity: .45; }
+.pm-link.pm-link-hover { opacity: 1; stroke-width: 6px; }
+/* Dots flowing along a link, from what is used to what uses it. */
+.pm-flowing { opacity: 1; stroke-dasharray: 0.1 11; stroke-linecap: round; pointer-events: none; animation: pm-flow 1s linear infinite; }
+.pm-route.pm-flowing { stroke-width: 4; }
+@keyframes pm-flow { to { stroke-dashoffset: -11.1; } }
+@media (prefers-reduced-motion: reduce) { .pm-flowing { display: none; } }
+/* Edges off: no arrows, routes or lines between what depends on what. */
+.pm-edges-off :is(.pm-link, .pm-route:not(.pm-part-route), .pm-hover-line, .pm-via-label) { display: none; }
+/* A hovered result's links to the cards on the stage. */
+.pm-hover-line { stroke-width: 1.25; stroke-linecap: round; opacity: .5; pointer-events: none; }
+.pm-hover-uses { stroke: var(--pm-accent); }
+.pm-hover-used-by { stroke: var(--pm-edge); stroke-dasharray: 3 3; }
+/* Stage bands: an open box's header band tinted by its stage, and a 4 px strip in the stage's colour along the top of
+   every box and card. */
+.pm-band-head, .pm-band-strip { pointer-events: none; }
+.pm-band-head.pm-band-done { fill: color-mix(in srgb, var(--pm-proved) 14%, var(--pm-region)); }
+.pm-band-head.pm-band-progress { fill: color-mix(in srgb, var(--pm-progress) 14%, var(--pm-region)); }
+.pm-band-head.pm-band-waiting { fill: color-mix(in srgb, var(--pm-waiting) 14%, var(--pm-region)); }
+.pm-band-head.pm-band-planned { fill: color-mix(in srgb, var(--pm-planned) 14%, var(--pm-region)); }
+.pm-band-strip.pm-band-done { fill: var(--pm-proved); }
+.pm-band-strip.pm-band-progress { fill: var(--pm-progress); }
+.pm-band-strip.pm-band-waiting { fill: var(--pm-waiting); }
+.pm-band-strip.pm-band-planned { fill: var(--pm-planned); }
+.pm-title { fill: var(--pm-fg); font: 600 15px var(--pm-font); pointer-events: none; }
+.pm-title.pm-compact { font-size: 13px; }
+/* Over a closed tile's faint parts, text keeps a halo in the tile's own colour. */
+.pm-halo { paint-order: stroke; stroke: var(--pm-region); stroke-width: 4px; stroke-linejoin: round; }
+/* A title with a formula is HTML over the canvas (mathTitle in engine.js); its classes give it the SVG titles' font. */
+.pm-tex-layer, .pm-tex-ghost { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pm-tex { position: absolute; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; color: var(--pm-fg); }
+.pm-tex.pm-halo { text-shadow: 0 0 2px var(--pm-region), 0 0 4px var(--pm-region); }
+.pm-tex-waiting .arithmatex:not(:has(.katex)) { visibility: hidden; }
+/* KaTeX sets formulas at 1.21em; in the map's titles and lists they keep the text's size. */
+.pm-app .arithmatex .katex { font-size: 1.1em; }
+.pm-mini { pointer-events: none; stroke: var(--pm-region-stroke); stroke-width: .75; fill: var(--pm-region); opacity: .7; }
+.pm-mini-done { fill: color-mix(in srgb, var(--pm-proved) 22%, var(--pm-region)); }
+.pm-mini-progress, .pm-mini-waiting { fill: color-mix(in srgb, var(--pm-progress) 22%, var(--pm-region)); }
+.pm-backdrop { pointer-events: none; fill: var(--pm-region); }
+.pm-backdrop-open { fill: color-mix(in srgb, var(--pm-bg) 55%, var(--pm-region)); }
+.pm-backdrop-done { fill: color-mix(in srgb, var(--pm-proved) 10%, var(--pm-region)); }
+.pm-backdrop-progress, .pm-backdrop-waiting { fill: color-mix(in srgb, var(--pm-progress) 10%, var(--pm-region)); }
+.pm-route { fill: none; stroke: var(--pm-edge); stroke-linejoin: round; stroke-linecap: round; opacity: .85; }
+.pm-route.pm-proof { stroke-dasharray: 6 4; }
+.pm-route.pm-involved { stroke: var(--pm-accent); opacity: 1; }
+.pm-route.pm-implied { opacity: .45; stroke-width: 1.25px; }
+/* A part's links at rest are solid, as the paths of a trunk share pixels: faint, they take a pale colour, never a
+   translucent one that would add up. */
+.pm-route.pm-part-route { opacity: 1; }
+.pm-route.pm-part-route.pm-dimmed { stroke: color-mix(in srgb, var(--pm-edge) 38%, color-mix(in srgb, var(--pm-bg) 55%, var(--pm-region))); }
+.pm-arrow-faint path { fill: color-mix(in srgb, var(--pm-edge) 38%, color-mix(in srgb, var(--pm-bg) 55%, var(--pm-region))); }
+.pm-arrow path { fill: var(--pm-edge); }
+.pm-arrow-on path { fill: var(--pm-accent); }
+.pm-result > rect { stroke-width: 1; cursor: pointer; }
+.pm-result.pm-done > rect { fill: color-mix(in srgb, var(--pm-proved) 16%, var(--pm-panel)); stroke: color-mix(in srgb, var(--pm-proved) 65%, var(--pm-panel)); }
+.pm-result.pm-progress > rect { fill: color-mix(in srgb, var(--pm-progress) 14%, var(--pm-panel)); stroke: color-mix(in srgb, var(--pm-progress) 65%, var(--pm-panel)); }
+.pm-result.pm-waiting > rect { fill: color-mix(in srgb, var(--pm-progress) 8%, var(--pm-panel)); stroke: color-mix(in srgb, var(--pm-progress) 35%, var(--pm-panel)); }
+.pm-result.pm-planned > rect { fill: var(--pm-panel); stroke: var(--pm-planned); }
+.pm-result.pm-card > rect { stroke-width: 1.4; }
+.pm-result:focus-visible > rect, .pm-result.pm-selected > rect { stroke: var(--pm-select); stroke-width: 2.5; outline: none; }
+.pm-card-title { fill: var(--pm-fg); font: 600 13px var(--pm-font); pointer-events: none; }
+.pm-card-meta { fill: var(--pm-muted); font: 11px var(--pm-font); pointer-events: none; }
+.pm-dimmed { opacity: var(--pm-dim); }
+/* Moving between the map and a local graph: the frame left fades out under the new one, and each card carried across
+   flies above both, its place held empty until it lands. */
+.pm-ghost, .pm-flying { pointer-events: none; }
+.pm-stage .pm-arriving { opacity: 0; }
+.pm-pin { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 12px; align-items: baseline; padding: 8px 16px; border-bottom: 1px solid var(--pm-border); background: color-mix(in srgb, var(--pm-panel) 94%, transparent); pointer-events: none; }
+.pm-pin[hidden] { display: none; }
+.pm-pin strong { font-size: 15px; }
+.pm-pin span { color: var(--pm-muted); font-size: 12px; }
+/* A result's local graph: its panel on the stage, with the level stepper and the hubs it lists instead of drawing, and
+   its "via n" edges, dotted, for the results between that it leaves out. */
+.pm-local { position: absolute; z-index: 5; top: 12px; left: 12px; box-sizing: border-box; max-width: min(380px, calc(100% - 24px)); padding: 6px 8px; border: 1px solid var(--pm-border); border-radius: 8px; background: var(--pm-panel); box-shadow: 0 2px 8px rgba(0,0,0,.06); font-size: 12px; }
+.pm-local[hidden] { display: none; }
+.pm-local p { margin: 0 0 8px; }
+.pm-local-title strong { display: block; font-size: 15px; line-height: 1.3; }
+.pm-local-levels { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--pm-muted); }
+.pm-local-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pm-local-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pm-local-extra { margin-top: 8px; }
+.pm-local-extra[hidden] { display: none; }
+.pm-route.pm-background-route { opacity: .4; }
+.pm-route.pm-background-route:hover { opacity: .8; }
+.pm-local-levels > span { margin-right: 4px; }
+.pm-local button { min-width: 28px; min-height: 28px; padding: 0 8px; border: 1px solid var(--pm-border); border-radius: 7px; background: var(--pm-panel); color: var(--pm-fg); font: inherit; cursor: pointer; }
+.pm-local button[aria-pressed=true] { border-color: var(--pm-accent); background: color-mix(in srgb, var(--pm-accent) 14%, var(--pm-panel)); font-weight: 600; }
+.pm-local button[aria-disabled=true] { opacity: .45; cursor: default; }
+.pm-local-count, .pm-local-chips > span { color: var(--pm-muted); }
+.pm-local-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-height: 30vh; overflow: auto; }
+.pm-local .pm-hub, .pm-local .pm-chips-more { min-height: 24px; border-radius: 999px; font-size: 12px; }
+.pm-route.pm-via { stroke-dasharray: 2 4; }
+.pm-via-label { fill: var(--pm-muted); font: 11px var(--pm-font); text-anchor: middle; pointer-events: none; }
+.pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

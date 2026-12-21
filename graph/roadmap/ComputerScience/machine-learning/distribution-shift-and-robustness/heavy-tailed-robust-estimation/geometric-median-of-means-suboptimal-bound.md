@@ -19,12 +19,12 @@ The proof combines Minsker's deterministic majority-ball lemma for the geometric
 ## Depends on
 
 - [Geometric median-of-means estimator](geometric-median-of-means-estimator.md)
-- [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
+- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
 
 ## Proof depends on
 
 - [Geometric median-of-means estimator](geometric-median-of-means-estimator.md)
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Exponential moment of the binary relative entropy of an empirical Bernoulli mean](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/exponential-moment-binary-kl-empirical-mean.md)
 
 ## Sources

@@ -2,10 +2,13 @@
 
 Geometry of inner product spaces: nearest-point projections, orthonormal and Hilbert bases, separability and ℓ², frames and Riesz bases, weak convergence (Opial, Radon–Riesz), Kirszbraun extension, derivatives of the norm, representer theorems; operators on Hilbert spaces go to Operator theory, analytic RKHS to Complex analysis.
 
+- [Inner products of pure tensors](inner-products-of-pure-tensors/README.md)
+- [Oriented area as a volume form](oriented-area-as-a-volume-form/README.md)
 - [Derivatives of the norm](derivatives-of-the-norm/README.md)
 - [Frames in Hilbert spaces](frames-in-hilbert-spaces/README.md)
 - [Hilbert projection theorem](hilbert-projection-theorem/README.md)
 - [Kirszbraun theorem](kirszbraun-theorem/README.md)
+- [Weak lower semicontinuity and minimisation in Hilbert space](weak-lower-semicontinuity-and-minimization/README.md)
 - [Opial property](opial-property/README.md)
 - [Positive-definite kernels](positive-definite-kernels/README.md)
 - [Orthogonal systems and general orthogonal series](orthogonal-systems-and-general-orthogonal-series/README.md)
@@ -16,7 +19,7 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Weak convergence of orthonormal sequences](weak-convergence-of-orthonormal-sequences/README.md)
 - [Inner product spaces and their completions](inner-product-spaces-and-their-completions/README.md)
 - [Kitaev's geometric lemma](kitaev-s-geometric-lemma/README.md)
-- [Pythagoras for finitely many pairwise-orthogonal vectors](pythagoras-for-finitely-many-pairwise-orthogonal/README.md)
+- [Identities and inequalities for vectors in inner product spaces](vector-identities-and-inequalities/README.md)
 - [Hilbert basis of orthogonal polynomials on $[-1, 1]$](orthogonal-polynomial-hilbert-basis.md)
 - [A complete subspace has an orthogonal projection](of-complete-space.md)
 - [Dimension of the orthogonal complement in a finite-dimensional real or complex inner product space](orthogonal-complement-dimension.md)
@@ -26,3 +29,4 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Gaussian-process posterior mean is the kernel ridge fit](gaussian-process-posterior-mean-is-the-kernel-ridge-fit.md)
 
 - [Hilbert tensor products](hilbert-tensor-products/README.md)
+- [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
