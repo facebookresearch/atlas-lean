@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-by-reversals/icc-one-succ.md"}], "id": "af_13004013a54b4cd2ea0c2007", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.SortingByReversals.Icc_one_succ"}}]}

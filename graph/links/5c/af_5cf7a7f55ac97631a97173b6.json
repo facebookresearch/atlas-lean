@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-top-kernels/mapped-top-differential-epi.md"}], "id": "af_5cf7a7f55ac97631a97173b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.mappedTopDifferential_epi"}}]}

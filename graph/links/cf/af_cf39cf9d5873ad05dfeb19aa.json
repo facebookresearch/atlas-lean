@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/relative-pushout-pasting/exists-desc.md"}], "id": "af_cf39cf9d5873ad05dfeb19aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.RelativePushoutPasting.Data.exists_desc"}}]}

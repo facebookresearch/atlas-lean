@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/partition-valued-kingman-coalescent/kingman-prob-of-card.md"}], "id": "af_896f77bd5457ddac11a54b64", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent.kingmanProb_of_card"}}]}

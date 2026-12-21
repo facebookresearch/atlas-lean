@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-counter-machine-view-shared-by-th/st-loop.md"}], "id": "af_8a2e9e131ac4daf4bdffa08a", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.CounterView.stLoop"}}]}

@@ -29,11 +29,15 @@ In particular these problems are undecidable for every infinite $G$ with the spe
 
 ## Proof depends on
 
-None.
+
+- [A machine with a group as its tape](group-tape-machine.md)
+- [A row carrying a head forces the forward computation](group-machine-forward-rows.md)
+- [A marked blank start exists exactly when the machine does not accept](marked-blank-run-nonacceptance.md)
+- [Markers for the two coset families in the free product](free-product-coset-markers.md)
 
 ## Expansion
 
-The proof simulates a $G$-machine, a Turing machine whose head moves on $G$ by generators, in a sofic subshift of $G \times \mathbb{Z}$: the $G$-layer carries the tape and, by the special symbol property, at most one head; the $\mathbb{Z}$-direction is time. Forbidden patterns force consecutive rows to follow the transition function and forbid the final state, so a configuration with the initial state at the origin exists exactly when the machine does not halt. The halting problem of $G$-machines is $\mathrm{WP}(G)'$-hard. For the free product with a finite group $H$, an auxiliary layer forces a head to appear wherever a marker occurs, which removes the origin constraint.
+Derive a finite-type cover of the one-head row condition from the special symbol property, then apply it row by row and incorporate the transition rules, the exclusion of the accepting state, and the blank-row marker rules. Give the effective translation from the resulting cover to origin-constrained domino queries for the finitely many symbols projecting to the distinguished blank start. Prove the word-problem jump lower bound for empty-input acceptance of group-tape machines (Corollary 3.6), including the one-sided simulation tape, the implementation of word-problem queries, and the passage to the single-head machine with the alphabet and accepting state used in the row construction. For the free product, impose the exactly-one marker rule by finite forbidden patterns on the finite-factor cosets, impose the lifted computation rules on each left $(G\times\mathbb Z)$-coset, and require a distinguished blank start wherever a marker occurs. Show that an accepting machine makes these rules impossible to satisfy and that a nonaccepting machine yields a global configuration by using the reduced-word marker placement and filling the computation cosets independently. Give the resulting finite pattern codings for the ordinary domino problem.
 
 ## Sources
 

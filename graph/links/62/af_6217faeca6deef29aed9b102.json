@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/far-dart-contour/fdc-same-orbit-trans.md"}], "id": "af_6217faeca6deef29aed9b102", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fdc_sameOrbit_trans"}}]}

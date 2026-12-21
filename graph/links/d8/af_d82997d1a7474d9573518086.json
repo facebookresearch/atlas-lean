@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/dinur-s-gap-amplification/constraint-graph.md"}], "id": "af_d82997d1a7474d9573518086", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DinurGraphPowering.ConstraintGraph"}}]}

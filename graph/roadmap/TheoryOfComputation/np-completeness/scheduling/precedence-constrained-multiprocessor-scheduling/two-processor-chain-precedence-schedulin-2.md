@@ -16,7 +16,7 @@ The proof has two independent parts: [IDENTICAL PARALLEL MACHINE SCHEDULING P2|c
 - [IDENTICAL PARALLEL MACHINE SCHEDULING P2|chains|Cmax belongs to NP](two-processor-chain-precedence-schedulin-2-2.md)
 - [SAT reduces to IDENTICAL PARALLEL MACHINE SCHEDULING P2|chains|Cmax](sat-dec-poly-many-one-red-two-processor.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

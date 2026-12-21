@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/implication-proofs/finite-ind-completeness.md"}], "id": "af_a873faa5ea179c271b4e4ecc", "object": [{"location": {"declaration": "Cslib.Databases.IND.derives_of_finitelyImplies"}}]}

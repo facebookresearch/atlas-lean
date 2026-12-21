@@ -4,6 +4,7 @@ Existence, uniqueness, and isotropic characterization of John's maximal-volume i
 
 - [Existence and uniqueness of John's maximal-volume inscribed ellipsoid](john-maximal-volume-ellipsoid.md)
 - [John's theorem and Banach–Mazur distance to the Euclidean ball](john-theorem-and-banach-mazur-distance.md)
+- [John's theorem for the minimal-volume enclosing ellipsoid](john-theorem-for-the-minimal-volume-enclosing-ellipsoid.md)
 - [Steiner symmetrization of convex bodies](steiner-symmetrization-of-convex-bodies.md)
 - [Existence and uniqueness of the Santaló point](santalo-point-of-a-convex-body.md)
 - [Blaschke–Santaló inequality](blaschke-santalo-inequality.md)

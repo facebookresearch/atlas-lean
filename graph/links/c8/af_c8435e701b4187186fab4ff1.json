@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/eigenvector-apply-of-adj.md"}], "id": "af_c8435e701b4187186fab4ff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.eigenvector_apply_of_adj"}}]}

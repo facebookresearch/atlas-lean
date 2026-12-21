@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/binary-reed-solomon-image/expand-word.md"}], "id": "af_d7a0c93aa19830921bcb7a8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BinaryReedSolomon.expandWord"}}]}

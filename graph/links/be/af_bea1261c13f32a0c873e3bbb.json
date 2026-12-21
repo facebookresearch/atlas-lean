@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/from-complex/of-homology-t.md"}], "id": "af_bea1261c13f32a0c873e3bbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HomologicalDeltaFunctor.ofHomology_T"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/nonlocal-transport-model-of-tumour-growth/cost-mono.md"}], "id": "af_9d7f1a5455c4c5eb48a82965", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NonlocalChemotherapy.Model.cost_mono"}}]}

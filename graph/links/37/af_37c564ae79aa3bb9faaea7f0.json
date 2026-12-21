@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/distributional-reinforcement-learning/mean-reward.md"}], "id": "af_37c564ae79aa3bb9faaea7f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.RewardTransitionKernel.meanReward"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/injective-apply-zero-one-two.md"}], "id": "af_f7ca038acc719b93fc8fd7ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.injective_apply_zero_one_two"}}]}

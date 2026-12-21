@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/matching-pennies-oracle.md"}], "id": "af_0a0e7c39517c288c20aad231", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportEnumeration.matchingPenniesOracle"}}]}

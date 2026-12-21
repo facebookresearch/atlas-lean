@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/functor-category/functor-category-3.md"}], "id": "af_b9226479eaddc5d5a792bb2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MorphismProperty.RespectsIso.functorCategory"}}]}

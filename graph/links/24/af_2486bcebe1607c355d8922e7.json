@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/compatible-dmc-histories/unique-slot.md"}], "id": "af_2486bcebe1607c355d8922e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.DMC.Run.unique_slot"}}]}

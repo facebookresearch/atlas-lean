@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/effective-fraction.md"}], "id": "af_52f4a07dd2e50064a07d28e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TwoSexSTIVaccination.effectiveFraction"}}]}

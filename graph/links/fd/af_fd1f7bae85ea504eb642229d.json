@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/advice-candidate.md"}], "id": "af_fd1f7bae85ea504eb642229d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.adviceCandidate"}}]}

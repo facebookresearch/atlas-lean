@@ -4,7 +4,8 @@ Let $F$ be holomorphic on a neighbourhood of $0$ in $\mathbb C$, with Taylor exp
 
 ## Proof depends on
 
-- [Coefficient growth from the radius of disc continuation](coeff-growth-disc-continuation.md)
+- [Coefficient growth from the radius of disc continuation](exponential-growth-formula-disc.md)
+- [The continuation radius of a holomorphic function at 0 is its Taylor radius](continuation-radius-taylor-radius.md)
 - [Pringsheim's theorem for nonnegative Taylor coefficients](pringsheim.md)
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): used on the connected component containing $[0,R)$ of the part of a continuation's domain in $|z|<R$.
 

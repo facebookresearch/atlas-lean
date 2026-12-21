@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/adaptive-minrun-equivalence/minrun-init-exponent-eq-spec.md"}], "id": "af_171f79c2376736165c2b5739", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunInit_exponent_eq_spec"}}]}

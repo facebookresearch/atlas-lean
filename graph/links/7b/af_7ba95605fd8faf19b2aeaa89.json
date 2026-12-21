@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lucky-cars-in-parking-functions/is-parking-function-iff-le-id-of-monoton.md"}], "id": "af_7ba95605fd8faf19b2aeaa89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isParkingFunction_iff_le_id_of_monotone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/expected-run-time-calculus/expected-reward-of-reaching-a-target-in-a-markov-decision-process.md"}], "id": "af_687badfecf15df2de7c0fc27", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.StateRewardMDP.expectedTargetReward"}}]}

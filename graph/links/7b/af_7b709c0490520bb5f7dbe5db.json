@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/upstream-regulator-inference-on-causal-graphs/quaternary-score.md"}], "id": "af_7b709c0490520bb5f7dbe5db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.QuaternaryScoreWanted.quaternaryScore"}}]}

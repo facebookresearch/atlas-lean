@@ -15,7 +15,7 @@ The equations defining the curve need not be polynomial. The conclusion gives a 
 
 - [Finite irreducible decomposition of an analytic germ](finite-irreducible-decomposition.md): select an irreducible one-dimensional component through the origin before continuing its local sheets.
 - [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md): Continuation permutes finitely many sheets. Lebl chooses a positive power for which that permutation is the identity (Theorem 6.7.6, p. 195); the link defines its order.
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../cauchy-theory/isolated-singularities/riemann-removable-singularity.md): the chosen branch stays in a bounded vertical neighborhood and the isolated central fiber is zero, so the puncture is removable with value zero.
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md): the chosen branch stays in a bounded vertical neighborhood and the isolated central fiber is zero, so the puncture is removable with value zero.
 
 ## Expansion
 

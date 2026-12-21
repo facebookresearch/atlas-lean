@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/proartinian-algebras-and-deformations/hecke-localization/to-ml.md"}], "id": "af_f77c28ceb35a3bc648db418e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeckeData.toML"}}]}

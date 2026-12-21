@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/asymmetric-communication-and-static-data-structures/is-one-rectangle.md"}], "id": "af_2d2a02d1d17cdf3e57f0eebe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.IsOneRectangle"}}]}

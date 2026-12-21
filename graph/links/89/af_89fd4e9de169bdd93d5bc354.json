@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/behavior-trees/left-child-eta.md"}], "id": "af_89fd4e9de169bdd93d5bc354", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.BehaviorTree.leftChild_eta"}}]}

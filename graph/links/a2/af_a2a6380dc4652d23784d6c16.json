@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/ae-pos-inv-gamma-measure.md"}], "id": "af_a2a6380dc4652d23784d6c16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ae_pos_invGammaMeasure"}}]}
