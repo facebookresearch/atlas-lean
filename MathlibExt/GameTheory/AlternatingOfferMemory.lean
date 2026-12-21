@@ -59,7 +59,7 @@ theorem sensitivity (ds : List ℝ) (valid : ∀ d ∈ ds, d ∈ Set.Icc (0 : �
 
 /-- **Alternating discount pair and exact finite-horizon error.** Let $a,b∈[0,1]$ with
 $ab<1$ be the shrink factors on alternating rejections. On the first proposer's turns the
-unique repeating share is $p=(1-a)/(1-ab)$; on the other turns it is $1-bp$. After $k$
+unique repeating share is $p=(1-a)/(1-ab)$. After $k$
 complete pairs followed by terminal share $z$, the first share is exactly $p+(ab)^k(z-p)$.
 This formula includes a zero rate and a horizon of zero pairs.
 
