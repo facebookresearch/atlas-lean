@@ -65,7 +65,7 @@ vanishes exactly when all positive dividends have degree zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 12.3.5, p. 208, identifies the mean of
-the random marginal. The second moment and degeneracy criterion for its cutoff mean are local. -/
+the random marginal. The second moment and degeneracy criterion are local. -/
 theorem cutoff_variance {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) :
     let ker := fun i j => (d i : ℝ) * d j / (((d i : ℝ) + 1) * (d j + 1 : ℝ) * (d i + d j + 1 : ℝ))
     let V := (∫ p : ℝ in 0..1, (credit c d p) ^ 2) - (∫ p : ℝ in 0..1, credit c d p) ^ 2
