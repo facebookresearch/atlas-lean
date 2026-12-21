@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/randomized-rounding-for-max-sat/clause-sat-prob.md"}], "id": "af_de08e8d15a21f42d320f9bd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.MaxSat.clauseSatProb"}}]}

@@ -89,18 +89,13 @@ variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 -- The extension by `0` outside `[0, 1]`.
 noncomputable def extend (f : ℝ → ℝ) : ℝ → ℝ := (Icc (0 : ℝ) 1).indicator f
 
--- The extension by `0` is integrable exactly when the function is integrable on `[0, 1]`.
-theorem integrable_extend_iff {f : ℝ → ℝ} :
-    Integrable (extend f) volume ↔ Integrable f unitMeasure :=
-  integrable_indicator_iff measurableSet_Icc
-
 -- Elements of `L^p[0, 1]`, `p ≥ 1`, are integrable.
 theorem integrable_of_lp (f : Lp ℝ p unitMeasure) : Integrable f unitMeasure :=
   (Lp.memLp f).integrable hp.out
 
 -- The extension by `0` of an element of `L^p[0, 1]` is integrable.
 theorem integrable_extend (f : Lp ℝ p unitMeasure) : Integrable (extend f) volume :=
-  integrable_extend_iff.2 (integrable_of_lp f)
+  (integrable_indicator_iff measurableSet_Icc).2 (integrable_of_lp f)
 
 -- Interval integrals of `extend f` over subintervals of `[0, 1]` only see `f`.
 theorem intervalIntegral_extend {f : ℝ → ℝ} {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)

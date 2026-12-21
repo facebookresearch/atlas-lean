@@ -9,13 +9,13 @@ For the formal continuum scaling, hold $\lambda,\mu$ fixed and allow the transit
 ## Depends on
 
 - [Probability mass function on $\mathbb{Z}^d$](../../../distributions/discrete/convolution-of-discrete-log-concave-distribution/is-probability-mass-function.md): use $d=1$ and label site $nh$ by the integer $n$.
-- [Is Probability Density](../../../not-yet-classified/part-17/dimension-independent-klsbound/is-probability-density.md): at each time the continuum profile is a density with respect to Lebesgue measure on the line.
+- [Is Probability Density](../../../high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/dimension-independent-klsbound/is-probability-density.md): at each time the continuum profile is a density with respect to Lebesgue measure on the line.
 - [Partial derivative on Euclidean coordinate space](../../../stochastic-calculus/fokker-planck-equation/pderiv.md)
 
 ## Proof depends on
 
 - [Forward site probability of a lattice walk with possible holding](forward-site-probability-of-a-lazy-lattice-walk.md): subtract the old site mass, then collect the symmetric second difference and the antisymmetric first difference. This gives the coefficient identities directly from the arrival probabilities.
-- [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md): for a smooth test profile, expand the time increment at the old time and each neighboring spatial value at the center. The three quotients tend to the indicated derivatives; the displayed PDE records the leading terms. This verifies consistency without proving convergence of a sequence of densities.
+- [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md): for a smooth test profile, expand the time increment at the old time and each neighboring spatial value at the center. The three quotients tend to the indicated derivatives; the displayed PDE records the leading terms. This verifies consistency without proving convergence of a sequence of densities.
 
 ## Sources
 

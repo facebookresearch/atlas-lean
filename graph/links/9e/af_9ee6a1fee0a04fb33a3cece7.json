@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/restrict-to-2.md"}], "id": "af_9ee6a1fee0a04fb33a3cece7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.Special.restrictTo"}}]}

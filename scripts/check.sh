@@ -93,6 +93,7 @@ if [[ "$scope" == all || "$scope" == preflight ]]; then
   run_check "library policy" scripts/checks/check_health.sh
   run_check "import policy" python3 -I scripts/checks/import_policy.py
   run_check "copyright headers" python3 scripts/check_copyright.py --all
+  run_check "graph data files" python3 -I scripts/graph/fragments.py check
   run_check "new quoted passages" python3 -I scripts/checks/check_quoted_passages.py
 fi
 

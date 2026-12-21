@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-damg-rd-padding/pad-ne-of-length-ne.md"}], "id": "af_02a1d60b6110f1efd6b3b453", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardPadding.pad_ne_of_length_ne"}}]}

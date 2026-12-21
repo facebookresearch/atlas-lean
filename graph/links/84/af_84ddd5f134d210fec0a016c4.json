@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/tajima-a1-pos.md"}], "id": "af_84ddd5f134d210fec0a016c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.tajimaA1_pos"}}]}

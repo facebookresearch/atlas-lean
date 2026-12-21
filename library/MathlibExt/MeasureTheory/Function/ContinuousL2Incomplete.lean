@@ -38,7 +38,7 @@ complete. Hence $C([0,1])$, real or complex, with $\langle f,g\rangle=\int_0^1f\
 Hilbert space.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-19.1, p. 214. -/
+19.1, p. 214 (not read; unverified). -/
 theorem injective_and_not_isComplete (𝕜 : Type*) [RCLike 𝕜] :
     Function.Injective (ContinuousMap.toLp (E := 𝕜) 2 (volume : Measure I) 𝕜) ∧
       ¬ IsComplete (range (ContinuousMap.toLp (E := 𝕜) 2 (volume : Measure I) 𝕜)) := by

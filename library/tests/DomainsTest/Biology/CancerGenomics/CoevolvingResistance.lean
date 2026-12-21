@@ -149,7 +149,7 @@ end Model
 /-- Every state of the cemetery line is curable. -/
 example (M : Model) (ε aMin aMax : ℝ) {x : ℝ × ℝ} (hx : x ∈ cemetery) :
     x ∈ M.curableSet ε aMin aMax :=
-  ⟨(show x.2 = 0 from hx).symm.le, x, MathlibExt.Analysis.Control.self_mem_reachableSet _ _ x, hx⟩
+  ⟨(show x.2 = 0 from hx).symm.le, x, Relation.ReflTransGen.refl, hx⟩
 
 /-- Curable states belong to the state space `n ≥ 0` of the full system, although the reduced
 system runs on the whole plane: a state with `n < 0` is not curable, even when the reduced system

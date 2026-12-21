@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/compressed-neg.md"}], "id": "af_7bc1005f6e3db44c96be1a56", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.compressed_neg"}}]}

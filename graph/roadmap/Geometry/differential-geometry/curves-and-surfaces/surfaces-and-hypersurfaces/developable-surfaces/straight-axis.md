@@ -12,7 +12,7 @@ Let $F$ be a smooth bijection of the entire Euclidean plane onto a smooth embedd
 
 ## Depends on
 
-- [Length as the integral of speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length as the integral of speed](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Proof depends on
 

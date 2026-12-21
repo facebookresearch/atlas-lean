@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/norm-estimates-stability-and-cohomology/normalize-apply.md"}], "id": "af_fc64c3c90ee303eed807d88f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AsymptoticMorphism.normalize_apply"}}]}

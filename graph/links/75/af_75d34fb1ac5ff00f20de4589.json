@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-modes-of-operation/challenge-bounded.md"}], "id": "af_75d34fb1ac5ff00f20de4589", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.MultiCPAAdversary.ChallengeBounded"}}]}

@@ -22,19 +22,19 @@ Write $i$ for inclusion of smooth simplicial chains in continuous ones and $I$ f
 
 - [Integration on parametrised cubes](integration-on-parametrised-cubes.md)
 - [Singular cohomology with coefficients](../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
-- [Smooth singular chains](../../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-chains.md)
-- [Their dual cochains](../../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-cochains.md)
-- [The real de Rham complex](../../../../../AlgebraicGeometry/not-yet-classified/real-de-rham-singular-models/real-de-rham-complex.md)
+- [Smooth singular chains](../smooth-manifold-singular-models/smooth-singular-chains.md)
+- [Their dual cochains](../smooth-manifold-singular-models/smooth-singular-cochains.md)
+- [The real de Rham complex](../real-de-rham-singular-models/real-de-rham-complex.md)
 - [The smooth two-torus](../../../../../Topology/manifolds-geometric-topology/fragmentation-norms-on-surface-diffeomorphism-gr/torus-model.md)
 
 ## Proof depends on
 
-- [Integration on a smooth simplex](../../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/integrate-smooth-simplex.md)
-- [The prescribed cochain map](../../../../../AlgebraicGeometry/not-yet-classified/real-de-rham-singular-models/singular-integration-source.md)
-- [Constructing this integration map](../../../../../AlgebraicGeometry/not-yet-classified/manifold-chern-comparisons/native-smooth-singular-integration.md)
-- [The integration comparison](../../../../../AlgebraicGeometry/not-yet-classified/manifold-chern-comparisons/native-smooth-singular-integration-quasi.md)
-- [Restriction to smooth cochains](../../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/continuous-to-smooth-cochains.md)
-- [The smooth approximation comparison](../../../../../AlgebraicGeometry/not-yet-classified/manifold-chern-comparisons/native-continuous-smooth-cochains-quasi.md)
+- [Integration on a smooth simplex](../smooth-manifold-singular-models/integrate-smooth-simplex.md)
+- [The prescribed cochain map](../real-de-rham-singular-models/singular-integration-source.md)
+- [Constructing this integration map](../../differential-topology/manifold-chern-comparisons/native-smooth-singular-integration.md)
+- [The integration comparison](../../differential-topology/manifold-chern-comparisons/native-smooth-singular-integration-quasi.md)
+- [Restriction to smooth cochains](../smooth-manifold-singular-models/continuous-to-smooth-cochains.md)
+- [The smooth approximation comparison](../../differential-topology/manifold-chern-comparisons/native-continuous-smooth-cochains-quasi.md)
 - [Partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [Smooth retraction near a closed embedded manifold](../../differential-topology/tubular-smooth-retraction.md)
 

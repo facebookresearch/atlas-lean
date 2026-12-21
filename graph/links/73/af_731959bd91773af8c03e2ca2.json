@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/oeis-a379240/arithmetic-derivative.md"}], "id": "af_731959bd91773af8c03e2ca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA379240Wanted.arithmeticDerivative"}}]}

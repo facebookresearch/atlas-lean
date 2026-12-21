@@ -61,6 +61,19 @@ public noncomputable def gammaQuadraticRatio (a b z : ℂ) : ℂ :=
     / (Complex.Gamma (a - (a ^ 2 - b + z) ^ (1 / 2 : ℂ))
       * Complex.Gamma (a + (a ^ 2 - b + z) ^ (1 / 2 : ℂ)))
 
+/-- **The Gamma quadratic ratio at $z = 0$.** Let $a$ and $b$ be complex numbers with $b \ne 0$
+and $\Gamma(a - \sqrt{a^2 - b})\, \Gamma(a + \sqrt{a^2 - b}) \ne 0$, where $\sqrt{\cdot}$ denotes
+the principal complex square root. Then the Gamma quadratic ratio $g$ satisfies $g(a, b, 0) = 1$.
+
+Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
+Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5, Proposition 23. -/
+public theorem gammaQuadraticRatio_zero_right (a b : ℂ) (hb : b ≠ 0)
+    (hΓ : Complex.Gamma (a - (a ^ 2 - b) ^ (1 / 2 : ℂ))
+      * Complex.Gamma (a + (a ^ 2 - b) ^ (1 / 2 : ℂ)) ≠ 0) :
+    gammaQuadraticRatio a b 0 = 1 := by
+  simp only [gammaQuadraticRatio, sub_zero, add_zero]
+  rw [div_self hb, one_mul, div_self hΓ]
+
 -- The shifted Gamma ratio `Γ(a+1-s) Γ(a+1+s) / (Γ(a+1-t) Γ(a+1+t))`; the quadratic ratio
 -- equals this with `s`, `t` the two square roots, and the dissection is proved for it.
 private noncomputable def shiftGammaRatio (a s t : ℂ) : ℂ :=

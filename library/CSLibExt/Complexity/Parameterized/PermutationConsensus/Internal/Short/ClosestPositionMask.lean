@@ -37,11 +37,6 @@ def disagreements (r s : List ℕ) : ℕ := (mask r s).count true
 theorem mask_length {r s : List ℕ} (h : r.length = s.length) : (mask r s).length = r.length := by
   rw [mask, List.length_zipWith, h, min_self]
 
-/- The exact mask bit at any in-range position. -/
-theorem mask_getElem (r s : List ℕ) (i : ℕ) (hr : i < r.length) (hs : i < s.length) :
-    (mask r s)[i]'(by rw [mask, List.length_zipWith]; omega) = decide (r[i] ≠ s[i]) :=
-  List.getElem_zipWith
-
 /- On canonical natural payloads, the bit comparator's equality is exactly raw word equality. -/
 theorem compare_eq_iff_payload_eq (a b : ℕ) : compare a b = .eq ↔ bitEncode a = bitEncode b := by
   rw [Nat.compare_eq_eq]

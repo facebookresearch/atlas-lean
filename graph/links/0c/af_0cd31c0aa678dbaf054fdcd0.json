@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-expansion-jump-rejected.md"}], "id": "af_0cd31c0aa678dbaf054fdcd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.burgers_expansionJump_rejected"}}]}

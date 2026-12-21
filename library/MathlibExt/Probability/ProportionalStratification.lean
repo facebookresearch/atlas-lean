@@ -56,9 +56,6 @@ variable {μ : Measure α} [IsProbabilityMeasure μ] (S : Stratification μ J)
 $\mu$, this is the stratum probability $\omega_j$. -/
 def weight (j : J) : ℝ := μ.real (S.cell j)
 
-lemma weight_pos (j : J) : 0 < S.weight j :=
-  ENNReal.toReal_pos (S.mass_ne_zero j) (measure_ne_top _ _)
-
 /-- For a real function $g$ integrable under the population law $\mu$, its integral is
 $\sum_j \omega_j E_{\mu_j}[g]$, where $\omega_j$ is the probability of cell $j$ and
 $\mu_j$ is the normalized restriction of $\mu$ to that cell. -/
@@ -73,7 +70,8 @@ theorem integral_eq_sum_cond {g : α → ℝ} (hg : Integrable g μ) :
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul]
       change _ = S.weight j * ((S.weight j)⁻¹ * _)
-      rw [← mul_assoc, mul_inv_cancel₀ (S.weight_pos j).ne', one_mul]
+      have hw : S.weight j ≠ 0 := (ENNReal.toReal_pos (S.mass_ne_zero j) (measure_ne_top _ _)).ne'
+      rw [← mul_assoc, mul_inv_cancel₀ hw, one_mul]
 
 /-- For a finite measurable stratification `S` of a probability measure `μ`, conditioning `μ` on
 any cell `S.cell j` gives a probability measure. Each cell has nonzero mass by definition of `S`. -/
@@ -155,7 +153,8 @@ theorem estimator_eq_mean (f : α → ℝ) {k : J → ℕ} {n : ℕ} (hn : 0 < n
   rw [estimator, Fintype.sum_sigma, Finset.sum_div]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [hk]
-  field_simp [(S.weight_pos j).ne', Nat.cast_ne_zero.mpr hn.ne']
+  have hw : S.weight j ≠ 0 := (ENNReal.toReal_pos (S.mass_ne_zero j) (measure_ne_top _ _)).ne'
+  field_simp [hw, Nat.cast_ne_zero.mpr hn.ne']
 
 /-- Let $f$ be real and square-integrable under the population law. Draw $k_j>0$ samples
 from the conditional law of each stratum $j$, independently within and across strata. For
@@ -186,12 +185,16 @@ theorem variance_proportional {f : α → ℝ} (hf : MemLp f 2 μ) {k : J → �
     (hn : 0 < n) (hk : ∀ j, (k j : ℝ) = n * S.weight j) :
     Var[S.estimator f k; S.sampleLaw k] = S.withinVariance f / n := by
   have hk' (j : J) : 0 < k j := by
-    have h : 0 < (k j : ℝ) := by rw [hk]; exact mul_pos (Nat.cast_pos.mpr hn) (S.weight_pos j)
+    have h : 0 < (k j : ℝ) := by
+      rw [hk]
+      exact mul_pos (Nat.cast_pos.mpr hn)
+        (ENNReal.toReal_pos (S.mass_ne_zero j) (measure_ne_top _ _))
     exact_mod_cast h
   rw [S.variance_estimator hf hk', withinVariance, Finset.sum_div]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [hk]
-  field_simp [(S.weight_pos j).ne', Nat.cast_ne_zero.mpr hn.ne']
+  have hw : S.weight j ≠ 0 := (ENNReal.toReal_pos (S.mass_ne_zero j) (measure_ne_top _ _)).ne'
+  field_simp [hw, Nat.cast_ne_zero.mpr hn.ne']
 
 /-- Let $f$ be real and square-integrable under the population law, and let the integer
 counts satisfy $n>0$ and $k_j=n\omega_j$ for every stratum of probability $\omega_j$. On
@@ -248,7 +251,7 @@ theorem variance_le_plainMean {f : α → ℝ} (hf : MemLp f 2 μ) {k : J → �
     S.variance_eq_within_add_between hf]
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg n)
   exact le_add_of_nonneg_right <| Finset.sum_nonneg fun j _ ↦
-    mul_nonneg (S.weight_pos j).le (sq_nonneg _)
+    mul_nonneg ENNReal.toReal_nonneg (sq_nonneg _)
 
 /-- Let $f$ be real and square-integrable under the population law. Suppose a budget
 $C>0$ buys exactly $n_s$ stratified draws at cost $c_s>0$ each or $n_p$ plain draws at

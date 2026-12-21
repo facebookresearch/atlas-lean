@@ -6,11 +6,11 @@ Let $E$ and $K$ be extension fields of the same field $F$, with $E/F$ algebraic.
 
 A global embedding must be compatible across finite subextensions. The root conditions below detect that possibility without fixing an embedding on each of those subextensions separately.
 
-Related reading: [Minimal polynomial of an algebraic element](../../algebraic-extensions-and-degree/minimal-polynomial.md), [Every field has an algebraic closure](../../algebraic-closure-existence.md).
+Related reading: [Minimal polynomial of an algebraic element](../../algebraic-extensions-and-degree/minimal-polynomial.md), [Every field has an algebraic closure](../../algebraic-closures/algebraic-closure-existence.md).
 
 ## Statements
 
-- [Roots of the minimal polynomials suffice for a field embedding](roots-give-an-embedding.md)
+- [Roots of the minimal polynomials suffice for a field embedding](roots-give-an-embedding.md) — `Field.nonempty_algHom_of_exists_root`.
 - [Inclusion of minimal-polynomial sets gives an embedding](inclusion-of-minimal-polynomial-sets.md) — rewrites root existence in terms of minimal polynomials.
 - [Transferring polynomials with a root gives an embedding](inclusion-of-root-data.md) — expresses the embedding criterion using vanishing polynomials.
 - [An algebraic extension is determined by its set of minimal polynomials](equality-of-minimal-polynomial-sets.md) — turns the comparison into an isomorphism test.

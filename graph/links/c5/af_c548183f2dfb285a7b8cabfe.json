@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/first-quadrant-filtrations-and-totals/total-augmentations-of-bicomplexes/first-column-cokernel.md"}], "id": "af_c548183f2dfb285a7b8cabfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.firstColumnCokernel"}}]}

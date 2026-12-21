@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/nonnegative-least-squares/is-solution.md"}], "id": "af_df26990c98dec87cf0920525", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.NonnegativeLeastSquares.IsSolution"}}]}

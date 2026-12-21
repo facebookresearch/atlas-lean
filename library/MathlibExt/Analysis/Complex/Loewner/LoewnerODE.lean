@@ -53,9 +53,6 @@ lemma loewnerStrip_subset_upperHalfPlane {δ : ℝ} (hδ : 0 < δ) :
     loewnerStrip δ ⊆ upperHalfPlaneSet :=
   fun _ hw => mem_upperHalfPlane.mpr (lt_of_lt_of_le hδ (mem_loewnerStrip.mp hw))
 
-lemma isClosed_loewnerStrip (δ : ℝ) : IsClosed (loewnerStrip δ) := by
-  simpa only [loewnerStrip] using (isClosed_le continuous_const Complex.continuous_im)
-
 lemma le_norm_sub_ofReal {δ : ℝ} {x : ℝ} {w : ℂ} (hw : δ ≤ w.im) :
     δ ≤ ‖w - (x : ℂ)‖ := by
   have h1 : (w - (x : ℂ)).im = w.im := by simp
