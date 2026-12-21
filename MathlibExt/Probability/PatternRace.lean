@@ -347,8 +347,11 @@ overlap with a terminal suffix of $z$ matching an initial segment of $w$.
 
 Source: J. B. Miller, *Penney's Game Odds From No-Arbitrage*,
 [§3, (3)–(5) and footnote 15, pp. 10–12; §4.1, (8)–(10), p. 13](https://arxiv.org/pdf/1904.09888v3#page=12),
-for two-pattern payoffs, odds and duration, and a multiple-pattern odds system. The common
-mean-duration identity and tail summability for a finite set are proved here. -/
+for two-pattern payoffs, odds and duration, and a multiple-pattern odds system. J. Vrbik and
+P. Vrbik, *Playing Several Patterns Against One Another*,
+[§3.4, equations (13)–(15), pp. 11–12](https://arxiv.org/pdf/1507.01322v1), for the
+several-pattern system of win probabilities and mean duration. Tail summability for a finite
+set is proved here. -/
 public theorem race_overlap_equations [Finite α] (hp : ∀ a, 0 < μ.real {a}) {L : ℕ}
     (R : Finset (List α))
     (hR : R.Nonempty) (hL : ∀ w ∈ R, List.length w = L) :
