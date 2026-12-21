@@ -434,9 +434,10 @@ less than $0.00021$. The integer $H_7$ has 1208 binary digits. The proof uses th
 ordinary Weierstrass duplication law and proves the coordinate recurrence. It does
 not assume that $P$ generates the group of rational points.
 
-Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf),
-second edition, II, final worked example in §8, p. 83; IV, Lemmas 4.4–4.5 and the
-doubling limit, pp. 123–125. The interval and its error bound are deductions. -/
+The interval and its error bound are derived here.
+
+Source: [J. S. Milne, *Elliptic Curves* (II §8, final example, p. 83; IV §4, Lemmas 4.4–4.6 and
+Theorem 4.7, pp. 123–125)][milne2021elliptic]. -/
 public theorem conductor_thirty_seven_generator_height_interval :
     let E : WeierstrassCurve ℚ := ⟨0, 0, 1, -1, 0⟩
     let W : WeierstrassCurve ℚ := ⟨6, -3, 9, -16, -14⟩
