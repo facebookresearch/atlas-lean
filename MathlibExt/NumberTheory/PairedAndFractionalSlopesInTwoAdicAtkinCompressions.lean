@@ -6105,7 +6105,11 @@ truncation disappears at the larger cutoffs. These are characteristic polynomial
 finite operators only; no assertion about convergence or the overconvergent spectrum is
 needed.
 
-Source: Kevin Buzzard, [Project for “p-adic modular forms” lectures](https://swc-math.github.io/aws/2001/01BuzzardPD.pdf#page=2), p. 2, “Now for the fun part” and “Other weights”; p. 3, the weight $-2$ and weight four conjectures. The project asks about the full operator. The finite projections and their slopes are derived here.
+Source: Kevin Buzzard, [Project for “p-adic modular forms”
+lectures](https://swc-math.github.io/aws/2001/01BuzzardPD.pdf#page=2), Arizona Winter School 2001
+project description (6 February 2001), p. 2, “Now for the fun part” and “Other weights”; p. 3, the
+weight $-2$ and weight four conjectures. The project asks about the full operator. The finite
+projections and their slopes are derived here.
 -/
 public theorem paired_and_fractional_slopes_in_two_adic_atkin_compressions (i : Fin 8) :
     let N := (![7, 11, 15, 19, 7, 11, 15, 19] : Fin 8 → ℕ) i + 1
