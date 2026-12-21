@@ -24,8 +24,7 @@ namespace MathlibExt.Probability.CycleDepartureFlowInversion
 
 /-- **Edge flow propagated along a cycle.** Given the total non-holding departure
 mass at each successive vertex and an initial incident flow, the next edge carries the
-remaining mass. In a reversible walk the two orientations of an edge have equal stationary
-mass. Thus the two incident edge flows sum to the vertex's non-holding departure mass.
+remaining mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, undirected graph walks, pp. 35–36. Vadhan describes undirected transitions and holding
