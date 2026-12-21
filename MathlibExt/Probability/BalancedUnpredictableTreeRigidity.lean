@@ -33,10 +33,13 @@ inductive Rule where
   | out (b : Bool)
   | fork (l r : Rule)
 
-/-- **Maximum acceptance of a rule for a prescribed bound on the conditional odds.**
-For odds bound $s≥1$, a branch can be given either extreme probability $1/(1+s)$ or
-$s/(1+s)$ after any prefix. The larger weighted acceptance gives the maximum over
-all intervening probabilities too. At $s=1$ this is the fair-bit acceptance.
+/-- **Weighted acceptance recursion for an odds bound.** A terminal node gives its output (1 or 0).
+At a fork with subtrees $L,R$ the value is the larger of $(L+sR)/(1+s)$ and $(R+sL)/(1+s)$,
+computed from the subtree values. At $s=1$ it is the average of the two subtree values.
+
+Read for a source whose next-bit probability after every prefix lies in
+$[1/(1+s),s/(1+s)]$, this is the largest acceptance probability of the rule over such sources;
+the module defines only the recursion and does not prove this reading.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, pp. 170–171. Vadhan imposes two-sided bounds on the bit probabilities at
@@ -120,9 +123,10 @@ private theorem localEq (s x y : ℝ) (hs : 1 < s) (hx : x ∈ Set.Icc 0 1) (hy 
 
 /-- **An unbiased tree attains the single-bit ceiling exactly when no prefix is partly biased.**
 Take a finite rule accepting with probability one half under fair bits and a conditional
-odds bound strictly larger than one. Its maximum acceptance under prefix-dependent
-biases equals $s/(1+s)$ exactly when every fair continuation mass is zero, one half,
-or one. If any prefix has another mass then the maximum is strictly larger. Terminal
+odds bound $s$ strictly larger than one, so that `peak 1 T = 1/2`. Then `peak s T` equals
+$s/(1+s)$ exactly when every entry of `levels T` is zero, one half, or one. Otherwise
+`peak s T` is strictly larger. Reading `peak s` as the largest acceptance under prefix-dependent
+biases is not proved here (see `peak`). Terminal
 outputs and redundant branches are both allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
