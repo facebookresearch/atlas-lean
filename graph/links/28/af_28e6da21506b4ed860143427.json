@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/greedy-by-list-eq-scan-from.md"}], "id": "af_28e6da21506b4ed860143427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.greedyByList_eq_scanFrom"}}]}

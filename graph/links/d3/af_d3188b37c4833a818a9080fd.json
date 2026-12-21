@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/form-le-energy-one.md"}], "id": "af_d3188b37c4833a818a9080fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.SymmetricForm.form_le_energyOne"}}]}

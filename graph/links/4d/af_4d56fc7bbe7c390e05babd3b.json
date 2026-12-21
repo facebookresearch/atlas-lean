@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/log-score-lt-of-full-support.md"}], "id": "af_4d56fc7bbe7c390e05babd3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.logScore_lt_of_fullSupport"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/to-tape-option-move.md"}], "id": "af_32c33a80e1895c1d5ce2c069", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.toTape_optionMove"}}]}

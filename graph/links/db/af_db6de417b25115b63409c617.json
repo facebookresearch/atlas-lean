@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bimodule/right-module-of-tensor.md"}], "id": "af_db6de417b25115b63409c617", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Bimodule.rightModule_ofTensor"}}]}

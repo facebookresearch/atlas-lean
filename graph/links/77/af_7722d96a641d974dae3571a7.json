@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/erdos-problem434/has-finite-gaps.md"}], "id": "af_7722d96a641d974dae3571a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem434Wanted.HasFiniteGaps"}}]}

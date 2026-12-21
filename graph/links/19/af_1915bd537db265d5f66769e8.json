@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/type-soundness/final-or-step-of-refl-trans-gen-ext.md"}], "id": "af_1915bd537db265d5f66769e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.TypeSafety.final_or_step_of_reflTransGen_ext"}}]}

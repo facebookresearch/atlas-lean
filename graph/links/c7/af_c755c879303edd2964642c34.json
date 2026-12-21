@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/repinteger-congruences/repinteger-mod-eq.md"}], "id": "af_c755c879303edd2964642c34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.repinteger_modEq"}}]}

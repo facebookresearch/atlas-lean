@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-integral-norm-birkhoff-average-o.md"}], "id": "af_8ede0a4064746b577f92d467", "object": [{"location": {"declaration": "MathlibExt.Probability.BirkhoffErgodicL1.tendsto_integral_norm_birkhoffAverage_of_bounded"}}]}

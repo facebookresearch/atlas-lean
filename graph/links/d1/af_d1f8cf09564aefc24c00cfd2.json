@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-pure-nash-of-forall-le.md"}], "id": "af_d1f8cf09564aefc24c00cfd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.IsExactPotential.isPureNash_of_forall_le"}}]}

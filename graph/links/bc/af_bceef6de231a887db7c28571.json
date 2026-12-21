@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/rooted-extensions-in-finite-directed-graphs/switch-point.md"}], "id": "af_bceef6de231a887db7c28571", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RootedExtension.switchPoint"}}]}

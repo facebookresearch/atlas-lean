@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/is-counterflow-solution-closed-form.md"}], "id": "af_c5031fff48ba410f2fe297cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.isCounterflowSolution_closedForm"}}]}

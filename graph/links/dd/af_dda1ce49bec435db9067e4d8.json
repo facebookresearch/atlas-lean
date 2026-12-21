@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/mem-l-comp-nonneg.md"}], "id": "af_dda1ce49bec435db9067e4d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.LorentzianToolboxWanted.mem_L_comp_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/canonical-polarization-data/rosati-lift-right.md"}], "id": "af_5cc05955beb841ef891a606f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QMCanonicalPol.rosatiLiftRight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/from-q-to-r.md"}], "id": "af_79f996c0401febcf7305ea43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.BifibrantEnrichedHomComparison.fromQ_toR"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/self-avoiding-walks-on-the-honeycomb-lattice/strip-mass.md"}], "id": "af_6235dd68467ee11d9da22500", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombBridge.stripMass"}}]}

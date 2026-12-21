@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/witness-encryption-and-evasive-lwe/sound.md"}], "id": "af_64f15d2f14867be333b44f26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.WitnessEncryption.Sound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/function-field-pullbacks-on-a-weierstrass-curve/mul-good.md"}], "id": "af_e61941c763ca0655180e09ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.MulGood"}}]}

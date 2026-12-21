@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/standardized-selection/covariance-dot-product-left.md"}], "id": "af_0bcf18dab580e404f305b9ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.covariance_dotProduct_left"}}]}

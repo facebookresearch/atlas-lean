@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/summability-kernels/poisson-concentration/tendsto-set-integral-poisson-kernel-radi.md"}], "id": "af_e19802aa246db9f22ac0a749", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Circle.tendsto_setIntegral_poissonKernel_radial_off_one"}}]}

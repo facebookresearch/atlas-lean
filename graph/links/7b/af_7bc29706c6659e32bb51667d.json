@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/energy-has-deriv-at.md"}], "id": "af_7bc29706c6659e32bb51667d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.WaterHammerEnergy.energy_hasDerivAt"}}]}

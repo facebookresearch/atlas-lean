@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/single-peaked-functions/eq-peak-iff-forall-le.md"}], "id": "af_b90aacf3db015748a794a562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.SinglePeaked.eq_peak_iff_forall_le"}}]}

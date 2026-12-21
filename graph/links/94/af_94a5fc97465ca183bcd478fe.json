@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/diophantine-recurrences/oeis-a113250/conjecture-holds.md"}], "id": "af_94a5fc97465ca183bcd478fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA113250Wanted.conjecture_holds"}}]}

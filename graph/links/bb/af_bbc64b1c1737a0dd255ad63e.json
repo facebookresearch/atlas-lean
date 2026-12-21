@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-initial-section-models/base-vertex.md"}], "id": "af_bbc64b1c1737a0dd255ad63e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeInitialSectionModels.baseVertex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/dictionary-specification-records/bloom-spec.md"}], "id": "af_420fe7157fa8e0c5b74dea28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DictionarySpec.bloomSpec"}}]}

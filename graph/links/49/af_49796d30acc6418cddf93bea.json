@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-adjunction/max-tensor-adjunction.md"}], "id": "af_49796d30acc6418cddf93bea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.maxTensorAdjunction"}}]}

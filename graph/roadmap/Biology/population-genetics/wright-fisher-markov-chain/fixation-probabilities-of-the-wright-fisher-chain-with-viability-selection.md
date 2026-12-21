@@ -18,9 +18,9 @@ $$P(j \mid i) = \sum_{k = 0}^{j/2} P_i(k,\ j - 2k,\ N - j + k), \qquad 0 \le i, 
 
 where $k$ runs over the integers from $0$ to $j/2$, and a term with a negative argument, which no choice of $N$
 adults gives, is $0$ (a reading the page adds). The matrix with entries $P(j \mid i)$ in row $i$ and column $j$ is a
-[stochastic matrix](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
+[stochastic matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
 on $\{0, 1, \dots, 2N\}$, the transition matrix of a
-[Markov chain](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md) for the number of
+[Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md) for the number of
 copies of $A$, in which $0$ and $2N$ are absorbing: $P(0 \mid 0) = P(2N \mid 2N) = 1$. Let $u_i$ be the probability
 that $A$ is eventually fixed when the chain starts with $i$ copies (Felsenstein's $u_i$); for $0 < i < 2N$ it is
 the absorption probability $b_{i,2N}$ of Grinstead and Snell (Theorem 11.6). Then
@@ -33,13 +33,13 @@ $x_0 = 0$ and $x_{2N} = 1$, have exactly one solution, $x_i = u_i$.
 
 ## Depends on
 
-- [Stochastic matrix](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Stochastic matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
+- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Proof depends on
 
-- [Geometric tail and finite mean of the absorption time](../../../Probability/markov-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
-- [Dirichlet equation for absorption probabilities](../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
+- [Geometric tail and finite mean of the absorption time](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
+- [Dirichlet equation for absorption probabilities](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 ## Proof sketch
 

@@ -25,3 +25,4 @@ The empty list occurs at $(n,k)=(0,0)$, and $a_{n,k}=0$ if $k>n$.
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Note III.13 (mean cycle count), p. 180](https://ac.cs.princeton.edu/home/AC.pdf).
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Theorem III.2, pp. 175–176 (inherited exponential marks)](https://ac.cs.princeton.edu/home/AC.pdf).
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§II.2.1, cycle construction, p. 103 (rotation convention)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Figure III.14, p. 181 (alignments by number of cycles)](https://ac.cs.princeton.edu/home/AC.pdf).

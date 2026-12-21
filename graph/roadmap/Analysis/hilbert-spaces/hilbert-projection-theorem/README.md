@@ -14,3 +14,13 @@
 - [Firm nonexpansiveness of nearest-point selection](norm-sub-sq-add-norm-sub-sq-le-of-is-nea.md)
 - [The convex projection is $1$-Lipschitz](lipschitz-with-convex-projection.md)
 - [Firm nonexpansiveness of the convex projection](convex-projection-firmly-nonexpansive.md)
+
+## Orthogonal projections onto subspaces
+
+- [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
+- [Closed subspaces as ranges of orthogonal projections](closed-subspaces-and-ranges-of-orthogonal-projections.md)
+- [Projection onto the complementary orthogonal summand](projection-onto-the-complementary-summand.md)
+- [Even and odd projections in $L^2(\mathbb{R})$](even-and-odd-projections-on-the-real-line.md)
+- [Sharp decay for alternating projections onto two parity subspaces](sharp-decay-for-two-parity-projections.md)
+- [Orthogonal projection onto the line of a unit vector](orthogonal-projection-onto-a-unit-vector-line.md)
+- [Orthogonal projection onto constants on the circle](projection-onto-constants-on-the-circle.md)

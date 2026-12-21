@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/equipercentile-linking/equipercentile-link-spec.md"}], "id": "af_2fea3dc0bc9d5e52d906e806", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuantileLink.equipercentileLink_spec"}}]}

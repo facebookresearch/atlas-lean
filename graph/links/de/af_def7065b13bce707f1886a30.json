@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/prune-at-eq-self-of-not-mem.md"}], "id": "af_def7065b13bce707f1886a30", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.pruneAt_eq_self_of_not_mem"}}]}

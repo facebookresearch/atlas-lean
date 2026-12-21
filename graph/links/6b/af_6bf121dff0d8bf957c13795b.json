@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/existence-of-competitive-equilibrium/is-compact-price-simplex.md"}], "id": "af_6bf121dff0d8bf957c13795b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEquilibriumExistence.isCompact_priceSimplex"}}]}

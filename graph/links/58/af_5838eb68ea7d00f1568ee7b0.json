@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/is-alignment-hirschberg.md"}], "id": "af_5838eb68ea7d00f1568ee7b0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isAlignment_hirschberg"}}]}

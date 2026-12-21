@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/infinite-divisibility-regular-variation/truncated-moments-of-regularly-varying-tails/interval-integrable-of-antitone-bdd.md"}], "id": "af_7e8952733f0e057f86bc1a36", "object": [{"location": {"declaration": "MathlibExt.Probability.TailIntegralRV.intervalIntegrable_of_antitone_bdd"}}]}

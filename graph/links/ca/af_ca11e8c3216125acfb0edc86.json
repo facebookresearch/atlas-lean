@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/derived-brackets-of-differential-batalin-vilkovi/deformed-sq-eq-zero-iff.md"}], "id": "af_ca11e8c3216125acfb0edc86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGBVAlgebra.deformed_sq_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-variance-le-bool-total-influence.md"}], "id": "af_257be9c9d7df9d85dcf940cc", "object": [{"location": {"declaration": "BooleanCube.boolVariance_le_boolTotalInfluence"}}]}

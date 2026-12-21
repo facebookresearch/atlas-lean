@@ -12,12 +12,12 @@ Let $\Pi_{\mathrm{FS}}$ be a Fiat–Shamir compiled non-interactive algebraic pr
 ## Depends on
 
 - [Algebraic Fiat–Shamir transcript model for multi-round proof systems](fiat-shamir-transcript-algebraic-soundness.md)
-- [Security of the Fiat–Shamir transform](../../zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
+- [Security of the Fiat–Shamir transform](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
 
 ## Proof depends on
 
 - [Algebraic Fiat–Shamir transcript model for multi-round proof systems](fiat-shamir-transcript-algebraic-soundness.md)
-- [Security of the Fiat–Shamir transform](../../zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
+- [Security of the Fiat–Shamir transform](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
 
 ## Sources
 

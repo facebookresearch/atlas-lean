@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/synchronous-maximum-propagation/max-step.md"}], "id": "af_32d217ecf7d90347e811a833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.MaxPropagation.maxStep"}}]}

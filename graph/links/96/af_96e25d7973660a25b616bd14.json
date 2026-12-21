@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/continuous-map/continuous-map-star-alg-equiv-apply.md"}], "id": "af_96e25d7973660a25b616bd14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.continuousMapStarAlgEquiv_apply"}}]}
