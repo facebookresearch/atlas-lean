@@ -32,10 +32,11 @@ Give the continuous maps into a discrete space the topology inherited from the p
 copies of the target. At each map the sets of maps agreeing with it at every point of a
 finite subset form a neighborhood basis.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.6x, printed p. 135. -/
+Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
+N. Netsvetaev and V. Kharlamov,
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
+-/
 theorem finite_basis (p : PMap X D) : (𝓝 p).HasBasis Set.Finite
     (fun K : Set X => {q : PMap X D | EqOn q.val p.val K}) := by
   rw [nhds_subtype_eq_comap,nhds_pi]
@@ -49,10 +50,11 @@ For a fixed map to any nontrivial discrete target, isolation in the pointwise to
 equivalent to having a finite clopen-hitting set in the source, hence to finiteness of its
 set of connected components. Infinitely many components leave every map nonisolated.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.6x, printed p. 135. -/
+Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
+N. Netsvetaev and V. Kharlamov,
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
+-/
 theorem point_isolated [Nontrivial D] (p : PMap X D) :
     (IsOpen ({p} : Set (PMap X D)) ↔ ∃ F : Set X, F.Finite ∧ Hits F) ∧
     (IsOpen ({p} : Set (PMap X D)) ↔ Finite (ConnectedComponents X)) := by

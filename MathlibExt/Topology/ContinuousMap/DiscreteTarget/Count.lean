@@ -39,10 +39,11 @@ For a nontrivial finite discrete target the set of continuous maps is finite exa
 the source has finitely many connected components. With exactly $n$ components and $k$ target
 points, there are exactly $k^n$ maps. No local connectedness assumption is needed.
 
-Source: Derived in connection with the counting problem posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.6x, printed p. 135. -/
+Source: Derived in connection with the counting problem posed as an exercise in O. Viro, O. Ivanov,
+N. Netsvetaev and V. Kharlamov,
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
+-/
 theorem count_maps [Nontrivial D] [Finite D] :
     (Finite C(X, D) ↔ Finite (ConnectedComponents X)) ∧
       (Finite (ConnectedComponents X) →
@@ -60,8 +61,9 @@ components. In particular an infinite set of components is not counted as a fini
 
 Source: The question of when there are exactly $k^2$ maps is posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.6x, printed p. 135. The criterion is derived here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
+The criterion is derived here. -/
 theorem square_iff [Finite D] (hk : 2 ≤ Nat.card D) :
     Nat.card C(X, D) = Nat.card D ^ 2 ↔ Nat.card (ConnectedComponents X) = 2 := by
   have : Nontrivial D := by
@@ -83,8 +85,9 @@ empty coloring.
 
 Source: The question of when there are exactly $k^2$ maps is posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.6x, printed p. 135. The criterion is derived here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §25x, Problem 25.6x, printed p. 135.
+The criterion is derived here. -/
 theorem small_targets (X : Type*) [TopologicalSpace X] :
     Nonempty (Unique C(X, Fin 1)) ∧ (IsEmpty C(X, Fin 0) ↔ Nonempty X) ∧
     (IsEmpty X → Nonempty (Unique C(X, Fin 0))) := by
