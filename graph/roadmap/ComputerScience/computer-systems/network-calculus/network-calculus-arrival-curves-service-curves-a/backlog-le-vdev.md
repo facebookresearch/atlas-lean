@@ -1,6 +1,6 @@
 # Backlog le vdev
 
-Backlog bound (Le Boudec and Thiran, *Network Calculus*, online version, Theorem 1.4.1): for functions `R` and `R'` (dropping cumulative-flow assumptions on `R` and `R'` is derived here), if `α` is an arrival curve of `R` and the system offers service curve `β`, the backlog at every time is at most the vertical deviation `v α β`. Causality `R' ≤ R` is not needed.
+Backlog bound (Le Boudec and Thiran, *Network Calculus*, online version, Theorem 1.4.1): for any input and output functions `R` and `R'`, if `α` is an arrival curve of `R` and the system offers service curve `β`, the backlog at every time is at most the vertical deviation `v α β`. Neither cumulative-flow assumptions on `R`, `R'` nor causality `R' ≤ R` are needed (Le Boudec and Thiran, Theorem 1.4.1, assume cumulative flows; this broader form is derived here).
 
 ## Sources
 

@@ -98,8 +98,8 @@ private theorem pi_div_two_mem_Icc : (π / 2 : ℝ) ∈ Set.Icc 0 π := by
   · linarith [Real.pi_pos]
   · linarith [Real.pi_pos]
 
-/-- **Short-dipole radiated power** `P_rad = 8πK/3`, for `K > 0`. -/
-lemma radiatedPower_shortDipoleIntensity (K : ℝ) (hK : 0 < K) :
+/-- **Short-dipole radiated power** `P_rad = 8πK/3`, for any real `K`. -/
+lemma radiatedPower_shortDipoleIntensity (K : ℝ) :
     radiatedPower (shortDipoleIntensity K) = 8 * π * K / 3 := by
   have hfun : (fun θ : ℝ => shortDipoleIntensity K θ * Real.sin θ)
       = fun θ => K * (Real.sin θ ^ 3) := by
@@ -114,7 +114,7 @@ lemma radiatedPower_shortDipoleIntensity (K : ℝ) (hK : 0 < K) :
 /-- **Short-dipole directivity** `D(θ) = 3 sin²θ / 2`, for `K > 0`. -/
 lemma directivity_shortDipoleIntensity (K : ℝ) (hK : 0 < K) (θ : ℝ) :
     directivity (shortDipoleIntensity K) θ = 3 * Real.sin θ ^ 2 / 2 := by
-  have hP := radiatedPower_shortDipoleIntensity K hK
+  have hP := radiatedPower_shortDipoleIntensity K
   have hpi : (π : ℝ) ≠ 0 := Real.pi_ne_zero
   have hK' : K ≠ 0 := ne_of_gt hK
   have hden : (8 : ℝ) * π * K / 3 ≠ 0 :=
@@ -139,22 +139,15 @@ lemma isGreatest_directivity_shortDipoleIntensity (K : ℝ) (hK : 0 < K) :
     linarith
 
 /-- **Short-dipole radiation resistance** `R_rad = η k² l² / (6π)` for
-`K = η k² I_peak² l² / (32 π²)` and positive `η`, `k`, `I_peak` and `l`. -/
-lemma radiationResistance_shortDipole (η k Ipeak l : ℝ) (hη : 0 < η) (hk : 0 < k)
-    (hIpeak : 0 < Ipeak) (hl : 0 < l) :
+`K = η k² I_peak² l² / (32 π²)`, positive `I_peak`, and arbitrary real `η`, `k`, and `l`. -/
+lemma radiationResistance_shortDipole (η k Ipeak l : ℝ) (hIpeak : 0 < Ipeak) :
     radiationResistance
         (radiatedPower (shortDipoleIntensity (shortDipoleIntensityCoeff η k Ipeak l)))
         Ipeak =
       η * k ^ 2 * l ^ 2 / (6 * π) := by
-  have hk2 : (0 : ℝ) < k ^ 2 := pow_pos hk 2
   have hI2 : (0 : ℝ) < Ipeak ^ 2 := pow_pos hIpeak 2
-  have hl2 : (0 : ℝ) < l ^ 2 := pow_pos hl 2
   have hpi2 : (0 : ℝ) < (π : ℝ) ^ 2 := pow_pos Real.pi_pos 2
-  have hK : 0 < shortDipoleIntensityCoeff η k Ipeak l := by
-    unfold shortDipoleIntensityCoeff
-    exact div_pos (mul_pos (mul_pos (mul_pos hη hk2) hI2) hl2)
-      (mul_pos (by norm_num) hpi2)
-  have hP := radiatedPower_shortDipoleIntensity _ hK
+  have hP := radiatedPower_shortDipoleIntensity (shortDipoleIntensityCoeff η k Ipeak l)
   have hpi : (π : ℝ) ≠ 0 := Real.pi_ne_zero
   have hI : Ipeak ≠ 0 := ne_of_gt hIpeak
   have hIn2 : Ipeak ^ 2 ≠ 0 := ne_of_gt hI2
@@ -229,7 +222,7 @@ lemma directivity_shortDipoleIntensity_on_axis (K : ℝ) (hK : 0 < K) :
 lemma radiatedPower_directivity_shortDipoleIntensity (K : ℝ) (hK : 0 < K) :
     radiatedPower (directivity (shortDipoleIntensity K)) = 4 * π := by
   apply radiatedPower_directivity
-  rw [radiatedPower_shortDipoleIntensity K hK]
+  rw [radiatedPower_shortDipoleIntensity K]
   have hpi := Real.pi_pos
   have h1 : (0 : ℝ) < π * K := mul_pos hpi hK
   have hpos : (0 : ℝ) < 8 * π * K / 3 := by nlinarith [h1]
