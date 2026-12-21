@@ -206,7 +206,10 @@ $(1-b^{1-s})\zeta(s)$ for $s\ne1$, with value $\log b$ at $s=1$. The two factors
 $1-3^{1-s}$ vanish simultaneously only at $s=1$.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
-version 4.03, VI, proof of Lemma 2.3, pp. 186–187. The endpoint values are derived here. -/
+version 4.03, VI, proof of Lemma 2.3, pp. 186–187. For $b=2$ the value $\log 2$ at $s=1$ is
+the classical sum of the alternating harmonic series (the Newton–Mercator series at $x=1$).
+For $b=3$ the value $\log 3$ is derived here from the simple pole of $\zeta$ at $1$ with
+residue $1$ (Lemma 2.4, p. 187) and the derivative of $1-3^{1-s}$ at $s=1$. -/
 public theorem zeta_two_regularizers_common_pole :
     (∀ b : ℕ, b = 2 ∨ b = 3 → ∃ g : ℂ → ℂ,
       TendstoLocallyUniformlyOn (fun N s => ∑ i ∈ Finset.range N,
