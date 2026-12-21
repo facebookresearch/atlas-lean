@@ -21,7 +21,7 @@ In particular, for every open ball $B_r(0)$ of positive radius centered at the o
 - [Monotone convergence from above](../stability-of-equilibria/tendsto-of-forall-mem-ioc-neg.md)
 - [Solutions trapped in an interval](../stability-of-equilibria/exists-forall-has-deriv-at-mem-icc.md)
 - [Forward uniqueness](../stability-of-equilibria/eq-on-ici-of-is-integral-curve-on.md)
-- [Scalar exponential solution](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+- [Scalar exponential solution](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
 - [Decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): $e^{-t}\to0$.
 
 ## Expansion
