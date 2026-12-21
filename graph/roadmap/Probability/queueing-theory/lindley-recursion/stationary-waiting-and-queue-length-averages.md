@@ -23,7 +23,7 @@ For the time average, successive arrivals to an empty system begin independent, 
 
 - [Stationary workload for stationary ergodic increments](loynes-stationary-workload-for-ergodic-increments.md)
 - [Kingman's bound for the GI/G/1 queue](kingman-s-bound-for-the-gi-g-1-queue.md)
-- [Birkhoff pointwise ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Birkhoff pointwise ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [Renewal-reward theorem](../../point-processes/renewal-processes/renewal-reward-theorem.md)
 - [Little's law](../littles-law/littles-law.md)
 

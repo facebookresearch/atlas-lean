@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/fourier-coefficients-degree-and-correlation-immunity/local-score-sum-degree.md"}], "id": "af_240bd5f166d307682fb254d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.local_score_sum_degree"}}]}

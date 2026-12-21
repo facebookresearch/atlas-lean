@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/marking-paging-algorithms/mark-state.md"}], "id": "af_fe4cf5fea7b750917da4dd1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MarkingPaging.MarkState"}}]}

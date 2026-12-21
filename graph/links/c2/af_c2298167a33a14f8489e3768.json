@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/competitive-equilibrium/allocation-excess.md"}], "id": "af_c2298167a33a14f8489e3768", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.allocationExcess"}}]}

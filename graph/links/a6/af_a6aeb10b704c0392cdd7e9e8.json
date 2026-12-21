@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/sine-integral/continuous-sine-integral.md"}], "id": "af_a6aeb10b704c0392cdd7e9e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SineIntegral.continuous_sineIntegral"}}]}

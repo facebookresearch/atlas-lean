@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/invariant-subspaces-and-orbits/eq-zero-of-mem-range-sub-smul-of-bounded.md"}], "id": "af_ac0c342f84ad07f4bdbef3b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.eq_zero_of_mem_range_sub_smul_of_bounded_orbits"}}]}

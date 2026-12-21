@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/update-eq-pi-split-at-symm.md"}], "id": "af_fc8aea6287e7d7628ea2a1c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.update_eq_piSplitAt_symm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-recognizable-language-le.md"}], "id": "af_82b7a6b49905724cb1da9f74", "object": [{"location": {"declaration": "Cslib.Decidability.exists_not_tm2Recognizable_language_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/mem-state-space-iff.md"}], "id": "af_c2e8ff3b11a0779c79a3b660", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.StabilizerTableau.mem_stateSpace_iff"}}]}

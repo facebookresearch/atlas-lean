@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/is-least-extinction-prob-2.md"}], "id": "af_d1a547d310d474a99d1f8949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.isLeast_extinctionProb"}}]}

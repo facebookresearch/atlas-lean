@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/lyapunov-stable-int.md"}], "id": "af_56b03349765943f718e1be28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.TwoThresholdInterventionSIR.lyapunovStable_int"}}]}

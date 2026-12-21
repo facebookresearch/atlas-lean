@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/divisor-dynamics/line-degrees.md"}], "id": "af_bf5edefa78745fadcd0a2f57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorDynamics.lineDegrees"}}]}

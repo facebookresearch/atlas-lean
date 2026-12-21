@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/poisson-limit-theorem/tendsto-char-fun-binomial-poisson-approx.md"}], "id": "af_695328fe98ac3d8dab0fb95b", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonWeakConvergence.tendsto_charFun_binomialPoissonApprox"}}]}

@@ -28,5 +28,5 @@ The convergence theory of Chebyshev series and Chebyshev interpolants, following
 
 - [Minimax property of the Chebyshev polynomials](../minimax-property-of-the-chebyshev-polynomials/README.md)
 - [Chebyshev equioscillation theorem](../chebyshev-equioscillation-theorem/README.md)
-- [Lagrange interpolation](../lagrange-interpolation/README.md)
+- [Lagrange interpolation](../polynomial-approximation-and-interpolation/lagrange-interpolation/README.md)
 - [Orthogonal polynomials](../../../Algebra/orthogonal-polynomials/README.md)

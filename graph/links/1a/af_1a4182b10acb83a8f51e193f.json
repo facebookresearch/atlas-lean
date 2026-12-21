@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/bellman-costs-for-inventory-models/order-up-to.md"}], "id": "af_1a4182b10acb83a8f51e193f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.OperationsResearch.Inventory.orderUpTo"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/realization-theory/transfer-functions-and-realizations/is-proper.md"}], "id": "af_7f2f6997df1b8222debd747b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.RatMatrix.IsProper"}}]}

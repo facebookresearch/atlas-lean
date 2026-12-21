@@ -13,3 +13,8 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Complement Pred](complement-pred.md)
 - [Finite Model](finite-model.md)
 - [The fixpoint calculus H_μ for asynchronous hyperproperties](the-fixpoint-calculus-h-mu.md)
+- [Segment code for a two-counter configuration](counter-machine-configuration-segment.md)
+- [Common stuttering expansions preserve the configuration sequence](stuttering-preserves-configurations.md)
+- [Temporal test for one-segment-shifted alignment](shifted-segment-alignment.md)
+- [Temporal test for a machine step between aligned segments](aligned-counter-successor-test.md)
+- [Pointwise truth of finite HyperMTL matrices](finite-hypermtl-pointwise-matrix-truth.md)

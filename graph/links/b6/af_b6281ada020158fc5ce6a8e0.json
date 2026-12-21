@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/tip-count-mass-of-no-atom.md"}], "id": "af_b6281ada020158fc5ce6a8e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.tipCount_mass_of_no_atom"}}]}

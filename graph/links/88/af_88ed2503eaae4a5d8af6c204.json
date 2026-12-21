@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/differential-expression-and-abundance-testing/le-row-max.md"}], "id": "af_88ed2503eaae4a5d8af6c204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.BinomialThinningSignal.le_rowMax"}}]}

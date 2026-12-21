@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-06/is-tok.md"}], "id": "af_cb16876daadebea46e8b2d2a", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.isTok"}}]}

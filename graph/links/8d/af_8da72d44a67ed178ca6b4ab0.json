@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/reduced-carrier-colimit-support/is-colimit-lift-nonnegative-reduced-carr.md"}], "id": "af_8da72d44a67ed178ca6b4ab0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.isColimitLiftNonnegativeReducedCarrierCocone"}}]}

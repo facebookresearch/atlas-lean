@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/the-derived-adjunction-of-the-original-separate/right-source-derives.md"}], "id": "af_fd5d3563990b0ccd119d2d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenReplacementDerivedAdjunction.rightSourceDerives"}}]}

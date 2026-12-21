@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/continued-fractions-of-laurent-series/poly-to-laurent-inv-ne-zero.md"}], "id": "af_53dfd122a0d69278ea6d230a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.polyToLaurentInv_ne_zero"}}]}

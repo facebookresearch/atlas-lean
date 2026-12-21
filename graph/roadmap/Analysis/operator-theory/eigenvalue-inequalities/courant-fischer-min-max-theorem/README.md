@@ -16,10 +16,11 @@
 - [The k-th eigenvector attains the Rayleigh bound on the tail](exists-eigenvector-mem-tail.md)
 - [The k-th eigenvector attains the Rayleigh bound on the head](exists-eigenvector-mem-head.md)
 - [Courant–Fischer min–max, extremal subspace form](exists-tail-submodule.md)
+- [The least residual operator norm after removing singular directions](removing-directions-to-measure-a-singular-value.md)
 - [Courant–Fischer min–max, lower-bound form](exists-unit-ge-of-submodule.md)
 - [Courant–Fischer max–min, extremal subspace form](exists-head-submodule.md)
 - [Courant–Fischer max–min, upper-bound form](exists-unit-le-of-submodule.md)
 
 ## Related topics
 
-- [Graph Laplacians and Cheeger's inequality](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md): Courant–Fischer gives the second Laplacian eigenvalue $\lambda_2$ as a minimum of Rayleigh quotients over vectors orthogonal to the constants.
+- [Graph Laplacians and Cheeger's inequality](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/README.md): Courant–Fischer gives the second Laplacian eigenvalue $\lambda_2$ as a minimum of Rayleigh quotients over vectors orthogonal to the constants.

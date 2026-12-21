@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/heapsort/bottom-up-heap-sort.md"}], "id": "af_535322e18a71270fb26817dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.bottomUpHeapSort"}}]}

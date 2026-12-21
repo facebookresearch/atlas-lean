@@ -1,6 +1,6 @@
 # Short elements are invertible in partially splitting cyclotomic rings
 
-Let $d\ge\kappa>1$ be powers of two and $q$ a prime with $q\equiv 2\kappa+1\pmod{4\kappa}$. Then $X^{d}+1$ factors modulo $q$ into exactly $\kappa$ irreducible polynomials of degree $d/\kappa$, and every nonzero $y\in\mathbb{Z}_q[X]/(X^{d}+1)$ with $\|y\|_\infty< q^{1/\kappa}/\sqrt{\kappa}$ is invertible. Consequently, any set of ring elements with coefficients in a range of width less than $q^{1/\kappa}/\sqrt{\kappa}$ in each coordinate difference is a strong sampling set.
+Let $d\ge\kappa>1$ be powers of two and $q$ a prime with $q\equiv 2\kappa+1\pmod{4\kappa}$. For an element $y$ of the quotient ring, let $\|y\|_\infty$ be the maximum absolute value of its degree-$<d$ representative's coefficients, taken in the integer interval $[-(q-1)/2,(q-1)/2]$. The polynomial $X^{d}+1$ factors modulo $q$ into exactly $\kappa$ irreducible polynomials of degree $d/\kappa$, and every nonzero $y\in\mathbb{Z}_q[X]/(X^{d}+1)$ with $\|y\|_\infty< q^{1/\kappa}/\sqrt{\kappa}$ is invertible. A finite set $\mathcal C$ in this ring is a [strong sampling set](short-challenge-sets.md) if each nonzero element of $\mathcal C-\mathcal C$ has norm less than $q^{1/\kappa}/\sqrt{\kappa}$.
 
 ## Proof sketch
 
@@ -12,4 +12,4 @@ The congruence condition makes $X^{d}+1$ split into $\kappa$ factors $X^{d/\kapp
 
 ## Sources
 
-- Vadim Lyubashevsky, Gregor Seiler, "Short, Invertible Elements in Partially Splitting Cyclotomic Rings and Applications to Lattice-Based Zero-Knowledge Proofs", EUROCRYPT (2018).
+- V. Lyubashevsky and G. Seiler, "Short, Invertible Elements in Partially Splitting Cyclotomic Rings and Applications to Lattice-Based Zero-Knowledge Proofs", EUROCRYPT 2018, pp. 204-224, <https://doi.org/10.1007/978-3-319-78381-9_8>: Corollary 1.2 and the application immediately after it in Section 1.2, Section 2.4 for the norm, and Section 3.3 for short challenge differences.

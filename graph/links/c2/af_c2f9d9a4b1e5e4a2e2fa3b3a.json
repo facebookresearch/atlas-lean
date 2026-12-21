@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rabin-cryptosystem/rabin-function.md"}], "id": "af_c2f9d9a4b1e5e4a2e2fa3b3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Rabin.rabinFunction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/polynomial-time-first-projection-of-bitstring-pa/computable.md"}], "id": "af_04c8c26b5d648852e8b26ba7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PairProjection.computable"}}]}

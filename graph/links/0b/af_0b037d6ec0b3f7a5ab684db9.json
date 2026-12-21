@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/coev-comp-internal-hom-map-ev.md"}], "id": "af_0b037d6ec0b3f7a5ab684db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.coev_comp_internalHom_map_ev"}}]}

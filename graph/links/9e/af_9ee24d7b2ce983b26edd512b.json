@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/is-chain-set.md"}], "id": "af_9ee24d7b2ce983b26edd512b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TreeIteration.IsChainSet"}}]}

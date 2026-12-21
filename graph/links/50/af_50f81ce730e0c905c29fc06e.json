@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/conjugate-mirror-filters/filter-bank-basis.md"}], "id": "af_50f81ce730e0c905c29fc06e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.TwoChannelFilterBank.filterBankBasis"}}]}

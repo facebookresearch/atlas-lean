@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/snedecor-fmeasure-singleton.md"}], "id": "af_5ed0f1c657cc54581a4b6f19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.snedecorFMeasure_singleton"}}]}

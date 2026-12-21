@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-kappa-models/sigma-quotient.md"}], "id": "af_41c041430aa8726140f7a17b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndKappaModels.sigmaQuotient"}}]}

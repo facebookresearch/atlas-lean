@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/totally-ramified-extensions-and-eisenstein-polyn/finrank-residue-field-eq-one-of-inertia.md"}], "id": "af_6c86d2605fa08f2c5b1b6358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.finrank_residueField_eq_one_of_inertia_eq_top"}}]}
