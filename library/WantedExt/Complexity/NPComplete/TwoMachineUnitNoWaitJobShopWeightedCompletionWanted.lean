@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCompletionDefs
+public import CSLibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCompletionSatDecPolyManyOneRedTwoMachineUnitNoWaitJobShopWeightedCompletion
 
 @[expose] public section
 
@@ -63,20 +64,15 @@ bitstrings decoding to malformed instances, are no-instances.
 The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
+
+Proved and moved to
+`CSLibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCompletionSatDecPolyManyOneRedTwoMachineUnitNoWaitJobShopWeightedCompletion`:
+`satDec_polyManyOneRed_twoMachineUnitNoWaitJobShopWeightedCompletion`.
 -/
 
 /-- **TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP, TOTAL WEIGHTED COMPLETION TIME, belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted twoMachineUnitNoWaitJobShopWeightedCompletion_mem_NP :
     twoMachineUnitNoWaitJobShopWeightedCompletionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TWO-MACHINE UNIT-TIME NO-WAIT JOB SHOP, TOTAL WEIGHTED COMPLETION TIME,.**
-The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, class table "Job-shop
-problems with nowait". -/
-public theorem_wanted satDec_polyManyOneRed_twoMachineUnitNoWaitJobShopWeightedCompletion :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoMachineUnitNoWaitJobShopWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedCompletion
