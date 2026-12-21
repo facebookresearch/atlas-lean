@@ -55,7 +55,7 @@ lemma fixed (R : A.DeformationRetraction) (t : I) {x : X} (hx : x ∈ A) : R.val
 
 /-- **The terminal subspace-valued retraction.**
 Evaluation of a deformation retraction at time one takes its values in the specified
-subspace and is the identity on that subspace.
+subspace.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Chapter 0, p. 3, for the endpoint retraction and its
@@ -98,8 +98,7 @@ private def change (G : A.DeformationRetraction) : C(I × (I × X), I × X) :=
 
 /-- **Interpolation through deformation retractions.**
 Given two deformations $F,G$ of $X$ onto $A$, each intermediate stage is another deformation
-onto $A$. The interpolation uses the two deformations in succession with separate clocks;
-at the middle stage its value at $(t,x)$ is $F(t,G(t,x))$.
+onto $A$. The interpolation uses the two deformations in succession with separate clocks.
 
 Source: Existence of a continuous family is posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -160,8 +159,8 @@ theorem exists_joint_family (F G : A.DeformationRetraction) :
 
 /-- **Homotopy of the actual terminal retractions relative to the subspace.**
 Evaluate a joining family of deformations of $X$ onto $A$ at inner time one. This gives a
-homotopy between the two terminal maps $X\to A$, with values in $A$, fixing every point
-of $A$ throughout. The terminal maps need not have been equal.
+homotopy between the two terminal maps $X\to A$, with values in $A$, relative to $A$.
+The terminal maps need not have been equal.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Chapter 0, Exercise 13, p. 19, poses the joining-family problem.
