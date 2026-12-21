@@ -24,9 +24,8 @@ $n\le7$, or also one tick earlier when $n\le4$. At every horizon for $n\ge8$ fre
 have strictly larger collision probability. The regression compares the two mechanisms
 by counting mark locations and binary words on either side of the cutoff.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, gives independent product sampling. The cutoff
-for ordered-pattern collisions under depletion versus replacement is derived here. -/
+Source: the cutoff for ordered-pattern collisions under depletion versus replacement is derived
+here. -/
 theorem one_marked_urn_collision_cutoff (n : ℕ) (size : 2 ≤ n) :
     let c : ℝ := (((n:ℝ)-1)^2+1)/(n:ℝ)^2
     let F := fun k : ℕ => (((n:ℝ)-k)^2+k)/(n:ℝ)^2
