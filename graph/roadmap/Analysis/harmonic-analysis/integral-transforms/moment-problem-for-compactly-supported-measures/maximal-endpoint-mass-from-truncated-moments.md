@@ -10,11 +10,11 @@ There is exactly one maximizing measure. Define $p(t)=M_n v(t)^{\mathsf T}H^{-1}
 
 ## Depends on
 
-- [Evaluated Lagrange basis polynomial](../../../approximation-theory/lagrange-interpolation/eval-basis.md): the cardinal polynomials $l_i$, for the $n+1$ distinct nodes $t_0=a,t_1,\ldots,t_n$.
+- [Evaluated Lagrange basis polynomial](../../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-basis.md): the cardinal polynomials $l_i$, for the $n+1$ distinct nodes $t_0=a,t_1,\ldots,t_n$.
 
 ## Proof depends on
 
-- [Orthogonal polynomial for a weight](../../../numerical-analysis/numerical-quadrature/orthogonal-polynomial-for-a-weight.md): orthogonality is taken with integration against the finite positive measure $(t-a)\,d\mu(t)$ in place of a weight density.
+- [Orthogonal polynomial for a weight](../../../numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/orthogonal-polynomial-for-a-weight.md): orthogonality is taken with integration against the finite positive measure $(t-a)\,d\mu(t)$ in place of a weight density.
 
 ## Related topics
 
@@ -26,8 +26,8 @@ A good expansion links:
 
 - The Hankel moment matrix $(m_{i+j})_{0\le i,j\le n}$ of a finite positive measure with infinite support is positive definite (no page yet).
 - The extremal property $\min\{\int p^2\,d\mu: \deg p\le n,\ p(a)=1\}=1/(v(a)^{\mathsf T}H^{-1}v(a))$, attained only by $p(t)=M_nv(t)^{\mathsf T}H^{-1}v(a)$ (no page yet).
-- Orthogonal polynomials for a finite positive measure in place of a weight density, here $(t-a)\,d\mu(t)$, and their zeros (no page yet for a measure; Teschl, §10.3, Problem 10.4, printed p. 264, for orthogonal polynomials with a measure), with [Orthogonal polynomial for a weight](../../../numerical-analysis/numerical-quadrature/orthogonal-polynomial-for-a-weight.md) and [Zeros of orthogonal polynomials](../../../numerical-analysis/numerical-quadrature/zeros-of-orthogonal-polynomials.md).
-- Quadrature with one node fixed at the endpoint $a$ and $n$ free nodes, exact for polynomials of degree at most $2n$, with positive weights $\int l_i^2\,d\mu$ (no page yet), extending [Gaussian quadrature](../../../numerical-analysis/numerical-quadrature/gaussian-quadrature.md) and [The weights of Gaussian quadrature are positive](../../../numerical-analysis/numerical-quadrature/gaussian-quadrature-weights-are-positive.md).
+- Orthogonal polynomials for a finite positive measure in place of a weight density, here $(t-a)\,d\mu(t)$, and their zeros (no page yet for a measure; Teschl, §10.3, Problem 10.4, printed p. 264, for orthogonal polynomials with a measure), with [Orthogonal polynomial for a weight](../../../numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/orthogonal-polynomial-for-a-weight.md) and [Zeros of orthogonal polynomials](../../../numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/zeros-of-orthogonal-polynomials.md).
+- Quadrature with one node fixed at the endpoint $a$ and $n$ free nodes, exact for polynomials of degree at most $2n$, with positive weights $\int l_i^2\,d\mu$ (no page yet), extending [Gaussian quadrature](../../../numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/gaussian-quadrature.md) and [The weights of Gaussian quadrature are positive](../../../numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/gaussian-quadrature-weights-are-positive.md).
 
 ## Sources
 
