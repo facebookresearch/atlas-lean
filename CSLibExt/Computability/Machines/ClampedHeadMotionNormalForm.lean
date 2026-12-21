@@ -20,20 +20,18 @@ namespace ClampedMotion
 True advances one cell and false retreats one cell, except that a retreat at zero stays
 at zero. Moves are already fixed and do not read or write tape symbols.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This uses the
-semi-infinite tape with an explicitly clamped endpoint. -/
+This uses the semi-infinite tape with an explicitly clamped endpoint.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 6, §6.4, p. 7)][erickson2018models]. -/
 def run (s : List Bool) (i : Nat) := s.foldl (fun x b => if b then x+1 else x-1) i
 
 /-- **Count unmatched left moves and the uncancelled suffix of right moves.**
 When prepending a right move one outstanding retreat can cancel it, independently of
 the initial position. A prepended left move instead adds a retreat to the front.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This constructs a
-normal form for the chosen boundary convention. -/
+This constructs a normal form for the chosen boundary convention.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 6, §6.4, p. 7)][erickson2018models]. -/
 def normal : List Bool → Nat × Nat
   | [] => (0,0)
   | false::s => let (p,q) := normal s; (p+1,q)
@@ -46,11 +44,10 @@ parameters agree. The displayed representative has shortest length amongst equiv
 traces; each erased cancellation reduces the length by two. Uniqueness refers to the
 normal parameters, not to a machine's control path on a fixed input.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The text supplies
-the tape model. The invariant, cancellation length and minimal representative are proved here
-for fixed motion traces. -/
+The text supplies the tape model. The invariant, cancellation length and minimal representative are
+proved here for fixed motion traces.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 6, §6.4, p. 7)][erickson2018models]. -/
 theorem canonical (s : List Bool) :
     let p := (normal s).1; let q := (normal s).2
     (∀ i, run s i=i-p+q) ∧ (∃ k, s.length=p+q+2*k) ∧
