@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/detection-power-for-somatic-mutations/read-factor-eq-sum-latent.md"}], "id": "af_5ebafa74a135d94bd31442e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SomaticVariantLikelihood.readFactor_eq_sum_latent"}}]}

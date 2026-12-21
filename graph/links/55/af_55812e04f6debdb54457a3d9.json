@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/hoare-logic/soundness-of-the-recursion-rule.md"}], "id": "af_55812e04f6debdb54457a3d9", "object": [{"location": {"declaration": "Cslib.RecursiveHoare.derivable_contextualSoundness"}}]}

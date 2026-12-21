@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/completion-right-tensor-unitary-tmul.md"}], "id": "af_0d5d960916e3e3be70ba3755", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.completionRightTensorUnitary_tmul"}}]}

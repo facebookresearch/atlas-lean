@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/kernel-causal-bayesian-networks/to-kernel-cbn-kernel-apply.md"}], "id": "af_1839eb1b27aa104c89dc5ecf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.toKernelCBN_kernel_apply"}}]}

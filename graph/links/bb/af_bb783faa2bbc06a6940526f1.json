@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/closed-testing-principle/bonferroni-local-test.md"}], "id": "af_bb783faa2bbc06a6940526f1", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.bonferroniLocalTest"}}]}

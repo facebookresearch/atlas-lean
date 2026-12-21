@@ -26,3 +26,5 @@ How primes split, ramify and stay inert in finite extensions of Dedekind domains
 - [Lower ramification groups of local Galois extensions and the Swan sum](integral-ramification-models/README.md)
 - [Termination of the lower ramification filtration and Artin and Swan conductors](ramification-conductors/README.md)
 - [Artin and Swan conductors of local Galois representations](finite-ramification-conductors/README.md)
+- [Higher ramification groups through a uniformizer and their quotients](galois-ramification-quotients/README.md)
+- [Inertia characters in a tower of discrete valuation rings](inertia-character-tower/README.md)

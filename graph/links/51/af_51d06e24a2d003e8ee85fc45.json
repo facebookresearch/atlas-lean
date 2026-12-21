@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/control-problem.md"}], "id": "af_51d06e24a2d003e8ee85fc45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DeterministicFiniteHorizon.ControlProblem"}}]}

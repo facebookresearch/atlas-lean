@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/maximal-segment-score-of-a-random-sequence/score-expect-succ.md"}], "id": "af_463ce7bba202abffb9b23c79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.SingleSequence.scoreExpect_succ"}}]}

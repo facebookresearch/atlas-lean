@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/decidable-consequences-of-re.md"}], "id": "af_de73386c22ee59ee9e25ad75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.IsComplete.decidableConsequences_of_re"}}]}

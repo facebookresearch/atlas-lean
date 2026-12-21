@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/eilenberg-moore-base-change/lift-adjunction.md"}], "id": "af_b6c27bf131066c80b789fbeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.EMBaseChange.liftAdjunction"}}]}

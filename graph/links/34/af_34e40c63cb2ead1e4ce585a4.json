@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/normalize-raw-has-type.md"}], "id": "af_34e40c63cb2ead1e4ce585a4", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.normalizeRaw_hasType"}}]}

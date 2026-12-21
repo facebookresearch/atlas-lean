@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-eq-quickselect-of-leng.md"}], "id": "af_e2053e04e3add58221725627", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_eq_quickselect_of_length_le"}}]}

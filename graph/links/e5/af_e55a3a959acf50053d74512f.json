@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/tr-assign.md"}], "id": "af_e55a3a959acf50053d74512f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.ObservationConfig.tr_assign"}}]}

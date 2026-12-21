@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-homology-functor-coherence/cycles-retraction-map.md"}], "id": "af_66b9799ba2b3fb0c97da6f26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.cyclesRetraction_map"}}]}

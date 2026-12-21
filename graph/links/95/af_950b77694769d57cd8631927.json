@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/restriction-homology/restriction-homology-iso-naturality.md"}], "id": "af_950b77694769d57cd8631927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.restrictionHomologyIso_naturality"}}]}

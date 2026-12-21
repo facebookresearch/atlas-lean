@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/adaptive-therapy-and-tumour-control/colon-cancer-fokker-planck-variation/dose-gradient.md"}], "id": "af_1eb68efda8e6ca598796f47e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ColonCancerFokkerPlanck.doseGradient"}}]}

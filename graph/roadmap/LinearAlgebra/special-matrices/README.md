@@ -26,3 +26,4 @@ Classes of matrices defined by their structure or entries: Toeplitz, Hankel and 
 - [Totally unimodular systems have integer solutions](exists-int-vec.md)
 - [P-matrices and P₀-matrices](pmatrix/README.md)
 - [Sign and positivity properties of P-matrices](pmatrix-univalence/README.md)
+- [Diagonal matrices](diagonal-matrices/README.md)

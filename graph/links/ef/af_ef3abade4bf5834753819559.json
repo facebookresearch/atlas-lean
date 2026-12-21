@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/eratosthenes-sieve/size-sieve-arr.md"}], "id": "af_ef3abade4bf5834753819559", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EratosthenesSieve.size_sieveArr"}}]}

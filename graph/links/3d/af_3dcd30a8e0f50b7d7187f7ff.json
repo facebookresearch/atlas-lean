@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/perron-numbers/is-strictly-perron-polynomial.md"}], "id": "af_3dcd30a8e0f50b7d7187f7ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsStrictlyPerronPolynomial"}}]}

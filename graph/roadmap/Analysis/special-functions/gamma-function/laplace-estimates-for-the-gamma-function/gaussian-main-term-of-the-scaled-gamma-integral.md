@@ -21,7 +21,7 @@ Here $O(t^{-1/5})$ denotes an error bounded in absolute value by $C t^{-1/5}$ fo
 - [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): center and scale the integration variable by $v=\sqrt{t}(u-1)$.
 - [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md): expand the phase at its minimum $u=1$.
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): integrate the quadratic approximation $e^{-v^2/2}$.
-- [Standard-normal upper-tail bound](../../../../Probability/distributions/continuous/gaussian-real-ioi-le-half-exp.md): after normalization, the Gaussian tails beyond the growing central window are negligible.
+- [Standard-normal upper-tail bound](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-real-ioi-le-half-exp.md): after normalization, the Gaussian tails beyond the growing central window are negligible.
 
 ## Expansion
 

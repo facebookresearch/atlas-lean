@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-gaussian.md"}], "id": "af_f482d60507aa5a420c333611", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.hasDerivAt_gaussian"}}]}

@@ -9,7 +9,7 @@ where $\operatorname{ann}(\mathfrak m)=\{a\in R:ab=0\text{ for all }b\in\mathfra
 ## Depends on
 
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
 - [The Jacobson radical of an Artinian ring is nilpotent](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-jacobson-radical-nilpotent.md), for the existence of a vanishing power in the finite local setting.
 

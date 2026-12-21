@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/conservative-short-read-polishing/polish-eq-self.md"}], "id": "af_c7c8fa25fba6d3d533b78607", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.PileupPolishing.polish_eq_self"}}]}

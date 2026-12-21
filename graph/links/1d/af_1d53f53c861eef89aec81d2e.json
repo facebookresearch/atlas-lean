@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-compact-source-models/compact-spectra.md"}], "id": "af_1d53f53c861eef89aec81d2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeCompactSourceModels.compactSpectra"}}]}

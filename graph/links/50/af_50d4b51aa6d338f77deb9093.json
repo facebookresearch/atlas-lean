@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sparse-rna-secondary-structure-alignment/is-stack-of.md"}], "id": "af_50d4b51aa6d338f77deb9093", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RNAStackTree.Stack.IsStackOf"}}]}

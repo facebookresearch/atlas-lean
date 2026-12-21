@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/frac-value-frac-fill-cons-of-le.md"}], "id": "af_ebd960b2f40a4babeead3c0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.fracValue_fracFill_cons_of_le"}}]}

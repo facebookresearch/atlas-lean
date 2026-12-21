@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/logistic-piecewise-constant/exact-step-fixed-point.md"}], "id": "af_0289ba760013cc21c7d054cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.LogisticPiecewiseConstant.exactStep_fixedPoint"}}]}

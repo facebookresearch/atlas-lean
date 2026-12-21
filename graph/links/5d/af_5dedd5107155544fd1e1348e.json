@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/positional-scoring-cancel-cycle.md"}], "id": "af_5dedd5107155544fd1e1348e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.positionalScoring_cancel_cycle"}}]}

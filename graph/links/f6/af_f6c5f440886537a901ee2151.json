@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/fair-path-semantics.md"}], "id": "af_f6c5f440886537a901ee2151", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Logic.FairInitialPathsWanted.FairPathSemantics"}}]}

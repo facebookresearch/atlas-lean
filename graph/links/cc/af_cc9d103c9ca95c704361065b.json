@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/choosability/is-choosable.md"}], "id": "af_cc9d103c9ca95c704361065b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ChoosabilityScalingErdosProblem632Wanted.IsChoosable"}}]}

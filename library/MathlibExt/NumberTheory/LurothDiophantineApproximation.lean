@@ -370,7 +370,8 @@ public theorem denominator_pos {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
   have he := lurothConvergent_lt_le x hx n
   simpa [hz, he.1.not_ge] using he.2
 
-private theorem digit_ge_two {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
+/-- Each digit in the Lüroth expansion of a point in $(0,1]$ is at least two. -/
+public theorem digit_ge_two {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
     2 ≤ lurothDigitSeq x n := by
   have he := lurothConvergent_lt_le x hx n
   have hp := one_div_pos.mp (he.1.trans_le he.2)
@@ -378,7 +379,8 @@ private theorem digit_ge_two {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
   have hd' : (1 : ℝ) < lurothDigitSeq x n := sub_pos.mp hd
   exact_mod_cast hd'
 
-private theorem index_le_denominator {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
+/-- For a point in $(0,1]$, each Lüroth denominator bounds its zero-based index. -/
+public theorem index_le_denominator {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
     n ≤ lurothDenominator (lurothDigitSeq x) n := by
   induction n with
   | zero => exact Nat.zero_le _
@@ -544,7 +546,8 @@ public theorem Ioo_subset_Ioo_of_mem_lurothTripleSet {t : ℚ × ℕ × ℕ} (ht
   rw [hc, ← add_div, div_le_iff₀ hq, one_mul]
   exact_mod_cast hp
 
-private theorem finite_lurothTriples_below (N : ℕ) :
+/-- Only finitely many Lüroth convergent triples have denominator below $N$. -/
+public theorem finite_lurothTriples_below (N : ℕ) :
     {t ∈ lurothTripleSet | t.2.1 < N}.Finite := by
   open exists_not_antitone_dimH_lurothWellApproximableSet_eq_zero in
   let f (a : Fin N × Fin N × Fin N) : ℚ × ℕ × ℕ :=

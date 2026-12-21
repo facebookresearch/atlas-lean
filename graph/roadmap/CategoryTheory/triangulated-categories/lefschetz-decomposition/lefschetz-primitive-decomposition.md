@@ -15,7 +15,7 @@ are isomorphisms.
 
 ## Depends on
 
-- [The derived category of an abelian category](../../homological-algebra/homotopy-and-derived-categories/derived-category.md),
+- [The derived category of an abelian category](../../homological-algebra/homotopy-and-derived-categories/derived-category-of-an-abelian-category/derived-category.md),
   for $D^b(\mathcal A)$, a full subcategory of the derived category
 
 ## Sources

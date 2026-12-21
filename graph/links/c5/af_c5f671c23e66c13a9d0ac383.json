@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/cumulative-distribution-function/dense-cdf-continuity-points.md"}], "id": "af_c5f671c23e66c13a9d0ac383", "object": [{"location": {"declaration": "MathlibExt.Probability.CdfContinuityPoints.dense_cdf_continuityPoints"}}]}

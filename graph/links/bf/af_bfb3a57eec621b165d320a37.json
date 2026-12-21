@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/leonardo-p-numbers/leonardo-pk-recurrence.md"}], "id": "af_bfb3a57eec621b165d320a37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LeonardoPWanted.leonardoPK_recurrence"}}]}

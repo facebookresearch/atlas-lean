@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/levins-metapopulation-on-a-patch-network/exists-perron-left.md"}], "id": "af_bcc776a81254d6e510b5a191", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsNetwork.exists_perron_left"}}]}

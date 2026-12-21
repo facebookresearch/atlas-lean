@@ -19,7 +19,7 @@ The inverse matrix acts on the difference $p-A(q)$, not on the canonical momentu
 ## Proof depends on
 
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): hold $q$ fixed and differentiate $v_i v_k$ in the velocity coordinate $v_j$. The quadratic term contributes $\tfrac12[(Gv)_j+(G^{\mathsf T}v)_j]=(Gv)_j$ by symmetry, and the linear term contributes $A_j$. No derivative of $G$ with respect to $q$ occurs.
-- [A positive definite operator is invertible](../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/likelihood-inference-with-a-vector-parameter/is-unit-of-inner-self-pos.md): positive definiteness makes the kinetic matrix invertible at each $q$. Insert $v=G(q)^{-1}(p-A(q))$ into the Legendre transform; the linear velocity term cancels against its contribution to $p^{\mathsf T}v$.
+- [A positive definite operator is invertible](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/likelihood-inference-with-a-vector-parameter/is-unit-of-inner-self-pos.md): positive definiteness makes the kinetic matrix invertible at each $q$. Insert $v=G(q)^{-1}(p-A(q))$ into the Legendre transform; the linear velocity term cancels against its contribution to $p^{\mathsf T}v$.
 
 ## Sources
 

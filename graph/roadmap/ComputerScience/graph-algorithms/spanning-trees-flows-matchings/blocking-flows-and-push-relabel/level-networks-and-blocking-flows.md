@@ -6,7 +6,7 @@ The **level network** $L_f$ has exactly the arcs $u \to v$ with $r(u, v) > 0$, f
 
 A real arc matrix $g$ is a **blocking flow** of the level network of $f$ if
 
-- $f$ is a [feasible](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/is-feasible-flow.md) $s$–$t$ flow for $c$,
+- $f$ is a [feasible](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-feasible-flow.md) $s$–$t$ flow for $c$,
 - $g$ is a feasible $s$–$t$ flow for the capacities of $L_f$, and
 - every simple $s$–$t$ path in $L_f$ (a sequence of distinct vertices from $s$ to $t$ whose consecutive pairs are arcs of $L_f$) contains an arc $(u, v)$ with $g(u, v)$ equal to its capacity in $L_f$.
 

@@ -9,7 +9,7 @@ The tests are upper-semicontinuous functions subharmonic on every complex line w
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md)
 - [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
-- [Least upper bound of a subset](../../../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Sources
 

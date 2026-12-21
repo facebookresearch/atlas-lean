@@ -27,7 +27,7 @@ Carlton's proof (§2, proof of Theorem 1) runs as follows.
 
 ## Depends on
 
-- [q-expansion coefficients](../../../../fourier-expansions-of-modular-forms/q-coeff.md), for the $a_n$
+- [q-expansion coefficients](../../../../modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/q-coeff.md), for the $a_n$
 - [Level-raising map g ↦ g(dτ)](../../../oldforms-and-level-raising/rescale-lin.md), for $g_p \mid_k \operatorname{diag}(p, 1)$
 
 ## Proof depends on

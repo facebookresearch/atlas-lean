@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/hausdorff-psd.md"}], "id": "af_6bd73c3fcd40411e5f279da5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SparseMoment.hausdorffPSD"}}]}

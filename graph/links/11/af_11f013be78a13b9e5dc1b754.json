@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-non-unital-completion/source-non-unital-seminormed-ring.md"}], "id": "af_11f013be78a13b9e5dc1b754", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.sourceNonUnitalSeminormedRing"}}]}

@@ -62,11 +62,12 @@ id.
 ## Mathlib-credited pages
 
 A page may credit a Mathlib-only result or concept needed for a card or as a
-planned page's prerequisite. In its `graph/links/<Subject>.jsonl` row, name
-Mathlib's repository in the Lean link and set Autoform's `mathlib` flag:
+planned page's prerequisite. In its row, in its own file
+([The data files](rules.md#the-data-files)), name Mathlib's repository in the
+Lean link and set Autoform's `mathlib` flag:
 
 ```json
-{"subject": [{"type": "generic", "uri": "../roadmap/<folder>/<page>.md"}], "id": "af_...",
+{"subject": [{"type": "generic", "uri": "../../roadmap/<folder>/<page>.md"}], "id": "af_...",
  "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4",
              "location": {"declaration": "<Mathlib name>", "module": "<Mathlib module>"}}],
  "extensions": {"org.autoform": {"mathlib": true}}}
@@ -132,12 +133,15 @@ docstring-only edits) makes no batch; the next starts from the same commit.
 Editors finish leftover unlinked pages, unplaced modules and overfull folders
 in graph PRs.
 
-Maintainers run `scripts/graph/graph_batch.py` (`make`, `verify`, `refresh`,
-`base`; see docstring for procedure, trailers, `--held` and `--merged`) from a
-clean, up-to-date checkout of upstream `main`, never a branch. For a sync
-outside a batch, write no `Graph-sync-through:` trailer. A reviewed `synced`
-line in `scripts/graph-batch-resolved.txt` records the state of `main` synced
-through; the next batch starts there. For merges outside GitHub's queue,
+Maintainers run `scripts/graph/graph_batch.py` (`make`, `verify`, `base`; see
+docstring for procedure, trailers, `--held` and `--merged`) from a clean,
+up-to-date checkout of upstream `main`, never a branch. A batch's PR needs no
+refresh: its rows and placements are files of their own
+([The data files](rules.md#the-data-files)), which git merges one entity at a
+time, and a conflict on one is a real one, which a new batch resolves. For a
+sync outside a batch, write no `Graph-sync-through:` trailer. A reviewed
+`synced` line in `scripts/graph-batch-resolved.txt` records the state of `main`
+synced through; the next batch starts there. For merges outside GitHub's queue,
 `--merged` takes `scripts/landing/merged_list.py`'s history, including reverted
 changes. If a change stays reverted, a reviewed `withhold-pr` line withholds
 that PR's description so none of its lines are applied. After an upstream merge, run
@@ -152,3 +156,27 @@ output, not the editable PR description. Compare each page to check against its
 new docstring (mismatches get page-problem issues), each linked page against
 its declaration ([Writing pages](rules.md#writing-pages)), and each release
 against the split PR it names.
+
+<!-- retired-paths:begin -->
+
+## Rolling back the data files
+
+Should [the data files](rules.md#the-data-files) have to go back to the
+combined files of before the cutover, one commit does it, from a checkout of
+`main`, keeping every change made since:
+
+1. `python3 -I scripts/graph/fragments.py export --legacy --out .` writes the
+   combined files into the checkout: `graph/links/<Subject>.jsonl`,
+   `scripts/taxonomy.json` and `docs/references.bib`.
+2. Remove the data files, `graph/links/??/`, `graph/taxonomy/`,
+   `graph/taxonomy.json` and `graph/references/`, and bring back the tools and
+   documentation of before the cutover, which read only the combined files.
+3. Verify it with those tools' checks, such as `scripts/check.sh preflight`,
+   `autoform check graph --lean-root .` and
+   `python3 scripts/graph/card_moves.py check`, before you stage it
+   (`git add -A`) and commit it. Each bibliography entry comes back byte for
+   byte, and the rows and placements equal as JSON, in the order and form
+   `export` writes them (by key, by page and by module), which may move entries
+   and move and reformat lines.
+
+<!-- retired-paths:end -->

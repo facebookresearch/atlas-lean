@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/matrix-jacobi-equations/exists-det-eq-zero.md"}], "id": "af_d35d5a8205262a2c87610a02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScreenJacobi.exists_det_eq_zero"}}]}

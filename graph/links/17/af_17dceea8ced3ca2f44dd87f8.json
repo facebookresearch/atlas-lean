@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/downward-lowenheim-skolem-theorem.md"}], "id": "af_17dceea8ced3ca2f44dd87f8", "object": [{"location": {"declaration": "Cslib.Logic.DownwardLSWanted.downward_lowenheim_skolem"}}]}

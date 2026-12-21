@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/sampled-registers-and-polling-drivers/run-valid.md"}], "id": "af_a657ea498ab561bdeab264c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.OverwriteNewestRegister.run_valid"}}]}

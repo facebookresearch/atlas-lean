@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/re-neg-of-eq-zero.md"}], "id": "af_7a24d1868dddc41bb9cff0fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ScalarDelayCharacteristic.re_neg_of_eq_zero"}}]}

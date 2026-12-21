@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/paintbox-partitions-of-a-finite-set/poisson-paint-matrix-eq-zero-of-not-le.md"}], "id": "af_1a43479071482b20ef67d80e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Paintbox.poissonPaintMatrix_eq_zero_of_not_le"}}]}

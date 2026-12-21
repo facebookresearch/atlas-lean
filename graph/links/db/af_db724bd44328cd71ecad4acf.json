@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/mapping-end-orientation/end-left.md"}], "id": "af_db724bd44328cd71ecad4acf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MappingEndOrientationProbe.endLeft"}}]}
