@@ -183,7 +183,7 @@ circle-doubling mapping torus is represented by $(t,[(x-q)/2^{j+1}])$, including
 endpoints. Brackets denote reduction modulo one.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.B,
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
 Exercise 5, printed p. 96. -/
 lemma strip (q : Dyadic) (j : ℤ) (t : I) (x : ℝ) :
     projection (along q ((j : ℝ) + t.val), x) = cylinder (t, phase q (j + 1) x) := by
@@ -395,7 +395,7 @@ dyadic coset tree times the real line is a quotient covering for the dyadic affi
 incidence graph is a tree, and the total space is contractible and simply connected.
 
 Source: The computation is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.B,
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
 Exercise 5, printed p. 96. -/
 theorem universal :
     IsQuotientCoveringMap projection Aff ∧
@@ -436,7 +436,7 @@ transformation sends the tree point to the label $q+2^k p$ at height $k+h$ and s
 coordinate $x$ to $q+2^k x$.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.B,
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
 Exercise 5, printed p. 96. -/
 lemma deck_action (g : BS) (p : Dyadic) (h x : ℝ) :
     deckGroup g • (along p h, x) =
@@ -518,7 +518,7 @@ additive circle notation. At each point its fundamental group is isomorphic to t
 group $\langle a,b\mid bab^{-1}=a^2\rangle$.
 
 Source: The computation is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.B,
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
 Exercise 5, printed p. 96. -/
 def fundamental (y : Base) : FundamentalGroup Base y ≃* BS :=
   (covering.fundamentalGroupEquiv
@@ -591,7 +591,7 @@ and the loop going downward along the zero section represents $b$ in the present
 a,b\mid bab^{-1}=a^2\rangle$.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.B,
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition (not read; unverified), §1.B,
 Exercise 5, printed p. 96. -/
 lemma marked_generators :
     groupAt baseLift (FundamentalGroup.fromPath (.mk fibreLoop)) = a ∧
