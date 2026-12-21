@@ -126,29 +126,6 @@ public theorem_wanted quaternaryRep_one_one_fifteen_fifteen_three_three_five_fiv
             - 15 * σdiv 15 n + 30 * σdiv 30 n - 60 * σdiv 60 n)
           + 3 / 2 * a₁ n + a₂ n + 6 * a₃ n
 
-/-- **A theta identity for $\varphi(q)^2\varphi(q^{10})^2 + 5\varphi(q^2)^2\varphi(q^5)^2$.**
-Let $q$ be a complex number with $|q| < 1$. Write $\varphi(x) = \sum_{n \in \mathbb{Z}} x^{n^2}$
-and $\psi(x) = \sum_{n \ge 0} x^{n(n+1)/2}$ for Ramanujan's theta functions, and
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Then
-$$
-\varphi(q)^2\varphi(q^{10})^2 + 5\varphi(q^2)^2\varphi(q^5)^2 = \varphi(q^2)^4 +
-5\varphi(q^{10})^4 + 4q\psi(q^2)^4 + 20q^5\psi(q^{10})^4 + 16q^2 f_4^2 f_{20}^2 -
-16q^3 \frac{f_4^5 f_{10} f_{40}^2}{f_2 f_8^2 f_{20}}.
-$$
-
-The power $q^3$ of the last term is not legible in the available text of the paper; it is the
-one consistent with Theorem 1.1 and with Equation (3.13).
-
-Source: K. R. Vasuki and P. Nagendra, *On Certain Quaternary Quadratic Forms*, INTEGERS 25
-(2025), Article A24, Lemma 3.1. -/
-public theorem_wanted phi_sq_phi_sq_ten_add_five_phi_sq_two_phi_sq_five
-    (q : ℂ) (hq : ‖q‖ < 1) :
-    (φ q) ^ 2 * (φ (q ^ 10)) ^ 2 + 5 * (φ (q ^ 2)) ^ 2 * (φ (q ^ 5)) ^ 2 =
-      (φ (q ^ 2)) ^ 4 + 5 * (φ (q ^ 10)) ^ 4 + 4 * q * (ψ (q ^ 2)) ^ 4
-        + 20 * q ^ 5 * (ψ (q ^ 10)) ^ 4 + 16 * q ^ 2 * (𝔣 (q ^ 4)) ^ 2 * (𝔣 (q ^ 20)) ^ 2
-        - 16 * q ^ 3 * ((𝔣 (q ^ 4)) ^ 5 * 𝔣 (q ^ 10) * (𝔣 (q ^ 40)) ^ 2
-          / (𝔣 (q ^ 2) * (𝔣 (q ^ 8)) ^ 2 * 𝔣 (q ^ 20)))
-
 /-- **Eisenstein-series formula for $\varphi(q)^2\varphi(q^{15})^2$.** Let $q$ be
 a complex number with $|q| < 1$. Write $\varphi(x) = \sum_{n \in \mathbb{Z}} x^{n^2}$ for
 Ramanujan's theta function, $f_k = \prod_{m \ge 1} (1 - q^{km})$, and $P_k = P(q^k)$, where
