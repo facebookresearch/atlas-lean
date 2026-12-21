@@ -61,8 +61,7 @@ This operation preserves the order of distinct fresh calls in the original trans
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §3.5, oracle-machine semantics and Definition 3.6, p. 70,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The cited passage gives the oracle
-semantics this filter is used with; it does not define the filter itself. The filter describes
-exactly the trace retained by the specialization procedure. -/
+semantics this filter is used with; it does not define the filter itself. -/
 def fresh {K : Type*} [DecidableEq K] (seen : K → Bool) : List K → List K
   | [] => [] | k::s => if seen k then fresh seen s else k::fresh (Function.update seen k true) s
 
