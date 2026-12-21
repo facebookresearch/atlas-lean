@@ -97,7 +97,7 @@ def route {A Q : Type*} : Tree A Q → Nat → Nat × Nat
   | .fork _ _ l r,i => let a := route l i; let b := route r (i-(word l).length)
                        (1+max a.1 b.1,1+(if i<(word l).length then a.2 else b.2))
 
-/-- **An edit at a legal index preserves the cache and rebuilds exactly one root-to-leaf path.**
+/-- **An edit at a legal index keeps every cache valid.**
 The replacement may equal the old symbol. On success, only that word position changes,
 and the number of rebuilt nodes is the path length, at most the height measured in nodes.
 
