@@ -6,4 +6,5 @@ The pages here define the heat problem on an interval with insulated ends, and g
 - [Separated cosine modes for insulated heat flow](separated-cosine-modes.md)
 - [Cosine-series temperature field on an interval](cosine-series-temperature-field.md)
 - [Cosine-series solution of the insulated heat problem](cosine-series-solution.md)
-- [Limiting temperature on an insulated interval](limiting-temperature.md)
+- [Uniform tail bound for the cosine heat series](cosine-heat-series-tail.md)
+- [The temperature of an insulated wire tends to its initial mean](temperature-tends-to-initial-mean.md)
