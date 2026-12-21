@@ -3162,21 +3162,22 @@ private lemma lastProof : ∀ i : I, ∀ j : Fin (d i), ds i 5 j = last i j := b
   decide +kernel
 
 /-- **Integral spans of Kloosterman orbits in four cyclotomic fixed orders.**
-For $p=7,13,19,31$ take $g=3,2,2,3$ respectively. For a primitive $p$th
-root $\zeta$ put $\eta_C=\sum_{j\in C}\zeta^j$ for each coset of the cube
-roots of unity in $\mathbf F_p^\times$. Use their integral span $O$. Define
-$$K(a)=\sum_{x,y\in\mathbf F_p^\times}\zeta^{x+y+a/(xy)}.$$
-Changing $\zeta$ to $\zeta^c$ changes $a$ to $c^3a$. For $S\subseteq\{0,1,2\}$,
-let $L_S$ be generated additively by $1$ and the $K(a)$ with
-$a\in g^r(\mathbf F_p^\times)^3$ for some $r\in S$.
+For $p=7,13,19,31$ take $g=3,2,2,3$ respectively, and let $V=\mathbf Z^B$ be the free lattice
+with one basis vector for each coset in $B$ of the cube roots of unity in $\mathbf F_p^\times$.
+Each nonempty $S\subseteq\{0,1,2\}$, encoded by the mask $s+1$, has an integer matrix $M_S$ with
+rows indexed by $B$ and columns indexed by $\mathbf F_p$. In any commutative ring, for an element
+$z$ with $z^p=1$ and $\sum_{t=0}^{p-1}z^t=0$, put $\eta_C=\sum_{t\in C}z^t$ for each coset $C$ and
+$$K(a)=\sum_{x,y\in\mathbf F_p^\times}z^{x+y+a/(xy)}.$$
+Then column $a$ of $M_S$, paired with the $\eta_C$, gives $1$ for $a=0$, gives $K(a)$ for
+$a\in g^r(\mathbf F_p^\times)^3$ with $r\in S$, and gives $0$ otherwise. For $a,c\ne0$, changing
+$z$ to $z^c$ changes $K(a)$ to $K(c^3a)$.
 
-All three orbits span $O$ together; no single orbit suffices. In increasing
-prime order the indices for $S=\{0,1\}$ are $2,1,5,1$; for $S=\{0,2\}$
-they are $1,8,2,5$. For $S=\{1,2\}$ the quotients are $C_3$, $C_3^3$,
-$C_3^3\oplus C_6^2$ and $C_3^8\oplus C_6$, with $C_n=\mathbf Z/n$.
-Thus at nineteen all three orbits are indispensable. Grouping the exponents
-and using $1+\sum_C\eta_C=0$ computes the integral coordinates, not just
-the dimension over the rationals.
+In $V$, the column span of $M_S$ is all of $V$ exactly when $S=\{0,1,2\}$, when $p=7$ and
+$S=\{0,2\}$, and when $p=13$ or $31$ and $S=\{0,1\}$. In increasing prime order its index is
+$2,1,5,1$ for $S=\{0,1\}$ and $1,8,2,5$ for $S=\{0,2\}$; for $S=\{1,2\}$ the quotient is $C_3$,
+$C_3^3$, $C_3^3\oplus C_6^2$ and $C_3^8\oplus C_6$, with $C_n=\mathbf Z/n$. The identification of
+$V$ with the integral span of the actual cyclotomic periods of a primitive complex $p$th root of
+unity is not proved here.
 
 Source: Daqing Wan,
 [Zeta Functions of Toric Calabi-Yau Hypersurfaces](https://swc-math.github.io/aws/2004/04WanNotes.pdf#page=8),
