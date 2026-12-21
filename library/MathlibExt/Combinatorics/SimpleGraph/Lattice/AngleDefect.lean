@@ -75,10 +75,6 @@ theorem wad_cellVerts_subset_regVerts {K : Finset Cell} {c : Cell} (hc : c ∈ K
     cellVerts c ⊆ regVerts K := by
   intro v hv; unfold regVerts; exact mem_biUnion.mpr ⟨c, hc, hv⟩
 
-theorem wad_cellVerts_inter_regVerts {K : Finset Cell} {c : Cell} (hc : c ∈ K) :
-    cellVerts c ∩ regVerts K = cellVerts c :=
-  inter_eq_left.mpr (wad_cellVerts_subset_regVerts hc)
-
 theorem wad_angleSum (K : Finset Cell) :
     ∑ v ∈ regVerts K, cellDeg K v = 4 * K.card := by
   classical
