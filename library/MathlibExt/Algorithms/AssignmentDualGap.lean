@@ -33,24 +33,18 @@ namespace AssignmentDual
 
 variable {n : ℕ} (w : Fin n → Fin n → ℝ) (u v : Fin n → ℝ)
 
-/-- The cost of an assignment minus the sum of the potentials is the sum of its chosen-entry
-slacks. This identity does not require feasible potentials. -/
-theorem cost_sub_dual_eq_sum_slack (τ : Equiv.Perm (Fin n)) :
-    (∑ i, w i (τ i)) - ((∑ i, u i) + ∑ j, v j) = ∑ i, (w i (τ i) - (u i + v (τ i))) := by
-  rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Equiv.sum_comp τ v]
-
 /-- Feasible row and column potentials give a lower bound on the cost of every permutation. -/
 theorem dual_le_cost (hfeas : ∀ i j, u i + v j ≤ w i j) (τ : Equiv.Perm (Fin n)) :
     (∑ i, u i) + ∑ j, v j ≤ ∑ i, w i (τ i) := by
   apply sub_nonneg.mp
-  rw [cost_sub_dual_eq_sum_slack]
+  rw [← Equiv.sum_comp τ v, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   exact Finset.sum_nonneg fun i _ ↦ sub_nonneg.mpr (hfeas i (τ i))
 
 /-- For feasible potentials, an assignment attains the dual lower bound if and only if the
 potential inequality is tight at every entry it uses. -/
 theorem cost_eq_dual_iff (hfeas : ∀ i j, u i + v j ≤ w i j) (σ : Equiv.Perm (Fin n)) :
     (∑ i, w i (σ i)) = (∑ i, u i) + ∑ j, v j ↔ ∀ i, u i + v (σ i) = w i (σ i) := by
-  rw [← sub_eq_zero, cost_sub_dual_eq_sum_slack,
+  rw [← sub_eq_zero, ← Equiv.sum_comp σ v, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib,
     Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ sub_nonneg.mpr (hfeas i (σ i)))]
   simp only [Finset.mem_univ, forall_const, sub_eq_zero]
   exact forall_congr' fun _ ↦ eq_comm

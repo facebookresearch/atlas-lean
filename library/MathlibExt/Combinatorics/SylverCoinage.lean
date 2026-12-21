@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Group.Submonoid.Membership
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Finset.Erase
+import Mathlib.NumberTheory.FrobeniusNumber
 
 /-!
 # Sylver Coinage
@@ -114,6 +115,58 @@ public theorem isSylverNPosition_two : IsSylverNPosition {2} := by
     omega
   · rw [Set.pair_comm]
     exact isSylverPPosition_two_three
+
+/-- **A P-position is not an N-position.** No position of Sylver Coinage is both a P-position
+and an N-position. -/
+public theorem IsSylverPPosition.not_isSylverNPosition {M : Set ℕ} (hP : IsSylverPPosition M) :
+    ¬ IsSylverNPosition M := by
+  induction hP using IsSylverPPosition.rec
+    (motive_2 := fun M _ => ¬ IsSylverPPosition M) with
+  | intro h1 hm ih =>
+    intro hN
+    cases hN with
+    | one_mem h => exact h1 h
+    | move hq hp => exact ih _ hq hp
+  | one_mem h1 =>
+    intro hp
+    cases hp with
+    | intro hn _ => exact hn h1
+  | move hq hp ih =>
+    intro hparent
+    cases hparent with
+    | intro _ hm => exact ih (hm _ hq)
+
+/-- **P-positions depend only on the generated submonoid.** If $M$ is a P-position of Sylver
+Coinage and $M'$ generates the same additive submonoid of $\mathbb{N}$ as $M$, then $M'$ is a
+P-position. -/
+public theorem IsSylverPPosition.of_closure_eq {M M' : Set ℕ} (hP : IsSylverPPosition M)
+    (heq : AddSubmonoid.closure M = AddSubmonoid.closure M') : IsSylverPPosition M' := by
+  refine IsSylverPPosition.rec
+    (motive_1 := fun M _ => ∀ M', AddSubmonoid.closure M = AddSubmonoid.closure M' →
+      IsSylverPPosition M')
+    (motive_2 := fun M _ => ∀ M', AddSubmonoid.closure M = AddSubmonoid.closure M' →
+      IsSylverNPosition M') ?_ ?_ ?_ hP M' heq
+  · intro M h1 hm ih M' heq
+    refine .intro ?_ ?_
+    · intro h1'
+      exact h1 (Nat.one_mem_closure_iff.mp
+        (heq.symm ▸ AddSubmonoid.subset_closure h1'))
+    · intro q hq
+      have hqM : q ∈ sylverLegalMoves M := by
+        change q ∉ AddSubmonoid.closure M
+        rw [heq]
+        exact hq
+      apply ih q hqM (insert q M')
+      simp only [Set.insert_eq, AddSubmonoid.closure_union, heq]
+  · intro M h1 M' heq
+    exact .one_mem (Nat.one_mem_closure_iff.mp (heq ▸ AddSubmonoid.subset_closure h1))
+  · intro M q hq hp ih M' heq
+    apply IsSylverNPosition.move (q := q)
+    · change q ∉ AddSubmonoid.closure M'
+      rw [← heq]
+      exact hq
+    · apply ih (insert q M')
+      simp only [Set.insert_eq, AddSubmonoid.closure_union, heq]
 
 /-- **Ends of a Sylver Coinage position.** Let $M$ be a position of Sylver Coinage with set of
 legal moves $L(M)$. A natural number $x$ is an end of $M$ if $x \in L(M)$ and every

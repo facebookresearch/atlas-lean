@@ -18,6 +18,7 @@ import MathlibExt.NumberTheory.NumberField.QuadraticOrderClassNumber
 import MathlibExt.NumberTheory.NumberField.QuadraticOrderFormClasses
 import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
 import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumberTotient
+import MathlibExt.NumberTheory.QuadraticForms.GenusTwoRank
 
 /-!
 # Unweighted Hurwitz class numbers
@@ -76,6 +77,43 @@ public def kroneckerClassMultiplier (d : ℤ) (h : ℕ) : ℤ :=
   ∏ p ∈ h.primeFactors,
     ((∑ i ∈ Finset.range (h.factorization p + 1), (p : ℤ) ^ i) -
       jacobiSym d p * ∑ i ∈ Finset.range (h.factorization p), (p : ℤ) ^ i)
+
+/-- **Weight of a reduced binary quadratic form.** The weight of an integer triple $(a, b, c)$,
+standing for the form $ax^2 + bxy + cy^2$, is $1/2$ if $a = c$ and $b = 0$, $1/3$ if
+$a = b = c \ne 0$, and $1$ otherwise.
+
+On reduced forms the weight is $1/2$ for $a(x^2 + y^2)$, $1/3$ for $a(x^2 + xy + y^2)$, and $1$
+for every other form.
+
+Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
+Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, equation (3). -/
+public def reducedFormWeight (q : ℤ × ℤ × ℤ) : ℚ :=
+  if q.1 = q.2.2 ∧ q.2.1 = 0 then 1 / 2
+  else if q.1 = q.2.1 ∧ q.2.1 = q.2.2 then 1 / 3 else 1
+
+/-- **Kronecker's sum $F_o(n)$.** For a natural number $n$, $F_o(n)$ is the sum of the weights of
+the reduced positive-definite integral binary quadratic forms $ax^2 + bxy + cy^2$ of
+discriminant $b^2 - 4ac = -4n$ in which $a$ or $c$ is odd. Here a form is reduced when
+$|b| \le a \le c$, with $b \ge 0$ whenever $|b| = a$ or $a = c$, and its weight is $1/2$ if
+$a = c$ and $b = 0$, $1/3$ if $a = b = c$, and $1$ otherwise.
+
+Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
+Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, equation (4). -/
+public def kroneckerFOdd (n : ℕ) : ℚ :=
+  ∑ q ∈ (reducedFormsOfDiscriminant (-4 * n)).filter (fun q => Odd q.1 ∨ Odd q.2.2),
+    reducedFormWeight q
+
+/-- **Kronecker's sum $F_e(n)$.** For a natural number $n$, $F_e(n)$ is the sum of the weights of
+the reduced positive-definite integral binary quadratic forms $ax^2 + bxy + cy^2$ of
+discriminant $b^2 - 4ac = -4n$ in which $a$ and $c$ are both even. Here a form is reduced when
+$|b| \le a \le c$, with $b \ge 0$ whenever $|b| = a$ or $a = c$, and its weight is $1/2$ if
+$a = c$ and $b = 0$, $1/3$ if $a = b = c$, and $1$ otherwise.
+
+Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
+Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, equation (5). -/
+public def kroneckerFEven (n : ℕ) : ℚ :=
+  ∑ q ∈ (reducedFormsOfDiscriminant (-4 * n)).filter (fun q => Even q.1 ∧ Even q.2.2),
+    reducedFormWeight q
 
 end
 
@@ -370,6 +408,222 @@ private theorem evaluate (hD : IsFundamentalImaginaryQuadraticDiscriminant D)
   rw [hn, sum_formula hD (by positivity), (conductorSum_mult D).2
     ((Nat.coprime_two_left.mpr hh).pow_left k), conductorSum_two, conductorSum_odd D hh]
 
+open Finset
+
+private def correction (D : ℤ) : ℚ :=
+  if D = -4 then 1 / 2 else if D = -3 then 1 / 3 else 1
+
+private theorem scale_weight {m : ℕ} (hm : 0 < m) (q : ℤ × ℤ × ℤ) :
+    reducedFormWeight (scale m q) = reducedFormWeight q := by
+  have h : (m : ℤ) ≠ 0 := by omega
+  simp [reducedFormWeight, scale, mul_right_inj' h, hm.ne']
+
+private theorem scale_mem {m : ℕ} (hm : 0 < m) (q : ℤ × ℤ × ℤ) (d : ℤ) :
+    scale m q ∈ reducedFormsOfDiscriminant ((m : ℤ) ^ 2 * d) ↔
+      q ∈ reducedFormsOfDiscriminant d := by
+  rw [mem_reducedForms, mem_reducedForms, scale_reduced hm, scale_disc,
+    mul_right_inj' (by positivity : (m : ℤ) ^ 2 ≠ 0)]
+
+private theorem weight_primitive {d : ℤ} {q : ℤ × ℤ × ℤ} (hq : q ∈ primitiveReducedForms d) :
+    reducedFormWeight q = correction d := by
+  by_cases h4 : d = -4
+  · subst d
+    rw [show primitiveReducedForms (-4) = {(1, 0, 1)} by decide +kernel, mem_singleton] at hq
+    rw [hq]; decide +kernel
+  by_cases h3 : d = -3
+  · subst d
+    rw [show primitiveReducedForms (-3) = {(1, 1, 1)} by decide +kernel, mem_singleton] at hq
+    rw [hq]; decide +kernel
+  obtain ⟨a, b, c⟩ := q
+  obtain ⟨hr, hd, hg⟩ := mem_primitiveReducedForms.mp hq
+  have ha := hr.pos
+  simp only [discrim] at hd
+  simp only at ha hg
+  simp only [reducedFormWeight, correction, ite_eq_right h4, ite_eq_right h3]
+  split_ifs with h h'
+  · obtain ⟨rfl, rfl⟩ := h
+    simp [Int.natAbs_of_nonneg ha.le] at hg
+    have : a = 1 := by omega
+    subst a
+    exfalso; apply h4; nlinarith
+  · obtain ⟨rfl, rfl⟩ := h'
+    simp [Int.natAbs_of_nonneg ha.le] at hg
+    have : a = 1 := by omega
+    subst a
+    exfalso; apply h3; nlinarith
+  · rfl
+
+private def total (d : ℤ) := ∑ q ∈ reducedFormsOfDiscriminant d, reducedFormWeight q
+
+private theorem scale_inj {m : ℕ} (hm : 0 < m) : Function.Injective (scale m) := by
+  rintro ⟨a, b, c⟩ ⟨x, y, z⟩ h
+  simpa [scale, mul_right_inj' (show (m : ℤ) ≠ 0 by omega)] using h
+
+private theorem sum_content {d : ℤ} {m : ℕ} (hm : 0 < m) :
+    (∑ q ∈ (reducedFormsOfDiscriminant ((m : ℤ) ^ 2 * d)).filter (content · = m),
+      reducedFormWeight q) = gaussClassNumber d * correction d := by
+  rw [← card_primitiveReducedForms, ← nsmul_eq_mul, ← sum_const]
+  symm
+  refine sum_bij (fun q _ => scale m q) ?_ (fun _ _ _ _ h => scale_inj hm h) ?_ ?_
+  · intro q hq
+    rw [primitiveReducedForms, mem_filter] at hq
+    exact mem_filter.mpr ⟨(scale_mem hm q d).mpr hq.1,
+      (content_scale m q).trans (by rw [show content q = 1 from hq.2, mul_one])⟩
+  · intro q hq
+    obtain ⟨hq, he⟩ := mem_filter.mp hq
+    obtain ⟨r, hr⟩ := unscale (q := q)
+    rw [he] at hr
+    subst q
+    rw [content_scale, mul_eq_left₀ hm.ne'] at he
+    exact ⟨r, mem_filter.mpr ⟨(scale_mem hm r d).mp hq, he⟩, rfl⟩
+  · intro q hq
+    rw [scale_weight hm, weight_primitive hq]
+
+-- Weighting the primitive forms cancels the unit index, even at conductor one.
+private theorem total_conductor (hn : D < 0) (hd : IsFundamentalDiscriminant D)
+    {f : ℕ} (hf : 0 < f) :
+    total ((f : ℤ) ^ 2 * D) = gaussClassNumber D * correction D * conductorSum D f := by
+  let : Fact (∀ r : ℚ, r ^ 2 ≠ (D : ℚ) + 0 * r) := ⟨fun r => by
+    have h : (D : ℚ) < 0 := by exact_mod_cast hn
+    linarith [sq_nonneg r]⟩
+  let K := QuadraticAlgebra ℚ (D : ℚ) 0
+  let : NumberField K := NumberField.mk
+  have hK : Module.finrank ℚ K = 2 := QuadraticAlgebra.finrank_eq_two _ _
+  have hw : (QuadraticAlgebra.omega : K) ^ 2 = (D : K) := by
+    rw [QuadraticAlgebra.omega_pow_two_eq_add, zero_smul, add_zero, Algebra.smul_def]
+    simp
+  have hD := discr_eq_of_sq_eq_fundamental hK hw hd (by omega)
+  obtain ⟨hp, e, he, h⟩ := orderFormula hK hn hD hw
+  have hχ := quadraticSplittingSign_eq_one_or K 5
+  rw [quadraticSplittingSign_eq_kroneckerSym_discr hK (by decide), hD] at hχ
+  have hwgt : (e : ℚ) * correction D = 1 := by
+    rw [unitIndex ⟨hn, hd⟩ hp hχ he h, correction]
+    split_ifs <;> norm_num
+    omega
+  unfold total
+  have hmap : ∀ q ∈ reducedFormsOfDiscriminant ((f : ℤ) ^ 2 * D), content q ∈ f.divisors :=
+    fun _ hq => Nat.mem_divisors.mpr ⟨content_dvd hK hD hw hf hq, hf.ne'⟩
+  rw [← sum_fiberwise_of_maps_to hmap, conductorSum, coe_mul_zeta_apply,
+    ← Nat.sum_div_divisors f (orderFactor D), mul_sum]
+  refine sum_congr rfl fun m hm => ?_
+  have hdiv := Nat.dvd_of_mem_divisors hm
+  have hpos := Nat.pos_of_mem_divisors hm
+  have hq : 0 < f / m := Nat.div_pos (Nat.le_of_dvd hf hdiv) hpos
+  have he : (f : ℤ) ^ 2 * D = (m : ℤ) ^ 2 * (((f / m : ℕ) : ℤ) ^ 2 * D) := by
+    rw [← mul_assoc, ← mul_pow, ← Nat.cast_mul, Nat.mul_div_cancel' hdiv]
+  rw [he, sum_content hpos]
+  generalize f / m = t at hq ⊢
+  by_cases ht : t = 1
+  · simp [ht, orderFactor_apply]
+  have hlt : (t : ℤ) ^ 2 * D < -4 := by
+    have hD3 : D ≤ -3 := by rcases hd with ⟨_, hm⟩ | ⟨m, hm, _⟩ <;> omega
+    have ht4 : (4 : ℤ) ≤ (t : ℤ) ^ 2 := by nlinarith [show (2 : ℤ) ≤ t by omega]
+    nlinarith
+  have horder := h t hq
+  rw [ite_eq_right ht] at horder
+  rw [show correction ((t : ℤ) ^ 2 * D) = 1 by simp [correction, ne_of_lt hlt,
+    show (t : ℤ) ^ 2 * D ≠ -3 by omega], mul_one]
+  linear_combination correction D * horder - (gaussClassNumber ((t : ℤ) ^ 2 * D) : ℚ) * hwgt
+
+private theorem parity_sum (n : ℕ) :
+    kroneckerFOdd n + kroneckerFEven n = total (-4 * n) := by
+  have h (q : ℤ × ℤ × ℤ) : (Odd q.1 ∨ Odd q.2.2) ↔ ¬(Even q.1 ∧ Even q.2.2) := by
+    simp only [← Int.not_even_iff_odd]; tauto
+  rw [kroneckerFOdd, kroneckerFEven, add_comm, total,
+    ← sum_filter_add_sum_filter_not (reducedFormsOfDiscriminant (-4 * n))
+      (fun q : ℤ × ℤ × ℤ => Even q.1 ∧ Even q.2.2)]
+  apply congrArg (_ + ·)
+  exact sum_congr (filter_congr fun q _ => h q) (fun _ _ => rfl)
+
+private theorem even_total (n : ℕ) : kroneckerFEven n = total (-n) := by
+  have he : -4 * (n : ℤ) = ((2 : ℕ) : ℤ) ^ 2 * (-n : ℤ) := by ring
+  rw [kroneckerFEven, he, total]
+  symm
+  refine sum_bij (fun q _ => scale 2 q) ?_ (fun _ _ _ _ h => scale_inj (by decide) h) ?_ ?_
+  · intro q hq
+    refine mem_filter.mpr ⟨(scale_mem (by decide) q _).mpr hq, ?_⟩
+    simp [scale]
+  · rintro ⟨a, b, c⟩ hq
+    obtain ⟨hq, ha, hc⟩ := mem_filter.mp hq
+    have hh := (mem_reducedForms.mp hq).2
+    simp only [discrim, Nat.cast_ofNat] at hh
+    have hb : Even b := by
+      rw [Int.even_iff, ← Int.sq_emod_four]
+      rw [mul_assoc] at hh
+      omega
+    obtain ⟨x, hx⟩ := ha
+    obtain ⟨y, hy⟩ := hb
+    obtain ⟨z, hz⟩ := hc
+    have heq : scale 2 (x, y, z) = (a, b, c) := by
+      simp only [scale, Nat.cast_ofNat, two_mul]
+      exact Prod.ext hx.symm (Prod.ext hy.symm hz.symm)
+    exact ⟨(x, y, z), (scale_mem (by decide : 0 < 2) _ _).mp (heq.symm ▸ hq), heq⟩
+  · exact fun q _ => (scale_weight (by decide) q).symm
+
+private theorem total_two_pow {D : ℤ} (hn : D < 0) (hd : IsFundamentalDiscriminant D)
+    {h : ℕ} (hh : Odd h) (k : ℕ) :
+    total (((2 ^ k * h : ℕ) : ℤ) ^ 2 * D) =
+      (((2 : ℚ) ^ k - 1) * (2 - (kroneckerAtTwo D : ℚ)) + 1) * correction D *
+        ((kroneckerClassMultiplier D h : ℚ) * gaussClassNumber D) := by
+  have hpos : 0 < h := by have := Nat.odd_iff.mp hh; omega
+  rw [total_conductor hn hd (by positivity),
+    (conductorSum_mult D).map_mul_of_coprime ((Nat.coprime_two_left.mpr hh).pow_left k),
+    conductorSum_two, conductorSum_odd D hh, pow_succ]
+  ring
+
+private theorem ramified {m : ℤ} (hm : m < 0) (hs : Squarefree m)
+    (hr : m % 4 = 2 ∨ m % 4 = 3) {h : ℕ} (hh : Odd h) {n k : ℕ}
+    (hn : -(n : ℤ) = ((2 ^ k * h : ℕ) : ℤ) ^ 2 * m) :
+    let L := (kroneckerClassMultiplier (4 * m) h : ℚ) * gaussClassNumber (4 * m)
+    kroneckerFOdd n = 2 ^ k * correction (4 * m) * L ∧
+    kroneckerFEven n = (2 ^ k - 1) * correction (4 * m) * L := by
+  have hneg : 4 * m < 0 := by omega
+  have hd : IsFundamentalDiscriminant (4 * m) := .inr ⟨m, rfl, hs, hr⟩
+  have hχ : kroneckerAtTwo (4 * m) = 0 := by
+    simp [kroneckerAtTwo, show 4 * m % 2 = 0 by omega]
+  have ho := parity_sum n
+  rw [show -4 * (n : ℤ) = ((2 ^ k * h : ℕ) : ℤ) ^ 2 * (4 * m) by
+    linear_combination 4 * hn, total_two_pow hneg hd hh, hχ, Int.cast_zero] at ho
+  dsimp only
+  suffices he : kroneckerFEven n = ((2 : ℚ) ^ k - 1) * correction (4 * m) *
+      ((kroneckerClassMultiplier (4 * m) h : ℚ) * gaussClassNumber (4 * m)) from
+    ⟨by linear_combination ho - he, he⟩
+  rw [even_total, hn]
+  cases k with
+  | zero =>
+    have hempty : reducedFormsOfDiscriminant ((h : ℤ) ^ 2 * m) = ∅ := by
+      refine eq_empty_iff_forall_notMem.mpr fun q hq => ?_
+      have hdq := (mem_reducedForms.mp hq).2
+      rw [discrim, mul_assoc] at hdq
+      have hmod := Int.mul_emod ((h : ℤ) ^ 2) m 4
+      rw [Int.sq_emod_four, show (h : ℤ) % 2 = 1 by exact_mod_cast Nat.odd_iff.mp hh,
+        one_mul] at hmod
+      have := Int.sq_emod_four q.2.1
+      omega
+    simp [total, hempty]
+  | succ k =>
+    have he : ((2 ^ (k + 1) * h : ℕ) : ℤ) ^ 2 * m = ((2 ^ k * h : ℕ) : ℤ) ^ 2 * (4 * m) := by
+      push_cast; ring
+    rw [he, total_two_pow hneg hd hh, hχ, Int.cast_zero]
+    ring
+
+private theorem unramified {D : ℤ} (hneg : D < 0) (hs : Squarefree D) (hr : D % 4 = 1)
+    {h : ℕ} (hh : Odd h) {n k : ℕ} (hn : -(n : ℤ) = ((2 ^ k * h : ℕ) : ℤ) ^ 2 * D) :
+    let L := (kroneckerClassMultiplier D h : ℚ) * gaussClassNumber D
+    let x := 2 - (kroneckerAtTwo D : ℚ)
+    kroneckerFOdd n = 2 ^ k * x * correction D * L ∧
+    kroneckerFEven n = ((2 ^ k - 1) * x + 1) * correction D * L := by
+  have hd : IsFundamentalDiscriminant D := .inl ⟨hs, hr⟩
+  have ho := parity_sum n
+  have he := even_total n
+  have hdisc : -4 * (n : ℤ) = ((2 ^ (k + 1) * h : ℕ) : ℤ) ^ 2 * D := by
+    push_cast at hn ⊢
+    linear_combination 4 * hn
+  rw [hdisc, total_two_pow hneg hd hh] at ho
+  rw [hn, total_two_pow hneg hd hh] at he
+  dsimp only
+  exact ⟨by linear_combination ho - he, he⟩
+
 end KroneckerFormSums
 
 open KroneckerFormSums in
@@ -478,5 +732,115 @@ public theorem unweightedHurwitzClassNumber_neg_four_mul_eq_classNumber
       ite_eq_right (show kroneckerDiscriminant α g ≠ -4 by omega), k,
       ite_eq_right (show ¬(Even α ∧ g % 4 ≠ 1) by simp [hnα]), Int.cast_zero] at he
     linarith only [he]
+
+open KroneckerFormSums in
+/-- **Aygin–Williams evaluation of Kronecker's sums.** Let $n = 2^\alpha g h^2$ with $g$ and $h$
+odd natural numbers and $g$ squarefree. Let $d = -4g$ if $\alpha$ is even and
+$g \equiv 1 \pmod 4$, $d = -g$ if $\alpha$ is even and $g \equiv 3 \pmod 4$, and $d = -8g$ if
+$\alpha$ is odd. Let $L = \ell(d, h) \cdot h(d)$, where $\ell(d, h)$ is Kronecker's class-number
+multiplier and $h(d)$ is the Gauss class number of $d$, and for even $\alpha$ let
+$t = 2^{\alpha/2}$. Then Kronecker's sums $F_o$ and $F_e$ satisfy:
+
+- if $\alpha$ is even and $g = 1$, then $F_o(n) = \frac{t}{2} L$ and
+  $F_e(n) = \left(\frac{t}{2} - \frac{1}{2}\right) L$;
+- if $\alpha$ is even and $g = 3$, then $F_o(n) = tL$ and $F_e(n) = \left(t - \frac{2}{3}\right) L$;
+- if $\alpha$ is even, $g \equiv 1 \pmod 4$ and $g \ne 1$, then $F_o(n) = tL$ and
+  $F_e(n) = (t - 1) L$;
+- if $\alpha$ is even, $g \equiv 3 \pmod 8$ and $g \ne 3$, then $F_o(n) = 3tL$ and
+  $F_e(n) = (3t - 2) L$;
+- if $\alpha$ is even and $g \equiv 7 \pmod 8$, then $F_o(n) = F_e(n) = tL$;
+- if $\alpha$ is odd, then $F_o(n) = 2^{(\alpha - 1)/2} L$ and
+  $F_e(n) = \left(2^{(\alpha - 1)/2} - 1\right) L$.
+
+Source: Zafer Selcuk Aygin and Kenneth S. Williams, *A Note on the Evaluation of Two
+Arithmetic Functions of Kronecker*, INTEGERS 26 (2026), Article A29, Theorem 2
+(`integers-2026-A29-thm-2`). -/
+public theorem kroneckerFOdd_kroneckerFEven_eq_classNumber
+    (n α g h : ℕ) (hn : n = 2 ^ α * g * h ^ 2) (hg : Odd g) (hgsq : Squarefree g)
+    (hh : Odd h) :
+    let L : ℚ := (kroneckerClassMultiplier (kroneckerDiscriminant α g) h : ℚ) *
+      gaussClassNumber (kroneckerDiscriminant α g)
+    let t : ℚ := 2 ^ (α / 2)
+    (Even α → g = 1 →
+      kroneckerFOdd n = t / 2 * L ∧ kroneckerFEven n = (t / 2 - 1 / 2) * L) ∧
+    (Even α → g = 3 →
+      kroneckerFOdd n = t * L ∧ kroneckerFEven n = (t - 2 / 3) * L) ∧
+    (Even α → g % 4 = 1 → g ≠ 1 →
+      kroneckerFOdd n = t * L ∧ kroneckerFEven n = (t - 1) * L) ∧
+    (Even α → g % 8 = 3 → g ≠ 3 →
+      kroneckerFOdd n = 3 * t * L ∧ kroneckerFEven n = (3 * t - 2) * L) ∧
+    (Even α → g % 8 = 7 →
+      kroneckerFOdd n = t * L ∧ kroneckerFEven n = t * L) ∧
+    (Odd α →
+      kroneckerFOdd n = (2 : ℚ) ^ ((α - 1) / 2) * L ∧
+        kroneckerFEven n = ((2 : ℚ) ^ ((α - 1) / 2) - 1) * L) := by
+  have hgpos : 0 < g := by have := Nat.odd_iff.mp hg; omega
+  have hs : Squarefree (-(g : ℤ)) := by simpa [← Int.squarefree_natAbs] using hgsq
+  have hdisc (ha : Even α) : -(n : ℤ) = ((2 ^ (α / 2) * h : ℕ) : ℤ) ^ 2 * (-g) := by
+    have hp : 2 ^ α = ((2 : ℕ) ^ (α / 2)) ^ 2 := by
+      rw [← pow_mul, show α / 2 * 2 = α by have := Nat.even_iff.mp ha; omega]
+    rw [hn, hp]
+    push_cast; ring
+  have hram (ha : Even α) (hr : g % 4 = 1) :=
+    ramified (by omega : -(g : ℤ) < 0) hs (by omega) hh (hdisc ha)
+  have hun (ha : Even α) (hr : g % 4 = 3) :=
+    unramified (by omega : -(g : ℤ) < 0) hs (by omega) hh (hdisc ha)
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro ha hg1
+    subst g
+    obtain ⟨ho, he⟩ := hram ha (by decide)
+    norm_num only [Nat.cast_one, mul_neg, mul_one] at ho he
+    rw [ho, he, show kroneckerDiscriminant α 1 = -4 by simp [kroneckerDiscriminant, ha],
+      show correction (-4) = 1 / 2 by rfl]
+    constructor <;> ring
+  · intro ha hg3
+    subst g
+    obtain ⟨ho, he⟩ := hun ha (by decide)
+    push_cast at ho he
+    rw [ho, he, show kroneckerDiscriminant α 3 = -3 by norm_num [kroneckerDiscriminant, ha],
+      show correction (-3) = 1 / 3 by rfl, show kroneckerAtTwo (-3) = -1 by decide]
+    push_cast
+    constructor <;> ring
+  · intro ha hr h1
+    obtain ⟨ho, he⟩ := hram ha hr
+    rw [ho, he, show kroneckerDiscriminant α g = 4 * -(g : ℤ) by
+      simp [kroneckerDiscriminant, ha, hr], show correction (4 * -(g : ℤ)) = 1 by
+        unfold correction; split_ifs <;> first | rfl | omega]
+    simp
+  · intro ha hr h3
+    obtain ⟨ho, he⟩ := hun ha (by omega)
+    rw [ho, he, show kroneckerDiscriminant α g = -(g : ℤ) by
+      simp [kroneckerDiscriminant, ha, show g % 4 ≠ 1 by omega],
+      show correction (-(g : ℤ)) = 1 by unfold correction; split_ifs <;> first | rfl | omega,
+      show kroneckerAtTwo (-(g : ℤ)) = -1 by
+        unfold kroneckerAtTwo; split_ifs <;> first | rfl | omega]
+    push_cast
+    constructor <;> ring
+  · intro ha hr
+    obtain ⟨ho, he⟩ := hun ha (by omega)
+    rw [ho, he, show kroneckerDiscriminant α g = -(g : ℤ) by
+      simp [kroneckerDiscriminant, ha, show g % 4 ≠ 1 by omega],
+      show correction (-(g : ℤ)) = 1 by unfold correction; split_ifs <;> first | rfl | omega,
+      show kroneckerAtTwo (-(g : ℤ)) = 1 by
+        unfold kroneckerAtTwo; split_ifs <;> first | rfl | omega]
+    push_cast
+    constructor <;> ring
+  · intro ha
+    have hp : 2 ^ α = ((2 : ℕ) ^ ((α - 1) / 2)) ^ 2 * 2 := by
+      rw [← pow_mul, ← pow_succ, show (α - 1) / 2 * 2 + 1 = α by have := Nat.odd_iff.mp ha; omega]
+    have hd : -(n : ℤ) = ((2 ^ ((α - 1) / 2) * h : ℕ) : ℤ) ^ 2 * (-(2 * (g : ℤ))) := by
+      rw [hn, hp]
+      push_cast; ring
+    have hsq : Squarefree (-(2 * (g : ℤ))) := by
+      rw [← Int.squarefree_natAbs, Int.natAbs_neg, Int.natAbs_mul, Int.natAbs_natCast]
+      exact Nat.squarefree_mul_iff.mpr ⟨Nat.coprime_two_left.mpr hg, Nat.prime_two.squarefree, hgsq⟩
+    have := Nat.odd_iff.mp hg
+    obtain ⟨ho, he⟩ := ramified (by omega) hsq (by omega) hh hd
+    rw [ho, he, show kroneckerDiscriminant α g = 4 * -(2 * (g : ℤ)) by
+      rw [kroneckerDiscriminant, ite_eq_right (by simpa using ha)]; ring,
+      show correction (4 * -(2 * (g : ℤ))) = 1 by
+        unfold correction; split_ifs <;> first | rfl | omega]
+    simp
 
 end MetaMathlibExt

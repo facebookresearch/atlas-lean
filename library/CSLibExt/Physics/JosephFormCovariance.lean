@@ -139,7 +139,7 @@ private theorem quadratic_derivative {n p : Type*} [Finite n] [Fintype p]
   exact Finset.sum_eq_zero fun b _ => rfl
 
 /-- For finite-dimensional real state and measurement spaces, let the prior error
-`x - xPrior` and measurement noise `v` have square-integrable coordinates, zero means,
+`x - xPrior` and measurement noise `v` have square-integrable coordinates,
 zero cross-covariances, and positive semidefinite covariance matrices `P` and `R`.
 For the observation `z = H x + v` and every gain `K`, the linear update
 `xPosterior = xPrior + K (z - H xPrior)` has error `(I - K H) (x - xPrior) - K v`.
@@ -156,7 +156,8 @@ Source: T. D. Barfoot, *State Estimation for Robotics*, Cambridge University Pre
 https://doi.org/10.1017/9781316671528. The source gives the Joseph covariance in the
 linear-Gaussian model and optimizes half its trace; it does not prove the
 matrix-valued first-variation statement here. This target assumes only the stated
-second-moment and uncorrelatedness conditions. -/
+second-moment and uncorrelatedness conditions (zero-mean assumptions are omitted here since
+covariance is translation-invariant). -/
 public theorem josephFormCovariance
     {Ω n p : Type*} [MeasurableSpace Ω]
     [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
@@ -165,8 +166,6 @@ public theorem josephFormCovariance
     (P : Matrix n n ℝ) (R : Matrix p p ℝ) (H : Matrix p n ℝ)
     (hPrior₂ : ∀ i, MemLp (fun ω => (x ω - xPrior ω) i) 2 μ)
     (hNoise₂ : ∀ j, MemLp (fun ω => v ω j) 2 μ)
-    (hPriorMean : ∀ i, (∫ ω, (x ω - xPrior ω) i ∂μ) = 0)
-    (hNoiseMean : ∀ j, (∫ ω, v ω j ∂μ) = 0)
     (hPriorCov : ∀ i j,
       cov[fun ω => (x ω - xPrior ω) i, fun ω => (x ω - xPrior ω) j; μ] = P i j)
     (hNoiseCov : ∀ i j, cov[fun ω => v ω i, fun ω => v ω j; μ] = R i j)
@@ -194,8 +193,6 @@ public theorem josephFormCovariance
       J Kstar = (update H R 0 b).cov)
     := by
   classical
-  have _ := hPriorMean
-  have _ := hNoiseMean
   dsimp only
   constructor
   · intro K

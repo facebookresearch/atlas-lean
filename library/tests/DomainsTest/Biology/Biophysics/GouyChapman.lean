@@ -11,7 +11,7 @@ import Domains.Biology.Biophysics.GouyChapman
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
-# Checks for the negative-charge Gouy–Chapman branch
+# Checks for the Gouy–Chapman profile and negative-charge branch
 
 With `e = ε = k_B = T = 1`, `C₀ = 1/2`, and `σ = -3/2`, the reduced charge is `-3/2` and the
 charge ratio is `-4/3`. The two radicals in the branch formulas are rational in this example,
@@ -19,6 +19,19 @@ so the printed and corrected formulas can be compared by exact arithmetic.
 -/
 
 open Set WantedExt.Biology.Biophysics.GouyChapmanWanted
+
+/-- Even at `e = 0`, the parameter computed from zero charge gives the zero function. -/
+example (ε kB T C₀ : ℝ) :
+    let h := reducedCharge 0 ε kB T C₀ 0
+    gcProfile (h / (2 + Real.sqrt (4 + h ^ 2))) = 0 := by
+  obtain ⟨_, hg, hΦ⟩ := profile_eq_zero_of_uncharged 0 ε kB T C₀
+  dsimp only
+  rw [hg]
+  exact funext hΦ
+
+/-- At the surface with `g = 1/2`, the logarithm has argument `3`. -/
+example : gcProfile (1 / 2) 0 = 2 * Real.log 3 := by
+  norm_num [gcProfile]
 
 local notation "h₀" => reducedCharge 1 1 1 1 (1 / 2) (-3 / 2)
 local notation "a₀" => chargeRatio 1 1 1 1 (1 / 2) (-3 / 2)

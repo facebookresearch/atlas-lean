@@ -140,9 +140,6 @@ noncomputable def isingProb (β h : ℝ) (s : ConfigSpace V) : ℝ :=
 lemma isingProb_nonneg (β h : ℝ) (s : ConfigSpace V) : 0 ≤ isingProb G β h s :=
   div_nonneg (isingWeight_nonneg G β h s) (isingZ_pos G β h).le
 
-lemma isingProb_pos (β h : ℝ) (s : ConfigSpace V) : 0 < isingProb G β h s :=
-  div_pos (Real.exp_pos _) (isingZ_pos G β h)
-
 /-- The Gibbs probabilities sum to one. -/
 lemma isingProb_sum_eq_one (β h : ℝ) : ∑ s : ConfigSpace V, isingProb G β h s = 1 := by
   unfold isingProb

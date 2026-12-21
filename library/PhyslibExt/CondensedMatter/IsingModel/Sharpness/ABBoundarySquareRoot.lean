@@ -468,8 +468,7 @@ lemma abbs_perco_meanfield_sqrt {d : Nat} (hd : 0 < d)
   · intro h hh
     exact (abbs_field_regularity beta h hbeta.le hh).2
   · intro h
-    exact abigMag_nonneg (hypercubicLattice d) (abblLatticeCoupling d)
-      (0 : Site d) beta h
+    exact MeasureTheory.measureReal_nonneg
   · intro h hh
     simpa [K, m, mul_assoc] using
       abbs_infinite_field_meanfield beta h hbeta.le hh hcrit
