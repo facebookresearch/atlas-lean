@@ -29,6 +29,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=100), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.7, Problem 2, printed p. 90, for the beam equation $u_{tt}+Ku_{xxxx}=0$ on the half-line, the energy $E$ and the three boundary pairs. That exercise asks for conservation under each of the three pairs.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=100), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.7, Problem 2, printed p. 90, for the beam equation $u_{tt}+Ku_{xxxx}=0$ on the half-line, the energy $E$ and the three boundary pairs. Problem 2 gives the clamped conservation law as a proof exercise. It asks for conservation also under the other two boundary pairs, for which the finite-energy solutions on this page give counterexamples. Example 14.1.3, (14.1.16)–(14.1.17), printed p. 396, gives the local biharmonic wave energy law; in one spatial dimension, after rescaling time, it supplies the pointwise law integrated here.
 
-The main result is derived here.
+The integrated half-line identity under the stated smoothness and decay assumptions, and the two finite-energy counterexamples for the unclamped pairs, are derived here.
