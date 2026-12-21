@@ -1,10 +1,10 @@
 # A real integrable line potential with negative integral has a bound state
 
-Let $V\in L^1(\mathbb R;\mathbb R)$ and let $H$ on $L^2(\mathbb R)$ be the self-adjoint operator of the lower-bounded form
+Let $V\in L^1(\mathbb R;\mathbb R)$ and let $H$ on the complex space $L^2(\mathbb R;\mathbb C)$ be the self-adjoint operator of the lower-bounded form
 
 $$h[u]=\int_{\mathbb R}|u'|^2\,dx+\int_{\mathbb R}V|u|^2\,dx,\qquad u\in H^1(\mathbb R).$$
 
-If $\int_{\mathbb R}V(x)\,dx<0$, then $H$ has a negative eigenvalue below its essential spectrum. The potential need not have one sign.
+If $\int_{\mathbb R}V(x)\,dx<0$, then $H$ has a negative eigenvalue below its essential spectrum. Here an eigenvalue is a number $E$ with $Hu=Eu$ for some nonzero $u$ in the operator domain. The essential spectrum is the spectrum after removing the isolated eigenvalues of finite multiplicity. The potential need not have one sign.
 
 ## Depends on
 
@@ -13,6 +13,7 @@ If $\int_{\mathbb R}V(x)\,dx<0$, then $H$ has a negative eigenvalue below its es
 
 ## Proof depends on
 
+- [Spectral resolution of a self-adjoint operator](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): existence of the projection-valued measure of $H$.
 - [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): the interval primitive description of $H^1$ gives locally absolutely continuous representatives. Integrate $(|u|^2)^\prime=2\operatorname{Re}(\bar u u^\prime)$ from a sequence tending to $-\infty$ on which $u$ tends to zero (available since $u\in L^2$). Thus $\|u\|_\infty^2\le2\|u\|_2\|u^\prime\|_2$. In particular $|\int V|u|^2|\le\tfrac12\|u^\prime\|_2^2+2\|V\|_1^2\|u\|_2^2$; the shifted form norm is equivalent to the complete $H^1$ norm.
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): choose a real smooth compactly supported $\phi$ equal to one near zero and set $u_R(x)=\phi(x/R)$. The kinetic term is $R^{-1}\|\phi^\prime\|_2^2$, and the potential term tends to $\int V$ by domination by $\|\phi\|_\infty^2|V|$. Thus some nonzero trial vector has strictly negative energy.
 - [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): if every projection $P(({-\infty},-\delta])$ for $\delta>0$ were zero, the form would be nonnegative by spectral integration. Fix one such nonzero projection. Since the operator is bounded below, its range has bounded spectral support and lies in the operator domain; every unit vector $v$ in it satisfies $h[v]\le-\delta$. The form estimate above gives uniform bounds there for $\|v^\prime\|_2$ and $\|v\|_\infty$.
