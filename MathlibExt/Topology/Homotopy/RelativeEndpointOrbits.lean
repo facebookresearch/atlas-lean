@@ -26,7 +26,7 @@ with no connectedness or normality assumptions.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §4.1, Exercise 8, p. 358; see also Theorem 4.3, p. 344. -/
+edition, §4.1, Exercise 8, p. 358; see also Theorem 4.3, p. 344 (not read; unverified). -/
 public theorem low_exact : range (fun g : G ↦ fromPath s x g.toPath) =
       (boundary s x) ⁻¹' {ZerothHomotopy.mk x} ∧
     range (boundary s x) = (TopCat.zerothHomotopyMap (TopCat.ofHom
@@ -54,7 +54,7 @@ space. The bijection reads the component of the disk's moving endpoint.
 
 Source: Derived here for the exactness posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §4.1, Exercise 8, p. 358. -/
+edition, §4.1, Exercise 8, p. 358 (not read; unverified). -/
 public def orbitComponents : MulAction.orbitRel.Quotient G (DiskClass s x) ≃
     {b : ZerothHomotopy A // TopCat.zerothHomotopyMap (TopCat.ofHom
       (ContinuousMap.subtypeVal A)) b =
@@ -84,7 +84,8 @@ a quotient group.
 
 Source: Derived here using the orbit description for the exactness posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §4.1, Exercise 8, p. 358; compare Exercise 5 for the marked fiber. -/
+author's online edition, §4.1, Exercise 8, p. 358; compare Exercise 5 for the marked
+fiber (not read; unverified). -/
 public theorem fiber_cosets :
     let H := ((FundamentalGroup.fundamentalGroupMulEquivOfPath p).toMonoidHom.comp
       (FundamentalGroup.map (ContinuousMap.subtypeVal A) a)).range
