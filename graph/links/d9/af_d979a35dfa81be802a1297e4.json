@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/grading/graded-mul.md"}], "id": "af_d979a35dfa81be802a1297e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.gradedMul"}}]}

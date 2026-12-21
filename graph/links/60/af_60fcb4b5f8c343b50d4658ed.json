@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/arrow-pushout/is-pushout.md"}], "id": "af_60fcb4b5f8c343b50d4658ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.ArrowPushoutPresentation.isPushout"}}]}

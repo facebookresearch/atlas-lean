@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/eq-occurrences-iff.md"}], "id": "af_d64457d5324564f4ba8cdf1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.eq_occurrences_iff"}}]}

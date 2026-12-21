@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/unsteady-aerodynamics-and-flutter/typical-section-static-divergence-and-circulator/coupling-nonpos.md"}], "id": "af_e3c64c51e0a5ab9b743745ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.AeroelasticModels.coupling_nonpos"}}]}

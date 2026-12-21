@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/latent-homophily-and-contagion-with-an-observed/homophily-outcome.md"}], "id": "af_dfbf57c9ee8dc14062dc1222", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.homophilyOutcome"}}]}

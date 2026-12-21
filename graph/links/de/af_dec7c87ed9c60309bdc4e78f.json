@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/composition-of-induction-functors/composition-equiv.md"}], "id": "af_dec7c87ed9c60309bdc4e78f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.compositionEquiv"}}]}

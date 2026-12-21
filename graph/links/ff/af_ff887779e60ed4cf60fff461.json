@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/one-time-pad-over-a-finite-group/group-otp-ciphertext-dist-eq-uniform.md"}], "id": "af_ff887779e60ed4cf60fff461", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PerfectSecrecy.groupOTP_ciphertextDist_eq_uniform"}}]}

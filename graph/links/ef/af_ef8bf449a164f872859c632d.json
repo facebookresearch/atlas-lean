@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/cobb-douglas-demand/is-marshallian-demand-cobb-douglas.md"}], "id": "af_ef8bf449a164f872859c632d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.isMarshallianDemand_cobbDouglas"}}]}

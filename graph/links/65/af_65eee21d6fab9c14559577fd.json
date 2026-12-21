@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/shortest-vector-problem-in-the-max-norm/entry.md"}], "id": "af_65eee21d6fab9c14559577fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ShortestVectorMaxNorm.entry"}}]}

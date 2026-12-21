@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/bgw-secret-sharing-and-protocol-correctness/input-polys.md"}], "id": "af_7b5f2f65dc88e7606c355d58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Crypto.Protocols.BGW.inputPolys"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-inverse/inverse-eigenvalues.md"}], "id": "af_20c46fe72732c72e92a87541", "object": [{"location": {"declaration": "Matrix.hasEigenvector_toLin'_inv_iff"}}]}
