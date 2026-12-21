@@ -34,7 +34,7 @@ Thus $\|\pi^{(n)}\|_2^2 \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$, provin
 ## Proof depends on
 
 - [DeGroot opinions converge to consensus](de-groot/tendsto-degroot-opinion-consensus.md)
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/bounded-strips-planning/well-formed.md"}], "id": "af_81fca9b9a6dd0803b003e651", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BoundedStripsPlanning.WellFormed"}}]}

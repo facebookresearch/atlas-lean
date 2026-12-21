@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum-eq-s-inf-span.md"}], "id": "af_ca8c1f16ba1b3f201ad3e6b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZLattice.lastMinimum_eq_sInf_span"}}]}

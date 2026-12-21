@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/filters/filters-at-infinity-and-ordered-limits/stable-tail-extrema/tail-s-sup-and-limsup-eq-of-not-mem.md"}], "id": "af_31a7e246938f9a595cc8b2b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Filter.tail_sSup_and_limsup_eq_of_notMem"}}]}

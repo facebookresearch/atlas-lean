@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/one-vector/state-gnsrepresentation-vector.md"}], "id": "af_18b67c3ddf746ea5f7013561", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.stateGNSRepresentation_vector"}}]}

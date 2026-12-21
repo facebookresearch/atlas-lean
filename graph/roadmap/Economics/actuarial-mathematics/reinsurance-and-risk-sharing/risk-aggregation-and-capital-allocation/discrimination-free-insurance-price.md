@@ -8,7 +8,7 @@ where $P^*(d)$ is a distribution on the range of $D$, for example the portfolio 
 
 ## Depends on
 
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): best-estimate and unawareness prices are conditional expectations.
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): best-estimate and unawareness prices are conditional expectations.
 
 ## Proof depends on
 

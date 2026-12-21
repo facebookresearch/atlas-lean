@@ -9,7 +9,8 @@ Pair each voter $v_t$ with a voter whose plurality point she removes: when $v_t$
 ## Depends on
 
 - [Domination graph of a candidate](domination-graph-of-a-candidate.md)
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Preference profile (Arrow's theorem)](../../arrow-s-impossibility-theorem/profile.md)
+- [Metric distortion of a deterministic voting rule](metric-election-and-distortion.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/relative-annihilator/mem-annihilator-modulo-iff-sides.md"}], "id": "af_cc775f10527c131e0e552844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.mem_annihilatorModulo_iff_sides"}}]}

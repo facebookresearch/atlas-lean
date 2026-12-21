@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/wiman-valiron-theory/max-term.md"}], "id": "af_28de05c4aebd12c96efa8e6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MaximumTermRatioLimitErdosProblem227Wanted.maxTerm"}}]}

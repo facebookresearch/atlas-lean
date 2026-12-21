@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/tangent-spaces-and-point-derivations/equiv-tangent-space-symm-apply-apply.md"}], "id": "af_4ee6c017d35bdd3a08de557c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointDerivation.equivTangentSpace_symm_apply_apply"}}]}

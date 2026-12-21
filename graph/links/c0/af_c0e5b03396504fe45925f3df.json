@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/np-hardness-of-binary-index-sat/cook-levin-sat-np-complete-of-is-poly-ti.md"}], "id": "af_c0e5b03396504fe45925f3df", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Hardness.cook_levin_SAT_np_complete_of_isPolyTime"}}]}

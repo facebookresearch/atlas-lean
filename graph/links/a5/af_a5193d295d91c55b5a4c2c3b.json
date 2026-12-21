@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/feedback-amplifier-with-finite-gain/open-loop-gain.md"}], "id": "af_a5193d295d91c55b5a4c2c3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.LoadedOnePoleAmplifier.openLoopGain"}}]}
