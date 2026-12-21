@@ -153,8 +153,7 @@ $p$.
 
 Source: posed as an exercise in Brian Conrad, Stanford Math 248B, Homework 6, Exercise 1(i),
 p. 1, <https://math.stanford.edu/~conrad/248BPage/homework/hmwk6.pdf#page=1>. The disjoint
-fiber enumeration is derived from the period normal form. The single-kernel description and the
-prime-to-level case are taken as known. -/
+fiber enumeration is derived from the period normal form. -/
 public theorem mixed_level_prime_kernel_fiber (N p : ℕ) [hp : Fact p.Prime] (hn : 0 < N)
     (div : p ∣ N) (τ : ℂ) (ht : 0 < τ.im) :
     let Q := QuotientAddGroup.mk' (conradMixedPeriods τ)
