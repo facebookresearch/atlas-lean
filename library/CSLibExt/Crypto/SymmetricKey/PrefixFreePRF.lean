@@ -8,10 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.SymmetricKey.PRF
 public import MathlibExt.InformationTheory.PrefixFree
 public import Mathlib.Data.Set.Finite.List
+
+/-!
+# Extendable prefix-free pseudorandom functions
+
+This module defines prefix-free PRF security on bounded block sequences and the predicate
+requiring both this security and extendability.
+
+## Implementation note
+
+The declarations retain their names from the wanted module so their graph pages stay linked.
+-/
 
 @[expose] public section
 
@@ -80,14 +90,15 @@ Construction and its Concrete Security*, FOCS 1996, Sections 3–4; M. Bellare, 
 P. Rogaway, *The Security of the Cipher Block Chaining Message Authentication Code*, JCSS
 61(3), 2000; D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6,
 2023, Definition 6.4 (extendability). -/
-def_wanted extendablePrefixFreePRF {K X Y S : ℕ → Type*} (ℓ : ℕ → ℕ)
+def extendablePrefixFreePRF {K X Y S : ℕ → Type*} (ℓ : ℕ → ℕ)
     [∀ n, Fintype (K n)] [∀ n, Nonempty (K n)]
     [∀ n, Fintype (X n)] [∀ n, DecidableEq (X n)]
     [∀ n, Fintype (Y n)] [∀ n, Nonempty (Y n)]
     [∀ n, Fintype (S n)] [∀ n, Nonempty (S n)]
     (Efficient : ((n : ℕ) → S n → OracleComp (BoundedInput (X n) (ℓ n)) (Y n) Bool) → Prop) :
     {P : ((n : ℕ) → K n → BoundedInput (X n) (ℓ n) → Y n) → Prop //
-      ∀ F, P F ↔ PrefixFreePRFSecure F Efficient ∧ ∀ n, Extendable (F n)}
+      ∀ F, P F ↔ PrefixFreePRFSecure F Efficient ∧ ∀ n, Extendable (F n)} :=
+  ⟨fun F => PrefixFreePRFSecure F Efficient ∧ ∀ n, Extendable (F n), fun _ => Iff.rfl⟩
 
 end Cslib.Crypto.PRF
 
