@@ -159,8 +159,10 @@ labels out of $q$ are successes. Count the successful positions of the word $w$;
 label used in two coordinates is counted independently at each coordinate.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§8.1, Definition 8.3, p. 288, defines tails using independent Bernoulli variables with gridded
-means. This finite count of successful coordinates is defined here. -/
+§8.1, third bullet after Theorem 8.4, pp. 289–290, views a Bernoulli variable of mean $m_i/q$ as
+the indicator that a uniformly random word $R:[D]\to[q]$ has $R(i)\in\{1,\ldots,m_i\}$, and
+counts such coordinates; Definition 8.3, p. 288, defines tails using independent Bernoulli
+variables with gridded means. Here labels start at $0$. -/
 def successes {t q : ℕ} (a : Fin t → Fin (q + 1)) (w : Fin t → Fin q) :=
   (univ.filter fun i ↦ (w i).val < (a i).val).card
 
