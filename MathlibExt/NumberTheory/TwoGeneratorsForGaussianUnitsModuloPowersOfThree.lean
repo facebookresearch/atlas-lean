@@ -182,9 +182,11 @@ private lemma classNonzero {n : ℕ} {z : G} (H : IsUnit (f n z)) : f 0 z≠0 :=
   let _ : Nontrivial (G ⧸ I 0) := Ideal.Quotient.nontrivial_iff.mpr proper
   exact (H.map (Ideal.Quotient.factor l)).ne_zero
 
-/-- **The Gaussian units $1+i$ and $1+3i$ generate every unit modulo a power of three.**
-At modulus $3^{k+1}$ the generators $1+i$ and $1+3i$ have respective orders $8·3^k$ and $3^k$.
-Their powers give unique coordinates, and only the first level is cyclic.
+/-- **The classes of $1+i$ and $1+3i$ generate the units of $\mathbb Z[i]/(3^{k+1})$.**
+For $k\in\mathbb N$, the classes $a$ of $1+i$ and $b$ of $1+3i$ are units of
+$\mathbb Z[i]/(3^{k+1})$ with respective orders $8·3^k$ and $3^k$. Each unit is uniquely $a^r b^s$
+with $0\le r<8·3^k$ and $0\le s<3^k$, the unit group has $8·3^k·3^k$ elements, and it is cyclic
+exactly when $k=0$.
 
 Source: K. Conrad, [*The Gaussian integers*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf),
 Examples 7.11 and 7.13, pp. 20–21, for the order eight at the first level.
