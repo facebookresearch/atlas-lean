@@ -756,10 +756,10 @@ conjugate reductions with equal local polynomials have isomorphic rational point
 just one prime in this range.
 
 Source: Dinakar Ramakrishnan, [Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=2),
-course description (2001), §2, p. 2, explicit curve over $\mathbf Q(\sqrt{-3})$. The equation
-is from the course, where it is attributed to Taylor ([Ta1] in the notes, Invent. Math. 116
-(1994), 619–643) (not read; unverified); the finite conjugate-reduction and group-type
-comparison is derived here.
+course and project description for the Arizona Winter School 2001, §2, p. 2, explicit curve
+over $\mathbf Q(\sqrt{-3})$. The equation is from the course, where it is attributed to Taylor
+([Ta1] in the notes, Invent. Math. 116 (1994), 619–643) (not read; unverified); the finite
+conjugate-reduction and group-type comparison is derived here.
 -/
 public theorem
   point_groups_of_trace_matched_conjugate_reductions_over_the_eisenstein_integers (p : ℕ)
