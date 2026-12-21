@@ -22,8 +22,8 @@ namespace MetaMathlibExt
 
 open Matrix
 
-set_option linter.unusedVariables false in
-/-- **Block decomposition of a poset matrix.** Let $m, k \ge 1$ and let $M$ be a poset matrix of
+/-- **Block decomposition of a poset matrix.** Let $m, k \in \mathbb{N}$ and let $M$ be a poset
+matrix of
 order $m + k$, a Boolean matrix with rows and columns indexed by $0, \dots, m + k - 1$. Then
 $M_{ij}$ is false for all $i < m \le j$ if and only if there are poset matrices $A$ of order $m$
 and $B$ of order $k$ such that $M$ is their direct sum: $M_{ij} = A_{ij}$ for $i, j < m$,
@@ -38,8 +38,8 @@ iterating it.
 Source: Salah Uddin Mohammad, Md. Shah Noor, and Md. Rashed Talukder, *Recognition and
 Enumeration of the Quasi-Full Rooted Trees*, Journal of Integer Sequences 28 (2025),
 Article 25.6.3, Theorem 3 (`jis-2025-25.6.3-thm-3`). -/
-public theorem isPosetMatrix_block_iff_directSum_ordinalSum (m k : ℕ) (hm : 1 ≤ m)
-    (hk : 1 ≤ k) (M : Matrix (Fin (m + k)) (Fin (m + k)) Bool) (hM : IsPosetMatrix (m + k) M) :
+public theorem isPosetMatrix_block_iff_directSum_ordinalSum (m k : ℕ)
+    (M : Matrix (Fin (m + k)) (Fin (m + k)) Bool) (hM : IsPosetMatrix (m + k) M) :
     ((∀ i j : Fin (m + k), (i : ℕ) < m → m ≤ (j : ℕ) → M i j = false) ↔
       ∃ A : Matrix (Fin m) (Fin m) Bool, ∃ B : Matrix (Fin k) (Fin k) Bool,
         IsPosetMatrix m A ∧ IsPosetMatrix k B ∧
