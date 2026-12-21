@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionarily-stable-strategies-in-asymmetric-g/is-role-ess-iff-is-strict-nash.md"}], "id": "af_30101438352bcb9f7b2338b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.AsymmetricESS.isRoleESS_iff_isStrictNash"}}]}

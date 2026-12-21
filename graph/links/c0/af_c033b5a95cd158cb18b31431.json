@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/concrete-regular-laws/unit-law.md"}], "id": "af_c033b5a95cd158cb18b31431", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.unitLaw"}}]}

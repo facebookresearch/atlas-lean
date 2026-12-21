@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/argmax-rule.md"}], "id": "af_d8d2406baab1c142dc8ac2e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange.CommonSeed.argmaxRule"}}]}

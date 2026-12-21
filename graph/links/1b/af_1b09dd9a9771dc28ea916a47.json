@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/test-function-pullbacks/affine-homeomorph-symm-apply.md"}], "id": "af_1b09dd9a9771dc28ea916a47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TestFunction.affineHomeomorph_symm_apply"}}]}

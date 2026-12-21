@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/left-quotient-accepts-from.md"}], "id": "af_e0a9109a5b0548d0a09683c3", "object": [{"location": {"declaration": "Cslib.Language.leftQuotient_acceptsFrom"}}]}

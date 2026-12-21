@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/to-multilinear-degree-le.md"}], "id": "af_09fa17878bc9e43895210cbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Nullstellensatz.Refutation.toMultilinear_degree_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/is-compact-set-of-is-correlated-eq.md"}], "id": "af_d7a3880d287081c756bff6dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.isCompact_setOf_isCorrelatedEq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/powersort-policy-and-cost-bridge/replay-boundary-power-valid-input.md"}], "id": "af_237f3293a9ce7f0257c3e712", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.replayBoundaryPower_valid_input"}}]}

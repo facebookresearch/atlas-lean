@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/free/free-evaluation-adjunction-2.md"}], "id": "af_d64d1afb38ef31663b40a83c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.freeEvaluationAdjunction"}}]}

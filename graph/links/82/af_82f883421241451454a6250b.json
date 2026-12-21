@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/generalized-stirling-numbers/stirling-matrices/u-entry-zero-right.md"}], "id": "af_82f883421241451454a6250b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.StirlingMatrixWanted.uEntry_zero_right"}}]}

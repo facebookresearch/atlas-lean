@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/refinement/observed-inclusion.md"}], "id": "af_cdfc947883b08f34904d2011", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.RefinementMapping.observed_inclusion"}}]}

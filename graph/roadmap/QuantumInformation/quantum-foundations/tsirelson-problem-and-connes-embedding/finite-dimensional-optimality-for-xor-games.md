@@ -21,7 +21,7 @@ The bias of an XOR game strategy depends only on the correlation matrix $\langle
 
 ## Proof depends on
 
-- [XOR games and Tsirelson's vector characterization](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/xor-games-and-tsirelsons-theorem.md)
+- [XOR games and Tsirelson's vector characterization](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/xor-games-and-tsirelsons-theorem.md)
 
 ## Sources
 

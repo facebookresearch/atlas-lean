@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/multiplicity-and-ramification-of-holomorphic-map/multiplicity-at.md"}], "id": "af_6a1aab204c778bfa12bf8155", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RiemannSurface.multiplicityAt"}}]}

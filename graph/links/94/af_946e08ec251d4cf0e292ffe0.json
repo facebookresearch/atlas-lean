@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/parity-compression/parity-row-insert-linear-padding.md"}], "id": "af_946e08ec251d4cf0e292ffe0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.parityRowInsertLinear_padding"}}]}

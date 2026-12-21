@@ -27,8 +27,8 @@ The source notes that its results other than those on limit languages extend eas
 
 ## Proof depends on
 
-- [Emptiness is undecidable](../../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-decidable-empty.md)
-- [The halting problem for single-tape Turing machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Emptiness is undecidable](../../../computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/not-tm2-decidable-empty.md)
+- [The halting problem for single-tape Turing machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 

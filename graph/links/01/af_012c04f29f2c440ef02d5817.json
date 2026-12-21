@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/covariance-pseudobulk.md"}], "id": "af_012c04f29f2c440ef02d5817", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.Pseudobulk.covariance_pseudobulk"}}]}

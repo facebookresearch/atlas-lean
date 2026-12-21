@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/exists-chain-of-p-delta.md"}], "id": "af_695f36e6d9e9443b9ec5c3f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.exists_chain_of_P_delta"}}]}

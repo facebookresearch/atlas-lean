@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/cpa-advantage-replay-attack.md"}], "id": "af_38ce3bb4dc70bdce51a2173b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.cpaAdvantage_replayAttack"}}]}

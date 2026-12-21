@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/mem-product-bhrejections.md"}], "id": "af_24a4361c7fb86e1f221c975b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.mem_productBHRejections"}}]}

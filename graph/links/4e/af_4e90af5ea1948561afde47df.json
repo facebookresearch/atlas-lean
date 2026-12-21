@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/gcd-n-eq-of-shared-prime-poly-time.md"}], "id": "af_4e90af5ea1948561afde47df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Key.gcd_n_eq_of_shared_prime_polyTime"}}]}

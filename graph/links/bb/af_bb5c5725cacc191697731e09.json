@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-words-and-normal-forms/free-groupoid-original-word-labels/labelled-quiver.md"}], "id": "af_bb5c5725cacc191697731e09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.labelledQuiver"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sos-and-lovasz-schrijver-proof-systems/monomial-size-succ.md"}], "id": "af_fed5a245168bcc0d3de4e2d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SoS.monomialSize_succ"}}]}

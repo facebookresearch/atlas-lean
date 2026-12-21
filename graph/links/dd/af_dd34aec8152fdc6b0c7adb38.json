@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/computable-activation.md"}], "id": "af_dd34aec8152fdc6b0c7adb38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AggregateCombineGNN.ComputableActivation"}}]}

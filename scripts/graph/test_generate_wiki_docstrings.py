@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
 import unittest.mock
+from pathlib import Path
 
+from scripts.graph import fragments
 from scripts.graph import generate_wiki as wiki
 
 
@@ -394,6 +397,75 @@ class NameTitle(unittest.TestCase):
                 self.assertEqual(wiki.name_title(name), wiki.humanize(name))
 
 
+# A title whose formula holds a LaTeX environment, as on NumberTheory/modular-forms-q-series/hecke-operators.
+HECKE = r"Agreement of $[\Gamma_0(N) \begin{pmatrix}1 & 0\\ 0 & p\end{pmatrix} \Gamma_0(N)]_k$"
+
+
+class TitleBrackets(unittest.TestCase):
+    """A title's square brackets show as written, in its page's heading and in a link to the page, and open no link."""
+
+    def test_a_heading_keeps_its_brackets_unless_they_could_open_a_link(self) -> None:
+        from autoform_cli.markdown import page_title
+        from autoform_cli.ui.publishable import publishable_article
+
+        cases = {  # title: (heading, what the site shows)
+            "Regret for costs in [a, b]": ("Regret for costs in [a, b]", "Regret for costs in [a, b]"),
+            "Lengths lie in $[0, 1]$": ("Lengths lie in $[0, 1]$", r"Lengths lie in \([0, 1]\)"),
+            "The half-open $[0, n)$ and [0, 1)": ("The half-open $[0, n)$ and [0, 1)",
+                                                  r"The half-open \([0, n)\) and [0, 1)"),
+            "Regret on `[a, b]`": ("Regret on `[a, b]`", "Regret on [a, b]"),
+            "The word `R[w]` is reduced": ("The word `R[w]` is reduced", "The word R[w] is reduced"),
+            # A link the site follows stays one; the brackets beside it show as written.
+            "Bound on [0, 1] ([Hoeffding](https://example.org/h))": (
+                "Bound on [0, 1] ([Hoeffding](https://example.org/h))", "Bound on [0, 1] (Hoeffding)"),
+            # Brackets that could open a link, an image, a footnote or a wikilink are escaped, in prose only.
+            "See [a](b) on $[0, 1]$": (r"See \[a\](b) on $[0, 1]$", r"See [a](b) on \([0, 1]\)"),
+            "The [[7, 1, 3]] code": (r"The \[\[7, 1, 3\]\] code", "The [[7, 1, 3]] code"),
+            "Image ![x](y.png)": (r"Image !\[x\](y.png)", "Image ![x](y.png)"),
+            "Note[^1] on [a, b]": (r"Note\[^1\] on \[a, b\]", "Note[^1] on [a, b]"),
+            # A formula is read whole, a LaTeX environment in it included: the site reads no display math in a heading.
+            HECKE: (HECKE, r"Agreement of \(" + HECKE[14:-1] + r"\)"),
+        }
+        for title, (heading, shown) in cases.items():
+            with self.subTest(title=title):
+                self.assertEqual(wiki.title_heading(title), heading)
+                page = f"# {heading}\n\nA statement.\n"
+                self.assertEqual(page_title(page), shown)
+                self.assertEqual(publishable_article(page)[1], ())
+        # A page that defines a link reference could make a bracketed run of its heading a link, its brackets gone.
+        body = "\n\nA statement.\n\n[1]: https://example.org/one\n"
+        self.assertEqual(page_title("# Bound [1]" + body), "Bound 1")
+        self.assertEqual(wiki.title_heading("Bound [1]", body), r"Bound \[1\]")
+        self.assertEqual(page_title("# " + wiki.title_heading("Bound [1]", body) + body), "Bound [1]")
+
+    def test_a_label_escapes_the_brackets_of_its_prose_only(self) -> None:
+        from autoform_cli.markdown import render_tree
+
+        cases = {  # title: (label, what the link shows)
+            "Regret for costs in [a, b]": (r"Regret for costs in \[a, b\]", "Regret for costs in [a, b]"),
+            "The interval [0, 1) is half-open": (r"The interval \[0, 1) is half-open",
+                                                 "The interval [0, 1) is half-open"),
+            # Code and math as written: a backslash would show in code and change the formula.
+            "Regret on `[a, b]`": ("Regret on `[a, b]`", "Regret on [a, b]"),
+            "The word `R[w]` is reduced": ("The word `R[w]` is reduced", "The word R[w] is reduced"),
+            "Comparators inside $[0, n)$": ("Comparators inside $[0, n)$", r"Comparators inside \([0, n)\)"),
+            "On $(0,1]$": ("On $(0,1]$", r"On \((0,1]\)"),
+            HECKE: (HECKE, r"Agreement of \(" + HECKE[14:-1] + r"\)"),
+            # A heading's escapes are not escaped again; a link in the title shows as written.
+            r"The \[\[7, 1, 3\]\] code": (r"The \[\[7, 1, 3\]\] code", "The [[7, 1, 3]] code"),
+            "Bound ([Hoeffding](https://example.org/h))": (r"Bound (\[Hoeffding\](https://example.org/h))",
+                                                           "Bound ([Hoeffding](https://example.org/h))"),
+        }
+        for title, (label, shown) in cases.items():
+            with self.subTest(title=title):
+                self.assertEqual(wiki.link_text(title), label)
+                tree = render_tree(f"- [{label}](page.md)\n")
+                links = list(tree.iter("a"))
+                self.assertEqual([link.get("href") for link in links], ["page.md"])
+                self.assertEqual("".join(links[0].itertext()), shown)
+                self.assertEqual("".join(next(tree.iter("li")).itertext()), shown)
+
+
 class LabelRest(unittest.TestCase):
     """A bold run a docstring opens with is a label of its own when it ends with a stop or with its line."""
 
@@ -447,6 +519,74 @@ class Citations(unittest.TestCase):
         page = self._page(["[O. Gorodetsky, *Rigidity of averages*](https://arxiv.org/abs/2608.05191)."])
         self.assertIn("origin: cited\n", page)
 
+    def test_a_bibliography_citation_keeps_the_locator_and_links_the_cited_edition(self) -> None:
+        doc = ("A result.\n\n"
+               "Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a survey*\n"
+               "(§1.1, (1.2), p. 3)][toth2021menon].")
+        statement, citations = wiki.split_docstring(doc)
+        self.assertEqual(statement, "A result.")
+        page = self._page(citations)
+        self.assertIn("origin: cited\n", page)
+        self.assertIn("(§1.1, (1.2), p. 3)](<https://arxiv.org/pdf/2110.07271v1>)", page)
+        self.assertNotIn("[toth2021menon]", page)
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        self.assertIn('<a href="https://arxiv.org/pdf/2110.07271v1">', parser.convert(page))
+
+    def test_a_local_markdown_reference_does_not_stop_page_generation(self) -> None:
+        citation = "O. R. Pols, [*Stellar Structure and Evolution*][pols], §2.2."
+        doc = (f"A result.\n\nSource: {citation}\n\n"
+               "[pols]: https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf")
+        _, citations = wiki.split_docstring(doc)
+        self.assertEqual(citations, [citation])
+        self.assertIn(f"## Sources\n\n- {citation}\n", self._page(citations))
+
+    def test_bibliography_links_resolve_alongside_local_references(self) -> None:
+        citation = "[A local source][source]; [L. Tóth, *Menon's identity*][toth2021menon]."
+        page = self._page([citation])
+        self.assertIn("[A local source][source]", page)
+        self.assertIn("[L. Tóth, *Menon's identity*](<https://arxiv.org/pdf/2110.07271v1>)", page)
+
+    def test_the_bibliography_reads_alike_in_either_layout(self) -> None:
+        # An entry a file, graph/references/<key>.bib, or, before the cutover, docs/references.bib whole
+        # (scripts/graph/fragments.py): the same keys and URLs, which a citation links when the bibliography is the
+        # one REFERENCES names.
+        entries = {"b2020": "@article{b2020,\n  title = {B},\n  url = {https://example.org/b},\n}",
+                   "a2019": '@book{a2019,\n  url = "https://example.org/a",\n}'}
+        urls = {"a2019": "https://example.org/a", "b2020": "https://example.org/b"}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "graph" / "references"
+            for key, entry in entries.items():
+                fragments.write_reference(key, entry, root)
+            wiki.bibliography_urls.cache_clear()
+            self.assertEqual(wiki.bibliography_urls(folder), urls)
+            with unittest.mock.patch.object(wiki, "REFERENCES", folder):
+                self.assertEqual(wiki.resolve_citation("[B's paper][b2020], p. 2."),
+                                 "[B's paper](<https://example.org/b>), p. 2.")
+            for path in folder.iterdir():
+                path.unlink()
+            folder.rmdir()
+            (root / "docs").mkdir()
+            (root / "docs" / "references.bib").write_text(fragments.bibliography_text(entries))
+            wiki.bibliography_urls.cache_clear()
+            self.assertEqual(wiki.bibliography_urls(folder), urls)
+            # An entry whose key is not its file's name, or with no URL field, is refused.
+            (root / "docs" / "references.bib").unlink()
+            fragments.write_reference("c2021", "@misc{d2021,\n  url = {https://example.org/c},\n}", root)
+            for problem in ("Bibliography key c2021 needs one entry", "Bibliography key c2021 needs one URL field"):
+                with self.subTest(problem=problem):
+                    wiki.bibliography_urls.cache_clear()
+                    with self.assertRaises(ValueError) as raised:
+                        wiki.bibliography_urls(folder)
+                    self.assertIn(problem, str(raised.exception))
+                    fragments.write_reference("c2021", "@misc{c2021,\n  title = {C},\n}", root)
+        wiki.bibliography_urls.cache_clear()
+
+    def test_citation_syntax_in_code_is_left_alone(self) -> None:
+        example = "Use `[label][nonexistent2026]` in a docstring."
+        self.assertEqual(wiki.resolve_citation(example), example)
+
     def test_link_syntax_in_code_is_no_link(self) -> None:
         self.assertNotIn("origin:", self._page(["INTEGERS 25 (2025), Section 1 (definition of `S^[m](n)`)."]))
 
@@ -484,12 +624,6 @@ class BulletedSources(unittest.TestCase):
             "Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`."])
         self.assertEqual(parts.statement, "**Upper Bound holds.** For $n \\ge 1$, $H(n) = O(n^{3/2})$.")
 
-    def test_the_joined_form_is_kept_for_the_digest(self) -> None:
-        # Earlier runs joined the whole list into one citation; the docstring digest still reads that form.
-        joined = wiki.docstring_parts(BULLETED).joined_citations
-        self.assertEqual(len(joined), 1)
-        self.assertTrue(joined[0].startswith('- P. Erdős, "On combinatorial') and " - T. F. Bloom, " in joined[0])
-
     def test_the_page_lists_one_source_per_item(self) -> None:
         parts = wiki.docstring_parts(BULLETED)
         target = wiki.Target(
@@ -502,12 +636,10 @@ class BulletedSources(unittest.TestCase):
         self.assertNotIn("- - ", sources)
 
     def test_a_sources_paragraph_that_is_no_list_stays_one_citation(self) -> None:
-        for doc in ("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.",
-                    "A group.\n\nSources: see\n- Book A\n- Book B"):
+        for doc, citation in (("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.", "Book A, p. 1; Book B, p. 2."),
+                              ("A group.\n\nSources: see\n- Book A\n- Book B", "see - Book A - Book B")):
             with self.subTest(doc=doc):
-                parts = wiki.docstring_parts(doc)
-                self.assertEqual(len(parts.citations), 1)
-                self.assertEqual(parts.citations, parts.joined_citations)
+                self.assertEqual(wiki.docstring_parts(doc).citations, [citation])
 
 
 class SourceClaims(unittest.TestCase):

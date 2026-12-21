@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/regularity-of-sets-of-reals-from-determinacy/null-measurable-set-of-determined.md"}], "id": "af_c8b667c334d1d753dfbd360f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.DeterminacyWanted.nullMeasurableSet_of_determined"}}]}

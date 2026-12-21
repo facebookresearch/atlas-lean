@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/sum-of-squares-lower-bounds-and-pseudocalibration/isolated-vertices.md"}], "id": "af_ac424c513bf4e1054acee8fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.GraphMatricesNormBoundsWanted.isolatedVertices"}}]}

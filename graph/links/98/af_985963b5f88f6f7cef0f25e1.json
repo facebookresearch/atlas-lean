@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/sum-intervene-joint-mul.md"}], "id": "af_985963b5f88f6f7cef0f25e1", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.sum_intervene_joint_mul"}}]}

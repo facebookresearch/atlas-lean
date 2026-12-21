@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shock-ordering/shock-speed-between-of-concave.md"}], "id": "af_649e00fbbd35c5e3a3d6fa1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ShockOrdering.shockSpeed_between_of_concave"}}]}

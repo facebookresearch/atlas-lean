@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/multiclass-diagnostic-classification/recover.md"}], "id": "af_fb298f1192e10e99d15dbca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Diagnostics.MulticlassPrevalence.recover"}}]}

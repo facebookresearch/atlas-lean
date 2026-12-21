@@ -16,7 +16,7 @@ No commutation of the semigroup $e^{tB^{(n)}}$ with the diagonal maps $\Phi_{ij}
 
 ## Proof depends on
 
-- [Gronwall inequality (integral form)](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality (integral form)](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [Duhamel's formula (variation of constants)](../../../../Analysis/ordinary-differential-equations/duhamel-variation-of-constants.md)
 
 ## Expansion

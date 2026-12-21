@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ae-frequently-mem-of-mem.md"}], "id": "af_27d821a2422e8fe4508e7334", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.PoincareRecurrence.ae_frequently_mem_of_mem"}}]}

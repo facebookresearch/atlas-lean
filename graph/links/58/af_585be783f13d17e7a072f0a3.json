@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/the-second-wong-sequence-and-shrunk-subspaces/second-wong-seq-le-of-le.md"}], "id": "af_585be783f13d17e7a072f0a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.secondWongSeq_le_of_le"}}]}

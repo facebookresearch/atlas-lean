@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/hopfield/improving-move-of-step-ne.md"}], "id": "af_54102b7ce382ae780d340d57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hopfield.improvingMove_of_step_ne"}}]}

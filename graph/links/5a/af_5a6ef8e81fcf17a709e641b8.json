@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded-functor/bounded-map-homological-complex-obj-iff.md"}], "id": "af_5a6ef8e81fcf17a709e641b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.bounded_mapHomologicalComplex_obj_iff"}}]}

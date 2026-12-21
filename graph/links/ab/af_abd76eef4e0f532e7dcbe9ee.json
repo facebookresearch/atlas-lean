@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/products-of-factorials-and-binomial-coefficients/glaisher-kinkelin-constant-pos.md"}], "id": "af_abd76eef4e0f532e7dcbe9ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.glaisherKinkelinConstant_pos"}}]}

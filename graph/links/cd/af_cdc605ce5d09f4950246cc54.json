@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/longest-increasing-subsequence/is-lislength.md"}], "id": "af_cdc605ce5d09f4950246cc54", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.IsLISLength"}}]}

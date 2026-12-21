@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/sift-up-eq-dary-sift-up-two.md"}], "id": "af_4ea586de4192e10e7f200761", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.siftUp_eq_darySiftUp_two"}}]}

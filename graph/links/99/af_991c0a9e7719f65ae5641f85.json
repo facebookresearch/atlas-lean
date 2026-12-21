@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/terrain-guarding/terrain-guarding-feasible.md"}], "id": "af_991c0a9e7719f65ae5641f85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TerrainGuarding.TerrainGuardingFeasible"}}]}

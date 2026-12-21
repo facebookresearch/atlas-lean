@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-ratios-and-guarantees/is-min-approximation.md"}], "id": "af_1ed9b3469697aa7b6bb6e3e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.IsMinApproximation"}}]}

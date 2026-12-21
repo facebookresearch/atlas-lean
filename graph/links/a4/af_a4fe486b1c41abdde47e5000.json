@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/kantorovich-duality/kantorovich-duality-lsc.md"}], "id": "af_a4fe486b1c41abdde47e5000", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.KantorovichDualityWanted.kantorovich_duality_lsc"}}]}

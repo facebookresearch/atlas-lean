@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/reduced-carrier-colimit-support/lift-connected-under-carrier-cocone.md"}], "id": "af_0f3a2b5607bbaa2372142dd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.liftConnectedUnderCarrierCocone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/joint-replenishment/well-formed.md"}], "id": "af_721be0ce5bfcaa68e054d4ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.JointReplenishment.WellFormed"}}]}

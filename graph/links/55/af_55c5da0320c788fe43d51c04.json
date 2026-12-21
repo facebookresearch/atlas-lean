@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/urm-step-of-counter-step-jz.md"}], "id": "af_55c5da0320c788fe43d51c04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.urmStep_of_counterStep_jz"}}]}

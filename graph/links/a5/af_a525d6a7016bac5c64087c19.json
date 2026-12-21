@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-separates/obs-lattice-minus-orbit-le-barrier.md"}], "id": "af_a525d6a7016bac5c64087c19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.obs_latticeMinusOrbit_le_barrier"}}]}

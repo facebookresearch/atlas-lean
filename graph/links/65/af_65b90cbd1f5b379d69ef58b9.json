@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/formal-group/formal-group-law-comm.md"}], "id": "af_65b90cbd1f5b379d69ef58b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.formalGroupLaw_comm"}}]}

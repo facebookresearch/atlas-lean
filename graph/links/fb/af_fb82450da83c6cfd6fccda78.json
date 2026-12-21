@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/result.md"}], "id": "af_fb82450da83c6cfd6fccda78", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.Result"}}]}

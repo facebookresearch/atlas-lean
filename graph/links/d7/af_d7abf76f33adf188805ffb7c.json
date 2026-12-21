@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/ordered-split.md"}], "id": "af_d7abf76f33adf188805ffb7c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.ordered_split"}}]}
