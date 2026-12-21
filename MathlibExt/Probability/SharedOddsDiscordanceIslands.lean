@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Discordance bands under a common odds multiplier
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §3.5, Definition 3.21, p. 64. Vadhan considers marginal and joint output laws. Here two
 experiments with the same single-bit laws differ only in their reuse of a hidden source.
 -/
@@ -30,6 +31,7 @@ its logarithm. Two independent bits with the same success probability $p$ disagr
 with probability $2p(1-p)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §3.5, Definition 3.21, p. 64. Vadhan compares marginal and joint distributions. This
 parametrization describes the marginal of a bit under a common odds change. -/
 noncomputable def bit (z : ℝ) := exp z / (1+exp z)
@@ -66,6 +68,7 @@ are unchanged, yet their disagreement $2M(t)(1-M(t))$ is strictly smaller at
 every nonzero tilt than at zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §3.5, Definition 3.21, p. 64. Vadhan distinguishes marginal and joint behavior. The two coupling
 protocols and the separation of their high-disagreement regions are proved here. -/
 theorem islands (n : ℕ) :
