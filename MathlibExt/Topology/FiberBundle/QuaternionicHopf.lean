@@ -44,8 +44,8 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author's online edition, Example 4.46, p. 378, with $n=1$. -/
 abbrev Total := {a : Q × Q // N a.1 + N a.2 = 1}
 /-- **Coordinates for the base of the quaternionic Hopf bundle.** A point is a pair
-$(w,t)\in\mathbb H\times\mathbb R$ with $|w|^2=t(1-t)$. The round four-sphere has
-coordinates $(2w,2t-1)$; the poles are $(0,1)$ and $(0,0)$ in the first coordinates.
+$(w,t)\in\mathbb H\times\mathbb R$ with $|w|^2=t(1-t)$; `baseSphere` compares it with the
+round four-sphere. The poles are $(0,1)$ and $(0,0)$.
 
 Source: These coordinates are derived here for the quaternionic projective line in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -59,7 +59,7 @@ private def ofNormOne (q : Q) (h : N q = 1) : Fiber := ⟨q, mem_sphere_zero_iff
   rw [sq_norm] at h; nlinarith [norm_nonneg q])⟩
 
 /-- **The quaternionic Hopf projection.** A unit quaternion pair $(x,y)$ maps to
-$(w,t)=(x\bar y,|x|^2)$, or $(2x\bar y,|x|^2-|y|^2)$ on the round sphere. The order
+$(w,t)=(x\bar y,|x|^2)$. The order
 of multiplication is for quaternionic lines with scalars acting on the right.
 
 Source: This polynomial form is derived here for A. Hatcher,
@@ -107,10 +107,8 @@ private lemma recover (v a : Total) (h : projection v = projection a) :
     rw [mul_add, ← mul_assoc, ← mul_assoc, hyx, self_mul_star, hy, ← self_mul_star,
       mul_assoc, mul_assoc, ← mul_add, diag, mul_one]
 
-/-- **The relative phase of two lifts in the quaternionic Hopf bundle.** If unit pairs
-$v$ and $a$ have the same projection, exactly one unit quaternion carries $v$ to $a$ by
-right multiplication. Its value is $\bar v_1a_1+\bar v_2a_2$, continuous in the two
-lifts even when one of their coordinates vanishes.
+/-- **The relative phase of two lifts in the quaternionic Hopf bundle.** For unit pairs
+$v$ and $a$ with the same projection, the unit quaternion with value $\bar v_1a_1+\bar v_2a_2$.
 
 Source: The phase formula is derived here for the fibers in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -210,7 +208,7 @@ theorem projection_south (b : southSet) : projection (south b) = b.val :=
 /-- **Product charts of the quaternionic Hopf bundle.** Let $s$ be a continuous lift
 on a subset $U$ of the base four-sphere. Then $(b,u)\mapsto s(b)u$ is a homeomorphism
 from $U\times S^3$ to the inverse image of $U$. Under this chart the projection is the first
-coordinate; the second records the unique right quaternionic phase.
+coordinate; the second records the right quaternionic phase.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Examples 4.44–4.46, pp. 377–378. The chart for an arbitrary
@@ -254,7 +252,7 @@ theorem locally_trivial (b : Base) : ∃ U : Set Base, IsOpen U ∧ b ∈ U ∧
 
 /-- **The unit-pair model is homeomorphic to the round seven-sphere.** The quaternionic
 Hopf total space identifies by its coordinate pair with the Euclidean unit sphere of
-$\mathbb H\oplus_2\mathbb H$. Its ambient real dimension is eight.
+$\mathbb H\oplus_2\mathbb H$.
 
 Source: The coordinate identification is given here for A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -320,9 +318,7 @@ theorem quotient_projection : IsQuotientMap projection := by
   exact .of_surjective_continuous onto projection.continuous
 
 /-- **Transition function of the quaternionic Hopf bundle.** On $0<t<1$, the unit
-quaternion changing the northern lift to the southern lift has value $w/|w|$. Thus
-changing from the southern to the northern fiber coordinate multiplies the coordinate
-on the left by $w/|w|$, although the principal action itself is on the right.
+quaternion changing the northern lift to the southern lift has value $w/|w|$.
 
 Source: This overlap formula is derived here for the bundle in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -461,8 +457,7 @@ private lemma no_ball_map (r : C(closedBall (0 : Q) 1, Fiber))
 
 /-- **No global section of the quaternionic Hopf bundle.** There is no continuous map
 from the base four-sphere to the total seven-sphere that is a right inverse of the
-quaternionic Hopf projection. In particular the two local sections do not extend to a
-global choice of a unit generator for every right quaternionic line.
+quaternionic Hopf projection.
 
 Source: This nonexistence statement is derived here for A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
