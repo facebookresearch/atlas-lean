@@ -17,9 +17,9 @@ public import Mathlib.Data.PNat.Basic
 /-!
 # Elias omega coding
 
-Reference: D. J. C. MacKay, [*Information Theory, Inference, and
-Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Chapter 7, Algorithm 7.4, pp. 135–136.
+Reference: D. J. C. MacKay, *Information Theory, Inference, and
+Learning Algorithms*,
+Chapter 7, Algorithm 7.4, pp. 135–136 (not read; unverified).
 -/
 
 @[expose] public section
@@ -31,10 +31,10 @@ $n$ to the blocks for $\lfloor\log_2 n\rfloor$; for $n=1$ there are no blocks, w
 empty-list convention at $n=0$.
 
 Source: D. J. C. MacKay,
-[*Information Theory, Inference, and
-Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
+*Information Theory, Inference, and
+Learning Algorithms*,
 Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4; the empty block list at $n=0$ is this definition's convention. -/
+7.4 (not read; unverified); the empty block list at $n=0$ is this definition's convention. -/
 def blocks (n : ℕ) : List Bool :=
   if _h : 2 ≤ n then blocks (Nat.log 2 n) ++ true :: Nat.toBitsBE (Nat.log 2 n) n else []
 termination_by n
@@ -45,10 +45,10 @@ length-prefixed binary blocks followed by a zero bit. In particular, $1$ is enco
 single zero bit.
 
 Source: D. J. C. MacKay,
-[*Information Theory, Inference, and
-Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
+*Information Theory, Inference, and
+Learning Algorithms*,
 Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4. -/
+7.4 (not read; unverified). -/
 def encode (n : ℕ+) : List Bool := blocks n ++ [false]
 
 private inductive Reads : ℕ → List Bool → ℕ → List Bool → Prop where
@@ -97,10 +97,10 @@ private theorem parse_blocks (k : ℕ) (hk : k ≠ 0) {tail n s} (h : Reads k ta
 codeword of a different positive integer.
 
 Source: D. J. C. MacKay,
-[*Information Theory, Inference, and
-Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
+*Information Theory, Inference, and
+Learning Algorithms*,
 Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4, which presents the code as self-delimiting. -/
+7.4 (not read; unverified), which presents the code as self-delimiting. -/
 theorem prefixFree : IsPrefixFree encode := by
   rintro a b hne ⟨extra, he⟩
   have ha := parse_blocks a a.ne_zero (Reads.stop (a : ℕ) extra)
@@ -127,10 +127,10 @@ private theorem blocks_length_linear (n : ℕ) : (blocks n).length ≤ 3 * n := 
 is $\log_2 n+O(\log_2\log_2 n)$.
 
 Source: D. J. C. MacKay,
-[*Information Theory, Inference, and
-Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
+*Information Theory, Inference, and
+Learning Algorithms*,
 Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4, for the encoder; the length bound is proved here. -/
+7.4 (not read; unverified), for the encoder; the length bound is proved here. -/
 theorem length_sub_log_isBigO :
     (fun n : ℕ+ ↦ ((encode n).length : ℝ) - Real.logb 2 n) =O[Filter.atTop]
       (fun n : ℕ+ ↦ Real.logb 2 (Real.logb 2 n)) := by
