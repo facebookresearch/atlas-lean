@@ -156,8 +156,8 @@ private lemma sufficient [Nonempty W] (nat : G.HasNaturalLexAut H) {c : V × W �
 /-- **Distinguishing criterion for an individual product labeling.** Suppose the fibers are
 nonempty and every automorphism maps fibers to fibers. A labeling of $G[H]$ is distinguishing
 precisely when each fiber labeling distinguishes $H$ and the resulting labeling of $G$ by fiber
-orbits distinguishes $G$. Distinct fibers need not all receive different patterns: every
-nonidentity automorphism of the base must change at least one pattern.
+orbits distinguishes $G$. Every nonidentity automorphism of the base must change at least one
+pattern.
 
 Sources:
 - [Chan (2006)](https://doi.org/10.1007/s10801-006-0006-7),
@@ -167,10 +167,7 @@ Sources:
   numerical test to a symmetric inner action.
 - Ahmadi, Alinaghipour and Shekarriz,
   [Thm. 5.1, p. 13](https://arxiv.org/pdf/1910.12102v2#page=13), state the graph minimum-palette
-  formula. The proof asks for inequivalent patterns at every pair of vertices related by a
-  nonidentity automorphism. This is stronger than needed: with singleton fibers, cyclic labels
-  $(0,0,1,2)$ distinguish $C_4$, since the two uniquely labeled adjacent vertices must be fixed.
-  A rotation still maps one vertex labeled $0$ to the other. -/
+  formula. -/
 public theorem isDistinguishing_lexProduct_iff [Nonempty W] (nat : G.HasNaturalLexAut H)
     (c : V × W → A) : (G.lexProduct H).IsDistinguishing c ↔
     ∃ h : ∀ x, H.IsDistinguishing (fun y => c (x, y)),
@@ -687,8 +684,7 @@ distinguishing labeling uses $n$ different colors. The distinguishing number is 
 the number of inequivalent distinguishing labelings from a $k$-color palette is
 $\binom{k}{n}$. Thus the formula includes $k<n$ and the empty graph on no vertices.
 
-Source: Ahmadi, Alinaghipour and Shekarriz, [§2, complete-graph orbit count, p. 4](https://arxiv.org/pdf/1910.12102v2#page=4).
-Complementing the graph does not change its vertex automorphisms. -/
+Source: Ahmadi, Alinaghipour and Shekarriz, [§2, complete-graph orbit count, p. 4](https://arxiv.org/pdf/1910.12102v2#page=4). -/
 public theorem distinguishing_uniform_graph (V : Type*) [Finite V] (k : ℕ) :
     ∀ G : SimpleGraph V, G = ⊤ ∨ G = ⊥ → G.distinguishingNumber = Nat.card V ∧
       Nat.card (G.DistinguishingOrbits (Fin k)) = k.choose (Nat.card V) ∧
