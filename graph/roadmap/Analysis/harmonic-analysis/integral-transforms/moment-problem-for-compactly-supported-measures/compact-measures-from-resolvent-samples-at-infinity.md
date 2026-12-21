@@ -42,4 +42,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=124), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.62), printed p. 112, for the Borel transform convention, and §3.4, Problem 3.29, printed p. 128, for that transform on complex measures. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=124), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.62), printed p. 112, for the Borel transform convention, and §3.4, Problem 3.29, printed p. 128, for that transform on complex measures.
+
+- B. Simon, *The classical moment problem as a self-adjoint finite difference operator*, Adv. Math. 137 (1998), 82–203; arXiv:math-ph/9906008v1, §4, Proposition 4.13 and (4.29), p. 42. For a probability measure these give the expansion on the imaginary axis, the finite geometric remainder identity and recovery of successive moments.
+
+The explicit uniform bound away from the carrying interval, arbitrary sample sequences tending to infinity, extension to complex measures and the little-o uniqueness test along such a sequence are derived here.
