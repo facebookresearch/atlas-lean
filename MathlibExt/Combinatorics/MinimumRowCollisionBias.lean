@@ -44,8 +44,7 @@ normalized nonnegative row law, the expected capped excess after $n$ draws is th
 of the $n$th powers of single-row survival probabilities at thresholds one through the
 cap. A further independent draw saves the sum of those powers times their failure
 probabilities. Once at least one row has been read, this saving vanishes exactly when
-all positive-mass rows have identical capped excess. A deterministic nonzero collision
-excess can therefore persist for arbitrarily many rows.
+all positive-mass rows have identical capped excess.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21 and static dictionaries, pp. 64, 66–67; §3.6, Problem 3.6, pp.
