@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.EvenPolynomialDiscriminantOrbits
 
-#print axioms MetaMathlibExt.even_polynomial_discriminant_orbits
+#print axioms MetaMathlibExt.reduced_form_classes_of_disc_one_sub_X_sq_over_F3

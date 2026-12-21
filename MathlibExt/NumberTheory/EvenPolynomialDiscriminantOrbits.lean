@@ -175,7 +175,8 @@ private lemma forms_ok (i : Fin 5) : bilkentEvenReduced (bilkentEvenForms i) := 
   all_goals first | exact monic_one | exact monic_X | assumption |
     solve | simp [dp,dm,ds] | (rw [four]; ring1)
 
-/-- **Five reduced forms of even polynomial discriminant lie in three proper-equivalence classes.**
+/-- **Over $\mathbb F_3[T]$, the five reduced forms of discriminant $1-T^2$ lie in three
+proper-equivalence classes.**
 Over $\mathbb F_3[T]$, the reduced forms $Ax^2+Bxy+Dy^2$ with $B^2-4AD=1-T^2$, $A$ monic and $\deg
 B<\deg A\le\deg D$ are $(1,0,T^2-1)$, $(T,1,T)$, $(T,-1,T)$, $(T-1,0,T+1)$ and $(T+1,0,T-1)$. Under
 proper equivalence the first is alone, and the next two and the last two form the two other classes.
@@ -183,7 +184,7 @@ proper equivalence the first is alone, and the next two and the last two form th
 Source: Franz Lemmermeyer, Bilkent *Algebraic Number Theory*, Fall 2006, §6.1, pp. 83–84,
 <http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf#page=84>. The even-degree example and
 the two pairings are given there; exclusion of any further equivalence is derived here. -/
-public theorem even_polynomial_discriminant_orbits :
+public theorem reduced_form_classes_of_disc_one_sub_X_sq_over_F3 :
     (∀ q, bilkentEvenReduced q ↔ ∃ i, q = bilkentEvenForms i) ∧
     Function.Injective bilkentEvenForms ∧
     (∀ i j, bilkentFormEquiv (bilkentEvenForms i) (bilkentEvenForms j) ↔
