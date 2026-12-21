@@ -15,11 +15,10 @@ import Mathlib.Tactic
 /-!
 # Fair bits from mirrored walk arms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. Vadhan
-motivates deterministic extraction from imperfect inputs. This finite trace calculation assumes
-detailed balance and uses neither independence of successive states nor a universal extractor for
-arbitrary Markov chains.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–36; §6.1.1,
+pp. 167–168)][vadhan2012pseudorandomness]. Vadhan motivates deterministic extraction from imperfect
+inputs. This finite trace calculation assumes detailed balance and uses neither independence of
+successive states nor a universal extractor for arbitrary Markov chains.
 -/
 
 @[expose] public section
@@ -31,10 +30,9 @@ variable {I : Type*} [Fintype I]
 the listed successors $j_1,j_2,\ldots$ of $i$; an arm of length zero has weight one. For
 nonnegative stochastic rows this is the probability of following the arm from $i$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. Vadhan
-builds a finite walk from transition steps. We use two equally long arms about a midpoint to
-compare a trace with its reversal. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–36; §6.1.1,
+pp. 167–168)][vadhan2012pseudorandomness]. Vadhan builds a finite walk from transition steps. We use
+two equally long arms about a midpoint to compare a trace with its reversal. -/
 noncomputable def arm (P : I → I → ℝ) (i : I) : List I → ℝ
   | [] => 1
   | j::s => P i j*arm P j s
@@ -45,10 +43,10 @@ weights $P$ along the list, traversed back towards the midpoint. For nonnegative
 rows and an initial distribution $\pi$ this is the probability of arriving at the midpoint
 along that arm.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. The
-source describes forward probabilities on graph walks. The incoming weight records the opposite
-ordering without dividing by a potentially zero state mass. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–36; §6.1.1,
+pp. 167–168)][vadhan2012pseudorandomness]. The source describes forward probabilities on graph
+walks. The incoming weight records the opposite ordering without dividing by a potentially zero
+state mass. -/
 noncomputable def incoming (π : I → ℝ) (P : I → I → ℝ) (i : I) : List I → ℝ
   | [] => π i
   | j::s => incoming π P j s*P j i
@@ -58,10 +56,9 @@ terminal score, once for each outward step: $t_0=1$ and $t_{n+1}(i)=\sum_j P(i,j
 This is not the ordinary two-step transition table. For nonnegative stochastic rows,
 $t_n(i)$ is the probability that two independent $n$-step arms from $i$ coincide.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. Vadhan
-discusses quadratic measures of randomness. Here the squared one-step probabilities sum
-matching-arm masses, not independently redrawn midpoints. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–36; §6.1.1,
+pp. 167–168)][vadhan2012pseudorandomness]. Here the squared one-step weights sum matching-arm
+masses, not independently redrawn midpoints. -/
 noncomputable def ties (P : I → I → ℝ) : ℕ → I → ℝ
   | 0,_ => 1
   | n+1,i => ∑ j,(P i j)^2*ties P n j
@@ -76,10 +73,10 @@ average of $t_n$, and if the chance $\mathrm{lo}+\mathrm{hi}$ of emitting a bit 
 conditioning on a strict comparison gives a fair bit. The identities need detailed balance,
 not aperiodicity or strictly positive masses.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, finite walk transitions, pp. 35–36; §6.1.1, biased-source extraction, pp. 167–168. Vadhan
-motivates exact extraction from biased coins and models finite walks. This stationary
-reversible-trace extractor uses mirror symmetry instead of iid adjacent coin pairs. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–36; §6.1.1,
+pp. 167–168)][vadhan2012pseudorandomness]. Vadhan motivates exact extraction from biased coins and
+models finite walks. The mirrored-trace calculation is derived here; it uses mirror symmetry instead
+of iid adjacent coin pairs. -/
 theorem mirror (π : I → ℝ) (P : I → I → ℝ) (rows : ∀ i, (∑ j, P i j) = 1)
     (norm : ∑ i, π i = 1) (balance : ∀ i j, π i * P i j = π j * P j i)
     (n : ℕ) (rank : (Fin n → I) → ℕ) (inj : Function.Injective rank) :
