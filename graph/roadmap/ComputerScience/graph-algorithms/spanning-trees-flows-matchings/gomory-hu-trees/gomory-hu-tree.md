@@ -4,8 +4,9 @@ A **Gomory-Hu tree** (cut-equivalent tree) of a set function $f$ on $V$ is a spa
 
 ## Depends on
 
-- [Minimum s-t cuts of a set function](minimum-cuts-of-a-set-function.md)
+- [Minimum s-t cut of a set function](minimum-cuts-of-a-set-function.md)
 - [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+- [Value of a minimizing cut](min-stcut-value-eq.md), for the value $\lambda_f(s, t)$
 
 ## Sources
 

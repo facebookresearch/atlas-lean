@@ -16,6 +16,8 @@ where $P_T(s,t)$ is the tree path from $s$ to $t$, and the side of the minimizin
 
 - [Gomory-Hu trees](gomory-hu-tree.md)
 - [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Is Symmetric Set Function iff](is-symmetric-set-function-iff.md), for symmetric set functions
+- [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 
