@@ -65,10 +65,11 @@ private lemma packed (L : PeriodPair) : ∃ r : ℝ, 0 < r ∧ r ≤ 1 ∧
   have hπ : ((s.card:ℝ)*r^2)*Real.pi≤(hi^2-lo^2)*Real.pi := by linarith [bound]
   exact le_of_mul_le_mul_right hπ Real.pi_pos
 
-/-- **Unit shells of a complex lattice grow linearly and bound its Eisenstein tails.**
-For a lattice $L\subset\mathbb C$ there is $C>0$ with $\#\{\omega\in L: n\le|\omega|<n+1\}\le
-C(n+1)$ for $n\ge1$. For each $k>2$ there is $C_k>0$ with $\sum_{\omega\in L,\,|\omega|\ge
-R}|\omega|^{-k}\le C_kR^{2-k}$ for $R\ge1$.
+/-- **Unit-shell counts of a complex lattice grow at most linearly and bound its Eisenstein
+tails.** For a lattice $L\subset\mathbb C$ there is $C>0$ with
+$\#\{\omega\in L: n\le|\omega|<n+1\}\le C(n+1)$ for every integer $n\ge1$. For each integer
+$k>2$ there is $C_k>0$ with $\sum_{\omega\in L,\,|\omega|\ge R}|\omega|^{-k}\le C_kR^{2-k}$ for
+every real $R\ge1$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 15,
 Lemma 15.22 and its annulus argument, pp. 8–9,
