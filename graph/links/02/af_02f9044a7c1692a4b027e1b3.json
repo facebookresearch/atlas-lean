@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/residual-graph-edge-iff.md"}], "id": "af_02f9044a7c1692a4b027e1b3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.residualGraph_edge_iff"}}]}

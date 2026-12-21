@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionarily-stable-strategies-in-asymmetric-g/exists-pos-of-ne-single.md"}], "id": "af_8dbc08e1a651e3b901c4a69c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.AsymmetricESS.IsMixed.exists_pos_of_ne_single"}}]}

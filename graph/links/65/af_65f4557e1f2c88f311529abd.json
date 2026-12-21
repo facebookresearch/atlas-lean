@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/string-constraints-syntax-and-semantics/sat-or-chain.md"}], "id": "af_65f4557e1f2c88f311529abd", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.sat_orChain"}}]}

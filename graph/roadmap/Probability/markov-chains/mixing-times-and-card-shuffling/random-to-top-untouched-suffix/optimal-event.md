@@ -1,0 +1,14 @@
+# A suffix threshold attains the distance
+
+Let $n\ge1$ and start with $n$ cards labelled
+$0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
+uniformly at random, independently of the earlier choices, and move that card to the top. Let $P_t$
+be the law of the resulting deck, $U$ the uniform law on the $n!$ orders, $M$ the number of labels
+never chosen and $R_t(s)=\sum_{m=0}^{s}m!\Pr(M=m)$. For a deck $\sigma$ let $S(\sigma)$ be the
+largest $m\le n$ such that its bottom $m$ cards increase from top to bottom, and let $B$ be the set
+of decks $\sigma$ with $R_t(S(\sigma))<1$. The total variation distance between $P_t$ and $U$ equals
+$U(B)-P_t(B)$.
+
+## Sources
+
+- derived here by summing just the positive deficits of displayed decks.

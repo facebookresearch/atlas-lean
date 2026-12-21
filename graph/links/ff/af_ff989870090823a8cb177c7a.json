@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/riesz-functional-calculus-linear-map.md"}], "id": "af_ff989870090823a8cb177c7a", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["rieszFunctionalCalculusLinearMap_apply"]}}, "object": [{"location": {"declaration": "rieszFunctionalCalculusLinearMap"}}]}

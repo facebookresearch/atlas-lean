@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/diagonal-rotation-count.md"}], "id": "af_9629ddab2dcc403778848b2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.HomomorphicSquareMatrixProduct.diagonal_rotation_count"}}]}

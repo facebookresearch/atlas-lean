@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/mates-base-change-and-beck-chevalley/leibniz-mate/leibniz-pullback.md"}], "id": "af_5fc8863396e69496534e5bc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.leibnizPullback"}}]}

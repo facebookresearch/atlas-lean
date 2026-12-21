@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/primitive-inversion.md"}], "id": "af_bc0d919ff1fba1271175f3dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.primitive_inversion"}}]}

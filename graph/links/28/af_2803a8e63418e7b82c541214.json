@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescents/lambda-fdd-nonneg.md"}], "id": "af_2803a8e63418e7b82c541214", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent.lambdaFDD_nonneg"}}]}

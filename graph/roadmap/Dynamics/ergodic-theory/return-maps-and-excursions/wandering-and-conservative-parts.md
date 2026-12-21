@@ -13,7 +13,7 @@ Let $T$ be an invertible, bimeasurable transformation preserving a $\sigma$-fini
 ## Depends on
 
 - [The positive return clock and recurrence within the section](return-clock-and-section-law.md)
-- [Invariance as equality with the preimage](../birkhoff-ergodic-theorem/is-invariant-set.md)
+- [Invariance as equality with the preimage](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/is-invariant-set.md)
 - [What it means for a measure to be σ-finite](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 
 ## Proof depends on

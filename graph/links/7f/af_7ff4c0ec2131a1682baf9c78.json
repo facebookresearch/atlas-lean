@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/liquidity-pool/total-volume.md"}], "id": "af_7ff4c0ec2131a1682baf9c78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LiquidityPool.totalVolume"}}]}

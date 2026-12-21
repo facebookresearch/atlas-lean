@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/brauer-s-splitting-field-theorem/coset-mul.md"}], "id": "af_18a0548e1696cd77c84fa419", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.InducedCharacter.cosetMul"}}]}

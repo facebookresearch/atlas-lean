@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/integrable-higgs-bundles/hom.md"}], "id": "af_4665a5fa18c41dcdc3871ff9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IntegrableHiggsBundles.HiggsBundle.Hom"}}]}

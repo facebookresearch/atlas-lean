@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/number-fields-embeddings/coe-dual-submodule-flip-trace-form-ideal.md"}], "id": "af_cb27f32a43e1feee713af7b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.mixedEmbedding.coe_dualSubmodule_flip_traceForm_idealLattice"}}]}

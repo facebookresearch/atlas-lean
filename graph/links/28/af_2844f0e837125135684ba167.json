@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/sum-le-unit-demand-of-card-le-one.md"}], "id": "af_2844f0e837125135684ba167", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.sum_le_unitDemand_of_card_le_one"}}]}
