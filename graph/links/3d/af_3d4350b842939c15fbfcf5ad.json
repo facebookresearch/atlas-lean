@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/synthetic-differential-geometry/kock-lawvere-axiom/synthetic-differentiation/derivation.md"}], "id": "af_3d4350b842939c15fbfcf5ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.KockLawvere.derivation"}}]}

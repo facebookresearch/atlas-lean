@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/sound-optimal-and-complete-abstractions/rational-dbmpath-weight.md"}], "id": "af_7a7e690ac9b620d25bde16e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.rationalDBMPathWeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress.md"}], "id": "af_7be6b5dd67031e3dec2e7737", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.EnsembleMomentum.modeledReynoldsStress"}}]}

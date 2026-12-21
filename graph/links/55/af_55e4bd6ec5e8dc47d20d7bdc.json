@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/forced-response-unique.md"}], "id": "af_55e4bd6ec5e8dc47d20d7bdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.OscillatorResponse.forcedResponse_unique"}}]}

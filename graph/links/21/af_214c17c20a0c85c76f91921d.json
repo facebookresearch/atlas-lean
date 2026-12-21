@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/nonarchimedean-cartier-models/base-volume.md"}], "id": "af_214c17c20a0c85c76f91921d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NonarchimedeanCartierModels.baseVolume"}}]}

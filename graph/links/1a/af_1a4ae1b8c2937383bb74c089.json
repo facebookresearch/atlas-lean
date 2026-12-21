@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/reversible-michaelis-menten-kinetics/rev-field-cont-diff.md"}], "id": "af_1a4ae1b8c2937383bb74c089", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReversibleMichaelisMenten.revField_contDiff"}}]}

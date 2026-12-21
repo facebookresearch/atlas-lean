@@ -2,11 +2,11 @@
 
 Given a regular language $L$ of infinite binary trees (presented by a nondeterministic parity tree automaton) and a finite priority interval $J$, is it decidable whether $L$ is $J$-feasible, that is, recognized by some nondeterministic parity tree automaton whose priorities lie in $J$?
 
-For a finite alphabet $A$, a [parity tree automaton](../automata-on-infinite-trees/tree-automata-on-infinite-trees.md) assigns each state a natural-number priority from a finite interval $J = [i, j]$; a run on an infinite binary tree is accepting if on every infinite path the extremal priority (highest or lowest, by convention) occurring infinitely often is even. A regular tree language $L \subseteq T^\omega_A$ is *$J$-feasible* if some nondeterministic parity tree automaton with priority range $J$ recognizes $L$. Unlike the case of infinite words, where Büchi automata suffice for all $\omega$-regular languages, the classes of $J$-feasible tree languages form an infinite strict hierarchy called the parity, Mostowski, or Rabin–Mostowski index hierarchy. The *nondeterministic parity index problem* asks for an algorithm deciding, given a parity tree automaton $\mathcal{A}$ and an index $J$, whether $T^\omega(\mathcal{A})$ is $J$-feasible; equivalently, it asks to compute the minimal parity index needed to recognize $T^\omega(\mathcal{A})$.
+For a finite alphabet $A$, a parity tree automaton on [infinite binary trees](../automata-on-infinite-trees/infinite-tree-automata-model/tree.md) assigns each state a natural-number priority from a finite interval $J = [i, j]$; a run on an infinite binary tree is accepting if on every infinite path the extremal priority (highest or lowest, by convention) occurring infinitely often is even. A regular tree language $L \subseteq T^\omega_A$ is *$J$-feasible* if some nondeterministic parity tree automaton with priority range $J$ recognizes $L$. Unlike the case of infinite words, where Büchi automata suffice for all $\omega$-regular languages, the classes of $J$-feasible tree languages form an infinite strict hierarchy called the parity, Mostowski, or Rabin–Mostowski index hierarchy. The *nondeterministic parity index problem* asks for an algorithm deciding, given a parity tree automaton $\mathcal{A}$ and an index $J$, whether $T^\omega(\mathcal{A})$ is $J$-feasible; equivalently, it asks to compute the minimal parity index needed to recognize $T^\omega(\mathcal{A})$.
 
 ## Depends on
 
-- [Tree automata on infinite trees](../automata-on-infinite-trees/tree-automata-on-infinite-trees.md)
+- [Infinite binary trees](../automata-on-infinite-trees/infinite-tree-automata-model/tree.md)
 
 ## Proof depends on
 

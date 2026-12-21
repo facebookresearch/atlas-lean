@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/linear-rule-not-proper.md"}], "id": "af_1a160d3a1c9a791d8e5554cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.linearRule_notProper"}}]}

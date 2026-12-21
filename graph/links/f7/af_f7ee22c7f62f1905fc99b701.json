@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-winds/wwc2-left-region-nonempty.md"}], "id": "af_f7ee22c7f62f1905fc99b701", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwc2_leftRegion_nonempty"}}]}

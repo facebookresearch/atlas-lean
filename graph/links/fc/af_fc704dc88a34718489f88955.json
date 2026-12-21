@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/inv-of-real-exp.md"}], "id": "af_fc704dc88a34718489f88955", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.inv_ofReal_exp"}}]}

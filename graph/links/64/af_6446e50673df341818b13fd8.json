@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/optimality/is-bvpath-realize.md"}], "id": "af_6446e50673df341818b13fd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.SamplingPlanners.PPath.isBVPath_realize"}}]}

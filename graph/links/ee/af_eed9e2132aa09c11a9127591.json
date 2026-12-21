@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/degenerate-model-angles-and-the-real-line/is-alex-real.md"}], "id": "af_eed9e2132aa09c11a9127591", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.isAlex_real"}}]}

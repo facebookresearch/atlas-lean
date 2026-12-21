@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/erdos-problem126/distinct-prime-factor-count.md"}], "id": "af_ed9b172cf1bfd8fba2826cde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem126Wanted.EP126.distinctPrimeFactorCount"}}]}

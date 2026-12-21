@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/countable-renyi-divergence/renyi-moment-to-measure-eq-tsum.md"}], "id": "af_3083908394d7105a4d012f70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RenyiDivergence.renyiMoment_toMeasure_eq_tsum"}}]}

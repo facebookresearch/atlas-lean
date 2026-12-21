@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/nat-card-quotient-dvd-pow.md"}], "id": "af_39778b5d0e25c1a84b21981d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.natCard_quotient_dvd_pow"}}]}

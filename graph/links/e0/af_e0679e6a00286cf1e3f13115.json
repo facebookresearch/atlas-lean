@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/dbmf-endemic-stable.md"}], "id": "af_e0679e6a00286cf1e3f13115", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ActivityDrivenSIS.dbmf_endemic_stable"}}]}

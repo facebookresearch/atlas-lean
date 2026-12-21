@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/acinar-gas-transport/ventilation-power.md"}], "id": "af_0d36ff7ae92daf71c228ad1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.VentilationPowerStationarityWanted.ventilationPower"}}]}

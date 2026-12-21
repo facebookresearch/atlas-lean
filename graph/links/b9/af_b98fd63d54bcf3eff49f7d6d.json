@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/compositional-and-microbiome-data/sandwich.md"}], "id": "af_b98fd63d54bcf3eff49f7d6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PreliminaryLogLinearBias.sandwich"}}]}

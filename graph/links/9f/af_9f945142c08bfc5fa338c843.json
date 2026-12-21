@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/is-unit-smul-one-sub-diagonal-clm-of-not.md"}], "id": "af_9f945142c08bfc5fa338c843", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperatorSpectrum.isUnit_smul_one_sub_diagonalCLM_of_not_mem_closure_range"}}]}

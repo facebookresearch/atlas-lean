@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/card-rabin-separating-shifts.md"}], "id": "af_6f06c42e7e58e460d2f3df95", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FiniteField.card_rabin_separating_shifts"}}]}

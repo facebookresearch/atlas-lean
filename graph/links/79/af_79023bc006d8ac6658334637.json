@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/chordal-clique-tree/maximum-weight.md"}], "id": "af_79023bc006d8ac6658334637", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.CliqueTree.maximum_weight"}}]}

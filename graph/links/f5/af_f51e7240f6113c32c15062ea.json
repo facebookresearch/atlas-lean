@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/lidskii-s-eigenvalue-inequality/lidskii-last.md"}], "id": "af_f51e7240f6113c32c15062ea", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.LidskiiWanted.LinearAlgebra.lidskii_last"}}]}

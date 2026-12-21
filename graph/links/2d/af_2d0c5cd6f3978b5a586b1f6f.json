@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/kinetic-crowd-evacuation-with-contagion/divergence-flux.md"}], "id": "af_2d0c5cd6f3978b5a586b1f6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.KineticCrowdContagion.divergence_flux"}}]}

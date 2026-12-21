@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/to-bits-be-of-bits-be.md"}], "id": "af_ddc57bad3ee0ddcbe5e33a50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UInt8.toBitsBE_ofBitsBE"}}]}

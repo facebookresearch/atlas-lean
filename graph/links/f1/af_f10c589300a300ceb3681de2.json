@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/reindexing-finite-family-koszul-complexes/pair-family-range.md"}], "id": "af_f10c589300a300ceb3681de2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.pairFamily_range"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/has-law-observed-count.md"}], "id": "af_572285dd1fb21850a29d39a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.DeNovoTransmissionFDR.hasLaw_observedCount"}}]}

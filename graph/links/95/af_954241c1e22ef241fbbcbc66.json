@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-finite-diagrams/cospan-inclusion.md"}], "id": "af_954241c1e22ef241fbbcbc66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityFiniteDiagrams.cospanInclusion"}}]}

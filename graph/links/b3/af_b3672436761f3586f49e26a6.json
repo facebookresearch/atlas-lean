@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/capture-safe-finite-ownership-transport/inj-on-under-received.md"}], "id": "af_b3672436761f3586f49e26a6", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.injOn_under_received"}}]}

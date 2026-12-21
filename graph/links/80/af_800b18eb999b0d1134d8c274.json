@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/dirichlet-eval-dirichlet-kernel-of-ne-ze.md"}], "id": "af_800b18eb999b0d1134d8c274", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.dirichletEval_dirichletKernel_of_ne_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/one-le-own.md"}], "id": "af_fe4fe95b17b75b61805a9c27", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.one_le_own"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/self-avoiding-walks/self-avoiding-walks-on-the-honeycomb-lattice/critical-activity.md"}], "id": "af_513e6142f46f7493b3d39a09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Combinatorics.HoneycombBridge.criticalActivity"}}]}

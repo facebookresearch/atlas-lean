@@ -14,9 +14,14 @@ result with its title, stage, Lean name and dependencies, and every topic's proo
 
 --repo is a directory holding the roadmap at that commit, fetched beforehand: a checkout (sparse is
 fine) or an export. It needs every folder's README.md, every page under the --full prefixes, and, for
-the pages' declaration kinds, <pages root>/../links/<Field>.jsonl of those fields
-(--print-sparse-patterns lists them). The script reads only local files; for a git checkout it runs
-git (--git, an absolute path) to check the commit.
+the pages' declaration kinds, their rows in <pages root>/../links/: <Field>.jsonl of those fields at a
+commit from before the graph's data was split into a file an entity, and each row's own file,
+<id[3:5]>/<id>.json, since (scripts/graph/fragments.py; --print-sparse-patterns lists them). It refuses a
+links folder that holds rows both ways and a row that fragments.py's check refuses for what the wiki
+reads of it (link_rows). It reaches each folder and file it lists or reads below --repo by its name in the
+folder above it, held open from --repo down (Folders), and stops on a symbolic link there, which it never
+follows: in the roadmap, or on the way to a page, a README or a row. The script reads only local files;
+for a git checkout it runs git (--git, an absolute path) to check the commit.
 
   static/wiki/manifest.json        source commit, date, scope, counts, areas and fields
   static/wiki/index.json           the node ids in the snapshot (for the Explorer and the search)
@@ -46,12 +51,14 @@ import os
 import posixpath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import types
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from urllib.parse import unquote, urlsplit
 
 SCHEMA = "atlas-wiki-snapshot/v1"
 REPO_URL = "https://github.com/facebookresearch/atlas-lean"
@@ -100,7 +107,9 @@ class Scope:
             }
         for p in self.full:
             pats.add(f"/{root}/{p}/")
+            # The rows of the field, in either layout (load_links): its links file, or every row's own file.
             pats.add(f"/{posixpath.dirname(root)}/links/{p.split('/')[0]}.jsonl")
+            pats.add(f"/{posixpath.dirname(root)}/links/??/af_*.json")
             parts = p.split("/")
             pats |= {
                 f"/{root}/{'/'.join(parts[:i])}/README.md" for i in range(1, len(parts))
@@ -188,14 +197,13 @@ def load_map(data: str) -> Facts:
 
 
 def list_roadmap(repo: str, root: str, results: set[str]) -> Tree:
-    """The roadmap's folders and pages: what is on disk, and every result of the map."""
-    base = os.path.join(repo, root)
-    paths = {
-        os.path.relpath(os.path.join(d, f), base).replace(os.sep, "/")
-        for d, _, files in os.walk(base)
-        for f in files
-        if f.endswith(".md")
-    }
+    """The roadmap's folders and pages: what is on disk, and every result of the map. The roadmap is listed from the
+    repository's root down, each folder opened by its name in the folder above it (Folders): a symbolic link below
+    it, or anything else that is neither a folder nor a regular file, stops the listing, as it is never followed."""
+    paths: set[str] = set()
+    with Folders(repo) as folders:
+        if (top := folders.open(root)) is not None:
+            markdown_files(top, root, "", paths)
     paths |= {r + ".md" for r in results}
     tree = Tree()
     for p in sorted(paths):
@@ -210,11 +218,36 @@ def list_roadmap(repo: str, root: str, results: set[str]) -> Tree:
     return tree
 
 
-def read(path: str) -> str | None:
-    if not os.path.isfile(path):
-        return None
-    with open(path, encoding="utf-8") as f:
-        return f.read()
+def markdown_files(folder: int, root: str, here: str, found: set[str]) -> None:
+    """Add to *found* each Markdown file below the open *folder*, *here* below the roadmap *root*, by its path from the
+    roadmap, each folder in it opened by its name there and through no symbolic link. Exits on a symbolic link, or on
+    anything else that is neither a folder nor a regular file."""
+    for name, kind in entries_in(folder).items():
+        path = join(here, name)
+        if kind == "folder":
+            below = open_folder(folder, name, f"{root}/{path}")
+            if below is None:
+                sys.exit(f"{root}/{path}: no folder, though it was one when its folder was listed")
+            try:
+                markdown_files(below, root, path, found)
+            finally:
+                os.close(below)
+        elif kind == "link":
+            sys.exit(f"{root}/{path}: {NOT_FOLLOWED}")
+        elif kind != "file":
+            sys.exit(f"{root}/{path}: no regular file")
+        elif name.endswith(".md"):
+            found.add(path)
+
+
+def page_text(folders: "Folders", path: str) -> str | None:
+    """The text of the file *path*, from the repository's root, as Python reads a text file in UTF-8, each line ending
+    in a line feed; None when there is none. It is read from its folder, held open (Folders), and through no symbolic
+    link: exits on one, or on anything else there that is no regular file."""
+    parent, _, name = path.rpartition("/")
+    folder = folders.open(parent)
+    data = None if folder is None else read_file(folder, name, path, optional=True)
+    return None if data is None else text_of(data, path).replace("\r\n", "\n").replace("\r", "\n")
 
 
 def split_title(text: str) -> tuple[str | None, str]:
@@ -263,31 +296,327 @@ def linked_children(folder: str, md: str) -> list[str]:
     return names
 
 
+# A row's own file and its folder, named by the row's id and the id's first two digits, and the scheme that makes a
+# uri no relative reference (scripts/graph/fragments.py).
+ROW_FILE = re.compile(r"af_[0-9a-f]{24}\.json")
+SHARD = re.compile(r"[0-9a-f]{2}")
+SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
+# How the reader opens a folder or a file: by its name in the folder above it, which it holds open, never through a
+# symbolic link; a file without waiting on a pipe or a device that has its name, which no rows file is.
+OPEN_FOLDER = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+OPEN_FILE = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+NOT_FOLLOWED = "a symbolic link, which the wiki's reader does not follow"
+
+
+def link_rows(repo: str, root: str, fields: set[str]) -> list[dict]:
+    """The rows of the pages of *fields* in <root>/../links/, in the legacy form scripts/graph/fragments.py's reader
+    gives them (read_links): their references start from the links folder, a page being `../roadmap/...`. Before the
+    graph's data was split into a file an entity, they are the rows of those fields' links files, <Field>.jsonl;
+    since, each row is a file of its own, <id[3:5]>/<id>.json, whose references start from its folder, and a field's
+    row when its subject's page is in the field's folder (area_of).
+
+    It reads every row as strictly as fragments.py's check does for what the wiki reads of it, and exits where check
+    refuses, whatever the row's field: on a links folder that holds rows both ways; a row that is no JSON object, or
+    holds a key twice, NaN or Infinity; and, since the split, an entry of the links folder that is neither an id folder
+    nor _defaults.json, an entry of an id folder that is not the regular file of a row of that folder, named by its
+    id, a row whose id is not its file's name, and a reference that would not read back as written (legacy_row). It
+    opens each folder and file by its name in the folder above it, which it holds open from the repository's root
+    down, and never through a symbolic link: one on the way to a row stops it, even one put in a row's place after its
+    folder was listed, and a folder renamed or replaced once open is read as it was opened."""
+    links = posixpath.join(posixpath.dirname(root), "links")
+    with Folders(repo) as folders:
+        top = folders.open(links)
+        return [] if top is None else folder_rows(top, links, root, fields)
+
+
+def folder_rows(top: int, links: str, root: str, fields: set[str]) -> list[dict]:
+    """link_rows, from the links folder *links*, held open as *top*."""
+    files, shards, strays = set(), [], []
+    for name, kind in sorted(entries_in(top).items()):
+        if kind == "link" and (name.endswith(".jsonl") or SHARD.fullmatch(name)):
+            sys.exit(f"{links}/{name}: {NOT_FOLLOWED}")
+        if kind == "file" and name.endswith(".jsonl"):
+            files.add(name)
+        elif kind == "folder" and SHARD.fullmatch(name):
+            shards.append(name)
+        elif name != "_defaults.json":
+            strays.append(name)
+    if files and shards:
+        sys.exit(f"{links} holds rows both in links files and in id folders")
+    if strays and not files:
+        sys.exit(f"{links}/{strays[0]}: neither a folder of two hexadecimal digits nor _defaults.json")
+    rows = []
+    for name in sorted(f"{fld}.jsonl" for fld in fields if f"{fld}.jsonl" in files):
+        path = f"{links}/{name}"
+        for at, line in enumerate(re.split(r"\r\n|\r|\n", text_of(read_file(top, name, path), path)), 1):
+            if line.strip():
+                rows.append(json_object(line, f"{path}:{at}"))
+    for shard in shards:
+        rows += shard_rows(top, shard, f"{links}/{shard}", root, fields)
+    return rows
+
+
+def shard_rows(top: int, shard: str, at: str, root: str, fields: set[str]) -> list[dict]:
+    """The rows of *fields* in the id folder *shard* of the links folder held open as *top*, *at* from the repository's
+    root, read as link_rows reads them."""
+    folder = open_folder(top, shard, at)
+    if folder is None:
+        sys.exit(f"{at}: no folder, though it was one when the links folder was listed")
+    rows = []
+    try:
+        for name, kind in sorted(entries_in(folder).items()):
+            path = f"{at}/{name}"
+            if kind == "link":
+                sys.exit(f"{path}: {NOT_FOLLOWED}")
+            if kind != "file":
+                sys.exit(f"{path}: no regular file")
+            if not (ROW_FILE.fullmatch(name) and name[3:5] == shard):
+                sys.exit(f"{path}: not a row's file: <id[3:5]>/<id>.json, its article id af_ and 24 hexadecimal "
+                         "digits")
+            row = json_object(text_of(read_file(folder, name, path), path), path)
+            if row.get("id") != name[:-5]:
+                sys.exit(f"{path}: its id is {json.dumps(row.get('id'), ensure_ascii=False)}, not its file's name")
+            row = legacy_row(row, path)
+            if area_of(row, root) in fields:
+                rows.append(row)
+    finally:
+        os.close(folder)
+    return rows
+
+
+def entries_in(folder: int) -> dict[str, str]:
+    """Each entry of the open *folder*, by name, with its kind as the entry is itself: `file` (a regular file),
+    `folder`, `link` or `other`."""
+    with os.scandir(folder) as listing:
+        return {entry.name: kind_of(entry) for entry in listing}
+
+
+def kind_of(entry: os.DirEntry) -> str:
+    if entry.is_symlink():
+        return "link"
+    if entry.is_dir(follow_symlinks=False):
+        return "folder"
+    return "file" if entry.is_file(follow_symlinks=False) else "other"
+
+
+def kind_in(folder: int, name: str) -> str | None:
+    """The kind of the entry *name* of the open *folder*, as entries_in gives it; None when there is none."""
+    try:
+        mode = os.stat(name, dir_fd=folder, follow_symlinks=False).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    if stat.S_ISLNK(mode):
+        return "link"
+    return "folder" if stat.S_ISDIR(mode) else "file" if stat.S_ISREG(mode) else "other"
+
+
+def open_folder(parent: int, name: str, path: str) -> int | None:
+    """The folder *name* of the open folder *parent*, *path* from the repository's root, opened by its name there and
+    through no symbolic link; None when it is not there or is no folder. Exits when it is a symbolic link."""
+    try:
+        return os.open(name, OPEN_FOLDER, dir_fd=parent)
+    except FileNotFoundError:
+        return None
+    except OSError as error:
+        kind = kind_in(parent, name)
+        if kind == "link":
+            sys.exit(f"{path}: {NOT_FOLLOWED}")
+        if kind != "folder":
+            return None
+        sys.exit(f"{path}: {error.strerror}")
+
+
+class Folders:
+    """The folders below the repository's root that one reader reaches, each opened by its name in the folder above it
+    and through no symbolic link, from the root down: the folder last asked for stays open with each folder above it,
+    so that the next one is reached from the folders the two share and nothing is opened again by its full path. A
+    reader holds its own and closes them as it ends."""
+
+    def __init__(self, repo: str) -> None:
+        self.names: list[str] = []
+        try:
+            self.opened = [os.open(repo, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)]
+        except (FileNotFoundError, NotADirectoryError):  # no repository, so no folder in it
+            self.opened = []
+
+    def __enter__(self) -> "Folders":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        while self.opened:
+            os.close(self.opened.pop())
+
+    def open(self, path: str) -> int | None:
+        """The folder *path*, from the repository's root ("" for the root itself), held open; None when it, or a folder
+        on the way, is not there or is no folder. Exits on a symbolic link on the way, and on a path that could leave
+        the root."""
+        names = path.split("/") if path else []
+        if "" in names or "." in names or ".." in names:
+            sys.exit(f"{path}: no folder below the repository's root")
+        if not self.opened:
+            return None
+        kept = 0
+        for mine, wanted in zip(self.names, names):
+            if mine != wanted:
+                break
+            kept += 1
+        while len(self.names) > kept:
+            self.names.pop()
+            os.close(self.opened.pop())
+        for name in names[kept:]:
+            folder = open_folder(self.opened[-1], name, "/".join([*self.names, name]))
+            if folder is None:
+                return None
+            self.opened.append(folder)
+            self.names.append(name)
+        return self.opened[-1]
+
+
+def read_file(folder: int, name: str, path: str, optional: bool = False) -> bytes | None:
+    """The bytes of the file *name* of the open *folder*, *path* from the repository's root, opened by its name there
+    and through no symbolic link; None when there is none and it is *optional*. Exits on a symbolic link, anything
+    else that is no regular file, and a file that cannot be read."""
+    try:
+        handle = os.open(name, OPEN_FILE, dir_fd=folder)
+    except OSError as error:
+        if optional and isinstance(error, FileNotFoundError):
+            return None
+        sys.exit(f"{path}: {NOT_FOLLOWED}" if kind_in(folder, name) == "link" else f"{path}: {error.strerror}")
+    try:
+        if not stat.S_ISREG(os.fstat(handle).st_mode):
+            sys.exit(f"{path}: no regular file")
+        chunks = []
+        while chunk := os.read(handle, 1 << 16):
+            chunks.append(chunk)
+        return b"".join(chunks)
+    except OSError as error:
+        sys.exit(f"{path}: {error.strerror}")
+    finally:
+        os.close(handle)
+
+
+def text_of(data: bytes, path: str) -> str:
+    """The text of the file *path*, its bytes *data* in UTF-8; exits on bytes that are not."""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        sys.exit(f"{path}: {error}")
+
+
+def unique_members(pairs: list[tuple[str, object]]) -> dict:
+    """A JSON object of the members *pairs*; ValueError for a key given twice, of which Python's reader keeps the
+    last."""
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        seen = set()
+        for key, _ in pairs:
+            if key in seen:
+                raise ValueError(f"the key {json.dumps(key, ensure_ascii=False)} is given twice")
+            seen.add(key)
+    return value
+
+
+def no_constant(name: str) -> None:
+    raise ValueError(f"it holds {name}, which JSON does not allow")
+
+
+# JSON as fragments.py's strict_loads reads it: an object with no key given twice, and no NaN or Infinity.
+STRICT_JSON = json.JSONDecoder(object_pairs_hook=unique_members, parse_constant=no_constant)
+
+
+def json_object(text: str, where: str) -> dict:
+    """The JSON object a row's line or file holds, read strictly (STRICT_JSON); exits on anything else."""
+    try:
+        row = STRICT_JSON.decode(text)
+    except (ValueError, RecursionError) as error:
+        sys.exit(f"{where}: not JSON ({error})")
+    if not isinstance(row, dict):
+        sys.exit(f"{where}: no JSON object")
+    return row
+
+
+def member(value: object, key: str) -> object:
+    """The member *key* of *value* when it is a JSON object, else None: a row's parts may have any shape."""
+    return value.get(key) if isinstance(value, dict) else None
+
+
+def ends(side: object) -> list[dict]:
+    """A side of a row, its subject or its object, which is one end or a list of ends: the ends that are objects."""
+    sides = side if isinstance(side, list) else [side]
+    return [end for end in sides if isinstance(end, dict)]
+
+
+def relative(reference: object) -> bool:
+    """Whether a row's reference names a file from the row's own: a nonempty string with no scheme, not absolute."""
+    if not isinstance(reference, str) or reference[:1] in ("", "/"):
+        return False
+    return not SCHEME.match(reference)
+
+
+def legacy_row(row: dict, path: str) -> dict:
+    """A row as its own file holds it, in the legacy form: each relative reference, its `$schema` and each end's `uri`
+    and `location.profile`, without the `../` that leaves the file's folder, as scripts/graph/fragments.py's to_legacy
+    rebases them. Exits, as fragments.py's check does, on one that does not leave the folder so, or that is no
+    relative reference without its `../`: empty (`../`), absolute (`..//x`), with a scheme (`../https://x`) or naming
+    the links file itself (`../#x`, `../?x`). It would read as another kind of reference than the one written, an
+    object's uri to the web, say, rather than to a file of the repository."""
+    holders = [(row, "$schema")]
+    for end in ends(row.get("subject")) + ends(row.get("object")):
+        holders += [(end, "uri"), (end.get("location"), "profile")]
+    for holder, key in holders:
+        reference = member(holder, key)
+        if relative(reference):
+            if not reference.startswith("../"):
+                sys.exit(f"{path}: {reference!r} does not leave its folder with ../")
+            legacy = reference[3:]
+            if not relative(legacy) or legacy[0] in "#?":
+                sys.exit(f"{path}: {reference!r} would read as {legacy!r} in the legacy form, which is no relative "
+                         "reference")
+            holder[key] = legacy
+    return row
+
+
+def subject_page(row: dict, root: str) -> str | None:
+    """The file, by path from the repository's root, that the first end of a legacy-form row's subject names, the
+    subject being one end or a list of ends: its uri percent-decoded, without query or fragment, normalized; None when
+    it names none. As scripts/graph/fragments.py's subject_page reads it, the graph's folder being <root>'s parent."""
+    subjects = row.get("subject")
+    end = subjects[0] if isinstance(subjects, list) and subjects else subjects
+    uri = member(end, "uri")
+    if not relative(uri):
+        return None
+    try:
+        path = unquote(urlsplit(uri).path)
+    except ValueError:
+        return None
+    graph = posixpath.dirname(root)
+    return posixpath.normpath(posixpath.join(graph, "links", path)) if path else None
+
+
+def area_of(row: dict, root: str) -> str | None:
+    """The field folder of <root> that holds the page a legacy-form row's subject names (subject_page), None for any
+    other subject, as scripts/graph/fragments.py's area_of names the row's links file."""
+    page = subject_page(row, root) or ""
+    rest = page[len(root) + 1 :] if page.startswith(root + "/") else ""
+    return rest.split("/")[0] if "/" in rest else None
+
+
 def load_links(repo: str, root: str, fields: set[str]) -> dict[str, dict]:
-    """Lean declaration and kind of each page, from <root>/../links/<Field>.jsonl."""
+    """Lean declaration and kind of each page of *fields*, from its row (link_rows), by the page's id: its path below
+    <root>, without `.md`."""
     out = {}
-    prefix = f"../{posixpath.basename(root)}/"
-    for fld in sorted(fields):
-        path = os.path.join(repo, posixpath.dirname(root), "links", f"{fld}.jsonl")
-        if not os.path.isfile(path):
+    for row in link_rows(repo, root, fields):
+        page = subject_page(row, root) or ""
+        if not (page.startswith(root + "/") and page.endswith(".md")):
             continue
-        with open(path, encoding="utf-8") as f:
-            rows = [json.loads(line) for line in f if line.strip()]
-        for row in rows:
-            uri = (row.get("subject") or [{}])[0].get("uri", "")
-            if not (uri.startswith(prefix) and uri.endswith(".md")):
-                continue
-            decls = [
-                (o.get("location") or {}).get("declaration")
-                for o in row.get("object") or []
-            ]
-            kind = ((row.get("extensions") or {}).get("org.atlas-wiki") or {}).get(
-                "kind"
-            )
-            out[uri[len(prefix) : -3]] = {
-                "lean": next((d for d in decls if d), None),
-                "kind": kind,
-            }
+        decls = [
+            member(end.get("location"), "declaration")
+            for end in ends(row.get("object"))
+        ]
+        out[page[len(root) + 1 : -3]] = {
+            "lean": next((d for d in decls if d), None),
+            "kind": member(member(row.get("extensions"), "org.atlas-wiki"), "kind"),
+        }
     return out
 
 
@@ -310,18 +639,20 @@ class Snapshot:
         self.links = load_links(repo, root, {field_of(p) for p in self.pages})
         self.readme: dict[str, tuple[str, str]] = {}
         self.text: dict[str, tuple[str, str]] = {}
-        for folder in self.folders:
-            text = read(os.path.join(repo, root, join(folder, "README.md")))
-            title, body = split_title(text) if text is not None else (None, "")
-            self.readme[folder] = (title or self.title(folder), body)
-        for page in self.pages:
-            text = read(os.path.join(repo, root, page + ".md"))
-            if text is None:
-                sys.exit(
-                    f"missing {root}/{page}.md: --repo needs every page under --full"
-                )
-            title, body = split_title(text)
-            self.text[page] = (title or humanize(posixpath.basename(page)), body)
+        # Each README and page read from its folder (page_text), the folders of the one before kept open.
+        with Folders(repo) as folders:
+            for folder in self.folders:
+                text = page_text(folders, f"{root}/{join(folder, 'README.md')}")
+                title, body = split_title(text) if text is not None else (None, "")
+                self.readme[folder] = (title or self.title(folder), body)
+            for page in self.pages:
+                text = page_text(folders, f"{root}/{page}.md")
+                if text is None:
+                    sys.exit(
+                        f"missing {root}/{page}.md: --repo needs every page under --full"
+                    )
+                title, body = split_title(text)
+                self.text[page] = (title or humanize(posixpath.basename(page)), body)
 
     def title(self, nid: str) -> str:
         if nid in self.text:

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/bayes-estimators-for-squared-and-absolute-loss/is-bayes-estimator.md"}], "id": "af_9c164ab5daea28c36f94798d", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimalPredictors.IsPosteriorMean.isBayesEstimator"}}]}

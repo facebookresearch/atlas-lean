@@ -10,7 +10,7 @@ Let $(\varepsilon_t)_{t \in \mathbb{Z}}$ be i.i.d. with mean $0$ and variance $\
 
 - [Almost-sure summability and the AR(1) recursion](../../point-processes/causal-ar-1-moving-average-representation/ar1-ma-representation.md)
 - [Variance of the difference of two moving-average truncations](../../point-processes/causal-ar-1-moving-average-representation/ar1-ma-partial-sub-variance.md)
-- [Continuity of the second moment pairing in $L^2$](../../distributions/continuous/closure-of-gaussian-laws-under-l-limits/tendsto-integral-mul-of-tendsto-e-lp-nor.md)
+- [Continuity of the second moment pairing in $L^2$](../../distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/tendsto-integral-mul-of-tendsto-e-lp-nor.md)
 
 ## Expansion
 

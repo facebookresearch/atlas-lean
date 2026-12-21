@@ -8,3 +8,5 @@ Binomial, multinomial and generalized binomial coefficients and closed-form eval
 - [Gosper and Petkovšek hypergeometric summation](gosper-petkovsek-summation/README.md)
 - [Wilf–Zeilberger pairs and creative telescoping](wilf-zeilberger-creative-telescoping/README.md)
 - [q-Analogues and multivariate Wilf–Zeilberger telescoping](q-and-multivariate-wz-telescoping/README.md)
+- [Choose Dvd Classification](choose-sub-one-dvd-mul-iff.md)
+- [Central Binom Wallis Bounds](two-mul-sixteen-pow-lt-central-binom-sq.md)

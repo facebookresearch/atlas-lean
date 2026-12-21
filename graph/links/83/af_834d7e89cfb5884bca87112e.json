@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/fixed-points-domain-theory/continuous-lattices/way-below.md"}], "id": "af_834d7e89cfb5884bca87112e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.ScottContinuity.ContinuousLattice.WayBelow"}}]}

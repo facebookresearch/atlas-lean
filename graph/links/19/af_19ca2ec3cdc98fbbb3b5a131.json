@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/height-eq-one-of-mem-associated-primes.md"}], "id": "af_19ca2ec3cdc98fbbb3b5a131", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIntegrallyClosed.height_eq_one_of_mem_associatedPrimes"}}]}

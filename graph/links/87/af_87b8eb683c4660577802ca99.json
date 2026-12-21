@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/values-of-the-weierstrass-function/meromorphic-order-at-weierstrass-p-sub-n.md"}], "id": "af_87b8eb683c4660577802ca99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.meromorphicOrderAt_weierstrassP_sub_ne_top"}}]}

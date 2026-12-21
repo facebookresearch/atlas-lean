@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-up-to-protocol-equivalence/part-03/weaken-completed-union.md"}], "id": "af_97f663c125375c3940b9cdb2", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Conversion.HasType.weaken_completed_union"}}]}

@@ -24,7 +24,7 @@ Attach the sine-zero criterion `Real.sin_eq_zero_iff`, the hyperbolic nonvanishi
 
 ## Related topics
 
-- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md): prescribing zero values instead of zero slopes gives positive squares only.
+- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/dirichlet-eigenvalues-eq-nat-sq.md): prescribing zero values instead of zero slopes gives positive squares only.
 
 ## Sources
 

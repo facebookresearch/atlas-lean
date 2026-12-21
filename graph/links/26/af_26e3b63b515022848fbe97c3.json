@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/lie-group-structure-of-two-state-markov-matrices/markov.md"}], "id": "af_26e3b63b515022848fbe97c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TwoStateMarkovLieGroup.markov"}}]}
