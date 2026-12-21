@@ -20,10 +20,10 @@ example : let D := fun n : ℕ => ∑ i ∈ range n, min i (n-i)
     (∑ i, (D (g i) : ℤ)) = 8 ∧
       ∀ f : Bool → ℕ, (∑ i, (f i : ℤ)) = 8 → 8 ≤ ∑ i, (D (f i) : ℤ) := by
   intro D g
-  have h := cyclic_quantizer_gap_cost g 2
+  have h := sum_min_range_sub_ge_and_eq_iff g 2
   have win := h.2.2.mpr (by intro b; cases b <;> decide)
   constructor
   · convert win.symm using 1; norm_num [g,Fintype.sum_bool]
-  · intro f n; have low := (cyclic_quantizer_gap_cost f 2).2.1
+  · intro f n; have low := (sum_min_range_sub_ge_and_eq_iff f 2).2.1
     change (2:ℤ)*(∑ i, (f i:ℤ))-(Fintype.card Bool:ℤ)*2^2 ≤ _ at low
     rw [n] at low; convert low using 1; norm_num

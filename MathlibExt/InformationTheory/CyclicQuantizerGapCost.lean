@@ -31,21 +31,18 @@ private lemma arc_forms (k : ℕ) : arcCost (2*k)=k^2 ∧ arcCost (2*k+1)=k*(k+1
     rw [show 2*(k+1)=2*k+2 by omega,arc_two,show 2*k+2+1=2*k+1+2 by omega,arc_two,ih.1,ih.2]
     constructor <;> ring
 
-/-- **Parity-sensitive equality for quantizing a uniform discrete cycle by circular distance.**
-Between consecutive reconstruction sites at distance $g$ edges, each of the $g$ vertices
-contributes its distance to the nearer endpoint. For $g=2k$ this arc costs $k^2$; for
-$g=2k+1$ it costs $k(k+1)$. For any integer $c\ge0$ the sum of all arc costs is bounded
-below by $cN-Kc^2$, with $N$ the circumference and $K$ the number of arcs. Equality holds
-precisely when every gap is one of $2c-1,2c,2c+1$ (discard negative lengths). Thus gaps
-need not all agree for a codebook to minimize distortion at its size and circumference.
-The result is in total distance units; divide by $N$ for the uniform-source mean.
+/-- **Closed forms, a lower bound and its equality window for $\sum_{i<n}\min(i,n-i)$.**
+Let $D(n)=\sum_{i<n}\min(i,n-i)$. Then $D(2k)=k^2$ and $D(2k+1)=k(k+1)$. For a finite family of
+natural numbers $g_i$ with sum $N$, indexed by a type with $K$ elements, and any natural number
+$c$, we have $cN-Kc^2\le\sum_i D(g_i)$, with equality exactly when $2c\le g_i+1$ and
+$g_i\le 2c+1$ for every $i$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §24.1.2, pp. 479–481, treats quantization by reconstruction regions. The
-discrete circular-distance arc sums and the integer equality window are derived here, not
-the real-line squared-error centroid criterion.
+of August 16, 2024, §24.1.2, pp. 479–481, treats quantization by reconstruction regions, which
+motivates these sums. The closed forms, the bound and the equality window are derived here; no
+cycle or codebook is formalized.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem cyclic_quantizer_gap_cost {I : Type*} [Fintype I] (g : I → ℕ) (c : ℕ) :
+public theorem sum_min_range_sub_ge_and_eq_iff {I : Type*} [Fintype I] (g : I → ℕ) (c : ℕ) :
     let D := fun n : ℕ => ∑ i ∈ range n, min i (n-i)
     let N := ∑ i, (g i : ℤ)
     let B := (c:ℤ)*N - (Fintype.card I : ℤ)*(c:ℤ)^2
