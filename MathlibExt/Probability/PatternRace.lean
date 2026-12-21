@@ -348,8 +348,7 @@ Source: J. B. Miller, *Penney's Game Odds From No-Arbitrage*,
 for two-pattern payoffs, odds and duration, and a multiple-pattern odds system. J. Vrbik and
 P. Vrbik, *Playing Several Patterns Against One Another*,
 [§3.4, equations (13)–(15), pp. 11–12](https://arxiv.org/pdf/1507.01322v1), for the
-several-pattern system of win probabilities and mean duration. Tail summability for a finite
-set is proved here. -/
+several-pattern system of win probabilities and mean duration. -/
 public theorem race_overlap_equations [Finite α] (hp : ∀ a, 0 < μ.real {a}) {L : ℕ}
     (R : Finset (List α))
     (hR : R.Nonempty) (hL : ∀ w ∈ R, List.length w = L) :
