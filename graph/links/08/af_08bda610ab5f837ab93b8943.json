@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/quotients-and-finite-algebras-of-dvrs/nat-card-quotient-maximal-ideal-pow.md"}], "id": "af_08bda610ab5f837ab93b8943", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.natCard_quotient_maximalIdeal_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-crystalline-period-ring/eval-of-restricted.md"}], "id": "af_e68b0c6904a4fc5dccb92d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.evalₐ_ofRestricted"}}]}

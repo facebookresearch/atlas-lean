@@ -21,7 +21,7 @@ Here $(T^{-1})^*$ denotes the adjoint of the inverse map for the Euclidean inner
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Determinant of a linear map](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
@@ -29,7 +29,7 @@ Here $(T^{-1})^*$ denotes the adjoint of the inverse map for the Euclidean inner
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): substitute $y=Tx$ in the Fourier integral.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): substitute $y=Tx$ in the Fourier integral.
 
 ## Sources
 

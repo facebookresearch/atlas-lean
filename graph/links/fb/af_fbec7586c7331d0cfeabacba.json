@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/null-count-law-symm.md"}], "id": "af_fbec7586c7331d0cfeabacba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ReadOrientationBias.nullCountLaw_symm"}}]}

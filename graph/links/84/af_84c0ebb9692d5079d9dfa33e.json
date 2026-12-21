@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom-carrier/internal-hom-functor.md"}], "id": "af_84c0ebb9692d5079d9dfa33e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.internalHomFunctor"}}]}

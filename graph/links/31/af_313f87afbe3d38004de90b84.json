@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-equilibria-under-an-applied-curre/ionic-squid-i.md"}], "id": "af_313f87afbe3d38004de90b84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.ionic_squidI"}}]}

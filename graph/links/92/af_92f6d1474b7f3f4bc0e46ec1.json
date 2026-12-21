@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-locality/tmul-right-apply.md"}], "id": "af_92f6d1474b7f3f4bc0e46ec1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.tmulRight_apply"}}]}

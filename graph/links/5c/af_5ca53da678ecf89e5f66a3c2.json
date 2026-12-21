@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/logistic-branching-processes/frequency-path.md"}], "id": "af_5ca53da678ecf89e5f66a3c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogisticBranching.frequencyPath"}}]}

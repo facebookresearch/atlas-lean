@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functorial-resolution/kill-maps-object-functor.md"}], "id": "af_57c8cc7adc78c4859bb7d9b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.killMapsObjectFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy-comp/postcomp.md"}], "id": "af_0ce8bdbba0f2cdc4b2a23355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Homotopy.postcomp"}}]}

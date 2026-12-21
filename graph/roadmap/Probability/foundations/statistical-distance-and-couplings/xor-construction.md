@@ -4,7 +4,7 @@ Let $p_0, p_1$ be distributions on a finite set $X$, $k \ge 1$ and $c \in \{0,1\
 
 ## Remarks
 
-Sahai and Vadhan define the construction for distributions given by sampling circuits $C_0$ and $C_1$: "$D_0$: Uniformly select $(b_1, \dots, b_k) \in \{0, 1\}^k$ such that $b_1 \oplus \cdots \oplus b_k = 0$, and output a sample of $C_{b_1} \otimes \cdots \otimes C_{b_k}$", and $D_1$ likewise with $b_1 \oplus \cdots \oplus b_k = 1$ (Lemma 3.5, the XOR Lemma, p. 210). The lemma states: "There is a polynomial-time computable function that maps a triple $(C_0, C_1, 1^k)$, where $C_0$ and $C_1$ are circuits, to a pair of circuits $(D_0, D_1)$ such that $\|D_0 - D_1\| = \|C_0 - C_1\|^k$" (p. 210), by Proposition 3.6 and an induction (pp. 210–211). That the construction is an image of uniform seeds whenever $p_0$ and $p_1$ are is stated in [the XOR construction from uniform seeds of different types](map-uniform-xor-seed-prod.md).
+Sahai and Vadhan define the construction for distributions given by sampling circuits $C_0$ and $C_1$: $D_0$ picks $(b_1, \dots, b_k) \in \{0, 1\}^k$ uniformly subject to $b_1 \oplus \cdots \oplus b_k = 0$ and outputs a sample of $C_{b_1} \otimes \cdots \otimes C_{b_k}$, and $D_1$ likewise with $b_1 \oplus \cdots \oplus b_k = 1$ (Lemma 3.5, the XOR Lemma, p. 210). The lemma states that some function computable in polynomial time sends each triple $(C_0, C_1, 1^k)$, with $C_0$ and $C_1$ circuits, to two circuits $(D_0, D_1)$ with $\|D_0 - D_1\| = \|C_0 - C_1\|^k$ (p. 210), by Proposition 3.6 and an induction (pp. 210–211). That the construction is an image of uniform seeds whenever $p_0$ and $p_1$ are is stated in [the XOR construction from uniform seeds of different types](map-uniform-xor-seed-prod.md).
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/valuation-subrings-of-field-extensions/extension-index/unique.md"}], "id": "af_0d7e76f6a405c99f4a19d51e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Valuation.HasExtensionWithIndex.unique"}}]}

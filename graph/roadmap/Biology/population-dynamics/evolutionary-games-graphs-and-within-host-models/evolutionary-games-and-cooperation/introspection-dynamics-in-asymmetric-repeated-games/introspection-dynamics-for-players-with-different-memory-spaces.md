@@ -26,8 +26,8 @@ The $3 \times 3$ matrix $(\bar\pi_{S_i S_j})$ then serves as the payoff matrix o
 
 ## Proof depends on
 
-- [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
-- [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
+- [Existence of a stationary distribution](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
+- [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
 
 ## Remarks
 

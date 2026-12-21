@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/parabolic-sheaves-on-root-stacks/parabolic-sheaf-categories/weight-map.md"}], "id": "af_02f6db5fce22c5cdaa70bb0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ParabolicSheafCategories.weightMap"}}]}

@@ -14,16 +14,25 @@ For HyperLTL, single-trace satisfiability coincides with LTL satisfiability and 
 
 ## Depends on
 
+
 - [HyperLTL](../hyperltl.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Asynchronous HyperLTL](asynchronous-hyperltl.md)
 
 ## Proof depends on
 
+
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Segment code for a two-counter configuration](counter-machine-configuration-segment.md)
+- [Common stuttering expansions preserve the configuration sequence](stuttering-preserves-configurations.md)
+- [Temporal test for one-segment-shifted alignment](shifted-segment-alignment.md)
+- [Temporal test for a machine step between aligned segments](aligned-counter-successor-test.md)
 
 ## Expansion
 
-The reduction is from the recurrence problem for nondeterministic two-counter machines (Harel): does some computation from the initial configuration with zero counters use the designated recurrent transition infinitely often? For a machine $M$ one constructs a two-variable sentence $\varphi_M$ over the propositions $\Delta \cup \{c_1, c_2, \#, \mathit{beg}, \mathit{pad}\}$ that has a single-trace model iff $M$ has a recurrent computation. The key observation is that quantifying twice over the same trace and choosing trajectories enforces alignment requirements between two different stuttering expansions of that trace, which is enough to check that consecutive configurations, written as counter blocks separated by $\#$, are related by the machine's transitions.
+The source problem is recurrence for a nondeterministic two-counter machine: a computation starts with the designated initial transition and both counters zero, and must use the designated recurrent transition infinitely often. The segment code represents configurations over $\Delta\cup\{c_1,c_2,\#,\mathit{beg},\mathit{pad}\}$. Stuttering invariance identifies the configuration sequences of the two readings of one trace. The boundary test aligns segment $i$ of the first reading with segment $i+1$ of the second for $i\ge 2$, and the local successor test checks the machine step at each such boundary.
+
+The remaining step is to assemble the two-variable sentence $\varphi_M=\exists x_1\,\exists x_2\,\mathsf E\psi$ and prove the singleton-model equivalence. The matrix must enforce infinite concatenations of well-formed segments on both readings, the zero-counter initial configuration and its immediate successor on the first reading (accounting for the normalization that the initial transition increments the first counter), and infinitely many occurrences of the recurrent transition. It must also impose shifted alignment and the local successor test at every aligned boundary after the initial segments. For soundness, recover the recurrent computation from the two readings induced by a satisfying fair trajectory. For completeness, show how a recurrent computation yields one trace with padding and a fair trajectory realizing the required alignment, with at least one variable advancing at each global step.
 
 ## Sources
 

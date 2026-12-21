@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/offline-policy-evaluation-and-learning/sub-opt.md"}], "id": "af_c29e7fee8dae89b3951071b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.CountableEpisodicMDP.subOpt"}}]}

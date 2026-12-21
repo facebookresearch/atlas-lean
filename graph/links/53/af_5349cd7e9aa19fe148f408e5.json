@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/tendsto-gap-volume-zero.md"}], "id": "af_5349cd7e9aa19fe148f408e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.SurfaceExcessAdsorption.tendsto_gap_volume_zero"}}]}

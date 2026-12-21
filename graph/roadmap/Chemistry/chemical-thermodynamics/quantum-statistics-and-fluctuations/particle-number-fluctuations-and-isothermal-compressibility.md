@@ -1,6 +1,6 @@
 # Particle-number fluctuations and isothermal compressibility
 
-In the grand canonical ensemble the variance of the particle number equals $\langle N\rangle\,nkT\kappa_T$, where $n$ is the mean density and $\kappa_T$ the isothermal compressibility. Large compressibility near a critical point means large density fluctuations, the source of critical opalescence.
+In the grand canonical ensemble the variance of the particle number equals $\langle N\rangle\,nkT\kappa_T$, where $n$ is the mean density and $\kappa_T$ the isothermal compressibility.
 
 Let $V>0$, $T>0$, $\beta=1/(kT)$ with $k>0$. Let $Q_0=1$ and $Q_N\ge0$ for $N=1,2,\dots$ (canonical partition functions at fixed $V,T$), with $Q_N>0$ for at least one $N\ge1$, and let $I\subseteq\mathbb R$ be a nonempty open interval on which
 
@@ -18,7 +18,13 @@ Then
 
 $$\operatorname{Var}N=\langle N\rangle\,n\,kT\,\kappa_T,\qquad\text{equivalently}\qquad \frac{\operatorname{Var}N}{\langle N\rangle^2}=\frac{kT\kappa_T}{V}.$$
 
-For the classical ideal gas, $Q_N=q_1^N/N!$ with a one-particle partition function $q_1>0$ gives a Poisson law, $\operatorname{Var}N=\langle N\rangle$ and $\kappa_T=1/(nkT)$, as item 3 requires.
+4. $\Xi$ is smooth and positive on $I$, and for every $\mu\in I$: $P_\mu$ is a probability law on $\{0,1,2,\dots\}$ with a finite second moment, $\langle N\rangle$ and $n$ are differentiable in $\mu$, and $n(\mu)>0$, $\operatorname{Var}N>0$ and $\kappa_T>0$.
+
+For the classical ideal gas, $Q_N=q_1^N/N!$ with a one-particle partition function $q_1>0$ gives the Poisson law with mean $q_1e^{\beta\mu}$, $\operatorname{Var}N=\langle N\rangle$ and $\kappa_T=1/(nkT)$, as item 3 requires.
+
+## Context
+
+Large compressibility near a critical point means large density fluctuations, the source of critical opalescence.
 
 Near a fluid critical point the compressibility becomes large, increasing $\operatorname{Var}(N)/\langle N\rangle$ at fixed $n$ and $T$. Enhanced density fluctuations scatter light strongly (critical opalescence). The number variance alone does not determine the scattered intensity at a fixed nonzero angle. Einstein's 1910 theory of the effect, as Sen (§3.11) describes it, assumes that fluctuations in neighbouring volume elements are uncorrelated.
 
@@ -29,10 +35,6 @@ None.
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Show that $\Xi$ is smooth on $I$, that $n(\mu)>0$, and that $\operatorname{Var}N>0$ and $\kappa_T>0$ for coefficients as above (derived; the sources state items 1–3 for $N$ particles in a volume $V$).
 
 ## Sources
 

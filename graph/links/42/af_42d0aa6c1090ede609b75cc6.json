@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-07/pairwise-disjoint-cell-boxes.md"}], "id": "af_42d0aa6c1090ede609b75cc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.pairwiseDisjoint_cellBoxes"}}]}

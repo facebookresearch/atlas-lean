@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/minimal-programs/exists-minimal-code-gt.md"}], "id": "af_bfb1ef8dd2126f7f9ed3c4d2", "object": [{"location": {"declaration": "Cslib.Decidability.exists_minimalCode_gt"}}]}

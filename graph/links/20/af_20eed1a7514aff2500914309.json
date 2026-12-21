@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/bilinear-systems-and-their-growth-rate/can-produce-zero.md"}], "id": "af_20eed1a7514aff2500914309", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BilinearGrowth.System.CanProduceZero"}}]}

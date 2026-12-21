@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/harmonic-functions-in-the-plane/laplacian-linear-combination-eq-zero.md"}], "id": "af_e0e03920b956552a08e0740f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.laplacian_linear_combination_eq_zero"}}]}

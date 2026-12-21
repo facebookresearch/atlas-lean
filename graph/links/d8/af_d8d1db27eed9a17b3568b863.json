@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/real-projective-space/chart-at-eq-affine-chart.md"}], "id": "af_d8d1db27eed9a17b3568b863", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Projectivization.chartAt_eq_affineChart"}}]}

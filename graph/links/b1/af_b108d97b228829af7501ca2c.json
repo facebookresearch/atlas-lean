@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/logistic-map-bifurcation/logistic-map.md"}], "id": "af_b108d97b228829af7501ca2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.LogisticMapFixedPointsAndMultipliersWanted.logisticMap"}}]}

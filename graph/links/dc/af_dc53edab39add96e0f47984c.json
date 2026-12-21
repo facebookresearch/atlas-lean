@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/sample-tree-prob-of-lt.md"}], "id": "af_dc53edab39add96e0f47984c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.sampleTreeProb_of_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/free-and-cofree-endpoints-for-replacement-frames/left-free.md"}], "id": "af_5526a69ee32f14e36ea082a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FramingEndpoints.leftFree"}}]}
