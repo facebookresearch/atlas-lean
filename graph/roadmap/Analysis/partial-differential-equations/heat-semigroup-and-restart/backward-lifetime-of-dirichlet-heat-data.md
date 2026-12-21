@@ -18,6 +18,7 @@ Forward evolution shifts the lifetime exactly: $T_{S_tf}=T_f+t$ for every $t\ge0
 
 ## Proof depends on
 
+- [Picard criterion](../../operator-theory/compact-and-fredholm/regularization-of-ill-posed-linear-equations/picard-criterion.md)
 - [Single-mode solution of the Dirichlet heat equation](../heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
 
 ## Related topics
@@ -35,4 +36,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=220), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.1.1, (6.1.5)–(6.1.9), printed pp. 209–210, for the setting, the heat equation on an interval with homogeneous Dirichlet ends and its sine modes, and for the sine coefficients of the initial profile. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=220), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.1.1, (6.1.5)–(6.1.9), printed pp. 209–210, for the setting, the heat equation on an interval with homogeneous Dirichlet ends and its sine modes, and for the sine coefficients of the initial profile.
+
+- C. Clason, *Regularization of Inverse Problems*, arXiv:2001.00617v2, §3.2, Theorem 3.10, (3.13)–(3.14), p. 23. Applied to the Dirichlet heat operator in its sine basis, Picard’s criterion gives the weighted square-summability test at fixed time and the unique earlier profile. The lifetime formula, its threshold alternatives, the shift law and the two examples are derived here.
