@@ -8,8 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.HeilmannLieb
--- The two active-set matching enumerations identify the full induced polynomial.
-import all MathlibExt.Combinatorics.SimpleGraph.HeilmannLieb
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import Mathlib.Tactic.Ring
@@ -206,9 +204,28 @@ private lemma wronskian (s : Finset V) :
 
 
 omit [DecidableEq V] [DecidableRel G.Adj] in
-private lemma pol_univ : pol G univ = G.matchingPolynomial := by
+-- Isomorphic graphs have the same matching polynomial.
+private lemma matchingPolynomial_eq_of_iso {W : Type*} [Fintype W] {H : SimpleGraph W}
+    (e : G ≃g H) : G.matchingPolynomial = H.matchingPolynomial := by
   classical
-  rw [pol, G.matchingPolynomial_induce_eq_sum, ← G.matchingPolynomial_eq_sum_matchingsOn_univ]
+  rw [matchingPolynomial_eq_sum_isMatching, matchingPolynomial_eq_sum_isMatching, e.card_eq]
+  refine sum_nbij' (fun M ↦ M.map e.toHom) (fun M ↦ M.map e.symm.toHom) ?_ ?_ ?_ ?_ ?_
+  · intro M hM
+    simpa using hM
+  · intro M hM
+    simpa using hM
+  · intro M _
+    simp [← Subgraph.map_comp]
+  · intro M _
+    simp [← Subgraph.map_comp]
+  · intro M _
+    have hi : Function.Injective e.toHom := e.injective
+    rw [Subgraph.edgeSet_map, Set.ncard_image_of_injective _ (Sym2.map.injective hi)]
+
+omit [DecidableEq V] [DecidableRel G.Adj] in
+private lemma pol_univ : pol G univ = G.matchingPolynomial :=
+  matchingPolynomial_eq_of_iso _
+    { Equiv.subtypeUnivEquiv (fun x ↦ mem_coe.2 (mem_univ x)) with map_rel_iff' := Iff.rfl }
 
 -- At a real point, the lowest nonvanishing terms of squares cannot cancel.
 private lemma square_div {I : Type*} [Fintype I] (a : ℝ) (f : I → ℝ[X]) (n : ℕ)
