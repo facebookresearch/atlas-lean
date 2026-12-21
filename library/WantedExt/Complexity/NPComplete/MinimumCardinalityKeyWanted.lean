@@ -55,13 +55,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted minimumCardinalityKey_mem_NP :
     minimumCardinalityKeyDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MINIMUM CARDINALITY KEY.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR26]; Lucchesi and Osborn
-(1978). -/
-public theorem_wanted satDec_polyManyOneRed_minimumCardinalityKey :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumCardinalityKeyDec
-
 end MetaMathlibExt.Complexity.NPComplete.MinimumCardinalityKey
