@@ -38,7 +38,7 @@ noncomputable def mass (p : I → B → ℝ) (x : I → B) := ∏ i,p i (x i)
 /-- **Pair covariance for missed targets in a single broadcast.** Under normalized
 nonnegative sender laws, the probability that a target is missed is the product of the
 senders' individual miss probabilities. Two distinct targets have nonpositive miss
-covariance, equivalently nonpositive reception covariance. It is strictly negative exactly
+covariance. It is strictly negative exactly
 when neither target is surely hit and some sender has positive probability of hitting
 each of them. For nonnegative target weights this gives an upper bound on the variance
 of total missed weight by the sum of its individual variance terms.
