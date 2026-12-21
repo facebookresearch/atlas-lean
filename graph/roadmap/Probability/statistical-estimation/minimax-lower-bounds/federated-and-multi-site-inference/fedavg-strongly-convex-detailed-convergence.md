@@ -21,7 +21,7 @@ $$
 ## Proof depends on
 
 - [One-round progress of FedAvg under partial participation](fedavg-one-round-progress.md)
-- [Bounded local-update drift of FedAvg](fedavg-bounded-local-drift.md)
+- [Bounded local-update drift of FedAvg](fedavg-local-drift-bound.md)
 
 ## Expansion
 
