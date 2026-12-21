@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/os-resource-management/page-table-entry.md"}], "id": "af_bbd61ae8271d9665399d72cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.PagedAddressTranslation.PageTableEntry"}}]}

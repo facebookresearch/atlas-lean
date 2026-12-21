@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/fix.md"}], "id": "af_41a6e61fba85cf12019c997e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.fix"}}]}

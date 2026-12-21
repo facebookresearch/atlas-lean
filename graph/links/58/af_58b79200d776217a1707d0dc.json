@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-01/boundary-integral-rectangle-of-box-split.md"}], "id": "af_58b79200d776217a1707d0dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "boundaryIntegral_rectangleOfBox_split"}}]}

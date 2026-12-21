@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/base-atom.md"}], "id": "af_ff7dc673f5d3279bfdcb589d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.FiniteSets.baseAtom"}}]}

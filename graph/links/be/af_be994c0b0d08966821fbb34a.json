@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-stability-of-the-seir-model/lyapunov-le-initial.md"}], "id": "af_be994c0b0d08966821fbb34a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIRVital.IsSolution.lyapunov_le_initial"}}]}

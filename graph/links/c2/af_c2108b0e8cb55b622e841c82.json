@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/ask-price-bid-of-mem.md"}], "id": "af_c2108b0e8cb55b622e841c82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.AscendingAuction.askPrice_bid_of_mem"}}]}

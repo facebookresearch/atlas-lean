@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-data-and-inversion/kriging-variance/kriging-variance-difference.md"}], "id": "af_9e6b3d616c4c54d84ffc41d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KrigingVariance.kriging_variance_difference"}}]}

@@ -13,11 +13,11 @@ $\Omega$. Then $u$ is real-analytic on $\Omega$.
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md): they bound the remainder of the Taylor expansion.
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
 - [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md): applied along the segment from the centre, it gives the Taylor expansion with remainder.
-- [Multinomial theorem](../../../Probability/distributions/discrete/multinomial-distribution/sum-multinomial-real-eq-pow.md): with all variables equal to one, Hunter bounds the sum of the coefficients in the Taylor remainder (p. 25).
+- [Multinomial theorem](../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/sum-multinomial-real-eq-pow.md): with all variables equal to one, Hunter bounds the sum of the coefficients in the Taylor remainder (p. 25).
 
 ## Related topics
 
-- [Analytic elliptic regularity](../../partial-differential-equations/analytic-elliptic-regularity.md): analyticity of solutions of elliptic equations with analytic coefficients.
+- [Analytic elliptic regularity](../../partial-differential-equations/elliptic-equations/analytic-elliptic-regularity.md): analyticity of solutions of elliptic equations with analytic coefficients.
 
 ## Sources
 

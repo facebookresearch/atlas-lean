@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/unification-and-subsumption/ac-unification-mem-np.md"}], "id": "af_0bcb1d8a3c1cb278ef96ae77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ACUnification.acUnification_mem_NP"}}]}

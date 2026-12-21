@@ -59,7 +59,7 @@ For $t>0$, let $A(t)$ be the integral on $(0,\infty)$ of $t e^{-tx}(x^2+1)/(x^2+
 The integrand is Lebesgue integrable and $0\le A(t)-(1-1/t)\le 2/t^2$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
-Exercise 7.16, p. 65. -/
+Exercise 7.16, p. 65 (not read; unverified). -/
 theorem rational_exponential_average_bounds {t : ℝ} (ht : 0 < t) :
     IntegrableOn (fun x : ℝ ↦ t * exp (-(t * x)) * R x) (Ioi 0) ∧
       0 ≤ A t - (1 - 1 / t) ∧ A t - (1 - 1 / t) ≤ 2 / t ^ 2 := by
@@ -107,7 +107,7 @@ On the positive half-line, integrate the function $(x^2+1)/(x^2+x+1)$ against th
 $n e^{-nx}$. The resulting sequence converges to one as the positive integer $n$ tends to infinity.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
-Exercise 7.16, p. 65; hint headed Exercise 7.15, p. 426. -/
+Exercise 7.16, p. 65; hint headed Exercise 7.15, p. 426 (not read; unverified). -/
 theorem tendsto_rational_exponential_average : Tendsto (fun n : ℕ ↦ A n) atTop (𝓝 1) := by
   have hv := tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)
   have hw : Tendsto (fun n : ℕ ↦ 2 / (n : ℝ) ^ 2) atTop (𝓝 0) := by

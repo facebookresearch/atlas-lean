@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/confounded-exponential-family-glms/latent-coef-estimate.md"}], "id": "af_fd5e66d99c8792db3d1c10a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ConfoundedGLM.latentCoefEstimate"}}]}

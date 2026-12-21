@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/to-stable-model-instance.md"}], "id": "af_1e28992c8414508a58635450", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.toStableModelInstance"}}]}

@@ -8,15 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Biophysics.DeficiencyOneTheorem
+import Domains.Biology.Biophysics.DeficiencyOneExistence
 import Mathlib.Tactic.FinCases
 
 /-!
-# Tests for the deficiency-one theorem, uniqueness
+# Tests for the deficiency-one theorem
 
-* The network `0 ⇌ A ⇌ 2A` with unit rate constants has one linkage class, of deficiency
-  exactly one, containing one terminal strong linkage class. Its mass-action field is `1 - x²`,
-  and the theorem shows that `x = 1` is its only positive steady state.
+* The network `0 ⇌ A ⇌ 2A` has one linkage class, of deficiency exactly one, containing one
+  terminal strong linkage class. With arbitrary positive rates it has exactly one positive
+  steady state in each positive compatibility class. With unit rates its mass-action field is
+  `1 - x²`, and the theorem shows that `x = 1` is its only positive steady state.
 * In `A → B`, the complex `B` is terminal and `A` is not, and each linkage class contains one
   terminal strong linkage class.
 * In `A → B`, `A → C`, the terminal complexes `B` and `C` lie in one linkage class without a
@@ -152,6 +153,15 @@ example {y : Unit → ℝ} (hy : ∀ s, 0 < y s) (hye : net.massActionField (fun
   rw [stoichiometricSubspace_eq_iSup]
   exact Submodule.mem_iSup_of_mem (net.linkageGraph.connectedComponentMk ⟨cplx 0, Or.inl ⟨0, rfl⟩⟩)
     (by rw [net_linkageClassStoichiometricSubspace]; trivial)
+
+/-- Even without unit rates, every positive class of the deficiency-one chain has
+exactly one positive steady state. -/
+example {k : Fin 4 → ℝ} (hk : ∀ r, 0 < k r) {x₀ : Unit → ℝ} (hx₀ : ∀ s, 0 < x₀ s) :
+    ∃! x : Unit → ℝ, (∀ s, 0 < x s) ∧ x - x₀ ∈ net.stoichiometricSubspace ∧
+      net.massActionField k x = 0 := by
+  refine existsUnique_pos_steadyState_of_isWeaklyReversible net net_oneTerminal
+    (fun θ => (net_linkageClassDeficiency θ).le) net_sum ?_ hk hx₀
+  exact fun r => net_reach (prod_mem_complexes r) (src_mem_complexes r)
 
 /-! ### `A → B` and `A → B`, `A → C` -/
 

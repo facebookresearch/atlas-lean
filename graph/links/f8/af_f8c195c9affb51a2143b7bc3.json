@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/pomset-automata/series-parallel.md"}], "id": "af_f8c195c9affb51a2143b7bc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Pomset.PA.Trace.seriesParallel"}}]}

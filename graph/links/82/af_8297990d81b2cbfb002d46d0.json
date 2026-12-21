@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/pair-merge-matrix-of-merge.md"}], "id": "af_8297990d81b2cbfb002d46d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finpartition.pairMergeMatrix_of_merge"}}]}

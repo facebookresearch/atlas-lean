@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/idempotent/is-unit-one-add-star-mul-self.md"}], "id": "af_7f7ded8fc1f312c56cf99454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.isUnit_one_add_star_mul_self"}}]}

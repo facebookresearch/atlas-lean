@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/bilateral-trade/weakly-budget-balanced.md"}], "id": "af_2dd9f74f117ddd225b581033", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BilateralTrade.WeaklyBudgetBalanced"}}]}

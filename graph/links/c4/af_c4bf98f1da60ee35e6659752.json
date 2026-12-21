@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/localizing-the-favored-mutation-in-a-sweep/total-haf-mass-eq-sum-sq.md"}], "id": "af_c4bf98f1da60ee35e6659752", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SelectionScan.SAFE.total_hafMass_eq_sum_sq"}}]}

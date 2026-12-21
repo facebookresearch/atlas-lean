@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/joint-balance.md"}], "id": "af_c228e831f2877fbd5c5acc61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussEquilibrium.JointBalance"}}]}

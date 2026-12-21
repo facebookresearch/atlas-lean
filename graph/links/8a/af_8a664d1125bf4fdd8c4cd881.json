@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/pigouvian-taxes/is-max-on-taxed-surplus-of-is-local-max.md"}], "id": "af_8a664d1125bf4fdd8c4cd881", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Pigouvian.isMaxOn_taxedSurplus_of_isLocalMax"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/heap-left-eq-dary-child-two.md"}], "id": "af_8abd504fb4f40592acf3b854", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.heapLeft_eq_daryChild_two"}}]}

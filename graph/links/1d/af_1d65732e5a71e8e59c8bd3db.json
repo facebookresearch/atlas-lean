@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/not-plan-exists-of-ops-nil.md"}], "id": "af_1d65732e5a71e8e59c8bd3db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.not_planExists_of_ops_nil"}}]}

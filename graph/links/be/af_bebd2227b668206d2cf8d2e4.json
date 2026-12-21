@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/chain-tail.md"}], "id": "af_bebd2227b668206d2cf8d2e4", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.chainTail"}}]}

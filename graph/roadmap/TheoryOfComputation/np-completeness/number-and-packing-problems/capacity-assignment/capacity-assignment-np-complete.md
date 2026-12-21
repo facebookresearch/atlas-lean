@@ -15,8 +15,8 @@ The proof has two independent parts: [CAPACITY ASSIGNMENT belongs to NP](capacit
 
 - [CAPACITY ASSIGNMENT belongs to NP](capacity-assignment-mem-np.md)
 - [SUBSET SUM reduces to CAPACITY ASSIGNMENT](subset-sum-dec-poly-many-one-red-capacit.md)
-- [SUBSET-SUM is NP-complete](../subset-sum/part-06/subset-sum-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [SUBSET-SUM is NP-complete](../partition-subset-sum-and-knapsack-problems/subset-sum/part-06/subset-sum-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

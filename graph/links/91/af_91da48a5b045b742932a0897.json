@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/hilbert-kernel-symm.md"}], "id": "af_91da48a5b045b742932a0897", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.hilbertKernel_symm"}}]}

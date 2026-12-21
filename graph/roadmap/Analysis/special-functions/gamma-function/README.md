@@ -2,6 +2,9 @@
 
 The gamma, digamma and trigamma functions: series and integral representations, factorial series, growth bounds against exponentials, and Ramanujan's digamma identities.
 
+- [A gamma integral with a power in the exponential](a-gamma-integral-with-a-power-in-the-exponential/README.md)
+- [Meromorphic continuation of the gamma function](meromorphic-continuation-of-the-gamma-function/README.md)
+- [The real archimedean gamma factor](the-real-archimedean-gamma-factor/README.md)
 - [Beta integral for equal natural powers](beta-integral-for-equal-natural-powers/README.md)
 - [Beta integrals](beta-integrals/README.md)
 - [Digamma and trigamma functions](digamma-and-trigamma-functions/README.md)

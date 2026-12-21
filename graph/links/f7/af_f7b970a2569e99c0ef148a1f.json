@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/bondareva-shapley-theorem/blocks-iff-exact-division.md"}], "id": "af_f7b970a2569e99c0ef148a1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.CoopGame.blocks_iff_exact_division"}}]}

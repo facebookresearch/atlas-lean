@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/pmatrix-univalence/sign-flip-conj.md"}], "id": "af_f89890604c782397559b87b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsPMatrix.signFlip_conj"}}]}

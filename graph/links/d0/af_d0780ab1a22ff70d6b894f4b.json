@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/cutting-stock/cutting-stock-mem-np.md"}], "id": "af_d0780ab1a22ff70d6b894f4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CuttingStock.cuttingStock_mem_NP"}}]}

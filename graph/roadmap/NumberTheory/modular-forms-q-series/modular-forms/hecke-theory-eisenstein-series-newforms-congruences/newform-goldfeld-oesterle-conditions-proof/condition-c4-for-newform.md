@@ -24,7 +24,7 @@ from $w = 1$, comes from bounds for $\zeta$ and $\zeta'$ in strips next to $\ope
 
 ## Depends on
 
-- [Oesterlé's form of Goldfeld's class number criterion](../../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/goldfeld-oesterle-class-number-criterion.md), for the condition (C4)
+- [Oesterlé's form of Goldfeld's class number criterion](../../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/class-number-bounds/goldfeld-oesterle-class-number-criterion.md), for the condition (C4)
 
 ## Proof depends on
 

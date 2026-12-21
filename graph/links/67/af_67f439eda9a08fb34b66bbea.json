@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/pure-nash-equilibria-nonempty-iff.md"}], "id": "af_67f439eda9a08fb34b66bbea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PriceOfAnarchy.pureNashEquilibria_nonempty_iff"}}]}

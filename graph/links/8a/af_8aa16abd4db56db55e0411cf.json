@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/intervals-and-graded-orders/successors-covers-and-graded-orders/maximal-chains-and-hasse-paths/is-max-chain-of-mem-hasse-paths.md"}], "id": "af_8aa16abd4db56db55e0411cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "isMaxChain_of_mem_hassePaths"}}]}

@@ -21,14 +21,14 @@ with $J_0$ the isolated-node Jacobian and $s_E = S_E'(c_{EE} E^* - c_{EI} I^* + 
 ## Depends on
 
 - [Purely imaginary eigenvalue (Hopf onset) criterion for a Wilson–Cowan node](single-node-wilson-cowan-hopf-bifurcation-criterion.md)
-- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 
 ## Proof depends on
 
 - [Purely imaginary eigenvalue (Hopf onset) criterion for a Wilson–Cowan node](single-node-wilson-cowan-hopf-bifurcation-criterion.md)
-- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 
 ## Sources
 

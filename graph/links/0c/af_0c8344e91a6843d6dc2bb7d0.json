@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/is-memory-set-id.md"}], "id": "af_0c8344e91a6843d6dc2bb7d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.SymbolicDynamics.isMemorySet_id"}}]}

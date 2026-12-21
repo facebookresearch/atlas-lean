@@ -16,7 +16,7 @@ public import MathlibExt.Analysis.SpecialFunctions.Log.Zelinsky
 public import MathlibExt.NumberTheory.ArithmeticFunction.AbundancySupDivIndex
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeProduct
 public import MathlibExt.NumberTheory.EulerPrime
-public import WantedExt.NumberTheory.PrimitiveNondeficientWanted
+public import MathlibExt.NumberTheory.ArithmeticFunction.PrimitiveNondeficient
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectAbundancySurplus
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSum
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumNotIsEulerPrimeOfMod165Eq

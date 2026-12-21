@@ -33,4 +33,13 @@ example : IsNaplesParkingFunction 0 ![1, 2, 2] := by
 example : IsNaplesParkingFunction 0 (Fin.elim0 : Fin 0 → ℕ) := by
   decide
 
+-- With preferences 2, 2, 3, the first negative height becomes positive exactly two steps later.
+example (σ : Equiv.Perm (Fin 3)) : IsNaplesParkingFunction 1 (![2, 2, 3] ∘ σ) := by
+  apply (forall_perm_isNaplesParkingFunction_iff (α := ![2, 2, 3]) (by decide)).mpr _ σ
+  intro i hi hn
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 := by omega
+  rcases hi' with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ⟨3, by decide, by decide, by decide, by decide⟩
+  all_goals exact absurd hn (by decide)
+
 end MetaMathlibExt

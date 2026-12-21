@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-algebra/eval-restrict.md"}], "id": "af_abe7a330484963923fee5c46", "object": [{"location": {"declaration": "Cslib.Databases.Cond.eval_restrict"}}]}

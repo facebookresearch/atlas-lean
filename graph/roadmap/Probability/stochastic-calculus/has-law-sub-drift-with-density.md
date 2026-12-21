@@ -15,7 +15,7 @@ $\int_0^t \mu\, ds$.
 
 ## Background
 
-- [Existence of Brownian motion](construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md):
+- [Existence of Brownian motion](construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md):
   the Brownian motion that is reweighted.
 
 ## Sources

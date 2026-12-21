@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/markov-properties-and-paths-of-brownian-motion/blumenthal-zero-one-law/measurable.md"}], "id": "af_2ae79939f310390e1c91408a", "object": [{"location": {"declaration": "MathlibExt.Probability.BlumenthalZeroOne.IsContinuousIndependentIncrementProcess.measurable"}}]}

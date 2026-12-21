@@ -11,7 +11,7 @@ There is an $A\ge1$ with $N_1(t,t+1)\le A\log(|t|+3)$ for every real $t$. These 
 ## Depends on
 
 - [Riemann xi function](riemann-xi.md)
-- [Count with multiplicity](../zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
+- [Count with multiplicity](../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
 
 ## Proof depends on
 

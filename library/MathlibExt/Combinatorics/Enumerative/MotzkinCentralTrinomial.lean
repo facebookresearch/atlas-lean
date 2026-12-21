@@ -76,18 +76,22 @@ public theorem trinomialCoefficient_self_eq_sum (n : ℕ) :
       rw [hsub] at hchoose
       exact hchoose.symm
 
+/-- For any `f : ℕ → ℕ` and `n / 2 + 1 ≤ r`, $\sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} f(k)$
+equals the same sum over `0 ≤ k < r`, since $\binom{n}{2k} = 0$ when $n < 2k$. -/
+private theorem motzkinTri_sum_range_choose_even_of_le (f : ℕ → ℕ) (n r : ℕ) (h : n / 2 + 1 ≤ r) :
+    ∑ k ∈ Finset.range (n / 2 + 1), n.choose (2 * k) * f k =
+      ∑ k ∈ Finset.range r, n.choose (2 * k) * f k := by
+  apply Finset.sum_subset (Finset.range_subset_range.2 h)
+  intro k _ hk
+  rw [Finset.mem_range] at hk
+  rw [Nat.choose_eq_zero_of_lt (by omega : n < 2 * k), Nat.zero_mul]
+
 private theorem motzkinTri_trinomialCoefficient_self_eq_sum_range_of_le
     (n r : ℕ) (h : n / 2 + 1 ≤ r) :
     trinomialCoefficient n n =
       ∑ k ∈ Finset.range r, n.choose (2 * k) * (2 * k).choose k := by
   rw [trinomialCoefficient_self_eq_sum]
-  apply Finset.sum_subset
-  · intro k hk
-    simp only [Finset.mem_range] at hk ⊢
-    omega
-  · intro k hk hnot
-    simp only [Finset.mem_range] at hk hnot
-    rw [Nat.choose_eq_zero_of_lt (by omega : n < 2 * k), Nat.zero_mul]
+  exact motzkinTri_sum_range_choose_even_of_le (fun k => (2 * k).choose k) n r h
 
 private theorem motzkinTri_pascal_term (n i : ℕ) :
     (n + 1).choose (2 * (i + 1)) * (2 * (i + 1)).choose (i + 1) =
@@ -151,13 +155,7 @@ private theorem motzkinTri_motzkin_eq_sum_range_of_le
     (n r : ℕ) (h : n / 2 + 1 ≤ r) :
     M n = ∑ k ∈ Finset.range r, n.choose (2 * k) * catalan k := by
   rw [hM]
-  apply Finset.sum_subset
-  · intro k hk
-    simp only [Finset.mem_range] at hk ⊢
-    omega
-  · intro k hk hnot
-    simp only [Finset.mem_range] at hk hnot
-    rw [Nat.choose_eq_zero_of_lt (by omega : n < 2 * k), Nat.zero_mul]
+  exact motzkinTri_sum_range_choose_even_of_le catalan n r h
 
 /--
 **Recurrence linking central trinomial coefficients and Motzkin numbers.** For $n \in \mathbb{N}$

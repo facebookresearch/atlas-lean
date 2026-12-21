@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/adjoint-hs-operator.md"}], "id": "af_0c223df65aa94f9db8ceb2d5", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.adjoint_hsOperator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/find-min-eq-none-iff.md"}], "id": "af_4379dac32ea7fafe050adf6e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.findMin_eq_none_iff"}}]}

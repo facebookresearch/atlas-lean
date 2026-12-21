@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/process-ae-eq-two-pow-mul.md"}], "id": "af_564c73f119c4591ce68032ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.process_ae_eq_two_pow_mul"}}]}

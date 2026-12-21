@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/syndrome-decode.md"}], "id": "af_76d56742db4cc7fd7488bb4f", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.syndromeDecode"}}]}

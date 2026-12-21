@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/vertex-disjoint-paths-in-digraphs/well-formed.md"}], "id": "af_fc1fd2d49a7e4db5eae7b51d", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DirectedDisjointPaths.WellFormed"}}]}

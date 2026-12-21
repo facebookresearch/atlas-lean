@@ -62,7 +62,7 @@ $(a(n)|b(n)|)_{n\in\mathbb N}$ is summable. Then $a$ is square-summable. No sign
 $a$ is needed: summability of $(a(n)|b(n)|)$ gives summability of $(|a(n)||b(n)|)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-19.6, p. 215, hint p. 452. -/
+19.6, p. 215, hint p. 452 (not read; unverified). -/
 theorem summable_sq_of_forall_summable_mul_abs {a : ℕ → ℝ}
     (h : ∀ b : ℕ → ℝ, Summable (fun n ↦ b n ^ 2) → Summable fun n ↦ a n * |b n|) :
     Summable fun n ↦ a n ^ 2 := by

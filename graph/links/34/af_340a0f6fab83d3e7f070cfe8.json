@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/acyclic-subobjects/acyclic-right-of-short-exact.md"}], "id": "af_340a0f6fab83d3e7f070cfe8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.acyclic_right_of_shortExact"}}]}
