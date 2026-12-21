@@ -26,5 +26,5 @@ By induction on $n$, $S(n) = S(0)$ for all $n \ge 0$. In particular, if $F(n, k)
 
 ## Sources
 
-- H. S. Wilf and D. Zeilberger, "Rational functions certify combinatorial identities," *J. Amer. Math. Soc.* 3 (1990), 147–158 (Theorem 1), <https://doi.org/10.1090/S0894-0347-1990-1007910-7>.
+- H. S. Wilf and D. Zeilberger, "Rational functions certify combinatorial identities," *J. Amer. Math. Soc.* 3 (1990), 147–158 (§2, Theorem A) (not read; unverified), <https://doi.org/10.1090/S0894-0347-1990-1007910-7>. The labels are those of the authors' copy of 25 January 1989, <https://sites.math.rutgers.edu/~zeilberg/mamarim/mamarimPDF/rational.pdf>.
 - M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), Chapter 7 (Theorem 7.1.1, §7.1), <https://www2.math.upenn.edu/~wilf/AeqB.html>.
