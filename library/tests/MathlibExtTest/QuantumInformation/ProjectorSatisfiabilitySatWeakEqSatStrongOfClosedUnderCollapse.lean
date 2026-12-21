@@ -59,14 +59,6 @@ private theorem bool_id_isQuotient :
 private def boolClass : Set (Σ A : Type, PartialBooleanStructure A) :=
   {⟨Bool, boolStructure⟩}
 
-/-- Every member of the singleton class is a partial Boolean algebra. -/
-private theorem bool_mem_isPartialBooleanAlgebra :
-    ∀ X ∈ boolClass, X.2.IsPartialBooleanAlgebra := by
-  intro X hX
-  simp only [boolClass, Set.mem_singleton_iff] at hX
-  subst hX
-  exact bool_isPartialBooleanAlgebra
-
 /-- `0 ≠ 1` in every member of the singleton class. -/
 private theorem bool_mem_zero_ne_one : ∀ X ∈ boolClass, X.2.zero ≠ X.2.one := by
   intro X hX
@@ -87,7 +79,7 @@ private theorem bool_closedUnderCollapse : ClosedUnderCollapse boolClass := by
 
 /-- Weak and strong satisfiability coincide on the singleton two-element class. -/
 private theorem bool_satWeak_eq_satStrong : satWeak boolClass = satStrong boolClass :=
-  satWeak_eq_satStrong_of_closedUnderCollapse _ bool_mem_isPartialBooleanAlgebra
+  satWeak_eq_satStrong_of_closedUnderCollapse _
     bool_closedUnderCollapse bool_mem_zero_ne_one
 
 /-- `.var 0` is weakly satisfied in the two-element structure (assign `true`), hence strongly
@@ -299,15 +291,6 @@ private theorem prod_id_collapse_isQuotient :
 private def pairClass : Set (Σ A : Type, PartialBooleanStructure A) :=
   {⟨Bool, boolStructure⟩, ⟨Bool × Bool, prodStructure⟩}
 
-/-- Every member of the pair class is a partial Boolean algebra. -/
-private theorem pair_mem_isPartialBooleanAlgebra :
-    ∀ X ∈ pairClass, X.2.IsPartialBooleanAlgebra := by
-  intro X hX
-  simp only [pairClass, Set.mem_insert_iff, Set.mem_singleton_iff] at hX
-  rcases hX with rfl | rfl
-  · exact bool_isPartialBooleanAlgebra
-  · exact prod_isPartialBooleanAlgebra
-
 /-- `0 ≠ 1` in every member of the pair class. -/
 private theorem pair_mem_zero_ne_one : ∀ X ∈ pairClass, X.2.zero ≠ X.2.one := by
   intro X hX
@@ -341,7 +324,7 @@ private theorem pair_closedUnderCollapse : ClosedUnderCollapse pairClass := by
 
 /-- Weak and strong satisfiability coincide on the pair class. -/
 private theorem pair_satWeak_eq_satStrong : satWeak pairClass = satStrong pairClass :=
-  satWeak_eq_satStrong_of_closedUnderCollapse _ pair_mem_isPartialBooleanAlgebra
+  satWeak_eq_satStrong_of_closedUnderCollapse _
     pair_closedUnderCollapse pair_mem_zero_ne_one
 
 /-- `.var 0` takes the intermediate value `(true, false)` in the four-element structure, so it is
