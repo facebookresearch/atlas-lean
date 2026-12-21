@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.PACLearning.ReplicableAlgorithms
+import CSLibExt.MachineLearning.PACLearning.ReplicableComposition
 import CSLibExt.Probability.PMF
 
 /-!
@@ -262,5 +263,87 @@ example : ¬ (fixed 0).IsEstimator {fair} (fun _ => 0) (-1) 0 := by
   have he := ((fixed 0).isEstimator_iff _ _ _ _).mp h fair (by simp)
   rw [coe_outputLaw] at he
   norm_num [fixed, mk_seedLaw_outputKernel, Measure.dirac_apply' _ measurableSet_Icc.compl] at he
+
+-- The second query is chosen by the first output, not merely appended independently:
+-- after true it reports a bit from its own fresh sample, after false it reports false.
+private noncomputable def nextBit : Kernel (Bool × (Bool × (Fin 1 → Bool))) Bool :=
+  Kernel.deterministic (fun x ↦ x.1 && x.2.2 0) Measurable.of_discrete
+
+private instance : IsMarkovKernel nextBit := by unfold nextBit; infer_instance
+
+private theorem next_given (a ω : Bool) :
+    (secondStage nextBit (point false) a).outputLawGivenSeed fair ω =
+      if a then (fair : Measure Bool) else Measure.dirac false := by
+  rw [outputLawGivenSeed_apply]
+  have k : (secondStage nextBit (point false) a).outputKernel =
+      Kernel.deterministic (fun p : Bool × (Fin 1 → Bool) ↦ a && p.2 0) Measurable.of_discrete := by
+    ext p : 1
+    change (nextBit.comap (fun q ↦ (a, q)) measurable_prodMk_left) p = _
+    rw [Kernel.comap_apply, nextBit, Kernel.deterministic_apply, Kernel.deterministic_apply]
+  rw [k, deterministic_sectR, Measure.deterministic_comp_eq_map]
+  cases a
+  · simp
+  · exact (measurePreserving_eval (fun _ : Fin 1 ↦ (fair : Measure Bool)) 0).map_eq
+
+private theorem next_disagreement (a : Bool) :
+    ((secondStage nextBit (point false) a).sharedSeedOutputLaw fair : Measure (Bool × Bool))
+      {q | q.1 ≠ q.2} = if a then 2⁻¹ else 0 := by
+  change ((secondStage nextBit (point false) a).sharedSeedOutputLaw fair : Measure (Bool × Bool))
+    mismatch = _
+  rw [sharedSeedOutputLaw_apply _ _ measurableSet_mismatch]
+  simp_rw [next_given]
+  cases a
+  · simp only [Bool.false_eq_true, ite_false, Measure.dirac_prod_dirac, lintegral_const,
+      measure_univ, mul_one]
+    simp [mismatch]
+  · simp only [ite_true, fair_prod_mismatch, lintegral_const, measure_univ, mul_one]
+
+private theorem seed_atom (a b : Bool) :
+    (seedBit.sharedSeedOutputLaw fair : Measure (Bool × Bool)) {(a, b)} =
+      if a = b then 2⁻¹ else 0 := by
+  rw [sharedSeedOutputLaw_apply _ _ (measurableSet_singleton _), seedBit_givenSeed]
+  simp only [Kernel.id_apply, Measure.dirac_prod_dirac, seedBit, mk_seedLaw_outputKernel,
+    lintegral_fintype, Fintype.sum_bool, fair_singleton]
+  cases a <;> cases b <;> simp
+
+private theorem sample_atom (a b : Bool) :
+    (sampleBit.sharedSeedOutputLaw fair : Measure (Bool × Bool)) {(a, b)} = 4⁻¹ := by
+  rw [sharedSeedOutputLaw_apply _ _ (measurableSet_singleton _)]
+  simp only [outputLawGivenSeed_apply, sampleBit, mk_seedLaw_outputKernel, deterministic_sectR,
+    Measure.deterministic_comp_eq_map]
+  simp_rw [(measurePreserving_eval (fun _ : Fin 1 ↦ (fair : Measure Bool)) 0).map_eq]
+  rw [← Set.singleton_prod_singleton, Measure.prod_prod, fair_singleton, fair_singleton,
+    half_mul_half, lintegral_const, measure_univ, mul_one]
+
+-- A shared first bit always agrees. In the true branch the two fresh second samples
+-- disagree half the time: the transcript disagreement probability is 1/4.
+example : ((adaptiveCompPair seedBit nextBit (point false)).sharedSeedOutputLaw fair :
+    Measure ((Bool × Bool) × (Bool × Bool))) {p | p.1 ≠ p.2} = 4⁻¹ := by
+  rw [adaptiveCompPair_disagreement, lintegral_fintype, Fintype.sum_prod_type]
+  simp only [Fintype.sum_bool, seed_atom, next_disagreement]
+  simpa using half_mul_half
+
+-- With an independent sample rather than a shared seed for the first bit, mismatched
+-- prefixes already contribute 1/2; matched true prefixes contribute another 1/8.
+example : ((adaptiveCompPair sampleBit nextBit (point false)).sharedSeedOutputLaw fair :
+    Measure ((Bool × Bool) × (Bool × Bool))) {p | p.1 ≠ p.2} = 5 / 8 := by
+  rw [adaptiveCompPair_disagreement, lintegral_fintype, Fintype.sum_prod_type]
+  simp only [Fintype.sum_bool, sample_atom, next_disagreement]
+  simp
+  apply (ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness)).1
+  rw [ENNReal.toReal_add (by finiteness) (by finiteness),
+    ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul]
+  norm_num [ENNReal.toReal_div]
+
+-- Uniform parameters give kρ exactly, including the empty transcript and the zero budget.
+example (k : ℕ) (ρ : ℝ≥0∞) : boundSum (fun _ ↦ ρ) k = k * ρ := by
+  simp [boundSum_eq_sum, nsmul_eq_mul]
+
+-- For a zero-stage composite the only possible pair of transcripts agrees, for every input law.
+example (D : ProbabilityMeasure Bool) :
+    ((emptyComposite (X := Bool)).sharedSeedOutputLaw D : Measure (PUnit × PUnit))
+      {p | p.1 ≠ p.2} = 0 := by
+  have e : {p : PUnit × PUnit | p.1 ≠ p.2} = ∅ := by simp
+  rw [e, measure_empty]
 
 end Cslib.MachineLearning.PACLearning
