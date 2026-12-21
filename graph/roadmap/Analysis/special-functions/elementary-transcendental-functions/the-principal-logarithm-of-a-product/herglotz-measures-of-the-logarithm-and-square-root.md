@@ -34,4 +34,4 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §3.4: representation convention (3.94)–(3.97), p. 121, and principal branches, p. 120. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §3.4: representation convention (3.94)–(3.97), p. 121, and principal branches, p. 120. The example after Theorem 3.20, p. 122, gives the two integral representations. In the square-root example the printed density lacks the factor $1/\pi$: Theorem 3.23, (3.104)–(3.105), p. 123, gives the unique representing data, with density $\sqrt{-\lambda}/\pi$ on the negative half-line.
