@@ -18,15 +18,15 @@ Reducing the sum modulo each of the two coprime inputs gives the two gcd identit
 
 namespace MetaMathlibExt
 
-set_option linter.unusedVariables false in
-/-- **$u^N + (-1)^{N+1} v$ is coprime to $u$ and to $v$.** Let $u, v$ be coprime positive integers
+/-- **$u^N + (-1)^{N+1} v$ is coprime to $u$ and to $v$.** Let $u, v$ be coprime natural numbers
 and let $N \ge 1$. Then $\gcd(u^N + (-1)^{N+1} v, u) = 1$ and $\gcd(u^N + (-1)^{N+1} v, v) = 1$.
 
 Source: John Ferdinands and Timothy Ferdinands, *Greatest Common Divisors and Lucas's
 Theorem*, Journal of Integer Sequences 28 (2025), Article 25.2.2, Lemma 5
-(`jis-2025-25.2.2-lem-5`). -/
+(`jis-2025-25.2.2-lem-5`),
+stated there for positive integers; the case $u = 0$ or $v = 0$ is derived here. -/
 public theorem gcd_pow_add_neg_one_pow_mul_eq_one {N u v : ℕ} (hN : 1 ≤ N)
-    (hu : 0 < u) (hv : 0 < v) (huv : u.Coprime v) :
+    (huv : u.Coprime v) :
     Int.gcd ((u : ℤ) ^ N + (-1) ^ (N + 1) * v) u = 1 ∧
       Int.gcd ((u : ℤ) ^ N + (-1) ^ (N + 1) * v) v = 1 := by
   constructor

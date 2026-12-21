@@ -14,8 +14,8 @@ open MetaMathlibExt
 
 -- At the last nonzero residue, the odd exponent gives the value -1.
 example (n : ℕ) (hr : n % 7 = 3) : ((n + 3).choose 3 : ℤ) ≡ -1 [ZMOD 7] := by
-  simpa [hr] using choose_add_modEq_prime 7 (by decide) ⟨3, rfl⟩ 3 (by decide) (by decide) n
+  simpa [hr] using choose_add_modEq_prime 7 (by decide) 3 (by decide) n
 
 -- The next residue makes the binomial coefficient divisible by 7.
 example (n : ℕ) (hr : n % 7 = 4) : ((n + 3).choose 3 : ℤ) ≡ 0 [ZMOD 7] := by
-  simpa [hr] using choose_add_modEq_prime 7 (by decide) ⟨3, rfl⟩ 3 (by decide) (by decide) n
+  simpa [hr] using choose_add_modEq_prime 7 (by decide) 3 (by decide) n
