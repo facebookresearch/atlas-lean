@@ -56,17 +56,11 @@ theorem snoc_set [DecidableEq α] (p : α → α → ℕ) {xs : List α} (nd : x
     obtain ⟨fresh,sub⟩ := List.nodup_cons.mp nd
     simp [Finset.sum_insert, fresh, ih sub]
 
-private theorem sum_plus {γ : Type*} (L : List γ) (f g : γ → ℕ) :
-    (L.map (fun i => f i + g i)).sum = (L.map f).sum + (L.map g).sum := by
-  induction L with
-  | nil => rfl
-  | cons x l ih => simp only [List.map_cons,List.sum_cons,ih]; omega
-
 private theorem plus (p q : α → α → ℕ) (xs : List α) :
     total (fun i j => p i j + q i j) xs = total p xs + total q xs := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp only [total,ih,sum_plus]; omega
+  | cons x xs ih => simp only [total,ih,List.sum_map_add]; omega
 
 /-- **Pair objective is additive over a list of penalty matrices**, even if individual
 matrices repeat. This permits summing voters first, then optimizing a single matrix.
