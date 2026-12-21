@@ -11,3 +11,4 @@
 - [Reciprocal root pairs](reciprocal-root-pairs/README.md)
 - [Repeated splitting fields in the Hoshi–Miyake quartic family](quartic-splitting-field-repetitions/README.md)
 - [Galois groups of fixed-parameter Laguerre polynomials](fixed-parameter-laguerre-galois-groups/README.md)
+- [Mori trinomials](mori-trinomials/README.md)
