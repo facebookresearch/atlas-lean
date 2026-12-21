@@ -24,9 +24,9 @@ these change probabilities at three successive starting sizes. The readings iden
 the size and gain, and identify the bias up to complement. They remain informative at
 the fair coin. No frequencies of positive verdicts or signed changes are supplied.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 2.1, p. 43, defines the odd majority rule. The starting-size
-inverse for unlabelled changes on panel expansion is proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Def. 2.1, p. 43)][odonnell2021boolean].
+Definition 2.1 supplies the odd majority rule. The starting-size inverse for unlabelled changes
+on panel expansion is proved here. -/
 theorem majority_flip_length_inverse (n m : ℕ) (p q a b : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1)
     (hq : q ∈ Ioo (0 : ℝ) 1) (pa : 0 < a) (pb : 0 < b) :
     let h := fun j (p a : ℝ) => a*((2*j+1).choose j : ℝ)*
