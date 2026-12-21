@@ -43,4 +43,4 @@ every deterministic tie rule.
   resolve ties or handle empty clusters.
 - D. J. C. MacKay, [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
   Cambridge University Press, fourth printing, version 7.2 (2005), §20.1,
-  pp. 285–286: indexed observations and the update on occupied clusters.
+  pp. 285–286 (not read; unverified): indexed observations and the update on occupied clusters.
