@@ -5,6 +5,7 @@ Closed forms and bounds for specific definite and improper integrals: integrals 
 - [Frullani’s integral](frullani-s-integral/README.md)
 - [Integral of the logarithm of the sine](integral-of-the-logarithm-of-the-sine/README.md)
 - [Areas between cosine powers](areas-between-cosine-powers/README.md)
+- [Reduction formula for integrals of cosine powers](reduction-for-integrals-of-cosine-powers.md)
 - [Improper integrals](improper-integrals/README.md)
 - [Integrals of 1/(1 + uⁿ)](integrals-of-1-1-u/README.md)
 - [Integrals of cosⁿx sin nx](integrals-of-cos-x-sin-nx/README.md)
