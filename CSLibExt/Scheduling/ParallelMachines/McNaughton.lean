@@ -62,8 +62,9 @@ positive machine count, the returned horizon is optimal and the pieces attain it
 This raw function does not validate either condition. Use `checked` for rational input
 that may be invalid.
 
-Source: R. McNaughton (1959), wrap rule as described in Thammawichai and Kerrigan,
-[Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
+Source: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1)
+(1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified), wrap rule as described in
+Thammawichai and Kerrigan, [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 @[expose] def solve (p : Fin n → K) (m : ℕ) : K × Finset (Piece n m K) :=
   let T := horizon p m; (T,wrap p m T)
 
@@ -81,8 +82,10 @@ job lengths and at least one machine, the pieces attain the returned horizon. No
 any finite subdivision can have a smaller makespan. At most `m-1` original jobs split
 and no job has more than two pieces. These statements include zero and empty workloads.
 
-Source: wrap algorithm of McNaughton (1959), described by Thammawichai and Kerrigan,
-[§III-B.2, Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3); sharpness and split counts proved here. -/
+Source: wrap algorithm of R. McNaughton, *Scheduling with Deadlines and Loss Functions*,
+Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified), described
+by Thammawichai and Kerrigan, [§III-B.2, Algorithm
+1](https://arxiv.org/pdf/1606.02635v1#page=3); sharpness and split counts proved here. -/
 theorem solve_spec (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) (hm : 0 < m) :
     let (T,S) := solve p m
     ValidAt p S T ∧ makespan S = T ∧
@@ -99,7 +102,9 @@ machines, a feasible preemptive schedule by `D` exists exactly when the computed
 is at most `D`. Negative deadlines are excluded by feasibility, including for no jobs.
 
 Source: decision consequence proved here for McNaughton's construction as presented by
-Thammawichai and Kerrigan, [§III-B.2](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Thammawichai and Kerrigan, [§III-B.2](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R.
+McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959),
+1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 theorem deadline_iff (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (hm : 0 < m) (D : K) :
     (∃ S : Finset (Piece n m K), ValidAt p S D) ↔ horizon p m ≤ D := by
   constructor
@@ -114,7 +119,9 @@ processors or a negative workload, otherwise the exact rational horizon and posi
 pieces. Zero-length jobs on positive machine counts are valid, not an input error.
 
 Source: computed here from McNaughton's wrap rule, as described by Thammawichai and Kerrigan,
-[Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+[Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling
+with Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1
+(not read; unverified). -/
 @[expose] def checked (jobs : Vector ℚ n) (m : ℕ) : Option (ℚ × Finset (Piece n m ℚ)) :=
   let p := fun i : Fin n => jobs[i.val]
   if 0 < m ∧ ∀ i, 0 ≤ p i then some (solve p m) else none

@@ -54,8 +54,10 @@ theorem offset_bounds (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (i : Fin n) :
 /-- **Clipped job-machine interval.** The local endpoints are the job's strip endpoints
 clipped to that processor's row. A zero-length result is not an execution piece.
 
-Source: McNaughton's wraparound rule; Thammawichai and Kerrigan,
-[§III, Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: McNaughton's wraparound rule; Thammawichai and Kerrigan, [§III, Algorithm 1, pp.
+3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
+Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
+read; unverified). -/
 def portion (p : Fin n → K) (T : K) (i : Fin n) (j : Fin m) : Piece n m K :=
   ⟨i,j,clip T (offset p i) j.val,clip T (offset p i + p i) j.val⟩
 
@@ -64,7 +66,8 @@ its positive-length local interval. The rows specify which processor executes ea
 the output therefore needs no subsequent machine assignment. This does not validate the
 width: if a job exceeds `T`, its pieces can run simultaneously on different processors.
 
-Source: McNaughton (1959); Thammawichai and Kerrigan,
+Source: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1)
+(1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified); Thammawichai and Kerrigan,
 [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
 def wrap (p : Fin n → K) (m : ℕ) (T : K) : Finset (Piece n m K) :=
   (univ.image (fun ij : Fin n × Fin m => portion p T ij.1 ij.2)).filter (fun s => s.start < s.stop)
@@ -127,8 +130,10 @@ private theorem supplied (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (T : K) (non
 inside the horizon; neither machines nor jobs overlap themselves; the total time supplied
 to each job is its original duration. Zero work is represented by no pieces.
 
-Source: McNaughton's wraparound construction in Thammawichai and Kerrigan,
-[Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: McNaughton's wraparound construction in Thammawichai and Kerrigan, [Algorithm 1, pp.
+3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
+Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
+read; unverified). -/
 theorem wrap_valid (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) (T : K) (h : 0 ≤ T)
     (one : ∀ i, p i ≤ T) (all : (∑ i, p i) ≤ (m : K) * T) : ValidAt p (wrap p m T) T := by
   refine ⟨h,?_,?_,supplied p pos T h all⟩

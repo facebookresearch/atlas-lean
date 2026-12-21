@@ -40,8 +40,10 @@ omit [IsStrictOrderedRing K] in
 /-- **Positive pieces and used machines correspond one to one.** Each used machine
 supplies a single timed piece to this job, not a list of independently counted fragments.
 
-Source: proved here for McNaughton's wrap construction in Thammawichai and Kerrigan,
-[Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: proved here for McNaughton's wrap construction in Thammawichai and Kerrigan, [Algorithm
+1](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
+Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
+read; unverified). -/
 theorem job_pieces (p : Fin n → K) (m : ℕ) (T : K) (i : Fin n) :
     (wrap p m T).filter (fun s => s.job = i) = (machines p m T i).image (portion p T i) := by
   ext s; simp only [wrap,machines,mem_filter,mem_image,mem_univ,true_and,Prod.exists]
@@ -88,8 +90,10 @@ theorem migration_order {p : Fin n → K} {T : K} (h : 0 ≤ T) (one : ∀ i, p 
 length at most `T`, a job occupies at most two adjacent rows. An exact boundary hit does
 not add a piece.
 
-Source: McNaughton's construction in Thammawichai and Kerrigan,
-[Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4); bound proved here. -/
+Source: McNaughton's construction in Thammawichai and Kerrigan, [Algorithm 1 and Fig.
+1](https://arxiv.org/pdf/1606.02635v1#page=4); bound proved here. Reference: R. McNaughton,
+*Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12,
+doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 theorem pieces_le_two (p : Fin n → K) (m : ℕ) {T : K} (h : 0 ≤ T) (one : ∀ i, p i ≤ T)
     (i : Fin n) : ((wrap p m T).filter (fun s => s.job = i)).card ≤ 2 := by
   rw [job_pieces]; apply card_image_le.trans
@@ -117,8 +121,10 @@ Source: migrating-task convention in Thammawichai and Kerrigan,
 /-- **At most `m-1` jobs are split.** Inject each split job into the internal row boundary
 strictly inside its strip interval. No two original jobs contain the same boundary.
 
-Source: bound derived here from McNaughton's strip construction as described by
-Thammawichai and Kerrigan, [Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: bound derived here from McNaughton's strip construction as described by Thammawichai and
+Kerrigan, [Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R.
+McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959),
+1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 theorem splits_le (p : Fin n → K) (pos : ∀ i, 0 ≤ p i) (m : ℕ) {T : K} (h : 0 ≤ T) :
     (splitJobs (wrap p m T)).card ≤ m-1 := by
   classical

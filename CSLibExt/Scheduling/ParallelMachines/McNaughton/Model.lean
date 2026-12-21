@@ -58,8 +58,10 @@ variable {n m : ℕ} {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing 
 /-- **Total time supplied to a job.** Add the lengths of all its pieces, regardless of
 which machine supplied the service. A job with empty support receives zero.
 
-Source: unit-speed service model for McNaughton's rule in Thammawichai and Kerrigan,
-[Algorithm 1](https://arxiv.org/pdf/1606.02635v1#page=3). -/
+Source: unit-speed service model for McNaughton's rule in Thammawichai and Kerrigan, [Algorithm
+1](https://arxiv.org/pdf/1606.02635v1#page=3). Reference: R. McNaughton, *Scheduling with
+Deadlines and Loss Functions*, Management Science 6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not
+read; unverified). -/
 def service (S : Finset (Piece n m K)) (i : Fin n) : K :=
   ∑ s ∈ S.filter (fun s => s.job = i), (s.stop-s.start)
 
@@ -85,8 +87,10 @@ def longest (p : Fin n → K) := (List.ofFn p).foldr max 0
 and the total work divided by the number of identical machines. The solver theorem
 requires at least one machine and nonnegative processing times.
 
-Source: McNaughton's 1959 wraparound rule, as described by Thammawichai and Kerrigan,
-[Algorithm 1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3); sharpness is proved here. -/
+Source: McNaughton's 1959 wraparound rule, as described by Thammawichai and Kerrigan, [Algorithm
+1, pp. 3–4](https://arxiv.org/pdf/1606.02635v1#page=3); sharpness is proved here. Reference: R.
+McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science 6(1) (1959),
+1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 def horizon (p : Fin n → K) (m : ℕ) := max (longest p) ((∑ i, p i) / (m : K))
 
 omit [IsStrictOrderedRing K] in

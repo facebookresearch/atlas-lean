@@ -64,7 +64,9 @@ variable [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 from zero to `T`. A job lying outside the strip has two identical clipped endpoints.
 
 Source: scaled strip coordinates for McNaughton's wraparound construction, illustrated in
-Thammawichai and Kerrigan, [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4). -/
+Thammawichai and Kerrigan, [Algorithm 1 and Fig. 1](https://arxiv.org/pdf/1606.02635v1#page=4).
+Reference: R. McNaughton, *Scheduling with Deadlines and Loss Functions*, Management Science
+6(1) (1959), 1–12, doi:10.1287/mnsc.6.1.1 (not read; unverified). -/
 @[expose] def clip (T x : K) (j : ℕ) := max 0 (min T (x - (j : K)*T))
 
 private theorem credit (T x : K) (j : ℕ) (h : 0 ≤ T) :
