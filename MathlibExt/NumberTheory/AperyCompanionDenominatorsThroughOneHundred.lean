@@ -15,16 +15,22 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace ZagierCompanion
+/-- Given $x=u_{n-1}$ and $y=u_n$, the next term
+$u_{n+1}=((34n^3+51n^2+27n+5)u_n-n^3u_{n-1})/(n+1)^3$ of the Apéry recurrence. -/
 public def next (n : ℕ) (x y : ℚ) : ℚ :=
   ((34*(n:ℚ)^3+51*(n:ℚ)^2+27*(n:ℚ)+5)*y-(n:ℚ)^3*x)/((n:ℚ)+1)^3
 private def pair (x y : ℚ) : ℕ → ℚ × ℚ
   | 0 => (x,y)
   | n+1 => let v:=pair x y n; (v.2,next (n+1) v.1 v.2)
+/-- The solution of the recurrence `next` with $a_0=1$ and $a_1=5$. -/
 public def a (n : ℕ) := (pair 1 5 n).1
+/-- The solution of the recurrence `next` with $c_0=0$ and $c_1=1$. -/
 public def c (n : ℕ) := (pair 0 1 n).1
-public def common (n : ℕ) := (Finset.range (n+1)).lcm id
+/-- $D_n=\operatorname{lcm}(1,\ldots,n)$. -/
 public def D (n : ℕ) := (Finset.range n).lcm (fun k => k+1)
+/-- The reduced denominator of $c_n$. -/
 public def denom (n : ℕ) := (c n).den
+/-- The list $1,2,3,4,5,9,10,12,14,15,17,50,52$. -/
 public def attained : List ℕ := [1,2,3,4,5,9,10,12,14,15,17,50,52]
 private def tabAAt0 : ℚ := 1 /
   1
