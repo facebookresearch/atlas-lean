@@ -15,7 +15,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), CONNECTED 
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs
 
@@ -34,23 +33,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
+This module states membership in `Cslib.Complexity.NP`. The reduction from VERTEX COVER,
+`vertexCoverDec_polyManyOneRed_connectedDominatingSet`, is proved in
+`CSLibExt.Complexity.NPComplete.ConnectedDominatingSetHardness`.
 -/
 
 /-- **CONNECTED DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted connectedDominatingSet_mem_NP :
     connectedDominatingSetDec ∈ Cslib.Complexity.NP
-
-/-- **VERTEX COVER reduces to CONNECTED DOMINATING SET.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), CONNECTED DOMINATING SET. -/
-public theorem_wanted vertexCoverDec_polyManyOneRed_connectedDominatingSet :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.vertexCoverDec connectedDominatingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSet

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/minimum-modulus-of-covering-systems/is-covering-system-classes.md"}], "id": "af_9d72199e2e902723acc7341e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TrifonovCovering.isCoveringSystem_classes"}}]}

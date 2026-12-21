@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/list-sort-safety/listsort-safe-unkeyed.md"}], "id": "af_330fc4aaae81a6a236de1226", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listsort_safe_unkeyed"}}]}

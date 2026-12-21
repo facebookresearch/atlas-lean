@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/hyperbolic-groups/is-delta-hyperbolic-of-is-hyperbolic.md"}], "id": "af_fb60856cf8fe8b1ca20faf24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.HyperbolicGroupWanted.isDeltaHyperbolic_of_isHyperbolic"}}]}

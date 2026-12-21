@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/highest-and-second-highest-order-statistics/second-highest-bid.md"}], "id": "af_50a5335c18349f504d03a43f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.OrderStatistics.secondHighestBid"}}]}

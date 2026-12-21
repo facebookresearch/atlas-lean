@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/exact-solutions/reduced-coupling.md"}], "id": "af_75c1d85b1ed219b46e0a9903", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Analysis.IsingChainTransferMatrixWanted.reducedCoupling"}}]}

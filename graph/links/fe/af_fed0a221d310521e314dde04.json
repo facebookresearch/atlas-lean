@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/randomly-matchable/completion-iff-residual.md"}], "id": "af_fed0a221d310521e314dde04", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.RandomMatching.completion_iff_residual"}}]}

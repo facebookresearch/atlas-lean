@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/special-relativity/boost-position.md"}], "id": "af_93e20d807591e17f337eb60b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinKinematics.boostPosition"}}]}

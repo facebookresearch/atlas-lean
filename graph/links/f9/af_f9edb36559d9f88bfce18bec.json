@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-04/exists-is-admissible-for-with-region-sub.md"}], "id": "af_f9edb36559d9f88bfce18bec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.exists_isAdmissibleFor_with_region_subset"}}]}

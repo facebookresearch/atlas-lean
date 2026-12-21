@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/reduced-laplacian.md"}], "id": "af_d04ca0f6e2adf2a6927b0885", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.reducedLaplacian"}}]}

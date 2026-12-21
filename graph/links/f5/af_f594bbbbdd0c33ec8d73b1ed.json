@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-07/flat-map-hf-picks-perm.md"}], "id": "af_f594bbbbdd0c33ec8d73b1ed", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.flatMap_hfPicks_perm"}}]}

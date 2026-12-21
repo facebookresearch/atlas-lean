@@ -19,7 +19,7 @@ where $\Delta^2 u=\Delta(\Delta u)$. The action sums over ordered pairs, so the 
 
 - [Strict derivative of the squared norm](../../../Analysis/hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md): differentiate the squared norms of the scalar velocity, Hessian matrix and scalar Laplacian in a test direction.
 - [Integration by parts on `ℝⁿ`](../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): one integration by parts in time and two in space move the derivatives off a compactly supported smooth variation.
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): commute the mixed derivatives of the smooth displacement so both fourth-order bulk terms are bi-Laplacians.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): commute the mixed derivatives of the smooth displacement so both fourth-order bulk terms are bi-Laplacians.
 - [Extension lemma for smooth functions](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): if the continuous interior residual had strict sign at a point, the square of a smooth cutoff equal to one there and supported in a small neighborhood would detect it.
 
 ## Sources

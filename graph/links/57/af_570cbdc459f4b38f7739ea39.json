@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/tensor-product/tensor-product-right-unit-hom-tmul.md"}], "id": "af_570cbdc459f4b38f7739ea39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.tensorProductRightUnit_hom_tmul"}}]}

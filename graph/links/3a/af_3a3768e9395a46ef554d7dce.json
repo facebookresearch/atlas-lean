@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/crossing-number-le-of-isotopic-of-is-reg.md"}], "id": "af_3a3768e9395a46ef554d7dce", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.crossingNumber_le_of_isotopic_of_isRegularProjection"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/normalized-relative-de-rham/relative-drmodel.md"}], "id": "af_617f200e1a2ca314d4ada8ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NormalizedRelativeDeRham.RelativeDRModel"}}]}

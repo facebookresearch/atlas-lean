@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/frame-stiffness-global-mul-vec-eq-zero-i.md"}], "id": "af_c82432d5eb4a8b1fc8b7fd6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.frameStiffnessGlobal_mulVec_eq_zero_iff"}}]}

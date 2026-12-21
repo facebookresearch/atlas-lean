@@ -16,7 +16,7 @@ The automaton of the proof is one-dimensional. It is the automaton $F_M$ that th
 
 - [The limit value and the freezing time determine each other for freezing automata](limit-value-and-freezing-time-are-equivalent.md)
 - [Two-counter machines are universal](../../counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

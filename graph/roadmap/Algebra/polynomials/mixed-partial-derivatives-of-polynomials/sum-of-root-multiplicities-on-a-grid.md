@@ -16,7 +16,7 @@ The sum counts orders of vanishing, not just distinct zeros. The field may have 
 
 - [Field](../../rings-and-fields/field.md), for the coefficients and grid coordinates.
 - [Hasse differentiation of order $k$](../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/definition.md), the one-variable case of coefficient extraction in $P(X+Z)$.
-- [Root of multiplicity $r$](../../../InformationTheory/error-correcting-codes/list-decoding/has-root-mult.md), for the two-variable case: multiplicity at least $r$ means the translated polynomial has no terms of total degree below $r$.
+- [Root of multiplicity $r$](../../../InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/has-root-mult.md), for the two-variable case: multiplicity at least $r$ means the translated polynomial has no terms of total degree below $r$.
 
 ## Proof depends on
 

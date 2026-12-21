@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/conformal-invariance-of-percolation/is-half-plane-normalization.md"}], "id": "af_a0a321115aca5a19bccd5169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CardyConformalCrossingWanted.IsHalfPlaneNormalization"}}]}

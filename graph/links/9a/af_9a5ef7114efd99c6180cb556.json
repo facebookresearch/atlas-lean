@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/not-bot-mem-2.md"}], "id": "af_9a5ef7114efd99c6180cb556", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Universal.K4u.not_bot_mem"}}]}

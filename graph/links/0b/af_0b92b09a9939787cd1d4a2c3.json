@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/tail-specification/ts-trim-smul.md"}], "id": "af_0b92b09a9939787cd1d4a2c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.ts_trim_smul"}}]}

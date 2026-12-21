@@ -9,13 +9,13 @@ Changing the sign of $t$ leaves both expressions unchanged. At $z=0$, the factor
 
 ## Depends on
 
-- [Complex sine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
-- [Complex cosine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-cosine.md)
+- [Complex sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md)
+- [Complex cosine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-cosine.md)
 - [Boundary normalization of the free Weyl coefficient](boundary-normalization-of-the-free-weyl-coefficient.md)
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Variation of constants on a compact interval](../../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): on each $[0,R]$ apply interval uniqueness with zero forcing to the constant first-order system for the complex value and slope, viewed as four real coordinates.
 
 ## Sources

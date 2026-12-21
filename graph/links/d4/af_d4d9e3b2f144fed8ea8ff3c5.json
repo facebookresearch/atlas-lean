@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/sylow-and-hall-subgroups/applications-of-the-sylow-theorems/upper-unitriangular.md"}], "id": "af_d4d9e3b2f144fed8ea8ff3c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.upperUnitriangular"}}]}

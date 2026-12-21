@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/actual-unit-square-constraints-and-their-horizon/map-square-unit.md"}], "id": "af_b099ec40603eed9e1a0ad5bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.mapSquare_unit"}}]}

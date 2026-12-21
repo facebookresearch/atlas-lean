@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/jarvis-s-march.md"}], "id": "af_4cabde5583b86e09138ab521", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.jarvisMarch_correct"}}]}

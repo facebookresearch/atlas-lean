@@ -13,7 +13,7 @@ into irreducibles are unique up to order and unit factors.
 - [Obstruction to multiplicative Euclidean norms](obstruction-to-multiplicative-euclidean-norms/README.md)
 - [Euclidean division in the Gaussian integers](gaussian-euclidean.md)
 - [Minimal Euclidean function of the Gaussian integers](minimal-euclidean-function-of-gaussian-integers/README.md)
-- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
+- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
 
 ## Principal ideals and gcds
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/measure-set-of-lt-mul-le.md"}], "id": "af_21afa25c33bbae96f587f835", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.UniversalInference.measure_setOf_lt_mul_le"}}]}

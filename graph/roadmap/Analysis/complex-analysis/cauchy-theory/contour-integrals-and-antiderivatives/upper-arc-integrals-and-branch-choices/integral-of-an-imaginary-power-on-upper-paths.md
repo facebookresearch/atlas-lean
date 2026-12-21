@@ -12,13 +12,13 @@ A piecewise smooth contour is a continuous parametrized path on a compact interv
 
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the contour has the indicated initial and final points.
 - [Closed upper half-plane](../../../geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/closed-upper-half-plane.md): apart from its endpoints the contour lies in the interior of this half-plane.
-- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): the radial term in both determinations of the logarithm.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
+- [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the radial term in both determinations of the logarithm.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): its logarithm agrees with the rotated determination in the open upper half-plane.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiate the exponential expression for the primitive on that determination.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): its logarithm agrees with the rotated determination in the open upper half-plane.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiate the exponential expression for the primitive on that determination.
 - [Fundamental theorem of contour integration](../contour-integral-of-has-deriv-at.md): evaluate the primitive along each smooth piece and cancel the values at adjoining endpoints.
 
 ## Expansion

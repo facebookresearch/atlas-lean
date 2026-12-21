@@ -13,14 +13,14 @@ The ideals on the two sides are taken in the respective initial algebras, which 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Submodule](../../../../Algebra/modules/submodule.md), for the $K$-subspaces used to define both initial spaces.
 - [Monomial order](../monomial-order.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md), for the ambient polynomial-ring case of a term-order initial ideal.
 
 ## Proof depends on
 
 - [A positive integral weight for finitely many monomial comparisons](finite-monomial-comparisons.md), to realize the comparisons needed by finitely many basis elements.
-- [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/finitely-generated-algebra-noetherian.md), so the ideals of the finitely generated initial algebra admit finite generating sets.
+- [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra-noetherian.md), so the ideals of the finitely generated initial algebra admit finite generating sets.
 
 The proof chooses polynomials whose leading monomials generate the initial algebra (a finite SAGBI basis), and Gröbner bases relative to that algebra for the selected ideals. Proposition 3.10(b) turns inclusion between the two initial spaces of the same subspace into equality.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/girard-s-translation-into-linear-logic/weaken-hyps.md"}], "id": "af_f802ccdfbfe2310ed53038ca", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Girard.weaken_hyps"}}]}

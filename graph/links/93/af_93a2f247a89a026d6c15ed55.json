@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/binary-counter/reset-time-zero-width.md"}], "id": "af_93a2f247a89a026d6c15ed55", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryCounter.reset_time_zero_width"}}]}

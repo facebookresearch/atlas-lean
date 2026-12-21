@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/projections-onto-spiked-column-spaces/le-sorted-eigenvalue-of-le-card.md"}], "id": "af_df18ad84ba2d08cbc4cc7a6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.le_sortedEigenvalue_of_le_card"}}]}

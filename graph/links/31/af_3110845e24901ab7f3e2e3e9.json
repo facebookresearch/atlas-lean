@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/is-connected-2.md"}], "id": "af_3110845e24901ab7f3e2e3e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PlaceTransitionNet.IsStronglyConnected.isConnected"}}]}

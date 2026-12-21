@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/binary-polynomial-arithmetic-on-bitvectors/monic-modulus.md"}], "id": "af_40ef429cfe32305dd68c0c24", "object": [{"location": {"declaration": "BitVec.monicModulus"}}]}

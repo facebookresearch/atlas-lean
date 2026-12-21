@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/disagreeing-pairs-in-a-coordinate.md"}], "id": "af_c771403de357802c5429c117", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.PlotkinBound.card_mul_sum_ne_le"}}]}

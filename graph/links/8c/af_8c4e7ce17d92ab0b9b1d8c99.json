@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/radial-flow-to-wells-well-sources-and-fractional/well-energy-rate-eq-stored.md"}], "id": "af_8c4e7ce17d92ab0b9b1d8c99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.wellEnergyRate_eq_stored"}}]}

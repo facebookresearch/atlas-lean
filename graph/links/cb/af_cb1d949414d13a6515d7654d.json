@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/inv-normal-post-var.md"}], "id": "af_cb1d949414d13a6515d7654d", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.inv_normalPostVar"}}]}

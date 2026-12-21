@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-differentiation/richardson-extrapolation-of-the-centered-difference.md"}], "id": "af_a3dac191cb9677c4bcad7a97", "object": [{"location": {"declaration": "MetaMathlibExt.exists_abs_deriv_sub_richardsonDifference_le"}}]}

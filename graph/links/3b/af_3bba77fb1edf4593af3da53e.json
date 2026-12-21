@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/on-segment-of-mem.md"}], "id": "af_3bba77fb1edf4593af3da53e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.onSegment_of_mem"}}]}
