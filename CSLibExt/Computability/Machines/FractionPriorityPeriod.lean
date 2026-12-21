@@ -36,7 +36,7 @@ the smallest. The empty program has period one.
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.4, p. 5,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the period
-used by the finite residue dispatch constructed here. -/
+used by `dispatch`. -/
 def period (p : List (Nat × Nat)) := (p.map (fun ab => ab.2+1)).prod
 
 /-- **Lift one dispatch-table entry to all counters in its residue class.**
