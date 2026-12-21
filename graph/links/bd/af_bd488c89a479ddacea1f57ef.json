@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/module-objects-in-cartesian-monoidal-categories/of-point-laws.md"}], "id": "af_bd488c89a479ddacea1f57ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.IsModuleObjHom.ofPointLaws"}}]}

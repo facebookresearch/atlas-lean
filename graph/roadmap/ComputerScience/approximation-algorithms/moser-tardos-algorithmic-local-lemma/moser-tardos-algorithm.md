@@ -10,8 +10,8 @@ Statement prerequisites:
 
 ## Remarks
 
-Moser and Tardos take $\mathrm{vbl}(A)$ to be the unique minimal set of variables that determines $A$ (§1, before Algorithm 1.1) (not read; unverified); the model here allows any determining set, so a variable added to a designated set is resampled with it.
+Moser and Tardos take $\mathrm{vbl}(A)$ to be the unique minimal set of variables that determines $A$ (§1, before Algorithm 1.1); the model here allows any determining set, so a variable added to a designated set is resampled with it.
 
 ## Sources
 
-- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010. (not read; unverified)
+- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010.

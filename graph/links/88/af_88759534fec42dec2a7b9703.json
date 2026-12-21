@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/weighted-file-placements-on-ferrers-boards/mem-ferrers-board-cells.md"}], "id": "af_88759534fec42dec2a7b9703", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_ferrersBoardCells"}}]}

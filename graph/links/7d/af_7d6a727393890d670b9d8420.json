@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/power-of-a-muscle-under-hill-s-law/hill-power.md"}], "id": "af_7d6a727393890d670b9d8420", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Biomechanics.MusclePower.hillPower"}}]}

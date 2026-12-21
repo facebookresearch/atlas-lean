@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/cg-trees-succ.md"}], "id": "af_5b3a4557364af9b57f654b83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.cgTrees_succ"}}]}

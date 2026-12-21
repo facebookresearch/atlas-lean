@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/catalytic-space-and-tree-evaluation/treewidth-approximation-and-dynamic-treewidth/balanced-separators-treewidth-k.md"}], "id": "af_c3251acbd7b6711ff64afd5c", "object": [{"location": {"declaration": "Cslib.BalancedSeparatorTreewidthWanted.balanced_separator_of_hasTreewidthAtMost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/schur-multipliers/norm-hadamard-gram-factor-le.md"}], "id": "af_9951c895ad53c064a8e0486b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SchurGramBound.norm_hadamard_gram_factor_le"}}]}

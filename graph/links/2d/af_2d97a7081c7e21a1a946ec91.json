@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-05/junction-boundary-flow/incidence-matrix-mul-vec-turning-flow.md"}], "id": "af_2d97a7081c7e21a1a946ec91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.JunctionBoundaryFlow.incidenceMatrix_mulVec_turningFlow"}}]}

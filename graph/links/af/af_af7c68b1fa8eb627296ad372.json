@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/subgroup-embedding/block-lattices-of-groups/eval-block-inf.md"}], "id": "af_af7c68b1fa8eb627296ad372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.BlockLatticeVarietyKourovka11Problem93Wanted.LatticeTerm.evalBlock_inf"}}]}

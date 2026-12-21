@@ -34,7 +34,8 @@ $$
 
 ## Depends on
 
-- [Transfer-matrix solution of the Ising chain](../../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md): 1D periodic Ising chain partition function and free energy
+- [Partition function of the periodic Ising chain](../../exact-solutions/chain-z.md): $Z_N(K)$ on the ring of $N$ sites, at coupling $K$, zero field and inverse temperature $1$
+- [Free energy per spin of the Ising chain](../../exact-solutions/free-energy.md): $f(K)$, at zero field and inverse temperature $1$
 
 ## Proof depends on
 

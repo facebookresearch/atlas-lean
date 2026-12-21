@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-resolution-tensor-homology/tensor-relative-comparison-homology-map.md"}], "id": "af_9f199e695171088fa20fdb2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorRelativeComparisonHomologyMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/free-theorems-for-pure-system-f/rearrangement-natural.md"}], "id": "af_06b82d05fe636d50e1d3e170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.rearrangement_natural"}}]}

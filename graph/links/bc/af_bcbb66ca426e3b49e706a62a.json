@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/competitive-exclusion-of-viral-variants/disease-free.md"}], "id": "af_bcbb66ca426e3b49e706a62a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SIRSCompetitiveExclusionWanted.diseaseFree"}}]}

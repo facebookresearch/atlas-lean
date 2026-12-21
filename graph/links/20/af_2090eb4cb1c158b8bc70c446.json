@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/integrable-eval-mul-weight.md"}], "id": "af_2090eb4cb1c158b8bc70c446", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuadratureWeight.integrable_eval_mul_weight"}}]}

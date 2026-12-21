@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/idempotent/exists-is-star-projection-is-conj.md"}], "id": "af_6df4582f68b990b5514017d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIdempotentElem.exists_isStarProjection_isConj"}}]}

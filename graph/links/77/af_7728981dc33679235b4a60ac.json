@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/average-power-of-sinusoidal-signals/rms-waveform.md"}], "id": "af_7728981dc33679235b4a60ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.RMSAveragePower.rmsWaveform"}}]}

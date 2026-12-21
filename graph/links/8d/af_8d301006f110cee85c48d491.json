@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/prenucleolus-subset-preimputations.md"}], "id": "af_8d301006f110cee85c48d491", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Nucleolus.prenucleolus_subset_preimputations"}}]}

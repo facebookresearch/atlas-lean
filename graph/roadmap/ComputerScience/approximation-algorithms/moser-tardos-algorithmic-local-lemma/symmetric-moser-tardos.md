@@ -17,4 +17,4 @@ Take $x_i = 1/(d+1)$ when $d \ge 1$; then $x_i\prod_{j\in\Gamma(i)}(1-x_j) \ge \
 
 ## Sources
 
-- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010. (not read; unverified)
+- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010.
