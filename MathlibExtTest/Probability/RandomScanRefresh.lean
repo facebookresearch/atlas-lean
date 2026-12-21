@@ -20,7 +20,7 @@ moves. These asynchronous examples distinguish the two component rates and the m
 open Matrix Finset MathlibExt.Probability.RandomScan MathlibExt.Combinatorics.SpectralExpander
 
 private abbrev A (i : Bool) := Fin (if i then 3 else 2)
-private instance (i : Bool) : Nontrivial (A i) := by
+private instance instNontrivialA (i : Bool) : Nontrivial (A i) := by
   cases i
   · exact (inferInstance : Nontrivial (Fin 2))
   · exact (inferInstance : Nontrivial (Fin 3))
