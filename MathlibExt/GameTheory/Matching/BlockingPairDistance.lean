@@ -30,13 +30,11 @@ def Stable {I : Type*} (u v : I → I → ℝ) := ∀ i j, i ≠ j → ¬(u i i 
 /-- **Exact radius test for entrywise perturbations.** Suppose each entry of both utility
 tables may be changed independently by at most $r≥0$. The original matching remains stable
 for every such change exactly when each nonmatched pair has at least one agent whose current
-partner advantage is at least $2r$. Equality suffices to prevent a strict block. In testing
-necessity, decreasing all current-partner values and increasing all other values by $r$
-creates all possible strict blocks simultaneously.
+partner advantage is at least $2r$. Equality suffices to prevent a strict block.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §10.1, p. 180, compares both agents' preferences.
-The universal utility-error criterion and its worst tables are proved here. -/
+The universal utility-error criterion is proved here. -/
 theorem robust_iff {I : Type*} (u v : I → I → ℝ) (r : ℝ) (hr : 0 ≤ r) :
     (∀ U V : I → I → ℝ, (∀ i j, |U i j - u i j| ≤ r) → (∀ i j, |V i j - v i j| ≤ r) → Stable U V) ↔
       ∀ i j, i ≠ j → 2 * r ≤ u i i - u i j ∨ 2 * r ≤ v j j - v j i := by
