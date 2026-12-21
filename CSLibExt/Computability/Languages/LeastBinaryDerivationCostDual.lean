@@ -17,8 +17,7 @@ import Mathlib.Tactic
 namespace ParsePotential
 
 /-- **A derivation tree records its nonterminal and nonnegative rule cost at each occurrence.**
-Leaves use terminal rules and forks use ordered binary rules. A grammar can have several
-terminal labels at one cost: here their identities are irrelevant to minimizing over all yields.
+Leaves use terminal rules and forks use ordered binary rules.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, binary productions, p. 15,
@@ -68,8 +67,7 @@ def Feasible {N : Type*} (endRule : N → Nat → Prop) (bin : N → N → N →
   (∀ a c,endRule a c → v a≤c) ∧ ∀ a l r c,bin a l r c → v a≤c+v l+v r
 
 /-- **The slack list gives each local rule surplus relative to the chosen potential.**
-Subtraction is truncated on naturals; for feasible potentials on valid trees every listed
-subtraction already has a nonnegative integer value.
+Subtraction is truncated on naturals.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, binary productions, p. 15,
