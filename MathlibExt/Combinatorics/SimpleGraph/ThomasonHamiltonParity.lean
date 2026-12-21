@@ -242,7 +242,11 @@ private lemma parity_at [Fintype V] [DecidableRel G.Adj] (p : State G a b) (odd 
 the two marked endpoints have odd degree, the number of Hamilton cycles through that edge
 is even. In particular this holds when every degree is odd. The count may be zero.
 
-Source: A. G. Thomason (not read; unverified); Björklund, Kaski and Nederlof, [§1.1, printed p. 1](https://arxiv.org/pdf/2308.01574v2#page=2), parity through an edge; the endpoint relaxation follows from the state degree formula. -/
+Source: A. G. Thomason, *Hamiltonian cycles and uniquely edge colourable graphs*, in B. Bollobás
+(ed.), *Advances in Graph Theory*, Annals of Discrete Mathematics 3, Elsevier, 1978, pp. 259–268
+(not read; unverified); Björklund, Kaski and Nederlof, [§1.1, printed p.
+1](https://arxiv.org/pdf/2308.01574v2#page=2), parity through an edge; the endpoint relaxation
+follows from the state degree formula. -/
 public theorem parity [Fintype V] [DecidableRel G.Adj] (a b : V) (odd :
     ∀ v, v ≠ a → v ≠ b → Odd (G.degree v)) : Even (count G a b) := by
   classical
@@ -463,7 +467,10 @@ unordered edge sets of Hamiltonian cycles, without multiplicities from choosing 
 vertex or a direction. If the marked pair is absent, the count is zero. The statement includes
 Smith's cubic case and needs odd degrees only away from the marked endpoints.
 
-Source: A. G. Thomason, *Hamiltonian cycles and uniquely edge colourable graphs* (not read; unverified); Björklund, Kaski and Nederlof, [§1.1, printed p. 1](https://arxiv.org/pdf/2308.01574v2#page=2). -/
+Source: A. G. Thomason, *Hamiltonian cycles and uniquely edge colourable graphs*, in B. Bollobás
+(ed.), *Advances in Graph Theory*, Annals of Discrete Mathematics 3, Elsevier, 1978, pp. 259–268
+(not read; unverified); Björklund, Kaski and Nederlof, [§1.1, printed p.
+1](https://arxiv.org/pdf/2308.01574v2#page=2). -/
 public theorem even_edgeSets [Fintype V] [DecidableRel G.Adj] (a b : V) (odd :
     ∀ v, v ≠ a → v ≠ b → Odd (G.degree v)) : Even (Nat.card {E : Finset
       (Sym2 V) // Through G a b E}) := by
@@ -516,7 +523,9 @@ public theorem another_reachable [Fintype V] [DecidableRel G.Adj] (p : State G a
 replaced by another one containing any given edge of that cycle. The witness differs as a
 set of undirected edges.
 
-Source: Smith (not read; unverified); Björklund–Kaski–Nederlof, [§1.1, printed p. 1](https://arxiv.org/pdf/2308.01574v2#page=2). -/
+Source: Smith's theorem, as credited through W. T. Tutte, *On Hamiltonian circuits*, J. London Math.
+Soc. 21 (1946), 98–101 (not read; unverified); Björklund–Kaski–Nederlof, [§1.1, printed p.
+1](https://arxiv.org/pdf/2308.01574v2#page=2). -/
 public theorem cubic_another [Fintype V] [DecidableRel G.Adj] (reg : G.IsRegularOfDegree 3) {E :
     Finset (Sym2 V)} (h : Through G a b E) : ∃ E', Through G a b E' ∧ E' ≠ E :=
   another h (fun v _ _ => by rw [reg.degree_eq v]; decide)
@@ -567,7 +576,10 @@ public theorem mem_enumerate [Fintype V] [DecidableRel G.Adj] (labels : List V) 
 vertex away from the marked endpoints has odd degree. The number of returned undirected edge
 sets is even. It is not doubled by counting both orientations.
 
-Source: A. G. Thomason (not read; unverified); Björklund–Kaski–Nederlof, [§1.1, printed p. 1](https://arxiv.org/pdf/2308.01574v2#page=2). -/
+Source: A. G. Thomason, *Hamiltonian cycles and uniquely edge colourable graphs*, in B. Bollobás
+(ed.), *Advances in Graph Theory*, Annals of Discrete Mathematics 3, Elsevier, 1978, pp. 259–268
+(not read; unverified); Björklund–Kaski–Nederlof, [§1.1, printed p.
+1](https://arxiv.org/pdf/2308.01574v2#page=2). -/
 public theorem even_enumerate [Fintype V] [DecidableRel G.Adj] (labels : List V) (nd :
     labels.Nodup) (all : ∀ x, x ∈ labels) (odd : ∀ v, v ≠ a → v ≠ b →
       Odd (G.degree v)) : Even (enumerate G labels a b).card := by
@@ -582,7 +594,10 @@ undirected cycle edge sets disagree on an edge. Apply the fixed-edge parity theo
 to obtain a third set, different from both. No parity assertion about the total number of
 Hamilton cycles is made: the complete graph on four vertices has three.
 
-Source: A. G. Thomason (not read; unverified); Björklund–Kaski–Nederlof, [§1.1, printed p. 1](https://arxiv.org/pdf/2308.01574v2#page=2); three-cycle consequence of fixed-edge parity. -/
+Source: A. G. Thomason, *Hamiltonian cycles and uniquely edge colourable graphs*, in B. Bollobás
+(ed.), *Advances in Graph Theory*, Annals of Discrete Mathematics 3, Elsevier, 1978, pp. 259–268
+(not read; unverified); Björklund–Kaski–Nederlof, [§1.1, printed p.
+1](https://arxiv.org/pdf/2308.01574v2#page=2); three-cycle consequence of fixed-edge parity. -/
 public theorem third [Fintype V] [DecidableRel G.Adj] {E : Finset (Sym2 V)} (first :
     Through G a b E) (odd : ∀ v, Odd (G.degree v)) : ∃ E' E'' : Finset (Sym2 V),
       Through G a b E' ∧ E' ≠ E ∧ E'' ≠ E ∧ E'' ≠ E' ∧
