@@ -40,7 +40,8 @@ More precisely, among $C^1$ snapshots $F:\mathbb R\to(0,1)$ with $F'>0$ and limi
 A good expansion links pages for:
 
 - Existence and comparison for the singular quantile boundary-value problem.
-- Reconstruction from one observed front and the integral inequalities for convex order.
+- Reconstruction of the product of age and diffusivity from one observed front.
+- The integrated-quantile inequalities that characterise convex order.
 
 ## Sources
 
