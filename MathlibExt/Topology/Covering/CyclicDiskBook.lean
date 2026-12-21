@@ -49,6 +49,8 @@ private lemma shift_ok (n a : ℕ) [NeZero n] (g : Cyc n) :
     rw [AddChar.map_add_eq_mul, AddChar.map_add_eq_mul, Circle.coe_mul, Circle.coe_mul,
       mul_assoc, mul_assoc, e]
 
+/-- The continuous self-map of `Space n a` induced by adding the label $g$ to every page label:
+it sends `page n a i z` to `page n a (g + i) z`. -/
 def shiftPages (n a : ℕ) [NeZero n] (g : Cyc n) :=
   (quotient n a).lift (shiftRaw n a g) (shift_ok n a g)
 
@@ -248,12 +250,18 @@ private lemma fullCover {m r k : ℕ} [NeZero m] (h : k = r * m) :
 
 variable (d k : ℕ) [NeZero d] [NeZero k]
 
+/-- The continuous map from $d$ disks attached with degree $k$ to one disk attached with degree
+$dk$ that forgets the page label: it sends `page d k i z` to `page 1 (d * k) 0 z`. -/
 def lower : C(Space d k, Space 1 (d * k)) :=
   redraw (one_mul d).symm (Nat.mul_comm d k)
 
+/-- The continuous map from the book of $dk$ disks to $d$ disks attached with degree $k$ that
+reduces the page label modulo $d$: it sends `page (d * k) 1 i z` to `page d k (i mod d) z`. -/
 def upper : C(Space (d * k) 1, Space d k) :=
   redraw (show d * k = d * k from rfl) (one_mul k).symm
 
+/-- The continuous map from the book of $n$ disks to one disk attached with degree $n$ that
+forgets the page label: it sends `page n 1 i z` to `page 1 n 0 z`. -/
 def projection (n : ℕ) [NeZero n] : C(Space n 1, Space 1 n) :=
   redraw (one_mul n).symm (one_mul n).symm
 
@@ -298,6 +306,14 @@ private lemma degree {X Y G : Type*} [TopologicalSpace X] [TopologicalSpace Y] [
   obtain ⟨x, e⟩ := hf.surjective y
   exact Nat.card_congr (hf.fiberEquivGroup ⟨x, e⟩)
 
+/-- **The two intermediate maps are coverings with $k$ and $d$ sheets.**
+
+For $d,k>0$, `upper d k` and `lower d k` are covering maps; every fibre of `upper d k` has
+exactly $k$ points and every fibre of `lower d k` has exactly $d$ points.
+
+Source: Derived here. The universal cover that these maps factor follows A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma intermediate :
     IsCoveringMap (upper d k) ∧
       IsCoveringMap (lower d k) ∧
@@ -344,12 +360,19 @@ private lemma asDeck_act {X Y G : Type*} [TopologicalSpace X] [TopologicalSpace 
     [Group G] [MulAction G X] {f : X → Y} (hf : IsQuotientCoveringMap f G)
     [PreconnectedSpace X] (x y : X) (g : G) : asDeck hf x g • y = g • y := by rfl
 
+/-- The isomorphism from the cyclic group of order $n$ onto the deck group of `projection n`
+that sends $g$ to the deck transformation acting by `shiftPages n 1 g`. -/
 def deckGroup (n : ℕ) [NeZero n] : Cyc n ≃* deck (projection n) :=
   asDeck (regular n) (rim n 1 1)
 
+/-- The isomorphism from the cyclic group of order $d$ onto the deck group of `lower d k` that
+sends $g$ to the deck transformation acting by `shiftPages d k g`. -/
 def lowerDeck : Cyc d ≃* deck (lower d k) :=
   asDeck (lower_regular d k) (rim d k 1)
 
+/-- The isomorphism from the cyclic group of order $k$ onto the deck group of `upper d k`. It
+sends $g$ to the deck transformation that shifts page labels by the element of $\mathbb Z/dk$
+in the kernel of reduction modulo $d$ whose image under `ZMod.toCircle` is that of $g$. -/
 def upperDeck : Cyc k ≃* deck (upper d k) :=
   (kernelEquiv (d := d) (s := k) rfl).trans
     (asDeck (upper_regular d k) (rim (d * k) 1 1))

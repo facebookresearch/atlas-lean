@@ -30,6 +30,7 @@ private lemma small (z : Disk) : ‖z.val‖ ≤ 1 := Complex.UnitClosedDisc.nor
 
 private abbrev diskOf := Complex.UnitClosedDisc.mk
 
+/-- A point $z$ of the unit circle, viewed as a boundary point of the closed unit disk. -/
 @[expose]
 def edge (z : Circle) : Disk :=
   Set.inclusion sphere_subset_closedBall z
@@ -97,16 +98,27 @@ private lemma insC : Continuous (ins d k) := by
   · change Continuous (fun z : Disk ↦ if i = j then _ else _); simp only [ite_eq_right h]
     exact continuous_const
 
--- The indicated subspace has exactly the disk-attachment quotient topology (see `quotient`).
+/-- **The coordinate model of $d$ disks attached to a circle by the $k$th power.**
+
+The image of the map sending a page label $j\in\mathbb Z/d$ and a point $z$ of the closed unit
+disk to the pair whose first coordinate is `ZMod.toCircle j` times $z^k$ and whose second
+coordinate is the tag family: at the label $j$ it is $(1-|z|,(1-|z|)z)$, and at every other
+label it is $(0,0)$. `quotient` and `page_eq` describe its topology and identifications. -/
 def carrier : Set (ℂ × (Idx → ℝ × ℂ)) :=
   Set.range (ins d k)
 
+/-- The subspace `carrier d k` with its subspace topology. `quotient`, `page_eq` and `disk_rim`
+identify it with $d$ closed disks whose boundaries are attached to one circle by the $k$th power
+map. -/
 abbrev Space :=
   carrier d k
 
+/-- The point of `Space d k` given by the point $z$ of the closed disk on the page labelled $j$. -/
 def page (j : Idx) (z : Disk) : Space d k :=
   ⟨ins d k (j, z), ⟨(j, z), rfl⟩⟩
 
+/-- The continuous map from labelled closed disks onto `Space d k` sending $(j,z)$ to
+`page d k j z`. -/
 @[expose]
 def pages : C(Idx × Disk, Space d k) :=
   ⟨Function.uncurry (page d k), by exact (insC d k).subtype_mk _⟩
@@ -165,6 +177,8 @@ private def circlePoint [NeZero k] (z : Circle) : Space d k :=
     change (ZMod.toCircle (0 : Idx) : ℂ) * w.val ^ k = z.val
     simp [← Circle.coe_pow, hw]⟩
 
+/-- The continuous map from the unit circle to the common circle of `Space d k`: it sends $z$
+to the point with first coordinate $z$ and all tags zero. -/
 def rim [NeZero k] : C(Circle, Space d k) :=
   ⟨circlePoint d k, (continuous_subtype_val.prodMk continuous_const).subtype_mk _⟩
 
@@ -187,6 +201,8 @@ private lemma offset_pow [NeZero k] (i : Idx) : offset d k i ^ k = ZMod.toCircle
   · subst i; simp [offset]
   · simpa [offset, h] using (circlePowerSurj k (ZMod.toCircle i)).choose_spec
 
+/-- The point $z$ of the $i$th disk in physical coordinates: `page d k i` applied to $z$ rotated
+by the inverse of a chosen $k$th root of `ZMod.toCircle i` (the root $1$ when $i=0$). -/
 def disk [NeZero k] (i : Idx) (z : Disk) :=
   page d k i (rotate (offset d k i)⁻¹ z)
 
