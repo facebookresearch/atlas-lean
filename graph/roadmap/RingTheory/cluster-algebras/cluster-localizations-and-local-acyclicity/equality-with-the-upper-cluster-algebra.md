@@ -8,7 +8,7 @@ $$
 
 where $\mathbf x=(x_1,\ldots,x_n)$ runs through **all** clusters, not just the initial one and its immediate mutations.
 
-A cluster localization is a freezing whose algebra equals the ordinary localization obtained by inverting the frozen variables. A cover is a family of these localizations in which each prime ideal of $\mathcal A$ extends to a proper ideal in at least one member. Call $\mathcal A$ *locally acyclic* if it has such a cover by isolated cluster algebras, meaning that each member has zero exchange matrix. Call $\mathcal A$ *acyclic* if some seed has a directed exchange graph without cycles.
+A cluster localization is a freezing whose algebra equals the ordinary localization obtained by inverting the frozen variables. A cover is a family of these localizations in which each prime ideal of $\mathcal A$ extends to a proper ideal in at least one member. Call $\mathcal A$ *locally acyclic* if it has such a cover by isolated cluster algebras, meaning that each member has zero exchange matrix. In a seed with exchange matrix $B$, draw an arrow $i\to j$ when $B_{ji}>0$. The algebra is *acyclic* when some seed has no directed cycle among these arrows (Muller, §4.2, p. 6; for freezing, §3.1, pp. 3–4).
 
 If $\mathcal A$ is acyclic or locally acyclic, then $\mathcal A=\mathcal U$. No coprimeness condition on the exchange polynomials is required.
 
