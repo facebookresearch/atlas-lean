@@ -8,12 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Interval.Set.Basic
 public import Domains.Biology.Physiology.BloodOxygenContent
+public import Mathlib.Order.Interval.Set.Basic
+import Mathlib.Algebra.GroupWithZero.Units.Basic
 
-/-! # Ventilation-perfusion mass-balance equation -/
+/-!
+# Ventilation–perfusion mass balance
+
+For a single steady-state lung compartment, the oxygen balance is stated both as an equality
+of fluxes and as a formula for the ratio of alveolar ventilation to perfusion.
+
+## References
+
+* [J. B. West, *Respiratory Physiology: The Essentials* (9th ed., ch. 5)][west2012respiratory].
+* [J. Keener and J. Sneyd, *Mathematical Physiology II: Systems Physiology*
+  (2nd ed., ch. 14)][keener2009systems].
+-/
 
 @[expose] public section
 
@@ -21,6 +31,8 @@ namespace WantedExt.Biology.VentilationPerfusionMassBalanceWanted
 
 open Set
 
+-- The physiological hypotheses are part of the public statement; not all enter the algebra.
+set_option linter.unusedVariables false in
 /-- The ventilation–perfusion mass-balance equation for a steady-state homogeneous lung
 compartment: equating net alveolar oxygen removal from ventilated air to net oxygen uptake
 into pulmonary capillary blood. With steady alveolar ventilation `VA > 0` (at BTPS, a single
@@ -51,7 +63,8 @@ J. Keener and J. Sneyd, Mathematical Physiology II: Systems Physiology, 2nd ed.,
 (2009), Chapter 14 (ventilation–perfusion ratio),
 https://doi.org/10.1007/978-0-387-79388-7. End-capillary content via the oxygen content of
 blood. -/
-public theorem_wanted ventilation_perfusion_mass_balance
+@[nolint unusedArguments]
+public theorem ventilation_perfusion_mass_balance
     {VA Q PI PA Cv Cc K Hb S α κ VO2 : ℝ}
     (hVA : 0 < VA) (hQ : 0 < Q)
     (hPI : 0 < PI) (hPA : PA ∈ Ioo (0 : ℝ) PI)
@@ -64,6 +77,10 @@ public theorem_wanted ventilation_perfusion_mass_balance
     (hgas : VA * (PI - PA) = κ * VO2)
     (hblood : VO2 = Q * (Cc - Cv)) :
     VA * (PI - PA) = κ * Q * (Cc - Cv) ∧
-    VA / Q = κ * (Cc - Cv) / (PI - PA)
+    VA / Q = κ * (Cc - Cv) / (PI - PA) := by
+  have hflux : VA * (PI - PA) = κ * Q * (Cc - Cv) := by
+    rw [hgas, hblood, mul_assoc]
+  refine ⟨hflux, (div_eq_div_iff hQ.ne' (sub_ne_zero.mpr hPA.2.ne')).2 ?_⟩
+  exact hflux.trans (mul_right_comm κ Q (Cc - Cv))
 
 end WantedExt.Biology.VentilationPerfusionMassBalanceWanted
