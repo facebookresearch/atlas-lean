@@ -21,7 +21,7 @@ Give two fair independent signs weights $a\ge b\ge0$, with an independent residu
 computed on the remaining fair bits. Accept a nonnegative total, including ties. The first
 influence minus the second equals the probability that the residual belongs to
 $[-(a-b),a-b)$. Consequently the ranking is strict precisely if some residual is in this
-window; a strict weight ordering alone need not make the influences distinct.
+window.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.3, p. 134, asks for ordering influences by coefficient
