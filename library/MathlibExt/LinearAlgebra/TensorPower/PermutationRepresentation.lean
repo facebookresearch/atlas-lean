@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.TensorPower.PermutationOperators
+public import MathlibExt.GroupTheory.SchurWeyl
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 
 /-!
@@ -37,28 +38,14 @@ variable {k : Type u} [CommRing k]
   {V : Type v} [AddCommGroup V] [Module k V]
   {M : Type w} [AddCommGroup M] [Module k M]
 
-/-- The place-permutation representation of a tensor power.
+/-- The canonical symmetric action on a tensor power.
 
-For a commutative ring k and a k-module V, ρₙ : Sₙ → End_k(V⊗n) sends σ to the reindexing
-map a ↦ a ∘ σ⁻¹ on pure tensor words. It preserves the identity and permutation
-multiplication. -/
-def permutationRepresentation (n : ℕ) :
-    Equiv.Perm (Fin n) →* Module.End k (TensorPower k n V) where
-  toFun σ := (PiTensorProduct.reindex k (fun _ : Fin n => V) σ).toLinearMap
-  map_one' := by
-    change (PiTensorProduct.reindex k (fun _ : Fin n => V) (Equiv.refl (Fin n))).toLinearMap =
-      LinearMap.id
-    rw [PiTensorProduct.reindex_refl]
-    rfl
-  map_mul' σ τ := by
-    apply PiTensorProduct.ext
-    apply MultilinearMap.ext
-    intro a
-    change PiTensorProduct.reindex k (fun _ : Fin n => V) (σ * τ) (PiTensorProduct.tprod k a) =
-      PiTensorProduct.reindex k (fun _ : Fin n => V) σ
-        (PiTensorProduct.reindex k (fun _ : Fin n => V) τ (PiTensorProduct.tprod k a))
-    simp only [PiTensorProduct.reindex_tprod]
-    rfl
+This is `MathlibExt.GroupTheory.SchurWeylWanted.RepresentationTheory.symAction k V n`,
+which is defined for commutative semirings and additive commutative modules.
+It sends a pure tensor word to its reindexing by the inverse permutation. -/
+abbrev permutationRepresentation (n : ℕ) :
+    Equiv.Perm (Fin n) →* Module.End k (TensorPower k n V) :=
+  MathlibExt.GroupTheory.SchurWeylWanted.RepresentationTheory.symAction k V n
 
 /-- The tensor-word formula for a place permutation.
 
@@ -76,15 +63,15 @@ For a commutative ring k and k-modules M,V, ρₙ,M : Sₙ → End_k(M ⊗ V⊗n
 It is a monoid homomorphism and fixes the coefficient in M. -/
 def coefficientPermutationRepresentation (n : ℕ) :
     Equiv.Perm (Fin n) →* Module.End k (M ⊗[k] TensorPower k n V) where
-  toFun σ := TensorProduct.map LinearMap.id (permutationRepresentation (V := V) n σ)
+  toFun σ := TensorProduct.map LinearMap.id (MathlibExt.GroupTheory.SchurWeylWanted.RepresentationTheory.symAction k V n σ)
   map_one' := by
     rw [map_one]
     exact TensorProduct.map_id
   map_mul' σ τ := by
     change TensorProduct.map LinearMap.id
-        (permutationRepresentation (V := V) n (σ * τ)) =
-      (TensorProduct.map LinearMap.id (permutationRepresentation (V := V) n σ)).comp
-        (TensorProduct.map LinearMap.id (permutationRepresentation (V := V) n τ))
+        (MathlibExt.GroupTheory.SchurWeylWanted.RepresentationTheory.symAction k V n (σ * τ)) =
+      (TensorProduct.map LinearMap.id (MathlibExt.GroupTheory.SchurWeylWanted.RepresentationTheory.symAction k V n σ)).comp
+        (TensorProduct.map LinearMap.id (MathlibExt.GroupTheory.SchurWeylWanted.RepresentationTheory.symAction k V n τ))
     rw [map_mul, ← TensorProduct.map_comp]
     rfl
 

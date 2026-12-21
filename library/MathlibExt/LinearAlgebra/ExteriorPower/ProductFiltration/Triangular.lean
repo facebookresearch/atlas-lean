@@ -130,6 +130,7 @@ theorem mixed_difference_mem_next (i j : ℕ) (x : ⋀[R]^i M) (y : ⋀[R]^j N) 
   exact map_difference_mem_first R M' N'
     (f.map.comp (LinearMap.inr R M N)) f.relative f.relative_inr_square j y
 
+/-- For a mixed index of total degree m, the difference between the exterior image and its first/relative mixed image lies in the next first-weight filtration stage. -/
 theorem mixed_difference_mem_next_of_index (m : ℕ) (p : Index m)
     (x : ⋀[R]^p.val.1 M) (y : ⋀[R]^p.val.2 N) :
     exteriorPower.map m f.map (injection R M N m p (x ⊗ₜ[R] y)) -

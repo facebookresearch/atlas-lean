@@ -44,12 +44,14 @@ variable (R : Type u) [CommRing R]
   (m : ℕ) (e : X ≃ₗ[R] (⋀[R]^m (M × N)))
 
 -- Explicitly select the canonical native exterior and subgroup data.
-local instance (Y : Type*) [AddCommGroup Y] [Module R Y] (d : ℕ) :
+/-- The exterior-power submodule inherits its canonical additive group. -/
+local instance coordinateExteriorAddCommGroup (Y : Type*) [AddCommGroup Y] [Module R Y] (d : ℕ) :
     AddCommGroup (⋀[R]^d Y) :=
   Submodule.addCommGroup (R := R) (M := ExteriorAlgebra R Y)
     (ExteriorAlgebra.exteriorPower R d Y)
 
-local instance (A : Type*) [AddCommGroup A] [Module R A]
+/-- The original mixed-filtration submodule inherits its canonical additive group. -/
+local instance coordinateCanonicalFiltrationAddCommGroup (A : Type*) [AddCommGroup A] [Module R A]
     (B : Type*) [AddCommGroup B] [Module R B] (d q : ℕ) :
     AddCommGroup (ProductFiltration.filtration R A B d q) :=
   Submodule.addCommGroup (R := R) (M := ⋀[R]^d (A × B))
@@ -63,16 +65,20 @@ Source: derived here. -/
 def filtration (q : ℕ) : Submodule R X :=
   (ProductFiltration.filtration R M N m q).comap e.toLinearMap
 
-local instance (q : ℕ) : AddCommGroup (filtration R M N m e q) :=
+/-- The transported filtration submodule inherits the additive group of its ambient coordinate model. -/
+local instance coordinateTransportedFiltrationAddCommGroup (q : ℕ) : AddCommGroup (filtration R M N m e q) :=
   Submodule.addCommGroup (R := R) (M := X) (filtration R M N m e q)
 
+/-- The chosen coordinate equivalence restricts to the transported filtration stage and its original mixed-coordinate stage. -/
 def stageEquiv (q : ℕ) :
     filtration R M N m e q ≃ₗ[R] ProductFiltration.filtration R M N m q :=
   e.ofSubmodule' (ProductFiltration.filtration R M N m q)
 
+/-- The next-stage submodule of a transported stage is the inverse image of the original next-stage submodule. -/
 def nextStage (q : ℕ) : Submodule R (filtration R M N m e q) :=
   (filtration R M N m e (q + 1)).comap (filtration R M N m e q).subtype
 
+/-- The restricted coordinate equivalence carries the transported next stage onto the original next stage. -/
 theorem nextStage_image (q : ℕ) :
     (nextStage R M N m e q).map (stageEquiv R M N m e q).toLinearMap =
       ProductFiltration.nextStage R M N m q := by
@@ -85,8 +91,10 @@ theorem nextStage_image (q : ℕ) :
     rw [LinearEquiv.apply_symm_apply]
     exact hy
 
+/-- The associated grade is the quotient of the transported stage by its next-stage submodule. -/
 abbrev associatedGraded (q : ℕ) := filtration R M N m e q ⧸ nextStage R M N m e q
 
+/-- The coordinate equivalence induces the linear equivalence between transported and original adjacent-stage quotients. -/
 def quotientEquiv (q : ℕ) :
     associatedGraded R M N m e q ≃ₗ[R] ProductFiltration.associatedGraded R M N m q :=
   by
@@ -114,6 +122,7 @@ def coordinateEquiv (q : ℕ) (hq : q ≤ m) :
     associatedGraded R M N m e q ≃ₗ[R] (⋀[R]^q M) ⊗[R] (⋀[R]^(m - q) N) :=
   (quotientEquiv R M N m e q).trans (ProductFiltration.associatedGradedEquiv R M N m q hq)
 
+/-- The induced quotient equivalence sends a stage representative to the class of its original coordinate image. -/
 theorem quotientEquiv_mk (q : ℕ) (z : filtration R M N m e q) :
     quotientEquiv R M N m e q (Submodule.Quotient.mk z) =
       Submodule.Quotient.mk (stageEquiv R M N m e q z) := rfl
@@ -139,6 +148,7 @@ def retraction (q : ℕ) : X →ₗ[R] filtration R M N m e q :=
   (stageEquiv R M N m e q).symm.toLinearMap.comp
     ((ProductFiltration.projectionToFiltration R M N m q).comp e.toLinearMap)
 
+/-- The filtration retraction fixes every element already included in the transported stage. -/
 theorem retraction_subtype (q : ℕ) (z : filtration R M N m e q) :
     retraction R M N m e q z.val = z := by
   apply (stageEquiv R M N m e q).injective
@@ -157,19 +167,23 @@ variable {R M N m}
   (e' : X' ≃ₗ[R] (⋀[R]^m (M' × N')))
   (f : FirstSummandMap (R := R) (M := M) (N := N) (M' := M') (N' := N'))
 
+/-- The exterior map is transported between the two chosen coordinate models by their linear equivalences. -/
 def operator : X →ₗ[R] X' :=
   e'.symm.toLinearMap.comp ((exteriorPower.map m f.map).comp e.toLinearMap)
 
+/-- The transported exterior operator restricts to a linear map between the corresponding filtration stages. -/
 def stageMap (q : ℕ) :
     filtration R M N m e q →ₗ[R] filtration R M' N' m e' q :=
   (stageEquiv R M' N' m e' q).symm.toLinearMap.comp
     ((f.stageMap m q).comp (stageEquiv R M N m e q).toLinearMap)
 
+/-- The underlying value of the restricted stage map is the transported exterior operator on the original representative. -/
 theorem stageMap_value (q : ℕ) (z : filtration R M N m e q) :
     (stageMap e e' f q z : X') = operator e e' f z.val := by
   change e'.symm (exteriorPower.map m f.map (e z.val)) = operator e e' f z.val
   rfl
 
+/-- The stage map in the chosen coordinates is the original mixed-filtration stage map. -/
 theorem stageMap_coordinates (q : ℕ) (z : filtration R M N m e q) :
     stageEquiv R M' N' m e' q (stageMap e e' f q z) =
       f.stageMap m q (stageEquiv R M N m e q z) := by
@@ -179,6 +193,7 @@ theorem stageMap_coordinates (q : ℕ) (z : filtration R M N m e q) :
     f.stageMap m q (stageEquiv R M N m e q z)
   exact (stageEquiv R M' N' m e' q).apply_symm_apply _
 
+/-- The transported stage map carries the source next-stage submodule into the target next-stage submodule. -/
 theorem stageMap_next (q : ℕ) :
     nextStage R M N m e q ≤ (nextStage R M' N' m e' q).comap (stageMap e e' f q) := by
   intro z hz
@@ -199,6 +214,7 @@ def gradeMap (q : ℕ) :
   (nextStage R M N m e q).mapQ (nextStage R M' N' m e' q)
     (stageMap e e' f q) (stageMap_next e e' f q)
 
+/-- The associated-grade map sends a quotient representative to the class of its transported stage image. -/
 theorem gradeMap_mk (q : ℕ) (z : filtration R M N m e q) :
     gradeMap e e' f q (Submodule.Quotient.mk z) =
       Submodule.Quotient.mk (stageMap e e' f q z) := by

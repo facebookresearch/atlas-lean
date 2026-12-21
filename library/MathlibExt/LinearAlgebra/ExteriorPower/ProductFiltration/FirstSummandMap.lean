@@ -41,8 +41,11 @@ variable {R : Type u} [CommRing R]
 of an `R`-linear `f.map : M×N → M'×N'` and `f.first : M → M'` with `f.map ∘ inl = inl' ∘
 f.first`. This is the data structure encoding that first-inclusion square. -/
 structure FirstSummandMap where
+  /-- The total linear map between the original direct-sum modules. -/
   map : M × N →ₗ[R] M' × N'
+  /-- The linear map on the original first summands. -/
   first : M →ₗ[R] M'
+  /-- The total map commutes with the two first-summand inclusions. -/
   first_commutes :
     map.comp (LinearMap.inl R M N) = (LinearMap.inl R M' N').comp first
 
@@ -62,9 +65,11 @@ f.first`. The map `f.offDiagonal : N →ₗ[R] M'` is `fst' ∘ f.map ∘ inr`. 
 def offDiagonal : N →ₗ[R] M' :=
   (LinearMap.fst R M' N').comp (f.map.comp (LinearMap.inr R M N))
 
+/-- On the first inclusion, the total map is the supplied first-summand map followed by the target first inclusion. -/
 theorem map_inl (x : M) : f.map (x, 0) = (f.first x, 0) :=
   LinearMap.congr_fun f.first_commutes x
 
+/-- On the second inclusion, the total map has the supplied off-diagonal and relative components. -/
 theorem map_inr (y : N) : f.map (0, y) = (f.offDiagonal y, f.relative y) := rfl
 
 /-- Let `R` be a commutative ring and `M,N,M',N'` be `R`-modules. A `FirstSummandMap f` consists
@@ -76,6 +81,7 @@ theorem map_pair (x : M) (y : N) :
   rw [hpair, map_add, f.map_inl, f.map_inr]
   simp only [Prod.mk_add_mk, zero_add]
 
+/-- The target second projection of the total map is its relative map after the source second projection. -/
 theorem relative_square :
     (LinearMap.snd R M' N').comp f.map = f.relative.comp (LinearMap.snd R M N) := by
   apply LinearMap.ext
@@ -84,6 +90,7 @@ theorem relative_square :
   have hs := congrArg (fun z : M' × N' => z.2) h
   exact hs
 
+/-- The identity first-summand map has identity total and first components. -/
 def id : FirstSummandMap (R := R) (M := M) (N := N) (M' := M) (N' := N) where
   map := LinearMap.id
   first := LinearMap.id

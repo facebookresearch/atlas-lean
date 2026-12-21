@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.LinearAlgebra.Alternating.RestrictScalars
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 public import MathlibExt.LinearAlgebra.ExteriorPowerSemilinear
 
@@ -39,14 +38,16 @@ variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S]
 
 /-- Let `R,S` be commutative rings, `M` an `R`-module, `N` an `S`-module, `φ : R →+* S`, and `f :
 M →ₛₗ[φ] N`. For every `n : ℕ`, `mapSemilinear φ f n : Λ^n_R M →ₛₗ[φ] Λ^n_S N` sends
-`ιMulti_R(v)` to `ιMulti_S(f ∘ v)`. -/
+`ιMulti_R(v)` to `ιMulti_S(f ∘ v)`. This is the canonical
+`ExteriorAlgebra.powMapₛₗ n φ f`. -/
 abbrev mapSemilinear (φ : R →+* S) (f : M →ₛₗ[φ] N) (n : ℕ) :
     (⋀[R]^n M) →ₛₗ[φ] (⋀[S]^n N) :=
   ExteriorAlgebra.powMapₛₗ n φ f
 
 /-- Let `R,S` be commutative rings, `M` an `R`-module, `N` an `S`-module, `φ : R →+* S`, and `f :
 M →ₛₗ[φ] N`. For `n : ℕ` and `a : Fin n → M`, `mapSemilinear φ f n (ιMulti_R(a)) =
-ιMulti_S(fun j ↦ f(a j))`, including the unit word in degree zero. -/
+ιMulti_S(fun j ↦ f(a j))`, including the unit word in degree zero. This is the canonical
+`ExteriorAlgebra.powMapₛₗ_ιMulti` formula. -/
 theorem mapSemilinear_ιMulti
     (φ : R →+* S) (f : M →ₛₗ[φ] N) (n : ℕ) (a : Fin n → M) :
     mapSemilinear φ f n (exteriorPower.ιMulti R n a) =
@@ -66,7 +67,8 @@ theorem mapSemilinear_id_scalar (f : M →ₗ[R] M) (n : ℕ) :
 /-- Let `R,S,T` be commutative rings, `M,N,P` respectively modules over them, `φ : R →+* S`, `ψ :
 S →+* T`, `f : M →ₛₗ[φ] N`, and `g : N →ₛₗ[ψ] P`. With composite scalar map `ψ.comp φ` and its
 `RingHomCompTriple` compatibility, `(mapSemilinear ψ g n).comp (mapSemilinear φ f n) =
-mapSemilinear (ψ.comp φ) (g.comp f) n` for every `n : ℕ`. -/
+mapSemilinear (ψ.comp φ) (g.comp f) n` for every `n : ℕ`, by the canonical
+`ExteriorAlgebra.powMapₛₗ_eq_comp` identity. -/
 theorem mapSemilinear_comp
     {T : Type*} [CommRing T] {P : Type*} [AddCommGroup P] [Module T P]
     (φ : R →+* S) (ψ : S →+* T)

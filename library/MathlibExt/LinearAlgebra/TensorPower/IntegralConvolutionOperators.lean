@@ -95,19 +95,18 @@ theorem coefficientIntegralConvolutionOperator_zero_parameter (n : ℕ) (hn : 0 
 
 /-- The parameter-signed integral convolution operator.
 
-For a commutative ring k, k-modules M,V and m > 0, Lₙ(m) is the endomorphism (-1)^(m-1)Bₙ(m)
+For a commutative ring k, k-modules M,V and m ≥ 0, Lₙ(m) is the endomorphism (-1)^(m-1)Bₙ(m)
 of M ⊗ V⊗n, where Bₙ(m) is signed stable-sort convolution. -/
-def coefficientTrueIntegerLambdaOperator (n m : ℕ) (hm : 0 < m) :
+def coefficientTrueIntegerLambdaOperator (n m : ℕ) :
     Module.End k (M ⊗[k] TensorPower k n V) :=
-  let _ := hm
   coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
     (Equiv.Perm.parameterSignedConvolutionElement k n m)
 
 /-- The parameter sign in coefficient convolution.
 
-For a commutative ring k, k-modules M,V and m > 0, Lₙ(m) = (-1)^(m-1) · Bₙ(m) on M ⊗ V⊗n. -/
-theorem coefficientTrueIntegerLambdaOperator_eq_signed (n m : ℕ) (hm : 0 < m) :
-    coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n m hm =
+For a commutative ring k, k-modules M,V and m ≥ 0, Lₙ(m) = (-1)^(m-1) · Bₙ(m) on M ⊗ V⊗n. -/
+theorem coefficientTrueIntegerLambdaOperator_eq_signed (n m : ℕ) :
+    coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n m =
       (-1 : k) ^ (m - 1) •
         coefficientIntegralConvolutionOperator (k := k) (M := M) (V := V) n m := by
   rw [coefficientTrueIntegerLambdaOperator, Equiv.Perm.parameterSignedConvolutionElement,
@@ -119,11 +118,10 @@ theorem coefficientTrueIntegerLambdaOperator_eq_signed (n m : ℕ) (hm : 0 < m) 
 For a commutative ring k, k-modules M,V and l,m > 0, Lₙ(l) ∘ Lₙ(m) = (-1)^((l-1)(m-1)) ·
 Lₙ(lm) on M ⊗ V⊗n. -/
 theorem coefficientTrueIntegerLambdaOperator_comp (n l m : ℕ) (hl : 0 < l) (hm : 0 < m) :
-    (coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n l hl).comp
-      (coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n m hm) =
+    (coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n l).comp
+      (coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n m) =
         (-1 : k) ^ ((l - 1) * (m - 1)) •
-          coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n (l * m)
-            (Nat.mul_pos hl hm) := by
+          coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n (l * m) := by
   change coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
       (Equiv.Perm.parameterSignedConvolutionElement k n l) *
     coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n

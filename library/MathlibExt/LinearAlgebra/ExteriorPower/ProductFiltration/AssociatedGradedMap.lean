@@ -42,12 +42,14 @@ variable (R : Type u) [CommRing R]
   (N : Type w) [AddCommGroup N] [Module R N]
 
 -- Use the canonical native subgroup data with its scalar and carrier explicit.
-local instance (X : Type*) [AddCommGroup X] [Module R X] (m : ℕ) :
+/-- The exterior-power submodule inherits its canonical additive group. -/
+local instance associatedExteriorAddCommGroup (X : Type*) [AddCommGroup X] [Module R X] (m : ℕ) :
     AddCommGroup (⋀[R]^m X) :=
   Submodule.addCommGroup (R := R) (M := ExteriorAlgebra R X)
     (ExteriorAlgebra.exteriorPower R m X)
 
-local instance (m q : ℕ) : AddCommGroup (filtration R M N m q) :=
+/-- The mixed-filtration stage inherits the additive group of the exterior power. -/
+local instance associatedFiltrationAddCommGroup (m q : ℕ) : AddCommGroup (filtration R M N m q) :=
   Submodule.addCommGroup (R := R) (M := ⋀[R]^m (M × N))
     (filtration R M N m q)
 
@@ -66,6 +68,7 @@ def mixedClass (m q : ℕ) (hq : q ≤ m) :
       Submodule.mkQ (R := R) (M := filtration R M N m q) (nextStage R M N m q)
     exact π.comp s
 
+/-- The complementary mixed-tensor coordinate equivalence recovers the original tensor from its associated-grade class. -/
 theorem associatedGradedEquiv_mixedClass (m q : ℕ) (hq : q ≤ m)
     (z : Piece R M N m (index m q hq)) :
     associatedGradedEquiv R M N m q hq (mixedClass R M N m q hq z) = z := by
@@ -75,6 +78,7 @@ theorem associatedGradedEquiv_mixedClass (m q : ℕ) (hq : q ≤ m)
   rw [associatedGradedEquiv_mk]
   exact gradeProjection_section R M N m q hq z
 
+/-- Every associated-grade class has a representative from the complementary mixed-tensor piece. -/
 theorem mixedClass_surjective (m q : ℕ) (hq : q ≤ m) :
     Function.Surjective (mixedClass R M N m q hq) := by
   intro z
@@ -95,16 +99,19 @@ variable {R : Type u} [CommRing R]
   (f : FirstSummandMap (R := R) (M := M) (N := N) (M' := M') (N' := N'))
 
 -- Both native stage subgroups retain the given source and target module worlds.
-local instance (X : Type*) [AddCommGroup X] [Module R X] (m : ℕ) :
+/-- The exterior-power terms used by the stage maps inherit their canonical additive groups. -/
+local instance mapExteriorAddCommGroup (X : Type*) [AddCommGroup X] [Module R X] (m : ℕ) :
     AddCommGroup (⋀[R]^m X) :=
   Submodule.addCommGroup (R := R) (M := ExteriorAlgebra R X)
     (ExteriorAlgebra.exteriorPower R m X)
 
-local instance (m q : ℕ) : AddCommGroup (filtration R M N m q) :=
+/-- The source filtration stage inherits its canonical additive group. -/
+local instance mapSourceFiltrationAddCommGroup (m q : ℕ) : AddCommGroup (filtration R M N m q) :=
   Submodule.addCommGroup (R := R) (M := ⋀[R]^m (M × N))
     (filtration R M N m q)
 
-local instance (m q : ℕ) : AddCommGroup (filtration R M' N' m q) :=
+/-- The target filtration stage inherits its canonical additive group. -/
+local instance mapTargetFiltrationAddCommGroup (m q : ℕ) : AddCommGroup (filtration R M' N' m q) :=
   Submodule.addCommGroup (R := R) (M := ⋀[R]^m (M' × N'))
     (filtration R M' N' m q)
 
@@ -142,6 +149,7 @@ def gradeMap (m q : ℕ) :
       (M := filtration R M N m q) (M₂ := filtration R M' N' m q)
       (nextStage R M N m q) (nextStage R M' N' m q) g h
 
+/-- The associated-grade map sends a stage representative to the quotient class of its restricted exterior image. -/
 theorem gradeMap_mk (m q : ℕ) (z : filtration R M N m q) :
     f.gradeMap m q (Submodule.Quotient.mk (p := nextStage R M N m q) z) =
       Submodule.Quotient.mk (p := nextStage R M' N' m q) (f.stageMap m q z) := by
@@ -231,6 +239,7 @@ theorem associatedGradedEquiv_gradeMap (m q : ℕ) (hq : q ≤ m)
   exact (congrArg (fun a => associatedGradedEquiv R M' N' m q hq (f.gradeMap m q a)) ht.symm).trans
     (hvalue.trans (congrArg r hsource).symm)
 
+/-- The first-summand identity induces the identity map on every mixed-filtration stage. -/
 theorem stageMap_id (m q : ℕ) :
     (FirstSummandMap.id (R := R) (M := M) (N := N)).stageMap m q = LinearMap.id := by
   apply LinearMap.ext
@@ -239,6 +248,7 @@ theorem stageMap_id (m q : ℕ) :
   change exteriorPower.map m LinearMap.id z.val = z.val
   rw [exteriorPower.map_id, LinearMap.id_apply]
 
+/-- The first-summand identity induces the identity map on every associated grade. -/
 theorem gradeMap_id (m q : ℕ) :
     (FirstSummandMap.id (R := R) (M := M) (N := N)).gradeMap m q = LinearMap.id := by
   apply LinearMap.ext
@@ -250,6 +260,7 @@ theorem gradeMap_id (m q : ℕ) :
 variable {M'' : Type v''} [AddCommGroup M''] [Module R M'']
   {N'' : Type w''} [AddCommGroup N''] [Module R N'']
 
+/-- Restriction to the mixed-filtration stages preserves composition of first-summand-preserving maps. -/
 theorem stageMap_comp
     (g : FirstSummandMap (R := R) (M := M') (N := N') (M' := M'') (N' := N'')) (m q : ℕ) :
     (f.comp g).stageMap m q = (g.stageMap m q).comp (f.stageMap m q) := by
@@ -260,6 +271,7 @@ theorem stageMap_comp
     exteriorPower.map m g.map (exteriorPower.map m f.map z.val)
   rw [exteriorPower.map_comp, LinearMap.comp_apply]
 
+/-- The induced associated-grade maps preserve composition of first-summand-preserving maps. -/
 theorem gradeMap_comp
     (g : FirstSummandMap (R := R) (M := M') (N := N') (M' := M'') (N' := N'')) (m q : ℕ) :
     (f.comp g).gradeMap m q = (g.gradeMap m q).comp (f.gradeMap m q) := by
