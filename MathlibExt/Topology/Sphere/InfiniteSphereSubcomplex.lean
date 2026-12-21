@@ -241,7 +241,8 @@ zero: the two closed zero-dimensional hemispheres are the individual vertices.
 
 Source: Posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 15, printed p. 19, for the cell structure on printed p. 7. -/
+Chapter 0, Exercise 15, printed p. 19, for the cell structure on printed p. 7
+(not read; unverified). -/
 lemma subcomplex_carriers (A : Set limit) :
     (∃ B : Sub, (B : Set limit) = A) ↔
       A = ∅ ∨ A = univ ∨ (∃ n, A = range (stage n)) ∨ ∃ n b, A = hemisphere n b := by
@@ -318,7 +319,8 @@ profiles agree. There are no other inclusions.
 
 Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7. -/
+edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7
+(not read; unverified). -/
 lemma classification_le (u v : Profile) :
     classification u ≤ classification v ↔ u.Below v := by
   rw [below_test]; constructor
@@ -389,7 +391,8 @@ both individual vertices and their union.
 
 Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7. -/
+edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7
+(not read; unverified). -/
 lemma finite_stage_count (n : ℕ) :
     Nat.card { B : Sub // B ≤ Topology.CWComplex.skeleton SphereSet n } =
       1 + 3 * (n + 1) := by
@@ -412,7 +415,8 @@ strictly greater than $k$.
 
 Source: Derived here from the subcomplex enumeration posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7. -/
+edition, Chapter 0, Exercise 15, printed p. 19, using the hemispherical cells on printed p. 7
+(not read; unverified). -/
 lemma unbounded_cells (A : Sub) : (A : Set limit) = univ ↔
     ∀ k : ℕ, ∃ n > k, ∃ b : Bool, index n b ∈ A.I n := by
   constructor

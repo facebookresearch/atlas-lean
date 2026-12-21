@@ -532,7 +532,7 @@ stage $S^{n+1}$ intersect in exactly the embedded stage $S^n$, for every $n\geq0
 
 Source: Follows A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, “Cell Complexes,” printed p. 7. -/
+Chapter 0, “Cell Complexes,” printed p. 7 (not read; unverified). -/
 lemma equator (n : ℕ) :
     hemisphere (n + 1) true ∩ hemisphere (n + 1) false = range (stage n) := by
   ext p; constructor
@@ -556,7 +556,7 @@ the subsets of $S^n$ where the final coordinate is nonnegative and nonpositive, 
 
 Source: Follows A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, “Cell Complexes,” printed p. 7. -/
+Chapter 0, “Cell Complexes,” printed p. 7 (not read; unverified). -/
 lemma skeletal_cells (n : ℕ) :
     Nat.card (Topology.CWComplex.cell (univ : Set limit) n) = 2 ∧
       (Topology.CWComplex.skeleton (univ : Set limit) n : Set limit) = range (stage n) ∧
