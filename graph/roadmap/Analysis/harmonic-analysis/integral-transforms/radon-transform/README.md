@@ -7,7 +7,8 @@
 - [One-dimensional Fourier transform](fourier1.md)
 - [Two-dimensional Fourier transform](fourier2.md)
 - [Fourier slice theorem and injectivity of the Radon transform on Schwartz functions](radon-can-be-diagonalized-and-pseudo-inv.md)
+- [Radon slices and sharp gains for velocity averaging](radon-slices-and-sharp-gains-for-velocity-averaging.md)
 
 ## Related topics
 
-- [Tikhonov regularization](../../../convex-analysis-and-variations/tikhonov-regularization/README.md)
+- [Tikhonov regularization](../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/README.md)

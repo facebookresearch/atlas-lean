@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/measure-real-cutter-pieces.md"}], "id": "af_3c97a1d0dd630eeca7b588bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.measureReal_cutterPieces"}}]}

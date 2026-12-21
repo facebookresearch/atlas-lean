@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/of-bits-be-to-bits-be.md"}], "id": "af_325984a267005b0eb3f42cdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.ofBitsBE_toBitsBE"}}]}

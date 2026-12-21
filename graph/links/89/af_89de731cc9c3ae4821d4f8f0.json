@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/function-fields-of-curves/trdeg-le-one.md"}], "id": "af_89de731cc9c3ae4821d4f8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurve.IsCurveOver.trdeg_le_one"}}]}

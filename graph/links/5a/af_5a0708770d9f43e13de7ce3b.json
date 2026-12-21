@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/welfare-single-item.md"}], "id": "af_5a0708770d9f43e13de7ce3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.welfare_singleItem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative/exists-unique-desc-iff.md"}], "id": "af_50d53cf8b04740d3d92bf520", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "LocalCoefficientSystem.Relative.existsUnique_desc_iff"}}]}

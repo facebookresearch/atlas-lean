@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-regular-contraction/bar-obj-whisker-eta.md"}], "id": "af_8a72bf9e269552ec8f68ca0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BarRegularContraction.barObjWhiskerEta"}}]}

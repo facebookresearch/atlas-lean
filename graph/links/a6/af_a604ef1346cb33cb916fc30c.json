@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/correlated-sampling/ranking-seed.md"}], "id": "af_a604ef1346cb33cb916fc30c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CorrelatedSampling.rankingSeed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/arrows-squares-and-graded-objects/pushforward-of-graded-objects-along-finite-fiber/finite-fibers.md"}], "id": "af_1c16b8cbb5f925156f3b19f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GradedObject.FiniteFibers"}}]}

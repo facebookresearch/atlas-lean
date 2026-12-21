@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/generalized-eigenvalues-of-max-and-min-matrices/max-and-min-matrices/det-max-matrix-sub-x-smul-min-matrix.md"}], "id": "af_3044b2c72e3255c8055de3bc", "object": [{"location": {"declaration": "MetaMathlibExt.det_maxMatrix_sub_X_smul_minMatrix"}}]}

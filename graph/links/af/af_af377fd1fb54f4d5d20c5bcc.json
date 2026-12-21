@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/gauge-voltage-gauge-strain.md"}], "id": "af_af377fd1fb54f4d5d20c5bcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.gaugeVoltage_gaugeStrain"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/matching-polynomial-eq-sum-range.md"}], "id": "af_f6b1d24dc82c1ff4ed42c01c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.matchingPolynomial_eq_sum_range"}}]}

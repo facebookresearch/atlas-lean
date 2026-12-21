@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/hom-power-accessibility/cofree-iso.md"}], "id": "af_a79cb33a9f9c432414339c11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.HomPowerAccessibility.cofreeIso"}}]}

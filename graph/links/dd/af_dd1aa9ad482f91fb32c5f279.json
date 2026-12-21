@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/search-complete.md"}], "id": "af_dd1aa9ad482f91fb32c5f279", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.search_complete"}}]}

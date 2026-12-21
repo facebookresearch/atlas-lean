@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-eigenvector-mem-head.md"}], "id": "af_629007d4935994659c61822d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CourantFischer.exists_eigenvector_mem_head"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/hankel-has-sum-slices.md"}], "id": "af_f18215fe67c4fa0c4482ca81", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.hankel_hasSum_slices"}}]}

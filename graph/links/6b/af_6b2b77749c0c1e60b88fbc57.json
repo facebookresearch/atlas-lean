@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/erdos-problem1051/main-irrationality-holds.md"}], "id": "af_6b2b77749c0c1e60b88fbc57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1051Wanted.mainIrrationality_holds"}}]}

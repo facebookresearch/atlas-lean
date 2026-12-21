@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/pencil-puzzles-and-latin-square-completion/pencil-puzzles/is-loop.md"}], "id": "af_5853bb4129cde6f8af01ec8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Nagenawa.IsLoop"}}]}

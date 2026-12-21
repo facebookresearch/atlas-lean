@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/eigenvalue-mem-icc-of-rayleigh-bounds.md"}], "id": "af_89e47ecb0169723c41e29b9d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.eigenvalue_mem_Icc_of_rayleigh_bounds"}}]}

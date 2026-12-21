@@ -4,7 +4,7 @@ Let $\mathcal{T}_1$ and $\mathcal{T}_2$ be [$\mathcal{ALC}$ TBoxes](el-concepts-
 
 ## Remarks
 
-The source states: "Definition 40. Let $\mathcal{T}_1$ and $\mathcal{T}_2$ be TBoxes, $\mathcal{Q}$ one of CQ, rCQ, UCQ or rUCQ, and let $\Theta = (\Sigma_1, \Sigma_2)$ be a pair of signatures. We say that $\mathcal{T}_1$ *$\Theta$-$\mathcal{Q}$ entails* $\mathcal{T}_2$ if, for every $\Sigma_1$-ABox $\mathcal{A}$ that is consistent with both $\mathcal{T}_1$ and $\mathcal{T}_2$, the KB $(\mathcal{T}_1, \mathcal{A})$ $\Sigma_2$-$\mathcal{Q}$ entails the KB $(\mathcal{T}_2, \mathcal{A})$. $\mathcal{T}_1$ and $\mathcal{T}_2$ are *$\Theta$-$\mathcal{Q}$ inseparable* if they $\Theta$-$\mathcal{Q}$ entail each other. If $\Sigma_1$ is the set of all concept and role names, we say '*full ABox signature $\Sigma_2$-$\mathcal{Q}$ entails*' or '*full ABox signature $\Sigma_2$-$\mathcal{Q}$ inseparable*'." (p. 28).
+Definition 40 of the source (p. 28) takes TBoxes $\mathcal{T}_1$, $\mathcal{T}_2$, a query class $\mathcal{Q}$ among CQ, rCQ, UCQ and rUCQ, and a pair of signatures $\Theta = (\Sigma_1, \Sigma_2)$. Then $\mathcal{T}_1$ *$\Theta$-$\mathcal{Q}$ entails* $\mathcal{T}_2$ when, for each $\Sigma_1$-ABox $\mathcal{A}$ consistent with $\mathcal{T}_1$ and with $\mathcal{T}_2$, the KB $(\mathcal{T}_1, \mathcal{A})$ $\Sigma_2$-$\mathcal{Q}$ entails $(\mathcal{T}_2, \mathcal{A})$; the two TBoxes are *$\Theta$-$\mathcal{Q}$ inseparable* when the entailment holds both ways. When $\Sigma_1$ consists of all concept and role names, the source speaks of *full ABox signature $\Sigma_2$-$\mathcal{Q}$* entailment and inseparability.
 
 ## Depends on
 

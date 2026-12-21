@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/realize-ex-set.md"}], "id": "af_9897047953c3274510e5beb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MonadicOrder.Formula.realize_exSet"}}]}

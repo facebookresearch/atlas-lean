@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/prior-free-and-position-auctions/benchmark-one-is-normalized.md"}], "id": "af_ea277e3ee85e47d09722d39b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.DigitalGoods.benchmark_one_isNormalized"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cauchy-step-lengths/exists-cauchy-seq-not-eventually-nonincr.md"}], "id": "af_4ed6ff019e8dbb02a6012968", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.exists_cauchySeq_not_eventually_nonincreasing_abs_sub"}}]}

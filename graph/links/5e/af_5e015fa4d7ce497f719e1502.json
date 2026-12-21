@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-kappa-models/sigma-kappa-source.md"}], "id": "af_5e015fa4d7ce497f719e1502", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndKappaModels.SigmaKappaSource"}}]}

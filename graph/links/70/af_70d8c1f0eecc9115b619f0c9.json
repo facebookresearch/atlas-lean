@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/volume-element/volume-element-mul-eq-of-parity.md"}], "id": "af_70d8c1f0eecc9115b619f0c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "CliffordAlgebra.volumeElement_mul_eq_of_parity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md"}], "id": "af_803d8189e4ebecd6f57f84b4", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_pcp_bool"}}]}

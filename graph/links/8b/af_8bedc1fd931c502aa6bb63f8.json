@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/attention-and-low-rank-adaptation/in-context-learning-theory/softmax-attention-as-nadaraya-watson-kernel-smoother.md"}], "id": "af_8bedc1fd931c502aa6bb63f8", "object": [{"location": {"declaration": "Cslib.MachineLearning.Attention.NadarayaWatson.softmax_attention_eq_nadaraya_watson"}}]}

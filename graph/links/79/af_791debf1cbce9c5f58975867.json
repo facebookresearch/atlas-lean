@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/filtration-and-sedimentation/inferred-radius.md"}], "id": "af_791debf1cbce9c5f58975867", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MolecularDimensions.inferredRadius"}}]}

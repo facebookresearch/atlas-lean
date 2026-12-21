@@ -13,8 +13,8 @@ Reduce the affine space to curves by the fibre-averaging reduction and apply the
 ## Depends on
 
 - [Correlated agreement of a tuple of words with a code](correlated-agreement.md)
-- [Reed-Solomon code](../reed-solomon-codes/code.md)
-- [q-ary Johnson radius](../list-decoding/johnson-radius.md)
+- [Reed-Solomon code](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
+- [q-ary Johnson radius](../list-decoding-bounds/list-decoding/johnson-radius.md)
 
 ## Proof depends on
 

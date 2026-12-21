@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/locally-path-connected/is-connected-iff-is-path-connected.md"}], "id": "af_16272f7de6dc3417a6c33fc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.CWComplex.isConnected_iff_isPathConnected"}}]}

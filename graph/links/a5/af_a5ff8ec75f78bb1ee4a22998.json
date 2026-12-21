@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/conservative-short-read-polishing/is-invalid.md"}], "id": "af_a5ff8ec75f78bb1ee4a22998", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.PileupPolishing.IsInvalid"}}]}

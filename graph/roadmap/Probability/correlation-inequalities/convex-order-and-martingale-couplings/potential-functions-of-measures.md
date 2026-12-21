@@ -9,7 +9,7 @@ For $\mu$ in the set $\mathcal M$ of the page on [convex order for finite measur
 ## Proof depends on
 
 - [Convex order and martingale transport plans for finite measures](convex-order-of-finite-measures.md)
-- [Dominated convergence theorem for nonnegative functions](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem for nonnegative functions](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 - [Construction of measures on ℝ](../../foundations/probability-measures-from-distribution-functions/stieltjes-measure-construction.md)
 
 ## Proof

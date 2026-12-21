@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/shuffle-factorization-by-ordered-value-blocks/block-left-hom-mul-block-right-hom.md"}], "id": "af_44f70d29d0f058a99a680f46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.blockLeftHom_mul_blockRightHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/slope-at-zero.md"}], "id": "af_3848b80ff9295453b3e6413d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability.slopeAtZero"}}]}

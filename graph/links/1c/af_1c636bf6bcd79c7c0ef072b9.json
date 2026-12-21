@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/skyline-plot-estimates-of-population-size/integral-skyline-estimate.md"}], "id": "af_1c636bf6bcd79c7c0ef072b9", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SkylineTimes.integral_skylineEstimate"}}]}

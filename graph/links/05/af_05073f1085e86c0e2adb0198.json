@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/is-greatest-unit-demand-welfare-iff.md"}], "id": "af_05073f1085e86c0e2adb0198", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.isGreatest_unitDemandWelfare_iff"}}]}

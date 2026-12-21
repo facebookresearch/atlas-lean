@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/extinction-prob-le-of-gen-fun-le.md"}], "id": "af_2babfb70836724502d8a377f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.extinctionProb_le_of_genFun_le"}}]}

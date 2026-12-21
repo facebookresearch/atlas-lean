@@ -17,12 +17,12 @@ Two local facts justify performing this calculation on the distance level. First
 
 - [Paths in a graph patch](graph-and-mirror-paths.md)
 - [The uniform short-arc comparison](energy-and-short-arcs.md)
-- [The level-set normal derivative on tangent arguments](../curvature-of-hypersurfaces/level-set-second-fundamental-form.md) (in a horizontal chart use the defining function $z-f(u)$)
+- [The level-set normal derivative on tangent arguments](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md) (in a horizontal chart use the defining function $z-f(u)$)
 
 ## Proof depends on
 
 - [Local inversion at a nonsingular differential](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
-- [Taylor remainder in one real variable](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Taylor remainder in one real variable](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 
 ## Sources
 

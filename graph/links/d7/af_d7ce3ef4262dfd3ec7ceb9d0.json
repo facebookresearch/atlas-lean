@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/bdh-game-eq-pure-true.md"}], "id": "af_d7ce3ef4262dfd3ec7ceb9d0", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.bdhGame_eq_pure_true"}}]}

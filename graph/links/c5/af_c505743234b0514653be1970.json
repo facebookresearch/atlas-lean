@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-programs-and-certificates/water-filling-certificate/exists-water-level-sum-eq.md"}], "id": "af_c505743234b0514653be1970", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.WaterFillingCertificate.exists_waterLevelSum_eq"}}]}
