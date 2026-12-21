@@ -13,9 +13,13 @@ public import MathlibExt.Probability.Geometry.KLSLowerBound
 public import MathlibExt.Probability.Geometry.KLSPoincareCheeger
 public import MathlibExt.Probability.Geometry.StdGaussianInverseCheeger
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import MathlibExt.Probability.KLSBoundsKannanLovaszSimonovits1995Bound
 
 /-!
 # KLS source bounds and comparison requests
+
+Proved and moved to `MathlibExt.Probability.KLSBoundsKannanLovaszSimonovits1995Bound`:
+`kannanLovaszSimonovits1995_bound`.
 -/
 
 @[expose] public section
@@ -25,16 +29,6 @@ open scoped ENNReal
 open MathlibExt.Probability.ThinShell
 
 namespace MathlibExt.Probability.KLS
-
-/-- **Kannan–Lovász–Simonovits bound on the KLS constant.** There are a real $C > 0$ and an
-integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le C \sqrt{n}$.
-
-Source: Kannan, Lovasz and Simonovits, DCG 13 (1995), 541--560;
-optimizationproblems `constants/20c.md`, KLS1995 row. -/
-public theorem_wanted kannanLovaszSimonovits1995_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.sqrt n)
 
 /-- **Lee–Vempala bound on the KLS constant.** There are a real $C > 0$ and an integer $N \ge 3$
 such that for every $n \ge N$ the dimensional KLS constant $\psi_n \in [0, \infty]$ satisfies
