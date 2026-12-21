@@ -80,7 +80,7 @@ live label yields false.
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.4, Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source verifies a deterministic computation by checking successive configurations. Staying
-in place on a left move from the leftmost cell, and halting states that the transition function
+in place on a left move from the leftmost cell, and a halting state that the transition function
 cannot leave, are the source's Turing machine conventions (§1.2, p. 17). The fixed-clock
 acceptance predicate for this bounded-work machine, including the clamp at the right end of
 its bounded tapes, is defined here. -/
