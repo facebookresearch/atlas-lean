@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/join-iff-run-eq.md"}], "id": "af_9eb43e66752f9f2cfde0f24c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.Rewriting.Normalizer.join_iff_run_eq"}}]}

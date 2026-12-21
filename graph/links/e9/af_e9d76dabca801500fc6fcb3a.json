@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/small-etale-derived-cohomology/derived-sections.md"}], "id": "af_e9d76dabca801500fc6fcb3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SmallEtaleDerivedCohomology.derivedSections"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/rms-displacement.md"}], "id": "af_55d127e6e1cf1d7c0fe67e53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinBrownianMotion.rms_displacement"}}]}

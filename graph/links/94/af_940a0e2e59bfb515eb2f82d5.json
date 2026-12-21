@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/ind-advantage-scheme-vec-le.md"}], "id": "af_940a0e2e59bfb515eb2f82d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.indAdvantage_schemeVec_le"}}]}

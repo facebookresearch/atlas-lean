@@ -2,7 +2,11 @@
 
 Test functions, Schwartz functions, tempered distributions and distributional derivatives: principal values, Plemelj limits, Dirac comb, partitions of unity.
 
+- [Smooth tests detect almost-everywhere vanishing](smooth-tests-detect-almost-everywhere-vanishing/README.md)
+- [Support of a distribution](support-of-a-distribution/README.md)
+- [Temperate growth of a smooth function](temperate-growth-of-a-smooth-function/README.md)
 - [Distributional derivatives](distributional-derivatives/README.md)
+- [Convolution regularization of distributions](convolution-regularization/README.md)
 - [Schwartz space](schwartz-space/README.md)
 - [Tempered distributions](tempered-distributions/README.md)
 - [Sokhotski–Plemelj formula](sokhotski-plemelj-formula/README.md)

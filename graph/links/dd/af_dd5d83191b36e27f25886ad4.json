@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/branch-length.md"}], "id": "af_dd5d83191b36e27f25886ad4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.CompactCoalescentHistories.branchLength"}}]}

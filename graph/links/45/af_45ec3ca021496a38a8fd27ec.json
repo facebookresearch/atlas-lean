@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob-pos.md"}], "id": "af_45ec3ca021496a38a8fd27ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.boltzmannProb_pos"}}]}

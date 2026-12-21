@@ -14,15 +14,15 @@ When they hold, the Neumann series $\sum_{k \ge 0} A^k$ converges to $(I - A)^{-
 
 ## Proof depends on
 
-- [No nonnegative recycle balance at spectral radius at least one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md)
-- [A nonnegative inverse of I − B forces ρ(B) < 1](../../../Analysis/numerical-analysis/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md)
-- [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
+- [No nonnegative recycle balance at spectral radius at least one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md)
+- [A nonnegative inverse of I − B forces ρ(B) < 1](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md)
+- [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
 
 ## Proof sketch
 
-- (1 implies 2.) Given $x \ge 0$ with $f = x - A x$ strictly positive in every coordinate, $x = f + A x$ is a nonnegative recycle balance with strictly positive forcing $f$; by [No nonnegative recycle balance at spectral radius at least one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md), this forces $\rho(A) \lt 1$.
-- (2 implies 3 and Neumann series.) By [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md), $\sum_{k \ge 0} A^k$ converges to $(I - A)^{-1}$, which is nonnegative as a limit of nonnegative partial sums.
-- (3 implies 2.) Direct from [A nonnegative inverse of I − B forces ρ(B) < 1](../../../Analysis/numerical-analysis/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md).
+- (1 implies 2.) Given $x \ge 0$ with $f = x - A x$ strictly positive in every coordinate, $x = f + A x$ is a nonnegative recycle balance with strictly positive forcing $f$; by [No nonnegative recycle balance at spectral radius at least one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md), this forces $\rho(A) \lt 1$.
+- (2 implies 3 and Neumann series.) By [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md), $\sum_{k \ge 0} A^k$ converges to $(I - A)^{-1}$, which is nonnegative as a limit of nonnegative partial sums.
+- (3 implies 2.) Direct from [A nonnegative inverse of I − B forces ρ(B) < 1](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md).
 - (3 implies 1.) With $\mathbf{1}$ the all-ones vector, $x = (I - A)^{-1} \mathbf{1} \ge 0$ satisfies $x - A x = \mathbf{1}$, whose coordinates are all positive.
 
 ## Sources

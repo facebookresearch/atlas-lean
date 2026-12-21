@@ -19,11 +19,11 @@ Then $x^0$ maximizes $f$ over the feasible set provided at least one of the foll
 
 ## Remarks
 
-The theorem extends the sufficiency half of the Karush–Kuhn–Tucker theory from concave to quasiconcave programs. It is the quasiconcave analogue of [Convex KKT conditions are sufficient](../is-min-on-of-karush-kuhn-tucker-convex.md), which assumes a convex program; here the objective and the $g_k$ are only quasiconcave, and condition 4 is handled directly in step 3 below. For differentiable functions on an open convex domain, the first-order condition used in steps 1 and 2 is an exact equivalence; see [First-order characterization of differentiable quasiconcave functions](differentiable-quasiconcave-first-order-characterization.md).
+The theorem extends the sufficiency half of the Karush–Kuhn–Tucker theory from concave to quasiconcave programs. It is the quasiconcave analogue of [Convex KKT conditions are sufficient](../optimality-conditions-duality-and-subdifferentials/is-min-on-of-karush-kuhn-tucker-convex.md), which assumes a convex program; here the objective and the $g_k$ are only quasiconcave, and condition 4 is handled directly in step 3 below. For differentiable functions on an open convex domain, the first-order condition used in steps 1 and 2 is an exact equivalence; see [First-order characterization of differentiable quasiconcave functions](differentiable-quasiconcave-first-order-characterization.md).
 
 ## Proof depends on
 
-- [First-order condition for convexity](../first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Expansion
 
@@ -31,7 +31,7 @@ A proof must establish the following steps.
 
 1. (First-order bound.) For any function $\varphi$ quasiconcave on $\mathbb{R}^n_{+}$ and differentiable on an open set containing $\mathbb{R}^n_{+}$, if $x, x^0 \in \mathbb{R}^n_{+}$ satisfy $\varphi(x) \ge \varphi(x^0)$, then $\varphi\bigl(x^0 + t(x - x^0)\bigr) \ge \varphi(x^0)$ for all $t \in [0, 1]$ because $\mathbb{R}^n_{+}$ is convex, and differentiating at $t = 0^{+}$ yields $\nabla \varphi(x^0) \cdot (x - x^0) \ge 0$. Applying this to each $g_k$ with $\lambda^0_k > 0$, complementary slackness gives $g_k(x^0) = 0 \le g_k(x)$ for every feasible $x$, hence $\nabla g_k(x^0) \cdot (x - x^0) \ge 0$; the sign conditions on $\partial L / \partial x_j$ give $\nabla_x L(x^0, \lambda^0) \cdot (x - x^0) \le 0$, and therefore $\nabla f(x^0) \cdot (x - x^0) \le 0$.
 2. (Quasiconcave objective.) By the same segment-derivative argument applied to $f$, $f(x) \ge f(x^0)$ implies $\nabla f(x^0) \cdot (x - x^0) \ge 0$.
-3. (Contradiction under each condition.) Suppose a feasible $x^1$ has $f(x^1) > f(x^0)$. Under condition 1, the point $x^1 + \varepsilon e_j$ still has value above $f(x^0)$ for small $\varepsilon > 0$, and step 2 applied to it contradicts step 1 at $x^1$. Under condition 2, use convexity of the feasible set to move $x^1$ to a feasible point with positive $j$-th coordinate and value above $f(x^0)$, then argue with $x^1 - \varepsilon e_j$ in the same way. Under condition 3, use the second-order behavior of $f$ near $x^0$ to exclude the remaining case $\nabla f(x^0) \cdot (x^1 - x^0) = 0$. Under condition 4, [First-order condition for convexity](../first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md) applied to $-f$ on $\mathbb{R}^n_{+}$ gives $f(x) \le f(x^0) + \nabla f(x^0) \cdot (x - x^0) \le f(x^0)$ directly.
+3. (Contradiction under each condition.) Suppose a feasible $x^1$ has $f(x^1) > f(x^0)$. Under condition 1, the point $x^1 + \varepsilon e_j$ still has value above $f(x^0)$ for small $\varepsilon > 0$, and step 2 applied to it contradicts step 1 at $x^1$. Under condition 2, use convexity of the feasible set to move $x^1$ to a feasible point with positive $j$-th coordinate and value above $f(x^0)$, then argue with $x^1 - \varepsilon e_j$ in the same way. Under condition 3, use the second-order behavior of $f$ near $x^0$ to exclude the remaining case $\nabla f(x^0) \cdot (x^1 - x^0) = 0$. Under condition 4, [First-order condition for convexity](../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md) applied to $-f$ on $\mathbb{R}^n_{+}$ gives $f(x) \le f(x^0) + \nabla f(x^0) \cdot (x - x^0) \le f(x^0)$ directly.
 
 ## Sources
 

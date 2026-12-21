@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/pulley-principle-logdet-distances-and-felsenstei/is-reversible-semigroup-ctmc-transition.md"}], "id": "af_95e414fd4ef7223ae12d9c81", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.FelsensteinZone.isReversibleSemigroup_ctmcTransition"}}]}

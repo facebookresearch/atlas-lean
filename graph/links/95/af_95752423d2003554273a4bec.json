@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/quantum-relative-entropy/resolvent-objective.md"}], "id": "af_95752423d2003554273a4bec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.resolventObjective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/daughter-prob.md"}], "id": "af_a9df19649c81932a7300d1f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SupercriticalPowerLawMutants.Landscape.daughterProb"}}]}

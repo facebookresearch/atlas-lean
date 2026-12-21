@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/hypercontractivity-moments-and-gaussian-analysis/noisy-norm-interpolation.md"}], "id": "af_df6b0d71767ba06945080acc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.noisy_norm_interpolation"}}]}

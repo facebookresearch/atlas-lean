@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/ucb/gap-free-regret-bound-for-ucb.md"}], "id": "af_2d546cfab9920f6d8b358f4b", "object": [{"location": {"declaration": "Cslib.MachineLearning.UCB.regret_ucb_le_sqrt"}}]}

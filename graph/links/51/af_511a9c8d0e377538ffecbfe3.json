@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/is-iso-of-unit-of-counit.md"}], "id": "af_511a9c8d0e377538ffecbfe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.isIso_μ_of_unit_of_counit"}}]}

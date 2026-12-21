@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-projection/normalize-prev-d-comp-d-next.md"}], "id": "af_40f08cf79a8eda73390fe6ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.normalize_prevD_comp_dNext"}}]}

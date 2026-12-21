@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/paired-abtest-one-sided-type-i.md"}], "id": "af_287869c6282098e46666a0ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.pairedABTest_oneSided_typeI"}}]}

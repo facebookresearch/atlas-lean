@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/basic/stable-iff.md"}], "id": "af_6f360adfb5ceb69426f5677e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.MajorityDynamics.stable_iff"}}]}

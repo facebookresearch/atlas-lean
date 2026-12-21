@@ -8,7 +8,7 @@ attained by operating only the activities of this technique, at the gross output
 
 ## Remarks
 
-In an open Leontief economy with a single primary factor and no joint production, one technique minimizes the labor needed for every final demand at once, so the efficient technique and the associated prices do not depend on the composition of demand. Samuelson announced the theorem in 1951, and Arrow's chapter in the same volume proves it in the general case. Extensions to dynamic economies and to economies with durable capital goods are in J. A. Mirrlees, "The Dynamic Nonsubstitution Theorem", *The Review of Economic Studies* 36(1):67–76, 1969, [doi:10.2307/2296343](https://doi.org/10.2307/2296343), and J. E. Stiglitz, "Non-Substitution Theorems with Durable Capital Goods", *The Review of Economic Studies* 37(4):543–553, 1970, [doi:10.2307/2296484](https://doi.org/10.2307/2296484).
+In an open Leontief economy with a single primary factor and no joint production, one technique minimizes the labor needed for every final demand at once, so the efficient technique and the associated prices do not depend on the composition of demand. Samuelson announced the theorem in 1951, and Arrow's chapter in the same volume proves it in the general case. Extensions to dynamic economies and to economies with durable capital goods are in J. A. Mirrlees, *The Dynamic Nonsubstitution Theorem*, *The Review of Economic Studies* 36(1):67–76, 1969, [doi:10.2307/2296343](https://doi.org/10.2307/2296343), and J. E. Stiglitz, *Non-Substitution Theorems with Durable Capital Goods*, *The Review of Economic Studies* 37(4):543–553, 1970, [doi:10.2307/2296484](https://doi.org/10.2307/2296484).
 
 ## Depends on
 
@@ -30,6 +30,6 @@ A proof must establish the following steps.
 
 ## Sources
 
-- Kenneth J. Arrow, "Alternative Proof of the Substitution Theorem of Leontief Models in the General Case", Ch. IX of T. C. Koopmans (ed.), *Activity Analysis of Production and Allocation*, Cowles Commission Monograph 13, Wiley, 1951, pp. 155–164.
-- Paul A. Samuelson, "Abstract of a Theorem Concerning Substitutability in Open Leontief Models", Ch. VII of T. C. Koopmans (ed.), *Activity Analysis of Production and Allocation*, Cowles Commission Monograph 13, Wiley, 1951, pp. 142–146.
+- Kenneth J. Arrow, *Alternative Proof of the Substitution Theorem of Leontief Models in the General Case*, Ch. IX of T. C. Koopmans (ed.), *Activity Analysis of Production and Allocation*, Cowles Commission Monograph 13, Wiley, 1951, pp. 155–164.
+- Paul A. Samuelson, *Abstract of a Theorem Concerning Substitutability in Open Leontief Models*, Ch. VII of T. C. Koopmans (ed.), *Activity Analysis of Production and Allocation*, Cowles Commission Monograph 13, Wiley, 1951, pp. 142–146.
 - Andreu Mas-Colell, Michael D. Whinston and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, Appendix A to Chapter 5, Proposition 5.AA.2 (the nonsubstitution theorem, p. 159).

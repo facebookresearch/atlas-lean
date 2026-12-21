@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/flp-impossibility/exists-bivalent-start.md"}], "id": "af_f38ee91dfe1586eedd11ad6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.FLP.exists_bivalent_start"}}]}

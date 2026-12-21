@@ -1,5 +1,7 @@
 # One-parameter groups of matrices
 
+- [Real trajectories from nonreal eigenmodes](nonreal-eigenmodes/README.md)
+
 - [One-parameter group of complex matrices](is-one-parameter-group.md)
 - [One-parameter group in a subgroup of the general linear group](is-one-parameter-group-in.md)
 - [The lift of a one-parameter group to the general linear group](to-gl.md)
@@ -19,6 +21,7 @@
 - [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
 - [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md)
 - [General solution of a three-dimensional system with a two-vector chain](three-dimensional-system-with-a-defective-double-eigenvalue.md)
+- [The exponential of a two-by-two generator](the-exponential-of-a-two-by-two-generator.md)
 
 ## Unit-time spectral data
 

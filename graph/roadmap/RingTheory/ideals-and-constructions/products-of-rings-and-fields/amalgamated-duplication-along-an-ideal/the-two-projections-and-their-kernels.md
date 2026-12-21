@@ -5,15 +5,15 @@ Let $D=R\bowtie I$ for an ideal $I$ of a commutative ring $R$ with identity. Bot
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
-- [First isomorphism theorem for commutative rings](../../../commutative-rings/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
+- [First isomorphism theorem for commutative rings](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Related results
 

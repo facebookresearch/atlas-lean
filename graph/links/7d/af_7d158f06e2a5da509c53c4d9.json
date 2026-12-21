@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-boundary-sources/cospan-square-index.md"}], "id": "af_7d158f06e2a5da509c53c4d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumBoundarySources.cospanSquareIndex"}}]}

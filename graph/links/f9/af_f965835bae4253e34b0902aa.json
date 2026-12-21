@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hermite-equation-at-zero/polynomial-termination.md"}], "id": "af_f965835bae4253e34b0902aa", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Polynomial.coeff_hermite_of_lt", "relation": "variant"}]}}}

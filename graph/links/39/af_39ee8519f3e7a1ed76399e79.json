@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/envy-graph/is-most-envious-agent.md"}], "id": "af_39ee8519f3e7a1ed76399e79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EnvyGraph.IsMostEnviousAgent"}}]}

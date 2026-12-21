@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/secretary-problem/tendsto-win-prob-optimal-threshold.md"}], "id": "af_a41556ff657771831ebd4766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.tendsto_winProb_optimalThreshold"}}]}

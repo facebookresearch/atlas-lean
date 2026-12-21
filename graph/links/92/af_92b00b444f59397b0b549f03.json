@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/polak-schrijver-rate-lower-bound.md"}], "id": "af_92b00b444f59397b0b549f03", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted.polakSchrijverRateLowerBound"}}]}

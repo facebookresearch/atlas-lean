@@ -16,19 +16,20 @@ the multiplication induced from $A$. A tuple generates as a **nonunital algebra*
 
 - [Noetherian ring](../../noetherian-ring.md) specifies the base ring, and [Finitely generated module](../../../modules/finitely-generated-module.md) gives the finiteness condition on the underlying module of $A$.
 - [Submodule](../../../../Algebra/modules/submodule.md) provides the additive and scalar closure used in generation; the product is a [Linear map](../../../../Algebra/modules/linear-map.md) in either argument with the other fixed.
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md) supplies $k(\mathfrak m)$, and [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md) describes the underlying module of the fiber.
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md) supplies $k(\mathfrak m)$, and [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md) describes the underlying module of the fiber.
 - Give $X=\operatorname{Max}R$ the [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) inherited from $\operatorname{Spec}R$; [Krull dimension drops on proper closed subsets of irreducible sets](../../../../Topology/general-topology/topological-krull-dim-add-one-le-of-is-c.md) uses the chain-length convention for the dimension of this space.
 
 ## Proof depends on
+
 
 - Lemma 2.1 tests whether a fixed global tuple generates by checking all of its maximal fibers and using [Nakayama's lemma for maps onto a finite module](../../../local-rings/nakayama-surjectivity-criterion.md) after localization.
 - Lemma 2.2 shows that generation persists on an open neighborhood of a prime by choosing finitely many parenthesized products of the tuple whose values span its fiber.
 - Lemma 2.3 gives the same openness for a partial tuple that can be extended to a generating $n$-tuple in the fiber.
 - In §3 the [Chinese remainder theorem as an algebra isomorphism](../../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md) lets one prescribe the next element in finitely many maximal fibers at once, and the dimension drop on the remaining strata gives the bound.
-
-## Expansion
-
-Formalize First–Reichstein, Theorem 1.2, with module finiteness as the hypothesis and nonunital algebra generation in both the fibers and the conclusion.
+- [Maximal fibers detect generation by a fixed tuple](generation-detected-in-maximal-fibers.md)
+- [The generating locus of a fixed tuple is open](fixed-tuple-generation-is-open.md)
+- [Extendibility to a generating tuple is open](fiber-tuple-extendibility-is-open.md)
+- [Dimension bounds for strata of extendible fiber tuples](extendible-tuples-on-maximal-strata.md)
 
 ## Sources
 

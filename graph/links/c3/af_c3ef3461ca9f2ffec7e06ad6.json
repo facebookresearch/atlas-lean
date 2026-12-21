@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/to-matrix-eq-jordan-block.md"}], "id": "af_c3ef3461ca9f2ffec7e06ad6", "object": [{"location": {"declaration": "LinearMap.toMatrix_eq_jordanBlock"}}]}

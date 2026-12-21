@@ -34,7 +34,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 - [Main theorem of complex multiplication for elliptic curves](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/main-theorem-of-complex-multiplication.md), for the action of $\operatorname{Gal}(K_1/K)$ on the curves $\mathbb{C}/\mathfrak{a}$ through the class group, for every discriminant
-- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for $\mathcal{N}\bar{\mathcal{N}} = N\mathcal{O}_K$, as the primes dividing $N$ split
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for $\mathcal{N}\bar{\mathcal{N}} = N\mathcal{O}_K$, as the primes dividing $N$ split
 
 The rest of its proof is that of the sources below, as the Expansion describes.
 

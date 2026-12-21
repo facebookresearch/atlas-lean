@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/manifold-component-module-maps/component-restriction.md"}], "id": "af_39ecccf9c5f95fee96ce4b15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ManifoldComponentModuleMaps.componentRestriction"}}]}

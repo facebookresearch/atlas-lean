@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/untilting-cartier-models/kernel-ideal.md"}], "id": "af_76a0c426219fe05ee46e5010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.UntiltingCartierModels.kernelIdeal"}}]}

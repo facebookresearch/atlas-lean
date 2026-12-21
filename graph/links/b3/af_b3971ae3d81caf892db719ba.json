@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/simulation-lemma/stoch-value-sub-stoch-value-eq.md"}], "id": "af_b3971ae3d81caf892db719ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochValue_sub_stochValue_eq"}}]}
