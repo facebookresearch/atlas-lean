@@ -39,9 +39,10 @@ For a curve continuous on $[a,b]$ with $a<b$ and differentiable on $(a,b)$ in a 
 space, $(\gamma(b)-\gamma(a))/(b-a)$ belongs to the closure of the convex hull of the values
 $\gamma'(t)$ with $a<t<b$. Neither continuity of the velocity nor completeness is assumed.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise
-8.4.4, p. 50, poses the unit-circle counterexample to a vector-valued Rolle theorem. This
-convex-hull replacement for arbitrary curves and endpoints is derived here. -/
+Lebl's Exercise 8.4.4 poses the unit-circle counterexample to a vector-valued Rolle theorem. This
+convex-hull replacement for arbitrary curves and endpoints is derived here.
+
+Source: [Jiří Lebl, *Basic Analysis II* (v6.3, §8.4, Exercise 8.4.4, p. 50)][lebl2026basic2]. -/
 theorem slope_mem_closure (hab : a < b) (hc : ContinuousOn γ (Icc a b))
     (hd : ∀ t ∈ Ioo a b, HasDerivAt γ (v t) t) :
     slope γ a b ∈ closure (convexHull ℝ (v '' Ioo a b)) := by
@@ -120,9 +121,10 @@ on $(a,b)$ with $a<b$, the chord slope lies in the interior of the convex hull o
 velocities relative to their affine span. This is the actual hull, not just its closure; the
 velocity need not be continuous or bounded.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise
-8.4.4, p. 50, exhibits a closed curve without a stationary point. The relative-interior result
-for general curves is derived here. -/
+Lebl's Exercise 8.4.4 exhibits a closed curve without a stationary point. The relative-interior
+result for general curves is derived here.
+
+Source: [Jiří Lebl, *Basic Analysis II* (v6.3, §8.4, Exercise 8.4.4, p. 50)][lebl2026basic2]. -/
 theorem slope_mem_intrinsicInterior [FiniteDimensional ℝ E] (hab : a < b)
     (hc : ContinuousOn γ (Icc a b)) (hd : ∀ t ∈ Ioo a b, HasDerivAt γ (v t) t) :
     slope γ a b ∈ intrinsicInterior ℝ (convexHull ℝ (v '' Ioo a b)) := by
@@ -141,9 +143,10 @@ derivative at each interior time, then its chord slope is a convex combination o
 $d+1$ affinely independent velocities sampled at interior times. All the coefficients are
 strictly positive and sum to one. For a closed curve their weighted sum is zero.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise
-8.4.4, p. 50, asks why the scalar Rolle conclusion fails for the circle. The finite certificate
-for arbitrary curves follows here using Carathéodory's theorem. -/
+Lebl's Exercise 8.4.4 asks why the scalar Rolle conclusion fails for the circle. The finite
+certificate for arbitrary curves follows here using Carathéodory's theorem.
+
+Source: [Jiří Lebl, *Basic Analysis II* (v6.3, §8.4, Exercise 8.4.4, p. 50)][lebl2026basic2]. -/
 theorem positive_velocity_certificate [FiniteDimensional ℝ E] (hab : a < b)
     (hc : ContinuousOn γ (Icc a b)) (hd : ∀ t ∈ Ioo a b, HasDerivAt γ (v t) t) :
     ∃ (ι : Type u) (_ : Fintype ι) (t : ι → ℝ) (w : ι → ℝ),
