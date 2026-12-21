@@ -12,6 +12,7 @@ one they use.
 - [Δ₀ formulas are absolute for transitive classes](delta-zero-absoluteness.md)
 - [Gaifman's elementarity lemma](gaifman-elementarity-lemma.md)
 - [Σ₁ formulas are upward absolute for transitive classes](sigma-one-upward-absoluteness.md)
+- [Membership recursion on a set in ZF](membership-recursion.md)
 - [Lévy reflection theorem](levy-reflection.md)
 - [Mostowski collapse of an extensional set](mostowski-collapse.md)
 - [Countable elementary submodels of (M, ∈)](countable-elementary-submodel.md)
