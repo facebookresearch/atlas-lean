@@ -77,7 +77,10 @@ above each rival. No independence model for missing comparisons is assumed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5, p. 220, describes winning all pairwise
-contests on ranked ballots. The partial-order completion characterizations are proved here. -/
+contests on ranked ballots. The partial-order completion characterizations are those of
+K. Konczak and J. Lang, *Voting procedures with incomplete preferences*, Proceedings of the
+Multidisciplinary IJCAI-05 Workshop on Advances in Preference Handling (2005), pp. 124–129,
+Section 5, Definition 2 and Proposition 3 (items 2 and 3). -/
 theorem envelopes {V X : Type*} [Fintype V] (R : V → X → X → Prop)
     (partialBallot : ∀ v, IsPartialOrder X (R v)) (a : X) :
     let ok := fun S : V → X → X → Prop =>
