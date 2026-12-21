@@ -23,12 +23,16 @@ interpolation determinant has mean $k!$. Pairing the determinant with the one fo
 arbitrary replacement columns gives $k!$ times the determinant of their coefficient
 matrix on those same labels, so squared volume gives a normalized sampling density.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 1.12, pp. 36–37, describes the Walsh–Hadamard matrix, and
-Exercise 3.41(a), p. 90, asks about estimating coefficients from shared samples. For
-independently sampled evaluation rows restricted to a band of distinct labels, the exact second
-determinant moment and unbiasedness of the interpolation-volume normalization are proved here;
-the book does not state these sampled determinant formulas. -/
+Source: C. Andréief, *Note sur une relation entre les intégrales définies des produits des
+fonctions*, Mémoires de la Société des sciences physiques et naturelles de Bordeaux (1886) (not
+read; unverified); stated in P. J. Forrester, [*Meet Andréief, Bordeaux 1886, and Andreev, Kharkov
+1882–83*](https://arxiv.org/abs/1806.10411), eq. (1.7), with its discrete form in §2.3. The
+first identity is that discrete form for the uniform distribution on the cube, with Fourier
+coefficients as in R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, Proposition 1.8. The second and third follow from it and the
+orthonormality of the characters (ibid., Theorem 1.5). The book's Exercise 1.12, pp. 36–37,
+describes the Walsh–Hadamard matrix, and Exercise 3.41(a), p. 90, asks about estimating
+coefficients from shared samples. -/
 theorem random_walsh_interpolation_volume {n k : ℕ} (A : Fin k → Finset (Fin n))
     (inj : Function.Injective A) :
     let W : (Fin k → BoolCube n) → Matrix (Fin k) (Fin k) ℝ :=
