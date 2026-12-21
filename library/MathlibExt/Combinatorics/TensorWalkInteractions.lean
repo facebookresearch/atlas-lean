@@ -257,8 +257,9 @@ theorem sector_rates [Nonempty I] [Nonempty J] (P : Matrix I I ℝ) (Q : Matrix 
 bounds for all real zero-sum inputs (not of absolute eigenvalues).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.3.2.2, Lemma 4.33, p. 107, uses the normalized walk. This infimum of observable bounds is
-defined here. -/
+Definition 2.50, p. 37, defines $\lambda(G)$ for a regular digraph as the maximum of
+$\|xM\|/\|x\|$ over $x \perp u$; here the infimum of such bounds is taken for any real matrix
+acting on column vectors. -/
 noncomputable def factor (P : Matrix I I ℝ) : ℝ := sInf {a | Bound P a}
 
 omit [DecidableEq I] in
