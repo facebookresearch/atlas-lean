@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/within-zero-eq-empty.md"}], "id": "af_0e9a3ea7969aa1446e0359f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.within_zero_eq_empty"}}]}

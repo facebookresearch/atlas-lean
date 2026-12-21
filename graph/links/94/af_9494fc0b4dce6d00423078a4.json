@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/preference-and-group-relative-optimization/max-kldiv.md"}], "id": "af_9494fc0b4dce6d00423078a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.maxKLDiv"}}]}

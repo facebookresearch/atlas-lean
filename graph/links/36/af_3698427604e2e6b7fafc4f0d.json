@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/bernoulli-escape-code/encode.md"}], "id": "af_3698427604e2e6b7fafc4f0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.BernoulliEscape.encode"}}]}

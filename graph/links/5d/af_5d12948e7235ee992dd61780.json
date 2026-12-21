@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/tendsto-hs-operator-hs-trunc.md"}], "id": "af_5d12948e7235ee992dd61780", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.tendsto_hsOperator_hsTrunc"}}]}

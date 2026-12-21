@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/normalized-inverse-classical-cole-hopf-transform/inverse-potential.md"}], "id": "af_140a979914248b1784355bdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ColeHopf.inversePotential"}}]}

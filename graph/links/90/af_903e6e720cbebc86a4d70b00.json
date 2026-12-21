@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/valid-insert-of-invariants.md"}], "id": "af_903e6e720cbebc86a4d70b00", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.valid_insert_of_invariants"}}]}

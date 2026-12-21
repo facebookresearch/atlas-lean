@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/batch-scheduling/well-formed-7.md"}], "id": "af_a92dc2363bb4582ee6a52240", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.OutTreeUnitParallelBatchingMaxLateness.WellFormed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/ducci-sequences/ducci-max-length.md"}], "id": "af_be6dc5962d0e8700969d6941", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.DucciWanted.ducciMaxLength"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-path-fibration/path-endpoints-has-lifting-property.md"}], "id": "af_37b333f39bc4b0b23a9f8983", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.pathEndpoints_hasLiftingProperty"}}]}

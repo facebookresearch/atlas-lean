@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/compact-operators/norm-map-lcompletion-rank-one.md"}], "id": "af_5a6b28eb094ea1bb0427a810", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.norm_mapLCompletion_rankOne"}}]}

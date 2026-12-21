@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/commutators-and-small-matrix-identities/cayley-transpose-mul-mul-eq-iff.md"}], "id": "af_bb17a80cd928969a6c14e315", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.cayley_transpose_mul_mul_eq_iff"}}]}

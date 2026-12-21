@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-star-projection.md"}], "id": "af_89cc9a2d65414af2b82a6346", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ProjectionValuedMeasure.isStarProjection"}}]}

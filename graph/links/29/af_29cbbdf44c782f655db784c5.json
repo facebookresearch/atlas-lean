@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/map-points-functor-comp.md"}], "id": "af_29cbbdf44c782f655db784c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommHopfAlgCat.Hom.mapPointsFunctor_comp"}}]}

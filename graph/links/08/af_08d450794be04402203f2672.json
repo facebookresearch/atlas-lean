@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/adaptive-minrun-sequence-results/minrun-spec-trace-balanced.md"}], "id": "af_08d450794be04402203f2672", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunSpecTrace_balanced"}}]}

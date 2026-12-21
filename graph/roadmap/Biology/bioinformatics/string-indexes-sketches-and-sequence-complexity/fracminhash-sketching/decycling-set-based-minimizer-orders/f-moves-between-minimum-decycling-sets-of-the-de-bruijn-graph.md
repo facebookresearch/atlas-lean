@@ -22,9 +22,9 @@ and an RF-move is the reverse replacement, $\big(M\setminus\mathrm{rc}(f)\big)\c
 
 ## Remarks
 
-Marçais, DeBlasio and Kingsford state the lemma as their Lemma 1 (Commutative property): "Let $M$ be an MDS and $f_{1},f_{2}\in\Sigma^{k-1}$ be two valid F-moves in $M$, then $f_{1}$ is a valid F-move in $f_{2}M$, $f_{2}$ is valid in $f_{1}M$, and $f_{1}f_{2}M=f_{2}f_{1}M$." Its proof opens "The left companions of $f_{1}$ and $f_{2}$ are all in different PCRs" (Section 8.1); the source leaves $f_1 \ne f_2$ implicit in its "two valid F-moves" and in this sentence.
+Marçais, DeBlasio and Kingsford state the lemma as their Lemma 1 (Commutative property): for an MDS $M$ and two valid F-moves $f_{1},f_{2}\in\Sigma^{k-1}$ in $M$, $f_{1}$ remains a valid F-move in $f_{2}M$, $f_{2}$ is valid in $f_{1}M$, and $f_{1}f_{2}M=f_{2}f_{1}M$. Its proof begins by observing that $f_{1}$ and $f_{2}$ have their left companions lying in distinct PCRs (Section 8.1); the source leaves $f_1 \ne f_2$ implicit in its phrase about two valid F-moves and in this sentence.
 
-They state the effect on the window as their Proposition 7: "An F-move or RF-move can increase or decrease the remaining path length by at most $1$. An I-move can increase the remaining path length by at most $1$ or decrease it by at most half." (Section 5.2). There the remaining path length is that "of an MDS, $M$," (Section 5.2), $fM$ designates "the set obtained by the valid F-move $f$ from $M$", which "is a valid operation only when $M$ contains" $\mathrm{lc}(f)$ (Section 4.1), and the proof argues for a valid F-move and "For a valid I-move"; the source leaves validity and the MDS implicit in Proposition 7.
+They state the effect on the window as their Proposition 7: an F-move or an RF-move alters by no more than $1$, in either direction, the remaining path length, and an I-move can raise it by at most $1$ or lower it by at most half (Section 5.2). There the remaining path length is that of an MDS $M$ (Section 5.2), $fM$ denotes the set that the valid F-move $f$ produces from $M$, an operation that is valid only if $M$ contains $\mathrm{lc}(f)$ (Section 4.1), and the proof argues for a valid F-move and for a valid I-move; the source leaves validity and the MDS implicit in Proposition 7.
 
 ## Expansion
 

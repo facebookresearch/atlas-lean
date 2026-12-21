@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/kernel/descended-kernel-word-comp.md"}], "id": "af_0ba0ed62482cba7a3ab3bdc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exteriorPower.descendedKernelWord_comp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/le-query-complexity-of-controlled-phase.md"}], "id": "af_522564bb4ccc8b7a3c1a6ff9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.le_queryComplexity_of_controlledPhaseOracle"}}]}

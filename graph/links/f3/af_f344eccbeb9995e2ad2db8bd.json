@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/church-s-theorem/code-sentence.md"}], "id": "af_f344eccbeb9995e2ad2db8bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ChurchWanted.codeSentence"}}]}

@@ -15,11 +15,11 @@ Walk backwards from the job finishing last: at every slot either all machines ar
 ## Depends on
 
 - [Greedy schedules with precedence constraints](greedy-precedence-schedules.md)
-- [Approximation algorithms and approximation ratios](../../approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-algorithms/approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 
-- [Graham's bound for list scheduling](../../approximation-algorithms/list-scheduling-on-identical-machines/list-schedule-approx.md)
+- [Graham's bound for list scheduling](../../approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/list-schedule-approx.md)
 - [Brent's theorem with the work and span laws](../work-span-model-and-brent-s-theorem/brent.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/nygaard-filtration-and-syntomic-cohomology/absolute-prismatic-basis/lift-hom.md"}], "id": "af_4cfba34fd650f9fa5fb4313a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbsolutePrismaticBasis.LiftHom"}}]}

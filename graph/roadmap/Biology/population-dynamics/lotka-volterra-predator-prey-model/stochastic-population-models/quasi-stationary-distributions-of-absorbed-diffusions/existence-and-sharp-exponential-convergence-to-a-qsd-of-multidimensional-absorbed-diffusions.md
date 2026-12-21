@@ -24,7 +24,7 @@ Here $\lambda_1>0$ is the extinction rate of $\mu_1$: $\mathbb{P}^{\mu_1}[t<T_\G
 
 ## Remarks
 
-The source's claims beyond the statement above. Hening, Qi, Shen and Yi (published version), Remark 1.1: "The QSD $\mu_1$ is essentially given by the positive eigenfunction associated with the principal eigenvalue $-\lambda_1<0$, and the associated extinction rate is just the absolute value of the principal eigenvalue $-\lambda_1$. The sharp exponential convergence rate $r_1$ is given by the spectral gap, between the principal eigenvalue and the rest of the spectrum."
+The source's claims beyond the statement above. Hening, Qi, Shen and Yi (published version), Remark 1.1: the QSD $\mu_1$ is in essence the positive eigenfunction belonging to the principal eigenvalue $-\lambda_1<0$, whose absolute value is the corresponding extinction rate, and the sharp exponential convergence rate $r_1$ is the spectral gap separating the principal eigenvalue from the remainder of the spectrum.
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/not-yet-classified/adelic-level/is-level-zero-matrix.md"}], "id": "af_6d75cddc7478ba5329656821", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.IsLevelZeroMatrix"}}]}

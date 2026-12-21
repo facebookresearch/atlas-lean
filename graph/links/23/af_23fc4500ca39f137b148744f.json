@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/unitization-comparison/gns-unitization-equiv.md"}], "id": "af_23fc4500ca39f137b148744f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.gnsUnitizationEquiv"}}]}

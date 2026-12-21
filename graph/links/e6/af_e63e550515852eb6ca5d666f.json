@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/motzkin-numbers/generalized-motzkin-numbers-modulo-primes/cast-motzkin-of-cast-a-eq-zero.md"}], "id": "af_e63e550515852eb6ca5d666f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.cast_motzkin_of_cast_a_eq_zero"}}]}

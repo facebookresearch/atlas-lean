@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/haplotype-assembly-from-sequence-fragments/is-feasible.md"}], "id": "af_f3e88a31751a88ea1501b264", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HaplotypeCompassGraph.IsFeasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/not-derivable-bot-gl.md"}], "id": "af_7be5c86da8a93f59fdfdee9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.not_derivable_bot_GL"}}]}

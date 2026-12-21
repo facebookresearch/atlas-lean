@@ -6,7 +6,7 @@ abelian variety over a local field of characteristic $0$ and that of its dual, f
 
 Let $k$ be a finite extension of $\mathbb{Q}_p$, with absolute Galois group $G_k$, let $A$ be an
 [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $k$ and let
-$A^\vee$ be its [dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md).
+$A^\vee$ be its [dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md).
 Write $H^r(k, A) = H^r(G_k, A(\bar k))$, and identify $H^2(k, \mathbb{G}_m) = H^2(G_k, \bar k^\times)$ with
 $\mathbb{Q}/\mathbb{Z}$ by the local invariant map.
 
@@ -62,14 +62,14 @@ A good expansion has pages for:
 ## Depends on
 
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
-- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee$ and, in its item 3, the identification of $A^\vee[n]$ with the Cartier dual of $A[n]$ that defines $e_n$
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $A^\vee$ and, in its item 3, the identification of $A^\vee[n]$ with the Cartier dual of $A[n]$ that defines $e_n$
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $n$ as a finite étale surjection in characteristic $0$, which makes the Kummer sequences exact on $\bar k$-points
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the invariant maps $H^2(k, \mathbb{G}_m) \cong \mathbb{Q}/\mathbb{Z}$ and $H^2(\mathbb{R}, \mathbb{G}_m) \cong \tfrac12\mathbb{Z}/\mathbb{Z}$ (its item 2)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the invariant maps $H^2(k, \mathbb{G}_m) \cong \mathbb{Q}/\mathbb{Z}$ and $H^2(\mathbb{R}, \mathbb{G}_m) \cong \tfrac12\mathbb{Z}/\mathbb{Z}$ (its item 2)
 - [Local Tate duality](local-tate-duality.md), for the finite-level pairings of item 3
-- [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for Galois cohomology
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cup products
+- [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for Galois cohomology
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cup products
 - [Tate cohomology groups of a finite group](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md), for the Tate cohomology of $\operatorname{Gal}(\mathbb{C}/\mathbb{R})$
-- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md) and [the long exact Tate cohomology sequence of a finite group](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-tate-cohomology-sequence-of-a-finite-group.md), for the long exact sequences
+- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md) and [the long exact Tate cohomology sequence of a finite group](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-tate-cohomology-sequence-of-a-finite-group.md), for the long exact sequences
 
 ## Proof depends on
 
@@ -77,7 +77,7 @@ A good expansion has pages for:
 - [Local Euler characteristic formula](local-euler-characteristic-formula.md), for $\chi(k, A[n]) = (\mathcal{O}_k : n\mathcal{O}_k)^{-2\dim A}$ in the comparison of orders
 - [Cohomological dimension and finiteness for p-adic fields](cohomological-dimension-of-p-adic-fields.md), for $\operatorname{cd}(G_k) = 2$, which gives $H^r(k, A) = 0$ for $r > 2$
 - [Tate duality for the real numbers](tate-duality-for-the-real-numbers.md), for item 4
-- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $(n_A)^\vee = n_{A^\vee}$ and the Cartier duality of the kernels (its item 3), and biduality (its item 4), which lets the argument be applied with $A$ and $A^\vee$ interchanged
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $(n_A)^\vee = n_{A^\vee}$ and the Cartier duality of the kernels (its item 3), and biduality (its item 4), which lets the argument be applied with $A$ and $A^\vee$ interchanged
 
 ## Sources
 

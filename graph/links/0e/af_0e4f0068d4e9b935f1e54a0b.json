@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/parameter-estimation-for-dynamic-models/one-step-estimation-in-ode-models/scaled-error.md"}], "id": "af_0e4f0068d4e9b935f1e54a0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.OneStepODEEfficiencyWanted.scaledError"}}]}

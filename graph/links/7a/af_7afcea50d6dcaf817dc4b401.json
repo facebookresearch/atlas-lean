@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/identity-comparisons-between-two-explicit-model/identity-adjunction-is-quillen.md"}], "id": "af_7afcea50d6dcaf817dc4b401", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ExplicitModelIdentity.identityAdjunction_isQuillen"}}]}

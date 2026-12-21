@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/eq-cayley-transform-inv.md"}], "id": "af_8f7d6e25ecd4f6cf7bac949d", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.eq_cayleyTransform_inv"}}]}

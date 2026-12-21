@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/advanced-encryption-and-pairings/apply-pow-val.md"}], "id": "af_4c486146805f0f6ea013fb16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.IsAdmissiblePairing.apply_pow_val"}}]}

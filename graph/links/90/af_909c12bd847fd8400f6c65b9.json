@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/hadamard-code-local-decoding.md"}], "id": "af_909c12bd847fd8400f6c65b9", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hadamard.localDecode_of_lt_quarter"}}]}

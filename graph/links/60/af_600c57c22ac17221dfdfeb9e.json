@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/rot-flow-body-force-potential.md"}], "id": "af_600c57c22ac17221dfdfeb9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.rotFlow_bodyForcePotential"}}]}

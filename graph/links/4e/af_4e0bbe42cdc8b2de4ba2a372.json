@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/dinur-proof-components/killed-run.md"}], "id": "af_4e0bbe42cdc8b2de4ba2a372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KilledWalkPowerWanted.killedRun"}}]}

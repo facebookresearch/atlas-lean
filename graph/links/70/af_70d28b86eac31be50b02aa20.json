@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-with-atoms/of-classical-orbit-finite-iff.md"}], "id": "af_70d28b86eac31be50b02aa20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Atomic.AtomicKripkeModel.ofClassical_orbitFinite_iff"}}]}

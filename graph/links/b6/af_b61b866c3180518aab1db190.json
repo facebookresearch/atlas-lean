@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/source-cut-elimination-for-the-locked-cll-calcul/cut-adm-non-exponential.md"}], "id": "af_b61b866c3180518aab1db190", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.cutAdmNonExponential"}}]}

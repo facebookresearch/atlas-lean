@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lattice-based-folding-schemes/gadget-decomposition-commitments.md"}], "id": "af_d2738c1629e7fc5b5f3d0004", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.LatticeFolding.ajtaiBaseDecomposition"}}]}

@@ -6,7 +6,7 @@ A *matching mechanism* maps each profile $(\succ_s)_{s \in S}$ of student prefer
 
 $$\varphi_s(\succ'_s, \succ_{S \setminus \{s\}}) \succ_s \varphi_s(\succ_S);$$
 
-*weakly group strategy-proof* if no group $\hat S \subseteq S$ and reports $\succ'_{\hat S}$ make every member strictly better off; and *strongly group strategy-proof* if no group and reports make every member weakly and some member strictly better off.
+*weakly group strategy-proof* if no nonempty group $\hat S \subseteq S$ and reports $\succ'_{\hat S}$ make every member strictly better off; and *strongly group strategy-proof* if no group and reports make every member weakly and some member strictly better off.
 
 ## Depends on
 
@@ -19,3 +19,4 @@ None: a definition has no proof.
 ## Sources
 
 - Isa E. Hafalir, M. Bumin Yenmez and Muhammed A. Yildirim, "Effective affirmative action in school choice", Theoretical Economics 8 (2013), 325–363, Sections 2 and 3. <https://doi.org/10.3982/TE1135>
+- [ATLAS, `Problem.IsWeaklyGroupStrategyProof`](https://github.com/facebookresearch/atlas-lean/blob/e9c9ea5327dde14947143c09eb47aa175a7b71e7/MathlibExt/GameTheory/Matching/MinorityReserves.lean#L1016-L1026), for the nonempty-group condition. The printed definition in Hafalir et al. (Section 2, p. 332) does not state this condition.

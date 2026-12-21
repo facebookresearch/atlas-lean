@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completion-cstar-algebra-star-coe.md"}], "id": "af_a7d65d9514de87b54c4d0567", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.completionCStarAlgebra_star_coe"}}]}

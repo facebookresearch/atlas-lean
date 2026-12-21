@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-oracle/query-oracle-bijective.md"}], "id": "af_91b67dff4d1c8beb673e0f90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.queryOracle_bijective"}}]}
