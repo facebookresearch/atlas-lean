@@ -9,14 +9,6 @@ In the density-constrained flux-fraction formulation of growth balance analysis,
 1. If $(c,p,v)$ is a balanced growth state with growth rate $\mu>0$ and $c^a>0$, then $f=v/(\mu\rho)$ satisfies the three constraints, $f^{\mathsf T}\tau(f)\ne0$, and $\mu(f)=\mu$.
 2. Conversely, if $f$ satisfies the three constraints, $\tau(f)$ is defined, $f^{\mathsf T}\tau(f)\ne0$ and $\mu(f)>0$, then $c=\rho Mf$, $v=\mu(f)\rho f$ and $p=\mu(f)\rho\,f\odot\tau(f)$ form a balanced growth state with growth rate $\mu(f)$.
 
-## Depends on
-
-- [Flux-fraction formulation of growth balance analysis](flux-fraction-formulation-of-growth-balance-analysis.md)
-
-## Proof depends on
-
-- [Flux-fraction formulation of growth balance analysis](flux-fraction-formulation-of-growth-balance-analysis.md)
-
 ## Expansion
 
 *Proof of 1.* With $b=c/\rho$, $Mf=Mv/(\mu\rho)=c/\rho=b\ge0$. Summing rows, $\gamma^{\mathsf T}f=\sum_ib^i=\rho/\rho=1$. Since $\tau(f)=\tau(\rho Mf,x)=\tau(c,x)$, $f\odot\tau(f)=p/(\mu\rho)\ge0$. Finally $\mu f^{\mathsf T}\tau(f)=\sum_jp_j/\rho=c^a/\rho=b^a=M^a_rf_r$, the last step because $M^a_j=0$ for $j\ne r$; as $c^a>0$, $f^{\mathsf T}\tau(f)\ne0$ and $\mu(f)=\mu$.
