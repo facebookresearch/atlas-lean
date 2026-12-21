@@ -13,7 +13,7 @@ public meta import CSLibExt.Computability.Machines.UnaryOpenDivisor
 
 open UnaryDivisor
 private def u (n : Nat) := List.replicate n ()
-#guard check (u 12) (u 3) (u 7) == (some 4,39)
-#guard check (u 12) (u 4) (u 6) == (none,13)
-#guard check (u 12) (u 7) (u 3) == (none,0)
-#guard check (u 0) (u 0) (u 3) == (some 1,2)
+#guard check (u 12) (u 3) (u 7) == some 4
+#guard check (u 12) (u 4) (u 6) == none
+#guard check (u 12) (u 7) (u 3) == none
+#guard check (u 0) (u 0) (u 3) == some 1
