@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/of-variable-axioms.md"}], "id": "af_3efb3283873ca4a435ec0bb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Universal.IsNormal.of_variable_axioms"}}]}

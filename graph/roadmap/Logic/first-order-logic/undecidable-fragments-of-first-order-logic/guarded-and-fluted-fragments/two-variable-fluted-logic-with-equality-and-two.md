@@ -8,16 +8,27 @@ Both problems remain undecidable for sentences that also lie in the guarded frag
 
 ## Depends on
 
+
 - [Fluted fragment](fluted-fragment.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Guarded fragment of first-order logic](guarded-fragment.md)
 
 ## Proof depends on
 
-None.
+
+- [Grid tiling system](grid-tiling-system.md)
+- [Tiling of the natural-number grid](natural-number-grid-tiling.md)
+- [Periodic tiling of the natural-number grid](periodic-natural-number-grid-tiling.md)
 
 ## Expansion
 
-The proof builds a sentence $\varphi_{\mathrm{grid}}$ of $\mathcal{FL}^2_=\,2\mathrm T$ every model of which contains, in effect, a homomorphic embedding of the grid $\mathbb N^2$ (Lemma 24). For a tiling system $\mathcal C$ (finitely many tiles with horizontal and vertical adjacency constraints), a sentence $\eta_{\mathcal C}$ adds unary predicates for the tiles and the constraints. Then $\eta_{\mathcal C}$ is satisfiable iff $\mathcal C$ tiles $\mathbb N^2$, and finitely satisfiable iff $\mathcal C$ has a periodic tiling of $\mathbb N^2$. The set of tiling systems with a periodic tiling is recursively inseparable from the set of tiling systems with no tiling at all (Gurevich and Koryakov; Proposition 23 of the source), so no decidable set separates the finitely satisfiable $\eta_{\mathcal C}$ from the unsatisfiable ones; this makes both $\mathrm{Sat}$ and $\mathrm{FinSat}$ undecidable at once.
+The grid step requires a sound two-variable fluted sentence $\varphi_{\mathrm{grid}}$ with equality interpreted as identity and $T_1,T_2$ interpreted as transitive relations. In the construction of Section 4.1, local successor existence and square completion (Lemma 24, equations (33)–(34)) are used to obtain a map from $\mathbb N^2$ into each model that preserves horizontal and vertical successors. The map need not be injective.
+
+The tile step forms $\eta_{\mathcal C}$ by adjoining a distinct unary predicate for each tile type, requiring exactly one tile label per element, and imposing the horizontal and vertical adjacency constraints on successor pairs (equations (35)–(36)). Given a successor-preserving grid map, pulling back the tile labels yields a tiling of $\mathbb N^2$. The converse requires expanding the intended grid to a model from an arbitrary tiling. The finite-model equivalence requires a finite model construction from a periodic tiling and a proof that a finite model yields a periodic tiling, not merely a tiling.
+
+The clauses printed in arXiv:2006.11169v1 do not support the model constructions. Starting at address $(0,0)$, four consecutive vertical steps use $T_1,T_2,T_1,T_2$. Equation (31) adds $T_1$ to the second step, and (29) adds $T_2$ to the composite $T_1$ edge of the first three steps. Transitivity of $T_2$ and (26) then identify the endpoint with the starting element. On row $j=1$, the same collapse holds for four horizontal steps from $(0,1)$, with (30) adding $T_1$ to the second step and (31) adding $T_2$ to the composite edge. In particular, the five-tile system requiring horizontal equality and vertical increment modulo $5$ has a periodic tiling but no model of the printed tile encoding. Both the intended grid model and the finite toroidal construction therefore require a corrected encoding.
+
+The separation step uses the Gurevich–Koryakov result cited as Proposition 23: no decidable class of tiling systems contains every periodically tileable system and excludes every system with no tiling of $\mathbb N^2$. Section 4 states this result without proving it. A sound effective encoding must send periodically tileable systems to finitely satisfiable sentences and untileable systems to unsatisfiable sentences. Under those conditions, the preimage of the yes-instances of either $\mathrm{Sat}$ or $\mathrm{FinSat}$ would be a forbidden separator.
 
 ## Sources
 

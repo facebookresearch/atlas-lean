@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits-for-matrix-multiplication/dual-circuit-exponent-family-nonempty.md"}], "id": "af_b9407fedf2b5f550c27770e6", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.dualCircuitExponent_family_nonempty"}}]}

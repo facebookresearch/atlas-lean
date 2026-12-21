@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-enrichment/max-mapping-compose.md"}], "id": "af_2b37a58fb79fbb59efab78f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.maxMappingCompose"}}]}

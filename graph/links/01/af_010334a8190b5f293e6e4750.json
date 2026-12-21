@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/posterior-viterbi-topology-decoding/get-last-segments.md"}], "id": "af_010334a8190b5f293e6e4750", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PosteriorViterbi.getLast?_segments"}}]}

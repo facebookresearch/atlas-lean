@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/infinite-mixture-models/tendsto-prod-range-add-div.md"}], "id": "af_d63cbea2696d81e7d1308137", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InfiniteMixtureLimit.tendsto_prod_range_add_div"}}]}

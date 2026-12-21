@@ -12,7 +12,7 @@ Let $T > 0$ and let $(S_t)_{t \in [0, T]}$ be a continuous adapted $\mathbb R^d_
 - [Conditional supports of the bid–ask exits under conditional full support](conditional-supports-of-bid-ask-exits.md)
 - [Equivalent conditions for uniform integrability of a martingale](../../../../../Probability/martingales/martingale-convergence-theorems/uniform-integrable-tfae-2.md)
 - [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Fatou's lemma](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 
 ## Proof

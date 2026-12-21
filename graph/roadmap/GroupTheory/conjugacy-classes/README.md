@@ -2,6 +2,11 @@
 
 Conjugacy classes of groups as a structural invariant: class sizes and breadth, the class number, commuting probability, Thompson's conjecture on class sizes, products of conjugacy classes, and relations between class sizes and group structure; class sizes of p-groups go to Finite p-groups, and character-theoretic class arguments to Characters of finite groups.
 
+- [Conjugacy in a monoid](conjugacy-in-a-monoid/README.md)
+- [Nonzero conjugators in groups with zero](nonzero-conjugators-in-groups-with-zero/README.md)
+- [The class equation](the-class-equation/README.md)
+- [Counting commuting pairs by conjugacy classes](counting-commuting-pairs-by-conjugacy-classes/README.md)
+- [Commuting probability](commuting-probability/README.md)
 - [Breadth of a finite group](breadth-of-a-finite-group/README.md)
 - [Centralizers of maximal order](centralizers-of-maximal-order/README.md)
 - [Class number of a finite group](class-number-of-a-finite-group/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/free-products/free-product.md"}], "id": "af_916f4f2adc6207374488776f", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Monoid.CoprodI", "module": "Mathlib.GroupTheory.CoprodI"}}]}

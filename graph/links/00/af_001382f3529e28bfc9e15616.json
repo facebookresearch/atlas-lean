@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/rough-paths-and-the-extension-theorem/level-norm.md"}], "id": "af_001382f3529e28bfc9e15616", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.levelNorm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/nra-and-co-nra-imp-dra-nested-eq.md"}], "id": "af_eacab9a6c16e1d94f0fec9e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.nra_and_coNra_imp_dra_nestedEq"}}]}

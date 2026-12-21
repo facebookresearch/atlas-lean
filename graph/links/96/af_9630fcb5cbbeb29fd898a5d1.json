@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/shallow-water-potential-vorticity/shallow-water-potential-vorticity-conser.md"}], "id": "af_9630fcb5cbbeb29fd898a5d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.shallow_water_potential_vorticity_conserved"}}]}

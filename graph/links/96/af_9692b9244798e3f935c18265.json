@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/has-rank-width-at-most-2.md"}], "id": "af_9692b9244798e3f935c18265", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.HasCliqueWidthAtMost.hasRankWidthAtMost"}}]}

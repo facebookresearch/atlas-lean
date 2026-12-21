@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-best-response-to-belief-single-iff.md"}], "id": "af_d79c8513593ff44ff6d0bdf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isBestResponseToBelief_single_iff"}}]}

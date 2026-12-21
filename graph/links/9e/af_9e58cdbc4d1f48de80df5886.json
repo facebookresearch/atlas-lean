@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/derives-restrict-of-derives.md"}], "id": "af_9e58cdbc4d1f48de80df5886", "object": [{"location": {"declaration": "Cslib.Automata.PDA.derives_restrict_of_derives"}}]}
