@@ -5,6 +5,9 @@ Here $Q_{2^n}$ has order $2^n$. For $n\ge3$, $x$ and $y$ are its standard genera
 ## Elements and quotients
 
 - [The quaternion group of order eight as a central quotient](quaternion-group-as-a-central-quotient.md)
+- [Order of the cyclic generator of a dicyclic group](dicyclic-cyclic-generator-order.md)
+- [Moving a cyclic power past the dicyclic coset generator](dicyclic-coset-multiplication.md)
+- [Squares in the other dicyclic coset](dicyclic-coset-squares.md)
 - [Order of the elements in the other dicyclic coset](orders-outside-the-cyclic-subgroup.md)
 - [Normal forms and conjugation in a generalized quaternion group](normal-forms-and-conjugation.md)
 - [The center and central quotient of a generalized quaternion group](center-and-dihedral-quotient.md)
