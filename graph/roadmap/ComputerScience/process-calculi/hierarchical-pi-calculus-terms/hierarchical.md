@@ -2,7 +2,7 @@
 
 **Hierarchical terms** (D'Osualdo and Ong, Definition 7). A plain π-term $P$ is *hierarchical* if there are a finite forest $(\mathcal T, \prec)$ of base types, an annotated term $A_0$ whose erasure is $P$, and a consistent annotation of the semantics such that every annotated term reachable from $A_0$ is $\mathcal T$-compatible.
 
-A *consistent annotation* of a transition $Q \to Q'$ of plain terms is a choice function that, given an annotation $A$ of $Q$, returns an annotation $A'$ of $Q'$ with $A \to A'$; the labels of active restrictions are kept, and newly activated restrictions get some label. A consistent annotation of the semantics gives one for every transition. As in the source, terms and transitions are taken up to structural congruence (Definition 2). The annotated terms reachable from $A_0$ are $A_0$ and the terms obtained from it by finitely many chosen transitions.
+A *consistent annotation* of a plain transition $Q \to Q'$ is a choice function that, given an annotation $A$ of $Q$, chooses an annotated step $A \to A'$. Here the transition is read up to structural congruence (Definition 2): the erasure of $A'$ need only be congruent to $Q'$. Surviving active restrictions keep their labels, and newly activated restrictions receive labels. A consistent annotation of the semantics gives such a choice function for every transition. The annotated terms reachable from $A_0$ are $A_0$ and the terms obtained from it by finitely many chosen transitions.
 
 ## Depends on
 
