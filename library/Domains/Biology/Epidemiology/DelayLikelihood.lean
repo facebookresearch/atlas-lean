@@ -163,10 +163,6 @@ theorem factor_rightCensored_of_le (f F : ℝ → ℝ) {vstar vL : ℝ} (h : vst
     (rightCensored vL).factor f F vstar = (1 - F vL) / (1 - F vstar) := by
   rw [factor_rightCensored, max_eq_left h]
 
-theorem factor_intervalCensored_of_le (f F : ℝ → ℝ) {vstar vL : ℝ} (vU : ℝ) (h : vstar ≤ vL) :
-    (intervalCensored vL vU).factor f F vstar = (F vU - F vL) / (1 - F vstar) := by
-  rw [factor_intervalCensored, max_eq_left h]
-
 -- With a distribution function that vanishes on `(-∞, 0]`, truncation at `0` leaves the
 -- untruncated factors.
 section Zero
