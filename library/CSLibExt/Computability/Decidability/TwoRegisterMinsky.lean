@@ -8,13 +8,46 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Decidability.CounterMachines
 public import Mathlib.Logic.Relation
+
+/-!
+# Two-register Minsky programs
+
+`Step` and `Reaches` give the two relations specified by `twoRegisterProgramReachability`.
+They use the states and instructions of `CounterMachines`, but not its list-based evaluator.
+-/
 
 @[expose] public section
 
 namespace Cslib.Decidability.Minsky
+
+/-- A natural-number label and two natural-number registers, with all higher registers zero. -/
+abbrev Configuration := {s : CounterState // ∀ r : ℕ, 2 ≤ r → s.regs r = 0}
+
+/-- A finite set of labelled increments and conditional decrements on registers 0 and 1,
+with at most one instruction per source label. -/
+abbrev Program :=
+  {p : Finset (ℕ × CounterInstr × ℕ) //
+    (∀ i ∈ p, match i.2.1 with
+      | .inc r | .jz r _ => r < 2
+      | .dec _ => False) ∧
+    ∀ i ∈ p, ∀ j ∈ p, i.1 = j.1 → i = j}
+
+/-- `Step P a b` executes one instruction of `P` at the label of `a` to produce `b`.
+`(s, .inc r, t)` increments `r` and goes to `t`. `(s, .jz r t₀, t)` jumps to `t₀` without
+changing registers if `r` is zero; otherwise it decrements `r` and goes to `t`. The other
+register is unchanged. A missing label admits no step. -/
+def Step (P : Program) (a b : Configuration) : Prop :=
+  (∃ (r : Fin 2) (t : ℕ), (a.val.pc, .inc r.val, t) ∈ P.val ∧
+    b.val.pc = t ∧ b.val.regs = Function.update a.val.regs r.val (a.val.regs r.val + 1)) ∨
+  (∃ (r : Fin 2) (t t₀ : ℕ), (a.val.pc, .jz r.val t₀, t) ∈ P.val ∧
+    if a.val.regs r.val = 0 then b.val.pc = t₀ ∧ b.val.regs = a.val.regs
+    else b.val.pc = t ∧ b.val.regs = Function.update a.val.regs r.val (a.val.regs r.val - 1))
+
+/-- `P` takes `a` to `b` in finitely many atomic steps, possibly none. -/
+def Reaches (P : Program) (a b : Configuration) : Prop :=
+  Relation.ReflTransGen (Step P) a b
 
 /-- **Two-register Minsky programs and finite-run reachability.** A configuration has a
 natural-number instruction label and two natural-number register contents, represented by
@@ -37,7 +70,7 @@ problems for modal and description logics*, ACM Transactions on Computational Lo
 article 25 (2008), https://doi.org/10.1145/1380572.1380574. The March 2007 accepted manuscript,
 §2, pp. 4–5, gives the instruction forms, determinism, and reachability, crediting Minsky's
 1961 register-machine model. -/
-public def_wanted twoRegisterProgramReachability :
+public def twoRegisterProgramReachability :
     let Configuration := {s : CounterState // ∀ r : ℕ, 2 ≤ r → s.regs r = 0}
     let Instruction := ℕ × CounterInstr × ℕ
     let Program := {p : Finset Instruction //
@@ -54,6 +87,7 @@ public def_wanted twoRegisterProgramReachability :
           if a.val.regs r.val = 0 then b.val.pc = t₀ ∧ b.val.regs = a.val.regs
           else b.val.pc = t ∧ b.val.regs = Function.update a.val.regs r.val
             (a.val.regs r.val - 1))) ∧
-      (∀ P a b, rel.2 P a b ↔ Relation.ReflTransGen (rel.1 P) a b) }
+      (∀ P a b, rel.2 P a b ↔ Relation.ReflTransGen (rel.1 P) a b) } :=
+  ⟨(Step, Reaches), fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl⟩
 
 end Cslib.Decidability.Minsky
