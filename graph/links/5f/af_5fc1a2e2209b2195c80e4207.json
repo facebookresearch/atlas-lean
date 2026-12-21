@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/malformed-or-well-formed.md"}], "id": "af_5fc1a2e2209b2195c80e4207", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.malformed_or_wellFormed"}}]}

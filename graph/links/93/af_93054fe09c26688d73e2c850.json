@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/follow-the-leader-and-fictitious-play/cum-obj-zero-single.md"}], "id": "af_93054fe09c26688d73e2c850", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.FollowTheLeader.cumObj_zero_single"}}]}

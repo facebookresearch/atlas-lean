@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/to-nat-list-pairwise-lt.md"}], "id": "af_c60a845a0fcb9477bed6dd19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.Admissible.toNatList_pairwise_lt"}}]}

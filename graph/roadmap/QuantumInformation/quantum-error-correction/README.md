@@ -19,7 +19,6 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Subsystem codes](subsystem-codes/README.md)
 - [Bosonic codes](bosonic-codes/README.md)
 
-- [Error recursion for concatenated fault-tolerant codes](error-recursion-for-concatenated-fault-tolerant-codes.md)
 - [Fault tolerance and the threshold theorem](fault-tolerance-and-threshold/README.md)
 - [Fault-tolerant gates](fault-tolerant-gates/README.md)
 - [Universal gate sets](universal-gate-sets/README.md)

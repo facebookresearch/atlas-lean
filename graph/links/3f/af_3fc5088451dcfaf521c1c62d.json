@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/satisfies-at-iff-realize-to-fo.md"}], "id": "af_3fc5088451dcfaf521c1c62d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Word.satisfiesAt_iff_realize_toFO"}}]}

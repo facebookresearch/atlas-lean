@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/overlap-and-string-graphs-of-reads/queries.md"}], "id": "af_4097429135b7e4f005ffa63b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.FMIndexStringGraph.Queries"}}]}

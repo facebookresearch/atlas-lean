@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/strictly-blocks-singleton-iff.md"}], "id": "af_cbd1ccb915677ed8fe00c5bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.strictlyBlocks_singleton_iff"}}]}

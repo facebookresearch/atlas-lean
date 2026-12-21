@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/conj-transpose-pauli-mul-pauli.md"}], "id": "af_0249475c9661cab108d037f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.conjTranspose_pauli_mul_pauli"}}]}

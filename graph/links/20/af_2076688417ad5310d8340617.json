@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/dynamic-matching-markets/dynamic-kidney-exchange/exchange-surplus.md"}], "id": "af_2076688417ad5310d8340617", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicExchangeWanted.exchangeSurplus"}}]}

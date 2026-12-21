@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-06/mem-cell-carrier-iff.md"}], "id": "af_2559d249464a1ee80e3e6e93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.mem_cell_carrier_iff"}}]}

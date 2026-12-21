@@ -19,7 +19,7 @@ The source lists continuity in its criterion (iv) without a condition; continuit
 
 ## Proof depends on
 
-- [Hoffman–Wielandt inequality for Hermitian matrices](../../../LinearAlgebra/positive-definite-matrices/hoffman-wielandt-inequality/hoffman-wielandt-hermitian.md)
+- [Hoffman–Wielandt inequality for Hermitian matrices](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/hoffman-wielandt-inequality/hoffman-wielandt-hermitian.md)
 
 ## Expansion
 

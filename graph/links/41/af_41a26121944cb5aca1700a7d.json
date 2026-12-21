@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/hom/kernel-of-total.md"}], "id": "af_41a26121944cb5aca1700a7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GroupExtension.Hom.kernelOfTotal"}}]}

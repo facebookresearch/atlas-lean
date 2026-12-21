@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/oblivious-sweep/source-verdict.md"}], "id": "af_45a21153d16b5e92b315834e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ObliviousSweep.sourceVerdict"}}]}

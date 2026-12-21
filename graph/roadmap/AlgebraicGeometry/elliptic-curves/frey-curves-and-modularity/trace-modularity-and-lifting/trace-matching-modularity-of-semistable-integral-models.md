@@ -5,7 +5,7 @@ Let $W/\mathbb Z$ be a Weierstrass equation with $\Delta(W)\ne0$ and with no pri
 ## Depends on
 
 - [Trace matching and levels](trace-matching-modularity-and-levels.md)
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Proof depends on
 

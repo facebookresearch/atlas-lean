@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/isomorphism-of-free-group-factors/left-regular-operator.md"}], "id": "af_fc49cbf7c6f6c5e8cdaeb0fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.IsomorphismOfFreeGroupFactorsWanted.leftRegularOperator"}}]}

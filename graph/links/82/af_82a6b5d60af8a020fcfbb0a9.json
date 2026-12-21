@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/membership-complexity-spec.md"}], "id": "af_82a6b5d60af8a020fcfbb0a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AlgebraicComputationTree.membershipComplexity_spec"}}]}

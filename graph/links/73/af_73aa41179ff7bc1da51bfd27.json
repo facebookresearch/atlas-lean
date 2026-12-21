@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/commitment-schemes/the-computational-binding-game-for-keyed-commitm/binding-game.md"}], "id": "af_73aa41179ff7bc1da51bfd27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.Commitment.bindingGame"}}]}

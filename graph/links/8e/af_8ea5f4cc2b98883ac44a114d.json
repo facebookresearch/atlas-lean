@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/powersort-policy-and-cost-bridge/canonical-top-pair-root-merge-cost.md"}], "id": "af_8ea5f4cc2b98883ac44a114d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.canonicalTopPairRoot_mergeCost"}}]}

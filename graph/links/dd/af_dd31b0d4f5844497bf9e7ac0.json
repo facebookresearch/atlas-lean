@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/frequently-eq-zero-nhds-ne.md"}], "id": "af_dd31b0d4f5844497bf9e7ac0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.frequently_eq_zero_nhdsNE"}}]}
