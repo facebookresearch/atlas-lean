@@ -232,7 +232,9 @@ private lemma square : sequentialDifference (tower p) ≫ (prodIso p).hom =
   change (prodIso p).hom ((sequentialDifference (tower p)) x) n = (δ p ((prodIso p).hom x)) n
   have coord (y : ↥(sequentialProduct (tower p))) (j : ℕ) :
       (prodIso p).hom y j = (Pi.π family j).hom y :=
-    AddCommGrpCat.piIsoPi_hom_comp_eval_apply family j y
+    ConcreteCategory.congr_hom (IsLimit.conePointUniqueUpToIso_inv_comp _ (limit.isLimit _)
+      (Discrete.mk j) : (prodIso p).hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom
+        (fun j ↦ family j) j) = Pi.π family j) y
   rw [coord]
   refine (ConcreteCategory.congr_hom (sequentialDifference_π (tower p) n) x).trans ?_
   rw [Functor.ofOpSequence_map_homOfLE_succ]
