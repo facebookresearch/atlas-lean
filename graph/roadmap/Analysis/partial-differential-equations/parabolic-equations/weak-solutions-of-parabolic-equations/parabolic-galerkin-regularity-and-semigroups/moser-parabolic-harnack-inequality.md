@@ -27,16 +27,35 @@ The strict positive time lag between $Q^-$ and $Q^+$ is essential, as demonstrat
 - [Space-time cylinder](../cylinder.md)
 - [Sobolev space $H^1(U)$](../../../elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 - [Test function on an open set](../../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [The classes $L^2(0,T;H^1(U))$ and $L^\infty(0,T;L^2(U))$](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-lq-sobolev.md)
+- [Weak spatial partial derivatives on $U_T$](../has-weak-spatial-partials.md)
+- [Space-time test functions in $C_c^\infty(U_T)$](../is-space-time-test-function.md)
+- [The $L^\infty$ space of coefficient fields](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Restriction of Lebesgue measure to each subcylinder](../../../../../MeasureTheory/measures/measures-and-countable-additivity/restriction-of-a-measure-to-a-set/the-measure-restricted-to-a-subset.md)
+- [Essential supremum on $Q^-$ and its order dual, the essential infimum on $Q^+$](../../../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md)
+- [Gaussian heat kernel](../../heat-equation/heat-kernel.md)
 
 ## Proof depends on
 
 - [Space-time cylinder](../cylinder.md)
 - [Sobolev space $H^1(U)$](../../../elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 - [Test function on an open set](../../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Hölder's inequality with an essentially bounded factor](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/e-lp-norm-le-e-lp-norm-mul-e-lp-norm-top.md)
+- [Weak gradients of Sobolev truncations](../../../../function-spaces/sobolev-spaces-and-variational-foundations/composition-and-truncation/strong-approximation-by-symmetric-truncations.md)
+- [Sobolev chain rule for $C^1$ functions with bounded derivative that vanish at zero](../../../../function-spaces/sobolev-spaces-and-variational-foundations/composition-and-truncation/chain-rule-for-sobolev-compositions.md)
+- [Zero extension of $H^1_0$ functions and their weak gradients](../../../../function-spaces/sobolev-embedding-theorem/zero-extension-and-interior-approximation/isometry-of-zero-extension-for-zero-boundary-data.md)
+- [Spatial Gagliardo–Nirenberg inequality with target exponent $2(n+2)/n$](../../../../function-spaces/sobolev-spaces-and-variational-foundations/gagliardo-nirenberg-interpolation-inequality.md)
+- [Poincaré–Wirtinger inequality on spatial balls](../../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md)
+- [Finite measure of bounded cylinders](../volume-cylinder-lt-top.md)
+- [Large-exponent limit of $L^p$ norms on sets of finite measure](../../../../../MeasureTheory/lp-spaces/essential-supremum/norm-limits-and-endpoint-counterexamples/large-exponent-limit-with-a-finite-moment.md)
+- [Positivity of the heat kernel](../../heat-equation/heat-kernel-pos.md)
+- [The heat equation identity for the kernel](../../heat-equation/heat-kernel-has-deriv-at-time-eq-laplaci.md)
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) parabolic Caccioppoli energy inequalities for powers $u^p$ ($p \ne 0$) and for $\log(u + \varepsilon)$; (2) parabolic Sobolev embedding $L^\infty_t L^2_x \cap L^2_t H^1_x \hookrightarrow L^{2(n+2)/n}_{t,x}$; (3) forward Moser iteration bounding $\operatorname*{ess\,sup}_{Q^-} u$ by positive $L^p$ averages; (4) the parabolic John–Nirenberg / Bombieri–Giusti lemma (incorporating Moser's 1967 correction) bridging $\log u$ across the time lag from $Q^-$ to $Q^+$; and (5) negative-exponent Moser iteration from $L^{-p}(Q^+)$ to $\operatorname*{ess\,inf}_{Q^+} u$.
+- Parabolic Caccioppoli inequalities for nonzero powers and the logarithm of $v = u + \varepsilon$, $\varepsilon > 0$, and the parabolic Sobolev embedding $L^\infty_t L^2_x \cap L^2_t H^1_x \hookrightarrow L^{2(n+2)/n}_{t,x}$ on cylinders over balls.
+- Moser's local mean-value bounds, uniform in $\varepsilon$: an upper bound for $\operatorname*{ess\,sup}_{Q^-} v$ and a lower bound for $\operatorname*{ess\,inf}_{Q^+} v$ by constant multiples of the power means of orders $p$ and $-p$, respectively, on larger time-separated cylinders, for some $p > 0$.
+- A time-lagged parabolic John–Nirenberg crossover estimate for $\log v$ on $Q^-$ and $Q^+$.
 
 ## Sources
 
