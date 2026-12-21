@@ -75,8 +75,8 @@ critical and equilibrium moisture terminology, <http://eagri.org/eagri50/AENG252
 The constant and linear falling-rate laws and their rate constants are stipulated
 empirical models, not formulas derived from the lecture. -/
 public theorem twoRegime_drying_equilibriumFloor {Xeq Xc X0 ms A Nc kd : ℝ}
-    (heq : 0 ≤ Xeq) (h0 : Xeq ≤ X0)
-    (hms : 0 < ms) (hA : 0 < A) (hNc : 0 < Nc) (hkd : 0 < kd) :
+    (_heq : 0 ≤ Xeq) (h0 : Xeq ≤ X0)
+    (hms : 0 < ms) (hA : 0 < A) (hNc : 0 < Nc) (_hkd : 0 < kd) :
     let c := A * Nc / ms
     let tc := ms * (X0 - Xc) / (A * Nc)
     let X := Engineering.Process.Drying.moistureTrajectory Xeq Xc X0 c kd
@@ -106,7 +106,7 @@ public theorem twoRegime_drying_equilibriumFloor {Xeq Xc X0 ms A Nc kd : ℝ}
     have ht := div_pos (sub_pos.mpr hs) hc
     refine ⟨(hleft 0 ht.le).trans (by simp), hcont, ?_, fun hn ↦ (hs.not_ge hn).elim⟩
     intro hec _
-    have model := two_regime_drying_with_equilibrium_floor heq hec h0 hms hA hNc hkd
+    have model := two_regime_drying_with_equilibrium_floor (kd := kd) hec h0 hms hA hNc
     obtain ⟨_, hcrit, hdL, hdR, hfloor, _, hmatch⟩ := model.2.2.2.1 hs
     exact ⟨ht, hcrit, fun t _ ↦ hleft t, fun t _ ↦ hdL t, hright, hdR, fun t _ ↦ hfloor t, hmatch⟩
   · have hX : X = _ := moistureTrajectory_of_initial_le_critical hn
