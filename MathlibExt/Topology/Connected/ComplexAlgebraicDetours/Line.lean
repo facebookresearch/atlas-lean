@@ -44,8 +44,9 @@ The line may be constant; no finiteness of the system of defining equations is r
 
 Source: Derived here for the polygonal-connectivity problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.26x, printed p. 80. The field and line-restriction formulation are derived. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
+The field and line-restriction formulation are derived. -/
 theorem finite_parameters (I : Ideal (MvPolynomial σ k)) {x : σ → k}
     (hx : x ∉ MvPolynomial.zeroLocus k I) (y : σ → k) :
     (lineMap (k := k) x y ⁻¹' MvPolynomial.zeroLocus k I).Finite := by

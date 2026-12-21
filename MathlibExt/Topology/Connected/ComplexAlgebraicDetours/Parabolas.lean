@@ -47,8 +47,9 @@ can have a dense countable set of exceptional heights, not merely finitely many.
 
 Source: Derived here to test the exceptional-height bound in connection with O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.26x, printed p. 80. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
+-/
 theorem prescribed (H : Set ℝ) :
     let x : Fin 2 → ℂ := ![0, 0]
     let y : Fin 2 → ℂ := ![1, 0]

@@ -48,8 +48,9 @@ locus is the whole space the complement is empty, so is not path-connected in th
 
 Source: Derived here from the polygonal-connectivity problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.26x, printed p. 80. The properness criterion and density assertion are derived. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
+The properness criterion and density assertion are derived. -/
 theorem proper_iff {n : ℕ} [Countable ι] (I : ι → Ideal (MvPolynomial (Fin n) ℂ)) :
     let R := (⋃ i, MvPolynomial.zeroLocus ℂ (I i))ᶜ
     (Dense R ∧ IsPathConnected R) ↔ ∀ i, MvPolynomial.zeroLocus ℂ (I i) ≠ univ := by

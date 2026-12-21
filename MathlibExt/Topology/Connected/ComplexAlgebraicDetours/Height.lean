@@ -59,8 +59,9 @@ the unique obstructed height is its imaginary part divided by twice the smaller 
 part and one minus its real part.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.26x, printed p. 80. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §14, Problem 14.26x, printed p. 80.
+-/
 theorem hit_iff {w : ℂ} (h0 : w ≠ 0) (h1 : w ≠ 1) (t : ℝ) : w ∈ track t ↔
     0 < w.re ∧ w.re < 1 ∧ t = w.im / (2 * min w.re (1 - w.re)) := by
   change _ ∨ _ ↔ _
