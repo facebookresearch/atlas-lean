@@ -214,7 +214,9 @@ For a bounded real sequence and a real number $c$, all Banach limits give precis
 $c$ exactly when the means of consecutive blocks converge to $c$ as their lengths grow,
 uniformly over their starting indices. No convergence of the original sequence is assumed.
 
-Source: proved here. -/
+Source: G. G. Lorentz, "A contribution to the theory of divergent sequences", *Acta
+Mathematica* 80 (1948), 167–190, DOI `10.1007/BF02393648` (not read; unverified), main theorem
+(almost convergence). The formal proof is given here. -/
 theorem singleton_iff_uniform (x : ℕ →ᵇ ℝ) (c : ℝ) : readings x = {c} ↔
     TendstoUniformly (fun n k : ℕ ↦ birkhoffAverage ℝ Nat.succ x (n+1) k) (fun _ ↦ c) atTop := by
   constructor
