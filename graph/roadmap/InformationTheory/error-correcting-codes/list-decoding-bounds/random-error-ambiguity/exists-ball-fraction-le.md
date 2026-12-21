@@ -1,8 +1,8 @@
 # Finite correction at an integral radius
 
 Let $C$ be a nonempty length-$n$ code over a finite additive commutative group of size $q\ge2$.
-Assume $n>0$, $0\le r\le n$ integral, and base-$q$ rate at least $1-H_q(r/n)+\gamma$ with
-$\gamma>0$. For some transmitted word, uniform errors in the closed ball of radius $r$ leave a
+Assume $n>0$, $0\le r\le n$ integral, and base-$q$ rate at least $1-H_q(r/n)+\gamma$ for
+any real $\gamma$. For some transmitted word, uniform errors in the closed ball of radius $r$ leave a
 unique candidate with probability at most $(n+1)q^{-\gamma n}$. Here $H_q$ is entropy in nats
 divided by $\log q$. This uses the shell at weight $r$ only to lower-bound the size of the sampled
 ball. The condition $\gamma>0$ matches the asymptotic statement; this finite bound does not use it.

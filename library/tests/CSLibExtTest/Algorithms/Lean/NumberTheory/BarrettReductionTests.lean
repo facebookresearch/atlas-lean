@@ -38,14 +38,14 @@ example : 87 = 4 ^ (2 * 3) / 47 ∧ 222 = 3561 / 4 ^ (3 - 1) ∧ 75 = 222 * 87 /
 example : 3561 / 47 ≤ 75 + 2 ∧ 75 ≤ 3561 / 47 ∧ 3561 - 75 * 47 < 3 * 47 := by
   obtain ⟨h₁, h₂, -, -, h₃, -⟩ :=
     quotient_estimate (b := 4) (k := 3) (m := 47) (x := 3561) (μ := 87) (q₁ := 222)
-      (q₃ := 75) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (q₃ := 75) (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide)
   exact ⟨h₁, h₂, h₃⟩
 
 example :
     (3561 : Int) - 75 * 47 = ((3561 : Int) % 4 ^ (3 + 1) - 75 * 47 % 4 ^ (3 + 1)) % 4 ^ (3 + 1) :=
   (quotient_estimate (b := 4) (k := 3) (m := 47) (x := 3561) (μ := 87) (q₁ := 222)
-    (q₃ := 75) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (q₃ := 75) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide)).2.2.2.2.2.2.1
 
 /-! ## The estimate can be two too small
@@ -59,7 +59,7 @@ example : 240 = 4 ^ (2 * 3) / 17 ∧ 49 = 799 / 4 ^ (3 - 1) ∧ 45 = 49 * 240 / 
 
 example : ∃ j ≤ 2, j * 17 ≤ 799 - 45 * 17 ∧ 799 - 45 * 17 - j * 17 = 799 % 17 :=
   (quotient_estimate (b := 4) (k := 3) (m := 17) (x := 799) (μ := 240) (q₁ := 49)
-    (q₃ := 45) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (q₃ := 45) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide)).2.2.2.2.2.2.2
 
 /-! ## The radix bound is not idle
