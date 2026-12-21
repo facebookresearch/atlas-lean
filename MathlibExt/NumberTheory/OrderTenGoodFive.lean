@@ -15,7 +15,7 @@ import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.Tactic
 
 /-!
-# A sharp rational torsion bound at good reduction above five
+# Rational torsion of order ten attains the bound at a good prime five
 
 ## References
 
