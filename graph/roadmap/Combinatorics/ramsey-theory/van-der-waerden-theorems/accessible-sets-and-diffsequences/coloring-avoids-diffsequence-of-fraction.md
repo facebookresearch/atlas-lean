@@ -1,7 +1,6 @@
 # Colorings avoiding long diffsequences under fractional-part bounds
 
-Let $r \ge 1$, let
-$d_0 < d_1 < \cdots$ be a strictly increasing sequence of natural numbers with $d_0 > 0$, and let
+Let $r \ge 1$, let $(d_n)_{n \ge 0}$ be a sequence of natural numbers, and let
 $D = \{d_n : n \ge 0\}$. Suppose there are real numbers $\alpha$ and $\varepsilon > 0$ such that
 for every $n$ the fractional part of $\alpha d_n$ lies in the closed interval
 $[\varepsilon, (r-1)/r]$. Then there is a coloring of the positive integers with $r$ colors that
