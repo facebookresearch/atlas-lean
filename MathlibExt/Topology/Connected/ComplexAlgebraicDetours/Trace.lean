@@ -23,9 +23,13 @@ namespace Topology.ComplexAlgebraicDetours
 variable {E : Type*} [AddCommGroup E] [Module ℂ E] [Module ℝ E] [IsScalarTower ℝ ℂ E]
   [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E]
 
+/-- **Bend point at height $t$.** The point $x+(1/2+it)(y-x)$ on the complex line through $x$ and
+$y$. -/
 @[expose]
 def bend (x y : E) (t : ℝ) : E := lineMap x y (peak t)
 
+/-- **Two-segment detour.** The path from $x$ along the real segment to `bend x y t`, followed
+by the real segment from there to $y$. -/
 @[expose]
 def detour (x y : E) (t : ℝ) : Path x y :=
   (Path.segment x (bend x y t)).trans (Path.segment (bend x y t) y)
@@ -50,6 +54,8 @@ theorem trace (x y : E) (t : ℝ) : range (detour x y t) = lineMap (k := ℂ) x 
 
 variable {σ ι : Type*} [Countable ι]
 
+/-- **Blocked heights.** The heights $t$ for which the range of `detour x y t` meets the union of
+the zero loci of the ideals $I_i$. -/
 @[expose]
 def blocked (I : ι → Ideal (MvPolynomial σ ℂ)) (x y : σ → ℂ) : Set ℝ :=
   {t | (range (detour x y t) ∩ ⋃ i, MvPolynomial.zeroLocus ℂ (I i)).Nonempty}

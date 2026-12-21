@@ -23,6 +23,8 @@ namespace Topology.ComplexAlgebraicDetours
 
 variable {k σ : Type*} [Field k]
 
+/-- **Restriction of a polynomial to a line.** The univariate polynomial $w\mapsto p(x+w(y-x))$,
+obtained by substituting $x_i+X(y_i-x_i)$ for each variable. -/
 @[expose]
 def restrictLine (x y : σ → k) (p : MvPolynomial σ k) : Polynomial k :=
   MvPolynomial.aeval (fun i => Polynomial.C (x i) + Polynomial.X * Polynomial.C (y i - x i)) p

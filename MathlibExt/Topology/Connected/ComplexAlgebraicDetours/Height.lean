@@ -20,9 +20,12 @@ public noncomputable section
 open Set AffineMap
 namespace Topology.ComplexAlgebraicDetours
 
+/-- **Peak of the track at height $t$.** The complex number $1/2+it$. -/
 @[expose]
 def peak (t : ℝ) : ℂ := ⟨1 / 2, t⟩
 
+/-- **Two-leg track in the parameter plane.** The union of the real segments from $0$ and from
+$1$ to `peak t` $=1/2+it$. -/
 @[expose]
 def track (t : ℝ) : Set ℂ := segment ℝ 0 (peak t) ∪ segment ℝ 1 (peak t)
 
