@@ -65,21 +65,51 @@ variable {N : ℕ} [NeZero N]
 
 /-! ## A. Number projections and canonical Majorana flips -/
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. This defines n_k = γ_k†γ_k. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+This defines the number matrix $n_k=\gamma_k^\dagger\gamma_k$.
+
+Source: derived here. -/
 noncomputable def number (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. This defines v_k = I−γ_k†γ_k. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+This defines the vacancy matrix $V_k=I-\gamma_k^\dagger\gamma_k$.
+
+Source: derived here. -/
 noncomputable def vacancy (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - number J h odd k
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. This defines the canonical Majorana flip F_k. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+This defines the flip matrix $F_k=\gamma_k+\gamma_k^\dagger$.
+
+Source: derived here. -/
 noncomputable def modeFlip (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   bogoliubovAnnihilation J h odd k + (bogoliubovAnnihilation J h odd k).conjTranspose
 
@@ -89,13 +119,19 @@ private lemma creation_nilpotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
   have hc := congrArg Matrix.conjTranspose (bogoliubov_nilpotent J h odd k)
   simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_zero] using hc
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For every label k, n_k²=n_k. CAR and Pauli exclusion give this projection identity
-for signed or zero J,h and all exceptional momenta. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For every label $k$, $n_k^2=n_k$.
+
+Source: derived here. -/
 theorem number_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
     number J h odd k * number J h odd k = number J h odd k := by
   let c := bogoliubovAnnihilation J h odd k
@@ -112,35 +148,53 @@ theorem number_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
       rw [show c * c = 0 from bogoliubov_nilpotent J h odd k]
       simp [number, c]
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For every label k, n_k†=n_k. This finite-matrix adjoint identity is derived here
-in every chart. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For every label $k$, $n_k^\dagger=n_k$.
+
+Source: derived here. -/
 theorem number_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (number J h odd k).conjTranspose = number J h odd k := by
   simp only [number, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For every label k, F_k†=F_k. This finite-matrix adjoint identity is derived here
-in every chart. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For every label $k$, $F_k^\dagger=F_k$.
+
+Source: derived here. -/
 lemma modeFlip_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (modeFlip J h odd k).conjTranspose = modeFlip J h odd k := by
   simp only [modeFlip, Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose, add_comm]
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For every label k, F_k²=I. CAR and Pauli exclusion give the involution, including
-zero energy and self-inverse momenta. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For every label $k$, $F_k^2=I$.
+
+Source: derived here. -/
 theorem modeFlip_involution (J h : ℝ) (odd : Bool) (k : ZMod N) :
     modeFlip J h odd k * modeFlip J h odd k = 1 := by
   let c := bogoliubovAnnihilation J h odd k
@@ -182,13 +236,19 @@ private lemma creation_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
   · apply eq_neg_iff_add_eq_zero.mpr
     simpa only [hkl.symm, ite_false, add_comm] using bogoliubov_all_car J h odd l k
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For all labels k,l, n_k n_l=n_l n_k, including k=l. This canonical occupation
-identity is derived here in every chart. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For any labels $k,l$, including $k=l$, $n_kn_l=n_ln_k$.
+
+Source: derived here. -/
 theorem number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     Commute (number J h odd k) (number J h odd l) := by
   by_cases hkl : k = l
@@ -197,25 +257,37 @@ theorem number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
   · exact (creation_number_commute J h odd k l hkl).mul_left
       (annihilation_number_commute J h odd k l hkl)
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For distinct labels k≠l, F_k n_l=n_l F_k: a flip preserves the other occupation.
-This finite-matrix identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For distinct labels $k\ne l$, $F_kn_l=n_lF_k$.
+
+Source: derived here. -/
 lemma modeFlip_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) : Commute (modeFlip J h odd k) (number J h odd l) :=
   (annihilation_number_commute J h odd k l hkl).add_left
     (creation_number_commute J h odd k l hkl)
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For every label k, F_k n_k=V_k F_k: the canonical flip exchanges its own occupied
-and vacant subspaces. This identity is derived here in every chart. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For every label $k$, $F_kn_k=V_kF_k$.
+
+Source: derived here. -/
 theorem modeFlip_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
     modeFlip J h odd k * number J h odd k =
       vacancy J h odd k * modeFlip J h odd k := by
@@ -246,14 +318,20 @@ theorem modeFlip_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
         _ = c + (c.conjTranspose * c.conjTranspose) * c := by noncomm_ring
         _ = c := by rw [show c.conjTranspose * c.conjTranspose = 0 from ha]; simp
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For every label k and arbitrary operator matrix X, tr(F_k X F_k)=tr(X), with the
-ordinary finite-dimensional complex matrix trace. This involution-conjugation identity is
-derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+
+For every label $k$ and arbitrary complex operator matrix $R$,
+$\operatorname{tr}(F_kRF_k)=\operatorname{tr}(R)$.
+
+Source: derived here. -/
 lemma trace_modeFlip_conjugation (J h : ℝ) (odd : Bool) (k : ZMod N) (X : Operator N) :
     Matrix.trace (modeFlip J h odd k * X * modeFlip J h odd k) = Matrix.trace X := by
   rw [Matrix.trace_mul_cycle, modeFlip_involution, one_mul]
@@ -261,20 +339,37 @@ lemma trace_modeFlip_conjugation (J h : ℝ) (odd : Bool) (k : ZMod N) (X : Oper
 
 /-! ## B. Selected occupations and joint projection traces -/
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For a bit b, the selected operator S_k(b) is γ_k†γ_k when b=true and I−γ_k†γ_k when
-b=false. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+This defines the selected matrix $S_k(b)$.
+
+Source: derived here. -/
 noncomputable def selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) : Operator N :=
   if b then number J h odd k else vacancy J h odd k
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For every label k
-and bit b, S_k(b)²=S_k(b). This projection identity is derived here for both choices. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For every label $k$ and bit $b$, $S_k(b)^2=S_k(b)$.
+
+Source: derived here. -/
 lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k b = selected J h odd k b := by
   cases b
@@ -285,25 +380,38 @@ lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
       _ = _ := by rw [number_idempotent]; simp
   · exact number_idempotent J h odd k
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For every label k
-and bit b, S_k(b)+S_k(!b)=I, where !b is Boolean complement. This identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For every label $k$ and bit $b$, $S_k(b)+S_k(1-b)=I$.
+
+Source: derived here. -/
 lemma selected_add_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b + selected J h odd k (!b) = 1 := by
   cases b <;> dsimp [selected, vacancy] <;> noncomm_ring
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For all labels
-k,l and bits b,d, S_k(b)S_l(d)=S_l(d)S_k(b), including equal labels. This identity is derived
-here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For any labels $k,l$ and bits $b,e$, $S_k(b)S_l(e)=S_l(e)S_k(b)$.
+
+Source: derived here. -/
 lemma selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
     Commute (selected J h odd k b) (selected J h odd l d) := by
   have hc := (number_commute J h odd k l).eq
@@ -319,13 +427,20 @@ lemma selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
     rw [hc]
   · exact hc
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For every label k
-and bit b, F_k S_k(b)=S_k(!b)F_k. This occupancy-exchange identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For every label $k$ and bit $b$, $F_kS_k(b)=S_k(1-b)F_k$.
+
+Source: derived here. -/
 lemma modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     modeFlip J h odd k * selected J h odd k b =
       selected J h odd k (!b) * modeFlip J h odd k := by
@@ -339,14 +454,20 @@ lemma modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
       _ = _ := by dsimp [vacancy]; noncomm_ring
   · exact modeFlip_number J h odd k
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For distinct
-labels k≠l and any bit b, F_k S_l(b)=S_l(b)F_k. This preservation of another selected occupation
-is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For distinct labels $k\ne l$ and any bit $b$, $F_kS_l(b)=S_l(b)F_k$.
+
+Source: derived here. -/
 lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) (b : Bool) :
     Commute (modeFlip J h odd k) (selected J h odd l b) := by
@@ -358,10 +479,21 @@ lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     rw [hc]
   · exact modeFlip_number_commute J h odd k l hkl
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For a finite subset s of ZMod N and σ : ZMod N → Bool, P_(s,σ) = ∏_{k∈s} (n_k if
-σ_k=true, otherwise I−n_k). The selected factors commute, so the product has no ordering choice.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+This defines the joint configuration matrix $P_{s,\sigma}$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -371,58 +503,90 @@ noncomputable def occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod
   s.noncommProd (fun k => selected J h odd k (config k))
     (fun k _ l _ _ => selected_commute J h odd k l (config k) (config l))
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. For every σ, P_(∅,σ)=I. This empty-product identity is
-derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every configuration $\sigma$, $P_{\varnothing,\sigma}=I$.
+
+Source: derived here. -/
 @[simp]
 lemma occupationProjector_empty (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     occupationProjector J h odd ∅ config = 1 := by rfl
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. If k∉s, then P_(insert k s,σ)=S_k(σ_k)P_(s,σ). This
-finite-product identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+If $k\notin s$, then $P_{s\cup\{k\},\sigma}=S_k(\sigma_k)P_{s,\sigma}$.
+
+Source: derived here. -/
 lemma occupationProjector_insert (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     occupationProjector J h odd (insert k s) config =
       selected J h odd k (config k) * occupationProjector J h odd s config := by
   exact Finset.noncommProd_insert_of_notMem _ _ _ _ hk
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. For every label k and bit b, S_k(b)P_(s,σ)=P_(s,σ)S_k(b),
-whether k∈s or not. This finite-product identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every label $k$ and bit $b$, $S_k(b)P_{s,\sigma}=P_{s,\sigma}S_k(b)$.
+
+Source: derived here. -/
 lemma selected_occupationProjector_commute (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (b : Bool) (config : ZMod N → Bool) :
     Commute (selected J h odd k b) (occupationProjector J h odd s config) := by
   exact Finset.noncommProd_commute _ _ _ _
     (fun l _ => selected_commute J h odd k l b (config l))
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. If k∉s, then F_k P_(s,σ)=P_(s,σ)F_k: the flip preserves the
-joint projection on other labels. This identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+If $k\notin s$, then $F_kP_{s,\sigma}=P_{s,\sigma}F_k$.
+
+Source: derived here. -/
 lemma modeFlip_occupationProjector_commute (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     Commute (modeFlip J h odd k) (occupationProjector J h odd s config) := by
@@ -463,10 +627,22 @@ private lemma selected_trace_half (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Boo
         Matrix.trace (selected J h odd k b * P) := by ring
     _ = Matrix.trace P := ht.symm
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For a finite set s of ZMod N and σ : ZMod N → Bool, P_(s,σ) = ∏_{k∈s} (n_k if
-σ_k=true, otherwise I−n_k) has tr(P_(s,σ)) = tr(I)/2^|s|.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every finite $s$ and configuration $\sigma$,
+$\operatorname{tr}(P_{s,\sigma})=\operatorname{tr}(I)/2^{|s|}$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -483,10 +659,21 @@ theorem occupationProjector_trace (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
         (modeFlip_occupationProjector_commute J h odd s k hk config), ih,
       Finset.card_insert_of_notMem hk, pow_succ, div_div]
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. The matrix trace satisfies tr(P_σ)=1.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every configuration $\sigma$, $\operatorname{tr}(P_\sigma)=1$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -499,13 +686,20 @@ theorem occupationProjector_full_trace (J h : ℝ) (odd : Bool) (config : ZMod N
 
 /-! ## C. Orthogonality, rank and resolution of the identity -/
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For every label k
-and bit b, S_k(b)†=S_k(b). This adjoint identity is derived here for both selected occupations. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For every label $k$ and bit $b$, $S_k(b)^\dagger=S_k(b)$.
+
+Source: derived here. -/
 lemma selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     (selected J h odd k b).conjTranspose = selected J h odd k b := by
   cases b
@@ -513,15 +707,23 @@ lemma selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, number_hermitian]
   · exact number_hermitian J h odd k
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. Then P_(s,σ)²=P_(s,σ), for every finite subset and
-configuration. This joint-projection identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every finite $s$ and configuration $\sigma$, $P_{s,\sigma}^2=P_{s,\sigma}$.
+
+Source: derived here. -/
 theorem occupationProjector_idempotent (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     occupationProjector J h odd s config * occupationProjector J h odd s config =
@@ -541,15 +743,23 @@ theorem occupationProjector_idempotent (J h : ℝ) (odd : Bool) (s : Finset (ZMo
       _ = F * P := by rw [show F * F = F from selected_idempotent J h odd k (config k),
                          show P * P = P from ih]
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. Then P_(s,σ)†=P_(s,σ), for every finite subset and
-configuration. This joint-projection identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every finite $s$ and configuration $\sigma$, $P_{s,\sigma}^\dagger=P_{s,\sigma}$.
+
+Source: derived here. -/
 theorem occupationProjector_hermitian (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     (occupationProjector J h odd s config).conjTranspose =
@@ -561,10 +771,21 @@ theorem occupationProjector_hermitian (J h : ℝ) (odd : Bool) (s : Finset (ZMod
       selected_hermitian, ih]
     exact (selected_occupationProjector_commute J h odd s k (config k) config).eq.symm
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. P_σ ≠ 0 for every configuration σ.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every configuration $\sigma$, $P_\sigma\ne0$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -577,14 +798,20 @@ theorem occupationProjector_full_ne_zero (J h : ℝ) (odd : Bool) (config : ZMod
   exact zero_ne_one ht
 
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For every label k
-and bit b, n_k S_k(b)=S_k(b) when b=true and 0 when b=false. This exact bit-eigenvalue identity
-is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For every label $k$ and bit $b$, $n_kS_k(b)=S_k(b)$ if $b=1$ and $n_kS_k(b)=0$ if $b=0$.
+
+Source: derived here. -/
 lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     number J h odd k * selected J h odd k b =
       if b then selected J h odd k b else 0 := by
@@ -593,15 +820,23 @@ lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     rw [mul_sub, mul_one, number_idempotent, sub_self]
   · exact number_idempotent J h odd k
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. If k∈s, then S_k(σ_k)P_(s.erase k,σ)=P_(s,σ). This
-factor-extraction identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+If $k\in s$, then $S_k(\sigma_k)P_{s\setminus\{k\},\sigma}=P_{s,\sigma}$.
+
+Source: derived here. -/
 lemma selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∈ s) (config : ZMod N → Bool) :
     selected J h odd k (config k) * occupationProjector J h odd (s.erase k) config =
@@ -609,15 +844,24 @@ lemma selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
   exact Finset.mul_noncommProd_erase s hk (fun j => selected J h odd j (config j))
     (fun i _ j _ _ => selected_commute J h odd i j (config i) (config j))
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For a finite set
-s of labels ZMod N and σ : ZMod N → Bool, let P_(s,σ)=∏_{k∈s} S_k(σ_k); the selected factors
-commute and the empty product is I. If k∈s, then n_k P_(s,σ)=P_(s,σ) when σ_k=true and 0 when
-σ_k=false. This simultaneous occupation-eigenvalue identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+If $k\in s$, then $n_kP_{s,\sigma}=P_{s,\sigma}$ if $\sigma_k=1$, and $n_kP_{s,\sigma}=0$ if
+$\sigma_k=0$.
+
+Source: derived here. -/
 theorem number_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (hk : k ∈ s) (config : ZMod N → Bool) :
     number J h odd k * occupationProjector J h odd s config =
@@ -626,13 +870,20 @@ theorem number_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N)
     ← Matrix.mul_assoc, number_selected]
   cases config k <;> simp
 
-/-- For N ≥ 1, real J,h and physical boundary choice q, let t=1 for odd spin parity and exp(iπ/N)
-for even spin parity, λ_k=t exp(2πi k/N), p(k)=−k or −k−1 respectively, w_k=2(h−J Re λ_k)+2iJ Im
-λ_k, and d_k=N⁻½∑_j t⁻ʲ exp(−2πi j k/N)c_j, with Jordan–Wigner site annihilators c_j. On the
-finite complex computational function space of N qubits, put γ_k=cos(arg(w_k)/2)d_k−i
-sin(arg(w_k)/2)d_p†, with arg(0)=0 and negative-real arg=π, n_k=γ_k†γ_k, V_k=I−n_k and
-F_k=γ_k+γ_k†. For bits b,d, write S_k(b)=n_k when b=true and V_k when b=false. For every label k
-and bit b, S_k(b)S_k(!b)=0. This complementary-projection identity is derived here. -/
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+
+For every label $k$ and bit $b$, $S_k(b)S_k(1-b)=0$.
+
+Source: derived here. -/
 lemma selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k (!b) = 0 := by
   have hc := selected_add_complement J h odd k b
@@ -640,10 +891,21 @@ lemma selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     eq_sub_of_add_eq' hc
   rw [he, mul_sub, mul_one, selected_idempotent, sub_self]
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. For σ ≠ τ, P_σ P_τ = 0.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For distinct configurations $\sigma\ne\tau$, $P_\sigma P_\tau=0$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -674,11 +936,22 @@ theorem occupationProjector_orthogonal (J h : ℝ) (odd : Bool)
       rw [hz, zero_mul]
 
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. The complex dimension of the range of P_σ,
-viewed as a linear map, is one. No spectral or nonzero-energy hypothesis is assumed.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+For every configuration $\sigma$, the complex dimension of the range of the linear map $P_\sigma$
+is one.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -704,11 +977,21 @@ private lemma full_projector_mul (J h : ℝ) (odd : Bool) (config other : ZMod N
     simpa only [ite_true] using occupationProjector_idempotent J h odd Finset.univ config
   · simpa only [hc, ite_false] using occupationProjector_orthogonal J h odd config other hc
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. The sum over all σ : ZMod N → Bool
-satisfies ∑_σ P_σ = I.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+
+The sum over all configurations satisfies $\sum_\sigma P_\sigma=I$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -742,9 +1025,20 @@ theorem occupationProjector_sum (J h : ℝ) (odd : Bool) :
 
 /-! ## D. The canonical many-body energy resolution -/
 
-/-- For N ≥ 1, real J,h, spin parity q and σ : ZMod N → Bool, the many-body energy is E_q(σ) =
-∑_{k:σ_k=true} ε_k − ½∑_k ε_k. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), with κ_k = 2πk/N for
-odd spin parity and (2k+1)π/N for even spin parity.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+Set $\varepsilon_k=2\sqrt{(h-J\cos\theta_{q,k})^2+J^2\sin^2\theta_{q,k}}$,
+$E_q(\sigma)=\sum_{k:\sigma_k=1}\varepsilon_k-\frac12\sum_k\varepsilon_k$ and
+$H_q=\sum_k\varepsilon_kn_k-\frac12(\sum_k\varepsilon_k)I$.
+
+This defines the configuration energy $E_q(\sigma)$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (64), p. 15)][mbeng2024quantumIsing].
@@ -755,14 +1049,24 @@ noncomputable def occupationEnergy (J h : ℝ) (odd : Bool) (config : ZMod N →
   (∑ k : ZMod N, if config k then bandEnergy J h odd k else 0) -
     (1 / 2 : ℝ) * ∑ k : ZMod N, bandEnergy J h odd k
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. With H_q = ∑_k ε_k γ_k†γ_k − ½(∑_k ε_k)I,
-the equality is H_q P_σ = E_q(σ) P_σ. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), κ_k = 2πk/N for
-odd spin parity and (2k+1)π/N for even spin parity, and E_q(σ) = ∑_{k:σ_k=true} ε_k − ½∑_k ε_k.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+Set $\varepsilon_k=2\sqrt{(h-J\cos\theta_{q,k})^2+J^2\sin^2\theta_{q,k}}$,
+$E_q(\sigma)=\sum_{k:\sigma_k=1}\varepsilon_k-\frac12\sum_k\varepsilon_k$ and
+$H_q=\sum_k\varepsilon_kn_k-\frac12(\sum_k\varepsilon_k)I$.
 
-Spin parity must still be imposed to select the spin Hamiltonian spectrum.
+For every configuration $\sigma$, $H_qP_\sigma=E_q(\sigma)P_\sigma$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
@@ -791,15 +1095,24 @@ theorem bogoliubovHamiltonian_occupationProjector (J h : ℝ) (odd : Bool)
   module
 
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. With H_q = ∑_k ε_k γ_k†γ_k − ½(∑_k ε_k)I,
-the complete equality is H_q = ∑_σ E_q(σ) P_σ. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), κ_k =
-2πk/N for odd spin parity and (2k+1)π/N for even spin parity, and E_q(σ) = ∑_{k:σ_k=true} ε_k −
-½∑_k ε_k.
+/-- For $N\ge1$, real $J,h$ and $q\in\{0,1\}$, use the complex $2^N$-dimensional space
+of $N$ qubits with Pauli matrices $X_j,Y_j,Z_j$, where $Z_j=+1$ on $\lvert0\rangle$.
+Let $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_{q,k}=(2k+1)\pi/N$ for $q=0$
+and $\theta_{q,k}=2k\pi/N$ for $q=1$. Labels are residues modulo $N$ with representatives
+$0,\ldots,N-1$. Put $d_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_{q,k}}c_j$,
+$p_0(k)=-k-1$, $p_1(k)=-k$ modulo $N$, and $w_k=2(h-J\cos\theta_{q,k})+2iJ\sin\theta_{q,k}$.
+Define $u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$ and
+$\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$, with $\arg(0)=0$ and argument $\pi$ on the negative
+real axis. Set $n_k=\gamma_k^\dagger\gamma_k$, $V_k=I-n_k$ and $F_k=\gamma_k+\gamma_k^\dagger$.
+For a bit $b\in\{0,1\}$, define $S_k(b)=n_k$ if $b=1$ and $S_k(b)=V_k$ if $b=0$.
+For a finite set $s$ of labels and a configuration $\sigma:\mathbb Z/N\mathbb Z\to\{0,1\}$,
+put $P_{s,\sigma}=\prod_{k\in s}S_k(\sigma_k)$. The factors commute and the empty product is $I$.
+Write $P_\sigma=P_{\mathbb Z/N\mathbb Z,\sigma}$.
+Set $\varepsilon_k=2\sqrt{(h-J\cos\theta_{q,k})^2+J^2\sin^2\theta_{q,k}}$,
+$E_q(\sigma)=\sum_{k:\sigma_k=1}\varepsilon_k-\frac12\sum_k\varepsilon_k$ and
+$H_q=\sum_k\varepsilon_kn_k-\frac12(\sum_k\varepsilon_k)I$.
 
-Equal energies keep separate configuration projectors. Rank one is proved separately.
+The complete equality is $H_q=\sum_\sigma E_q(\sigma)P_\sigma$.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these

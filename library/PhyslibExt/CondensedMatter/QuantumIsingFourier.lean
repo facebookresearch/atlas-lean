@@ -245,9 +245,9 @@ parity.
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
 
-The source assumes an even number of sites. The odd-length boundary convention is derived here. 
+The source assumes an even number of sites. The odd-length boundary convention is derived here.
 For the zero-length definition, both parity choices give $1$, because real division by zero is
-defined to be zero. The boundary interpretation above requires positive length. -/
+defined to be zero. The boundary interpretation requires positive length. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
   if odd then 1 else Circle.exp (Real.pi / N)
 
@@ -2602,8 +2602,7 @@ definition, without a finite-chain interpretation.
 
 Source: the finite-chain boundary convention follows [G. B. Mbeng, A. Russomanno and G. E.
 Santoro, *The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing].
-The source uses even positive lengths; odd lengths and the zero-length case are defined here.
--/
+The source uses even positive lengths; odd lengths and the zero-length case are defined here. -/
 noncomputable def boundaryCoefficient (odd : Bool) (j : ZMod N) : ℂ :=
   if j.val + 1 < N then 1 else if odd then 1 else -1
 
