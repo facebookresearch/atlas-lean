@@ -5,9 +5,9 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Games.ParityRecords
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Order.UpperLower.Basic
@@ -101,8 +101,31 @@ Section 2 of the authors' preprint (i-sequences, winning statistics, rules (a) a
 termination). See also N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*,
 Cambridge University Press, 2026, doi:10.1017/9781009500678, arXiv:2305.10546v2, Chapter 2,
 Section 2.4, for the contrasted variant; the rules here are those of Calude et al. -/
-public def_wanted i_sequences_and_records_wanted {V : Type*} [Fintype V]
+public noncomputable def i_sequences_and_records_wanted {V : Type*} [Fintype V]
     (G : ParityGame V) (n : ℕ) (hcard : Fintype.card V = n)
-    (hpositive : ∀ v, 0 < G.priority v) : WinningStatistics G n hpositive
+    (hpositive : ∀ v, 0 < G.priority v) : WinningStatistics G n hpositive := by
+  classical
+  let history (p : Player) (π : PrefixPlay G) : ℕ → G.WinRecord :=
+    Nat.rec ParityGame.WinRecord.initial fun k r ↦
+      if hk : k ∈ π.times then
+        let v := π.position ⟨k, hk⟩
+        if r.entry (Fin.last _) = 0 then r.update p v (hpositive v) else r
+      else r
+  exact
+    { level_spec := by
+        rw [← hcard]
+        exact (ParityGame.recordTop_eq_iff _).mp rfl
+      iSequence p π i times :=
+        ∀ j k : Fin (2 ^ i), j.val + 1 = k.val →
+          ∃ t : π.times, (times j).val ≤ t.val ∧ t.val ≤ (times k).val ∧
+            (G.priority (π.position t)) % 2 = (if p = .even then 0 else 1) ∧
+            ∀ u : π.times, (times j).val ≤ u.val → u.val ≤ (times k).val →
+              G.priority (π.position u) ≤ G.priority (π.position t)
+      iSequence_law _ _ _ _ := Iff.rfl
+      history := history
+      history_zero _ _ := rfl
+      history_step p π t := by simp [history, t.property]
+      declared p π t := (history p π t).DeclaredWin
+      declared_law _ _ _ := Iff.rfl }
 
 end Cslib.ISequencesAndRecordsWanted
