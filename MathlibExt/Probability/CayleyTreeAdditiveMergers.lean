@@ -69,7 +69,7 @@ Source: Frieze–Karoński (authors' version of 1 September 2025)
 [§16.1](https://www.math.cmu.edu/~af1p/Book.pdf) (not read; unverified) for the model. -/
 public abbrev Tree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}
 
-private noncomputable instance (n : ℕ) : Fintype (Tree n) := Fintype.ofFinite _
+private noncomputable instance instFintypeTree (n : ℕ) : Fintype (Tree n) := Fintype.ofFinite _
 
 private lemma total {n} (hn : 2 ≤ n) : Fintype.card (Tree n) = n ^ (n - 2) := by
   classical

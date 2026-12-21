@@ -41,7 +41,8 @@ private def atRank (k : ℕ) := (histories.filter (fun z ↦ rank z = k)).card
 private def after01 (x y : V) := (histories.filter (fun z ↦ z 0 = (0, 1) ∧
   states z 2 x = states z 2 y ∧ states z 1 x ≠ states z 1 y)).card
 private def balanced (z : Code) := ∀ x, (univ.filter (fun y ↦ states z 2 x = states z 2 y)).card = 2
-private instance (z : Code) : Decidable (balanced z) := by unfold balanced; infer_instance
+private instance instDecidableBalanced (z : Code) : Decidable (balanced z) := by
+  unfold balanced; infer_instance
 
 example : es.card = 6 := by decide
 example : histories.card = 96 := by decide +kernel
