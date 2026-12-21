@@ -86,9 +86,8 @@ theorem timings {I : Type*} [Fintype I] [Nonempty I] (a b w : I → ℝ)
 
 /-- **Strict value of observing the allocation.** Suppose the least fixed statewise tolerance
 is positive. Allowing state-dependent transfers gives exactly the same tolerance if and only
-if some state simultaneously maximizes both agents' pre-transfer envy gaps. Otherwise the
-adaptive price is strictly lower. Ties among states are allowed and no probability weights
-are needed in this comparison.
+if some state simultaneously maximizes both agents' pre-transfer envy gaps. Ties among states
+are allowed and no probability weights are needed in this comparison.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 11.1.6, p. 195, uses pairwise envy
