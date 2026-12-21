@@ -18,11 +18,11 @@ import MathlibExt.Combinatorics.Additive.NathansonRestrictedSumset
 /-!
 # Lower bound and inverse theorem for sums with at least `r` distinct terms in `ℤ`
 
-For a nonempty finite set `A` of integers with `|A| = k` and natural numbers `r, h` with
-`1 ≤ r ≤ k`, `r ≤ h` and `2 ≤ h`, the set `h^{(≥ r)} A` of sums of `h` elements of `A` with at
-least `r` distinct terms has at least `h * (k - 1) - r * (r - 1) + 1` elements. If equality
-holds and either `2 ≤ k` and `r + 2 ≤ h`, or `5 ≤ k`, `2 ≤ r ≤ k - 2` and `h ∈ {r, r + 1}`,
-then `A` is an arithmetic progression of length `k`.
+For a finite set `A` of integers with `|A| = k` and natural numbers `r, h` with
+`1 ≤ r ≤ k`, `r ≤ h` and `2 ≤ h` (so `A` is nonempty), the set `h^{(≥ r)} A` of sums of `h`
+elements of `A` with at least `r` distinct terms has at least `h * (k - 1) - r * (r - 1) + 1`
+elements. If equality holds and either `2 ≤ k` and `r + 2 ≤ h`, or `5 ≤ k`, `2 ≤ r ≤ k - 2` and
+`h ∈ {r, r + 1}`, then `A` is an arithmetic progression of length `k`.
 
 The lower bound combines the decomposition `h^{(≥ r)} A = (h - r) A + r^∧ A` with the
 Cauchy–Davenport bound for integers, the iterated-sumset bound `|n A| ≥ n * (k - 1) + 1`, and
@@ -348,23 +348,28 @@ private theorem isAP_of_two_nsmul_of_five_le (A : Finset ℤ) (hA : A.Nonempty)
 
 set_option linter.unusedVariables false in
 /-- **Lower bound and inverse theorem for sums with at least $r$ distinct terms in $\mathbb{Z}$.**
-Let $A$ be a nonempty finite set of integers with $|A| = k$, and let $r, h$ be natural numbers
+Let $A$ be a finite set of integers with $|A| = k$, and let $r, h$ be natural numbers
 with $1 \le r \le k$, $r \le h$ and $h \ge 2$. Write $h^{(\ge r)}A$ for the set of sums of $h$
 elements of $A$, repetitions allowed, in which at least $r$ distinct elements occur. Then
 $|h^{(\ge r)}A| \ge h(k - 1) - r(r - 1) + 1$. If equality holds and either $k \ge 2$ and
 $h \ge r + 2$, or $k \ge 5$, $2 \le r \le k - 2$ and $h \in \{r, r + 1\}$, then $A$ is an
 arithmetic progression of length $k$.
 
+The hypotheses $1 \le r \le k$ force $A$ to be nonempty, which the source assumes; this is derived
+here.
+
 Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
 Article A12, Theorem 12, equation (7) (`integers-2025-A12-thm-12`). -/
-public theorem atLeastDistinctSumset_card_ge_int (A : Finset ℤ) (hA : A.Nonempty)
+public theorem atLeastDistinctSumset_card_ge_int (A : Finset ℤ)
     (r h : ℕ) (hr : 1 ≤ r) (hrk : r ≤ A.card) (hrh : r ≤ h) (h2 : 2 ≤ h) :
     h * (A.card - 1) - r * (r - 1) + 1 ≤ (atLeastDistinctSumset h r A).card ∧
     ((atLeastDistinctSumset h r A).card = h * (A.card - 1) - r * (r - 1) + 1 →
       ((2 ≤ A.card ∧ r + 2 ≤ h) ∨
         (5 ≤ A.card ∧ 2 ≤ r ∧ r ≤ A.card - 2 ∧ (h = r ∨ h = r + 1))) →
       (A : Set ℤ).IsAPOfLength A.card) := by
-  have hApos : 1 ≤ A.card := hA.card_pos
+  -- `1 ≤ r ≤ A.card` forces `A` to be nonempty.
+  have hApos : 1 ≤ A.card := by omega
+  have hA : A.Nonempty := Finset.card_pos.mp hApos
   have hdecomp := atLeastDistinctSumset_eq_nsmul_add_restrictedSumset A r h hr hrk hrh
   have hXne : ((h - r) • A).Nonempty := hA.nsmul
   have hYne : (restrictedSumset r A).Nonempty := nonempty_restrictedSumset A r hrk
