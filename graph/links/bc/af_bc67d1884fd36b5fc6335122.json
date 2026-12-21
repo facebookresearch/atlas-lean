@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/unconditional-codetime-inclusion-in-canonical-si/canonical-input-sym.md"}], "id": "af_bc67d1884fd36b5fc6335122", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.canonicalInputSym"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/extra-degeneracy-point-base-change/base-change-to-original.md"}], "id": "af_9529b3e43ea3d125ec9ae284", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Augmented.ExtraDegeneracy.baseChangeToOriginal"}}]}

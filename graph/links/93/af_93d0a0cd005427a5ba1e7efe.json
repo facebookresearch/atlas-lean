@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/random-fourier-features/integral-fourier-feature-mul.md"}], "id": "af_93d0a0cd005427a5ba1e7efe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.RandomFeatures.integral_fourierFeature_mul"}}]}

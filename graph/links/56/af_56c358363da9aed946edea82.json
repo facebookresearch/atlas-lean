@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/non-crossover-rate/integral-naive-estimate.md"}], "id": "af_56c358363da9aed946edea82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.NonCrossoverRate.integral_naiveEstimate"}}]}

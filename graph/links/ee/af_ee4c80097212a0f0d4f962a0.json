@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/structured-motif-extraction/starts-2.md"}], "id": "af_ee4c80097212a0f0d4f962a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.StructuredMotifSupport.Component.starts"}}]}

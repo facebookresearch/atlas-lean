@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/a-deterministic-dpll-solver/formula-satisfied.md"}], "id": "af_1af23fb02df424e25606cd09", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.formulaSatisfied"}}]}

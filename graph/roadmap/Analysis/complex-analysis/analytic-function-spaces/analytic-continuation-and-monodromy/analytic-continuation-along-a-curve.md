@@ -13,7 +13,7 @@ $$
 - [Direct analytic continuation on overlapping discs](direct-analytic-continuation.md)
 - [Analytic continuation by a chain of discs](continuation-by-a-chain-of-discs.md)
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
-- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md)
+- [Partition of an interval](../../../real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md)
 
 ## Sources
 

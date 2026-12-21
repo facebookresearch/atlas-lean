@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/consistent-subgraphs-of-directed-acyclic-graphs/extended-descendants.md"}], "id": "af_c8fea8b73d560244e8794e36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.extendedDescendants"}}]}

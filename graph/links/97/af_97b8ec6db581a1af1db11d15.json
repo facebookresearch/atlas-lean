@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-schur-indicator-eq-one-iff.md"}], "id": "af_97b8ec6db581a1af1db11d15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.frobeniusSchurIndicator_eq_one_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/the-field-of-p-adic-complex-numbers/not-is-unit-p.md"}], "id": "af_29fcaaa5c74a3f2c1a517c43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.not_isUnit_p"}}]}

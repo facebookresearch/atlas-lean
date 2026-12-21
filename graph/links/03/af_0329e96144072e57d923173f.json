@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/assignment-value-perm-matrix.md"}], "id": "af_0329e96144072e57d923173f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SquareAssignment.assignmentValue_permMatrix"}}]}

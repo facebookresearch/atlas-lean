@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/compositional-access-and-pending-push-traces/push-pending-run-traced.md"}], "id": "af_1aa041981057e2aba1bcabd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.pushPendingRunTraced"}}]}

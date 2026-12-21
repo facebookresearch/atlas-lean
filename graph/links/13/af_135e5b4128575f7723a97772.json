@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-base-generators/cellular-saturation-eq.md"}], "id": "af_135e5b4128575f7723a97772", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.CompactBaseGeneratorData.cellular_saturation_eq"}}]}

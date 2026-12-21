@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/re-neg-of-exp-delay-root.md"}], "id": "af_3228231eb5e00a4b21fd9fa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.InfectionRateFeedback.re_neg_of_expDelay_root"}}]}

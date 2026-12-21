@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/diagonal-is-dist.md"}], "id": "af_1e718eaa9013f1aefcc8b6c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PosSemidef.diagonal_isDist"}}]}

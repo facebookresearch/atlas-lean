@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/arrhenius-box-invariant.md"}], "id": "af_53ff26237c20b6db452d6ae8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.ReactingTransportPorts.arrhenius_box_invariant"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/norm-shift-clm-apply.md"}], "id": "af_a8072b425a0dfcdfaab05ab6", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperator.norm_shiftCLM_apply"}}]}

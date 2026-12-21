@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/homogeneous-system-with-a-constant-coefficient-matrix.md"}], "id": "af_5327ec8ec3aea49864c5bf8c", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "MathlibExt.Analysis.ODE.IsForwardSolution", "relation": "variant"}]}}}

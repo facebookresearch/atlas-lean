@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/locally-lipschitz-on-of-is-open.md"}], "id": "af_17bb07c21938e896a0aab9e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContDiffOn.locallyLipschitzOn_of_isOpen"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifolds-with-boundary-and-corners/to-half-space-fun.md"}], "id": "af_1316a627577e2dd3e68c623c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanQuadrant.toHalfSpaceFun"}}]}

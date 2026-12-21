@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/pending-stack-merge-dispatch/combine-pending-at-eq.md"}], "id": "af_e9be83c5224c5b120af1fe79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.combinePendingAt_eq"}}]}

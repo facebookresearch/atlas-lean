@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md"}], "id": "af_bf1e540e01f0b90650071579", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CeaLemma.norm_sub_galerkinSolution_le_iInf"}}]}

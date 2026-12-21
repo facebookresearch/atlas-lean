@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/counting-satisfying-assignments-of-a-bdd/sat-count.md"}], "id": "af_ac7a1ce4242cca840dbb9e8c", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.satCount"}}]}

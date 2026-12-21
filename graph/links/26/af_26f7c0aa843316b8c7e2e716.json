@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensoring-augmented-complexes-of-flat-modules/original-coefficient-tensor-complex.md"}], "id": "af_26f7c0aa843316b8c7e2e716", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.originalCoefficientTensorComplex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/parallel-lift-is-weak-bisimulation.md"}], "id": "af_5899ebb5fd378add523f02c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.parallelLift_isWeakBisimulation"}}]}

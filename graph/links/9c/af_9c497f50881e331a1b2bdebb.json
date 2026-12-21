@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/the-relational-model-of-symmetric-trace/trace-mono.md"}], "id": "af_9c497f50881e331a1b2bdebb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelCat.trace_mono"}}]}

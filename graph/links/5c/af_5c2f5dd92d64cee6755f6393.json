@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/katz-betti-bounds/katz-bound.md"}], "id": "af_5c2f5dd92d64cee6755f6393", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.KatzBettiBounds.katzBound"}}]}

@@ -12,7 +12,7 @@ When $G$ is a forest its only circulation is $\mathbf{0}$, the ratio is undefine
 
 Statement prerequisites:
 
-- [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/oriented-incidence.md)
+- [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/oriented-incidence-matrices/oriented-incidence.md)
 
 ## Sources
 

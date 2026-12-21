@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rigidity-of-bar-joint-frameworks/path-power.md"}], "id": "af_bfd7e56038bc512f2aad3fa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Rigidity.pathPower"}}]}

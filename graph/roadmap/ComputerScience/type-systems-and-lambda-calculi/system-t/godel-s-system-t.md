@@ -4,7 +4,7 @@ System T extends the simply typed lambda calculus with a base type $\mathrm{nat}
 
 ## Depends on
 
-- [Typed de Bruijn variables of the simply typed lambda calculus](../simply-typed-lambda-calculus/var.md)
+- [Typed de Bruijn variables of the simply typed lambda calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/var.md)
 
 ## Sources
 

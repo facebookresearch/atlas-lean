@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/unshuffling-a-square/shuffle-square-mem-np.md"}], "id": "af_0caafae720dfbf391c838c8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ShuffleSquare.shuffleSquare_mem_NP"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/coherent-algebra/is-coherent-configuration-iff-span.md"}], "id": "af_57b3ed51c829bcc5a68e8049", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.Coherent.isCoherentConfiguration_iff_span"}}]}

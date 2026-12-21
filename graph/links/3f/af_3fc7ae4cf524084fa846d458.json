@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/one-sub-extinction-prob-pos.md"}], "id": "af_3fc7ae4cf524084fa846d458", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.one_sub_extinctionProb_pos"}}]}

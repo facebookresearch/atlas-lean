@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/probabilistic-program-runtime/is-fully-probabilistic-while-iff.md"}], "id": "af_e2bcc9aa107c42e1b85b9df7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ProbabilisticProgram.isFullyProbabilistic_while_iff"}}]}

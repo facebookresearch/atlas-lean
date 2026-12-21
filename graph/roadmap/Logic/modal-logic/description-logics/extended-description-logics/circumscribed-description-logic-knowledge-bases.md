@@ -13,7 +13,7 @@ A circumscribed knowledge base keeps only those models of a TBox and an ABox in 
 
 ## Remarks
 
-The source's claims beyond the statement above. "Note that partially ordered circumscription becomes standard parallel circumscription if the empty relation is used for ≺." (Bonatti, Lutz and Wolter, Section 2.2, after Definition 2.) "Since the subsumption hierarchy is in general a partial order, the priorities between minimized predicates may form a partial order, too. This approach is analogous to partially ordering priorities on default rules, as proposed by Brewka (1994). It is more general than standard prioritized circumscription, which assumes a total ordering (McCarthy, 1986; Lifschitz, 1985), and a special case of nested circumscription (Lifschitz, 1995)." (Section 2.1, last paragraph.) "These reasoning problems can be polynomially reduced to one another" (Section 2.2, the paragraph after Definition 3).
+The source's claims beyond the statement above. Bonatti, Lutz and Wolter observe that partially ordered circumscription reduces to ordinary parallel circumscription when ≺ is taken to be the empty relation (Section 2.2, after Definition 2). They explain that, the subsumption hierarchy being a partial order in general, the priorities among minimized predicates may also be only partially ordered; they compare this with partially ordered priorities on default rules as proposed by Brewka (1994), and they situate the approach between two known forms: it goes beyond standard prioritized circumscription, where the priorities must be totally ordered (McCarthy, 1986; Lifschitz, 1985), and it is subsumed by Lifschitz's nested circumscription (Lifschitz, 1995) (Section 2.1, last paragraph). They also note that these reasoning problems are mutually reducible in polynomial time (Section 2.2, the paragraph after Definition 3).
 
 ## Expansion
 
@@ -21,7 +21,7 @@ Statement prerequisites:
 
 - [Concept](../../alc-description-logic/concept.md)
 - [Interpretation](../../alc-description-logic/interpretation.md)
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Sources
 

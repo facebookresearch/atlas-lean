@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/of-cont-diff-on.md"}], "id": "af_7592571709ab5644d4660fb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Path.IsPiecewiseC1.of_contDiffOn"}}]}

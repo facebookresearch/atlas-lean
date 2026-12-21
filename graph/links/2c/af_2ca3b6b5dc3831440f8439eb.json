@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/tensor-smul-equiv-map-range.md"}], "id": "af_2ca3b6b5dc3831440f8439eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.tensorSMulEquiv_map_range"}}]}

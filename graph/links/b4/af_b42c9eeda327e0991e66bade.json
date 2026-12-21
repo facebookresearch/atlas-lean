@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-functions/operations-preserving-convexity/affine-prod-pos.md"}], "id": "af_b42c9eeda327e0991e66bade", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.AffineProductLogConcave.affineProd_pos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/has-deriv-at-dot-product-softmax.md"}], "id": "af_ee5b4d8846a4c65dbf948d6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.hasDerivAt_dotProduct_softmax"}}]}

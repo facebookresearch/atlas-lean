@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/leveled-fully-homomorphic.md"}], "id": "af_e7a2d2caf5fdd814e8673900", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Homomorphic.LeveledFullyHomomorphic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/recursive-sessions-through-replicated-services/erase-singleton.md"}], "id": "af_c7fb3bb452b3324f18035341", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.erase_singleton"}}]}

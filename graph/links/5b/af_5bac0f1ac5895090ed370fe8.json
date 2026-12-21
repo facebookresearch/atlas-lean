@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/thin-shell-conjecture/four-fifths-le-thin-shell-variance-const.md"}], "id": "af_5bac0f1ac5895090ed370fe8", "object": [{"location": {"declaration": "MathlibExt.Probability.ThinShell.fourFifths_le_thinShellVarianceConstant"}}]}

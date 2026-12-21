@@ -26,15 +26,15 @@ This node is still to be broken down. A good expansion states and links:
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](../heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for $y_K$
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../cassels-tate-pairing/selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for $S^{(p)}(K, E)$
 - [The Selmer exact sequence](../cassels-tate-pairing/selmer-and-shafarevich-tate-groups/selmer-exact-sequence.md), for $\delta$
-- [The mod-$p$ Galois representation](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/gal-rep.md), for the hypothesis $\operatorname{Gal}(\mathbb{Q}(E_p)/\mathbb{Q}) \cong \mathrm{GL}_2(\mathbb{Z}/p\mathbb{Z})$
+- [The mod-$p$ Galois representation](../../../AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md), for the hypothesis $\operatorname{Gal}(\mathbb{Q}(E_p)/\mathbb{Q}) \cong \mathrm{GL}_2(\mathbb{Z}/p\mathbb{Z})$
 
 ## Proof depends on
 
 - [Complex conjugation on the Heegner point](../complex-conjugation-and-the-trace/complex-conjugation-on-the-heegner-point.md), for the case $n = 1$ of the eigenvalue of complex conjugation
 - [Local Tate duality](../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/local-tate-duality.md), for the duality of $H^1(K_\lambda, E_p)$ with itself through the Weil pairing
 - [Chebotarev density theorem](../../algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md), for the Kolyvagin primes
-- [No rational $p$-torsion under surjective mod-$p$ Galois image](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/no-p-torsion-under-surjective-galois-image.md), for $E(K)_p = 0$
-- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the primes dividing $N$, which split and so are unramified and prime to $D_K$, so that $D_K$ is prime to $Np$ when $p \nmid D_K$
+- [No rational $p$-torsion under surjective mod-$p$ Galois image](../../../AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/no-p-torsion-under-surjective-galois-image.md), for $E(K)_p = 0$
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for the primes dividing $N$, which split and so are unramified and prime to $D_K$, so that $D_K$ is prime to $Np$ when $p \nmid D_K$
 
 The rest of its proof is that of the sources below, as the Expansion describes.
 

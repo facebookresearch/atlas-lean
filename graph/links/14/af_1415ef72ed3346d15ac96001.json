@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/seven-color-ne-of-dist-eq-one.md"}], "id": "af_1415ef72ed3346d15ac96001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.SevenColorTiling.sevenColor_ne_of_dist_eq_one"}}]}
