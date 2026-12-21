@@ -5,6 +5,7 @@ A permutation character records how many points each group element fixes. Its in
 ## From fixed points to orbits
 
 - [A permutation character counts fixed points](permutation-character-counts-fixed-points.md)
+- [A group acts transitively on each orbit](transitivity-on-each-orbit.md)
 - [Orbit sums form a basis of the invariant subspace](orbit-sums-basis-of-the-invariants.md)
 - [The constant line and its augmentation complement](constant-line-and-augmentation-subspace.md)
 - [The trivial-character multiplicity counts orbits](multiplicity-of-the-trivial-character-counts-orbits.md)
