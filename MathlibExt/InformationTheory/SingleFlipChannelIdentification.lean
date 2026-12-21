@@ -18,8 +18,8 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §5.5, Problem 5.3(1), p. 160; §5.1.1, Definition 5.2, p. 133. Vadhan asks about decoding under a
 different bit-flip model. The diagonalization by characters is the remark of §8.2, p. 306, that
 over an abelian group the eigenvalues of a Cayley graph are the Fourier coefficients of the
-uniform distribution on its generators, with the characters as eigenvectors (p. 305 sets this up
-on $\mathbb{Z}_2^n$); here the generators are the $n$ unit vectors. The exactly-one-flip operator
+uniform distribution on its generators (p. 305 sets this up on $\mathbb{Z}_2^n$); here the
+generators are the $n$ unit vectors. The exactly-one-flip operator
 and the identification result are derived here.
 -/
 
