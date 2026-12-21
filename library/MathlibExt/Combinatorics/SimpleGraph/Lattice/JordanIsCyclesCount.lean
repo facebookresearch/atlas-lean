@@ -360,7 +360,7 @@ theorem jic_tc_close_edge (P : PlanarZ2Subgraph) (Kq : SimpleGraph P.V)
   have hlatpq : (hypercubicLattice 2).Adj p q := P.isSub hadjG
   obtain ⟨f0, g0, hfg, hshared⟩ := jfc_flankingFaces hlatpq
   have hpres : s(f0, g0) ∈ (whb_faceRegion (jei_pushGraph P Kq)).edgeSet :=
-    jfc_flankingEdge_present P Kq hadjG hnotKq hfg hshared
+    jfc_flankingEdge_present P Kq hnotKq hfg hshared
   have hcontourEq : ((insert (sharedPrimalEdge f0 g0)
         (jei_pushGraph_edgeSet_finite P Kq).toFinset : Finset (Sym2 (Site 2)))
         : Set (Sym2 (Site 2)))

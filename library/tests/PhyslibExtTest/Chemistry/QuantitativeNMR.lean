@@ -33,17 +33,15 @@ and the equivalent-shift boundary, plus `#print axioms` for every public declara
 /-- Energy difference at `γ = 1, hbar = 1, B0 = 2π` is `ΔE = 2π`. -/
 example : zeemanEnergy 1 1 (2 * Real.pi) (-1 / 2) -
     zeemanEnergy 1 1 (2 * Real.pi) (1 / 2) = 2 * Real.pi := by
-  have hpos : (0 : ℝ) < Real.pi := Real.pi_pos
-  have h := zeeman_energy_split 1 1 (2 * Real.pi) (by norm_num) (by norm_num)
-    (by linarith)
+  have h := zeeman_energy_split 1 1 (2 * Real.pi)
   simpa using h
 
 /-- Transition frequency at `γ = 1, hbar = 1, B0 = 2π` is `ν = 1`. -/
 example (ΔE h ν : ℝ) (hΔE : ΔE = 1 * 1 * (2 * Real.pi)) (hh : h = 2 * Real.pi * 1)
     (hν : ν = ΔE / h) : ν = 1 := by
   have hpi : (2 : ℝ) * Real.pi ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
-  rw [zeeman_transition_freq 1 1 (2 * Real.pi) ΔE h ν (by norm_num) (by norm_num)
-    (by positivity) hΔE hh hν, one_mul, div_self hpi]
+  rw [zeeman_transition_freq 1 1 (2 * Real.pi) ΔE h ν (by norm_num)
+    hΔE hh hν, one_mul, div_self hpi]
 
 /-!
 
