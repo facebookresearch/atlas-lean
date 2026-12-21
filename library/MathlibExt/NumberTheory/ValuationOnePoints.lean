@@ -171,8 +171,8 @@ $9$ lifts have valuation $1$.
 
 Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
 Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82,
-Corollary 3 (`integers-2026-A82-cor-3`), stated there for a prime $p$ and $0 \le r, s < p$; the case of
-arbitrary $p, r, s \in \mathbb{N}$ is derived here. -/
+Corollary 3 (`integers-2026-A82-cor-3`), stated there for a prime $p$ and $0 \le r, s < p$;
+the case of arbitrary $p, r, s \in \mathbb{N}$ is derived here. -/
 public theorem card_lift_padicVal_eq_one_of_singular {p : ℕ}
     (f : MvPolynomial (Fin 2) ℤ) {r s : ℕ}
     (hcurve : (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] f)
