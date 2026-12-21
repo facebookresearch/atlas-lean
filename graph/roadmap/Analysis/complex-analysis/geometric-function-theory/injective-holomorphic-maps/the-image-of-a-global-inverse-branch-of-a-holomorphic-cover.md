@@ -8,7 +8,7 @@ This set is both open and closed **in $E$**. Consequently $g(B)=E$, and $p$ and 
 
 ## Depends on
 
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 - [Biholomorphic maps between open sets of the plane](../riemann-mapping-theorem/is-biholomorphic-on.md)
 
