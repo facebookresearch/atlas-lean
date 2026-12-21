@@ -24,7 +24,7 @@ An element of a ring is **square-free** if no square of a nonunit divides it, as
 
 ## Expansion
 
-Keep the gcd in the ambient polynomial ring. For the two factorization conditions, distinguish testing an element inside the generated subalgebra from testing its image in the ambient ring.
+Give the differential gcd its own definition page: take the gcd of the maximal Jacobian minors in $A$ (§1, p. 3). A second definition page should specify square-freeness in the ring being tested, using divisibility by squares of nonunits. A theorem page for Theorem 2.3 (pp. 6–7) should give the irreducible-factor test for the differential gcd and serve as a proof prerequisite here.
 
 ## Sources
 
