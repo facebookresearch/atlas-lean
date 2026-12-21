@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-04/has-fderiv-at-fg-cif.md"}], "id": "af_ad9268ea7c3264473f771ec9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayBands.hasFDerivAt_fgCif"}}]}

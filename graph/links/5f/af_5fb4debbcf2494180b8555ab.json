@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/additive-shears-between-pullbacks/shear-iso.md"}], "id": "af_5fb4debbcf2494180b8555ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.pullback.shearIso"}}]}

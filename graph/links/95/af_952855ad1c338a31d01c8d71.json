@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-06/floor-grid-match.md"}], "id": "af_952855ad1c338a31d01c8d71", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.floor_grid_match"}}]}

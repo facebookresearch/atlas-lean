@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/euclid-remoteness-eq.md"}], "id": "af_2d8a8af721e2002c33307f46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.euclidRemoteness_eq"}}]}

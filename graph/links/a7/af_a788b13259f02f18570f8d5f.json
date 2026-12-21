@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/not-yet-classified/decimal-diagonal-escape/of-digits-eq-iff.md"}], "id": "af_a788b13259f02f18570f8d5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "DecimalDiagonal.ofDigits_eq_iff"}}]}

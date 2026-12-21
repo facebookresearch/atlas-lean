@@ -20,7 +20,7 @@ follow by integrating $1/(1-s)$ from $0$ to $p_n$. They also hold at $p_n=0$; th
 ## Depends on
 
 - [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
-- [Mutual independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Mutual independence of random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation.md"}], "id": "af_038e6342d158fb52ac886ed7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.DiscreteJordanSeparation"}}]}

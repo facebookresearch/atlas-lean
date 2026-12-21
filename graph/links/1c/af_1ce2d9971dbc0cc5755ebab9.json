@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/strong-efficiency-one.md"}], "id": "af_1ce2d9971dbc0cc5755ebab9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ParallelTiming.strongEfficiency_one"}}]}

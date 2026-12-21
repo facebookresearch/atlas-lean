@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/vars-subset-vars-subst.md"}], "id": "af_f7b72447de9b88711bbd982b", "object": [{"location": {"declaration": "Cslib.Unification.Term.vars_subset_vars_subst"}}]}

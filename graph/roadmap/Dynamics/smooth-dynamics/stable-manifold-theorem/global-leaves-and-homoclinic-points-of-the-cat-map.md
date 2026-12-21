@@ -39,6 +39,7 @@ This also explains the contrast with the [local intersection theorem](stable-uns
 
 - [The coset equality criterion](../../../GroupTheory/group-basics/left-coset-equality-criterion.md) identifies equality of the two projected lifts with an integer displacement (in additive notation).
 - [Weyl’s criterion](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md) gives density of the multiples of an irrational slope modulo one: for each nonzero integer frequency the exponential sum is a geometric sum with ratio different from one, bounded independently of its length.
+- [Stable projection formula for toral homoclinic points](stable-projection-formula-for-toral-homoclinic-points.md)
 
 ## Sources
 

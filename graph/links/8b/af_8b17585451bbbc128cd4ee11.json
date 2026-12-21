@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/depreciation-schedules/salvage-le-floor-book-value.md"}], "id": "af_8b17585451bbbc128cd4ee11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.salvage_le_floorBookValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/continuous-cdf-gaussian-real.md"}], "id": "af_f11d1cabd92ed165289aa505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.continuous_cdf_gaussianReal"}}]}

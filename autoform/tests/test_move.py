@@ -4,11 +4,13 @@ nothing moved."""
 from __future__ import annotations
 
 import errno
+import gzip
+import io
 import json
 import os
 import stat
-import subprocess
 from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -17,9 +19,8 @@ from autoform_cli import annotation_writer as writer
 from autoform_cli import move
 from autoform_cli.__main__ import main
 from autoform_cli.annotations import read_links
-from autoform_cli.claims import CLAIM_REF_PREFIX, author_claim_key
+from autoform_cli.article_identity import _proposed_id
 from autoform_cli.graph import GraphValidationError, load_graph
-from autoform_cli.links_set import parse_arguments, set_facts
 from autoform_cli.move import MoveError, apply_move, plan_move
 from autoform_cli.readback import load_readbacks
 from tests.facts_fixture import write_annotated
@@ -66,7 +67,8 @@ def _bytes(blueprint: Path) -> dict[str, bytes]:
 
 
 def _plan(blueprint: Path, old: str, new: str, **options: str) -> move.MovePlan:
-    return plan_move(blueprint, str(blueprint / old), str(blueprint / new), **options)
+    # No claims file unless a test names one, so that no test reads the network.
+    return plan_move(blueprint, str(blueprint / old), str(blueprint / new), **{"claims": None, **options})
 
 
 def _move(blueprint: Path, old: str, new: str, **options: str) -> move.MovePlan:
@@ -88,12 +90,25 @@ def _undone(plan: move.MovePlan) -> list[str]:
 
 
 def _migrated(blueprint: Path, *articles: str) -> None:
-    """Give *blueprint* the writer's template and an annotation for each of *articles*."""
+    """Give *blueprint* the writer's template and an annotation for each of *articles*: its frontmatter's facts, an
+    article ID and ``origin: cited``, which leave the page."""
     (blueprint / "links/roadmap").mkdir(parents=True, exist_ok=True)
     (blueprint / "links/roadmap/_defaults.json").write_bytes(writer.dumps(writer.PROJECT_TEMPLATE))
+    nodes = {node.path: node for node in load_graph(blueprint).nodes.values()}
     for article in articles:
-        named, edits = parse_arguments([str(blueprint / article), "origin=cited"], [])
-        set_facts(blueprint, named, edits)
+        page = blueprint / article
+        node = nodes[page.resolve()]
+        content = page.read_bytes()
+        facts = {**writer.frontmatter_facts(node.id, content.decode("utf-8")), "origin": "cited"}
+        # The ID migrate would give an article that has none.
+        facts.setdefault("article_id", _proposed_id(node.id, node.source_sha256))
+        for path, data in writer.encode(blueprint, page, facts).items():
+            if data is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+        page.write_bytes(writer.strip_facts(content))
 
 
 def _mode(path: Path) -> int:
@@ -1423,25 +1438,19 @@ def test_a_move_undone_puts_back_its_note_and_cards(tmp_path: Path, monkeypatch:
     assert _bytes(blueprint) == before
 
 
-def _git(*arguments: str, cwd: Path, stdin: str | None = None) -> str:
-    names = {"GIT_AUTHOR_NAME": "test", "GIT_COMMITTER_NAME": "test"}
-    emails = {"GIT_AUTHOR_EMAIL": "test@example.com", "GIT_COMMITTER_EMAIL": "test@example.com"}
-    environment = {**os.environ, **names, **emails}
-    done = subprocess.run(
-        ["git", *arguments], cwd=cwd, input=stdin, env=environment, check=True, capture_output=True, text=True
-    )
-    return done.stdout.strip()
+def _claims(tmp_path: Path, claimed: dict[str, dict[str, str]], age: timedelta = timedelta()) -> str:
+    """A folder holding claims-public.json.gz, made *age* ago and listing *claimed*, as --claims takes it."""
+    folder = tmp_path / "claims"
+    folder.mkdir(exist_ok=True)
+    generated = (datetime.now(timezone.utc) - age).isoformat()
+    listing = {"schema": "atlas-public-claims/v1", "generated_at": generated, "claimed_ids": claimed}
+    (folder / "claims-public.json.gz").write_bytes(gzip.compress(json.dumps(listing).encode()))
+    return str(folder)
 
 
-def _board(tmp_path: Path) -> Path:
-    board = tmp_path / "board.git"
-    _git("init", "--bare", "-q", str(board), cwd=tmp_path)
-    return board
-
-
-def _claim(tmp_path: Path, board: Path, target: str, worker: str) -> None:
-    scratch = str(tmp_path / f"{worker}-scratch.git")
-    assert main(["claim", "acquire", target, "--repo", str(board), "--worker-id", worker, "--scratch", scratch]) == 0
+PR = {"by": "pr#7", "state": "in_work"}
+CLAIMED = 'claimed ({"by": "pr#7", "state": "in_work"}); '
+HINT = "move it once the claim is released, or pass --allow-claimed if it is yours"
 
 
 @pytest.mark.parametrize(
@@ -1456,20 +1465,20 @@ def _claim(tmp_path: Path, board: Path, target: str, worker: str) -> None:
     ],
     ids=["path-id", "article-id", "moved"],
 )
-def test_a_live_claim_another_worker_holds_refuses_the_move(tmp_path: Path, target: str, page: str) -> None:
-    # The lemma's move rewrites the result, claimed by its path ID or its article ID as `autoform claim` takes it, and
-    # moves the lemma itself.
+def test_a_claim_on_what_the_move_changes_refuses_it_unless_allowed(tmp_path: Path, target: str, page: str) -> None:
+    # The lemma's move rewrites the result, claimed by its path ID or its article ID, and moves the lemma itself; the
+    # root article, which it leaves as it is, is claimed too.
     blueprint = _vault(tmp_path, {"roadmap/chapter/result.md": page}, annotated=("roadmap/chapter/result.md",))
-    board = _board(tmp_path)
-    _claim(tmp_path, board, target, "someone")
+    claims = _claims(tmp_path, {target: PR, "roadmap": PR})
     before = _bytes(blueprint)
 
-    assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", repo=str(board), worker_id="me") == [
-        f"{target}: claimed by someone; move it once the claim is released"
+    assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", claims=claims) == [
+        f"{target}: {CLAIMED}{HINT}"
     ]
     assert _bytes(blueprint) == before
-    plan = _plan(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", repo=str(board), worker_id="someone")
+    plan = _plan(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", claims=claims, allow_claimed=True)
     assert plan.claims == "checked"
+    assert f"{target}: {CLAIMED}claim overridden by --allow-claimed" in plan.warnings
 
 
 #: An annotation of the other article's with no object, and the folder default it inherits the lemma as one from.
@@ -1494,77 +1503,76 @@ def test_a_claim_on_an_article_whose_files_the_move_rewrites_refuses_it(tmp_path
     # Its page stays as it is; its implementation note, an annotation file of its, or a folder default its annotation
     # inherits names the lemma.
     blueprint = _vault(tmp_path, {**ANOTHER, **files}, annotated=tuple(ANOTHER))
-    board = _board(tmp_path)
-    _claim(tmp_path, board, "af_0123456789abcdef01234567", "someone")
+    claims = _claims(tmp_path, {"af_0123456789abcdef01234567": PR})
 
-    assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", repo=str(board), worker_id="me") == [
-        "af_0123456789abcdef01234567: claimed by someone; move it once the claim is released"
+    assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", claims=claims) == [
+        f"af_0123456789abcdef01234567: {CLAIMED}{HINT}"
     ]
 
 
-def test_an_unreadable_claim_refuses_the_move(tmp_path: Path) -> None:
+def test_an_unreadable_claims_file_is_skipped_and_an_old_one_used_with_a_warning(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     blueprint = _vault(tmp_path)
-    board = _board(tmp_path)
-    commit = _git("commit-tree", _git("mktree", cwd=board, stdin=""), "-m", "not json", cwd=board)
-    _git("update-ref", CLAIM_REF_PREFIX + author_claim_key("chapter/result"), commit, cwd=board)
-
-    assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", repo=str(board), worker_id="me") == [
-        "chapter/result: its claim cannot be read, so it may be held; move it once the claim is released"
-    ]
-
-
-def test_claims_are_read_from_the_checkouts_origin(tmp_path: Path) -> None:
-    project = tmp_path / "project"
-    blueprint = _vault(project)
-    board = _board(tmp_path)
-    _git("init", "-q", cwd=project)
-    assert _plan(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", worker_id="me").claims == "not checked"
-    # The origin's first URL, as `autoform claim` takes it.
-    _git("remote", "add", "origin", "../board.git", cwd=project)
-    _git("remote", "set-url", "--add", "origin", str(tmp_path / "mirror.git"), cwd=project)
-    _claim(tmp_path, board, "chapter/result", "someone")
-
-    assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", worker_id="me") == [
-        "chapter/result: claimed by someone; move it once the claim is released"
-    ]
-
-    # An origin that cannot be read is no reason to skip the claims.
-    (project / ".git/config").write_text("[broken\n", encoding="utf-8")
-    issues = _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", worker_id="me")
-    assert issues[0].startswith("the origin remote could not be read, so claims cannot be checked: "), issues
-
-
-def test_a_claim_board_that_cannot_be_read_refuses_the_move(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    blueprint = _vault(tmp_path)
-    board = str(tmp_path / "no-board.git")
-
-    issues = _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", repo=board, worker_id="me")
-
-    assert issues[0].startswith("the claim board could not be read, so claims cannot be checked: ")
-    # A dry run writes nothing, so offline it warns instead.
     old, new = str(blueprint / "roadmap/chapter/lemma.md"), str(blueprint / "roadmap/chapter/l.md")
-    assert main(["move", str(blueprint), old, new, "--dry-run", "--repo", board, "--worker-id", "me"]) == 0
+    # An old file is read all the same: its claims refuse, saying how old it is.
+    stale = _claims(tmp_path, {"chapter/result": PR}, age=timedelta(hours=2))
+    old_file = "claims-public.json.gz is 120 min old: claims may have changed"
+    assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", claims=stale) == [
+        f"chapter/result: {CLAIMED}{HINT}",
+        old_file,
+    ]
+    plan = _plan(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md", claims=stale, allow_claimed=True)
+    assert old_file in plan.warnings
+
+    # One nested too deep to decode, one of another schema, or none at all: the move goes on unchecked, saying so.
+    for data in (b"[" * 100_000, b'{"schema": "atlas-public-claims/v2"}'):
+        (Path(stale) / "claims-public.json.gz").write_bytes(data)
+        assert main(["move", str(blueprint), old, new, "--dry-run", "--claims", stale]) == 0
+        printed = capsys.readouterr()
+        assert f"warning: no claims-public.json.gz read from {stale}, so claims were not checked: " in printed.err
+        assert printed.out.endswith("claims: not checked\n")
+    missing = str(tmp_path / "missing")
+    assert main(["move", str(blueprint), old, new, "--claims", missing]) == 0
     printed = capsys.readouterr()
-    assert "warning: the claim board could not be read, so claims were not checked: " in printed.err
-    assert printed.out.endswith("claims: not checked\n")
+    assert f"warning: no claims-public.json.gz read from {missing}, so claims were not checked: " in printed.err
+    assert (blueprint / "roadmap/chapter/l.md").is_file()
+
+
+def test_claims_are_read_by_default_from_the_branch_public_claims(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    blueprint = _vault(tmp_path)
+    data = (Path(_claims(tmp_path, {"chapter/result": PR})) / "claims-public.json.gz").read_bytes()
+    asked: list[str] = []
+    monkeypatch.setattr(move.urllib.request, "urlopen", lambda url, timeout: asked.append(url) or io.BytesIO(data))
+    old, new = str(blueprint / "roadmap/chapter/lemma.md"), str(blueprint / "roadmap/chapter/l.md")
+
+    assert main(["move", str(blueprint), old, new]) == 2
+    assert asked == [
+        "https://raw.githubusercontent.com/facebookresearch/atlas-lean/public-claims/claims-public.json.gz"
+    ]
+    assert capsys.readouterr().err == f"error: chapter/result: {CLAIMED}{HINT}\n"
 
 
 def test_move_on_the_command_line(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     blueprint = _vault(tmp_path)
     before = _bytes(blueprint)
     old, new = str(blueprint / "roadmap/chapter/lemma.md"), str(blueprint / "roadmap/chapter/l.md")
+    claims = ("--claims", _claims(tmp_path, {}))
 
-    assert main(["move", str(blueprint), old, new, "--dry-run", "--json"]) == 0
+    assert main(["move", str(blueprint), old, new, *claims, "--dry-run", "--json"]) == 0
     printed = json.loads(capsys.readouterr().out)
     assert printed["schema"] == "autoform-move-plan/v1"
     assert printed["dry_run"] is True
     assert printed["node_ids"] == [{"from": "chapter/lemma", "to": "chapter/l"}]
     assert printed["renamed"] == [{"from": "roadmap/chapter/lemma.md", "to": "roadmap/chapter/l.md"}]
+    assert printed["claims"] == "checked"
     assert _bytes(blueprint) == before
 
-    assert main(["move", str(blueprint), old, new]) == 0
+    assert main(["move", str(blueprint), old, new, *claims]) == 0
     assert capsys.readouterr().out.startswith("moved roadmap/chapter/lemma.md to roadmap/chapter/l.md\n")
-    assert main(["move", str(blueprint), old, new]) == 2
+    assert main(["move", str(blueprint), old, new, *claims]) == 2
     assert f"error: {new}: exists\n" in capsys.readouterr().err
 
 
@@ -1576,7 +1584,7 @@ def test_an_interrupted_move_on_the_command_line_exits_130(
     Faults(monkeypatch).at("move read-back", raises=KeyboardInterrupt)
 
     old, new = str(blueprint / "roadmap/chapter/lemma.md"), str(blueprint / "roadmap/chapter/l.md")
-    assert main(["move", str(blueprint), old, new]) == 130
+    assert main(["move", str(blueprint), old, new, "--claims", _claims(tmp_path, {})]) == 130
     assert capsys.readouterr().err.endswith("error: nothing moved\n")
     assert _bytes(blueprint) == before
 
@@ -1588,7 +1596,7 @@ def test_a_move_interrupted_removing_the_folders_it_emptied_stands(
     Faults(monkeypatch).at("move emptied folders", raises=KeyboardInterrupt)
 
     old, new = str(blueprint / "roadmap/chapter/lemma.md"), str(blueprint / "roadmap/chapter/l.md")
-    assert main(["move", str(blueprint), old, new]) == 130
+    assert main(["move", str(blueprint), old, new, "--claims", _claims(tmp_path, {})]) == 130
     printed = capsys.readouterr()
     assert printed.out.startswith("moved roadmap/chapter/lemma.md to roadmap/chapter/l.md\n")
     assert printed.err.endswith("error: interrupted while removing the folders the move emptied; some may remain\n")

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/periodic-coord-iterate.md"}], "id": "af_c2b3a2a2e48f0671136024cb", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RolewiczPeriodic.periodic_coord_iterate"}}]}

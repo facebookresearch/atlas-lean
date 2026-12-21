@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/nonempty-of-refl-trans-gen.md"}], "id": "af_d7637945f11c3cc84f4887d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.nonempty_of_reflTransGen"}}]}

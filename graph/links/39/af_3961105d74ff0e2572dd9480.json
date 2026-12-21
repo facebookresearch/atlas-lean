@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/shearer-s-entropy-inequality/shearer-marginal-entropy-submodular.md"}], "id": "af_3961105d74ff0e2572dd9480", "object": [{"location": {"declaration": "MathlibExt.InformationTheory.Shearer.shearerMarginalEntropy_submodular"}}]}

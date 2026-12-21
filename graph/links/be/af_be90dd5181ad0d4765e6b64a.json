@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-01/continuous-tur-n-numbers-of-planar-patterns/contains-pattern-d-iff-monotone-on.md"}], "id": "af_be90dd5181ad0d4765e6b64a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.containsPatternD_iff_monotoneOn"}}]}

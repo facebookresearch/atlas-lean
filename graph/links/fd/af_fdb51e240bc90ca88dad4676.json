@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/functoriality-of-finite-matrix-projection-classe/block-diagonal-map.md"}], "id": "af_fdb51e240bc90ca88dad4676", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.blockDiagonal_map"}}]}

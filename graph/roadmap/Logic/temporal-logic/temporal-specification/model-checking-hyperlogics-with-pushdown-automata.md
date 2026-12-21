@@ -15,8 +15,8 @@ On the decidable side, HyperPDA model checking for $\Sigma_1$ formulas is in EXP
 
 - [Kripke structures with initial states](kripke-structures-with-initial-states.md)
 - [HyperLTL](hyperltl.md)
-- [Pushdown automaton](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
-- [ω-visibly pushdown languages are closed under complement but not determinizable](../../../TheoryOfComputation/context-free-languages/visibly-pushdown-languages/omega-visibly-pushdown-languages.md)
+- [Pushdown automaton](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
+- [ω-visibly pushdown languages are closed under complement but not determinizable](../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/visibly-pushdown-languages/omega-visibly-pushdown-languages.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

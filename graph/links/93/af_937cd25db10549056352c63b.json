@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/not-cnf-sat-of-is-resolution-refutation.md"}], "id": "af_937cd25db10549056352c63b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.not_cnfSat_of_isResolutionRefutation"}}]}

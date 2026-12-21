@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/security-judgments-and-confinement/eval-eq-2.md"}], "id": "af_b942dc4c7fa1b805725d257b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.Noninterference.BExpSecure.eval_eq"}}]}

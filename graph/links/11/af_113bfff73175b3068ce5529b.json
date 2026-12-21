@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/precedence-edge-label-iff.md"}], "id": "af_113bfff73175b3068ce5529b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.precedenceEdge_label_iff"}}]}

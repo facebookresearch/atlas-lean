@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/gaussian-sample-selection-the-inverse-mills-rati/variance-outcome-error.md"}], "id": "af_951b151b59f6f21131cf5797", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.variance_outcomeError"}}]}

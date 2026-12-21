@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/revenue-curve-nonneg-of-mem-ioc.md"}], "id": "af_2270e17407ce4a8d576db7e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.revenueCurve_nonneg_of_mem_Ioc"}}]}

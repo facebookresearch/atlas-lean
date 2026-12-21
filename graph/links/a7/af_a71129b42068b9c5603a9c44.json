@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/exists-finite-span-range-eq-top-of-foral.md"}], "id": "af_a71129b42068b9c5603a9c44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.exists_finite_span_range_eq_top_of_forall_isPrime_exists_not_mem"}}]}

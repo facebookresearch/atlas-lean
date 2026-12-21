@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/forall-var.md"}], "id": "af_38336176a00bf78643850d24", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.forallVar"}}]}
