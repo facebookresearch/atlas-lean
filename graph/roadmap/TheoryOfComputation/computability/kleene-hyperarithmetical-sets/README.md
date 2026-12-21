@@ -28,6 +28,8 @@ well-ordering proof of the harder direction.
 - [Effective Borel and S-one hyperarithmetical codes are equivalent](effective-borel-s-one-code-equivalence.md)
 - [Bounded computable well-order indices have S-one hyperarithmetical codes](bounded-well-order-indices-are-hyperarithmetical.md)
 - [Transferring S-one hyperarithmetical sets to the O jump hierarchy](s-one-to-o-hyperarithmetical-transfer.md)
+- [Kleene notations map to S-one notations of the same ordinal](o-notations-map-to-s-one-notations.md)
+- [Comparing Davis's L-b with H-a along the notation map](davis-l-b-compared-with-h-a.md)
 - [Lightface $\Delta^1_1$ sets are hyperarithmetical](delta-one-one-sets-are-hyperarithmetical.md)
 
 ## Related topics
