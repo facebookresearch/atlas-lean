@@ -1,6 +1,6 @@
 # A discriminant vanishes exactly at a repeated root
 
-Let $K$ be a field and $f\in K[X]$ a polynomial of degree $m\ge1$. Then $\operatorname{disc}_X(f)=0$ if and only if $f$ has a multiple root in $\overline K$, that is, a root $r$ with $f'(r)=0$.
+Let $K$ be a perfect field and $\psi\in K[X]$ a nonconstant polynomial with $\psi'\ne 0$. For $\beta\in\overline K$, the discriminant of the fiber $\psi(X)-\beta$ vanishes exactly when this polynomial has a multiple root in $\overline K$: there is an $r$ such that $\psi(r)=\beta$ and $\psi'(r)=0$.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ A good expansion links the factorization of a polynomial into linear factors ove
 
 ## Sources
 
-- W. Aitken, F. Hajir and C. Maire, [IMRN 2005, no. 14, 855–880](https://doi.org/10.1155/IMRN.2005.855), §2.1, (2.1), p. 860, for the discriminant test for a repeated root.
+- W. Aitken, F. Hajir and C. Maire, [IMRN 2005, no. 14, 855–880](https://doi.org/10.1155/IMRN.2005.855), §2.1, the sentence preceding (2.1), p. 860, for the discriminant test on these fibers.
