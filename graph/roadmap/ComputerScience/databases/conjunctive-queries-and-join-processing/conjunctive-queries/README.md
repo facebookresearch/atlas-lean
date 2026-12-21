@@ -21,7 +21,7 @@
 - [Bag containment of a Boolean UCQ in a Boolean CQ over non-trivial databases is undecidable](bag-containment-of-a-ucq-in-a-cq.md)
 - [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](bag-containment-up-to-a-constant-factor.md)
 - [Bag containment of Boolean CQs up to any factor 1 + ε is undecidable](scaled-bag-containment-of-cqs.md)
-- [Bag containment with one inequality is undecidable](bag-containment-with-one-inequality.md)
+- [Multipliers for one-inequality bag containment](multipliers-for-one-inequality-bag-containment/README.md)
 - [Conjunctive regular path queries](conjunctive-regular-path-queries/README.md)
 - [Conjunctive queries and the Chandra-Merlin theorem](conjunctive-queries-and-the-chandra-merlin-theor/README.md)
 
