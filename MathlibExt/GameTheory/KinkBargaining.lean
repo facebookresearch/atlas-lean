@@ -42,8 +42,8 @@ and a stationary point on the lower-slope branch, with coincident candidates at 
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.4.7, p. 213, analyzes a risk-neutral
-agent and a concave utility. The exact regimes and the uniqueness proof for this two-slope
-utility are derived here, not attributed to the example. -/
+agent and a concave utility. Uniqueness of the Nash bargaining solution is Remark 12.4.5, p. 211.
+Example 12.4.7 does not give the explicit three-case formula for this two-slope utility. -/
 theorem maximizer (s b : ℝ) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hb : 0 < b) (hb1 : b ≤ 1) :
     share s b ∈ Set.Icc (1 / 2 : ℝ) 1 ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1,
       product s b x ≤ product s b (share s b) ∧
