@@ -6,6 +6,10 @@ Classical parameterized algorithmics and structural graph parameters: $\mathrm{M
 
 - [Monadic second-order logic $\mathrm{MSO}_2$ on graphs](monadic-second-order-logic-mso2-on-graphs.md)
 - [Bodlaender's linear-time FPT algorithm for treewidth](bodlaender-linear-time-treewidth.md)
+- [Edge-density filter in Bodlaender's algorithm](bodlaender-edge-density-filter.md)
+- [Large matching or improved graph recursion in Bodlaender's algorithm](bodlaender-matching-or-improved-graph-recursion.md)
+- [Bodlaender–Kloks dynamic programming in Bodlaender's algorithm](bodlaender-kloks-dynamic-programming.md)
+- [Linear recurrence in Bodlaender's algorithm](bodlaender-linear-recurrence.md)
 - [Courcelle's theorem: linear-time $\mathrm{MSO}_2$ model checking on bounded treewidth](courcelle-theorem-mso2-linear-time.md)
 - [Nemhauser–Trotter and crown decomposition $2k$-vertex kernel for Vertex Cover](nemhauser-trotter-and-crown-linear-kernel-vertex-cover.md)
 - [Sunflower-lemma polynomial kernel for $d$-Hitting Set](sunflower-lemma-kernel-for-d-hitting-set.md)
