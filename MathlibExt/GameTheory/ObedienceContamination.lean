@@ -35,13 +35,12 @@ def Obeys {I D : Type*} [Fintype I] (g : D → I → ℝ) (p : I → ℝ) :=
 /-- **Sharp worst slack under contamination.** Mix a fixed recommendation law with any other
 law on a nonempty finite outcome space, using contamination fraction $0≤t≤1$. For a given
 deviation its least achievable expected obedience slack is $(1-t)S+t m$, where $S$ is the
-original expected slack and $m$ the smallest outcome slack. A point mass realizes the worst
-case, even for a previously unused recommendation. The original weights may be any reals
-for this affine identity; a probability law is its intended application.
+original expected slack and $m$ the smallest outcome slack. The original weights may be any
+reals for this affine identity; a probability law is its intended application.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Remark 7.2.4, pp. 143–144, gives the unnormalized
-linear constraints. The exact contamination minimum and extremizer are proved here. -/
+linear constraints. The exact contamination minimum is proved here. -/
 theorem worst {I : Type*} [Fintype I] (p g : I → ℝ) (t : ℝ) (ht : 0 ≤ t)
     (i₀ : I) (low : ∀ i, g i₀ ≤ g i) :
     let S := ∑ i, p i * g i
