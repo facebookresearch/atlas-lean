@@ -27,9 +27,7 @@ bins fit exactly when all components have the same stay-chance ratio up to rever
 middle-bin square gives a strict one-sided certificate otherwise, with no need to identify
 individual rates or mixture weights.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent finite choices used in
-sampling transitions. The mixture separation threshold is local. -/
+Source: The model and the mixture separation threshold are derived here. -/
 theorem lone_switch_position_threshold {I : Type*} [Fintype I] [Nonempty I]
     (u v w : I → ℝ) (hu : ∀ i, u i ∈ Ioo (0 : ℝ) 1) (hv : ∀ i, v i ∈ Ioo (0 : ℝ) 1)
     (hw : ∀ i, 0 < w i) :
