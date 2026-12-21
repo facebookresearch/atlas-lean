@@ -266,8 +266,9 @@ Using the same label for both calls, subtract the candidate's value at a fresh u
 from its value at $x+z$. This reads at most $2(2^d-1)$ received positions counting repeated
 queries. It does not give a deterministic linear-time second stage.
 
-Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §7.8,
-Problem 7.12(2), p. 276; this second stage is defined here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §7.5.1, proof of
+Proposition 7.40 and Algorithm 7.41, p. 244 (one sample of the random self-reduction), applied to
+the candidate for §7.8, Problem 7.12(2), p. 276. -/
 @[expose] def decode {d m : ℕ} (r : (Fin m → ZMod 2) → ZMod 2)
     (L : (Fin d → Fin m → ZMod 2) × (Fin d → ZMod 2)) (x z : Fin m → ZMod 2) :=
   candidate r L.1 L.2 (x + z) - candidate r L.1 L.2 z
