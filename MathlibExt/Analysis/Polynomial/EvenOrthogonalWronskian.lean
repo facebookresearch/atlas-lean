@@ -216,8 +216,8 @@ SIGMA 10 (2014), 103, [DOI](https://doi.org/10.3842/SIGMA.2014.103), read in
 [arXiv:1402.1569v2](https://arxiv.org/pdf/1402.1569v2), Theorem 1.1, (1.6), p. 4 and the
 one-weight specialization on p. 5 for positivity. For the related characteristic polynomial
 moment with factorial normalization see (3.4), p. 9. Zhang and Filipuk attribute the one-weight
-characteristic-polynomial moment formula to Brézin and Hikami [15] on p. 10 (as attributed,
-not read). The division-free Hankel determinant identity is derived here. -/
+characteristic-polynomial moment formula to Brézin and Hikami [15] on p. 10. The division-free
+Hankel determinant identity is derived here. -/
 theorem wronskian_hankel_identity {a b : ℝ} {w : ℝ → ℝ} (ab : a ≤ b)
     (cw : ContinuousOn w (Icc a b)) (P : ℕ → ℝ[X]) (mon : ∀ k, (P k).IsMonicOfDegree k)
     (ortho : ∀ k j, j < k → (∫ t in a..b, t ^ j * (P k).eval t * w t) = 0)
@@ -279,8 +279,9 @@ Source: L. Zhang and G. Filipuk, *On Certain Wronskians of Multiple Orthogonal P
 SIGMA 10 (2014), 103, [DOI](https://doi.org/10.3842/SIGMA.2014.103), read in
 [arXiv:1402.1569v2](https://arxiv.org/pdf/1402.1569v2), Theorem 1.1, (1.6), p. 4,
 one-weight specialization p. 5, and proof §2.1, pp. 5–7. The classical case is attributed
-there to Karlin and Szegő [39] (not read separately). The source takes the Wronskian length
-$\ell\ge1$; the case $\ell=0$ here uses the empty determinant $1$. -/
+there to S. Karlin and G. Szegő, *On certain determinants whose elements are orthogonal
+polynomials*, J. Analyse Math. 8 (1960), 1–157 (not read; unverified). The source takes the
+Wronskian length $\ell\ge1$; the case $\ell=0$ here uses the empty determinant $1$. -/
 theorem even_wronskian_pos {a b : ℝ} {w : ℝ → ℝ} (ab : a < b) (cw : ContinuousOn w (Icc a b))
     (pw : ∀ t ∈ Icc a b, 0 < w t) (P : ℕ → ℝ[X]) (mon : ∀ k, (P k).IsMonicOfDegree k)
     (ortho : ∀ k j, j < k → (∫ t in a..b, t ^ j * (P k).eval t * w t) = 0)
@@ -313,7 +314,7 @@ Source: L. Zhang and G. Filipuk, *On Certain Wronskians of Multiple Orthogonal P
 SIGMA 10 (2014), 103, [DOI](https://doi.org/10.3842/SIGMA.2014.103), read in
 [arXiv:1402.1569v2](https://arxiv.org/pdf/1402.1569v2), §1.2, type II orthogonality (1.4),
 pp. 3–4, and the one-weight specialization, p. 5. The authors refer to Ismail [35,
-Theorem 23.2] for normality of AT systems (as attributed, not read separately). -/
+Theorem 23.2] for normality of AT systems. -/
 theorem existsUnique_monic_orthogonal {a b : ℝ} {w : ℝ → ℝ} (ab : a < b)
     (cw : ContinuousOn w (Icc a b)) (pw : ∀ t ∈ Icc a b, 0 < w t) (n : ℕ) :
     ∃! p : ℝ[X], p.IsMonicOfDegree n ∧ ∀ j < n, (∫ t in a..b, t ^ j * p.eval t * w t) = 0 := by
