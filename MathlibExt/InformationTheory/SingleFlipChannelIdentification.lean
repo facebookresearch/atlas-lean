@@ -29,12 +29,11 @@ open BooleanCube Finset
 
 /-- **Unnormalized one-flip observation.** At a received cube vertex sum the input
 masses at its $n$ single-coordinate neighbors. For positive dimension the uniform
-exactly-one-flip channel divides this sum by $n$, which does not affect identifiability.
+exactly-one-flip channel divides this sum by $n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.3(1), p. 160; §5.1.1, Definition 5.2, p. 133. Vadhan asks about independent
-random bit errors. The exactly-one error mechanism here is distinct; computing on real input
-tables also describes signed differences between laws. -/
+random bit errors. The exactly-one error mechanism here is distinct. -/
 noncomputable def readout {n : ℕ} (f : BoolCube n → ℝ) (x : BoolCube n) :=
   ∑ i,f (flipCoord x i)
 
@@ -43,7 +42,7 @@ input table on an $n$-dimensional Boolean cube the unnormalized output multiplie
 coefficient of a coordinate set $S$ by $n-2|S|$. Hence two tables have equal outputs
 exactly if their coefficients agree away from $2|S|=n$. In odd dimension the original
 table is identified; a character at a middle set is a nonzero witness killed by the
-operator. At dimension zero the unnormalized sum is defined but is not a probability channel.
+operator.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.3(1), p. 160; §5.1.1, Definition 5.2, p. 133. Vadhan's independent bit-flip
