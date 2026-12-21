@@ -4,7 +4,7 @@
 - [AGM output-size bound for join queries](agm-output-size-bound-for-join-queries.md)
 - [Yannakakis' algorithm for acyclic join queries](yannakakis-algorithm-for-acyclic-join-queries.md)
 - [AGM tightness and the cost of projection-free join plans](agm-tightness-and-the-cost-of-projection-free-join-plans.md)
-- [One-round MPC lower bound](one-round-mpc-lower-bound.md)
+- [One-round MPC bounds on matching databases](one-round-mpc-bounds/README.md)
 - [Query hypergraph and fractional vertex covering number](query-hypergraph-and-fractional-vertex-covering-number.md)
 - [Worst-case optimal join algorithms (Generic-Join, NPRR, Leapfrog Triejoin)](worst-case-optimal-join-algorithms.md)
 - [Hypertree decompositions: polynomial evaluation of bounded-width CQs](hypertree-decompositions-polynomial-evaluation-of-bounded-wi.md)
