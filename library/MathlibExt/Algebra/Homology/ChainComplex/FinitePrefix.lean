@@ -67,11 +67,11 @@ noncomputable def rowPrefixX (Q : ChainComplex D ℕ) (N q : ℕ) : D :=
 
 lemma rowPrefixX_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     rowPrefixX Q N q = Q.X q := by
-  simp only [rowPrefixX, if_pos h]
+  simp only [rowPrefixX, ite_eq_left h]
 
 lemma rowPrefixX_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     rowPrefixX Q N q = 0 := by
-  simp only [rowPrefixX, if_neg h]
+  simp only [rowPrefixX, ite_eq_right h]
 
 /-- A retained differential is transported from Q; all other differentials vanish. -/
 noncomputable def rowPrefixD (Q : ChainComplex D ℕ) (N q : ℕ) :
@@ -86,14 +86,14 @@ lemma rowPrefixD_sq (Q : ChainComplex D ℕ) (N q : ℕ) :
   by_cases h₂ : q + 2 ≤ N
   · have h₁ : q + 1 ≤ N := Nat.le_trans (Nat.le_succ (q + 1)) h₂
     have h₀ : q ≤ N := Nat.le_trans (Nat.le_succ q) h₁
-    simp only [rowPrefixD, dif_pos h₂, dif_pos h₁]
+    simp only [rowPrefixD, dite_eq_left h₂, dite_eq_left h₁]
     exact prefix_transport_comp_eq_zero
       (rowPrefixX_of_le Q N q h₀)
       (rowPrefixX_of_le Q N (q + 1) h₁)
       (rowPrefixX_of_le Q N (q + 2) h₂)
       (Q.d (q + 2) (q + 1)) (Q.d (q + 1) q)
       (Q.d_comp_d (q + 2) (q + 1) q)
-  · simp only [rowPrefixD, dif_neg h₂, Limits.zero_comp]
+  · simp only [rowPrefixD, dite_eq_right h₂, Limits.zero_comp]
 
 /-- The chain complex formed by the first N+1 terms of Q. -/
 noncomputable def rowPrefix (Q : ChainComplex D ℕ) (N : ℕ) : ChainComplex D ℕ :=
@@ -151,7 +151,7 @@ lemma rowPrefixι_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     (rowPrefixι Q N).f q = eqToHom (rowPrefixX_of_le Q N q h) := by
   change (if h' : q ≤ N then eqToHom (rowPrefixX_of_le Q N q h') else 0) =
     eqToHom (rowPrefixX_of_le Q N q h)
-  exact dif_pos h
+  exact dite_eq_left h
 
 lemma rowPrefixι_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixι Q N).f q = 0 := by
@@ -166,7 +166,7 @@ lemma rowPrefixStep_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
       eqToHom (rowPrefixX_of_le Q N q h') ≫
         eqToHom (rowPrefixX_of_le Q (N + 1) q
           (Nat.le_trans h' (Nat.le_succ N))).symm else 0) = _
-  exact dif_pos h
+  exact dite_eq_left h
 
 lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q ≤ N) :
     (rowPrefixStep Q N).f q = 0 := by
@@ -229,7 +229,7 @@ lemma rowPrefixNativeTermIso_hom_iota (Q : ChainComplex D ℕ) (N q : ℕ) :
       simp only [HomologicalComplex.ιStupidTrunc_f,
         HomologicalComplex.ιStupidTruncf_eq, HomologicalComplex.stupidTruncXIso_rfl]
     dsimp only [rowPrefixNativeTermIso]
-    rw [dif_pos hq]
+    rw [dite_eq_left hq]
     change (eqToHom (rowPrefixX_of_le Q N
         ((ComplexShape.embeddingDownNatInitialSegment N).f i) hq) ≫
         (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)

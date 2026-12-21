@@ -15,6 +15,7 @@ public import Mathlib.Algebra.Homology.SingleHomology
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.CategoryTheory.Monoidal.Linear
 public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 public import Lean.Elab.Tactic.Omega
 
 /-!
@@ -328,5 +329,136 @@ example : originalClass ≠ 0 ∧ mappedClass ≠ 0 ∧ (2 : ℤ) • mappedClas
       ((1 : ZMod 2) ⊗ₜ[ℤ] originalClass) ≠ 0 :=
   ⟨originalClass_ne_zero, mappedClass_ne_zero, mappedClass_two, doubleClass_mono,
     tensor_doubleClass_zero, tensor_doubleClass_not_mono, tensor_originalClass_ne_zero⟩
+
+
+namespace ReusableFunctorChecks
+
+private abbrev integerRow : ChainComplex C ℕ :=
+  (HomologicalComplex.single C (ComplexShape.down ℕ) 1).obj integerModule
+
+private def integerScalar (r : ℤ) : integerModule ⟶ integerModule :=
+  ModuleCat.ofHom
+    { toFun := fun x => r * x
+      map_add' := fun x y => mul_add r x y
+      map_smul' := by
+        intro a x
+        change r * (a * x) = a * (r * x)
+        exact mul_left_comm r a x }
+
+private def scalarRow (r : ℤ) : integerRow ⟶ integerRow :=
+  (HomologicalComplex.single C (ComplexShape.down ℕ) 1).map (integerScalar r)
+
+private abbrev termChart : integerRow.X 1 ≅ integerModule :=
+  HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) 1 integerModule
+
+private def prefixChart : (rowPrefix integerRow 1).X 1 ≅ integerModule :=
+  eqToIso (rowPrefixX_of_eq integerRow 1 1 rfl) ≪≫ termChart
+
+private lemma prefixChart_hom :
+    prefixChart.hom = (rowPrefixι integerRow 1).f 1 ≫ termChart.hom := by
+  rw [rowPrefixι_f_of_le integerRow 1 1 (le_refl 1)]
+  rfl
+
+private lemma scalarRow_term (r : ℤ) :
+    (scalarRow r).f 1 ≫ termChart.hom = termChart.hom ≫ integerScalar r := by
+  rw [scalarRow, HomologicalComplex.single_map_f_self]
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- A retained scalar map has its original integer coordinate under the prefix functor. -/
+private lemma prefix_scalar_coordinate (r : ℤ) :
+    prefixChart.inv ≫ ((rowPrefixFunctor C 1).map (scalarRow r)).f 1 ≫
+      prefixChart.hom = integerScalar r := by
+  have h := congrArg (fun f => f.f 1) (rowPrefixFunctor_map_iota C 1 (scalarRow r))
+  simp only [HomologicalComplex.comp_f] at h
+  calc
+    prefixChart.inv ≫ ((rowPrefixFunctor C 1).map (scalarRow r)).f 1 ≫
+        prefixChart.hom =
+      prefixChart.inv ≫
+        (((rowPrefixFunctor C 1).map (scalarRow r)).f 1 ≫
+          (rowPrefixι integerRow 1).f 1) ≫ termChart.hom := by
+      rw [prefixChart_hom]
+      simp only [Category.assoc]
+    _ = prefixChart.inv ≫
+        ((rowPrefixι integerRow 1).f 1 ≫ (scalarRow r).f 1) ≫ termChart.hom := by
+      rw [h]
+    _ = prefixChart.inv ≫
+        ((rowPrefixι integerRow 1).f 1 ≫ termChart.hom) ≫ integerScalar r := by
+      simp only [Category.assoc, scalarRow_term]
+    _ = integerScalar r := by
+      rw [← prefixChart_hom]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.id_comp]
+
+private lemma prefix_scalar_value (r x : ℤ) :
+    prefixChart.hom
+      (((rowPrefixFunctor C 1).map (scalarRow r)).f 1 (prefixChart.inv x)) = r * x := by
+  have h := congrArg (fun f => f x) (prefix_scalar_coordinate r)
+  exact h
+
+/-- The retained multiplication-by-two map is nonzero on the original integer coordinate. -/
+example :
+    prefixChart.hom
+      (((rowPrefixFunctor C 1).map (scalarRow 2)).f 1 (prefixChart.inv 1)) = 2 ∧
+      ((rowPrefixFunctor C 1).map (scalarRow 2)).f 1 ≠ 0 := by
+  constructor
+  · simpa only [mul_one] using prefix_scalar_value 2 1
+  · intro h
+    have hv := prefix_scalar_value 2 1
+    rw [h] at hv
+    change prefixChart.hom 0 = 2 * 1 at hv
+    rw [map_zero] at hv
+    norm_num at hv
+
+/-- Composition of the retained scalar maps reads as the integer product six. -/
+example :
+    prefixChart.inv ≫
+      ((rowPrefixFunctor C 1).map (scalarRow 2 ≫ scalarRow 3)).f 1 ≫
+        prefixChart.hom = integerScalar 6 := by
+  rw [Functor.map_comp, HomologicalComplex.comp_f]
+  have hc :
+      prefixChart.inv ≫
+        (((rowPrefixFunctor C 1).map (scalarRow 2)).f 1 ≫
+          ((rowPrefixFunctor C 1).map (scalarRow 3)).f 1) ≫ prefixChart.hom =
+      (prefixChart.inv ≫ ((rowPrefixFunctor C 1).map (scalarRow 2)).f 1 ≫
+        prefixChart.hom) ≫
+      (prefixChart.inv ≫ ((rowPrefixFunctor C 1).map (scalarRow 3)).f 1 ≫
+        prefixChart.hom) := by
+    simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  rw [hc, prefix_scalar_coordinate, prefix_scalar_coordinate]
+  ext x
+  change 3 * (2 * x) = 6 * x
+  ring
+
+/-- The zero cut kills the degree-one term of the same nonzero scalar map. -/
+example : ((rowPrefixFunctor C 0).map (scalarRow 2)).f 1 = 0 := by
+  have hz : IsZero ((rowPrefix integerRow 0).X 1) := by
+    change IsZero (rowPrefixX integerRow 0 1)
+    rw [rowPrefixX_of_not_le integerRow 0 1 (by decide)]
+    exact isZero_zero C
+  exact hz.eq_of_src _ _
+
+/-- The reusable adjacent-step transformation uses the provider's original inclusion law. -/
+example :
+    (rowPrefixFunctorStep C 1).app integerRow ≫
+      (rowPrefixFunctorι C 2).app integerRow = (rowPrefixFunctorι C 1).app integerRow :=
+  rowPrefixStep_comp_ι integerRow 1
+
+/-- The projection transformation retains its square for the nonzero scalar chain map. -/
+example :
+    (rowPrefixFunctor C 1).map (scalarRow 2) ≫
+      (rowPrefixFunctorProjection C 0).app integerRow =
+    (rowPrefixFunctorProjection C 0).app integerRow ≫
+      (rowLayerFunctor C 1).map (scalarRow 2) :=
+  (rowPrefixFunctorProjection C 0).naturality (scalarRow 2)
+
+/-- The native comparison transformation commutes with the original scalar chain map. -/
+example :
+    (rowPrefixFunctor C 1).map (scalarRow 2) ≫
+      (rowPrefixFunctorNativeIso C 1).hom.app integerRow =
+    (rowPrefixFunctorNativeIso C 1).hom.app integerRow ≫
+      ((ComplexShape.embeddingDownNatInitialSegment 1).stupidTruncFunctor C).map
+        (scalarRow 2) :=
+  (rowPrefixFunctorNativeIso C 1).hom.naturality (scalarRow 2)
+
+end ReusableFunctorChecks
 
 end MathlibExtTest.FinitePrefixIntegerTensorLoss

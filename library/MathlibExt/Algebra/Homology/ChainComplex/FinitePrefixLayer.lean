@@ -31,11 +31,11 @@ noncomputable def rowLayerX (Q : ChainComplex D ℕ) (k q : ℕ) : D :=
 
 lemma rowLayerX_of_eq (Q : ChainComplex D ℕ) (k q : ℕ) (h : q = k) :
     rowLayerX Q k q = Q.X k := by
-  simp only [rowLayerX, if_pos h]
+  simp only [rowLayerX, ite_eq_left h]
 
 lemma rowLayerX_of_ne (Q : ChainComplex D ℕ) (k q : ℕ) (h : q ≠ k) :
     rowLayerX Q k q = 0 := by
-  simp only [rowLayerX, if_neg h]
+  simp only [rowLayerX, ite_eq_right h]
 
 lemma rowPrefixX_of_eq (Q : ChainComplex D ℕ) (k q : ℕ) (h : q = k) :
     rowPrefixX Q k q = Q.X k := by
@@ -61,20 +61,24 @@ noncomputable def rowPrefixProjection (Q : ChainComplex D ℕ) (N : ℕ) :
       · subst q
         have h : ¬N + 1 + 1 ≤ N + 1 := by omega
         simp only [rowLayer, rowPrefix, ChainComplex.of_d, rowPrefixD,
-          dif_neg h, Limits.comp_zero, Limits.zero_comp]
+          dite_eq_right h, Limits.comp_zero, Limits.zero_comp]
       · dsimp only [rowLayer]
-        simp only [ChainComplex.of_d, dif_neg hq, Limits.comp_zero])
+        rw [ChainComplex.of_d, dite_eq_right hq]
+        exact Limits.comp_zero.trans Limits.comp_zero.symm)
 
 lemma rowPrefixProjection_f_of_eq (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q = N + 1) :
     (rowPrefixProjection Q N).f q =
       eqToHom (rowPrefixX_of_eq Q (N + 1) q h) ≫
         eqToHom (rowLayerX_of_eq Q (N + 1) q h).symm := by
-  simp only [rowPrefixProjection, dif_pos h]
+  change (if h' : q = N + 1 then
+    eqToHom (rowPrefixX_of_eq Q (N + 1) q h') ≫
+      eqToHom (rowLayerX_of_eq Q (N + 1) q h').symm else 0) = _
+  exact dite_eq_left h
 
 lemma rowPrefixProjection_f_of_ne (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q ≠ N + 1) : (rowPrefixProjection Q N).f q = 0 := by
-  simp only [rowPrefixProjection, dif_neg h]
+  simp only [rowPrefixProjection, dite_eq_right h]
 
 @[reassoc] lemma rowPrefixStep_comp_projection (Q : ChainComplex D ℕ) (N : ℕ) :
     rowPrefixStep Q N ≫ rowPrefixProjection Q N = 0 := by
@@ -201,14 +205,17 @@ lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
   rw [rowPrefixNativeIso_hom_f, hp, rowPrefixProjection_f_of_eq Q N (N + 1) rfl,
     rowLayerSingleIso_hom_f]
   dsimp only [rowPrefixNativeTermIso]
-  rw [dif_pos (Nat.le_refl (N + 1))]
+  rw [dite_eq_left (Nat.le_refl (N + 1))]
   change (eqToHom (rowPrefixX_of_le Q (N + 1) (N + 1) (Nat.le_refl (N + 1))) ≫
       e.inv) ≫ (e.hom ≫
         (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ)
-          (N + 1) (Q.X (N + 1))).inv) = _
+          (N + 1) (Q.X (N + 1))).inv) =
+    (eqToHom (rowPrefixX_of_eq Q (N + 1) (N + 1) rfl) ≫
+      eqToHom (rowLayerX_of_eq Q (N + 1) (N + 1) rfl).symm) ≫
+        𝟙 (rowLayerX Q (N + 1) (N + 1))
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id, eqToHom_trans]
   dsimp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
     CategoryTheory.eqToIso]
-  exact eqToHom_trans _ _
+  exact eqToHom_trans (C := D) _ _
 
 end ChainComplex

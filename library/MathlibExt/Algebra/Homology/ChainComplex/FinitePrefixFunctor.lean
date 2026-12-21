@@ -110,23 +110,6 @@ def rowPrefixFunctorι (N : ℕ) : rowPrefixFunctor D N ⟶ 𝟭 (ChainComplex D
   app Q := rowPrefixι Q N
   naturality f := rowPrefixFunctor_map_iota D N f
 
-/-- The original prefix step followed by the next inclusion is the original inclusion.
-
-\(s_N\iota_{N+1}=\iota_N\).
-
-Source: derived here. -/
-theorem rowPrefixStep_comp_iota (Q : ChainComplex D ℕ) (N : ℕ) :
-    rowPrefixStep Q N ≫ rowPrefixι Q (N + 1) = rowPrefixι Q N := by
-  apply HomologicalComplex.hom_ext
-  intro q
-  rw [HomologicalComplex.comp_f]
-  by_cases hq : q ≤ N
-  · have hq' : q ≤ N + 1 := Nat.le_trans hq (Nat.le_succ N)
-    rw [rowPrefixStep_f_of_le Q N q hq, rowPrefixι_f_of_le Q (N + 1) q hq',
-      rowPrefixι_f_of_le Q N q hq]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  · rw [rowPrefixStep_f_of_not_le Q N q hq, rowPrefixι_f_of_not_le Q N q hq, zero_comp]
-
 /-- The original prefix steps commute with arbitrary chain maps under the native prefix
 functor action.
 
@@ -140,8 +123,8 @@ theorem rowPrefixStep_naturality (N : ℕ) {Q R : ChainComplex D ℕ} (f : Q ⟶
     rw [← rowPrefixNativeIso_hom_iota R (N + 1)]
     infer_instance
   apply (cancel_mono (rowPrefixι R (N + 1))).mp
-  rw [Category.assoc, rowPrefixStep_comp_iota, rowPrefixFunctor_map_iota,
-    Category.assoc, rowPrefixFunctor_map_iota, ← Category.assoc, rowPrefixStep_comp_iota]
+  rw [Category.assoc, rowPrefixStep_comp_ι, rowPrefixFunctor_map_iota,
+    Category.assoc, rowPrefixFunctor_map_iota, ← Category.assoc, rowPrefixStep_comp_ι]
 
 /-- The original prefix steps form the natural transformation between adjacent finite
 prefix functors.
