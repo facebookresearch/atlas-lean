@@ -30,25 +30,26 @@ variable {I H : Type*} [Fintype I] [Fintype H] [DecidableEq I]
 
 /-- **Value of an all-success subset.** A subset contributes one exactly when every
 position in it is true and zero otherwise. Empty subsets therefore contribute one. The
-estimator averages these values with weights supplied by the user.
+estimator averages these values with weights supplied by the user. The source averages
+individual scores; the constituent statistics here are products on possibly overlapping
+coordinate sets.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
-68–69. The source averages individual scores. The constituent statistics here are products on
-possibly overlapping coordinate sets. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.1, Computational Problem 2.23 and Algorithm 2.24,
+p. 24; §3.5.4, Proposition 3.28 and proof, pp. 68–69)][vadhan2012pseudorandomness]. -/
 def hit (S : Finset I) (x : I → Bool) : ℝ := if ∀ i ∈ S,x i=true then 1 else 0
 
-/-- **Risk and equality criterion for estimating a success power.** Every subset has
-size $k$ and the nonnegative weights sum to one. The weighted mean estimates $p^k$ without
-bias. Its raw second moment is the weighted sum of $p$ raised to the size of each pair's
-union. Its variance is therefore at most that of one all-success subset. For $0<p<1$ it
-matches that single-subset variance precisely when all positive-weight indices name the
-same subset. Repeating one subset under multiple indices need not improve precision.
+/-- **Risk and equality criterion for estimating a success power.** Let $0<p<1$. Every subset
+has size $k$ and the nonnegative weights sum to one. The weighted mean estimates $p^k$ without
+bias. Its raw second moment is the weighted sum of $p$ raised to the size of each pair's union,
+and it is at most $p^k$, the second moment of one all-success subset; subtracting the same
+$p^{2k}$ from both second moments shows that its variance is at most that of one all-success
+subset. The two are equal precisely when all positive-weight indices name the same subset.
+Repeating one subset under multiple indices need not improve precision. Vadhan uses vanishing
+cross terms for sample averages; the shared-sample overlap formula and the equality criterion
+are derived here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
-68–69. Vadhan exploits vanishing cross terms for sample averages. These cross terms generally do
-not vanish and their exact values are determined by the overlap pattern. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.1, Computational Problem 2.23 and Algorithm 2.24,
+p. 24; §3.5.4, Proposition 3.28 and proof, pp. 68–69)][vadhan2012pseudorandomness]. -/
 theorem risk (p : ℝ) (hp : 0 < p) (lt : p < 1) (S : H → Finset I) (k : ℕ)
     (size : ∀ h, (S h).card = k) (w : H → ℝ) (nn : ∀ h, 0 ≤ w h) (sw : ∑ h, w h = 1) :
     let Y := fun x ↦ ∑ h,w h*hit (S h) x
