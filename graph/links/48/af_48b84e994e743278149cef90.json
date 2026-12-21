@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/atlas-forcing-dimension.md"}], "id": "af_48b84e994e743278149cef90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.OscillatorResponse.atlasForcing_dimension"}}]}

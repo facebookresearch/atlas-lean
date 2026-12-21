@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/final-register.md"}], "id": "af_f321da0251fef0ebb1115655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.UnreflectedSerialCRC.finalRegister"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/counted-bottom-up-construction-of-a-binary-heap/mk-heap-time-le.md"}], "id": "af_065f47d227f3df0678e2ab7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.mkHeap_time_le"}}]}

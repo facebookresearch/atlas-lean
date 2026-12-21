@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/fracture-fatigue-damage-and-failure-margins/palmgren-miner-damage-sum/miner-damage-mono.md"}], "id": "af_ade392971a684ebce8e12771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.minerDamage_mono"}}]}

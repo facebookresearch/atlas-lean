@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/cross-monotonic-cost-sharing/order-prefix-succ.md"}], "id": "af_8780a022600135eb72799fe1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.orderPrefix_succ"}}]}

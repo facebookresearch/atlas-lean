@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/bdd-above-log-lik-image.md"}], "id": "af_190e7a215d3f5ac23d0d0cad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.bddAbove_logLik_image"}}]}

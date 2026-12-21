@@ -2,7 +2,7 @@
 
 For a number $n$ of intervals, the reporting law is the Markov kernel from intensity vectors
 $\lambda \in [0, \infty)^n$ to count vectors $k \in \mathbb{N}^n$ that sends $\lambda$ to the
-product of [Poisson laws](../../../../Probability/distributions/discrete/poisson-distribution/README.md)
+product of [Poisson laws](../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/poisson-distribution/README.md)
 
 $$\bigotimes_{j=0}^{n-1} \operatorname{Po}(\lambda_j):$$
 

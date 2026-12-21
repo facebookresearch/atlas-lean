@@ -16,7 +16,7 @@ The proof has two independent parts: [FEASIBLE BASIS EXTENSION belongs to NP](fe
 - [FEASIBLE BASIS EXTENSION belongs to NP](feasible-basis-extension-mem-np.md)
 - [SAT reduces to FEASIBLE BASIS EXTENSION](sat-dec-poly-many-one-red-feasible-basis.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

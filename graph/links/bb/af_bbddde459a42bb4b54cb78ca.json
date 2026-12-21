@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-encoding-laws/to-bits-be-add.md"}], "id": "af_bbddde459a42bb4b54cb78ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.toBitsBE_add"}}]}

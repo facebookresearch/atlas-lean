@@ -1,0 +1,28 @@
+# Influence, sensitivity and noise stability
+
+Influence and stable influence of coordinates, the Kahn–Kalai–Linial inequality and junta approximation, sensitivity of CNF formulas, noise stability and its maximizers, agreement of noisy copies and covariance under restrictions.
+
+- [Junta approximation of monotone Boolean functions](junta-approximation-of-monotone-boolean-function/README.md)
+- [Kahn–Kalai–Linial inequality](kahn-kalai-linial-inequality/README.md)
+- [Every relevant bit of a small sign junta has detectable stable influence](active-junta-noisy-influence.md)
+- [Average and difference of the two answers at one coordinate](coordinate-query-split.md)
+- [Covariance lower bounds for coordinate indicators](cov-lower-bound/README.md)
+- [Covariance after two independent restrictions of a query](cross-restriction-covariance.md)
+- [A signed product expectation equals a pairing of crossed coordinate derivatives](crossed-coordinate-derivatives.md)
+- [Typical stable influence of a uniformly random Boolean function](mean-stable-influence.md)
+- [Derivative of the Boolean noise test](noise-test-derivative.md)
+- [Agreement of two label maps on positively correlated bit strings](noisy-label-agreement.md)
+- [Few coordinates have large stable influence on a product alphabet](product-notable-inputs.md)
+- [Gradient energy and influence of a query score](query-gradient-energy.md)
+- [Independent noise from random variable identifications](random-identification-noise.md)
+- [Sensitivity of random monotone DNFs at a fixed input](random-monotone-dnf-sensitivity.md)
+- [Influence under random restrictions](random-restriction-influence.md)
+- [Revealed variance per observed symbol is nondecreasing for symmetric product scores](revealed-variance-per-symbol.md)
+- [Influence in complete read-once selector trees](selector-tree-pivotality/README.md)
+- [A coordinate's stable influence is bounded by a power of its flip probability](stable-influence-power.md)
+- [Some small subquery shifts the mean if its local component is large](subquery-mean-booster.md)
+- [Three positive inputs maximize influence exactly by avoiding internal edges](three-accepting-input-boundary.md)
+- [Optimal no-message agreement for three noisy receivers](three-receiver-agreement.md)
+- [Influence bound from monotonicity and symmetry](transitive-monotone-influence.md)
+- [Maximizers of noise stability among balanced Boolean functions](unbiased-stability-equality.md)
+- [A width bound on the total influence of CNF](width-cnf-sensitivity.md)

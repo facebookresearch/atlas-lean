@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/brownian-self-integral/self-left-sum.md"}], "id": "af_30c4e8c6188e20b35cad6a99", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.selfLeftSum"}}]}

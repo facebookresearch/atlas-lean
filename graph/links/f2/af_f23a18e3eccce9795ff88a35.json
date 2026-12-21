@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/elgamal-variants-and-properties/one-way-and-unpredictable-pke.md"}], "id": "af_f23a18e3eccce9795ff88a35", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.oneWayAndUnpredictability"}}]}

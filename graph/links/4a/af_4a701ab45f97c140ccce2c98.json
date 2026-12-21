@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/native-large-module-lifts/coefficient-lift.md"}], "id": "af_4a701ab45f97c140ccce2c98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NativeLargeModuleLifts.coefficientLift"}}]}

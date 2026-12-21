@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/sylvester-and-lyapunov-matrix-equations/dot-product-transpose-mul-add-mul-mul-ve.md"}], "id": "af_3725d831f97479aee89272ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.dotProduct_transpose_mul_add_mul_mulVec"}}]}

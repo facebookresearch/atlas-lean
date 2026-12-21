@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-covering-and-domination/oriented-radius/oriented-radius-mem-np.md"}], "id": "af_5478490d9b264534cebfc47f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.OrientedRadius.orientedRadius_mem_NP"}}]}
