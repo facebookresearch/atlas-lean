@@ -30,14 +30,11 @@ def factor (control : Bool) : ℂ → List Bool → ℂ
   | _,[] => 1
   | z,b::bs => (if control && b then z else 1)*factor control (z*z) bs
 
-private def value : List Bool → Nat
-  | [] => 0
-  | b::bs => b.toNat+2*value bs
 private theorem phase (ctl : Bool) (z : ℂ) (s : List Bool) :
-    factor ctl z s = if ctl then z^value s else 1 := by
+    factor ctl z s = if ctl then z^(s.foldr (fun u n => u.toNat+2*n) 0) else 1 := by
   induction s generalizing z with
-  | nil => cases ctl <;> simp [factor,value]
-  | cons b s ih => cases ctl <;> cases b <;> simp [factor,value,ih,pow_add,pow_mul,pow_two]
+  | nil => cases ctl <;> simp [factor]
+  | cons b s ih => cases ctl <;> cases b <;> simp [factor,ih,pow_add,pow_mul,pow_two]
 
 /-- **One normalized butterfly on the two parity branches.**
 For arbitrary complex amplitudes on the two low-bit branches, apply the conditional phase
@@ -68,10 +65,8 @@ theorem butterfly (z : ℂ) (s : List Bool) (a b : ℂ) (high : Bool) (m : Nat) 
     factor false z s = 1 ∧ factor true z s = z^x ∧
     stage z s a b high = (a + if high then -(z^x*b) else z^x*b)/(Real.sqrt 2 : ℂ) ∧
     2*((List.range m).sum) = m*(m-1) := by
-  intro x; have v (w : List Bool) : w.foldr (fun u n => u.toNat+2*n) 0 = value w := by
-    induction w with | nil => rfl | cons b w ih => simp [value,ih]
-  have eq : x = value s := v s
-  refine ⟨by simp [phase],by simp [eq,phase],by simp [eq,stage,phase],?_⟩
+  dsimp only
+  refine ⟨by simp [phase],by simp [phase],by simp [stage,phase],?_⟩
   induction m with
   | zero => rfl
   | succ m ih =>
