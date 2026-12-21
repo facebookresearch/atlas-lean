@@ -38,9 +38,9 @@ def reports (s t : Finset I) : Finset (Finset I × Finset I) := {(s,t),(t,s),(s�
 /-- **Exceptional report multiplicities among balanced binary words.** For a
 nonempty finite half of size $n$, all four reports are distinct except in two disjoint
 cases: equal halves or opposite halves, each giving two reports. A balanced word has
-exactly $n$ ones across its two halves. There are $2^n$ balanced words with opposite
-halves; equal halves contribute $\binom{n}{n/2}$ if $n$ is even and zero if it is odd.
-The counts are of original words, not of orbits of words.
+exactly $n$ ones across its two halves. The number of balanced words with exactly two reports
+is $2^n+\binom{n}{n/2}$ if $n$ is even and $2^n$ if $n$ is odd. The count is of original words,
+not of orbits of words.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.2, pp. 132–133. The source introduces fixed-length words. The report
