@@ -658,9 +658,6 @@ def loadChecked (items : List Item) :
 theorem loadChecked_ret (items : List Item) :
     (loadChecked items).ret.1 = (loadItems #[] #[] items).ret := rfl
 
-theorem loadChecked_time (items : List Item) :
-    (loadChecked items).time = 5 * items.length := loadItems_time #[] #[] items
-
 theorem sumArr_ret (ps : Array Nat) :
     ∀ k, (sumArr ps k).ret = profitTotal (fun i => ps[i]?.getD 0) k
   | 0 => rfl
