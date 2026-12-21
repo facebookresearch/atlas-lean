@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/curvature-of-the-central-path-in-linear-programm/positive-feasible.md"}], "id": "af_9840ad7812b7e836e97ad4f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.LPBarrier.positiveFeasible"}}]}

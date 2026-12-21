@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/ideal-white-dwarf-mass-scaling/enclosed-mass-lt-surface.md"}], "id": "af_11cec00a257b9151c15537b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.IsRegularProfile.enclosedMass_lt_surface"}}]}

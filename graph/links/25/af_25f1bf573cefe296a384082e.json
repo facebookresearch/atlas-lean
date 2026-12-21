@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/vertex-reliability/fair-probability.md"}], "id": "af_25f1bf573cefe296a384082e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexityTheory.VertexReliability.fair_probability"}}]}

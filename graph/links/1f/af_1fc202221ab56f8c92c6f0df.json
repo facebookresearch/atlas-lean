@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/integral-rational-rates.md"}], "id": "af_1fc202221ab56f8c92c6f0df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.integral_rationalRates"}}]}

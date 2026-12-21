@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-prefix-classes/prefix-vocabulary-code-injective-2.md"}], "id": "af_d95ba1eb58470b80767d4f7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.PrenexFormula.prefixVocabularyCode_injective"}}]}

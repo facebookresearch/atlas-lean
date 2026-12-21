@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/decreasing-finish.md"}], "id": "af_c1f4e6dac5cc0890541b6a7b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.decreasingFinish"}}]}

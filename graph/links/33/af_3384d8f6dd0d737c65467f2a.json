@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/standard-brownian-law/variance-increment.md"}], "id": "af_3384d8f6dd0d737c65467f2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.IsStandardBrownianMotion.variance_increment"}}]}

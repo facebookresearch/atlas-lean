@@ -22,5 +22,5 @@ Languages of finite-state nondeterministic Büchi automata (ω-regular languages
 
 ## Related topics
 
-- [Model checking for linear temporal logic](../../../Logic/temporal-logic/model-checking-for-linear-temporal-logic/README.md): model checking intersects the automaton of a system with the automaton of the negated specification and tests the product for emptiness.
+- [Model checking for linear temporal logic](../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/README.md): model checking intersects the automaton of a system with the automaton of the negated specification and tests the product for emptiness.
 - [Büchi automata for infinitely often and eventually always](../b-chi-automata-for-infinitely-often-and-eventual/README.md): a concrete pair of complementary ω-regular languages; over a two-letter alphabet, "eventually always $0$" is recognized by no deterministic Büchi automaton, so nondeterminism is needed.

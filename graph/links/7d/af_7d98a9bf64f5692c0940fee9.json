@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-point-functors/level-points.md"}], "id": "af_7d98a9bf64f5692c0940fee9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisiblePointFunctors.levelPoints"}}]}

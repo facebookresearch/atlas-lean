@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/pso-uptake-eq-mm-rate.md"}], "id": "af_1c799cdc89424363b1ae84f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoSecondOrderSorption.psoUptake_eq_mmRate"}}]}

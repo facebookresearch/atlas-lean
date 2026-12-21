@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-double-complexes/iter-cech/aug-tot.md"}], "id": "af_b7621e082ac001df6b57b47d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.OModulePresheaf.IterCech.augTot"}}]}

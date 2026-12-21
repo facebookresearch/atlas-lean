@@ -16,3 +16,5 @@ Combinatorics of infinite and uncountable sets: clubs and stationary sets, parti
 - [Square principle](square-principle/README.md)
 - [Ramsey ultrafilter](is-ramsey-ultrafilter.md)
 - [Δ-system](is-delta-system.md)
+- [Monochromatic sub-boxes of ℵ₁³ colourings (Erdős Problem 1128, disproved)](erdos-problem1128/README.md)
+- [Ordinal partition relations for powers of ω (Erdős Problem 590)](erdos-problem590/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift-on-l2-z/bilateral-reindex-seq.md"}], "id": "af_09ad6a1f77a2ab95f99b61c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.bilateralReindexSeq"}}]}

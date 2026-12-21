@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/zero-at-infty/non-unital-star-alg-hom-postcomp-comp.md"}], "id": "af_4e2f9d74fae318817e664ddb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZeroAtInftyContinuousMap.nonUnitalStarAlgHom_postcomp_comp"}}]}

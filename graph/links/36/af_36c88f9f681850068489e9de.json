@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/evaluation-and-reindexing-of-functor-valued-simp/curry-obj.md"}], "id": "af_36c88f9f681850068489e9de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.curryObj"}}]}

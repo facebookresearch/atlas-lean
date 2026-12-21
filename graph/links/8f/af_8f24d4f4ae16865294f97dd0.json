@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/observable-temporary-storage-transitions/merge-getmem-guard-rejected.md"}], "id": "af_8f24d4f4ae16865294f97dd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeGetmem_guardRejected"}}]}

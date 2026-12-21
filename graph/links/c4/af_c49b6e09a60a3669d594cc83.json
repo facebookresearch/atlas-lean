@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dual-certificates-for-ac-optimal-power-flow/dual-slack.md"}], "id": "af_c49b6e09a60a3669d594cc83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACVoltageCertificate.dualSlack"}}]}

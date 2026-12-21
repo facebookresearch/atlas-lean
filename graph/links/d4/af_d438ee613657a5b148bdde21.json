@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/ben-arous-guionnet-large-deviations/spectral-empirical-measure.md"}], "id": "af_d438ee613657a5b148bdde21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BenArousGuionnetWanted.spectralEmpiricalMeasure"}}]}

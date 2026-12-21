@@ -1,6 +1,6 @@
 # Vertices of standard-form polyhedra have small denominators
 
-Let $A$, $b$ be integer data with measure $L$ as in [the encoding size page](encoding-size-of-a-linear-program.md), and let $x$ be a vertex of the polyhedron $\{x \in \mathbb{R}^n : A x = b,\ x \ge 0\}$. Then
+Let $A$, $b$, $c$ be integer data with measure $L$ as in [the encoding size page](encoding-size-of-a-linear-program.md), and let $x$ be a vertex of the polyhedron $\{x \in \mathbb{R}^n : A x = b,\ x \ge 0\}$. Then
 
 $$x = \Bigl(\frac{p_1}{q}, \frac{p_2}{q}, \dots, \frac{p_n}{q}\Bigr)$$
 

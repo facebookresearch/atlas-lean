@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/sampled-coordinate-pruning/prob-agree.md"}], "id": "af_d4ea3d0fab5235e76de07221", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SampledPruning.prob_agree"}}]}

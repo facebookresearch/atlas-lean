@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/coordinate-derivative.md"}], "id": "af_bb48a950d6e870e7f5abd412", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.LiouvilleHamiltonianFlow.coordinateDerivative"}}]}

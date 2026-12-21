@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/mem-erase.md"}], "id": "af_7b909762a435cd8728d7cc8e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.mem_erase"}}]}

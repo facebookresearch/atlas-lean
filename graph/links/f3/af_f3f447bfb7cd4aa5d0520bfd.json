@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/split-quadratic-fibers/split-quadratic-counts.md"}], "id": "af_f3f447bfb7cd4aa5d0520bfd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FiniteField.split_quadratic_counts"}}]}

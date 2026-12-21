@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/extinction-prob-nonneg.md"}], "id": "af_b0cc1ed61e1e44ea85c2e4e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.extinctionProb_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/cooccurrence-affinity/urn-prob-nonneg.md"}], "id": "af_d5db6375fc84c53ff1a53e0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.CooccurrenceAffinity.urnProb_nonneg"}}]}

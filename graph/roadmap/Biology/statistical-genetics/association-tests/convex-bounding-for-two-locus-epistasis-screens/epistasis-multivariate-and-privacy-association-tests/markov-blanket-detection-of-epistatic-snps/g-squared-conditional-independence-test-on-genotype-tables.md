@@ -17,7 +17,7 @@ where $\mathrm{Cat}(X)$ is the number of categories of $X$; with $\mathbf{C} = \
 ## Depends on
 
 - [Uniqueness of the Markov blanket of disease status](uniqueness-of-the-markov-blanket-of-disease-status.md)
-- [Multinomial distribution](../../../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+- [Multinomial distribution](../../../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 ## Proof depends on
 

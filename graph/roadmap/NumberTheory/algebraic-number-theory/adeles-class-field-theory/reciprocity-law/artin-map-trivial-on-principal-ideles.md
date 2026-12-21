@@ -25,7 +25,7 @@ $\phi_{L/K}(a) = 1$.
 ## Proof depends on
 
 - [The local invariants of a global class in H² sum to zero](sum-of-local-invariants.md)
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local cup-product formula at every place, the real ones included (its item 3)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local cup-product formula at every place, the real ones included (its item 3)
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for the compatibility of cup products with restriction to the decomposition groups (its item 3)
 
 ## Sources

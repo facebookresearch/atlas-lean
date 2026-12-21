@@ -16,7 +16,7 @@ Cauchy-Schwarz with weights $q(x)$ gives $(\sum_x |p(x)-q(x)|)^2 \le \chi^2(p\|q
 
 - [Pearson chi-square divergence](chi-square-divergence.md)
 - [Kullback–Leibler divergence of finite probability laws](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-to-measure.md)
-- [Hellinger distance](../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance](../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Proof depends on
 

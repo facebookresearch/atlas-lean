@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/expectations-augmented-phillips-curve/is-phillips-curve.md"}], "id": "af_aeee2f17bb97c45450b50740", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PhillipsCurve.IsPhillipsCurve"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/coded-step.md"}], "id": "af_4fe2681452fac8513d30bfea", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.codedStep"}}]}

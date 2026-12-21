@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/le-poisson-extension-of-le-on-sphere.md"}], "id": "af_d5571f9dce14fb7091899570", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.le_poissonExtension_of_le_on_sphere"}}]}

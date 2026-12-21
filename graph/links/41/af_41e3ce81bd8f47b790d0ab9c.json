@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/stability-of-evolutionarily-stable-states/tendsto-nhds.md"}], "id": "af_41e3ce81bd8f47b790d0ab9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Replicator.IsESS.tendsto_nhds"}}]}

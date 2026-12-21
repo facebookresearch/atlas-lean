@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/shannon-perfect-secrecy/variable-length-otp.md"}], "id": "af_72c0c38ca5e3b737532af2d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.PerfectSecrecy.variableLengthOTP"}}]}

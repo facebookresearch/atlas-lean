@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/generalized-markov-tree-computations/is-gen-markov-triple-iff.md"}], "id": "af_3a89a5431fa5a339ad406fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isGenMarkovTriple_iff"}}]}

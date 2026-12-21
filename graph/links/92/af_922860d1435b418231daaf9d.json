@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/coppersmith-winograd-tensor-coefficients.md"}], "id": "af_922860d1435b418231daaf9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.coppersmithWinogradTensor_coefficients"}}]}
