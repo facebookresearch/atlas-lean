@@ -22,6 +22,7 @@ namespace ContinuousMap.DiscreteTarget
 
 variable {X D : Type*} [TopologicalSpace X] [TopologicalSpace D]
 
+/-- **`K` meets every nonempty clopen subset of `X`.** -/
 abbrev Hits (K : Set X) := ∀ U : Set X, IsClopen U → U.Nonempty → (K ∩ U).Nonempty
 
 lemma clopen_agree [DiscreteTopology D] (f g : C(X, D)) : IsClopen {x | f x = g x} :=
