@@ -23,9 +23,7 @@ it keeps later opportunities. An unused right is worth $z$ at the horizon. In
 ordinary play only the current outcome is known. In the advance-information
 benchmark every eligible date is known when deciding where to spend the right.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, specifies independent
-random choices. The exercise right and the two information conventions are defined here. -/
+Source: The exercise right and the two information conventions are defined here. -/
 def extra (advance : Bool) : List (ℝ × ℝ) → ℝ → ℝ
   | [], z => z
   | (p, g)::L, z => (1 - p) * extra advance L z + p * (if advance then extra advance L (max g z)
@@ -41,9 +39,7 @@ nevertheless the same adjacent transposition can cease to matter in front of a
 sufficiently valuable later opportunity. All comparisons concern the value in
 excess of the schedule without a retry right.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies the independent
-choice convention. The scheduling result is derived here. -/
+Source: The scheduling result is derived here. -/
 theorem order (L M : List (ℝ × ℝ)) (same : L.Perm M)
     (valid : ∀ e ∈ L, 0 ≤ e.1 ∧ e.1 ≤ 1 ∧ 0 ≤ e.2)
     (sorted : M.Pairwise fun a b => b.2 ≤ a.2) (z : ℝ) :
