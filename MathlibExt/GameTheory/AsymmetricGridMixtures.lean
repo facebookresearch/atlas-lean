@@ -65,16 +65,14 @@ theorem bracket {J : Type*} [Fintype J] [Nonempty J] (a s : J → ℝ) (G : Set 
       · linarith [best x hx, col a s p j, mul_le_mul_of_nonneg_left right pos]
       · linarith [col a s x j, mul_le_mul_of_nonpos_left h neg]
 
-/-- **Sharp loss from asymmetric column slopes.** If column slopes lie in $[-d,u]$ with
+/-- **Loss from asymmetric column slopes.** If column slopes lie in $[-d,u]$ with
 $u,d>0$, the loss from replacing a mixture $p∈[L,R]$ by the better endpoint is at most
-$\min(u(p-L),d(R-p))$. The uniform cell bound is $ud(R-L)/(u+d)$. In an interior cell,
-two affine payoff columns can attain this bound; the maximizing mixture is then at fraction
-$d/(u+d)$ of the way from $L$ to $R$. These are interpolation statements for the envelope;
-for a probability grid take $0≤L≤R≤1$.
+$\min(u(p-L),d(R-p))$. The uniform cell bound is $ud(R-L)/(u+d)$. These are interpolation
+statements for the envelope; for a probability grid take $0≤L≤R≤1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 2.2.1 and Theorem 2.3.1, p. 37,
-concern mixed security in matrix games. The asymmetric cell bound and sharpness are proved here. -/
+concern mixed security in matrix games. The asymmetric cell bound is proved here. -/
 theorem cell {J : Type*} [Fintype J] [Nonempty J] (a s : J → ℝ) (L p R u d : ℝ)
     (hp : p ∈ Set.Icc L R) (hu : 0 < u) (hd : 0 < d) (slopes : ∀ j, s j ∈ Set.Icc (-d) u) :
     let E := security a s p - max (security a s L) (security a s R)
