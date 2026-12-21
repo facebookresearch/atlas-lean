@@ -35,8 +35,9 @@ the first bit. This is exactly the number of potential joins in a productive par
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 Exercise 3(c), p. 10,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This statistic
-refines the universality exercise by distinguishing its factorizations. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This counts the
+positions where a join is possible; `profile` groups factorizations by how many joins they
+actually use. -/
 def sites : List Bool → Nat
   | [] => 0 | false::true::w => sites w+1 | _::w => sites w
 
