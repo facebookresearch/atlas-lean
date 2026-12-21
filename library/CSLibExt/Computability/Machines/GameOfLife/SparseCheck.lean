@@ -14,8 +14,11 @@ public import CSLibExt.Computability.Machines.GameOfLife.Locality
 /-!
 # Kernel-checked sparse symbolic transitions on the infinite plane
 
-A finite tree stores the potentially live expressions. Lookup returns false at every
-unlisted site. Checking the Moore influence sites and the target's listed sites suffices
+An unrestricted finite tree stores symbolic expressions; it need not be sorted or balanced.
+Lookup follows equality and lexicographic branch tests and returns the literal false
+expression at an empty tree. Unlisted sites always have that result; a listed site may also
+be missed in a tree with incorrect search order. Checking the Moore influence sites and the
+target's listed sites suffices
 to establish a whole-plane step, including the unbounded region outside the data.
 
 ## References
@@ -28,8 +31,8 @@ to establish a whole-plane step, including the unbounded region outside the data
 
 namespace Cslib.Computability.GameOfLife.Symbolic
 
-/-- A finite symbolic lookup tree. Balancing affects computation cost, but is not needed
-for the theorem that lookup is false away from the listed sites. -/
+/-- An unrestricted finite tree: either empty, or a node with a position, expression and
+two child trees. No sorting, uniqueness or balancing condition is imposed. -/
 inductive Sparse where
   | empty
   | node (position : Point) (value : Expr) (left right : Sparse)
@@ -38,10 +41,13 @@ inductive Sparse where
 /-- Lexicographic order used to select a branch in a sparse lookup tree. -/
 def pointLt (p q : Point) : Prop := p 0 < q 0 ∨ p 0 = q 0 ∧ p 1 < q 1
 
-instance (p q : Point) : Decidable (pointLt p q) := inferInstanceAs
+instance decidablePointLt (p q : Point) : Decidable (pointLt p q) := inferInstanceAs
   (Decidable (p 0 < q 0 ∨ p 0 = q 0 ∧ p 1 < q 1))
 
-/-- Interpret a sparse tree as a symbolic field, with dead cells outside its data. -/
+/-- Search the tree at a query: an empty tree returns `.const false`; at a node, equality
+with its position returns its expression, a lexicographically smaller query searches left,
+and every other query searches right. Without search-order invariants a listed site can be
+missed; being listed alone does not determine the lookup result. -/
 def Sparse.lookup : Sparse → Field
   | .empty, _ => .const false
   | .node q value left right, p =>
@@ -75,12 +81,14 @@ theorem Sparse.state_rename (s : Sparse) (f : Variable → Variable) (env : Envi
   change ((s.rename f).lookup p).eval env = true ↔ (s.lookup p).eval (env ∘ f) = true
   rw [s.lookup_rename, Expr.eval_rename]
 
-/-- All positions mentioned by a sparse tree, whether or not its search order is correct. -/
+/-- List all node positions in root-left-right traversal order, retaining repetitions,
+whether or not the search order is correct. -/
 def Sparse.points : Sparse → List Point
   | .empty => []
   | .node p _ left right => p :: (left.points ++ right.points)
 
-/-- An unlisted cell is dead under every stream assignment. -/
+/-- At any unlisted position, lookup equals the literal expression `.const false`,
+independently of evaluation or stream assignment. -/
 theorem Sparse.lookup_of_not_mem (s : Sparse) {p : Point} (h : p ∉ s.points) :
     s.lookup p = .const false := by
   induction s with
@@ -97,7 +105,8 @@ theorem Sparse.lookup_of_not_mem (s : Sparse) {p : Point} (h : p ∉ s.points) :
     · exact ihl hl
     · exact ihr hr
 
-/-- Every cell whose local rule may read a listed source expression. -/
+/-- For each position `p` in root-left-right order, list the nine `p - mooreOffsets i`
+positions in increasing index order. Concatenate these lists and retain all repetitions. -/
 def Sparse.influencePoints (s : Sparse) : List Point :=
   s.points.flatMap fun p => List.ofFn fun i : Fin 9 => p - mooreOffsets i
 
@@ -134,18 +143,22 @@ theorem Sparse.influence_state_subset (s : Sparse) (env : Environment) :
     rw [hi] at hp
     contradiction
 
-/-- A finite check of the geometric predicate at every possible influence site. -/
+/-- Test the decidable predicate `area` at every entry of `influencePoints`, including
+repetitions; the empty list passes. This tests the list, not just the actual influence area. -/
 def Sparse.checkInfluence (s : Sparse) (area : Point → Prop) [DecidablePred area] : Bool :=
   s.influencePoints.all fun p => decide (area p)
 
-/-- Finite geometric checks prove the GOL-IO influence bound for arbitrary streams. -/
+/-- If the predicate passes at every influence-list entry, it holds throughout the actual
+influence area for every Boolean assignment. The converse is not asserted: a constant-false
+node has nine list entries but empty actual influence. -/
 theorem Sparse.influence_subset_of_checkInfluence {s : Sparse} {area : Point → Prop}
     [DecidablePred area] (h : s.checkInfluence area = true) (env : Environment) :
     influence (s.lookup.state env) ⊆ {p | area p} := by
   intro p hp
   exact of_decide_eq_true (List.all_eq_true.mp h p (s.influence_state_subset env hp))
 
-/-- Finite sites checked for a proposed ordinary Game of Life transition. -/
+/-- Append the target's root-left-right position list to the source's influence list
+(nine `p - mooreOffsets i` entries per source position, in offset order), retaining repeats. -/
 def Sparse.checkPoints (source target : Sparse) : List Point :=
   source.influencePoints ++ target.points
 
@@ -154,8 +167,8 @@ def Sparse.checkStep (source target : Sparse) : Bool :=
   (source.checkPoints target).all fun p =>
     checkCell (fun i => source.lookup (p + mooreOffsets i)) (target.lookup p)
 
-/-- A proof for every site in a finite check list. Individual local certificates can be
-shared between repeated sites and repeated neighbourhood shapes. -/
+/-- Conjoin successful local `checkCell` checks for every list entry, including repetitions;
+the empty list is `True`. Certificates can be shared between repeated sites and shapes. -/
 def Sparse.CheckedList (source target : Sparse) : List Point → Prop
   | [] => True
   | p :: ps => checkCell (fun i => source.lookup (p + mooreOffsets i)) (target.lookup p) = true ∧

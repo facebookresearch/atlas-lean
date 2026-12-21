@@ -13,9 +13,11 @@ public import CSLibExt.Computability.Machines.GameOfLife.Basic
 /-!
 # Boolean expressions for symbolic Life circuit execution
 
-Variables name one of the two input streams and its age in 60-generation ticks.
-Renaming ages commutes with evaluation for every stream assignment. Expression support
-lets local checks enumerate only the variables that occur in a cell's neighbourhood.
+Variables name one of two input streams and a natural-number age. Environments assign
+Boolean values to every stream-age pair. Expressions use constants, variables, negation,
+conjunction and disjunction. Support records syntactic variable occurrences, allowing local
+checks to enumerate a finite set of assignments. Incrementing every age before evaluation
+equals evaluating with the assignment shifted by one; no physical period is proved here.
 
 ## References
 
@@ -27,13 +29,14 @@ lets local checks enumerate only the variables that occur in a cell's neighbourh
 
 namespace Cslib.Computability.GameOfLife.Symbolic
 
-/-- An input stream identifier and its age. -/
+/-- One of two input stream identifiers paired with a natural-number age. -/
 abbrev Variable := Fin 2 × ℕ
 
-/-- An arbitrary assignment to all input stream ages. -/
+/-- An arbitrary Boolean assignment to every pair of a stream identifier and an age. -/
 abbrev Environment := Variable → Bool
 
-/-- Boolean expressions used in the original symbolic simulation. -/
+/-- Boolean expressions built from constants, stream-age variables, negation, conjunction
+and disjunction. -/
 inductive Expr where
   | const (value : Bool)
   | var (name : Variable)
@@ -50,7 +53,9 @@ def Expr.eval (env : Environment) : Expr → Bool
   | .conj x y => x.eval env && y.eval env
   | .disj x y => x.eval env || y.eval env
 
-/-- The finite support of an expression, regardless of the length of its input streams. -/
+/-- The finite set of syntactically occurring variables. Constants contribute nothing,
+a variable contributes itself, negation keeps support, and each binary operator takes the
+union. This is not essential-variable support: `x ∧ ¬x` still contains `x`. -/
 def Expr.support : Expr → Finset Variable
   | .const _ => ∅
   | .var v => {v}
@@ -84,7 +89,8 @@ theorem Expr.eval_rename (e : Expr) (f : Variable → Variable) (env : Environme
     (e.rename f).eval env = e.eval (env ∘ f) := by
   induction e <;> simp_all only [rename, eval, Function.comp_apply]
 
-/-- Advance every stream by `k` ticks. -/
+/-- Shift the assignment by `k` ages: the value at `(stream, n)` becomes its value at
+`(stream, n + k)`. -/
 def age (k : ℕ) (env : Environment) : Environment := fun v => env (v.1, v.2 + k)
 
 /-- Advancing a stream twice adds the two ages. -/
@@ -92,10 +98,12 @@ theorem age_add (k l : ℕ) (env : Environment) : age k (age l env) = age (k + l
   funext v
   simp only [age, Nat.add_assoc]
 
-/-- Advance every variable age by one tick. -/
+/-- Rename every variable `(stream, n)` to `(stream, n + 1)`. -/
 def Expr.inc (e : Expr) : Expr := e.rename fun v => (v.1, v.2 + 1)
 
-/-- The end-of-period symbolic age invariant holds for every input stream assignment. -/
+/-- Incrementing every variable age before evaluation equals evaluating the original
+expression under the assignment shifted by one, for every Boolean assignment. This equality
+does not assert a physical simulation period. -/
 theorem Expr.eval_inc (e : Expr) (env : Environment) :
     e.inc.eval env = e.eval (age 1 env) := e.eval_rename _ env
 

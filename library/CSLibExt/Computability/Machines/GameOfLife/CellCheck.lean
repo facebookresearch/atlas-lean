@@ -32,8 +32,9 @@ namespace Cslib.Computability.GameOfLife.Symbolic
 def finiteEnvironment (vars : Finset Variable) (a : vars → Bool) : Environment := fun v =>
   if h : v ∈ vars then a ⟨v, h⟩ else false
 
-/-- A finite certificate that one candidate expression implements the B3/S23 local rule.
-The nine inputs are the central cell followed by its eight Moore neighbours. -/
+/-- A local B3/S23 certificate: `vars` contains the syntactic support of all nine inputs
+and of the output, and rule equality holds for every Boolean assignment on `vars`, extended
+by false outside it. The nine inputs follow `mooreOffsets`, with the central cell first. -/
 structure CellCertificate (vars : Finset Variable) (inputs : Fin 9 → Expr)
     (output : Expr) : Prop where
   input_support : ∀ i, (inputs i).support ⊆ vars
@@ -42,11 +43,13 @@ structure CellCertificate (vars : Finset Variable) (inputs : Fin 9 → Expr)
     output.eval (finiteEnvironment vars a) =
       localRule (fun i => (inputs i).eval (finiteEnvironment vars a))
 
-/-- All variables read by a candidate local transition. -/
+/-- The union of the syntactic supports of the nine input expressions and the output. -/
 def cellVariables (inputs : Fin 9 → Expr) (output : Expr) : Finset Variable :=
   output.support ∪ Finset.univ.biUnion (fun i => (inputs i).support)
 
-/-- A computable local check that enumerates every assignment to the finite support. -/
+/-- Test B3/S23 rule equality on every Boolean assignment to the union of all ten
+syntactic supports (nine inputs and the output), extending each assignment by false outside
+that union. -/
 def checkCell (inputs : Fin 9 → Expr) (output : Expr) : Bool :=
   decide (∀ a : cellVariables inputs output → Bool,
     output.eval (finiteEnvironment (cellVariables inputs output) a) =

@@ -35,13 +35,14 @@ namespace Cslib.Computability.GameOfLife
 
 open scoped Pointwise
 
-/-- A site of the unbounded integer plane, in the lattice convention of `CellularAutomaton`. -/
+-- A site of the unbounded integer plane, in the lattice convention of `CellularAutomaton`.
 abbrev Point := Fin 2 → ℤ
 
 /-- A Game of Life configuration, represented by its set of live sites. -/
 abbrev State := Set Point
 
-/-- The eight Moore offsets, excluding the central site. -/
+/-- The indexed Moore offsets from `{-1, 0, 1}²`, omitting the origin: increasing second
+coordinate, then increasing first coordinate within each row. -/
 def neighborOffsets : Fin 8 → Point :=
   ![![-1, -1], ![0, -1], ![1, -1], ![-1, 0], ![1, 0], ![-1, 1], ![0, 1], ![1, 1]]
 
@@ -49,7 +50,7 @@ def neighborOffsets : Fin 8 → Point :=
 theorem neighborOffsets_injective : Function.Injective neighborOffsets := by
   decide
 
-/-- The central site followed by its eight Moore neighbours. -/
+/-- The origin at index zero, followed by `neighborOffsets` in its specified row order. -/
 def mooreOffsets : Fin 9 → Point :=
   ![0, ![-1, -1], ![0, -1], ![1, -1], ![-1, 0], ![1, 0], ![-1, 1], ![0, 1], ![1, 1]]
 
@@ -111,7 +112,8 @@ theorem mem_step_congr {s t : State} {p : Point} (hself : p ∈ s ↔ p ∈ t)
     p ∈ step s ↔ p ∈ step t := by
   simp only [mem_step, liveNeighbors_congr hneighbors, hself]
 
-/-- Live neighbours in a Boolean Moore-neighbourhood vector. -/
+/-- Count the true entries at indices 1 through 8 of a Boolean Moore-neighbourhood vector;
+index zero is excluded. -/
 def localCount (v : Fin 9 → Bool) : ℕ :=
   (Finset.univ.filter fun i : Fin 8 => v i.succ = true).card
 

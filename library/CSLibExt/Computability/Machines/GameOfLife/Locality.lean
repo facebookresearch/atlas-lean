@@ -17,7 +17,8 @@ import Mathlib.Tactic.Tauto
 # Areas of influence and independent Game of Life components
 
 An influence area consists of the sites whose next values can read a live site. Disjoint
-influence areas let one evolve components separately and then take their union. The indexed
+influence areas let one evolve components separately for one step and then take their union.
+The indexed
 version allows infinitely many components, as required for tiling the integer plane.
 
 ## References
@@ -141,7 +142,8 @@ theorem mem_step_iUnion_of_not_mem_other_influence {ι : Type*} {s : ι → Stat
       · exact False.elim (h j he (Or.inr ⟨k, hj⟩))
     · exact fun hi => ⟨i, hi⟩
 
-/-- Arbitrarily many components with pairwise disjoint influence areas evolve independently.
+/-- Arbitrarily many components with pairwise disjoint influence areas evolve independently
+for one step.
 The index type need not be finite.
 
 Source: [Myreen and Carneiro, *Verified compilation into Conway's Game of Life*
