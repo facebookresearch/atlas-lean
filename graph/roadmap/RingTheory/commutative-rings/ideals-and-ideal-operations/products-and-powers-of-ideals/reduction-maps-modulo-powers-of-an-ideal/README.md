@@ -4,7 +4,7 @@ For a two-sided ideal $I$ of a unital associative ring $R$ and integers $m\geq n
 
 ## Idea
 
-Changing precision leaves the representative alone and identifies more representatives. The kernel measures this loss. For a commutative ring and positive lower level, the map between successive levels reflects units, but it need not produce a unit representative in the original ring.
+Changing precision leaves the representative alone and identifies more representatives. The kernel measures this loss. For a commutative ring and positive lower level, the map between successive levels reflects units, but it need not produce a unit representative in the original ring. For the transition map on residue classes, see [The transition map preserves representatives](../../../congruences-and-the-chinese-remainder-theorem/reduction-between-quotients-by-ideal-powers/the-transition-map-preserves-representatives.md).
 
 ## Statements
 
