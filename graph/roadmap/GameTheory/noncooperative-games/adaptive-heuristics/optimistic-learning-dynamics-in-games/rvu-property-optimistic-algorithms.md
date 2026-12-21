@@ -20,7 +20,7 @@ For the general bound, use comparison iterates $g^t$ that minimize the regulariz
 
 ## Proof depends on
 
-- [The entropy is 1-strongly convex on the closed simplex, in convex-combination form](../../../../Analysis/convex-analysis-and-variations/mirror-descent/strong-convex-on-entropy.md)
+- [The entropy is 1-strongly convex on the closed simplex, in convex-combination form](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/strong-convex-on-entropy.md)
 
 ## Sources
 

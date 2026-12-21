@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/active-row-idx.md"}], "id": "af_30d229ff3ecd5751b5737578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.activeRowIdx"}}]}

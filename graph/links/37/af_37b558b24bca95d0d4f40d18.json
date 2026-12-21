@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/boolean-cube-block-le-boolean-cube-block.md"}], "id": "af_37b558b24bca95d0d4f40d18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.booleanCubeBlock_le_booleanCubeBlock"}}]}

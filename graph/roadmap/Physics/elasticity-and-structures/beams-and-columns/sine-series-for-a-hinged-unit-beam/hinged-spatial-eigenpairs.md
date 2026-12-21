@@ -9,7 +9,7 @@ For each $n$ the corresponding eigenfunctions are the nonzero scalar multiples o
 ## Depends on
 
 - [Spatial eigenproblem of a hinged unit beam](hinged-spatial-eigenproblem.md)
-- [Sine basis functions on $(0, 1)$](../../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md): the same spatial shapes, without the $\sqrt2$ normalization.
+- [Sine basis functions on $(0, 1)$](../../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md): the same spatial shapes, without the $\sqrt2$ normalization.
 
 ## Proof depends on
 

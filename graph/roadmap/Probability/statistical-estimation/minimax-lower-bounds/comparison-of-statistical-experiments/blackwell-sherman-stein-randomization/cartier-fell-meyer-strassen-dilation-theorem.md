@@ -15,13 +15,14 @@ For $(1) \implies (2)$, follow Strassen's sublinear-functional proof. For any $g
 
 ## Depends on
 
-- [Markov dilation and concave-functional ordering on a compact convex set](dilation-and-concave-functional-ordering.md)
+- [Markov dilation and concave-functional ordering](../../../../correlation-inequalities/markov-dilation/dilation-notions.md)
 
 ## Proof depends on
 
-- [Markov dilation and concave-functional ordering on a compact convex set](dilation-and-concave-functional-ordering.md)
+- [Markov dilation and concave-functional ordering](../../../../correlation-inequalities/markov-dilation/dilation-notions.md)
+- [The convex order through concave functions, and its barycenters](../../../../correlation-inequalities/markov-dilation/convex-order-ge-iff-and-integral-eq.md)
 - [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
-- [Existence of regular conditional distributions (kernel form)](../../../../foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 
 ## Sources
 

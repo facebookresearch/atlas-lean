@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/minimum-ones-3-sat/min-ones-three-sat-np-complete.md"}], "id": "af_a0df5d7042e0e0c3fbe7711e", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MinOnesThreeSat.minOnesThreeSat_npComplete"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-total-augmentation-quasi-iso/resolution-zero-total-augmentation.md"}], "id": "af_8926dd23cb12449900f3500e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.resolutionZeroTotalAugmentation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/stage-tail-norm.md"}], "id": "af_0c97716d3c532881b4b50569", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.stageTailNorm"}}]}

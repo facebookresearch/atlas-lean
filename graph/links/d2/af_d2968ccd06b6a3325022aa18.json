@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/lookup-delete-of-ne.md"}], "id": "af_d2968ccd06b6a3325022aa18", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.lookup_delete_of_ne"}}]}

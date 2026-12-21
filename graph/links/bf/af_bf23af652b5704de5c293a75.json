@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/haar-measure/integration-against-invariant-measures/iterated-integral.md"}], "id": "af_bf23af652b5704de5c293a75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubistCocycle.iteratedIntegral"}}]}

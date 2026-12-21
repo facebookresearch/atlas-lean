@@ -17,7 +17,7 @@ Corollary 13 of the source (p. 24): as soon as $\mathcal{C} \ne \varnothing$, de
 
 - [The multiplicative Lambek calculus with subexponentials and the unit is undecidable when a subexponential allows contraction](undecidability-with-unit.md)
 - [Cut elimination for the multiplicative-additive Lambek calculus with subexponentials](cut-elimination.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

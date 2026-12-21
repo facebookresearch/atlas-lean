@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/betti-eq.md"}], "id": "af_304e90046e21933f319f45b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.AlgebraicGeometry.MinimalGradedResolutionWanted.betti_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/projective-first-nat-degree.md"}], "id": "af_00b572d33d2967b0bca0586f", "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllipticCurve.ManinProjectiveDegree.projective_first_natDegree"}}]}

@@ -17,7 +17,7 @@ Every solution starting in $D\setminus\{(0,0)\}$ approaches $B$ in forward time:
 
 ## Proof depends on
 
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): confinement to the closed, bounded lens rules out a finite endpoint of the solution.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): confinement to the closed, bounded lens rules out a finite endpoint of the solution.
 - [A function nonincreasing along an orbit is constant on its ω-limit set](../../smooth-dynamics/lasalle-s-invariance-principle/exists-forall-eq-of-mem-omega-limit.md): on the compact invariant lens use $-H$, since $H=x^2(1+y)+y^2/2$ is nondecreasing in forward time. This constrains the limit set to a single level; by itself it does not show that both connecting orbits belong to that set.
 
 ## Related topics

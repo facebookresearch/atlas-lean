@@ -18,9 +18,8 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Nat.Dist
+public import CSLibExt.Complexity.NPComplete.BandwidthDefs
+public import CSLibExt.Complexity.NPComplete.BandwidthMemNP
 
 @[expose] public section
 
@@ -37,48 +36,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.BandwidthMemNP` defines the decision problem and proves its
+membership in `Cslib.Complexity.NP`. This module states the remaining polynomial-time many-one
+reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **BANDWIDTH instances.** An instance of BANDWIDTH is a triple $(n, E, K)$ of a natural number
-$n$ (the number of vertices), a list $E$ of ordered pairs of natural numbers (the edges) and a
-natural number $K$ (the bound). -/
-abbrev BandwidthInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- **Well-formed BANDWIDTH instances.** A BANDWIDTH instance $(n, E, K)$ is well formed when the
-list $E$ has no repeated entries and every pair $(u, v)$ in $E$ satisfies $u < n$, $v < n$ and
-$u \ne v$, and its reverse $(v, u)$ does not occur in $E$. Thus $E$ lists the edges of a loopless
-undirected graph on the vertices $0, \dots, n-1$, each edge exactly once. -/
-def WellFormed (i : BandwidthInstance) : Prop :=
-  i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1
-
-/-- **BANDWIDTH feasibility.** A BANDWIDTH instance $(n, E, K)$ is feasible when there is an
-ordering of the numbers $0, \dots, n-1$ such that $|p(u) - p(v)| \le K$ for every pair $(u, v)$
-in $E$, where $p(m)$ is the position of $m$ in the ordering, counting from $0$, and $p(m) = n$
-when $m$ is not among $0, \dots, n-1$. -/
-def BandwidthFeasible
-    (i : BandwidthInstance) : Prop :=
-  ∃ perm : List ℕ, perm.Perm (List.range i.1) ∧
-    ∀ e ∈ i.2.1, Nat.dist (perm.idxOf e.1) (perm.idxOf e.2) ≤ i.2.2
-
-open Classical in
-/-- **The BANDWIDTH decision problem.** BANDWIDTH accepts a bitstring $x$ exactly when $x$
-decodes, under the canonical bitstring encoding of triples $(n, E, K)$ of a natural number, a
-list of pairs of natural numbers and a natural number, to a BANDWIDTH instance that is both well
-formed and feasible. Bitstrings that do not decode to such a triple are rejected. -/
-noncomputable def bandwidthDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BandwidthInstance) x with
-  | some i => decide (WellFormed i ∧ BandwidthFeasible i)
-  | none => false
-
-/-- **BANDWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted bandwidth_mem_NP :
-    bandwidthDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to BANDWIDTH.** The reduction is polynomial-time and preserves the decision on
 every bit string.

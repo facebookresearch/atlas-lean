@@ -10,13 +10,13 @@ In particular a polynomial in $D[X]$ that is divisible by $p$ modulo $d$ after e
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../rings-and-fields/domain.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../rings-and-fields/domain.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

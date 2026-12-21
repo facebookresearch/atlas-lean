@@ -23,17 +23,17 @@ Decompose the Bar-Yossef–Jayram–Kumar–Sivakumar proof into four lemmas:
 
 ## Depends on
 
-- [Set intersection function](../../randomized-communication-protocols/disj-fn.md)
-- [Randomized communication complexity](../../randomized-communication-protocols/rand-complexity.md)
+- [Set intersection function](../../randomized-and-distributional-communication/randomized-communication-protocols/disj-fn.md)
+- [Randomized communication complexity](../../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity.md)
 
 ## Proof depends on
 
-- [Set intersection function](../../randomized-communication-protocols/disj-fn.md)
-- [Randomized communication complexity](../../randomized-communication-protocols/rand-complexity.md)
+- [Set intersection function](../../randomized-and-distributional-communication/randomized-communication-protocols/disj-fn.md)
+- [Randomized communication complexity](../../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity.md)
 
 ## Background
 
-- [Randomized communication complexity of disjointness](../../randomized-communication-protocols/rand-complexity-disj-fn-ge.md): Kalyanasundaram–Schnitger / Razborov linear lower bound $R_\varepsilon(\mathrm{DISJ}_n) = \Omega(n)$.
+- [Randomized communication complexity of disjointness](../../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity-disj-fn-ge.md): Kalyanasundaram–Schnitger / Razborov linear lower bound $R_\varepsilon(\mathrm{DISJ}_n) = \Omega(n)$.
 
 ## Sources
 

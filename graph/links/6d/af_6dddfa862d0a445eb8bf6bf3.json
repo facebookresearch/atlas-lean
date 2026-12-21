@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/heat-capacity-eq-neg-mul-deriv-mean-ener.md"}], "id": "af_6dddfa862d0a445eb8bf6bf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.FiniteEnsembles.heatCapacity_eq_neg_mul_deriv_meanEnergy"}}]}

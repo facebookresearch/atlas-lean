@@ -26,7 +26,7 @@ The test for the second conclusion concerns the reduction of $A$; both dimension
 ## Depends on
 
 - [Principal ideal ring and principal ideal domain](../../../../RingTheory/factorization-domains/principal-ideal-ring.md) gives the assumption on $R$: it is an integral domain and each ideal is principal.
-- [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) specifies the ideals used in reduction; [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/maximal-ideal-field.md) gives the fields over which the dimensions are taken.
+- [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md) specifies the ideals used in reduction; [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md) gives the fields over which the dimensions are taken.
 - The ring commutator is the difference of the two ordered products (`Ring.lie_def`); over each residue field the centralizer of a single matrix (`Subalgebra.centralizer` applied to its singleton) gives $Z_k(U)$, and imposing vanishing diagonal sum (`Matrix.trace`) gives $Z_k^0(U)$.
 
 ## Proof depends on
@@ -34,7 +34,7 @@ The test for the second conclusion concerns the reduction of $A$; both dimension
 - For a nonzero scalar target of trace zero, $n\cdot 1_R=0$, and Lemma 4.1 gives a trace-zero commutator representation whose first matrix is a nilpotent Jordan block, regular after every reduction.
 - For a nonscalar target, the Laffey–Reams form as recalled by Stasinski, together with Lemmas 5.1 and 3.3, gives a trace-zero $X$ satisfying the trace equations and the two required regularity conditions on its reductions.
 - Proposition 2.4 yields a trace-zero solution for $Y$ over the localization at a maximal ideal when the reduction of $A$ is nonscalar; the proof of Theorem 5.3 treats scalar reductions separately by clearing denominators and reducing their exponent.
-- With $X$ fixed, [Membership is detected at the maximal ideals](../../../../RingTheory/ideals-and-constructions/localization-of-ideals-and-submodules/mem-of-forall-mem-localized-at-maximal.md) applies to the image of $Y\mapsto XY-YX$ on trace-zero matrices and turns local solvability into a solution over $R$.
+- With $X$ fixed, [Membership is detected at the maximal ideals](../../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-of-forall-mem-localized-at-maximal.md) applies to the image of $Y\mapsto XY-YX$ on trace-zero matrices and turns local solvability into a solution over $R$.
 
 ## Expansion
 

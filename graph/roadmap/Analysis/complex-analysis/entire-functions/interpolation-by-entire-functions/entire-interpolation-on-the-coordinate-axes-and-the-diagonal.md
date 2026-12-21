@@ -14,7 +14,7 @@ The given derivatives are taken in the line parameter $t$. These vanishing condi
 
 ## Proof depends on
 
-- [The second-order divided difference of a holomorphic function is holomorphic](../../cauchy-theory/isolated-singularities/differentiable-on-dslope-dslope.md): put $d(t)=h(t)-g(t)-f(t)$. Since $d(0)=d^{\prime}(0)=0$, its second divided difference at zero is an entire function $k$ equal to $d(t)/t^2$ off zero, with $k(0)=d^{\prime\prime}(0)/2$. Thus $t^2k(t)=d(t)$ for every $t$. Start with $g(z)+f(w)$, which has the prescribed axis values. Add $zwk(z)$: it is entire in the two variables, vanishes on both axes, and on the diagonal adds exactly $d(t)$.
+- [The second-order divided difference of a holomorphic function is holomorphic](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/differentiable-on-dslope-dslope.md): put $d(t)=h(t)-g(t)-f(t)$. Since $d(0)=d^{\prime}(0)=0$, its second divided difference at zero is an entire function $k$ equal to $d(t)/t^2$ off zero, with $k(0)=d^{\prime\prime}(0)/2$. Thus $t^2k(t)=d(t)$ for every $t$. Start with $g(z)+f(w)$, which has the prescribed axis values. Add $zwk(z)$: it is entire in the two variables, vanishes on both axes, and on the diagonal adds exactly $d(t)$.
 
 ## Sources
 

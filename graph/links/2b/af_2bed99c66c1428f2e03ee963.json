@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/greedy-parity-check-columns/forbidden.md"}], "id": "af_2bed99c66c1428f2e03ee963", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GreedyParityCheckColumns.forbidden"}}]}

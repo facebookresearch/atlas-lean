@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-finite-rank-operators/ncard-spectrum-le-finrank-range-add-one.md"}], "id": "af_50d353a051ea68bf2d6228bd", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.FiniteRankSpectrum.ncard_spectrum_le_finrank_range_add_one"}}]}

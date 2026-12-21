@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/robust-linear-programming/robust-linear-constraint-iff.md"}], "id": "af_b27ac9dc98301a7c9ec7de8d", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.RobustLinearProgramming.robust_linear_constraint_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/connected-cluster-set/compact-connected-cluster-set-of-tendsto.md"}], "id": "af_88b5546c1b1bec289628ce35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Metric.compact_connected_clusterSet_of_tendsto_step"}}]}

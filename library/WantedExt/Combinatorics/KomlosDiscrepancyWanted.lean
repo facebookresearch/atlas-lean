@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.KomlosSublogUpperBound
 public import MathlibExt.Combinatorics.KuniskyKomlosLowerBound
 public import MathlibExt.Combinatorics.NikolovVectorColoring
 public import MathlibExt.Combinatorics.VectorDiscrepancy
@@ -30,16 +31,6 @@ open MatrixDiscrepancy
 
 namespace KomlosDiscrepancyWanted
 
-/-- **Beck–Spencer–Gluskin logarithmic upper bound (statement).** The statement that there are a
-real number $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$,
-the Komlós constant in dimension $n$ is at most $c \log n$, where $\log$ is the natural logarithm.
-
-Source: optimization catalogue C24a, line 35, Beck (1981), Spencer (1985), and
-Gluskin (1989); their full original theorem texts remain a primary-source gap. -/
-def beckSpencerGluskinLogUpperBound : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-    dimensionConstant n ≤ ENNReal.ofReal (c * Real.log n)
-
 /-- **Statement of Banaszczyk's Komlós bound.** The proposition that there are a real constant
 $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós
 constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural logarithm.
@@ -49,16 +40,6 @@ in retained BJ2025 introduction and BDG2019 Theorem `komlos`. -/
 def banaszczyk1998SqrtLogUpperBound : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
     dimensionConstant n ≤ ENNReal.ofReal (c * Real.sqrt (Real.log n))
-
-/-- **Statement of the sublogarithmic Komlós bound.** The proposition that for every real
-$\varepsilon > 0$ there is a natural number $N \ge 3$ such that for every natural number
-$n \ge N$, the Komlós constant in dimension $n$ is at most $\varepsilon \log n$, where $\log$ is
-the natural logarithm. In other words, the Komlós constant in dimension $n$ is $o(\log n)$.
-
-Source: optimization catalogue C24a, line 36, the `o(log n)` comment. -/
-def banaszczykSublogUpperBound : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-    dimensionConstant n ≤ ENNReal.ofReal (ε * Real.log n)
 
 /-- **Statement of the Bansal–Dadush–Garg Komlós bound.** The proposition that there are a real
 constant $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
@@ -98,29 +79,12 @@ def bansalJiang2025LittleSqrtLogUpperBound : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
     dimensionConstant n ≤ ENNReal.ofReal (ε * Real.sqrt (Real.log n))
 
-/-- **Beck–Spencer–Gluskin logarithmic upper bound for the Komlós constant.** There are a real
-number $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
-Komlós constant in dimension $n$ (the supremum of the discrepancy of real $n \times n$ matrices
-whose columns all have Euclidean norm at most $1$, taken in $[0, \infty]$) is at most $c \log n$,
-where $\log$ is the natural logarithm.
-
-Source: optimization catalogue C24a, line 35, Beck, Spencer, and Gluskin. -/
-theorem_wanted beckSpencerGluskinLogUpperBound_holds : beckSpencerGluskinLogUpperBound
-
 /-- **Banaszczyk's bound for the Komlós problem.** There are a real constant $c > 0$ and a
 natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós constant in
 dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural logarithm.
 
 Source: optimization catalogue C24a, line 36, Banaszczyk (1998). -/
 theorem_wanted banaszczyk1998SqrtLogUpperBound_holds : banaszczyk1998SqrtLogUpperBound
-
-/-- **Sublogarithmic bound for the Komlós problem.** For every real $\varepsilon > 0$ there is a
-natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós constant in
-dimension $n$ is at most $\varepsilon \log n$, where $\log$ is the natural logarithm. In other
-words, the Komlós constant in dimension $n$ is $o(\log n)$.
-
-Source: optimization catalogue C24a, line 36, its sublogarithmic comment. -/
-theorem_wanted banaszczykSublogUpperBound_holds : banaszczykSublogUpperBound
 
 /-- **Bansal–Dadush–Garg bound for the Komlós problem, numerical form.** There are a real
 constant $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the

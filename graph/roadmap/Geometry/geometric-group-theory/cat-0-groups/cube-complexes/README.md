@@ -9,3 +9,6 @@ These articles introduce cubical links, hyperplanes and special cube complexes. 
 - [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Linearity and quasiconvex subgroup separability of virtually special groups](virtually-special-groups-and-separability.md)
 - [Agol's Virtual Special Theorem](agol-virtual-special-theorem.md)
+- [First rational derived subgroup](first-rational-derived-subgroup.md)
+- [Residually finite rationally solvable groups](rfrs-group.md)
+- [RFRS criterion without normality](rfrs-criterion-without-normality.md)

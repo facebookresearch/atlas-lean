@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/finite-ct-design-agreement/ct-design-entry.md"}], "id": "af_c3fcf16342f94d80e8e0def1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.CTFiniteDesign.ctDesignEntry"}}]}

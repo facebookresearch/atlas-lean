@@ -10,7 +10,7 @@ This answers the question of decidability of hyperboolean modal logic posed by G
 
 - [Associative normal modal logic](associative-normal-modal-logic.md)
 - [Associative frames](is-associative.md)
-- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

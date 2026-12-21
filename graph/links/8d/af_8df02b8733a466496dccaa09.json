@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/new-mean-2.md"}], "id": "af_8df02b8733a466496dccaa09", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixtureFullCov.newMean"}}]}

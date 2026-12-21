@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/borrowing-constraints-and-consumption/euler-complementary-slackness.md"}], "id": "af_50ab8e469328f766c6fdd947", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IntertemporalChoice.euler_complementary_slackness"}}]}

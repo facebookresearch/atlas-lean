@@ -101,8 +101,8 @@ example : ((Fintype.piFinset fun _ : Fin 10 => Finset.Ioo 0 561).filter
     fun b => (millerRabin 561 (List.ofFn b)).ret = true).card ≤ 280 ^ 10 :=
   card_millerRabin_errors_le (by norm_num) (by norm_num) (by norm_num) 10
 
-example (n s : ℕ) : (Fintype.piFinset fun _ : Fin s => Finset.Ioo 0 n).card = (n - 1) ^ s :=
-  card_bases n s
+example (n s : ℕ) : (Fintype.piFinset fun _ : Fin s => Finset.Ioo 0 n).card = (n - 1) ^ s := by
+  rw [Fintype.card_piFinset_const, Nat.card_Ioo, Nat.sub_zero]
 
 #print axioms card_nonwitnesses_le
 #print axioms card_nonwitnesses_le_of_pow_ne_one

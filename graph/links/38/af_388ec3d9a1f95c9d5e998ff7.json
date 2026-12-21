@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/entropy-alphabet-monotonicity/branch-inverse.md"}], "id": "af_388ec3d9a1f95c9d5e998ff7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.EntropyAlphabet.branchInverse"}}]}

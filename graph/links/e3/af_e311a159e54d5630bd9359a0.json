@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/exists-of-dfa-of-is-regular.md"}], "id": "af_e311a159e54d5630bd9359a0", "object": [{"location": {"declaration": "Cslib.Automata.TwoWayDFA.exists_ofDFA_of_isRegular"}}]}

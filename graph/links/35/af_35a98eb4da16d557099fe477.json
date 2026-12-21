@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/controllability-of-linear-systems/kalman-subspace-eq-top-iff.md"}], "id": "af_35a98eb4da16d557099fe477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.kalmanSubspace_eq_top_iff"}}]}
