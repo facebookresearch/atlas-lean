@@ -46,7 +46,7 @@ def tick : Phase × Nat × Nat → Phase × Nat × Nat
 /-- **The quotient, parity and cleared scratch are ready at exactly the stated tick.**
 Starting with $n$ in the main counter, zero scratch and even control, the first finished
 configuration occurs after $n+\lfloor n/2\rfloor+2$ ticks. Its main counter is the quotient
-and its flag is the low bit. The two extra ticks are the zero tests that change phases.
+and its flag is the low bit.
 All earlier ticks have unfinished control, including for inputs zero and one.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
