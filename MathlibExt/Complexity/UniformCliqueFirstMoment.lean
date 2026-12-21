@@ -20,11 +20,11 @@ namespace CliqueMoment
 /-- **All graphs in the fair-edge model on a specified vertex set.**
 Represent an undirected loopless edge by its unordered two-element set of endpoints. A graph
 is a subset of the eligible edges. Equiprobable graph masks model independent fair edge bits.
+This implements the source's uniform random labeled graph model.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 15 introduction, p. 269 and Chapter 15 exercises, Exercise 2 with hint, p. 279,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This implements the chapter's uniform
-random labeled graph model. -/
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, Ch. 15 introduction, p. 269; Exercise 2 and hint,
+p. 279)][arora2007complexity]. -/
 def graphs {V : Type*} (s : Finset V) := (s.powersetCard 2).powerset
 
 private theorem upper {A : Type*} [DecidableEq A] (S T : Finset A) (sub : T ⊆ S) :
@@ -41,13 +41,12 @@ For $n$ labeled vertices, every fixed $k$-set requires exactly
 $\binom k2$ edges. The other $\binom n2-\binom k2$ edges vary freely. Summing over all
 $k$-sets counts a graph once per clique, so this incidence total bounds how many
 graphs contain at least one $k$-clique. Divide by $2^{\binom n2}$ to obtain the first
-moment and the union bound, not a general running-time estimate for clique search.
+moment and the union bound, not a general running-time estimate for clique search. The source
+hints at a clique probability estimate; the exact finite incidence count is derived here.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 15 introduction, p. 269 and Chapter 15 exercises, Exercise 2 with hint, p. 279,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The exercise hints at a clique
-probability estimate. This proves its exact finite incidence count under the introductory
-fair-edge model. -/
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, Ch. 15 introduction, p. 269; Exercise 2 and hint,
+p. 279)][arora2007complexity]. -/
 theorem incidence {V : Type*} [DecidableEq V] (s : Finset V) (k : Nat) :
     let cl := s.powersetCard k
     let B := s.card.choose k * 2^(s.card.choose 2-k.choose 2)
