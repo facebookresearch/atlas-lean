@@ -16,11 +16,13 @@ namespace BooleanCube
 open Finset
 
 /-- **Paired section gaps give the sharp weighted uniform error of a one-bit additive fit.**
-Fit two real sections $u,v$ by $g$ and $g+d$. Sitewise absolute tolerances are $t a_x$ and
-$t b_x$, with positive weights and $t\ge0$. Put $h_x=v_x-u_x$ and $s_x=a_x+b_x$. The
-minimum feasible $t$ is the largest $(h_x-h_y)/(s_x+s_y)$ over ordered site pairs. At each
-tolerance the admissible slopes are the intersection of $[h_x-ts_x,h_x+ts_x]$ over sites;
-for such a slope the feasible intercepts have explicit, independent intervals at each site.
+The sites $x,y$ range over $\{0,1\}^n$ for some $n\ge0$ (a single site when $n=0$). Fit two
+real tables $u,v$ on the sites by $g$ and $g+d$, with a real table $g$ and a single real offset
+$d$. Sitewise absolute tolerances are $t a_x$ and $t b_x$, with positive weights and $t\ge0$.
+Put $h_x=v_x-u_x$ and $s_x=a_x+b_x$. The minimum feasible $t$ is the largest
+$(h_x-h_y)/(s_x+s_y)$ over ordered pairs of sites. At each tolerance $t\ge0$ the offsets $d$
+that admit a fit are those in the intersection of $[h_x-ts_x,h_x+ts_x]$ over sites, and for any
+$g,d$ a fit is equivalent to every $g_x$ lying in $[u_x-ta_x,u_x+ta_x]\cap[v_x-d-tb_x,v_x-d+tb_x]$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.8, p. 236, asks for an orthogonal coordinate decomposition in
