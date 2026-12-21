@@ -58,7 +58,7 @@ example : (fun x : ℕ => ∑ l ∈ Icc 1 x,
         signedIteratedPartialSum true (alternatingGeneralizedHarmonic 1) 3 l) ~[atTop]
     fun x : ℕ => Real.log 2 * (x : ℝ) ^ 3 * Real.log x / 6 := by
   have h := (sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
-    (α := 1) (m := 1) (k := 1) (p := 1) (y := 1) (q := 2) le_rfl le_rfl le_rfl le_rfl le_rfl
+    (α := 1) (m := 1) (k := 1) (p := 1) (y := 1) (q := 2) le_rfl le_rfl le_rfl
     (by norm_num)).1
   refine (h.congr_left (Eventually.of_forall fun x => ?_)).congr_right
     (Eventually.of_forall fun x => ?_)
@@ -73,7 +73,7 @@ example : (fun x : ℕ => ∑ l ∈ (Icc 1 x).filter
         signedIteratedPartialSum true (alternatingGeneralizedHarmonic 1) 3 l) ~[atTop]
     fun x : ℕ => Real.log 2 * (x : ℝ) ^ 3 / (6 * Real.log x ^ 2) := by
   have h := (sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent
-    (α := 1) (m := 1) (k := 1) (p := 1) (y := 1) (q := 2) le_rfl le_rfl le_rfl le_rfl le_rfl
+    (α := 1) (m := 1) (k := 1) (p := 1) (y := 1) (q := 2) le_rfl le_rfl le_rfl
     (by norm_num)).2.1
   refine (h.congr_left (Eventually.of_forall fun x => ?_)).congr_right
     (Eventually.of_forall fun x => ?_)
