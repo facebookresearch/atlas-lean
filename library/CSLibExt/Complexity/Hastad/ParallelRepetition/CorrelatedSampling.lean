@@ -177,10 +177,10 @@ lemma pick_first_identity (wt : ι → ℝ) (S : Finset ι) (hw : ∀ i ∈ S, 0
     ring
 
 omit [DecidableEq ι] in
-/-- **Correlated sampling, finite form.** For positive weights on a finite set `S` and a finite
-family of events "the first element of the order satisfying `C j` satisfies `D j`" (with
-`D j ⊆ C j`), some ordering `l` achieves, in weighted total, at least the sum of the ratios
-`w(D j) / w(C j)`. -/
+/-- **Correlated sampling, finite form.** Let `S` be a finite set with positive weights and, for
+each `j` in a finite index set, let `D j ⊆ C j`. Call `j` hit by an ordering `l` when the first
+element of `l` that satisfies `C j` also satisfies `D j`. Then some ordering `l` hits the events
+with weighted total at least the sum of the ratios `w(D j) / w(C j)`. -/
 theorem exists_list_hit {J : Type*} [Fintype J] (wt : ι → ℝ) (C D : J → ι → Prop)
     [∀ j, DecidablePred (C j)] [∀ j, DecidablePred (D j)] (hDC : ∀ j i, D j i → C j i) :
     ∀ S : Finset ι, (∀ i ∈ S, 0 < wt i) → ∀ c : J → ℝ, (∀ j, 0 ≤ c j) →

@@ -52,6 +52,10 @@ The proof follows Dinur's combinatorial gap-amplification framework (JACM 2007):
   such reductions (`pcp_of_polyManyOneRed`), and `col3Dec ∈ PCP(O(log n), O(1))`
   (`col3Dec_mem_pcp`) via `O(log n)` rounds of expander preprocessing, graph powering, and
   Hadamard alphabet reduction.
+
+## References
+
+* [I. Dinur, *The PCP theorem by gap amplification*][dinur2007pcp]: the proof followed here.
 -/
 
 /-- **The PCP theorem: NP = PCP(O(log n), O(1)).** A decision problem belongs to NP if and only
@@ -62,8 +66,7 @@ function $s(n) = q$.
 Source: S. Arora, C. Lund, R. Motwani, M.
 Sudan, and M. Szegedy, "Proof verification and the hardness of approximation problems",
 Journal of the ACM 45 (1998), 501-555 (FOCS 1992); S. Arora and S. Safra, "Probabilistic
-checking of proofs: a new characterization of NP", Journal of the ACM 45 (1998), 70-122;
-I. Dinur, "The PCP theorem by gap amplification", Journal of the ACM 54 (2007), 12:1-12:44. -/
+checking of proofs: a new characterization of NP", Journal of the ACM 45 (1998), 70-122. -/
 public theorem pcp_theorem :
     MetaMathlibExt.ComplexityTheory.NP =
       {L : MetaMathlibExt.ComplexityTheory.DecisionProblem |
