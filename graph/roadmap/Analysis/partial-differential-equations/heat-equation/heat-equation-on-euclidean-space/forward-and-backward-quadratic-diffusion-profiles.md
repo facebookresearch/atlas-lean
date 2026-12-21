@@ -31,4 +31,4 @@ A good expansion links:
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=134), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Chapter 3, Problems 11 and 15, printed pp. 124–125, for the forward and backward quadratic diffusion equations and the question of nonnegative finite-mass similarity solutions; for Problem 11 the exponent is specialized here to $m=1$.
 
-The main result is derived here.
+J. L. Vázquez, *The mathematical theories of diffusion: nonlinear and fractional diffusion*, Lecture Notes in Math. 2186 (2017), 205–278, §4.4, (4.6), and §4.5, pp. 25–26 of arXiv:1706.08241v1, gives the compactly supported forward Barenblatt profile and its weak solution interpretation. Here the one-dimensional quadratic-power equation is rescaled in time by a factor of one half. The resulting coefficient $1/6$, mass $2R^3/9$ and the backward nonexistence statement are derived here.
