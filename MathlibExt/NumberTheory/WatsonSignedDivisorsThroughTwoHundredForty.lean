@@ -18,9 +18,26 @@ namespace MetaMathlibExt
 namespace OnoWatson
 open PowerSeries
 noncomputable section
+/-- **Integer power series.** The ring of formal power series in $q$ with integer
+coefficients, used throughout this file.
+
+Source: defined here. -/
 public abbrev S := PowerSeries ℤ
+/-- **Encoded series factor.** A triple $(d,c,b)$ stands for the factor $1+c\,q^d$, or for
+its inverse when the flag $b$ is true.
+
+Source: defined here. -/
 public abbrev Op := ℕ × ℤ × Bool
+/-- **Linear factor of an encoded operation.** For $(d,c,b)$ this is the series $1+c\,q^d$;
+the flag $b$ is ignored.
+
+Source: defined here. -/
 public def lin (q : Op) : S := 1 + X^q.1 * C q.2.1
+/-- **Product of a sequence of encoded factors.** `walk ops k` is the product over $i<k$ of
+the factors encoded by `ops i`: the series $1+c\,q^d$, or, when the flag is set, its formal
+inverse with constant coefficient one.
+
+Source: defined here. -/
 public def walk (ops : ℕ → Op) : ℕ → S
   | 0 => 1
   | k+1 => let q:=ops k; walk ops k * (if q.2.2 then (lin q).invOfUnit 1 else lin q)
@@ -60,6 +77,10 @@ private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
           rw [inat (n-(ops k).1) (by omega) (by omega)] at z; linarith
         · rw [ite_eq_right hz] at e; linarith
 private def cell (t : Array (Array ℤ)) (j n : ℕ) : ℤ := ((t[j]!).getD n 0)
+/-- **Factors of the mock theta denominators.** `facOp j` encodes the inverse of
+$1+q^{\lfloor j/2\rfloor+1}$, so `walk facOp (2*k)` is $\prod_{i=1}^{k}(1+q^i)^{-2}$.
+
+Source: defined here. -/
 public def facOp (j : ℕ) : Op := (j/2+1,1,true)
 private def facPacked0 : ℕ := ([0x10000000080000000400000002000
     ,0x1000000008000000040000000200000001000000008000000040
@@ -1311,6 +1332,13 @@ private def sdataPart5 : Array ℤ := #[-1,0,-1,0,-1,0,1,1,-2,0,-3,2,0,0,0,2,1,0
 private def sdataPart6 : Array ℤ := #[-1,-1,0,0,-2,0,0,2,0,1,0,2,1,0,-3,-2,-1,0,-1,4,-2,0,-1,2,-1]
 private def sdata (n : ℕ) : ℤ := ((#[sdataPart0,sdataPart1,sdataPart2,sdataPart3,sdataPart4,
     sdataPart5,sdataPart6] : Array (Array ℤ))[n/36]!).getD (n%36) 0
+/-- **Ramanujan's third-order mock theta function, coefficientwise.** The coefficient at $n$ is
+the sum, over $k$ with $k^2\le n$, of the coefficient at $n-k^2$ of
+$\prod_{i=1}^{k}(1+q^i)^{-2}$. This is the series
+$f(q)=\sum_{k\ge0}q^{k^2}/\prod_{i=1}^{k}(1+q^i)^2$.
+
+Source: K. Ono, *The Last Words of a Genius*, Notices of the AMS 57(11) (December 2010),
+1410–1419, eq. (1.1), p. 1411. -/
 public def mock : S := PowerSeries.mk fun n => ∑ k∈Finset.range (n.sqrt+1),
   coeff (n-k^2) (walk facOp (2*k))
 private lemma fEq (n : ℕ) (hn : n ≤ 240) : coeff n mock = fdata n := by
@@ -1321,6 +1349,10 @@ private lemma fEq (n : ℕ) (hn : n ≤ 240) : coeff n mock = fdata n := by
       exact facSound _ _ (by omega) (by omega)
     _ = _ := (by decide +kernel : ∀ n:Fin 241, (∑ k∈Finset.range (n.val.sqrt+1),facT (2*k)
       (n.val-k^2))=fdata n.val) ⟨n,by omega⟩
+/-- **Signed divisor sum.** `signedSum n` is the sum of $(-1)^{j+r}$ over all $j\ge1$ and
+$r\ge0$ with $n=j(3j+1)/2+jr$.
+
+Source: defined here. -/
 public def signedSum (n : ℕ) := ∑ k∈Finset.range n, let j:=k+1;let a:=j*(3*j+1)/2
   if a≤n ∧ j∣n-a then (-1:ℤ)^(j+(n-a)/j) else 0
 private lemma signedEq (n : Fin 241) : signedSum n.val=sdata n.val :=
@@ -1333,6 +1365,10 @@ private lemma formula (n : Fin 241) : coeff n.val (pentagonalSeries ℤ*mock)=if
       rw [ec _ (by have := n.isLt; omega),fEq _ (by have := n.isLt; omega)]
     _ = _ := (by decide +kernel : ∀ n:Fin 241,(∑ k∈Finset.range (n.val+1),eTab k*fdata
       (n.val-k))=if n.val=0 then 1 else 4*sdata n.val) n
+/-- **Frequency table of the signed sums.** Entry $j$ is the claimed number of $n$ with
+$1\le n\le240$ and `signedSum n` $=j-3$; the entries are $4,24,59,83,32,31,4,3$.
+
+Source: defined here. -/
 public def frequencies : Fin 8 → ℕ := ![4,24,59,83,32,31,4,3]
 end
 end OnoWatson
