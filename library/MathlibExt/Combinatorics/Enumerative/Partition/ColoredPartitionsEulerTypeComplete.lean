@@ -709,10 +709,14 @@ appears twice, equals the number of such partitions of $n$, with repetition allo
 even part is colored by a composition whose summands are all even. The same holds when each part
 $k$ is colored by a composition in $S$ with sum at most $k$.
 
+Naranjo and Ramírez assume every entry of every list in $S$ is positive; the broader statement
+for an arbitrary set $S$ of `List ℕ` closed under entrywise doubling and halving of all-even lists
+is derived here.
+
 Source: Beimar J. Naranjo and José L. Ramírez, *On Colored Partitions and Euler-Type
 Identities*, INTEGERS 26 (2026), Article A20, Theorem 5 (`integers-2026-A20-thm-5`). -/
 public theorem generalized_euler_partition_theorem (S : Set (List ℕ))
-    (hS : ∀ c ∈ S, ∀ x ∈ c, 0 < x) (hdouble : ∀ c ∈ S, c.map (2 * ·) ∈ S)
+    (hdouble : ∀ c ∈ S, c.map (2 * ·) ∈ S)
     (hhalf : ∀ c ∈ S, (∀ x ∈ c, Even x) → c.map (· / 2) ∈ S) (n : ℕ) :
     {M : Multiset (ℕ × List ℕ) | M.Nodup ∧ (∀ x ∈ M, 0 < x.1 ∧ x.2 ∈ S ∧ x.2.sum = x.1) ∧
         (M.map Prod.fst).sum = n}.ncard =
@@ -722,7 +726,6 @@ public theorem generalized_euler_partition_theorem (S : Set (List ℕ))
         (M.map Prod.fst).sum = n}.ncard =
       {M : Multiset (ℕ × List ℕ) | (∀ x ∈ M, 0 < x.1 ∧ x.2 ∈ S ∧ x.2.sum ≤ x.1 ∧
         (Even x.1 → ¬ ∀ y ∈ x.2, Even y)) ∧ (M.map Prod.fst).sum = n}.ncard := by
-  let _ := hS
   let dbl : ℕ × List ℕ → ℕ × List ℕ := fun x => (2 * x.1, x.2.map (2 * ·))
   let hlf : ℕ × List ℕ → ℕ × List ℕ := fun x => (x.1 / 2, x.2.map (· / 2))
   let Red : ℕ × List ℕ → Prop := fun x => Even x.1 ∧ ∀ y ∈ x.2, Even y
@@ -794,7 +797,7 @@ public theorem euler_partition_theorem_restrictedCompositions (ℓ n : ℕ) :
     obtain ⟨k, rfl⟩ := hev z hz
     omega
   simpa only [S, Set.mem_ofPred_eq, and_assoc] using
-    (generalized_euler_partition_theorem S hS hdouble hhalf n).1
+    (generalized_euler_partition_theorem S hdouble hhalf n).1
 
 open GeneralizedEulerBijection in
 /-- **Colored partitions with different parts.** A colored part is a pair $(m, j)$ of integers

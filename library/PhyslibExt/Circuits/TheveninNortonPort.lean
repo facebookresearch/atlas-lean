@@ -188,12 +188,11 @@ theorem onePort_resistiveLoad (K jEff RL V I : ℝ) (hK : 0 < K) (hRL : 0 ≤ RL
     rw [hring2, ← hload, hlaw]
     ring
 
-/-- Short circuit, the `RL = 0` case: for `K > 0`, zero port voltage and load
+/-- Short circuit, the `RL = 0` case: for any real `K`, zero port voltage and load
 current equal to the Norton current `jEff`. -/
-lemma onePort_shortCircuit (K jEff V I : ℝ) (hK : 0 < K)
+lemma onePort_shortCircuit (K jEff V I : ℝ)
     (hlaw : K * V = jEff - I) (hload : V = 0 * I) :
     V = 0 ∧ I = jEff := by
-  have _ : 0 < K := hK
   have hV : V = 0 := by linarith
   refine ⟨hV, ?_⟩
   rw [hV, mul_zero] at hlaw

@@ -53,7 +53,7 @@ example (V : ℝ) (h : 2 * V = 4 - 0) : V = 2 := by
 
 /-- Short circuit: zero port voltage and the Norton current `4`. -/
 example (V I : ℝ) (hlaw : 2 * V = 4 - I) (hload : V = 0 * I) : V = 0 ∧ I = 4 :=
-  onePort_shortCircuit 2 4 V I (by norm_num) hlaw hload
+  onePort_shortCircuit 2 4 V I hlaw hload
 
 /-- The short is the `RL = 0` case of the divider: the load current is
 `Vth / Rth = jEff`. -/

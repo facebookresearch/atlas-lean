@@ -801,12 +801,11 @@ theorem integral_pinnedMode_curvature_sq {L : ℝ} (hL : 0 < L) :
 
 /-- At the critical load `P = π^2 * EI / L^2`, the quadratic energy
 of the pinned sine mode is exactly zero. -/
-theorem pinnedMode_energy_eq_zero {EI L : ℝ} (hEI : 0 < EI)
+theorem pinnedMode_energy_eq_zero {EI L : ℝ}
     (hL : 0 < L) :
     EI * (∫ x in (0 : ℝ)..L, (iteratedDeriv 2 (pinnedMode L) x) ^ 2) -
       (Real.pi ^ 2 * EI / L ^ 2) * (∫ x in (0 : ℝ)..L,
         (deriv (pinnedMode L) x) ^ 2) = 0 := by
-  have _pos := hEI
   rw [integral_pinnedMode_curvature_sq hL, integral_pinnedMode_slope_sq hL]
   have hLne : L ≠ 0 := ne_of_gt hL
   field_simp
@@ -814,11 +813,10 @@ theorem pinnedMode_energy_eq_zero {EI L : ℝ} (hEI : 0 < EI)
 
 /-- Above the critical load, the quadratic energy of the pinned
 sine mode is strictly negative. -/
-theorem pinnedMode_energy_neg {EI L P : ℝ} (hEI : 0 < EI)
+theorem pinnedMode_energy_neg {EI L P : ℝ}
     (hL : 0 < L) (hP : Real.pi ^ 2 * EI / L ^ 2 < P) :
     EI * (∫ x in (0 : ℝ)..L, (iteratedDeriv 2 (pinnedMode L) x) ^ 2) -
       P * (∫ x in (0 : ℝ)..L, (deriv (pinnedMode L) x) ^ 2) < 0 := by
-  have _pos := hEI
   rw [integral_pinnedMode_curvature_sq hL, integral_pinnedMode_slope_sq hL]
   have hLne : L ≠ 0 := ne_of_gt hL
   have hL2 : (0 : ℝ) < L / 2 := by linarith

@@ -59,7 +59,7 @@ example : ∃ F : MvPolynomial (Fin 2) ℤ,
     norm_num
   have hΔ : (Matrix.of fun j i : Fin 2 => G j i).det ≠ 0 := by rw [hdet]; norm_num
   obtain ⟨F, hdecomp, heval⟩ :=
-    MetaMathlibExt.exists_int_decomposable_form_eval_eq_det_pow_mul_pow E G hG hγ hΔ
+    MetaMathlibExt.exists_int_decomposable_form_eval_eq_det_pow_mul_pow E G hG
   have hvalue0 : (fun j => G j 0) = ![0, 2] := by
     funext j
     fin_cases j
@@ -109,7 +109,7 @@ example : ∃ F : MvPolynomial (Fin 1) ℤ,
     simp [G]
   have hΔ : (Matrix.of fun j i : Fin 1 => G j i).det ≠ 0 := by rw [hdet]; norm_num
   obtain ⟨F, hdecomp, heval⟩ :=
-    MetaMathlibExt.exists_int_decomposable_form_eval_eq_det_pow_mul_pow E G hG hγ hΔ
+    MetaMathlibExt.exists_int_decomposable_form_eval_eq_det_pow_mul_pow E G hG
   have hvalue0 : (fun j => G j 0) = ![3] := by
     funext j
     fin_cases j
