@@ -15,9 +15,8 @@ import Mathlib.Tactic
 /-!
 # Worst one-probe loss on a path with protected ends
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan formulates estimation of an oracle average by
-sampling. The interval placement problem here uses the squared-gap cost after one deletion.
+The interval placement problem, with the squared-gap cost after one deletion, and its solution
+are defined and proved here.
 -/
 
 @[expose] public section
@@ -29,10 +28,8 @@ In order from the left end, the gaps are $x_0,y_0,x_1,\ldots,y_{m-1},x_m$.
 An erasure joins $y_i$ to $x_i$ or $x_{i+1}$; its squared gap replaces their two
 squares. Both endpoints are protected. Only indices $i<m$ are erasure scenarios.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan formulates a sampling problem for an oracle
-average. Here the placement penalty after losing a sample is the sum of squared surviving gap
-lengths. -/
+The placement penalty after losing a sample, the sum of squared surviving gap lengths, is
+defined here. -/
 noncomputable def loss (m : ℕ) (x y : ℕ → ℝ) (i : ℕ) (right : Bool) :=
   (∑ j∈range (m+1),(x j)^2) + (∑ j∈range m,(y j)^2) +
     2 * (if right then x (i+1) else x i) * y i
@@ -53,9 +50,8 @@ cost at most $(m+1)a^2+mb^2+2ab$ exactly if each of its $m+1$ outer-parity gaps
 is $a$ and each of its $m$ inner-parity gaps is $b$. All erasures at that layout
 have the stated cost. Values outside the displayed gap indices are immaterial.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Computational Problem 2.23, p. 24. Vadhan discusses sampling to estimate an average. This
-minimax placement result concerns a protected path with one interior sample removed. -/
+This minimax placement result, for a protected path with one interior sample removed, is proved
+here. -/
 theorem spacing (m : ℕ) (hm : 3 ≤ m) (t : ℝ) (pos : 0 < t) :
     let a := (m:ℝ)^2*t; let b := ((m:ℝ)^2-1)*t
     let L := ((m:ℝ)+1)*a+m*b; let V := ((m:ℝ)+1)*a^2+m*b^2+2*a*b
