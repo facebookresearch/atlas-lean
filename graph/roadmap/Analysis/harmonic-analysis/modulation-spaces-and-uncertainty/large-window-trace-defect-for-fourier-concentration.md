@@ -45,6 +45,14 @@ Thus the count differs from the leading volume term by $O_{E,B,\tau}(\log R)$ as
 - [The logarithmic moments of the exponential distribution, up to order four](../../special-functions/gamma-function/series-and-integrals-for-the-digamma-function/integral-log-pow-mul-exp-neg-two-three-f.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
+## Expansion
+
+- The trace and Hilbert–Schmidt norm formulas for an integral operator.
+- The overlap length of a finite union of intervals with a translate.
+- Endpoint expansions of the frequency-window kernel.
+- The cosine integral estimate with its remainder.
+- The estimate relating a positive contraction’s trace defect to its eigenvalue count.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.1, (7.3), printed p. 187, for the angular Fourier convention, and Theorem 7.5 and Lemma 7.6, printed p. 190, for its unitary extension to $L^2$ and its integral form on $L^1\cap L^2$. The main result is derived here.
