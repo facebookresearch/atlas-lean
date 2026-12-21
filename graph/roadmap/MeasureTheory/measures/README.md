@@ -22,4 +22,5 @@ Construction and uniqueness of measures, atomless and vector measures, measures 
 - [The space of probability measures on a Polish space](space-of-probability-measures-on-a-polish-space/README.md)
 - [Completion of measures and null-measurable sets](completion-of-measures-and-null-measurable-sets/README.md)
 - [Map Add Cancel](map-eq-map-iff-map-eq-map-of-add-eq-add.md)
+- [Measurable injections from standard Borel spaces into countably separated spaces are measurable embeddings](measurable-embeddings-of-standard-borel-spaces.md)
 - [Fourier uniqueness for finite signed measures](signed-measure-fourier-uniqueness/README.md)
