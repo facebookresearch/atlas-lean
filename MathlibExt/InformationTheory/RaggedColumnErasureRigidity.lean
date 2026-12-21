@@ -66,20 +66,20 @@ private theorem vzero (R : Finset F) (i : F) : (vanish R).eval i = 0 ↔ i ∈ R
   simp [vanish,eval_prod,Finset.prod_eq_zero_iff,sub_eq_zero]
 
 /-- **A ragged evaluation grid meets its designed support bound exactly at aligned roots.**
-Let $H,J$ be disjoint sets of field abscissas, with at least one tall column in $H$
-and at least two short columns in $J$. Each tall column has more than $b$ ordinates;
-each short one has between $e+1$ and $b$, with $e>0$. Vertical degrees are at most $e$.
+Let $H,J$ be disjoint sets of field abscissas, with tall columns in $H$ and at least two short
+columns in $J$. Each tall column has more than $b$ ordinates; each short one has between $e+1$
+and $b$. Vertical degrees are at most $e$.
 At every ordinate the horizontal values on all columns fit a polynomial of degree at
 most $|H|$. A nonzero sampled word can have weight at most the sum of the short-column
 heights minus $e$ per short column if and only if the short columns share $e$ ordinates.
 Thus equal column sizes within each group do not by themselves decide attainability.
-The proof does not use $e>0$ or the nonempty tall group; they record the intended regime.
+The intended regime has $e>0$ and at least one tall column, but the theorem assumes neither.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Construction 5.14, p. 139. Vadhan gives univariate Reed–Solomon evaluation. The criterion
 for shared roots across unequal column inventories is proved here. -/
 theorem alignment (H J : Finset F) (S : F → Finset F) (e b : ℕ)
-    (_e : 0 < e) (_h : H.Nonempty) (two : 2 ≤ J.card) (sep : Disjoint H J)
+    (two : 2 ≤ J.card) (sep : Disjoint H J)
     (tall : ∀ i ∈ H, b < (S i).card) (short : ∀ i ∈ J, e < (S i).card ∧ (S i).card ≤ b) :
     (∃ P : F → F[X], (∀ i ∈ H ∪ J, (P i).natDegree ≤ e) ∧
       (∀ y : F, ∃ q : F[X], q.natDegree ≤ H.card ∧ ∀ i ∈ H ∪ J, (P i).eval y = q.eval i) ∧
