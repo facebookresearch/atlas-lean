@@ -10,9 +10,16 @@ Its Taylor series about $a$ converges to $w$ throughout the largest open disc ce
 
 ## Depends on
 
+- [Holomorphy of the entries of $A$ and $b$](../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
 - [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+
+## Proof depends on
+
+- [Monodromy theorem for scalar function elements on a simply connected domain](../analytic-function-spaces/analytic-continuation-and-monodromy/global-extension-of-a-function-element.md)
+- [Identity principle for analytic maps on a connected set](../analytic-function-spaces/analytic-continuation-and-monodromy/identity-principle-for-analytic-functions.md)
+- [Taylor series convergence on open discs of finite or infinite radius](../cauchy-theory/cauchy-integral-theorem-and-formula/taylor-series-on-open-disc.md)
 
 ## Expansion
 
