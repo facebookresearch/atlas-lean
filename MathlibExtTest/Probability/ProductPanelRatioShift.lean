@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Inclusion stability in a fixed-quota product panel
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3, Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle locations. This comparison of inclusion changes in fixed-size weighted panels is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
+§2.3, Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle locations. This comparison of
+inclusion changes in fixed-size weighted panels is local. -/
 
 namespace ProductPanelRatioShiftTest
 open MathlibExt.Probability.ProductPanelRatioShift

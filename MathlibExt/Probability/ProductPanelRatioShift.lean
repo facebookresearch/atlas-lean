@@ -17,7 +17,8 @@ import Mathlib.Tactic
 /-!
 # Inclusion stability in a fixed-quota product panel
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.3, Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle locations. This comparison
 of inclusion changes in fixed-size weighted panels is local.
 -/
@@ -34,7 +35,8 @@ Multiply the positive weights of the labels in the panel. For sampling at a fixe
 quota $k$, these are unnormalized masses on all $k$-subsets; the denominator is their
 sum on that layer, not the product of the individual inclusion probabilities.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.3, Algorithm 2.24, p. 24. Vadhan samples uniform oracle locations independently. This
 fixed-quota design is defined here. -/
 def weight (w : I → ℝ) (s : Finset I) : ℝ := ∏ i ∈ s, w i
@@ -120,7 +122,8 @@ $(1-δ)p_a/q_a$ with $δ>0$. When $a$ lies in $S$ but not $T$, draw one label un
 from $T$ outside $S$. The joint chance that this draw lands in the designated band is
 at most $G/δ$. The formula uses unnormalized panel masses on both sides.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.3, Algorithm 2.24, p. 24. Vadhan describes independent uniform queries. The shared exchange
 budget across several disadvantaged labels is proved here. -/
 theorem shift {k : ℕ} (p q : I → ℝ)
