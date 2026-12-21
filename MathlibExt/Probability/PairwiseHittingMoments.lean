@@ -24,9 +24,8 @@ The two-moment bound at the optimal integer parameter, the choice of that parame
 attainment on counts $0$, $j$, $j+1$ are the Dawson–Sankoff inequality: D. Dawson and
 D. Sankoff, *An inequality for probabilities*, Proc. Amer. Math. Soc. 18 (1967), 504–507
 (not read; unverified).
-The first clause of `miss` is the second-moment (Cauchy–Schwarz) bound. The inequality for every
-integer $j\ge1$, the exact equality criterion, the tolerance corollary and the concrete finite
-example are derived here.
+The first clause of `miss` is the second-moment (Cauchy–Schwarz) bound, and its tolerance corollary
+is the case $\varepsilon=\mu=p$ of Problem 3.7(2). The concrete finite example is derived here.
 -/
 
 @[expose] public section
@@ -61,8 +60,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §3.6, Problems 3.7 and 3.9, pp. 76–77, ask for pairwise-independent sampling bounds. At the
 optimal $j$ the bound, and its attainment on counts $0$, $j$, $j+1$, are the Dawson–Sankoff
 inequality: D. Dawson and D. Sankoff, *An inequality for probabilities*,
-Proc. Amer. Math. Soc. 18 (1967), 504–507 (not read; unverified). The inequality for every
-integer $j\ge1$ and the exact equality criterion are derived here. -/
+Proc. Amer. Math. Soc. 18 (1967), 504–507 (not read; unverified). -/
 theorem discrete_bound (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (C : S → ℕ) (j : ℕ) (hj : 0 < j) :
     let H := mean w (fun s ↦ if C s = 0 then 0 else 1)
     let m := mean w (fun s ↦ C s)
@@ -187,8 +185,7 @@ $B=H$ exactly when every seed of positive weight has hit count $0$, $j$ or $j+1$
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problems 3.7(2) and 3.9(2), pp. 76–77, ask for improved tails and hitting samplers. At the
 optimal $j$ the bound is the Dawson–Sankoff inequality: D. Dawson and D. Sankoff, *An inequality
-for probabilities*, Proc. Amer. Math. Soc. 18 (1967), 504–507 (not read; unverified). The bound
-for every integer $j\ge1$ and the equality criterion are derived here. -/
+for probabilities*, Proc. Amer. Math. Soc. 18 (1967), 504–507 (not read; unverified). -/
 theorem sampler (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (b : I → S → Bool) (p : ℝ)
     (marg : ∀ i, mean w (fun s ↦ if b i s then 1 else 0) = p)
     (pair : ∀ i j, i ≠ j → mean w (fun s ↦ if b i s && b j s then 1 else 0) = p ^ 2)
@@ -216,8 +213,9 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 The first bound is the second-moment (Cauchy–Schwarz) bound
 $\Pr[C>0]\ge(\mathbb{E}C)^2/\mathbb{E}[C^2]$ for the hit count $C$; see J. Yang, F. Alajaji and
 G. Takahara, *A short survey on bounding the union probability using partial information*,
-arXiv:1710.07576, §2.1.1, eq. (18) (not read; unverified). The tolerance corollary is derived
-here. -/
+arXiv:1710.07576, §2.1, eq. (18) (not read; unverified). The tolerance corollary is the case
+$\varepsilon=\mu=p$ of Problem 3.7(2), p. 76: the miss probability is at most $(1-p)/(tp)$. That
+gives the hitting-sampler sample count Problem 3.9(2) asks for. -/
 theorem miss [Nonempty I] (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (mass : ∑ s, w s = 1)
     (b : I → S → Bool) {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1)
     (marg : ∀ i, mean w (fun s ↦ if b i s then 1 else 0) = p)
