@@ -74,10 +74,14 @@ private theorem witness : ∃ u : Four, u^2 + u + 1 = 0 ∧ (boundaryCurve u).Is
 
 
 /-- **A positive-genus curve of class number one has at most four constants, and four is sharp.**
-Here $q$ is the number of constants, $h=P(1)$ for the numerator $P$ of the zeta function, and Weil's
-bound $|\alpha|=\sqrt q$ for its reciprocal roots is taken as known. At four elements, equality
-determines every reciprocal root; the first point count forces genus one. The elliptic curve
-$y^2+y=x^3+u$ over $\mathbb F_4=\mathbb F_2(u)$, $u^2=u+1$, has only the point at infinity.
+For natural numbers $q,g,h$ with $q\ge2$ and $g>0$, and $2g$ complex numbers $\alpha_i$ of
+modulus $\sqrt q$ with $h=\prod_i(1-\alpha_i)$, one has $(\sqrt q-1)^{2g}\le h\le(\sqrt q+1)^{2g}$.
+If $h=1$ then $q\le4$; if also $q=4$, then every $\alpha_i=2$, and $g=1$ provided some natural
+number $N$ satisfies $N=q+1-\sum_i\alpha_i$. The hypotheses are meant for a curve of genus $g$
+over a field of $q$ constants, with $h=P(1)$ for the numerator $P$ of its zeta function, the
+$\alpha_i$ the reciprocal roots of $P$ and $N$ its number of rational points; Weil's bound
+$|\alpha_i|=\sqrt q$ is taken as known, not proved here. The elliptic curve $y^2+y=x^3+u$ over
+$\mathbb F_4=\mathbb F_2(u)$, $u^2=u+1$, has only the point at infinity.
 
 Source: Kiran S. Kedlaya, UCSD Math 204C, Spring 2015, *More about zeta functions for
 function fields*, Theorem 1 and the class-number-one application, pp. 1–2,
