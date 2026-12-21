@@ -22,9 +22,7 @@ expected carrying losses are $A$; with probability $p$ the match is still active
 and the firm must pay a severance amount $f$ to terminate. Costs of the two events
 are added in expectation; $p$ is unconditional from the date the plan is chosen.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares available
-actions. The termination calendar and costs are specified here. -/
+The termination calendar and costs are specified here. -/
 def cost (A p f : ℝ) := A + p * f
 
 /-- **One quote detects the worst loss from a whole gap in the severance calendar.**
@@ -37,9 +35,7 @@ positive saving peaks uniquely there. An omitted date can help exactly when the
 carrying cost per unit survival decrease before it is smaller than after it;
 the size of the peak weights that rate gap by both survival changes.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, uses payoff
-comparisons. The common worst quote and the review-date test are derived here. -/
+The common worst quote and the review-date test are derived here. -/
 theorem gap {I : Type*} (A B p q : ℝ) (cp : 0 ≤ A) (ab : A ≤ B) (qp : 0 ≤ q)
     (pq : q < p) (pu : p ≤ 1) (C s : I → ℝ) (carry : ∀ i, A ≤ C i ∧ C i ≤ B)
     (surv : ∀ i, q < s i ∧ s i < p) :
