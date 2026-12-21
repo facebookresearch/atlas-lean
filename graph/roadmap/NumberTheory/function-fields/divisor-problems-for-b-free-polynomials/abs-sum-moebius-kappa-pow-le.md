@@ -4,7 +4,7 @@ Let $F$ be a finite field with $q$ elements and
 let $\kappa$ assign a natural number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for
 every monic irreducible $P$. Let $\kappa_{\min}$ be the minimum of $\kappa(P)$ over the monic
 irreducible $P$, and for monic $r = \prod_P P^{\nu_P}$ write
-$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$. Then for every natural number $N \ge 1$,
+$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$. Then for every natural number $N$,
 
 $$
 \Bigl|\sum_{r} \mu(r) \sum_{f \mid r^\kappa} \sum_{\ell \mid f} \mu(\ell)\Bigr| \le
