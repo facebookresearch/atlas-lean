@@ -11,10 +11,6 @@ Let $A$ be a commutative ring with identity and $f\in A[T]$ a monic polynomial o
 
 - [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
 
-## Expansion
-
-Apply the universal mapping property in both directions and use uniqueness on the ordered generators to identify the two composites.
-
 ## Sources
 
 - T. Ekedahl and D. Laksov, [*Splitting algebras, symmetric functions and Galois theory*](https://arxiv.org/pdf/math/0211125v1), J. Algebra Appl. 4 (2005), 59–75; arXiv:math/0211125v1, §1.5, p. 4, for the isomorphism between two universal algebras with labeled roots.
