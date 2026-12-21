@@ -25,9 +25,8 @@ every interior cut. The unique nondegenerate edge gives the generator in ordinar
 
 ## References
 
-* Allen Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1,
-  Example 2.2, p. 106. Page numbers refer to that edition.
+* [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+  (not read; unverified).
 -/
 
 public noncomputable section
@@ -96,9 +95,9 @@ $n$-simplices of the simplicial interval with its endpoints identified are index
 $0,\ldots,n$. Index zero is the constant simplex; index $i>0$ is the image of the monotone
 map taking its first $i$ vertices to zero and its remaining vertices to one.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the circle with one vertex and one edge as a
-Δ-complex. The coordinates including all degenerate simplices are derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the circle with one vertex and one edge as a Δ-complex. The
+coordinates including all degenerate simplices are derived here. -/
 def cutCoordinates (n : ℕ) : Fin (n + 1) ≃ S1 _⦋n⦌ where
   toFun i := q.app _ (stdSimplex.objMk₁ i.castSucc)
   invFun := decode n
@@ -119,9 +118,9 @@ quotient from the standard simplicial interval to the one-edge circle sends an i
 simplex with $i$ initial zeros to cut coordinate $i$ modulo $n+1$. The constant zero and
 constant one simplices have the same image; all the interior cuts remain distinct.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the identification of the two ends. The
-quotient formula in every simplicial degree is derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the identification of the two ends. The quotient formula in every
+simplicial degree is derived here. -/
 theorem quotient_cut (n : ℕ) (i : Fin (n + 2)) :
     MathlibExt.SpectraSource.SSet.S1.quotient.app _ (stdSimplex.objMk₁ i) =
       cutCoordinates n ⟨i.val % (n + 1), Nat.mod_lt _ (by omega)⟩ := by
@@ -134,9 +133,9 @@ of the one-edge circle has a cut index $i$ between zero and $n+1$. Deleting vert
 subtracts one from the cut if $j<i$ and leaves it unchanged otherwise. The two endpoint
 indices $0$ and $n+1$ of the resulting interval simplex denote the same constant simplex.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the one-edge Δ-complex. The formula for faces
-in all simplicial degrees is derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the one-edge Δ-complex. The formula for faces in all simplicial
+degrees is derived here. -/
 theorem face_cutCoordinates {n : ℕ} (i j : Fin (n + 2)) :
     S1.δ j (cutCoordinates (n + 1) i) =
       cutCoordinates n ⟨(if j < i then i.val - 1 else i.val) % (n + 1),
@@ -161,9 +160,9 @@ $j$ of an $n$-simplex in the one-edge circle increases its cut index $i$ by one 
 and leaves it unchanged otherwise. In particular repeating any vertex of the constant
 simplex again gives the constant simplex.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the one-edge Δ-complex. The formula for
-simplicial degeneracies is derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the one-edge Δ-complex. The formula for simplicial degeneracies is
+derived here. -/
 theorem degeneracy_cutCoordinates {n : ℕ} (i j : Fin (n + 1)) :
     S1.σ j (cutCoordinates n i) =
       cutCoordinates (n + 1) (if j < i then i.succ else i.castSucc) := by
@@ -228,9 +227,9 @@ interval with its two endpoints identified to itself is either the identity or c
 its unique vertex. This concerns strict maps of this particular simplicial model, not all
 continuous maps of a topological circle.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the one-vertex, one-edge Δ-complex. The
-classification of strict self-maps of the simplicial set is derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the one-vertex, one-edge Δ-complex. The classification of strict
+self-maps of the simplicial set is derived here. -/
 theorem endomorphism_eq (f : S1 ⟶ S1) : f = 𝟙 _ ∨ f = const (cutCoordinates 0 0) := by
   obtain hc | hi := edge_cases (f.app _ generator)
   · refine Or.inr (map_ext (g := const vertex) (hc.trans ?_))
@@ -296,9 +295,9 @@ object of a preadditive category with homology and the coproducts required for s
 chains. The class of the oriented nondegenerate edge gives an isomorphism from $R$ to the
 ordinary first simplicial homology of the interval with endpoints identified.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the integral generator in the one-edge
-Δ-complex. Its identification in simplicial homology with coefficient objects is derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the integral generator in the one-edge Δ-complex. Its identification
+in simplicial homology with coefficient objects is derived here. -/
 def edgeHomologyIso : R ≅ S1.homology R 1 := @asIso _ _ _ _ _ (class_iso R)
 
 /-- **A map out of the simplicial circle takes its generator to the image edge class.**
@@ -307,9 +306,9 @@ object of a preadditive category with homology and the required coproducts, the 
 first homology generator is represented in ordinary simplicial chains by the oriented edge
 $f(e)$ of $X$, where $e$ is the nondegenerate circle edge.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the integral circle generator. The image
-formula for maps of simplicial sets with coefficient objects is derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the integral circle generator. The image formula for maps of
+simplicial sets with coefficient objects is derived here. -/
 theorem edgeHomologyIso_map {X : SSet.{0}} (f : S1 ⟶ X) :
     (edgeHomologyIso R).hom ≫ SSet.homologyMap f R 1 =
       (X.chainComplex R).liftCycles (X.ιChainComplex (f.app _ (cutCoordinates 1 1))) 0 (by simp)
@@ -327,9 +326,9 @@ preadditive category with homology and the required coproducts, the augmentation
 ordinary degree-zero homology with $R$, the oriented edge identifies degree-one homology
 with $R$, and all homology in degrees at least two vanishes.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for integral Δ-complex homology. The simplicial-set
-calculation with coefficient objects is derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for integral Δ-complex homology. The simplicial-set calculation with
+coefficient objects is derived here. -/
 theorem homology_calculation : IsIso (S1.homology₀ε R) ∧ IsIso (edgeHomologyIso R).hom ∧
     ∀ n : ℕ, 2 ≤ n → IsZero (S1.homology R n) :=
   ⟨inferInstance, inferInstance, fun n h => S1.isZero_homology_of_hasDimensionLT R n 2 h⟩
@@ -345,9 +344,9 @@ For any nonzero coefficient object $R$ of a preadditive category with homology a
 required coproducts, the action of strict simplicial self-maps of the one-edge circle on
 $H_1(-;R)$ is faithful. Its image consists of precisely the identity and the zero morphism.
 
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, Example 2.2, p. 106, for the integral homology calculation. The action
-on strict simplicial endomorphisms and its faithfulness are derived here. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.1, Example 2.2, p. 106)][hatcher2022online]
+(not read; unverified), for the integral homology calculation. The action on strict simplicial
+endomorphisms and its faithfulness are derived here. -/
 theorem faithful_action (hR : ¬ IsZero R) :
     Function.Injective (fun f : S1 ⟶ S1 => SSet.homologyMap f R 1) ∧
       Set.range (fun f : S1 ⟶ S1 => SSet.homologyMap f R 1) = {𝟙 _, 0} := by
