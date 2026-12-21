@@ -99,7 +99,7 @@ public theorem coincidences_of_degree_zero {n : ℕ} (R : AddCommGrpCat.{0}) (f 
 
 /-- **A degree-zero sphere map fixes one point and negates another.**
 If $f:S^n\to S^n$ induces zero on top reduced homology with a nontrivial abelian coefficient
-group, then for distinct points $x,y$ of the sphere one has $f(x)=x$ and $f(y)=-y$.
+group, then there are distinct points $x,y$ of the sphere with $f(x)=x$ and $f(y)=-y$.
 In particular this applies to a self-map of integral degree zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=164),
