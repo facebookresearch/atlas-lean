@@ -326,7 +326,7 @@ lemma scaledState_switched_averaged_error_le (L C R Vin Iref Vref : ℝ)
     intervalIntegrable_pwmSignal ε d 0 T
   refine MathlibExt.Analysis.ODE.AffinePWMErrorBound.switched_averaged_error_le
     (scaledBuckOperator L C R Iref Vref) (scaledBuckInput L Vin Iref) 0 continuous_const
-    T ε Ld d hT hε hd hLip (fun t => scaledState Iref Vref (i t) (v t))
+    T ε Ld d hε hd hLip (fun t => scaledState Iref Vref (i t) (v t))
     (fun t => scaledState Iref Vref (iAvg t) (vAvg t))
     (scaledState Iref Vref i₀ v₀) (scaledState Iref Vref iAvg₀ vAvg₀) ?_ ?_ t ht
   · intro t ht
@@ -434,7 +434,7 @@ lemma buck_switched_averaged_error_le_of_constDuty (L C R Vin Iref Vref : ℝ)
     (mul_nonneg (mul_nonneg hD.1 (sub_nonneg.2 hD.2)) hε.le) _ _ _ _ _ _ _ _
     (MathlibExt.Analysis.ODE.AffinePWMErrorBound.switched_averaged_error_le_of_constDuty_sharp
       (scaledBuckOperator L C R Iref Vref) (scaledBuckInput L Vin Iref) 0 continuous_const
-      T ε D hT hε hD (fun t => scaledState Iref Vref (i t) (v t))
+      T ε D hε hD (fun t => scaledState Iref Vref (i t) (v t))
       (fun t => scaledState Iref Vref (iAvg t) (vAvg t))
       (scaledState Iref Vref i₀ v₀) (scaledState Iref Vref iAvg₀ vAvg₀) ?_ ?_ t ht)
   · intro t ht
