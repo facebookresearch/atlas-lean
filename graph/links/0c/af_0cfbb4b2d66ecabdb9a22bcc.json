@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/prenex-transformation-preserves-equivalence.md"}], "id": "af_0cfbb4b2d66ecabdb9a22bcc", "object": [{"location": {"declaration": "MathlibExt.Logic.PrenexTransformation.prenex_transformation_preserves_equivalence"}}]}

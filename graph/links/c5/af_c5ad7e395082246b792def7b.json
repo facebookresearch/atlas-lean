@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/full-extraction-revenue.md"}], "id": "af_c5ad7e395082246b792def7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyer.fullExtraction_revenue"}}]}

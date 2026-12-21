@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/is-exposed-cyclic-polytope-iff-gale-even.md"}], "id": "af_bc71bbbd5291aae785ffda48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.isExposed_cyclicPolytope_iff_galeEvenness"}}]}

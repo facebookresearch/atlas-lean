@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/universe/hom-whisker-left.md"}], "id": "af_2ec1d5bd31d32ba97aad0349", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.UniverseTensor.hom_whiskerLeft"}}]}

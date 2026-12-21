@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/apply-args.md"}], "id": "af_1fde77c258f1258752a9bc77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Unification.RankedTerm.applyArgs"}}]}

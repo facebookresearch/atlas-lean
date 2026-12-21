@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/dense-inverse-root-peaks/integral-cutoff-inverse-root.md"}], "id": "af_9b4d82b69d1a320035a3ee4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.integral_cutoffInverseRoot"}}]}

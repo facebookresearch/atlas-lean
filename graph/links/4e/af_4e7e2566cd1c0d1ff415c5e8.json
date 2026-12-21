@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/schur-test/norm-schur-inf-operator-le-of-le.md"}], "id": "af_4e7e2566cd1c0d1ff415c5e8", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.SchurTestInfinite.norm_schurInfOperator_le_of_le"}}]}

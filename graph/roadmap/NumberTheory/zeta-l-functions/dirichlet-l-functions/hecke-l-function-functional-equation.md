@@ -55,5 +55,5 @@ the local $\varepsilon$-factors (Poonen, Theorems 5.16(c) and 4.18(e) and the pr
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0, uses this result, normalised with a constant root number, as
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, normalised with a constant root number, as
   `GroundTheory.Global.HeckeCharacter.completedLFunction_eq_rootNumber_mul`.

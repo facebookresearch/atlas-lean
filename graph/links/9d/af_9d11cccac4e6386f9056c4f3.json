@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/is-legal-move-relabel-iff.md"}], "id": "af_9d11cccac4e6386f9056c4f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PushRelabel.isLegalMove_relabel_iff"}}]}

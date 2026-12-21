@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/real-trees-coded-by-functions/tree-dist-nonneg.md"}], "id": "af_9d1dffcb288f2ebd2f82a9c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TreeCoding.treeDist_nonneg"}}]}

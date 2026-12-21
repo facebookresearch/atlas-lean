@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/gaussian-domination-of-exponential-growth/exp-linear.md"}], "id": "af_5d4bf34e6d22dc617fd1d535", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HasExpGrowth.exp_linear"}}]}

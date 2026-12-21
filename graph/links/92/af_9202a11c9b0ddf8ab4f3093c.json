@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-processes/i-indep-fun-interarrival.md"}], "id": "af_9202a11c9b0ddf8ab4f3093c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsPoissonProcess.iIndepFun_interarrival"}}]}

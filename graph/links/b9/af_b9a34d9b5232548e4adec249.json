@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/special-relativity/kinetic-energy-loss.md"}], "id": "af_b9a34d9b5232548e4adec249", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinMassEnergy.kinetic_energy_loss"}}]}

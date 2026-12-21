@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/schauder-s-theorem-on-compact-adjoints/is-compact-operator-adjoint-iff.md"}], "id": "af_b54ebd1560f778e63bb841cf", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactOperatorAdjoint.isCompactOperator_adjoint_iff"}}]}

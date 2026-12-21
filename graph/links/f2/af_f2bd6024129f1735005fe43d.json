@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/in-fault-domain-iff-card-le.md"}], "id": "af_f2bd6024129f1735005fe43d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MealyMachine.inFaultDomain_iff_card_le"}}]}

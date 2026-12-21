@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/resolution-cotangent/resolution-cotangent-map.md"}], "id": "af_acab8ac44ff9f25f73b8086b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.resolutionCotangentMap"}}]}

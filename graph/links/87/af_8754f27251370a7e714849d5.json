@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/boolean-gap-2csp-in-polynomial-time.md"}], "id": "af_8754f27251370a7e714849d5", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.BooleanGapTwoCSP.boolean_gap_two_csp_mem_promise_p"}}]}

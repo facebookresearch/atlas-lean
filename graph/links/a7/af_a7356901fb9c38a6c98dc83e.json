@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/prefix-sum-eq-sum-range.md"}], "id": "af_a7356901fb9c38a6c98dc83e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.ParikhOmega.prefixSum_eq_sum_range"}}]}

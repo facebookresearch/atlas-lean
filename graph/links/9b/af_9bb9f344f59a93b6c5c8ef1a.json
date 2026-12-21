@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/path-integral-eq-sum.md"}], "id": "af_9bb9f344f59a93b6c5c8ef1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnilateralPath.pathIntegral_eq_sum"}}]}

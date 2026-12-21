@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/semi-global-and-overlap-alignment/overlap-score-le-local-score.md"}], "id": "af_e684b91b2a040e007c1938ae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.overlapScore_le_localScore"}}]}

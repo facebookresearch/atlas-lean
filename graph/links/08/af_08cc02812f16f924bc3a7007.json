@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/lit-val.md"}], "id": "af_08cc02812f16f924bc3a7007", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.litVal"}}]}

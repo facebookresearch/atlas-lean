@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/probabilistic-databases/count-eq-card-vertex-covers.md"}], "id": "af_e2572f59ba53f5ea61dfd677", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.PositivePartitionedCNF.count_eq_card_vertexCovers"}}]}
