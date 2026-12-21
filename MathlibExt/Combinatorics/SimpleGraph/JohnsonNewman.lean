@@ -240,7 +240,9 @@ vectors are simultaneously related by an orthogonal change of coordinates if and
 the original matrices and their marked complements have the same respective characteristic
 polynomials. The marked complement is `uuᵀ−I−A`, allowing an arbitrary vector `u`.
 
-Source: Johnson–Newman (not read; unverified); Wang–Wen–Guo, [Thm. 2, p. 2 and §2, Lemma 1, p. 3](https://arxiv.org/pdf/2408.02488v1#page=3); one-vector matrix extension proved here. -/
+Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
+(1980), 96–103 (not read; unverified); Wang–Wen–Guo, [Thm. 2, p. 2 and §2, Lemma 1, p.
+3](https://arxiv.org/pdf/2408.02488v1#page=3); one-vector matrix extension proved here. -/
 public theorem pointed_iff {A B : Matrix V V ℝ} (h : A.IsHermitian) (g : B.IsHermitian) (u v :
     V → ℝ) :
     (A.charpoly = B.charpoly ∧ (vecMulVec u u - 1 - A).charpoly =
@@ -285,7 +287,9 @@ only if a real orthogonal matrix with every row sum one conjugates the adjacency
 The vertex labels may be identified arbitrarily; `Q` need not be a permutation, and this
 does not assert that the graphs are isomorphic or that `Q` is rational.
 
-Source: C. R. Johnson and M. Newman, *A note on cospectral graphs* (not read; unverified); Wang, Wen and Guo, [Theorem 2, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2). -/
+Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
+(1980), 96–103 (not read; unverified); Wang, Wen and Guo, [Theorem 2, p.
+2](https://arxiv.org/pdf/2408.02488v1#page=2). -/
 public theorem generalized_iff_regular (G H :
     SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] :
     GeneralizedCospectral G H ↔ ∃ Q : Matrix V V ℝ, Qᵀ * Q = 1 ∧ Q *ᵥ (fun _ => 1) =
@@ -331,7 +335,9 @@ private lemma shift_iff (A B : Mat V) : (-1 - A).charpoly =
 equivalent to cospectrality after adding `tJ` for every real scalar `t`, where `J` is
 the all-ones matrix. The reverse implication uses only the two parameters `0` and `−1`.
 
-Source: Johnson–Newman (not read; unverified); Wang–Wen–Guo, [Thm. 2, p. 2 and Lemma 1(ii), p. 3](https://arxiv.org/pdf/2408.02488v1#page=2); pencil form deduced from the regular conjugacy. -/
+Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
+(1980), 96–103 (not read; unverified); Wang–Wen–Guo, [Thm. 2, p. 2 and Lemma 1(ii), p.
+3](https://arxiv.org/pdf/2408.02488v1#page=2); pencil form deduced from the regular conjugacy. -/
 public theorem generalized_iff_pencil (G H :
     SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj] :
     GeneralizedCospectral G H ↔ ∀ t : ℝ, (G.adjMatrix ℝ + t • vecMulVec (fun _ : V => (1:ℝ))
@@ -504,7 +510,9 @@ label sets, generalized cospectrality is equivalent to a two-sided real orthogon
 of coordinates carrying ones to ones and intertwining adjacency. Equal orders follow from
 either side and are not a separate hypothesis.
 
-Source: Johnson–Newman (not read; unverified); Wang, Wen and Guo, [Theorem 2, p. 2](https://arxiv.org/pdf/2408.02488v1#page=2), label-independent formulation. -/
+Source: C. R. Johnson and M. Newman, *A note on cospectral graphs*, J. Combin. Theory Ser. B 28
+(1980), 96–103 (not read; unverified); Wang, Wen and Guo, [Theorem 2, p.
+2](https://arxiv.org/pdf/2408.02488v1#page=2), label-independent formulation. -/
 public theorem generalized_iff_two_sided {W : Type*} [Fintype W] [DecidableEq W] (G :
     SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj] [DecidableRel H.Adj] :
     GeneralizedCospectral G H ↔ ∃ Q : Matrix V W ℝ, Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ Q *ᵥ (fun _ => 1) =
