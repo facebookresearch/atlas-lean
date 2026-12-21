@@ -29,10 +29,12 @@ $D/v+(r-1-\log r)+2H$, where $r=s/v$ and $H$ is the $w$-average old-to-new poste
 entropy. The likelihood does not decrease, and it is unchanged precisely when no center or
 variance changes.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Notation 11.1, p. 328, gives the standard Gaussian density. The
-finite-sample likelihood gain for jointly updating all centers and their common positive
-variance at fixed mixing weights, with a posterior divergence remainder, is proved here. -/
+The standard Gaussian density is taken from the source below; the finite-sample likelihood
+gain for jointly updating all centers and their common variance at fixed mixing weights is
+derived here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Notation 11.1, p. 328)][odonnell2021boolean]. -/
 theorem gaussian_joint_bandwidth_update {I J : Type*} [Fintype I] [Fintype J] [Nonempty I]
     [Nonempty J] (x w : I → ℝ) (p m : J → ℝ) (v : ℝ) (pw : ∀ i, 0 < w i) (pp : ∀ j, 0 < p j)
     (mass : (∑ i, w i) = 1) (pv : 0 < v) :
