@@ -15,9 +15,13 @@ import Mathlib.Tactic
 /-!
 # Dependence of overlapping quorum decisions
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Proposition 2.22, pp. 22–23. Vadhan amplifies Boolean decisions by independent
-repetitions. The overlap covariance and equality condition are proved here.
+Source: The factorization of the joint acceptance is derived here; the double-sum identity, the
+nonnegativity and the vanishing criterion are Chebyshev's sum inequality in weighted form, with the
+double-sum identity from its standard proof; the vanishing criterion reads off the terms of that
+double sum. Context: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.2.3, Proposition 2.22, pp. 22–23, which amplifies a decision by
+majority over independent repetitions and does not treat shared votes.
 -/
 
 @[expose] public section
@@ -46,9 +50,13 @@ acceptance is the mean of the product of their two conditional acceptance probab
 The covariance is nonnegative. It vanishes precisely when, between any two supported
 shared outcomes, at least one panel's acceptance probability stays unchanged.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Proposition 2.22, pp. 22–23. Vadhan treats majority on independent repetitions. The
-shared-tally covariance and the exact equality criterion are proved here. -/
+Source: The factorization of the joint acceptance is derived here; the double-sum identity, the
+nonnegativity and the vanishing criterion are Chebyshev's sum inequality in weighted form, with the
+double-sum identity from its standard proof; the vanishing criterion reads off the terms of that
+double sum. Context: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.2.3, Proposition 2.22, pp. 22–23, which amplifies a decision by
+majority over independent repetitions and does not treat shared votes. -/
 theorem covariance {J K : Type*} [Fintype J] [Fintype K]
     (p : I → ℝ) (q : J → ℝ) (z : K → ℝ) (s : I → ℤ) (v : J → ℤ) (w : K → ℤ)
     (a b : ℤ) (nn : ∀ i, 0 ≤ p i) (qn : ∀ j, 0 ≤ q j) (zn : ∀ j, 0 ≤ z j) (norm : ∑ i, p i = 1) :

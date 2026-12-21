@@ -13,7 +13,13 @@ import Mathlib.Tactic
 
 /-! # Dependence of overlapping quorum decisions
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Proposition 2.22, pp. 22–23. Vadhan amplifies Boolean decisions by independent repetitions. The overlap covariance and equality condition are proved here. -/
+Source: The factorization of the joint acceptance is derived here; the double-sum identity, the
+nonnegativity and the vanishing criterion are Chebyshev's sum inequality in weighted form, with the
+double-sum identity from its standard proof; the vanishing criterion reads off the terms of that
+double sum. Context: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.2.3, Proposition 2.22, pp. 22–23, which amplifies a decision by
+majority over independent repetitions and does not treat shared votes. -/
 
 open MathlibExt.Probability.OverlappingQuorumDependence
 namespace OverlappingQuorumDependenceTest
