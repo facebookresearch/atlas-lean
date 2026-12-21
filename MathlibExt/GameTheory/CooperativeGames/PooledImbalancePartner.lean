@@ -21,9 +21,8 @@ $x,y$ can make arbitrary real corrections $z,w$. Their respective correction cos
 are half the squares. Only the absolute residual *sum* pays the common imbalance
 rate $t$. Separate settlement would charge on each residual's absolute value.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
-choices. The corrections and joint imbalance contract are specified here. -/
+Source: specified here; the corrections and joint imbalance contract are not taken from a
+source. -/
 def bill (t x y z w : ℝ) := (z ^ 2 + w ^ 2) / 2 + t*|x + y - z - w|
 
 /-- **A large aligned account displaces a perfectly offsetting partner at high rates.**
@@ -35,9 +34,7 @@ at equality they tie. The crossover is independent of $h$. This uses optimal
 corrections before settlement on both sides of the comparison, including the
 option to move a large correction into a smaller account under pooled billing.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies the feasible
-choice comparison. The cost functions and partner switch are derived here. -/
+Source: derived here, the cost functions and the partner switch. -/
 theorem partners (h : ℝ) (large : 4 ≤ h) : let T : ℝ := 1 + Real.sqrt 2
     let single := fun t x z : ℝ => z ^ 2 / 2 + t*|x - z|
     let U := fun t x : ℝ => if x≤t then x ^ 2 / 2 else t * x - t ^ 2 / 2
