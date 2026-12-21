@@ -118099,8 +118099,6 @@
 "MathlibExt.GameTheory.BondarevaShapleyWanted.setOf_isCoreAllocation_eq": "26a015f7897fd662",
 "MathlibExt.GameTheory.CalibrationWanted.calibrationScore": "19fe4862f423b63e",
 "MathlibExt.GameTheory.CalibrationWanted.exists_calibrated_forecast": "e44604ff5b1a5de8",
-"MathlibExt.GameTheory.CappedAwardDispersion.square_loss": "88ea81f5f2650343",
-"MathlibExt.GameTheory.CappedAwardDispersion.upper_tails": "0a4ed242d1a6a5d2",
 "MathlibExt.GameTheory.CongestionGame.congestion_poa": "0b471278da60d92b",
 "MathlibExt.GameTheory.CongestionGame.loadOf": "62fc4a4ea8536ac2",
 "MathlibExt.GameTheory.CongestionGame.socialCost": "d97219f28c1a8a5f",
