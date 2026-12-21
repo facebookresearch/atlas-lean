@@ -21,13 +21,17 @@ private theorem gap_diff {x d : ℝ} (hd : 0 ≤ d) : gapLoss x d-gapLoss (d / 3
   unfold gapLoss; rw [ite_eq_left (by linarith : d/3≤d)]; split_ifs <;> ring
 
 /-- **An interior shift is least favorable for testing a folded uniform gap.**
-Under the null, take the absolute difference of two independent unit-uniform observations.
-Under the alternative, translate one observation first by $1/2+d$, where $0\le d\le1/2$.
-Declare the alternative above threshold $1/2+x$, $0\le x\le1/6$. Use the sum of the two
-conditional error probabilities. With $d$ known the unique best offset is $d/3$. The largest
-excess over that oracle is the greater of $4x^2/5$ and $3(1/6-x)^2/2$. Both terms are
-attainable, at shifts indexed by $d=3x/5$ and $d=1/2$ respectively. The unique minimax
-offset is $1/(6(1+\sqrt{8/15}))$; the interior shift and the largest shift tie there.
+Let $L(x,d)=(1/2-x)^2+(1+x-d)^2/2$ for $x\le d$ and $L(x,d)=(1/2-x)^2+1-(1+d-x)^2/2$
+otherwise, and $R(x,d)=L(x,d)-L(d/3,d)$. For $0\le x\le1/6$ and $0\le d\le1/2$: $R(x,d)\ge0$,
+with equality exactly at $x=d/3$, and $R(x,d)\le W(x)=\max(4x^2/5,\,3(1/6-x)^2/2)$. Both terms
+are attained, $R(x,3x/5)=4x^2/5$ and $R(x,1/2)=3(1/6-x)^2/2$. The point
+$a=1/(6(1+\sqrt{8/15}))\in(0,1/6)$ is the unique minimizer of $W$ on $[0,1/6]$, and there the
+two attaining values tie.
+
+Reading, not proved here: $L(x,d)$ is read as the sum of the two error probabilities of the test
+that thresholds the absolute difference of two independent unit-uniform observations at $1/2+x$,
+with one observation translated by $1/2+d$ under the alternative; $R$ is then the excess over
+the best offset $d/3$ for known $d$, and $a$ the minimax offset.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §7.3, p. 122, for minimizing the sum of binary testing errors, and §2.4,
