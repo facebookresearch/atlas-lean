@@ -18,7 +18,7 @@ When $\alpha/\pi=p/q$ in lowest terms, the kernel of the linear map sending $u$ 
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonic means twice continuously differentiable with vanishing Laplacian in the open disk; no boundary trace at radius $R$ is required.
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): harmonic means twice continuously differentiable with vanishing Laplacian in the open disk; no boundary trace at radius $R$ is required.
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md): it supplies the Taylor expansion at the center, whose homogeneous terms the statement uses.
 
 ## Proof depends on
@@ -35,7 +35,7 @@ A good expansion links:
 - a page stating that the radial restriction $t\mapsto u(te^{i\beta})$ has Taylor coefficients $u(0)$ and $a_n\cos(n\beta)+b_n\sin(n\beta)$ for $n\ge1$;
 - a page stating that a real power series converging on $(-R,R)$ and vanishing along a sequence of positive points tending to $0$ has all coefficients zero;
 - a page stating that a harmonic function on the disk whose expansion has only terms $r^{jq}\sin(jq\theta)$ vanishes on the rays with arguments $0$ and $p\pi/q$;
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md);
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md);
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md);
 - [Harmonic functions on simply connected domains are real parts](../exists-differentiable-on-re-eq-of-harmon.md);
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md);
