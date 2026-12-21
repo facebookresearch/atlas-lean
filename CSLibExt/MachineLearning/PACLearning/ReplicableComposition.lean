@@ -19,9 +19,10 @@ public import Mathlib.Probability.Kernel.Composition.MapComap
 /-!
 # Adaptive composition of replicable algorithms
 
-Replicable algorithms compose adaptively: a sequence of `k` adaptively chosen `ρ`-replicable
-algorithms, each run on its own sample block with its own shared randomness and each chosen in
-view of the earlier outputs, yields a transcript that is `O(kρ)`-replicable. The precise form
+Suppose `k` algorithms run one after another, each picked after seeing what the earlier ones
+returned, each working on a fresh block of samples with a seed of its own that both runs share,
+and each `ρ`-replicable. Then the record of all their outputs is replicable with a parameter of
+order `kρ`. The precise form
 proved here gives stage `n` its own sample size `m n`, seed space `Ω n`, and replicability
 bound `ρ n`: stage `n` is a Markov kernel jointly measurable in the transcript of the earlier
 stages, its own seed, and its own sample block, and the adaptive composite of the first `k`
