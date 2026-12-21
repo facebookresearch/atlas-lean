@@ -16,18 +16,16 @@ namespace MathlibExt.Probability
 open Finset ProbabilityTheory
 open scoped BigOperators
 
-/-- **Two-bit head probabilities have a sharp finite exchangeability region.**
-Write an exchangeable binary panel of size $N\ge2$ as a mixture of uniform count layers.
-Let $a+s$ be its mean count with integer $0\le a<N$ and $0\le s\le1$. The expected number
-of ordered distinct head pairs ranges from $a(a-1)+2as$ to $(N-1)(a+s)$. Divide by
-$N(N-1)$ for the double-head probability on two designated distinct bits; the single-bit
-mean is $(a+s)/N$. Every intermediate value is attainable. The lower endpoint requires
-and suffices for support on $a,a+1$; the upper endpoint requires and suffices for support
-on $0,N$. These statements include integral means and deterministic endpoint panels.
+/-- **Second factorial moments of count laws at a prescribed mean.**
+Fix $N\ge2$, an integer $0\le a<N$ and $0\le s\le1$, and consider probability vectors $p$ on the
+counts $\{0,\dots,N\}$ with mean count $a+s$. The second factorial moment $\sum_j p_j j(j-1)$ equals
+$a(a-1)+2as$ exactly when $p$ is supported on $\{a,a+1\}$, and equals $(N-1)(a+s)$ exactly when $p$
+is supported on $\{0,N\}$. The values of $\sum_j p_j$ `hypergeometricReal N j 2 2` over these $p$
+are exactly the closed interval from $(a(a-1)+2as)/(N(N-1))$ to $(N-1)(a+s)/(N(N-1))$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a–b), pp. 239–240, discusses uniform count layers and
-coordinate restrictions. The sharp two-bit extension region at finite panel size is proved here. -/
+coordinate restrictions. The endpoint characterizations and the range are proved here. -/
 theorem exchangeable_panel_pair_region {N a : ℕ} (size : 2 ≤ N) (ha : a < N)
     (s : ℝ) (hs : s ∈ Set.Icc 0 1) :
     let m := (a:ℝ)+s; let L := (a:ℝ)*(a-1:ℝ)+2*a*s; let U := ((N:ℝ)-1)*m
