@@ -166,8 +166,10 @@ $a_{270}=8i$, $a_{378}=a_{594}=8$. The maximum squared norm is 72, attained only
 $\psi(p)=-1$ they vanish for odd exponents, and at $\psi(p)=\pm i$ they vanish exactly
 for exponents congruent to 3 modulo 4. At $\psi(p)=1$ their order is $2v_2(e+1)$.
 
-Source: Kevin Buzzard, *Weight one Eisenstein series*,
-[pp. 1–2](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/weight_one_eisenstein_series.pdf#page=1). -/
+Source: Kevin Buzzard, *Weight one Eisenstein series*, note dated April 26, 2012,
+[pp. 1–2](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/weight_one_eisenstein_series.pdf#page=1),
+for the weight one Eisenstein series and its constant term. The coefficient census, the orders at
+$1+i$ and the rules for the local factors are derived here. -/
 public theorem gaussian_divisibility_of_a_quartic_eisenstein_series_at_level_thirteen :
     chi 2=ii ∧ (∀ a b:Fin 13,chi (a.val*b.val)=chi a.val*chi b.val) ∧
     (∑ j:Fin 13,(j.val:G)*chi j.val)=⟨-13,-13⟩ ∧
