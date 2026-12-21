@@ -161,7 +161,7 @@ private lemma test_converges :
   simpa [conradUnit,Function.comp_def,s,x] using h
 
 /-- **In $k((t))^\times$ the subgroup of $p$th powers is closed but not open.**
-Let $k$ be a field of characteristic $p>0$. The units $1-t^n$ with positive $n$ prime to the
+Let $k$ be a finite field of characteristic $p>0$. The units $1-t^n$ with positive $n$ prime to the
 characteristic have independent classes modulo powers. A character sending them all to one has a
 nonopen kernel of index $p$.
 
