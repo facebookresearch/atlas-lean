@@ -76,8 +76,8 @@ private lemma integral_solution (h : k⸨X⸩) (f : O) (eq : h ^ p - h = (f : k�
 /-- **Artin–Schreier has an explicit inverse on the maximal ideal of formal power series.**
 Let $k$ be a field of characteristic $p>0$, not necessarily perfect. If $f\in k[[t]]$ and $h\in
 k((t))$ satisfy $h^p-h=f$, then $h\in k[[t]]$. On $tk[[t]]$ the map $h\mapsto h^p-h$ is an additive
-bijection with inverse $f\mapsto-\sum_{j\ge0}f^{p^j}$. For general $f$, the solutions $h\in k[[t]]$
-are exactly $c-\sum_{j\ge0}(f-f(0))^{p^j}$ with $c\in k$, $c^p-c=f(0)$.
+bijection with inverse $f\mapsto-\sum_{j\ge0}f^{p^j}$. For general $f$ and each $c\in k$,
+$c^p-c=f(0)$ holds exactly when there is a unique $h\in k[[t]]$ with $h^p-h=f$ and $h(0)=c$.
 
 Source: posed as an exercise in Brian Conrad, Math 249B, Homework 4, Exercise 5(i–ii), p. 2,
 <https://math.stanford.edu/~conrad/249BW09Page/homework/hmwk4.pdf#page=2>. The inverse
