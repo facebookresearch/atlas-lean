@@ -1,7 +1,6 @@
 # Lehmer Pierce fibonacci bernoulli local realizability
 
-Every Lehmer--Pierce sequence, for monic `f ∈ ℤ[X]` with `1 ≤ f.natDegree` and
-`Res(f, Xⁿ − 1) ≠ 0` for all `n ≥ 1`, is everywhere locally realizable and hence realizable, the Fibonacci sequence is locally realizable at primes congruent
+Every Lehmer--Pierce sequence, for monic `f ∈ ℤ[X]` with `Res(f, Xⁿ − 1) ≠ 0` for all `n ≥ 1` (Everest, van der Poorten, Puri, and Ward assume `1 ≤ f.natDegree`; allowing constant monic `f = 1` is derived here), is everywhere locally realizable and hence realizable, the Fibonacci sequence is locally realizable at primes congruent
 to `\pm1` modulo 5, and the denominator sequence of `B_{2n}` is everywhere
 locally realizable and hence realizable.
 

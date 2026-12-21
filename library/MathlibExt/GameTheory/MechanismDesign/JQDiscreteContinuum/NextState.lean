@@ -213,7 +213,7 @@ theorem state_interior {lam v u ub D : ℝ} (h : BuyerState r lam v u) (hvub : v
   have hrev : ∀ p ∈ Ioo v ub, p / (1 + odds r p) < v / (1 + v / lam) := fun p hp =>
     h.rev p ⟨hp.1, hp.2.trans_le hubu⟩
   obtain ⟨-, hl, hpot, -⟩ := share_consequences h.concave h.cont h.zero h.one_lt hvub h.lam_pos
-    hF h.lin hrev hDpos hsel
+    hF h.lin hrev hsel
   obtain ⟨h1, h2, h3, -, h5, h6, h7, h8, h9, -, h11⟩ :=
     diminishBuyer_next h.concave h.cont h.zero h.one_lt hvub le_rfl h.lam_pos hDpos.le hl hF
       h.lin hrev hpot h.c1

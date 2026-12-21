@@ -206,7 +206,7 @@ theorem good_next {S : SubState} (hG : Good vv δ S) (hne : S.s.Nonempty) (hDs :
       rcases lt_or_eq_of_le (hvub i hiS) with hlt | heq
       · rw [innerCurveEq_of_lt hdi (share_lt_pot (hst i hiS).concave (hst i hiS).cont
           (hst i hiS).zero (hst i hiS).one_lt hlt (hst i hiS).lam_pos (hF i hiS) (hst i hiS).lin
-          (hrev i hiS) hdi (hsel i hiS))]
+          (hrev i hiS) (hsel i hiS))]
         exact state_interior (hst i hiS) hlt hubu hdi (hsel i hiS)
       · by_cases hge : buyerPot (S.rr i) (vv i) ≤ d i
         · exfalso

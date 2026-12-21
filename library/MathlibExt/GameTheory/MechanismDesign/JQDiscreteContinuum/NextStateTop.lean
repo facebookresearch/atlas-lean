@@ -141,7 +141,7 @@ theorem topState_interior {lam v U ub D : ℝ} (h : TopState r lam v U) (hvub : 
   have hF := hF_of_share h hDpos hsel
   have hrev := hrev_of_share h hDpos hsel
   obtain ⟨-, hl, hpot, -⟩ := share_consequences h.concave h.cont h.zero h.one_lt hvub h.lam_pos
-    hF h.lin hrev hDpos hsel
+    hF h.lin hrev hsel
   obtain ⟨h1, h2, h3, -, h5, h6, -, h8, h9, -, h11⟩ :=
     diminishBuyer_next h.concave h.cont h.zero h.one_lt hvub le_rfl h.lam_pos hDpos.le hl hF
       h.lin hrev hpot h.c1
