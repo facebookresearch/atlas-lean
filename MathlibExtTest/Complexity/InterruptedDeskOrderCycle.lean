@@ -11,15 +11,25 @@ module
 import MathlibExt.Complexity.InterruptedDeskOrderCycle
 import Mathlib.Tactic
 
--- Explore actual move-to-front transitions, then count the terminal search rank.
--- A different mixture of the demand tickets checks all three comparisons at once.
-private def work (p : List ℕ) (s : List ℕ) : ℕ → ℕ
-  | 0 => (([0,1,2]:List ℕ).map fun i => p[i]! * s.idxOf i).sum
+-- Explore actual move-to-front transitions, then count the terminal search rank (0-based).
+-- The regimes are those of the theorem's witness, with every rate multiplied by 9 and the
+-- weights $(6,13,1)/20$ multiplied by 20, so `total s n` is $20\cdot 9^{n+1}$ times the
+-- expected search cost of the next request after `n` warm-ups from the list `s`.
+private def work (p : List ℤ) (s : List ℕ) : ℕ → ℤ
+  | 0 => (([0,1,2]:List ℕ).map fun i => p[i]! * (s.idxOf i : ℤ)).sum
   | n+1 => (([0,1,2]:List ℕ).map fun i => p[i]! * work p (i::s.erase i) n).sum
-private def total (s : List ℕ) (n : ℕ) :=
-  6*work [2,4,3] s n+14*work [7,1,1] s n+work [2,1,6] s n
-private def fav (i n : ℕ) := let j := (i+1)%3; let k := (i+2)%3
-  decide (total [i,j,k] n < total [j,i,k] n)
+private def regimes : List (List ℤ) := [[2,4,3],[7,1,1],[2,1,6]]
+private def weights : List ℤ := [6,13,1]
+private def total (s : List ℕ) (n : ℕ) : ℤ :=
+  (([0,1,2]:List ℕ).map fun j => weights[j]! * work regimes[j]! s n).sum
+-- The cost difference between the lists starting `i+1, i` and `i, i+1`.
+private def gap (i n : ℕ) : ℤ := let j := (i+1)%3; let k := (i+2)%3
+  total [j,i,k] n - total [i,j,k] n
+-- $20\cdot 9^{n+1}\,E_i(n)$ for the theorem's witness.
+private def scaledE (i n : ℕ) : ℤ := let j := (i+1)%3; let k := (i+2)%3
+  (([0,1,2]:List ℕ).map fun t =>
+    weights[t]! * ((regimes[t]!)[i]! - (regimes[t]!)[j]!) * (regimes[t]!)[k]! ^ n).sum
 
-example : ([0,1,2]:List ℕ).all (fav · 2) ∧ fav 0 3=false ∧
-    ([0,1,2]:List ℕ).all (fav · 4) := by decide
+-- At depths 2, 3 and 4 the move-to-front cost difference equals $E_i(n)$ exactly.
+example : ([2,3,4]:List ℕ).all (fun n => ([0,1,2]:List ℕ).all fun i => gap i n == scaledE i n) :=
+  by decide
