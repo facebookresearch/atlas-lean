@@ -25,7 +25,9 @@ For $0<r<1$ the design requirement is exactly that the worst ratio of final to i
 A good expansion links pages for:
 
 - The uniform energy ratio in terms of visits of a circle rotation.
-- Balanced rational designs, irrational near-optima and compactness with a fixed cap on arcs.
+- Balanced cyclic windows that attain the rational duty bound.
+- Near-grid approximation of the infimum for an irrational rotation.
+- Compactness in $L^1$ of gates with at most $M$ arcs.
 
 ## Sources
 
