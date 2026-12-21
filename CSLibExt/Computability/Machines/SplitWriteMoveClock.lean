@@ -32,9 +32,10 @@ def step {Q A : Type*} (δ : Q → A → Option (Q × A × Bool))
   | some (q,a,b) => (q,if b then c.2.1+1 else c.2.1-1,Function.update c.2.2 c.2.1 a)
 
 /-- **Separate the table lookup and write from the following remembered motion.**
-A left-injected control is ready to look up an instruction. It writes at the old head
-and remembers the target and direction. A right-injected control only moves the head;
-it never re-reads the overwritten symbol to choose a different direction.
+A left-injected control is ready to look up an instruction. A missing instruction leaves the
+ready configuration unchanged. Otherwise the first tick writes at the current head and stores the
+target state and direction. The pending (right-injected) tick enters that state without a lookup
+or write, moving right for `true` and left for `false`, with left clamped at zero.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.4, p. 7,
