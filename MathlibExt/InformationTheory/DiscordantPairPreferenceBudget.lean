@@ -24,10 +24,7 @@ triple of preferences. If $ac\ge b^2$, both pairs incident to $a$ must use $A$; 
 preference is $((a+b)C-aA)/b$. If $ac<b^2$, both pairs incident to $c$ must use $C$; the $ab$
 preference is $((b+c)A-cC)/b$. All three coincide at equality.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise II.5, p. 266, considers a finite source alphabet.
-Proved here: the unique minimum-preference selector after resampling equal pairs.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: proved here: the unique minimum-preference selector after resampling equal pairs. -/
 public theorem discordant_pair_preference_budget (a b c : ℝ) (ord : 0 < c ∧ c < b ∧ b < a)
     (unit : a + b + c = 1) :
     let Z:=2*(a*b+a*c+b*c); let A:=a-(b^2+c^2)/(b+c); let C:=(a^2+b^2)/(a+b)-c
