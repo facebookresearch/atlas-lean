@@ -53,11 +53,11 @@ private theorem supporting (v t : ℝ) (hv : 0 ≤ v) (n m : ℕ)
           rw [step, Nat.cast_succ]; linarith [ih (by omega)]
       linarith [grow n le (by rfl)]
 
-/-- **One threshold describes all stable counts.** For a nonempty finite set of cities with
-real values $v$ and natural occupancies $n$, the following are equivalent: for every occupied
-city $i$ and every city $j$, $j = i$ included, the share $v_j/(n_j+1)$ is at most $v_i/n_i$;
-and some real $t$ satisfies $v_j/(n_j+1)\le t$ for every $j$ and $t\le v_i/n_i$ for every
-occupied $i$.
+/-- **The pairwise share comparison holds exactly when one threshold separates the shares.**
+For a nonempty finite set of cities with real values $v$ and natural occupancies $n$, the
+following are equivalent: for every occupied city $i$ and every city $j$, $j = i$ included, the
+share $v_j/(n_j+1)$ is at most $v_i/n_i$; and some real $t$ satisfies $v_j/(n_j+1)\le t$ for
+every $j$ and $t\le v_i/n_i$ for every occupied $i$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Proposition 8.3.1, p. 158, gives potential-game
