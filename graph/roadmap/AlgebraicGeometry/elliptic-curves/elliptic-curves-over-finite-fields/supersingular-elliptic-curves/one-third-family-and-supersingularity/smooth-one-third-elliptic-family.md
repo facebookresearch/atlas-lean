@@ -1,10 +1,12 @@
 # The smooth locus and j-invariant of the one-third family
 
-Let $p\ge5$ be prime and $k$ a field of characteristic $p$. For $\lambda\in k$, let $E_{1/3}(\lambda)$ have the projective Weierstrass equation
+Let $k$ be any field. For $\lambda\in k$, let $E_{1/3}(\lambda)$ have the projective Weierstrass equation
 
 $$F_\lambda(w,x,y)=wy^2+\lambda wxy+\lambda^2 w^2y-x^3=0.$$
 
 The discriminant is $\lambda^8(\lambda-27)$. Thus the curve with origin $[w:x:y]=[0:0:1]$ is elliptic exactly for $\lambda\notin\{0,27\}$. On that locus its $j$-invariant is $\lambda(\lambda-24)^3/(\lambda-27)$.
+
+Monks works in characteristic $p\ge5$; the general statement over an arbitrary field $k$ is derived here.
 
 ## Proof sketch
 

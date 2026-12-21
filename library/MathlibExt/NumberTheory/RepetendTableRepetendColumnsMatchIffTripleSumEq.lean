@@ -143,8 +143,8 @@ private lemma row_digit_relations (p k a c : ℕ) (hp : p.Prime) (hk : 0 < k)
     rw [ZMod.val_neg_of_ne_zero, hv, hv] at h
     have := hRlt (2 * m + 1)
     omega
-  have hd12 := repetend_digit_sub_eq n c 1 1 (2 * m) m hn hcop
-  have hd45 := repetend_digit_sub_eq n c 1 1 (4 * m) (5 * m) hn hcop
+  have hd12 := repetend_digit_sub_eq n c 1 1 (2 * m) m hn
+  have hd45 := repetend_digit_sub_eq n c 1 1 (4 * m) (5 * m) hn
   simp only [one_mul, mul_one, pow_one] at hd12 hd45
   have hmodc : c % n = c := Nat.mod_eq_of_lt hcn
   rw [hmodc] at hd12 hd45
