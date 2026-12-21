@@ -654,7 +654,7 @@ private lemma measure_badDyadicSet_le {μ : Measure Ω} [IsProbabilityMeasure μ
 /-- The complement of the good set is covered by infinitely many bad
 events, hence has measure zero. -/
 private lemma goodSet_ae {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {X : ℝ → Ω → ℝ} {α β K γ : ℝ} (hβ : 0 < β) (_hγ : 0 < γ) (hK : 0 ≤ K)
+    {X : ℝ → Ω → ℝ} {α β K γ : ℝ} (hβ : 0 < β) (hK : 0 ≤ K)
     (hδ : 0 < α - γ * β)
     (hX_int : ∀ s t : ℝ, Integrable (fun ω => |X s ω - X t ω| ^ β) μ)
     (hkolm : ∀ s t : ℝ, ∫ ω, |X s ω - X t ω| ^ β ∂μ ≤ K * |s - t| ^ (1 + α)) :
@@ -724,7 +724,7 @@ theorem kolmogorov_ae_holder_on_dyadics {Ω : Type*} [MeasurableSpace Ω] {μ : 
       rw [lt_div_iff₀ hβ] at hγα
       linarith [hγα]
     linarith
-  have hgood := goodSet_ae hβ hγ0 hK hδ hX_int hkolm
+  have hgood := goodSet_ae hβ hK hδ hX_int hkolm
   filter_upwards [hgood] with ω hω
   obtain ⟨M, hM⟩ := hω
   -- The constant `D` dominates every dyadic increment, coercing the
