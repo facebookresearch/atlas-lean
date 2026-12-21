@@ -32,11 +32,6 @@ variable {A B : Type*} [Fintype A] [Fintype B]
 number $r$ and real weights $a_i$, $b_j$, the value at $(i,j)$ is
 $(k_{ij}+l_i b_j+a_i v_j)/(1-r)$.
 
-Read probabilistically, with $k$, $l$, $v$ and $r$ the one-proposal masses of joint acceptance,
-the two one-sided acceptances and double rejection, and $a$, $b$ the two separate first-accept
-laws, this is the intended joint law of the two first accepted labels on a common iid proposal
-stream; that coupling is not formalized here.
-
 Source: defined here. -/
 noncomputable def pair (k : A → B → ℝ) (l : A → ℝ) (v : B → ℝ) (r : ℝ)
     (a : A → ℝ) (b : B → ℝ) (i : A) (j : B) := (k i j+l i*b j+a i*v j)/(1-r)
