@@ -11,46 +11,13 @@ module
 public import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import MathlibExt.Analysis.SpecialFunctions.ExpSumZeros
 import Mathlib.Tactic
 
 @[expose] public section
 namespace MathlibExt.Probability
 open Real Finset
 open scoped BigOperators
-
-private lemma expZeros (n : ℕ) (l c x : Fin n → ℝ) (distinct : Function.Injective l)
-    (sites : StrictMono x) (van : ∀ i, (∑ j, c j * exp (l j * x i)) = 0) : ∀ j,c j=0 := by
-  induction n with
-  | zero => intro j; exact j.elim0
-  | succ n ih =>
-    let d := fun j : Fin n => l j.succ-l 0
-    let F := fun t : ℝ => c 0+∑ j : Fin n,c j.succ*exp (d j*t)
-    let G := fun t : ℝ => ∑ j : Fin n,(c j.succ*d j)*exp (d j*t)
-    have normalized i : F (x i)=0 := by
-      have e := congrArg (· * exp (-l 0*x i)) (van i)
-      rw [sum_mul,Fin.sum_univ_succ] at e; simp only [zero_mul,mul_assoc,←exp_add] at e
-      have ident j : l j*x i+ -l 0*x i=(l j-l 0)*x i := by ring
-      simpa only [ident,sub_self,zero_mul,exp_zero,mul_one,d,F] using e
-    have derivF t : HasDerivAt F (G t) t := by
-      apply HasDerivAt.const_add; apply HasDerivAt.fun_sum; intro j _
-      have h := (((hasDerivAt_id t).const_mul (d j)).exp).const_mul (c j.succ)
-      convert h using 1 <;> first | rfl | (dsimp; ring)
-    have cont : Continuous F := continuous_iff_continuousAt.mpr fun t => (derivF t).continuousAt
-    have roll (i : Fin n) : ∃ t∈Set.Ioo (x i.castSucc) (x i.succ),G t=0 :=
-      exists_hasDerivAt_eq_zero (sites Fin.castSucc_lt_succ) cont.continuousOn
-        ((normalized _).trans (normalized _).symm) (fun t _ => derivF t)
-    choose z hz gz using roll
-    have inc : StrictMono z := by
-      intro i j lt
-      have le : i.succ≤j.castSucc := lt
-      exact (hz i).2.trans_le ((sites.monotone le).trans (hz j).1.le)
-    have inj : Function.Injective d := fun i j h =>
-      Fin.succ_injective _ (distinct (sub_left_inj.mp h))
-    have tail (j : Fin n) : c j.succ=0 := by
-      have or := mul_eq_zero.mp (ih d (fun j => c j.succ*d j) z inj inc gz j)
-      exact or.resolve_right (sub_ne_zero.mpr (fun e => Fin.succ_ne_zero j (distinct e)))
-    intro j; refine Fin.cases ?_ tail j
-    have h := normalized 0; simpa [F,tail] using h
 
 /-- **Fixed-width Gaussian translates interpolate arbitrary samples at any distinct sites.**
 Take $n$ distinct real centers and one positive variance. At any $n$ strictly increasing
@@ -83,7 +50,26 @@ theorem gaussian_translate_interpolation (n : ℕ) (u x : Fin n → ℝ) (v : �
     have h i : (∑ k,w k*exp (l k*x i))=0 := by
       apply mul_left_cancel₀ (exp_pos (-((x i)^2)/(2*v))).ne'; rw [mul_zero,mul_sum,←z i]
       apply sum_congr rfl; intro k _; rw [kernel]; dsimp only [w]; ring
-    exact (mul_eq_zero.mp (expZeros n l w x sep sites h j)).resolve_right (exp_ne_zero _)
+    have negInj : Function.Injective (fun k => -l k) := fun i j e => sep (neg_inj.mp e)
+    let cf : ℝ → ℝ := fun r => ∑ k, if -l k = r then w k else 0
+    have cfl k : cf (-l k) = w k := by
+      dsimp only [cf]
+      rw [Finset.sum_eq_single k]
+      · simp
+      · intro b _ hb; simp only [ite_eq_right_iff]; intro e; exact absurd (negInj e) hb
+      · simp
+    have all := Real.eq_zero_of_sum_mul_exp_eq_zero (S := univ.image (fun k => -l k))
+      (P := univ.image x)
+      (by rw [card_image_of_injective _ negInj, card_image_of_injective _ sites.injective]) cf
+      (by
+        intro a ha
+        obtain ⟨i, -, rfl⟩ := mem_image.mp ha
+        rw [sum_image negInj.injOn]
+        simp only [cfl]
+        rw [← h i]
+        apply sum_congr rfl; intro k _; congr 2; ring)
+    have wj : w j = 0 := by rw [← cfl j]; exact all _ (mem_image_of_mem _ (mem_univ j))
+    exact (mul_eq_zero.mp wj).resolve_right (exp_ne_zero _)
   have inj : Function.Injective L := LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr (by
     intro c z; funext j; exact zero c (fun i => congrFun z i) j))
   have sur := (LinearMap.injective_iff_surjective (f := L)).mp inj
