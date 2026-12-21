@@ -4,10 +4,7 @@
 - [Relational interpretation of PDL programs](relational-interpretation-of-pdl-programs/README.md)
 - [Partial correctness and loop invariants for PDL](partial-correctness-and-loop-invariants-for-pdl/README.md)
 - [Propositional dynamic logic with parallel composition](propositional-dynamic-logic-with-parallel-compos/README.md)
-- [The acceptance concept for a one-counter language](one-counter-acceptance-concept.md)
-- [The acceptance concept marks one-counter words along paths](one-counter-path-marking.md)
-- [Self-concept satisfiability detects a common nonempty one-counter word](one-counter-intersection-reduction.md)
-- [White-bordered rectangle tiling systems](white-bordered-rectangle-tilings.md)
+- [Undecidability of ALC with visibly pushdown paths and Self or nominals](undecidable-alc-vpl-with-self-or-nominals/README.md)
 
 ## Axiomatization, completeness and decidability
 
@@ -44,7 +41,6 @@ the test cases in the full-language proof.
 
 - [Craig interpolation for propositional dynamic logic](craig-interpolation-for-pdl/README.md)
 - [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
-- [ALC with visibly pushdown paths and Self or nominals is undecidable](alc-with-visibly-pushdown-paths-and-self-or.md)
 - [PDL with parallel composition (PRSPDL)](pdl-with-parallel-composition-prspdl.md)
 - [Variable-free PRSPDL](variable-free-prspdl/README.md)
 - [Variants of PDL that express well-structured program equivalence have Π¹₁-hard validity](pdl-with-well-structured-program-equivalence.md)
