@@ -19,21 +19,48 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 /-!
 # Entangling power of two-qubit gates
 
-## i. Average over pure product inputs
+The mean output linear entropy of a two-qubit gate on uniform pure product inputs, and its
+value on gates with supplied local factors around the canonical Cartan gate.
 
-The input qubits are independent, with Bloch vectors distributed according to normalized
-surface measure. Coordinate reflections and permutations give the first two moments.
+## i. Overview
 
-## ii. Cartan gates
+The entangling power of a two-qubit gate averages $1-\operatorname{tr}(\rho_A^2)$ for the
+reduced output state on Alice over two independent pure qubit inputs, each uniform on its Bloch
+sphere. For the canonical gate $U_c$ with Pauli-product angles $c_1,c_2,c_3$, and any
+single-qubit unitaries $A,B,C,D$, the gate $(A\otimes B)U_c(C\otimes D)$ has entangling power
+$\tfrac{2}{9}(1-\prod_j\cos^2 c_j-\prod_j\sin^2 c_j)$, and the canonical gates fill $[0,2/9]$.
 
-The three commuting Pauli-product factors act on the reduced Bloch coordinates. Squaring
-and averaging these coordinates computes the output linear entropy.
+## ii. Key results
+
+- `PhyslibExt.QuantumInfo.EntanglingPower.entanglingPower` : the entangling power of a
+  two-qubit gate.
+- `PhyslibExt.QuantumInfo.EntanglingPower.cartan` : the canonical two-qubit gate.
+- `PhyslibExt.QuantumInfo.EntanglingPower.cartan_value` : the entangling power in Cartan
+  coordinates, with arbitrary supplied local factors.
+- `PhyslibExt.QuantumInfo.EntanglingPower.cartan_range` : the canonical gates fill $[0,2/9]$.
+
+## iii. Table of contents
+
+- A. Average over pure product inputs
+- B. Cartan gates
+
+## iv. References
+
+- S. Balakrishnan and R. Sankaranarayanan, *Entangling power and local invariants of two-qubit
+  gates*, Phys. Rev. A 82 (2010), 034301, <https://doi.org/10.1103/PhysRevA.82.034301>, read in
+  arXiv:1005.2467v3, (1)–(3), p. 2, and (7)–(9), p. 3.
 -/
 
 noncomputable section
 open Matrix MeasureTheory Set Metric
 open scoped Pointwise Matrix MatrixOrder ComplexOrder Kronecker InnerProductSpace
 namespace PhyslibExt.QuantumInfo.EntanglingPower
+
+/-! ## A. Average over pure product inputs
+
+The input qubits are independent, with Bloch vectors distributed according to normalized
+surface measure. Coordinate reflections and permutations give the first two moments.
+-/
 
 /-- Ambient real Bloch space. -/
 private abbrev V := EuclideanSpace ℝ (Fin 3)
@@ -227,6 +254,12 @@ of two-qubit gates*, Phys. Rev. A 82 (2010), 034301,
 They attribute the definition to Zanardi–Zalka–Faoro [3] and Zanardi [8] (not read). -/
 public def entanglingPower (U : unitaryGroup (Qubit × Qubit) ℂ) : ℝ :=
   ∫ r, ∫ s, 1 - ((joint U r s).traceRight.m * (joint U r s).traceRight.m).trace.re ∂μ ∂μ
+
+/-! ## B. Cartan gates
+
+The three commuting Pauli-product factors act on the reduced Bloch coordinates. Squaring
+and averaging these coordinates computes the output linear entropy.
+-/
 
 /-- The Pauli triple in Cartesian order. -/
 private abbrev σ : Fin 3 → O := ![Qubit.X.val, Qubit.Y.val, Qubit.Z.val]
