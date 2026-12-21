@@ -25,7 +25,7 @@ Thus its limit as $t\to\infty$ is the first term on the right. If $F(a)\ne0$, th
 - [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
 - [Finite speed of propagation and domain of dependence for the wave equation](../finite-speed-of-propagation-for-wave-equation.md)
 - [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md)
-- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
+- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md)
 
 ## Expansion
 
@@ -40,7 +40,7 @@ A good expansion links:
 - [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md);
 - [Finite speed of propagation and domain of dependence for the wave equation](../finite-speed-of-propagation-for-wave-equation.md);
 - [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md);
-- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md).
+- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md).
 
 ## Sources
 
