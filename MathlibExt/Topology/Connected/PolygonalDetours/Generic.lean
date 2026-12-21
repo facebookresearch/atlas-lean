@@ -24,10 +24,14 @@ namespace Topology.PolygonalDetours
 
 variable {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- **Admissible common bends.** The points $z$ off every flat $F_i$ such that, for each $p\in P$
+and each $i$, the closed segment from $p$ to $z$ misses $F_i$. -/
 @[expose]
 def bends (P : Set E) (F : ι → AffineSubspace ℝ E) : Set E :=
   (⋂ i, (F i : Set E)ᶜ) ∩ ⋂ k : P × ι, (shadow (F k.2 : Set E) k.1.val)ᶜ
 
+/-- **Membership in `bends`.** A point $z$ is an admissible common bend exactly when it lies on no
+flat $F_i$ and every segment $[p,z]$ with $p\in P$ is disjoint from every $F_i$. -/
 lemma mem_bends {P : Set E} {F : ι → AffineSubspace ℝ E} {z : E} :
     z ∈ bends P F ↔ (∀ i, z ∉ F i) ∧ ∀ p ∈ P, ∀ i, Disjoint (segment ℝ p z) (F i : Set E) := by
   simp only [bends, mem_inter_iff, mem_iInter, mem_compl_iff, Prod.forall, Subtype.forall, shadow,
@@ -40,6 +44,8 @@ private lemma flat_dense {F : AffineSubspace ℝ E} (ne : F ≠ ⊤) : Dense (F 
   rw [isOpen_interior.affineSpan_eq_top ⟨x, hx⟩, affineSpan_coe] at le
   exact ne (top_unique le)
 
+/-- **A flat of codimension at least two is proper.** If
+$\dim F.\mathrm{direction}+2\le\dim E$, then $F\ne E$. -/
 lemma flat_proper (F : AffineSubspace ℝ E) (gap : finrank ℝ F.direction + 2 ≤ finrank ℝ E) :
     F ≠ ⊤ := by rintro rfl; rw [direction_top, finrank_top] at gap; omega
 

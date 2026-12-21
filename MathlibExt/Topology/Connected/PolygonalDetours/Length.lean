@@ -24,6 +24,9 @@ variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimens
   {F : ι → AffineSubspace ℝ E} [Countable ι]
 
 omit [FiniteDimensional ℝ E] [Countable ι] in
+/-- **The two-segment path stays in the domain minus the flats.** For a convex $\Omega$, endpoints
+$x,y\in\Omega\cap P$ and a bend $z\in\Omega$ in `bends P F`, the path along $[x,z]$ and $[z,y]$
+lies in $\Omega\setminus\bigcup_i F_i$. -/
 lemma path_range {x y z : E} {Ω P : Set E} (hΩ : Convex ℝ Ω) (hx : x ∈ Ω ∩ P)
     (hy : y ∈ Ω ∩ P) (hz : z ∈ Ω ∩ bends P F) :
     range ((Path.segment x z).trans (Path.segment z y)) ⊆ Ω \ ⋃ i, (F i : Set E) := by

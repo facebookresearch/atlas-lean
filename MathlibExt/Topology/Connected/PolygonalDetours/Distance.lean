@@ -22,6 +22,8 @@ namespace Topology.PolygonalDetours
 
 variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- **Two-segment path lengths.** The set of lengths $d(x,z)+d(z,y)$ over bends $z$ for which the
+path along the segments $[x,z]$ and $[z,y]$ stays in $\Omega$. -/
 @[expose]
 def costs (Ω : Set E) (x y : E) : Set ℝ :=
   {l | ∃ z : E, range ((Path.segment x z).trans (Path.segment z y)) ⊆ Ω ∧ dist x z + dist z y = l}
