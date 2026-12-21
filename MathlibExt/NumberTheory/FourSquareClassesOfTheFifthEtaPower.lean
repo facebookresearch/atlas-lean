@@ -441,7 +441,7 @@ The four $a_t$ are $1,-5,5,10$. For every $1\le n\le25$ prime to 6, the four quo
 $A_t(n)/a_t$ coincide: in increasing order of $n$ they are $1,-6,16,12,38,126,-20,168,-89$.
 The last coefficient is $(-6)^2-5^3$. No identity outside these finite ranges is asserted.
 
-Source: Kevin Buzzard, *Notes on modular forms of half-integral weight*,
+Source: Kevin Buzzard, *Notes on modular forms of half-integral weight* (2 October 2013),
 [§5, p. 4; §§9–10, pp. 7–8](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/modular_forms_of_half_integral_weight.pdf#page=8). -/
 public theorem four_square_classes_of_the_fifth_eta_power_and_their_weight_four_coefficients :
     (∀ i:Fin 4,∀ n:Fin 122,hecke coefficient (primes i) n=eigen i*coefficient n) ∧
