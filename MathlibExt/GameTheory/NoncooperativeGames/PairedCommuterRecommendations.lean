@@ -26,9 +26,7 @@ stays. Their combined travel saving is $2k-n$. Multiply it by $k(k-1)$, omitting
 the common probability denominator $n(n-1)$. Randomizing which member moves splits
 the expected saving equally. All other pairs of notices are obeyed.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, concerns mixed
-choices. The two-person consultation and travel comparison are defined here. -/
+Source: The two-person consultation and travel comparison are defined here. -/
 def gain (n k : ℕ) : ℝ := (k : ℝ) * (k - 1) * (2 * k - n)
 
 /-- **Consultation by two co-recommended commuters rules out all imbalance.**
@@ -40,9 +38,7 @@ $(n-1)/2$ times the expected squared imbalance. For an odd population of at leas
 three, even placing all mass on one nearest-even split gives recommendations that
 no single commuter wants to disobey but some pair strictly wants to change.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes random
-profiles. The necessary-and-sufficient pair test is established here. -/
+Source: The necessary-and-sufficient pair test is established here. -/
 theorem consultation {I : Type*} [Fintype I] (n : ℕ) (many : 2 ≤ n)
     (k : I → ℕ) (room : ∀ i, k i ≤ n) (w : I → ℝ) (nn : ∀ i, 0 ≤ w i) (law : ∑ i, w i = 1) :
     let A := ∑ i, w i * gain n (k i); let B := ∑ i, w i * gain n (n - k i)
