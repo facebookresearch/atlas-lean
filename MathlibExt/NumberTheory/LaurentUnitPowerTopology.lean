@@ -162,8 +162,8 @@ private lemma test_converges :
 
 /-- **In $k((t))^\times$ the subgroup of $p$th powers is closed but not open.**
 Let $k$ be a finite field of characteristic $p>0$. The units $1-t^n$ with positive $n$ prime to the
-characteristic have independent classes modulo powers. A character sending them all to one has a
-nonopen kernel of index $p$.
+characteristic have independent classes modulo $p$th powers. Some character to $\mathbb{Z}/p$
+sending them all to $1$ has a nonopen kernel of index $p$.
 
 Source: Brian Conrad, *Some examples of extension fields*, Math 248A, §1, p. 2,
 <https://math.stanford.edu/~conrad/248APage/handouts/weirdfield.pdf#page=2>. The topology and
