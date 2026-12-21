@@ -12,6 +12,7 @@ Increasing events, the Harris and FKG inequalities, Holley's inequality, disjoin
 - [The FKG and Holley inequalities on finite distributive lattices](holley-fkg/README.md)
 - [Russo's formula in covariance form for Bernoulli product measures](russo-formula/README.md)
 - [Four functions theorem](four-functions-theorem/README.md)
+- [Harris–Kleitman bound for oppositely monotone set families](harris-kleitman-bound-for-oppositely-monotone-se/README.md)
 
 ## Related topics
 
