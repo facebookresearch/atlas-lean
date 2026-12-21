@@ -12,7 +12,7 @@ For a threshold $c$, let $p$ be the probability that the rule accepts. It collec
 
 ## Depends on
 
-- [Prophet inequality with a single threshold](../../../Probability/martingales/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
+- [Prophet inequality with a single threshold](../../../Probability/martingales/optimal-stopping/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
 
 ## Sources
 

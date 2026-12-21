@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hash-constructions-and-idealized-models/extract-table.md"}], "id": "af_1bd50a5ebc2f207553e47301", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleStateExtraction.extractTable"}}]}

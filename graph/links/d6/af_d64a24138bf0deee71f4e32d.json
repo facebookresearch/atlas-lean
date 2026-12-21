@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/comp-of-reflects-2.md"}], "id": "af_d64a24138bf0deee71f4e32d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsRelativeInjective.comp_of_reflects"}}]}

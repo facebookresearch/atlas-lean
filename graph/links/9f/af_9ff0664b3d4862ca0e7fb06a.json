@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/block-embedding.md"}], "id": "af_9ff0664b3d4862ca0e7fb06a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SignedSpechtSweep.blockEmbedding"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/information-economics-and-contracts/screening/expected-profit.md"}], "id": "af_e3b2d6a17ee5bf54b1960e2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.DiverselyNaiveWanted.expectedProfit"}}]}

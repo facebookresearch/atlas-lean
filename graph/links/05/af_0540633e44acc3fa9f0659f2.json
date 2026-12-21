@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/gram/gram-matrix-nonneg.md"}], "id": "af_0540633e44acc3fa9f0659f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.gramMatrix_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-homology/quasi-iso-homology-projection.md"}], "id": "af_b9f98fe3a278fe3246cf4e1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.quasiIso_homologyProjection"}}]}

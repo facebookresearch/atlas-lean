@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/the-smooth-locus/pderiv-not-mem-or-of-is-smooth-at.md"}], "id": "af_8aa9cf1b4d63060796364c51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.pderiv_notMem_or_of_isSmoothAt"}}]}

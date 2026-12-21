@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/scaled-bounds.md"}], "id": "af_00bbd44df426d4eb68a4a7cf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.scaled_bounds"}}]}

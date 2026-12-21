@@ -33,7 +33,7 @@ $(4)_m$ denotes the falling factorial. This limit is the **$\Xi$-ancestral recom
 
 ## Proof depends on
 
-- [Möhle's lemma on Markov chains with two time scales](../../../../../Probability/markov-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
+- [Möhle's lemma on Markov chains with two time scales](../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
 - [Möhle–Sagitov conditions for a Λ-coalescent limit](../../coalescent-limits-of-cannings-models/mohle-sagitov-lambda.md)
 
 ## Expansion
