@@ -8,13 +8,13 @@ $$
 
 ## Depends on
 
-- [Complex sine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md): $\sin(1)$ in the value.
-- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
-- [Jordan curves in the plane](../../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md): the trace is a simple closed curve.
-- [The inside of a set](../../../../../Topology/general-topology/bounded-components-of-the-complement/inside.md): the specified bounded component fixes which singularities are enclosed.
-- [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): direction of traversal.
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): regularity on the smooth pieces.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): on each smooth piece, integrate the integrand times the velocity over the oriented parameter interval.
+- [Complex sine](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md): $\sin(1)$ in the value.
+- [Power series of the exponential function](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
+- [Jordan curves in the plane](../../../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md): the trace is a simple closed curve.
+- [The inside of a set](../../../../../../Topology/general-topology/bounded-components-of-the-complement/inside.md): the specified bounded component fixes which singularities are enclosed.
+- [Path in a topological space](../../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): direction of traversal.
+- [Continuous differentiability on a set](../../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): regularity on the smooth pieces.
+- [Oriented interval integral](../../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): on each smooth piece, integrate the integrand times the velocity over the oriented parameter interval.
 
 ## Proof depends on
 

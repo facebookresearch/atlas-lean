@@ -5,12 +5,12 @@ For $f(z)=e^z/[z^2(z^2+1)]$, the residue at the origin is $1$.
 
 ## Depends on
 
-- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
+- [Power series of the exponential function](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
 - [Residue of a function at a point](../../residue-theorem/residue.md): the residue at the indicated point.
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiation of the exponential in the regular factor at zero.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiation of the exponential in the regular factor at zero.
 - [The divided differences at the base point are the Taylor coefficients](../../isolated-singularities/iterate-dslope-self.md): the linear Taylor coefficient of the regular factor is its derivative at zero.
 
 ## Expansion

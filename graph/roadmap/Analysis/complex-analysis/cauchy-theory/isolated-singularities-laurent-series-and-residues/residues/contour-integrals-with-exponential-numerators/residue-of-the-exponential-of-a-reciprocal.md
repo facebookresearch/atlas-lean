@@ -4,7 +4,7 @@ For $z\ne0$ let $g(z)=e^{1/z}$. The residue of $g$ at $0$ is $1$.
 
 ## Depends on
 
-- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
+- [Power series of the exponential function](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
 - [Residue of a function at a point](../../residue-theorem/residue.md): the residue at the indicated point.
 
 ## Proof depends on
