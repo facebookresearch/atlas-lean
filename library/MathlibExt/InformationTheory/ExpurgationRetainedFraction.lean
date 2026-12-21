@@ -28,8 +28,7 @@ of August 16, 2024, §19.1, Theorem 19.4, pp. 374–375, in its per-code expurga
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
 University Press, online Version 7.2 of March 28, 2005, ch. 10, p. 167, Fig. 10.5 and the
-accompanying expurgation argument, for retention of half the messages (not read; unverified).
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+accompanying expurgation argument, for retention of half the messages (not read; unverified). -/
 public theorem channel_expurgation {X Y : Type*} {M : ℕ} (hM : 0 < M)
     (W : X → PMF Y) (E : Fin M → X) (g : Y → Fin M) {τ ε : ℝ} (hτ : τ ∈ Set.Ioo 0 1)
     (hε : 0 ≤ ε) :
