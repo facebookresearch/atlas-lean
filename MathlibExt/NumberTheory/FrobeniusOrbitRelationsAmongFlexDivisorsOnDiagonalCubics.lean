@@ -966,7 +966,11 @@ resulting quotient is $C_3\oplus C_3$ when $a=b=0$, is $C_3$ when exactly two of
 equal, and is trivial when the three exponents are distinct. This concerns the lattice of
 orbit-sum relations, without identifying it a priori with the full rational Picard group.
 
-Source: Greg W. Anderson, [A determinantal procedure for calculating Jacobians of genus 1 curves](https://swc-math.github.io/aws/2000/00AndersonPD.pdf#page=4), §2.1, p. 4, the diagonal-cubic check. The source gives a characteristic-zero test family. The nine finite reductions, their Frobenius actions and integral flex-divisor quotients are a derived finite problem.
+Source: Greg W. Anderson, [A determinantal procedure for calculating Jacobians of genus 1
+curves](https://swc-math.github.io/aws/2000/00AndersonPD.pdf#page=4), Arizona Winter School 2000
+project description, §2.1, p. 4, the diagonal-cubic check. The source gives a characteristic-zero
+test family. The nine finite reductions, their Frobenius actions and integral flex-divisor quotients
+are a derived finite problem.
 -/
 public theorem frobenius_orbit_relations_among_flex_divisors_on_diagonal_cubics
     (a b : Fin 3) (T : Type*) [Field T] [DecidableEq T] [Algebra (ZMod 19) T] (s : T)
