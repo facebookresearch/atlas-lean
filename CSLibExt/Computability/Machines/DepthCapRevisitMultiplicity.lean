@@ -33,10 +33,11 @@ def level {Q : Type*} (next : Q → List Q) (roots : List Q) : Nat → List Q
 At the cap the current node is visited but its children are not. There is no early exit
 or duplicate suppression.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 9, §9.4, Theorem 1 and breadth-first simulation, pp. 2–3,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source
-describes breadth-first computation-tree exploration. Defined here. -/
+Source: R. E. Korf, *Depth-first iterative-deepening: an optimal admissible tree search*,
+Artificial Intelligence 27 (1985), 97–109, §4, p. 100, which restarts depth-limited depth-first
+passes with cutoffs one, two, three, and so on. See also J. Erickson, Models of Computation,
+Fall 2016 lecture, compilation updated 28 December 2018, Lecture 9, §9.4–§9.5, pp. 2–4,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def pass {Q : Type*} (next : Q → List Q) : Nat → Q → List Q
   | 0,q => [q] | k+1,q => q::(next q).flatMap (pass next k)
 
@@ -46,10 +47,13 @@ counts one visit for each path and each budget containing its endpoint. For a Bo
 acceptance predicate, the first budget admitting an accepting visit is also the first
 accepting level. This does not charge tape-level simulation steps.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 9, §9.4, Theorem 1 and breadth-first simulation, pp. 2–3,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source
-describes breadth-first computation-tree exploration. Proved here. -/
+Source: R. E. Korf, *Depth-first iterative-deepening: an optimal admissible tree search*,
+Artificial Intelligence 27 (1985), 97–109, §4, proof of Theorem 4.2, pp. 100–101 (per-depth
+generation counts and the shortest-solution property). Its iterations start at cutoff one,
+while the passes here start at cap zero, so the root is counted once more. See also
+J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December 2018,
+Lecture 9, §9.4–§9.5, pp. 2–4,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 theorem rounds {Q : Type*} [DecidableEq Q] (next : Q → List Q) (roots : List Q)
     (target : Q) (ok : Q → Bool) (N : Nat) :
     let P := fun n => roots.flatMap (pass next n)
