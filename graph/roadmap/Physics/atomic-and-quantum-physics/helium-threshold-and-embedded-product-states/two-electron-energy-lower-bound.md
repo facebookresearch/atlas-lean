@@ -20,7 +20,6 @@ This is a lower bound on the full spatial space. It does not identify the spectr
 - [Expectation of the free kinetic energy](expectation-of-the-free-kinetic-energy.md)
 - [One-electron bound with the other coordinate retained](one-electron-bound-with-a-spectator.md)
 - [Nonnegative energy of the electron pair interaction](nonnegative-electron-pair-energy.md)
-- [Relative bound and noncompactness of the pair potential](../free-center-of-mass-and-coulomb-spectrum/relative-bound-and-noncompactness-of-the-pair-potential.md)
 
 ## Sources
 
