@@ -147,7 +147,8 @@ $1\le e\le8$, they are $1,3,6,6,6,6,6,6$. At 2, from depths seven through eleven
 eight lines lift twice and eight fail to lift. At 3, from depths three through seven,
 two lines lift three ways and four fail to lift.
 
-Source: Don Zagier, *Elliptic Modular Forms and Their Applications*,
+Source: Don Zagier, *Elliptic Modular Forms and Their Applications*, in *The 1-2-3 of Modular
+Forms*, Springer (2008), pp. 1–103:
 [§4.1, eq. (42) and the weight-24 Hecke example, pp. 38–39](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=39). -/
 public theorem simultaneous_hecke_lines_in_weight_twenty_four_at_two_and_three :
     (image 2 A=(696,20736000) ∧ image 2 B=(1,384) ∧ image 3 A=(162252,-995328000) ∧
