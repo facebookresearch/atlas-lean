@@ -26,9 +26,12 @@ Start independent blocks from a coin of unknown bias $0<p<1$. A block accepts it
 face after $k+1$ identical tosses; seeing both faces triggers an immediate restart. An
 accepted head has probability $p^{k+1}/(p^{k+1}+(1-p)^{k+1})$ in the eventual output.
 The expected number of consumed tosses equals the mean single-round cost divided by the
-per-round acceptance probability. The mean single-round cost counts the first toss and
-then each surviving homogeneous prefix. Capping the number of rounds at $n$ multiplies
-the output head mass and the expected input cost by the same success factor.
+per-round acceptance probability. For natural $k,n$, write $a=p^{k+1}+(1-p)^{k+1}$ and
+$c=1+\sum_{i=1}^k(p^i+(1-p)^i)$, the mean single-round cost, which counts the first toss and then
+each surviving homogeneous prefix. The cap of $n$ rounds multiplies both infinite sums by
+$1-(1-a)^n$. For $k\ge 2$, early restart costs strictly less on average than reading full blocks:
+$c/a<(k+1)/a$. Lean evaluates the geometric sums of this model; it does not construct a random
+process.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §9.5, p. 172, discusses Bernoulli factories and finite-state simulation.
