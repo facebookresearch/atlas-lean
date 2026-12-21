@@ -27,8 +27,12 @@ probability zero or one are allowed and are never selected.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.17, p. 136, discusses centering independent summands and
-normalizing by total variance. The uniform interpolation coupling and test-function identity are
-proved here. -/
+normalizing by total variance. L. Goldstein and G. Reinert, *Stein's method and the zero bias
+transformation with application to simple random sampling*, Ann. Appl. Probab. 7(4) (1997),
+935–952, read as arXiv:math/0510619v1, Lemma 2.1 (items 2 and 5) and the paragraph after its
+proof, give this construction and identity: the zero-bias law of a centered two-valued variable
+is uniform between its values, and replacing one summand, chosen with probability proportional
+to its variance, by a draw from its zero-bias law gives the zero-bias law of the sum. -/
 theorem bernoulli_sum_zero_bias {I : Type*} [Fintype I] [DecidableEq I]
     (p : I → ℝ) (ok : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1)
     (non : 0 < ∑ i, p i * (1 - p i)) :
