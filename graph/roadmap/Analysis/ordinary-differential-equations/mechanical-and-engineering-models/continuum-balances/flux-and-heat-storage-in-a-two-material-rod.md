@@ -37,8 +37,9 @@ where $|\cdot|$ denotes length and $\triangle$ is symmetric difference. At every
 
 A good expansion links pages for:
 
-- How conductivity moments determine the boundary heat split and the stored heat.
-- Extremal arrangements at fixed centroid and a two-interval realisation of intermediate values.
+- The resistivity moments $\int_0^L x\rho(x)\,dx$ and $\int_0^L (x-m)^2\rho(x)\,dx$ for the boundary fluxes and the stored heat.
+- The shell inequality for extremal arrangements at a fixed centroid.
+- Two-interval arrangements realising intermediate stored heat at the same centroid.
 
 ## Sources
 
