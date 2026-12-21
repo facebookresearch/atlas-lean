@@ -18,6 +18,7 @@ A Hausdorff distance at most $r$ means that every point of each set lies at dist
 - [Zero Hausdorff distance and equality of closures](zero-and-closures.md)
 - [Separation of closed sets at finite Hausdorff distance](zero-on-closed-sets.md)
 - [The Hausdorff metric on nonempty compact sets](metric-on-nonempty-compacts.md)
+- [Distance to a set compared with distance to a member](distance-to-a-set-compared-with-distance-to-a-member.md)
 
 ## Sources
 
