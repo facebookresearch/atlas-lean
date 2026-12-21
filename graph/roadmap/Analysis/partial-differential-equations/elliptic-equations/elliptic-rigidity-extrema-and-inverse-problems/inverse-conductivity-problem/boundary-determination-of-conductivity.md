@@ -12,16 +12,26 @@ $$
 
 ## Expansion
 
-Decompose boundary determination into two modular steps: (1) construction of singular/localized boundary solutions (Kohn–Vogelius oscillatory boundary traces or Alessandrini singular Green solutions) whose leading asymptotics in Alessandrini's identity extract $\gamma_1|_{\partial\Omega} = \gamma_2|_{\partial\Omega}$ and $(\partial_\nu \gamma_1)|_{\partial\Omega} = (\partial_\nu \gamma_2)|_{\partial\Omega}$; and (2) the pseudodifferential full-symbol calculus for $\Lambda_\gamma$ on smooth boundaries (Sylvester–Uhlmann 1988) recovering the complete normal Taylor jet $(\partial_\nu^k \gamma)|_{\partial\Omega}$ inductively for all $k \ge 0$.
+- Existence of localized solutions with Kohn–Vogelius oscillatory boundary traces or of Alessandrini's singular Green solutions, with leading asymptotics in Alessandrini's identity that determine $\gamma_1-\gamma_2$ and $\partial_\nu(\gamma_1-\gamma_2)$ on $\partial\Omega$.
+- The full pseudodifferential symbol of $\Lambda_\gamma$ in smooth boundary charts and the determination of the normal Taylor jet $(\partial_\nu^k\gamma|_{\partial\Omega})_{k\ge 0}$ from its homogeneous terms (Sylvester–Uhlmann 1988).
 
 ## Depends on
 
 - [Weak Dirichlet-to-Neumann map for electrical impedance tomography](dirichlet-to-neumann-map.md)
 - [Alessandrini's identity for conductivity Dirichlet-to-Neumann maps](alessandrini-identity.md)
+- [$C^\infty$ boundary regularity of open sets in $\mathbb{R}^d$](../../../../function-spaces/sobolev-spaces-and-variational-foundations/ck-and-holder-boundary-regularity-on-rn.md)
+- [Mixed partial derivatives indexed by multi-indices](../../../../function-spaces/sobolev-embedding-theorem/mixed-deriv.md)
+- [Analyticity at a point of a normed space](../../../../calculus-in-normed-spaces/analytic-maps/analytic-maps-on-normed-spaces/a-convergent-local-multilinear-expansion.md)
 
 ## Proof depends on
 
 - [Alessandrini's identity for conductivity Dirichlet-to-Neumann maps](alessandrini-identity.md)
+- [Weak solvability and the $H^1$ estimate for the conductivity Dirichlet problem](conductivity-equation-dirichlet-problem.md)
+- [Higher boundary regularity for elliptic equations with zero Dirichlet data](../../weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/higher-elliptic-sobolev-regularity.md)
+- [Pseudodifferential operators on smooth manifolds and their invariant principal symbols](../../../../operator-theory/elliptic-pseudodifferential-operators/pseudodifferential-operators-on-manifolds.md)
+- [Uniqueness of the homogeneous terms of a classical symbol](../../../../operator-theory/pseudodifferential-calculus/polyhomogeneous-classical-symbols.md)
+- [Symbol expansion for the composition of pseudodifferential operators](../../../../operator-theory/pseudodifferential-calculus/composition-symbol-expansion.md)
+- [Identity principle for analytic maps on preconnected sets](../../../../complex-analysis/analytic-function-spaces/analytic-continuation-and-monodromy/identity-principle-for-analytic-functions.md)
 
 ## Sources
 
