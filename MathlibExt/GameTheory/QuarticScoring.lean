@@ -17,8 +17,7 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.QuarticScoring
 
 /-- **Binary tangent score with a flat center.** A forecast $q$ earns the tangent value at the
-realized binary outcome for the potential $(q-1/2)^4+a q^2$. Taking expectation under a true
-success probability $p$ gives the tangent evaluated at $p$. Both arguments may be endpoints.
+realized binary outcome for the potential $(q-1/2)^4+a q^2$. Both arguments may be endpoints.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 16.3.5 and equation (16.7), p. 295, build a
@@ -39,8 +38,8 @@ def regret (a p q : ℝ) :=
 
 /-- **Sharp quartic calibration.** If $a≥0$, the advantage of the true report is at least
 $a(p-q)^2+(p-q)^4/3$. Equality holds precisely at a truthful report or when $p+2q=3/2$.
-On distinct reports the advantage is positive even at $a=0$, although the quartic potential
-has zero second derivative at its midpoint. The identity and inequalities hold on all reals.
+On distinct reports the advantage is positive even at $a=0$. The identity and inequalities
+hold on all reals.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 16.3.5, p. 295, and its proof show that the
@@ -80,8 +79,8 @@ theorem calibration (a p q : ℝ) (ha : 0 ≤ a) :
 
 /-- **Best constants on the probability interval.** For every nonnegative $a$, the largest
 uniform fourth-order coefficient after subtracting the quadratic $a(p-q)^2$ is $1/3$.
-The largest uniform quadratic coefficient for the full regret is exactly $a$. Thus the flat
-quartic score is strictly proper without any positive quadratic calibration constant.
+The largest uniform quadratic coefficient for the full regret is exactly $a$. In particular,
+for $a=0$ the largest uniform quadratic coefficient on $[0,1]$ is $0$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Proposition 16.3.1 and Remark 16.3.2, p. 294, treat
