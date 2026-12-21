@@ -22,10 +22,12 @@ After dividing four-trial balance by $6h$, the reading has one interior maximum.
 At each admissible $t$, the displayed reciprocal-linear partner is the only other
 candidate concentration; it fits precisely when still in the admissible range.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.31(a), p. 239, asks about bits drawn independently given a
-uniformly chosen common bias. The two-read ambiguity along a fixed pair-disagreement level in
-the beta family is proved here. -/
+Exercise 8.31(a) of the source asks about bits drawn independently given a uniformly chosen
+common bias; it motivates the uniform-bias case. The beta-family classification along a fixed
+pair-disagreement level is derived here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Exercise 8.31(a), p. 239)][odonnell2021boolean]. -/
 theorem beta_discordance_ridge (h : ℝ) (ph : 0 < h) (hq : h < 1 / 4) :
     let a := 1-4*h; let b := 6*h-1; let c := 6*h+1; let l := 4*h/a
     let R := fun t : ℝ => (t+1)*(h*t+1)/((t+2)*(t+3))
