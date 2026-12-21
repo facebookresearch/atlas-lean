@@ -16,16 +16,21 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Set
 
-/-- **An optimal three-pair majority seeding changes while every one-swap comparison stays put.**
-Six independent sign voters have means $(z,-3,-2,0,1,3)/10$, where $-10<z<-3$.
-Partition them into pairs. Each pair sends its common vote if unanimous and uses a fresh
-fair coin on a tie. The majority of the three delegates is the final vote. Among all
-fifteen pairings, the unique maximizer of the positive-verdict chance is $(01,25,34)$
-for $z>-5$ and $(05,14,23)$ for $z<-5$. Only these two maximize at $z=-5$. Yet the
-strict ordering of *any* two pairings sharing one pair is the same as at $z=-6$ for the
-entire open range, including equality by comparison in both directions. Pairs use
-zero-based voter indices. The regression counts actual final verdicts under independent
-tie coins, on each side of the switch.
+/-- **The best pair seeding for a majority score switches while one-swap comparisons stay put.**
+Take the values $v=(z,-3,-2,0,1,3)$, where $-10<z<-3$, and partition the six indices into
+three pairs. For the $j$-th pair $\{a,b\}$ put $d_j=(v_a+v_b)/20$, and score the pairing by
+$(d_0+d_1+d_2-d_0d_1d_2)/2$. Among all fifteen pairings, the unique maximizer of this score
+is $(01,25,34)$ for $z>-5$ and $(05,14,23)$ for $z<-5$. Only these two maximize at $z=-5$.
+Yet the strict ordering of *any* two pairings sharing one pair is the same as at $z=-6$ for
+the entire open range, including equality by comparison in both directions. Pairs use
+zero-based indices.
+
+Read probabilistically, six independent sign voters have means $v/10$, each pair sends its
+common vote if unanimous and a fresh fair coin on a tie, and the majority of the three
+delegates is the final vote; the score is then the mean of that final vote. The theorem
+proves the statements about the defined score, not this model. The regression counts final
+verdicts under independent tie coins on each side of the switch, without connecting the
+count to the score.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, defines a finite product sampling space. The
