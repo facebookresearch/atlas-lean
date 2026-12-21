@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/overlap-union-bound/pair-overlap.md"}], "id": "af_7bb7f020bf0fd22781c2f358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.OverlapBound.pairOverlap"}}]}

@@ -11,16 +11,16 @@ image of $Q$ in $S^{-1}A$.
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
 - [Primary ideals and their specified radicals](primary-ideal.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
-- [Saturation of a submodule at a submonoid](../../ideals-and-constructions/localization-of-ideals-and-submodules/localized-at.md)
+- [Saturation of a submodule at a submonoid](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localized-at.md)
 
 ## Proof depends on
 
-- [Membership in the saturation](../../ideals-and-constructions/localization-of-ideals-and-submodules/mem-localized-at.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Membership in the saturation](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-localized-at.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Expansion
 

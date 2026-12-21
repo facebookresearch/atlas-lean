@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/is-full-iff-exists-inner-span-sequence.md"}], "id": "af_a961932f7f2fc5abbf860f70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.isFull_iff_exists_innerSpan_sequence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/traveling-wave/jump-right.md"}], "id": "af_1094c721ec81049372fd65ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.TravelingWave.jump_right"}}]}

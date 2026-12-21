@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/products-of-factorials-and-binomial-coefficients/log-factorial-succ.md"}], "id": "af_fe8b18939cea5e5fd0017bee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LogFactorialExpansion.log_factorial_succ"}}]}

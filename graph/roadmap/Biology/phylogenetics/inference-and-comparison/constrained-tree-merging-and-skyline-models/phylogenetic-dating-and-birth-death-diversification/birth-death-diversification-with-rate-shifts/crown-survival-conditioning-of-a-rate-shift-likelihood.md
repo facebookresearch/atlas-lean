@@ -12,7 +12,7 @@ $$L_{\mathrm{MEA}}(h) = \frac{L(h)}{\big(1 - E_R(t_0)\big)^2}.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. "Specifically, the extinction probability at the root of the tree, $E_{\rm R}(t_0)$, must account for the fact that we are computing the likelihood of a tree with data-augmented histories that can make the process more or less likely to survive than would be expected based on the parameters at the root of the tree. In other words, the extinction probability of a lineage must be conditioned on the data augmentation, or the set of rate shifts that are assumed to have occurred." "It is straightforward to demonstrate that this conditioning scheme, which is used by several modeling frameworks (Table 2), can lead to nonsensical probabilities and incorrect inference." (Rabosky, Mitchell and Chang 2017, section "Likelihood of Rate Shifts under MEA", after Equation (3).)
+The source's claims beyond the statement above. Rabosky, Mitchell and Chang 2017, section "Likelihood of Rate Shifts under MEA", after Equation (3).
 
 ## Sources
 

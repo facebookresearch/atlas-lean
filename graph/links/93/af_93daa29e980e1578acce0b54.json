@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/probabilistic-context-free-grammars/max-product-cky-parse-score.md"}], "id": "af_93daa29e980e1578acce0b54", "object": [{"location": {"declaration": "Cslib.MaxProductCKYWanted.max_product_cky_score"}}]}

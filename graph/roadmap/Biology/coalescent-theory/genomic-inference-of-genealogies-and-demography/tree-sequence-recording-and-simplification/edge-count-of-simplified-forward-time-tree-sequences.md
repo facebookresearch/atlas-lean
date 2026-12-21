@@ -18,6 +18,7 @@ which grows like $O(N\log T)$.
 ## Depends on
 
 - [Tree sequence simplification](tree-sequence-simplification.md)
+- [Valid node and edge tables define a forest at every genomic position](valid-node-and-edge-tables.md)
 
 ## Proof depends on
 

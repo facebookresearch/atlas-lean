@@ -6,23 +6,23 @@ $$b_{\mathrm{sel}}(x) = 2c\, x(1 - x)\bigl(h + (1 - 2h) x\bigr) = x(1 - x)\, V'(
 
 with $V$ a quadratic polynomial. The martingale problem for the generator $\mathcal{L}_{0, \theta} + x(1 - x) V'(x) \frac{d}{dx}$ on $[0, 1]$ is well posed:
 
-- **existence:** tilt the [Wright–Fisher diffusion with mutation](../construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md), whose canonical process solves the mutation martingale problem by [the mutation realization](../neutral-wright-fisher-martingale-problem/mutation-realization-solves-the-mutation-marting.md), by $g = e^{V}$, with [the tilted path measure](../construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md) and [the martingale problem under an exponential tilt](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md). Since
+- **existence:** tilt the [Wright–Fisher diffusion with mutation](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md), whose canonical process solves the mutation martingale problem by [the mutation realization](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/mutation-realization-solves-the-mutation-marting.md), by $g = e^{V}$, with [the tilted path measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md) and [the martingale problem under an exponential tilt](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md). Since
 
 $$\frac{\mathcal{L}_{0, \theta}\, g}{g} = \frac{1}{2} x(1 - x)\bigl(V'' + V'^2\bigr) + \frac{1}{2}\bigl(\theta_1 (1 - x) - \theta_2 x\bigr) V'$$
 
 is bounded, the density process is a martingale, and the tilted generator is exactly the diploid-selection generator;
-- **uniqueness:** the inverse tilt and [the well-posedness of the mutation martingale problem](../neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md).
+- **uniqueness:** the inverse tilt and [the well-posedness of the mutation martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md).
 
 For $\theta_1, \theta_2 > 0$ the reversible stationary density is proportional to $e^{2V(x)}\, x^{\theta_1 - 1} (1 - x)^{\theta_2 - 1}$.
 
 ## Depends on
 
-- [Tilted path measure on a canonical space (generic consistent extension)](../construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md)
+- [Tilted path measure on a canonical space (generic consistent extension)](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md)
 - [Martingale problem under exponential tilt (generic)](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md)
-- [Mutation realization solves the mutation martingale problem](../neutral-wright-fisher-martingale-problem/mutation-realization-solves-the-mutation-marting.md)
-- [Well-posedness of the Wright–Fisher martingale problem with mutation](../neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md)
+- [Mutation realization solves the mutation martingale problem](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/mutation-realization-solves-the-mutation-marting.md)
+- [Well-posedness of the Wright–Fisher martingale problem with mutation](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md)
 - [Scale-function ratio with dominance](../selection-duality-and-general-one-dimensional-di/fixation-prob-dominance.md)
-- [Mutation WF transition kernel and canonical path measure](../construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md)
+- [Mutation WF transition kernel and canonical path measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md)
 
 ## Expansion
 

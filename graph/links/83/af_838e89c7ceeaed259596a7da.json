@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/mem-split-lrtrejects-iff.md"}], "id": "af_838e89c7ceeaed259596a7da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.UniversalInference.mem_splitLRTRejects_iff"}}]}

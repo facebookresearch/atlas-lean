@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/optimal-stopping-and-the-snell-envelope/strongly-measurable-snell-envelope.md"}], "id": "af_e7cb3f666aeac7008fe956b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.stronglyMeasurable_snellEnvelope"}}]}

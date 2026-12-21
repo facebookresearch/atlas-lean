@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/map-prod-add-eq-comp-prod-awgn-kernel.md"}], "id": "af_43d2598a32c0450b60d60d36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.map_prod_add_eq_compProd_awgnKernel"}}]}

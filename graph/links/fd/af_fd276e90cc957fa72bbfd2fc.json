@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-groups/proper-and-properly-discontinuous-group-actions/proper-smul-iff-exists-subseq-tendsto.md"}], "id": "af_fd276e90cc957fa72bbfd2fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.properSMul_iff_exists_subseq_tendsto"}}]}

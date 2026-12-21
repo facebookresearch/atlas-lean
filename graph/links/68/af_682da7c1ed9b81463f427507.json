@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/convex-corner-cut/sht-star-hull-nonempty.md"}], "id": "af_682da7c1ed9b81463f427507", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sht_starHull_nonempty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian-congr-of-eventually-eq.md"}], "id": "af_9188ff9c07e0105afc0d08d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.wronskian_congr_of_eventuallyEq"}}]}

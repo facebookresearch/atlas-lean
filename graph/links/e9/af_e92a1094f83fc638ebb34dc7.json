@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-polynomial-mul-coeff-eq-zero-of-two.md"}], "id": "af_e92a1094f83fc638ebb34dc7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftPolynomial_mul_coeff_eq_zero_of_two_mul_le"}}]}

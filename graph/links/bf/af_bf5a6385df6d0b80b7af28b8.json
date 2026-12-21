@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/extensions-and-finiteness/lattice-action-apply.md"}], "id": "af_bf5a6385df6d0b80b7af28b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineIsometryEquiv.latticeAction_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/fluctuations-and-first-passage/simple-walk-maximum/walk-position.md"}], "id": "af_b8ab95f6f39f663dfdb52650", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SimpleRandomWalkMaximum.walkPosition"}}]}

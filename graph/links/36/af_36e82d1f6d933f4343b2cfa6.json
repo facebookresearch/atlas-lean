@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/min-irreducible-vertices.md"}], "id": "af_36e82d1f6d933f4343b2cfa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.minIrreducibleVertices"}}]}

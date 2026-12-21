@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-tensor-right/tensor-adjunction.md"}], "id": "af_00779862e47fb80d77c60e77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.BalancedTensorRight.tensorAdjunction"}}]}

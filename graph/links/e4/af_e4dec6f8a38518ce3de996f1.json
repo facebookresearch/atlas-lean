@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/phasor-laws-of-resistors-inductors-and-capacitor/rms-waveform-eq-iff.md"}], "id": "af_e4dec6f8a38518ce3de996f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.PhasorElementLaws.rmsWaveform_eq_iff"}}]}

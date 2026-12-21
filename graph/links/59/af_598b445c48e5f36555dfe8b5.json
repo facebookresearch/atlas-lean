@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/the-existing-untyped-beta-conversion-term-model/app-fun.md"}], "id": "af_598b445c48e5f36555dfe8b5", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.BetaEq.appFun"}}]}

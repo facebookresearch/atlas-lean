@@ -15,7 +15,7 @@ Stability gives a uniform leave-one-out bound: an example outside $\kappa(S \cup
 ## Depends on
 
 - [Stable sample compression schemes](stable-sample-compression-scheme.md)
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Sources
 

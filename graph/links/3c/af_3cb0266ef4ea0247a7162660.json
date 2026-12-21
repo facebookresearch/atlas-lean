@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/optimality-system-for-linear-quadratic-elliptic-optimal-control.md"}], "id": "af_3cb0266ef4ea0247a7162660", "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.EllipticOptimalControl.elliptic_optimality_system"}}]}

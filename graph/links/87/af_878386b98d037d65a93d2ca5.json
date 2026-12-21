@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/gate-matrix-controlled-gate-z-gate.md"}], "id": "af_878386b98d037d65a93d2ca5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.gateMatrix_controlledGate_zGate"}}]}

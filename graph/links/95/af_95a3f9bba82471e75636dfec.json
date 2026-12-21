@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/end-clause.md"}], "id": "af_95a3f9bba82471e75636dfec", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToBinary.endClause"}}]}

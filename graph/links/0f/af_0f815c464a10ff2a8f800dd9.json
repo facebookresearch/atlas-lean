@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-fin-perm-fixing-of-inj-on.md"}], "id": "af_0f815c464a10ff2a8f800dd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.exists_finPerm_fixing_of_injOn"}}]}

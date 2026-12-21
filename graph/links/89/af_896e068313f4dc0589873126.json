@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-centerline-eq-two-mul-mean-velocity.md"}], "id": "af_896e068313f4dc0589873126", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipeCenterline_eq_two_mul_meanVelocity"}}]}

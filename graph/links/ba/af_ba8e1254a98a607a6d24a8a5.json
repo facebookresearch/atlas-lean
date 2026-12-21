@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic-of-triangles-thin.md"}], "id": "af_ba8e1254a98a607a6d24a8a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.isDeltaHyperbolic_of_trianglesThin"}}]}

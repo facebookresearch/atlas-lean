@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/flood-frequency-and-return-period/weighted-geometric-tsum-eq-inv.md"}], "id": "af_69c25cb4046058f6e20ca67a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.weighted_geometric_tsum_eq_inv"}}]}

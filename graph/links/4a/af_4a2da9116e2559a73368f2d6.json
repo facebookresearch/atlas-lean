@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/radiative-transfer-without-scattering/explicit-form.md"}], "id": "af_4a2da9116e2559a73368f2d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.RadiativeTransfer.explicit_form"}}]}

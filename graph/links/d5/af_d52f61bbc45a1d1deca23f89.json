@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/normal-form-iff-of-convertible.md"}], "id": "af_d52f61bbc45a1d1deca23f89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.Rewriting.normalForm_iff_of_convertible"}}]}

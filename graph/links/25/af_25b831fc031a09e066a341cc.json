@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/prerequisite-apis-for-the-frozen-cut-elimination/cut-free-rw-conclusion.md"}], "id": "af_25b831fc031a09e066a341cc", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.cutFree_rwConclusion"}}]}

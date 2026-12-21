@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-epidemic-model/exp-eq-one-add-mul-growth-integral.md"}], "id": "af_183c27b562e32164d5ce4ad6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIS.exp_eq_one_add_mul_growthIntegral"}}]}

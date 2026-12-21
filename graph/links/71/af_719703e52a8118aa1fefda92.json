@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/tensor-network-contraction/contraction-of-factored-tensor-networks/merge.md"}], "id": "af_719703e52a8118aa1fefda92", "object": [{"location": {"declaration": "TensorNetwork.Factored.merge"}}]}

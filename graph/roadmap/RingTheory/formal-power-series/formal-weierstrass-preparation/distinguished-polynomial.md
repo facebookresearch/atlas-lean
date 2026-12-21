@@ -9,5 +9,5 @@ ring is required; in the zero ring the leading coefficient $0$ is also $1$.
 
 ## Sources
 
-- Jesse Elliott, [*Factoring formal power series over principal ideal domains*](https://arxiv.org/pdf/1107.4860v4), arXiv:1107.4860v4 (2012), §1, pp. 2–3, polynomial definition preceding Theorem 1.3. Elliott calls this a Weierstrass polynomial and describes it in terms of its degree; the zero-ring convention here is that of the credited definition.
+- Jesse Elliott, *Factoring formal power series over principal ideal domains*, Trans. Amer. Math. Soc. 366 (2014), no. 8, 3997–4019. In [arXiv:1107.4860v4](https://arxiv.org/pdf/1107.4860v4), §1, p. 2, the definition of a Weierstrass polynomial uses its degree. The natural-degree convention, including the zero ring, is that of the Mathlib definition below.
 - Pinned formal statement: [Polynomial.IsDistinguishedAt](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Eisenstein/Distinguished.lean#L30 "Polynomial.IsDistinguishedAt").
