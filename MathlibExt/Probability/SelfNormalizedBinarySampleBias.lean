@@ -41,9 +41,8 @@ noncomputable def ratio (a b x : ℝ) := a*x/(b+(a-b)*x)
 on a finite probability space take values in $[0,1]$ with mean $p$. For positive weights
 $a,b$, the true reweighted mean minus the expected self-normalized estimate is a constant
 times a weighted squared error. The estimate is unbiased exactly when the weights agree or
-the proportion is constant on positive-mass samples. The absolute bias is controlled by the
-variance divided by the smaller weight, with the displayed normalization. No iid hypothesis
-is needed after specifying this law.
+the proportion is constant on positive-mass samples. No iid hypothesis is needed after
+specifying this law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
