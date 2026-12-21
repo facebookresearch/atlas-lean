@@ -53,9 +53,8 @@ def before (c : Bool) (l r : Nat × Nat) (x y : Nat) :=
   x*(r.1+r.2)+(if c then l.2 else l.1)*y
 
 /-- **A feasible fixed depth-first evaluation chooses an order at every gate.**
-The leaf query costs one per leaf sample. Each gate may choose which child goes first,
-using feasible orders within both children. It may not interleave probes from the two
-children or choose the ordering after seeing the current input.
+A leaf has cost the length of its sample list. At a gate, either child may go first: the cost is
+`before` applied to the two children's `counts` and costs, in the chosen order.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
@@ -80,12 +79,12 @@ def best : Expr → Nat
   | .gate c l r => min (before c (counts l) (counts r) (best l) (best r))
                        (before c (counts r) (counts l) (best r) (best l))
 
-/-- **The two-order comparison counts actual product-sample work and attains the minimum.**
-For lists of child outcomes and query costs, explicitly sum the left-first work on all
-pairs. It agrees with the continuation-count formula, even if a child's cost depends on
-its own output. For any expression the recursively chosen cost is feasible and no other
-fixed depth-first orientation has smaller total work. This does not optimize over general
-adaptive query algorithms that might interleave the two subtrees.
+/-- **A one-gate work identity, and feasibility and minimality of `best`.**
+For two lists $L$ and $R$ of (outcome, cost) samples, summing the left-first work $x+[b=c]\,y$
+over all pairs from $L$ and $R$ gives `before` applied to the outcome counts and the cost sums
+of the two lists. For any expression $e$, `best e` satisfies `Cost e (best e)`, and every $z$
+with `Cost e z` has `best e ≤ z`. This does not optimize over general adaptive query
+algorithms that might interleave the two subtrees.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, Example 11.6, p. 212; §11.2, Definition 11.13, p. 215,
