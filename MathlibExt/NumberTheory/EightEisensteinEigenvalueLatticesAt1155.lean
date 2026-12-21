@@ -49,15 +49,35 @@ private def selected : I → Fin 4 → Bool := ![![false,false,false,false],
     ![true,true,true,false]]
 /-- The primes $3,5,7,11$ dividing 1155. -/
 public def primes : Fin 4 → ℕ := ![3,5,7,11]
-/-- Euler's criterion: $0$ if $q\mid n$, otherwise $1$ or $-1$ according to whether
-$n^{\lfloor q/2\rfloor}\equiv1\pmod q$. -/
-public def leg (q n : ℕ) : ℤ := if n%q=0 then 0 else if (n%q)^(q/2)%q=1 then 1 else -1
-/-- For `other = false`, $\chi_u(n)$: the product of the symbols at the primes selected for $u$.
+/-- For `other = false`, $\chi_u(n)$: the product of the Legendre symbols $(n/q)$ at the primes $q$
+selected for $u$, written with Mathlib's `jacobiSym`, which is the Legendre symbol at a prime.
 For `other = true`, $\psi_u(n)$: the product at the other primes. -/
-public def chi (other : Bool) (u : I) (n : ℕ) : ℤ := ∏ j:Fin 4,if selected u j≠other then leg
-    (primes j) n else 1
+public def chi (other : Bool) (u : I) (n : ℕ) : ℤ := ∏ j:Fin 4,if selected u j≠other then
+    jacobiSym n (primes j) else 1
 /-- The vector $T_\ell(u)=\chi_u(\ell)+\psi_u(\ell)$. -/
 public def eigen (l : ℕ) : V := fun u => chi false u l+chi true u l
+/- Kernel-friendly evaluation: Euler's criterion for the Legendre symbol, used by `decide`. -/
+private def leg (q n : ℕ) : ℤ := if n%q=0 then 0 else if (n%q)^(q/2)%q=1 then 1 else -1
+private def chiF (other : Bool) (u : I) (n : ℕ) : ℤ := ∏ j:Fin 4,if selected u j≠other then leg
+    (primes j) n else 1
+private def eigenF (l : ℕ) : V := fun u => chiF false u l+chiF true u l
+private lemma jac_leg (j : Fin 4) (n : ℕ) : jacobiSym n (primes j) = leg (primes j) n := by
+  have hq : primes j = 3 ∨ primes j = 5 ∨ primes j = 7 ∨ primes j = 11 := by
+    fin_cases j <;> decide
+  generalize primes j = q at hq ⊢
+  have hl : leg q n = leg q (n % q) := by simp [leg]
+  rw [jacobiSym.mod_left, hl, show (n : ℤ) % (q : ℤ) = ((n % q : ℕ) : ℤ) by push_cast; rfl]
+  rcases hq with rfl | rfl | rfl | rfl
+  · have hr := Nat.mod_lt n (show 0 < 3 by norm_num)
+    generalize n % 3 = r at hr ⊢; interval_cases r <;> norm_num [leg]
+  · have hr := Nat.mod_lt n (show 0 < 5 by norm_num)
+    generalize n % 5 = r at hr ⊢; interval_cases r <;> norm_num [leg]
+  · have hr := Nat.mod_lt n (show 0 < 7 by norm_num)
+    generalize n % 7 = r at hr ⊢; interval_cases r <;> norm_num [leg]
+  · have hr := Nat.mod_lt n (show 0 < 11 by norm_num)
+    generalize n % 11 = r at hr ⊢; interval_cases r <;> norm_num [leg]
+private lemma eigen_eq (l : ℕ) : eigen l = eigenF l := by
+  funext u; simp only [eigen, eigenF, chi, chiF, jac_leg]
 /-- The primes $p\le331$ that generate `order b`: all of them when `b` is true, and those coprime
 to 1155 otherwise. -/
 public abbrev eligible (b : Bool) (p : ℕ) := p.Prime ∧ p≤331 ∧ (b=true ∨ p.Coprime 1155)
@@ -103,8 +123,8 @@ private lemma upper (b : Bool) : order b≤ringOf b := by
   apply Subring.closure_le.mpr; rintro _ ⟨p,ep,rfl⟩
   have hp:=ep.2.1
   obtain ⟨i,t,e⟩ := (by decide +kernel : ∀ (b:Bool) (p:Fin 332),eligible b p.val → ∃ i:I,∃ t:Fin 3,
-    ∀ u:I,eigen p.val u=t.val*vec b i u) b ⟨p,by omega⟩ ep
-  have eq:eigen p=(t.val:ℤ) • vec b i := by ext u; exact e u
+    ∀ u:I,eigenF p.val u=t.val*vec b i u) b ⟨p,by omega⟩ ep
+  have eq:eigen p=(t.val:ℤ) • vec b i := by ext u; rw [eigen_eq]; exact e u
   rw [eq]; exact (span b).smul_mem _ (Submodule.subset_span ⟨i,rfl⟩)
 private lemma memT (b : Bool) (p : ℕ) (hp : eligible b p) : eigen p∈order b :=
     Subring.subset_closure ⟨p,hp,rfl⟩
@@ -112,13 +132,13 @@ private lemma prodH (v : I) : h v∈order true := by
   have mem (p:Fin 4) : eigen (primes p)∈order true := memT _ _ ((by decide +kernel : ∀ p,
     eligible true (primes p)) p)
   have words := (by decide +kernel : ∀ v:I,∃ a b c:Bool,∀ u:I,h v u=
-    (if a then eigen 3 u else 1)*(if b then eigen 5 u else 1)*(if c then eigen 11 u else 1)) v
+    (if a then eigenF 3 u else 1)*(if b then eigenF 5 u else 1)*(if c then eigenF 11 u else 1)) v
   obtain ⟨a,b,c,e⟩:=words
   have choice (a:Bool) (j:Fin 4) : (if a then eigen (primes j) else (1:V))∈order true := by
     cases a <;> simp [mem]
   have eq:h v=(if a then eigen 3 else 1)*(if b then eigen 5 else 1)*(if c then eigen 11 else
     1) := by
-    funext u; cases a <;> cases b <;> cases c <;> exact e u
+    funext u; simp only [eigen_eq]; cases a <;> cases b <;> cases c <;> exact e u
   rw [eq]; exact (order true).mul_mem ((order true).mul_mem (choice a 0) (choice b 1)) (choice c 3)
 private lemma lower (b : Bool) : span b≤(order b).toAddSubgroup.toIntSubmodule := by
   apply Submodule.span_le.mpr; rintro _ ⟨i,rfl⟩; change vec b i∈order b
@@ -128,8 +148,9 @@ private lemma lower (b : Bool) : span b≤(order b).toAddSubgroup.toIntSubmodule
              · subst i
                have eq:vec false 0=1 := funext ((by decide +kernel : ∀ u:I,vec false 0 u=1))
                rw [eq]; exact (order false).one_mem
-             · have eq:eigen (witness i)=vec false i := funext ((by decide +kernel : ∀ i:I,
-               i≠0 → ∀ u:I,eigen (witness i) u=vec false i u) i h)
+             · have eq:eigen (witness i)=vec false i := by
+                 rw [eigen_eq]; exact funext ((by decide +kernel : ∀ i:I,
+                   i≠0 → ∀ u:I,eigenF (witness i) u=vec false i u) i h)
                rw [←eq]; apply memT; exact (by decide +kernel : ∀ i,eligible false (witness i)) i
 private def W : Matrix I I ℤ := fun r c => h c r
 private def Dm (b : Bool) : Matrix I I ℤ := diagonal (weight b)
@@ -224,6 +245,7 @@ public theorem two_integral_hecke_orders_on_eight_eisenstein_characters_at_level
     (∀ i:I,eigen (witness i)=(2:ℤ) • h i) ∧
     (eigen 3=h 3 ∧ eigen 5=h 5 ∧ eigen 7=h 7 ∧ eigen 11=h 1) := by
   refine ⟨memOrder,idx,conductor,?_,?_,?_,?_,?_⟩
-  · intro i; exact funext ((by decide +kernel : ∀ i j:I,eigen (witness i) j=2*h i j) i)
-  all_goals apply funext; decide +kernel
+  · intro i; rw [eigen_eq]
+    exact funext ((by decide +kernel : ∀ i j:I,eigenF (witness i) j=2*h i j) i)
+  all_goals rw [eigen_eq]; apply funext; decide +kernel
 end MetaMathlibExt
