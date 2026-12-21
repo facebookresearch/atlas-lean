@@ -78,11 +78,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **OPEN SHOP `O3|p_ij=1;chains|Σw_iC_i` belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted o3UnitChainsWeightedCompletion_mem_NP :
-    o3UnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to OPEN SHOP `O3|p_ij=1;chains|Σw_iC_i`.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
