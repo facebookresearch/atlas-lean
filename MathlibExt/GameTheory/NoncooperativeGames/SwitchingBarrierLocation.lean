@@ -24,9 +24,7 @@ $1-n$ is indifferent at the stated premium. A zero premium or no enrollment give
 no receipts; the limiting formula is also used at location zero. The entrant has
 zero marginal cost, and may not charge a negative premium.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares an
-agent's action with alternatives. The entry market and switching rule are defined here. -/
+Source: defined here; the entry market and switching rule are not taken from a source. -/
 def quote (s y n : ℝ) := (1 - n) ^ 2 - ((1 - n) - y) ^ 2 - s
 
 /-- **A higher switching barrier moves the entrant out but lowers its optimal price.**
@@ -36,9 +34,7 @@ all other nonnegative-premium policies with location and share in the unit squar
 as well as staying out. At any strictly larger cost still below one, the entrant
 locates strictly farther from the incumbent and charges a strictly smaller price.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, concerns unilateral
-payoff comparisons. The movement in price and location is proved here. -/
+Source: derived here, the model and the movement in price and location. -/
 theorem entrant :
     let N := fun s : ℝ => (2 - Real.sqrt (1 + 3 * s)) / 3
     let Y := fun s => 1 - N s
