@@ -28,8 +28,9 @@ open Finset
 variable {I : Type*} [Fintype I]
 
 /-- **Signed load of the remaining neighbors.** In a weighted star, code each
-neighbor's side by a sign. The incident-cut difference between the two possible center
-sides is the signed sum, up to the overall choice of sign convention.
+neighbor's side by a sign; `rest w c` is the sum of the weights $w_i$ with sign $+$ when
+$c_i$ is true and $-$ otherwise. Read as a cut, it is the difference between the incident
+weights on the two sides of the center; no declaration here states that link.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. Vadhan outputs a uniformly random vertex subset
@@ -60,10 +61,13 @@ theorem conditional (u v a : ℝ) :
 
 /-- **A distinguished edge guarantees half its weight in expected improvement.**
 In a finite nonnegatively weighted star, let the distinguished edge have weight $a$.
-All other neighbors are fair independent signs, and the center is chosen last. The
-expected gain over an independent center equals half the average of the maximum of
-$a$ and the absolute remaining signed load. It equals $a/2$ exactly when $a$ dominates
-the sum of all remaining weights. Zero weights and an empty remaining family are included.
+Let $G$ be the average of `gain a (rest w c)` over all sign vectors $c$ of the other
+neighbors. Then $G$ equals half the average of the maximum of $a$ and the absolute signed
+load, and $G\ge a/2$. Read with `conditional`, $G$ is the expected gain of choosing the
+center last over an independent center when the other neighbors take fair independent sides;
+the theorem proves the averaged identity, not this link to cuts. $G$ equals $a/2$ exactly when $a$
+dominates the sum of all remaining weights. Zero weights and an empty remaining family are
+included.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. Vadhan evaluates the expected size of an
