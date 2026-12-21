@@ -38,9 +38,8 @@ theorem mem_active {I : Type*} (T : Finset I) (S : Set I) (i : I) :
     i ∈ active T S ↔ i ∈ T ∧ i ∈ S := by classical exact mem_filter
 
 /-- **Capped participation layer.** For a finite set of eligible users $T$, the coalition
-$S$ earns the smaller of the capacity $k$ and the number of users in $S∩T$. Capacity zero
-yields the zero game; capacity one yields an activation layer. The grand value is not
-required to be normalized to one.
+$S$ earns the smaller of the capacity $k$ and the number of users in $S∩T$. The grand value
+is not required to be normalized to one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 12.3.5, p. 208, characterizes the Shapley
@@ -93,12 +92,12 @@ theorem charge {I : Type*} [Fintype I] [DecidableEq I] (T : Finset I) (ne : T.No
     rw [← sum_filter] at eff; simpa [layer, all, mul_comm] using eff
   · rw [ite_eq_right mem]; exact outside i mem
 
-/-- **Successive capacity increments recover user-group sizes.** Take finitely many nonempty
+/-- **Capacity increments of layer charges.** Take finitely many nonempty
 eligible sets $T_j$, with real layer dividends $c_j$. Let $F(k)$ be the Shapley allocation
 to a fixed $i$ at common capacity $k$. Its forward difference $F(k+1)-F(k)$ is the sum of
 $c_j/|T_j|$ over groups containing $i$ with size strictly greater than $k$. The drop from
-this increment to the next is the same sum over groups of size exactly $k+1$. In particular
-nonnegative dividends give decreasing increments. Neither nesting nor disjointness is required.
+this increment to the next is the same sum over groups of size exactly $k+1$. Neither nesting
+nor disjointness is required.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 12.3.5 and Remark 12.3.6, p. 208, state
