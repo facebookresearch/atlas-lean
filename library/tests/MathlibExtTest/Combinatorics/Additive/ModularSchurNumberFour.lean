@@ -18,7 +18,7 @@ open MetaMathlibExt
 
 -- The singleton obstruction recurs at arity 5, not just at arity 1.
 example : modularSchurNumber 4 2 5 = 0 :=
-  (modularSchurNumber_eq_zero_iff 4 2 5 (by decide) (by decide) (by decide)).mpr (by decide)
+  (modularSchurNumber_eq_zero_iff 4 2 5 (by decide) (by decide)).mpr (by decide)
 
 -- The one-color threshold has a special arity-2 case and also covers larger even arities.
 example : modularSchurNumber 4 1 2 = 1 ∧ modularSchurNumber 4 1 4 = 1 :=

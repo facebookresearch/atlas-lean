@@ -81,7 +81,7 @@ public theorem modularSchurNumber_five (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
         (k = 1 → modularSchurNumber 5 k l = 1) ∧
         (((k = 2 ∨ k = 3) ∧ l ≠ 2) → modularSchurNumber 5 k l = k) ∧
         ((((k = 2 ∨ k = 3) ∧ l = 2) ∨ 4 ≤ k) → modularSchurNumber 5 k l = 4)) := by
-  refine ⟨(modularSchurNumber_eq_zero_iff 5 k l (by decide) hk hl).mpr, ?_⟩
+  refine ⟨(modularSchurNumber_eq_zero_iff 5 k l (by decide) hk).mpr, ?_⟩
   intro hlmod
   have hlne : l ≠ 1 := by
     rintro rfl

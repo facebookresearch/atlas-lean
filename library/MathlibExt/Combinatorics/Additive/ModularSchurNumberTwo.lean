@@ -36,7 +36,7 @@ public theorem modularSchurNumber_two (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
     (l ≡ 1 [MOD 2] → modularSchurNumber 2 k l = 0) ∧
       (l ≡ 0 [MOD 2] → modularSchurNumber 2 k l = 1) := by
   constructor
-  · exact (modularSchurNumber_eq_zero_iff 2 k l (by decide) hk hl).mpr
+  · exact (modularSchurNumber_eq_zero_iff 2 k l (by decide) hk).mpr
   · intro heven
     have hnot : ¬ l ≡ 1 [MOD 2] := by
       intro hodd
