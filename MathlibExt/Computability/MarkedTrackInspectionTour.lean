@@ -23,8 +23,8 @@ the metric counts head moves and not symbol-processing time.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.6, multiple heads, pp. 11–12,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the
-distance cost of scanning a track with known head markers. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, motivates this
+measure but does not define it; it is defined here. -/
 def cost (x y : Int) : List Int → Int
   | [] => |x-y| | a::s => |x-a|+cost a y s
 
@@ -36,8 +36,8 @@ list is allowed extra visits and arbitrary order.
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.6, multiple heads, pp. 11–12,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-simulates a multihead step by scanning the marks. The optimum here is for known locations and
-travel alone, not for discovering marks or simulating a full step. -/
+simulates several heads by scanning from the left end of the tape to each head's mark and back;
+it does not state a least-travel bound. The least-travel value stated here is derived here. -/
 theorem optimum (x y lo hi : Int) (middle : List Int)
     (sorted : (lo::(middle++[hi])).Pairwise (· ≤ ·)) :
     let marks := lo::(middle++[hi])
