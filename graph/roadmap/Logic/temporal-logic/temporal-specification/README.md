@@ -12,7 +12,7 @@
 - [HyperLTL](hyperltl.md)
 - [HyperCTL*](hyperctl-star.md)
 - [Complexity of HyperCTL* model checking](model-checking-hyperctl-star-by-alternation-depth.md)
-- [HyperLTL model checking is PSPACE-hard in the system size](hyperltl-model-checking-is-pspace-hard-in-the-system.md)
+- [Lower bounds for HyperLTL and HyperCTL*](lower-bounds-for-hyperltl-and-hyperctl-star/README.md)
 - [HyperCTL* satisfiability is undecidable](hyperctl-star-satisfiability-is-undecidable.md)
 - [Asynchronous extensions of HyperLTL](asynchronous-extensions-of-hyperltl/README.md)
 - [HyperQPTL](hyperqptl/README.md)
