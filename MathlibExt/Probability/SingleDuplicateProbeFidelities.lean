@@ -30,9 +30,11 @@ different draws have product mean $m^2$, a repeated sign has square one, and eac
 multiplies the product mean by its fidelity. The definition is the polynomial; it does not
 assume this model.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Algorithm 2.24, p. 24. Vadhan samples oracle values to estimate a mean. This paired
-readout with possible reuse is defined here. -/
+Vadhan samples oracle values to estimate a mean. This paired readout with possible reuse is
+defined here.
+
+Source: [Salil P. Vadhan, *Pseudorandomness*
+(§2.3.1, Algorithm 2.24, p. 24)][vadhan2012pseudorandomness]. -/
 def pair (m r s w : ℝ) := r*s*(m^2+w*(1-m^2))
 
 /-- **A single hidden duplication calibrates three independently noisy probes.**
@@ -45,9 +47,11 @@ shared are independent with common sign mean $m$, and the six readings are the t
 means and the three distinct pair moments. The theorem proves the algebraic equivalence, not
 this model.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Algorithm 2.24, p. 24. Vadhan estimates a population mean from sampled values. The
-six-moment identification for a deliberately duplicated draw is proved here. -/
+Vadhan estimates a population mean from sampled values. The six-moment identification for a
+deliberately duplicated draw is proved here.
+
+Source: [Salil P. Vadhan, *Pseudorandomness*
+(§2.3.1, Algorithm 2.24, p. 24)][vadhan2012pseudorandomness]. -/
 theorem identify (m M r s t R S T x y z X Y Z : ℝ) (bias : m ≠ 0) (interior : m ^ 2 ≠ 1)
     (pos : 0 < r ∧ 0 < s ∧ 0 < t) (alt : 0 < R ∧ 0 < S ∧ 0 < T)
     (total : x + y + z = 1) (other : X + Y + Z = 1) :
