@@ -18,12 +18,8 @@ The order $k$ refers to the formal derivative of $u$, not to the derivative of $
 - [Primitive cosine factors of the polynomial Pell sequence](cosine-factors.md)
 - [Different Pell indices select disjoint root sets](distinct-new-fibers.md)
 - [Double root criterion in divisibility form](../sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
-
-The double-root test identifies a repeated zero; for its exact order one also needs that differentiation lowers a positive vanishing order by one in characteristic zero.
-
-## Expansion
-
-Compare the order of the unique vanishing fiber factor with the derivative order over $\mathbb C$ in Kalaydzhieva, §2.2, p. 9, after Corollary 2.4.
+- [The factor theorem for a linear polynomial](../../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
+- [Root multiplicity after formal differentiation](../root-multiplicity-after-formal-differentiation.md)
 
 ## Related results
 
