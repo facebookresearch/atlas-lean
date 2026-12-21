@@ -18,7 +18,7 @@ Let $s\ne t$ index two simple reflections $\sigma_s,\sigma_t$ for the canonical 
 
 ## Expansion
 
-Attach the product of two planar reflections with axes meeting at angle $\pi/m$, used in Milne, Example 2.15(b), p. 39, and Lemma 2.18, p. 41.
+- Prove that in a euclidean plane the composite of the reflections in two lines through a common point meeting at angle $\pi/m$, for an integer $m\ge2$, is a rotation through $2\pi/m$ (used without proof in Milne, *Group Theory*, proof of Lemma 2.18, p. 41, citing Example 2.15(b), p. 39).
 
 ## Sources
 
