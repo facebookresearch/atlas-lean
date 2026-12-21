@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Merging uniform subset reservoirs
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples uniform oracle inputs independently. The two-stage without-replacement merge and the uniqueness of its split probabilities are proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24)][vadhan2012pseudorandomness]. Vadhan samples uniform oracle inputs independently. The two-stage without-replacement merge and the uniqueness of its split probabilities are proved here. -/
 
 open MathlibExt.Probability.MergedReservoirSplitLaw
 namespace MergedReservoirSplitLawTest

@@ -15,10 +15,9 @@ import Mathlib.Tactic
 /-!
 # Merging uniform subset reservoirs
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples uniform oracle inputs
-independently. The two-stage without-replacement merge and the uniqueness of its split
-probabilities are proved here.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.1, Computational Problem 2.23 and Algorithm 2.24,
+p. 24)][vadhan2012pseudorandomness]. Vadhan samples uniform oracle inputs independently. The
+two-stage without-replacement merge and the uniqueness of its split probabilities are proved here.
 -/
 
 @[expose] public section
@@ -32,9 +31,9 @@ $|U|>r$, $r>|F|$, or $U\not\subseteq F$. When $U\subseteq F$ and $|U|\le r\le|F|
 probability of obtaining $U$ by keeping a uniform $r$-subset of $F$ and then a uniform subset of
 size $|U|$ of that reservoir.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples oracle inputs
-uniformly and independently. The two-stage without-replacement experiment here is different. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.1, Computational Problem 2.23 and Algorithm 2.24,
+p. 24)][vadhan2012pseudorandomness]. Vadhan samples oracle inputs uniformly and independently. The
+two-stage without-replacement experiment here is different. -/
 noncomputable def atom {A : Type*} [DecidableEq A] (shard target : Finset A) (r : ℕ) :=
   ((shard.powersetCard r).filter (target ⊆ ·)).card /
     (((shard.card.choose r : ℕ):ℝ)*r.choose target.card)
@@ -58,9 +57,9 @@ as the probability of that split it is the hypergeometric mass. In the motivatin
 uniform reservoirs, every split with positive target mass must be supported; that requirement
 is context, not a conclusion of this pointwise theorem.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan estimates an oracle average
-from independent uniform queries. The without-replacement merge criterion is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.1, Computational Problem 2.23 and Algorithm 2.24,
+p. 24)][vadhan2012pseudorandomness]. Vadhan estimates an oracle average from independent uniform
+queries. The without-replacement merge criterion is proved here. -/
 theorem merge {A B : Type*} [DecidableEq A] [DecidableEq B]
     (L S : Finset A) (R T : Finset B) (r t : ℕ) (sl : S ⊆ L) (tr : T ⊆ R)
     (iFit : S.card ≤ r) (jFit : T.card ≤ t) (rFit : r ≤ L.card) (tFit : t ≤ R.card) (b : ℝ) :
