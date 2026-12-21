@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/encode-nat-two-pow-sub-one.md"}], "id": "af_6c7d355cc7f526ec2152a358", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToBinary.encodeNat_two_pow_sub_one"}}]}

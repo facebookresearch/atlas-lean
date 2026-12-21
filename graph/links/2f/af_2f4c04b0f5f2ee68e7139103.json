@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measures/regularity-inherited-from-finite-measure-dominat/add-of-finite.md"}], "id": "af_2f4c04b0f5f2ee68e7139103", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Measure.Regular.add_of_finite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/map-left/radical-left-map-comp.md"}], "id": "af_19ce49472b5b7540ce781b2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalLeftMap_comp"}}]}

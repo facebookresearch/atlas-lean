@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/inverse-2.md"}], "id": "af_f38b1e76cf9a1444eb90fc0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.inverse_ι"}}]}

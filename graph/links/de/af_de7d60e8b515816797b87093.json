@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/regular-intersection-emptiness/mem-regular-intersection-emptiness-iff.md"}], "id": "af_de7d60e8b515816797b87093", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.mem_regularIntersectionEmptiness_iff"}}]}

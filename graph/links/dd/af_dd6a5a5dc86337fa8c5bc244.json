@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/group-actions/torsors-under-group-actions/commuting-mul-equiv.md"}], "id": "af_dd6a5a5dc86337fa8c5bc244", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.commutingMulEquiv"}}]}

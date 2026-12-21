@@ -25,7 +25,7 @@ see [the page on degenerate codes](degenerate-codes-and-the-quantum-hamming-boun
 
 ## Background
 
-- [Hamming sphere-packing bound](../../../InformationTheory/error-correcting-codes/bounds-on-code-size/hamming-sphere-packing-bound.md)
+- [Hamming sphere-packing bound](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/bounds-on-code-size/hamming-sphere-packing-bound.md)
 
 ## Related topics
 

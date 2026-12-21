@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/represents-allocated.md"}], "id": "af_2a53ac588d86c102a2c83db3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.represents_allocated"}}]}

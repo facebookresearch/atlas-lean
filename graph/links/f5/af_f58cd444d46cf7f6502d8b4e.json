@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/factorization-of-the-observed-law-over-c-compone/do-marginal.md"}], "id": "af_f58cd444d46cf7f6502d8b4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.doMarginal"}}]}

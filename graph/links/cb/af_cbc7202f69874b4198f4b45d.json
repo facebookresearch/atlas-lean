@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/cons-computer.md"}], "id": "af_cbc7202f69874b4198f4b45d", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.consComputer"}}]}

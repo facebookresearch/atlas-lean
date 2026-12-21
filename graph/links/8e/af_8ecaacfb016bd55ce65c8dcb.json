@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/speedup-one.md"}], "id": "af_8ecaacfb016bd55ce65c8dcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ParallelTiming.speedup_one"}}]}

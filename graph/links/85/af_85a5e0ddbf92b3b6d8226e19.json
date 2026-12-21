@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/values-of-the-weierstrass-function/weierstrass-p-eq-weierstrass-p-iff.md"}], "id": "af_85a5e0ddbf92b3b6d8226e19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.weierstrassP_eq_weierstrassP_iff"}}]}

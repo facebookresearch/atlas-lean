@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/spectral-norms-sparsity-and-spectra-of-formulas/dnf-total-influence-le.md"}], "id": "af_8d19d2ac75f466b6a754fe84", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.dnf_totalInfluence_le"}}]}

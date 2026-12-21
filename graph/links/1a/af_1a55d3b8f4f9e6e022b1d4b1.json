@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/polygons-and-triangulations/card-eq-two.md"}], "id": "af_1a55d3b8f4f9e6e022b1d4b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.PolygonTriangulation.IsDiagonal.card_eq_two"}}]}

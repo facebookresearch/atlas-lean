@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/kconsistent.md"}], "id": "af_bca1a3107bc79c2ed211b2bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.KConsistent"}}]}

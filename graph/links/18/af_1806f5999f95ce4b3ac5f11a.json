@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/modulation-spaces-and-uncertainty/angular-frequency-fourier-transform-in-square-mean.md"}], "id": "af_1806f5999f95ce4b3ac5f11a", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "MeasureTheory.Lp.fourierTransformₗᵢ", "relation": "variant"}]}}}

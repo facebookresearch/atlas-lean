@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/banded-from-map-gap-x.md"}], "id": "af_98582f7c0ea84f0d1fec61f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.bandedFrom_map_gapX"}}]}

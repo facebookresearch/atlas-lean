@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/three-qubit-bit-flip-code-basis-label-correction/recover-flip-encode.md"}], "id": "af_184851bbd42980dc79e36f72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.BitFlipCode.recover_flip_encode"}}]}

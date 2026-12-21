@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/rank-state.md"}], "id": "af_6373e855ebb49c85cd7974bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.RankState"}}]}

@@ -45,7 +45,7 @@ for every $\theta \in \Theta$. Taking $\sup_\theta$ and letting $\eta \downarrow
 - [Blackwell informativeness preorder](../blackwell-sherman-stein-randomization/blackwell-informativeness-preorder.md)
 - [One-sided Le Cam deficiency](le-cam-deficiency.md)
 - [Le Cam pseudometric and experiment types](le-cam-pseudometric.md)
-- [Hellinger distance](../../../../convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance](../../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Proof depends on
 

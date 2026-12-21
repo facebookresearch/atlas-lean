@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-stein-recursive-contraction/contract-to-reaches-target.md"}], "id": "af_a39c0c6ad998b964e1d652c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.contractTo_reaches_target"}}]}

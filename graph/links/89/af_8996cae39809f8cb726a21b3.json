@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/tensor-network-states/open-boundary-mpo-apply.md"}], "id": "af_8996cae39809f8cb726a21b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.openBoundaryMPO_apply"}}]}

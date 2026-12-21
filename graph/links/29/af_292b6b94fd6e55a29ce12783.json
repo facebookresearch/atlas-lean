@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/insert-comm.md"}], "id": "af_292b6b94fd6e55a29ce12783", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.LookupEquiv.insert_comm"}}]}

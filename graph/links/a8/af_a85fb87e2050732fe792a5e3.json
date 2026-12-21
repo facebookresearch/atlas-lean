@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/many-one-reducible-sr-pcp.md"}], "id": "af_a85fb87e2050732fe792a5e3", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.manyOneReducible_sr_pcp"}}]}

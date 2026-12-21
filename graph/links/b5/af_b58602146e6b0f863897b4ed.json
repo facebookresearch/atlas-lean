@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/density-and-counting-of-counter-languages/displacements.md"}], "id": "af_b58602146e6b0f863897b4ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CountingRegularWanted.Machine.displacements"}}]}

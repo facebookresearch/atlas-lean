@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/bicommutant-apply-mem-cyclic-orbit-subsp.md"}], "id": "af_9097536900ea5f2b2e1a6a26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.bicommutant_apply_mem_cyclicOrbitSubspace"}}]}

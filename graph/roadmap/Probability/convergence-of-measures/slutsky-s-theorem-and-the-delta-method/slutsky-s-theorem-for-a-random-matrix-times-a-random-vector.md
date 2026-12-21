@@ -4,7 +4,7 @@ Let $A_L$ be random $k\times m$ matrices and $Y_L$ random vectors in $\mathbb R^
 
 $$A_LY_L\longrightarrow AY\quad\text{in distribution}.$$
 
-For $k=m=1$ this is the [scalar-multiple form of Slutsky's theorem](../../statistical-estimation/asymptotic-normality-of-maximum-likelihood/smul-of-tendsto-in-measure-const.md). The constant limit is essential: if $A_L$ converges only in distribution to a nonconstant random matrix, the product need not converge in distribution to $AY$ for any coupling.
+For $k=m=1$ this is the [scalar-multiple form of Slutsky's theorem](../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/smul-of-tendsto-in-measure-const.md). The constant limit is essential: if $A_L$ converges only in distribution to a nonconstant random matrix, the product need not converge in distribution to $AY$ for any coupling.
 
 ## Expansion
 
@@ -15,7 +15,7 @@ A proof page must establish:
 
 ## Related topics
 
-- [Slutsky's theorem (scalar-multiple form)](../../statistical-estimation/asymptotic-normality-of-maximum-likelihood/smul-of-tendsto-in-measure-const.md)
+- [Slutsky's theorem (scalar-multiple form)](../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/smul-of-tendsto-in-measure-const.md)
 
 ## Sources
 

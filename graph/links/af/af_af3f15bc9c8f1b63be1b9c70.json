@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/eq-on-of-is-integral-curve-on-icc.md"}], "id": "af_af3f15bc9c8f1b63be1b9c70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIR.eqOn_of_isIntegralCurveOn_Icc"}}]}

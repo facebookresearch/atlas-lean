@@ -51,7 +51,7 @@ P_\phi=R(-\sin\phi\cos\lambda,-\sin\phi\sin\lambda,\cos\phi),
 \qquad P_\lambda=R(-\cos\phi\sin\lambda,\cos\phi\cos\lambda,0).
 $$
 
-These vectors are orthogonal, with norms $R$ and $R\cos\phi$. Thus $\|P_\phi\times P_\lambda\|=R^2\cos\phi>0$. The density is continuous on the compact rectangle, hence integrable. Write its [product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md), then apply the [integral of a derivative](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) to sine:
+These vectors are orthogonal, with norms $R$ and $R\cos\phi$. Thus $\|P_\phi\times P_\lambda\|=R^2\cos\phi>0$. The density is continuous on the compact rectangle, hence integrable. Write its [product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md), then apply the [integral of a derivative](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) to sine:
 
 $$
 \operatorname{area}(S)
@@ -96,16 +96,14 @@ These formulas are exact for a sphere and a map expressed in the same length uni
 Proof prerequisites:
 
 - [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Remarks
 
 **The source's claims beyond the statement above.**
 
-> If (λ − λ₀) lies outside the range ± 180°, 360° should be added or subtracted so that it will fall inside the range.
-
-— J. P. Snyder, *Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987), §10, p. 77, after (10-2b).
+J. P. Snyder, *Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987), §10, p. 77, after (10-2b): when (λ − λ₀) falls outside ± 180°, adding or subtracting 360° brings it back within that range.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-le-pi.md"}], "id": "af_b81c41cafdb0889047071a71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelAngle_le_pi"}}]}

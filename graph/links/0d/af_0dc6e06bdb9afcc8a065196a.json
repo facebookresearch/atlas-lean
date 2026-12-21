@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/schur-multipliers/key-estimate.md"}], "id": "af_0dc6e06bdb9afcc8a065196a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SchurGramBound.keyEstimate"}}]}

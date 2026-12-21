@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/right-coaction-pow-epsilon-cast-succ.md"}], "id": "af_29acd2cf97cc83377d40ff08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.rightCoactionPow_epsilon_castSucc"}}]}

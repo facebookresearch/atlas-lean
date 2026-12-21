@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/left-mem-of-right-mem.md"}], "id": "af_0c9c65a43e5395c8701c866f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.left_mem_of_right_mem"}}]}

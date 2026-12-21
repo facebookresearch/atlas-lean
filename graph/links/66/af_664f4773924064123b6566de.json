@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/iterate-frac-linear-match-zero.md"}], "id": "af_664f4773924064123b6566de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.iterate_fracLinearMatch_zero"}}]}

@@ -7,7 +7,7 @@ case $\alpha = 0$ included). Then $u = v$ on $\Omega$.
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md): the partial derivatives of every order exist.
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the coordinate derivatives iterated in $\partial^\alpha$.
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md): the open domain with its subspace topology.
@@ -19,7 +19,7 @@ case $\alpha = 0$ included). Then $u = v$ on $\Omega$.
 
 ## Related topics
 
-- [A harmonic function vanishing on a set of positive measure is zero](../eq-zero-of-harmonic-on-nhd-of-vanishing.md): another form of unique continuation, in the plane.
+- [A harmonic function vanishing on a set of positive measure is zero](../uniqueness-and-growth-of-harmonic-functions/eq-zero-of-harmonic-on-nhd-of-vanishing.md): another form of unique continuation, in the plane.
 
 ## Sources
 

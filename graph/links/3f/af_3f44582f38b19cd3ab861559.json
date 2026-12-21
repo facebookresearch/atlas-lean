@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/local-global-facts-about-the-rationals/exists-forall-norm-sub-lt.md"}], "id": "af_3f44582f38b19cd3ab861559", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.Place.exists_forall_norm_sub_lt"}}]}

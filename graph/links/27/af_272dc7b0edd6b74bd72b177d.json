@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/one-more-preimage-games.md"}], "id": "af_272dc7b0edd6b74bd72b177d", "object": [{"location": {"declaration": "Cslib.Crypto.Preimage.multiTarget_oneMore"}}]}

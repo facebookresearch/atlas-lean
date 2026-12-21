@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md"}], "id": "af_32bba693ef04a4d4910441d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GartnerEllisWanted.satisfiesLDP_of_tendsto_scaledCGF"}}]}

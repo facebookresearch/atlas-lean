@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/is-additive-approx-nash-cost-iff-forall.md"}], "id": "af_693d22eaee1cc2f470740ff9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isAdditiveApproxNashCost_iff_forall_mixed"}}]}
