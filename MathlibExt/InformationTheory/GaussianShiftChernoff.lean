@@ -28,8 +28,10 @@ exponents in this order.
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, (16.2), p. 315, and Exercise III.19(c), p. 334. The exercise asks for the
 Chernoff exponent of the unit-variance shift from zero, with a log-base conversion factor.
-Arbitrary common variance and all optimizers of the Chernoff-information formula in nats
-are proved here, not an operational error limit.
+The common-variance case reduces to the exercise by invariance under bijective
+transformations, named at the opening of Chapter 7, p. 115; the midpoint value is also (7.41),
+p. 134. The characterization of all optimizers is proved here; this is not an operational
+error limit.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_shift_chernoff (a b : ℝ) (v : ℝ≥0) (hv : 0 < v) :
     let F := fun t x => gaussianPDFReal a v x ^ (1 - t) * gaussianPDFReal b v x ^ t
