@@ -23,7 +23,7 @@ unchanged assignment rather than stopping there.
 
 ## Sources
 
-- D. J. C. MacKay, [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
+- D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*,
   Cambridge University Press, fourth printing, version 7.2 (2005), §20.1, pp. 285–286,
   (20.2) and Algorithm 20.2 (not read; unverified): the squared-distance choice, initialization, both steps,
   tie rule and empty clusters. The algorithm stops at the first unchanged assignment;

@@ -41,7 +41,7 @@ Include repeated observations, coincident centres, $k=1$ and $k\ge n$.
 
 ## Sources
 
-- D. J. C. MacKay, [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
+- D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*,
   Cambridge University Press, fourth printing, version 7.2 (2005), §20.1,
   pp. 285–287, Algorithm 20.2 and Exercise 20.1 (not read; unverified): the fixed-point claim and
   the two conventions. The solution in §20.5, p. 291, argues by a decrease

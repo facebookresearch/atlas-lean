@@ -41,6 +41,6 @@ every deterministic tie rule.
   STACS 2024, §1, pp. 52:1–52:2: the argument for Lloyd's method from strict
   decrease and finitely many assignments. The passage does not prescribe how to
   resolve ties or handle empty clusters.
-- D. J. C. MacKay, [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
+- D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*,
   Cambridge University Press, fourth printing, version 7.2 (2005), §20.1,
   pp. 285–286 (not read; unverified): indexed observations and the update on occupied clusters.
