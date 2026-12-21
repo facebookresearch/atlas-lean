@@ -1,6 +1,24 @@
 # Gen and kill sets of an IMP command
 
-For an IMP [command](../operational-semantics-of-imp/cmd.md) $c$, the set $\mathit{kill}(c)$ of variables definitely written by $c$ and the set $\mathit{gen}(c)$ of variables that $c$ may read before writing them are defined by recursion on $c$, with $\mathrm{vars}(e)$ the variables of an expression $e$:
+Given two maps $G$ and $K$ from IMP commands to sets of elements of a type $\alpha$,
+their gen/kill analysis sends a command $c$ and a set $S$ of elements of $\alpha$ to
+$G(c) \cup (S \setminus K(c))$.
+
+## Idea
+
+The kill map tells the analysis what to remove from the input set. The gen map
+then tells it what to include, whether or not those elements were in the input.
+For the sets below, the elements are natural-number variable identifiers.
+
+## Statements
+
+- [Gen/kill analysis](gen-kill-analysis.md)
+- [Kill set of an IMP command](kill.md)
+- [Gen set of an IMP command](gen.md)
+
+## Remarks
+
+For an IMP [command](../../operational-semantics-of-imp/cmd.md) $c$, the set $\mathit{kill}(c)$ of variables definitely written by $c$ and the set $\mathit{gen}(c)$ of variables that $c$ may read before writing them are defined by recursion on $c$, with $\mathrm{vars}(e)$ the variables of an expression $e$:
 
 $$
 \begin{aligned}
@@ -13,12 +31,6 @@ $$
 $$
 
 A *gen/kill analysis* is a function of the form $A(c, S) = \mathit{gen}(c) \cup (S \setminus \mathit{kill}(c))$.
-
-## Depends on
-
-- [Commands of IMP](../operational-semantics-of-imp/cmd.md)
-- [Variables of an IMP arithmetic expression](occurs.md)
-- [Variables of an IMP Boolean expression](occurs-2.md)
 
 ## Sources
 
