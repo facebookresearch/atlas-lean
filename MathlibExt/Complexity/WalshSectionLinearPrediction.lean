@@ -16,7 +16,7 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **An observed cube section predicts each aliased amplitude by its share of total variance.**
+/-- **An observed cube section predicts each aliased amplitude.**
 Take a finite type $\Omega$ of outcomes with real weights $p$ (neither nonnegativity nor
 normalization is assumed) and, for each outcome, Walsh amplitudes $Z_o(S,T)$ of a real table on
 two blocks of bits. Assume $\sum_o p(o)Z_o(S,T)Z_o(U,V)=v(S,T)$ when $(S,T)=(U,V)$ and $0$
