@@ -10,10 +10,6 @@ $$
 
 the top [local cohomology](local-cohomology.md) of $A$.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings.
-
 ## Depends on
 
 - [Injective hull of a module](injective-hull.md)
@@ -21,6 +17,8 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 
 ## Proof depends on
 
