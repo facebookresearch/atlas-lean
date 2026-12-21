@@ -36,8 +36,10 @@ $\sum_i w_i(a_i+b_i)(x-b_i/(a_i+b_i))^2$. Thus the two ways of averaging agree e
 when each positive-weight pair has the same optimal split as the pair of means.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Claim 3.1.5 and the preceding parallel rule,
-p. 57, identify the path-game value. The averaging deficit and equality test are proved here. -/
+authors' 13 December 2016 edition, Claim 3.1.5 and the preceding parallel rule, p. 57, identify the
+path-game value. The inequality contained in this identity is Lehman's series-parallel inequality
+(A. Lehman, SIAM Review 4 (1962), 150–151) (not read; unverified). The exact sum-of-squares deficit
+and the equality test are proved here; whether that paper states them has not been checked. -/
 theorem mixing {I : Type*} [Fintype I] (w a b : I → ℝ) (hw : ∀ i, 0 ≤ w i)
     (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) (mass : (∑ i, w i) = 1) :
     let A := ∑ i, w i * a i; let B := ∑ i, w i * b i; let x := B / (A + B)
@@ -83,8 +85,10 @@ $a+b$ and $c+d$, and mixture weight $t∈[0,1]$, the value gained by mixing firs
 $t(1-t)(ad-bc)^2$ divided by $(a+b)(c+d)$ and by the sum of the mixed branch values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Claim 3.1.5, p. 57, evaluates the game via
-resistance. The two-scenario squared-determinant identity is proved here. -/
+authors' 13 December 2016 edition, Claim 3.1.5, p. 57, evaluates the game via resistance. The
+inequality contained in this identity is Lehman's series-parallel inequality (A. Lehman, SIAM Review
+4 (1962), 150–151) (not read; unverified). The two-scenario squared-determinant identity is proved
+here; whether that paper states it has not been checked. -/
 theorem pair_deficit (a b c d t : ℝ) (ha : 0 < a + b) (hc : 0 < c + d)
     (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     let A := t * a + (1 - t) * c; let B := t * b + (1 - t) * d
