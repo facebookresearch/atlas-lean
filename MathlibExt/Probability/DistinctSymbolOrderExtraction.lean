@@ -18,10 +18,13 @@ import Mathlib.Tactic
 /-!
 # Permutation extraction conditional on distinct support
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. Vadhan motivates
-exact extraction from biased draws. This block rule outputs an ordering rather than a bit and
-allows public disclosure of the whole accepted support.
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, “IID-Bit Sources”, p. 167, whose von Neumann pair rule is
+the case of alphabet $\{0,1\}$ and $k=2$. Vadhan motivates exact extraction from biased draws. This
+block rule outputs an ordering rather than a bit and allows public disclosure of the whole accepted
+support. The general alphabet and block length are proved here; whether the work cited in the
+chapter notes (p. 209) states them has not been checked.
 -/
 
 @[expose] public section
@@ -34,10 +37,11 @@ for all an enumeration of each support with the required size. A permutation of 
 positions reorders this enumeration. No knowledge of the input probabilities is used to
 choose the order; the enumeration is `Finset.equivFinOfCardEq`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. Vadhan motivates
-exact extraction from biased samples. The permuted enumeration below uses arbitrary distinct
-alphabet symbols, not just binary inputs. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, “IID-Bit Sources”, p. 167, whose von Neumann pair rule is
+the case of alphabet $\{0,1\}$ and $k=2$. Vadhan motivates exact extraction from biased samples. The
+permuted enumeration below uses arbitrary distinct alphabet symbols, not just binary inputs. -/
 noncomputable def fill {k : ℕ} (S : Finset A) (h : S.card = k)
     (σ : Equiv.Perm (Fin k)) (i : Fin k) : A :=
   ((S.equivFinOfCardEq h).symm (σ i)).val
@@ -53,10 +57,12 @@ alphabet, partition the accepted length-$k$ blocks by their set of distinct symb
 Within a given size-$k$ support every accepted ordering is uniquely the fill for a
 permutation. This includes the empty word and alphabets too small for the requested block length.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. The source treats
-extracting uniform outputs from imperfect sources. This structural part isolates the ordering
-information still present when the set is revealed. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, “IID-Bit Sources”, p. 167, whose von Neumann pair rule is
+the case of alphabet $\{0,1\}$ and $k=2$. The source treats extracting uniform outputs from
+imperfect sources. This structural part isolates the ordering information still present when the set
+is revealed. -/
 theorem uniqueOrder {k : ℕ} (x : Fin k → A) (hx : Function.Injective x) :
     ∃ h : (univ.image x).card=k, ∃! σ : Equiv.Perm (Fin k),fill (univ.image x) h σ=x := by
   classical
@@ -79,10 +85,12 @@ $F$ in the order $\sigma$. The sum of $\prod_i p(x_i)$ over the slice of $\sigma
 $\sum_{S\in F}\prod_{a\in S}p(a)$, the same for every $\sigma$, and the sum over all orderings is
 $k!$ times that. Here $k$ is the number of positions.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. Vadhan discusses
-uniform outputs produced from independent biased inputs. Here equal product weights within each
-support give an exact joint law with the disclosed support. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, “IID-Bit Sources”, p. 167, whose von Neumann pair rule is
+the case of alphabet $\{0,1\}$ and $k=2$. Vadhan discusses uniform outputs produced from independent
+biased inputs. Here equal product weights within each support give an exact joint law with the
+disclosed support. -/
 theorem joint (p : A → ℝ) (k : ℕ) (F : Finset (Finset A)) (valid : ∀ S ∈ F, S.card = k) :
     let mass := fun x : Fin k → A ↦ ∏ i,p (x i)
     let slice := fun σ : Equiv.Perm (Fin k) ↦ F.attach.image

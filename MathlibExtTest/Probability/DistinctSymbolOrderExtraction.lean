@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Permutation extraction conditional on distinct support
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, biased-source extraction, pp. 167–169; §6.1.2, Definition 6.7, p. 171. Vadhan motivates exact extraction from biased draws. This block rule outputs an ordering rather than a bit and allows public disclosure of the whole accepted support. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, “IID-Bit Sources”, p. 167, whose von Neumann pair rule is the case of alphabet $\{0,1\}$ and $k=2$. Vadhan motivates exact extraction from biased draws. This block rule outputs an ordering rather than a bit and allows public disclosure of the whole accepted support. -/
 
 open MathlibExt.Probability.DistinctSymbolOrderExtraction Finset
 namespace DistinctSymbolOrderExtractionTest
