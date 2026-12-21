@@ -14,10 +14,11 @@ import Mathlib.Tactic
 /-!
 # Entrance and inspection survival as an escape-rate test
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies visits to a marked set along walks. Comparing two
-internal starting protocols to detect uniform exit rates is local.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
+§4.2, Theorem 4.17, p. 93. Vadhan studies visits to a marked set along walks. Comparing two internal
+starting protocols to detect uniform exit rates is local. -/
 
 @[expose] public section
 
@@ -30,7 +31,9 @@ entries of $K^k$. Dividing by the number of block states gives survival for $k$ 
 steps when the inspected state is uniform. In a symmetric ambient walk the stationary
 entrance weight of a site is proportional to one minus its within-block row sum.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
 §4.2, Theorem 4.17, p. 93. Vadhan studies walk avoidance over several steps. The comparison of
 entrance and inspection samplers is local. -/
 noncomputable def total {I : Type*} [Fintype I] [DecidableEq I] (K : Matrix I I ℝ) (k : ℕ) :=
@@ -44,9 +47,11 @@ are the row deficits. The two survival chances agree exactly when all sites have
 same within-block survival probability. The equality is cross-multiplied using the
 block size and total entrance mass. No positivity of the matrix eigenvalues is needed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan analyzes successive visits of a walk to a set. The
-single-horizon comparison of two block sampling protocols is proved here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
+§4.2, Theorem 4.17, p. 93. Vadhan analyzes successive visits of a walk to a set. The single-horizon
+comparison of two block sampling protocols is proved here. -/
 theorem diagnostic {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I] (K : Matrix I I ℝ)
     (sym : K.IsHermitian) (nn : ∀ i j, 0 ≤ K i j) (rows : ∀ i, (∑ j, K i j) ≤ 1)
     (exits : ∃ i, (∑ j, K i j) < 1) (m : ℕ) :
