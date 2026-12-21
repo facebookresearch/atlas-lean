@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/mem-cylinder-iff.md"}], "id": "af_157c3aef8802e3e1bfe766ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Probabilistic.DTMC.mem_cylinder_iff"}}]}

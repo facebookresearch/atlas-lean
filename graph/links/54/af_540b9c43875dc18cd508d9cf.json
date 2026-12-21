@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/state-separating-proofs/state-packages.md"}], "id": "af_540b9c43875dc18cd508d9cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.StatePackages.statePackages"}}]}

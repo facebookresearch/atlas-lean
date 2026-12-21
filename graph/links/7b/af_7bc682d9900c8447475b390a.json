@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biochemistry/molecular-biophysics/semi-markov-jump-process/forward-states.md"}], "id": "af_7bc682d9900c8447475b390a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.SemiMarkovJumpProcess.forwardStates"}}]}

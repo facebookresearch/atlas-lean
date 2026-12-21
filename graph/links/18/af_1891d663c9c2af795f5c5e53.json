@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/sidorenko-s-conjecture/hom-density-top-fin-two.md"}], "id": "af_1891d663c9c2af795f5c5e53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.homDensity_top_fin_two"}}]}

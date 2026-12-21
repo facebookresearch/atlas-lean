@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/binding-laws-for-scoped-f-terms/rename-rename.md"}], "id": "af_e0c07b9a626114d3358444f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Tm.rename_rename"}}]}

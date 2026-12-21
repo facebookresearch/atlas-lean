@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/scenario-fraction-eq-card.md"}], "id": "af_f7765c71be91a9079dfc3cb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NucleotideContext.scenarioFraction_eq_card"}}]}

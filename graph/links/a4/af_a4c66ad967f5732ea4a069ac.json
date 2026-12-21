@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/chaos-game-representation/backward-at-window.md"}], "id": "af_a4c66ad967f5732ea4a069ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.ChaosGameRepresentation.backwardAt_window"}}]}

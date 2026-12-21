@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/pairs-in.md"}], "id": "af_30aacfa69898ff34b67f07be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RamseyErdosLowerBound.pairsIn"}}]}

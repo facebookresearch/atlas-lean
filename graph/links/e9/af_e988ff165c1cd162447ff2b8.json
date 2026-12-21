@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/sequential-and-adaptive-clinical-trials/group-sequential-boundaries/obrien-fleming-alpha-spending-function.md"}], "id": "af_e988ff165c1cd162447ff2b8", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.obrienFlemingSpending"}}]}

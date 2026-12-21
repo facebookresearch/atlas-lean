@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/proof-certificates/is-rat-iff-resolvent.md"}], "id": "af_6589da3ceb3d0bfe4ec92a61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.isRAT_iff_resolvent"}}]}

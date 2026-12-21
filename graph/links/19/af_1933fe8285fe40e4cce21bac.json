@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift-degree/cochain-shift-outgoing-cokernel-section.md"}], "id": "af_1933fe8285fe40e4cce21bac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.cochainShift_outgoingCokernelSection"}}]}

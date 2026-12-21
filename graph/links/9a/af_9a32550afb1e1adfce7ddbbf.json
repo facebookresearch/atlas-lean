@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/group-homology-and-cohomology/is-zero-succ-of-is-unit-nat-card.md"}], "id": "af_9a32550afb1e1adfce7ddbbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "groupCohomology.isZero_succ_of_isUnit_natCard"}}]}

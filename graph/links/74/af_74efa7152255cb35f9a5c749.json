@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/represented-five-lemma/bijective-of-null-exactness.md"}], "id": "af_74efa7152255cb35f9a5c749", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.NullExactFiveLemma.bijective_of_null_exactness"}}]}

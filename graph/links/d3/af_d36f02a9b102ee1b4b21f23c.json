@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/is-gamma-core-one-iff-is-core-allocation.md"}], "id": "af_d36f02a9b102ee1b4b21f23c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.isGammaCore_one_iff_isCoreAllocation"}}]}

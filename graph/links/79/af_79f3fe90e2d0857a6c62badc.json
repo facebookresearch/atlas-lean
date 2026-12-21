@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/robust-linear-programming/finite-box-and-polyhedral-robust-counterparts.md"}], "id": "af_79f3fe90e2d0857a6c62badc", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.RobustLinearProgramming.robust_counterparts"}}]}

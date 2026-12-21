@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/to-automaton.md"}], "id": "af_acd84f790f052f7c88cbff4a", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ProfileHMM.toAutomaton"}}]}

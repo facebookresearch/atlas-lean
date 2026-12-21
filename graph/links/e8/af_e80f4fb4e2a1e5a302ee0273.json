@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/nonempty-quotient-ring-equiv-zmod.md"}], "id": "af_e80f4fb4e2a1e5a302ee0273", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.orderOfConductor.nonempty_quotient_ringEquiv_zmod"}}]}

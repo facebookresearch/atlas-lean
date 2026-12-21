@@ -19,11 +19,11 @@ For $D = 1$, write $a = \beta_1 \langle k_1 \rangle$ and $f(r) = -\mu r + a r (1
 
 ## Remarks
 
-**The source's version.** I. Iacopini, G. Petri, A. Barrat and V. Latora (2019), Results, "Mean field approach": "we consider a mean field (MF) description of the SCM, under a homogeneous mixing hypothesis" and "we assume the independence between the states $x_i(t)$ and $x_j(t)$ $\forall i,j\in V$, and we write an MF expression for the temporal evolution of the density of infected nodes $\rho(t)$ as:", followed by its Eq. (1), the displayed equation above with $\rho(t)$ as the density.
+**The source's version.** I. Iacopini, G. Petri, A. Barrat and V. Latora (2019), Results, "Mean field approach": they describe the SCM in a mean-field (MF) way, assuming homogeneous mixing, take the states $x_i(t)$ and $x_j(t)$ to be independent for all $i,j\in V$, and write an MF equation for the time evolution of the density $\rho(t)$ of infected nodes, their Eq. (1), the displayed equation above with $\rho(t)$ as the density.
 
 The source leaves implicit that the derivative of the density equals the expected microscopic drift under the product law.
 
-**The source's claims beyond the statement above.** "With this approximation we assume that the local connectivity of the nodes is well described by globally averaged properties, such as the average generalized degree." "We can immediately check that in the case $D = 1$ we recover the standard MF equation for the SIS model" and "The transition between these two regimes is continuous at $\beta\langle k\rangle/\mu = 1$."
+**The source's claims beyond the statement above.** The approximation assumes that globally averaged quantities, such as the average generalized degree, describe the nodes' local connectivity well; for $D = 1$ one checks at once that the standard MF equation of the SIS model is recovered; and the change from one regime to the other happens continuously at $\beta\langle k\rangle/\mu = 1$.
 
 ## Sources
 

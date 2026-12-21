@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/outcomes-best-responses-and-welfare/is-nash-iff-forall-is-outcome-best-respo.md"}], "id": "af_a50643c85fe5110db399cc23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.isNash_iff_forall_isOutcomeBestResponse"}}]}

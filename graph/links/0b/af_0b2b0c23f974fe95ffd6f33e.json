@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/completed-tensor-model-unitary-symm-pure.md"}], "id": "af_0b2b0c23f974fe95ffd6f33e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedTensorModelUnitary_symm_pure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/backpropagation/diff-along-of-differentiable.md"}], "id": "af_9bb05f6230a19e2c64f115da", "object": [{"location": {"declaration": "Cslib.MachineLearning.Backpropagation.Net.diffAlong_of_differentiable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/probabilistic-databases/satisfies.md"}], "id": "af_b08916b960a53ecca134d8ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.PositivePartitionedCNF.Satisfies"}}]}

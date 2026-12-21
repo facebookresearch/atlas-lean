@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/smul-tmul-restrict-scalars.md"}], "id": "af_09d38dc9be92f7c53e023aac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.smul_tmul_restrictScalars"}}]}

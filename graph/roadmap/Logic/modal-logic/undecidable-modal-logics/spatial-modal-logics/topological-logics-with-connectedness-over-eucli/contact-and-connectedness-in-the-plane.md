@@ -2,11 +2,11 @@
 
 $\mathit{Sat}(\mathcal{C}c, \mathrm{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{C}c, \mathrm{RCP}(\mathbb{R}^2))$, the sets of $\mathcal{C}c$-formulas satisfiable over the regular closed subsets and over the polygons of the plane (as on the page on [the languages and their satisfiability](languages-and-satisfiability.md)), are both r.e.-hard.
 
-The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
+The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
 
 ## Remarks
 
-The source states: "**Theorem 5.8.** *The problems $\mathit{Sat}(\mathcal{C}c, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{C}c, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard.*" (p. A:28), and its proof begins: "Again, we proceed via a reduction of the Post correspondence problem (PCP), constructing, for any instance $\mathsf{W}$, a formula $\psi_{\mathsf{W}}$ with the property that the following are equivalent: (*i*) $\mathsf{W}$ is positive; (*ii*) $\psi_{\mathsf{W}}$ is satisfiable over $\mathsf{RCP}(\mathbb{R}^2)$; (*iii*) $\psi_{\mathsf{W}}$ is satisfiable over $\mathsf{RC}(\mathbb{R}^2)$." (p. A:28); on the Post correspondence problem it states "Fix finite alphabets $\mathsf{T}$ and $\mathsf{U}$, where $|\mathsf{T}| \geq 7$ and $|\mathsf{U}| \geq 2$." and "The set of positive PCP instances is known to be r.e.-complete [Post 1946], and remains so even under the restriction that $\mathsf{w}^k(t)$ is non-empty for every $t \in \mathsf{T}$." (p. A:10). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
+The source's Theorem 5.8 (p. A:28): $\mathit{Sat}(\mathcal{C}c, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{C}c, \mathsf{RCP}(\mathbb{R}^2))$ are both r.e.-hard. Once more the proof reduces the Post correspondence problem (PCP): to each instance $\mathsf{W}$ it assigns a formula $\psi_{\mathsf{W}}$ that is satisfiable over $\mathsf{RCP}(\mathbb{R}^2)$, satisfiable over $\mathsf{RC}(\mathbb{R}^2)$, and has $\mathsf{W}$ positive, all three or none (p. A:28). The PCP set-up of the source uses finite alphabets $\mathsf{T}$ with $|\mathsf{T}| \geq 7$ and $\mathsf{U}$ with $|\mathsf{U}| \geq 2$, and cites [Post 1946] for r.e.-completeness of the positive instances, a fact that survives the extra demand that every $\mathsf{w}^k(t)$, $t \in \mathsf{T}$, be non-empty (p. A:10). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ The source states: "**Theorem 5.8.** *The problems $\mathit{Sat}(\mathcal{C}c, \
 - [Polyhedra in ℝⁿ](polyhedra.md)
 - [Topological logics with connectedness predicates and their satisfiability](languages-and-satisfiability.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

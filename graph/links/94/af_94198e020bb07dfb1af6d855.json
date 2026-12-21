@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/covering-spaces-and-quotient-coverings/is-proper-map-iff-finite-preimage-single.md"}], "id": "af_94198e020bb07dfb1af6d855", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.isProperMap_iff_finite_preimage_singleton"}}]}

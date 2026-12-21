@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/cfg-bound.md"}], "id": "af_b453ea1ea9c5826723589608", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.cfgBound"}}]}

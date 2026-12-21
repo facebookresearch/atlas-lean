@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/sum-of-squares-lower-bounds-and-pseudocalibration/minimum-separator-size.md"}], "id": "af_3618587565943f69a2c72f5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.GraphMatricesNormBoundsWanted.minimumSeparatorSize"}}]}
