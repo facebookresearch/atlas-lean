@@ -126,11 +126,9 @@ Equality holds exactly when $XAX=B$. Its unique positive solution is the geometr
 $A^{-1}$ and $B$, written explicitly as $A^{-1/2}\sqrt{A^{1/2}BA^{1/2}}\,A^{-1/2}$.
 The real parts give the real trace values in the objective; there is no trace normalization.
 
-Source: R. Bhatia, T. Jain and Y. Lim, *On the Bures–Wasserstein distance between positive
-definite matrices*, Expositiones Mathematicae 37 (2019), 165–191
-(https://doi.org/10.1016/j.exmath.2018.01.002), read in arXiv:1712.01504v1, Theorem 2(i),
-(15) and its proof, p. 6 (https://arxiv.org/pdf/1712.01504v1#page=6). On p. 7 they refer to
-P. M. Alberti [2] and A. Uhlmann [35] for different proofs of Theorem 2; neither was read. -/
+Source: [R. Bhatia, T. Jain and Y. Lim, *On the Bures–Wasserstein distance between positive
+definite matrices* (arXiv:1712.01504v1, (8)–(9), p. 5; Theorem 2(i), (15) and proof,
+p. 6)][bhatia2019bures]. -/
 theorem PosDef.fidelity_trace_minimum {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℂ}
     (ha : A.PosDef) (hb : B.PosDef) :
     let S := CFC.sqrt A
