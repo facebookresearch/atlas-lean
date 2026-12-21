@@ -35,8 +35,7 @@ variable {n : ℕ}
 /-- **Skew-adjacency matrix of a tournament.**
 
 For an orientation on $n$ vertices, the $(i,j)$ entry is zero when $i=j$, one if $i$ beats $j$,
-and minus one otherwise. In a tournament each distinct pair has exactly one winner, so the
-opposite entry has the opposite sign.
+and minus one otherwise.
 
 Source: W. Belkouche, A. Boussaïri, A. Chaïchaâ and S. Lakhlifi, *On unimodular tournaments*,
 Linear Algebra and its Applications 632 (2022), 50–60
