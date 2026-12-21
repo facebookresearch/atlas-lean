@@ -16,4 +16,4 @@ For $u \in \mathbb R^3$, let $[u]$ denote the skew-symmetric matrix defined by $
 
 ## Sources
 
-- K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, [December 2019 preprint of the updated first edition](https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf), §3.2.3, Proposition 3.11 and Eq. (3.51) for the exponential and its geometric action, Eq. (3.54) for the trace, and the rotation logarithm algorithm including Eq. (3.61) for recovering the axis.
+- K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017, §3.2.3 of the [3 May 2017 preprint](https://moodle.umontpellier.fr/pluginfile.php/1981857/mod_resource/intro/lynch_park.pdf#page=101). Pages 83–84 describe the rotation and give Rodrigues' formula in Proposition 3.11, Eq. (3.51). Equation (3.54) on p. 86 gives the trace. The rotation logarithm algorithm on pp. 87–88 handles the identity and half-turns separately and recovers the axis in case (c), Eq. (3.61) on p. 88.
