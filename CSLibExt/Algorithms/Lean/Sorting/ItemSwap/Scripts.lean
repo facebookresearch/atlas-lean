@@ -29,8 +29,8 @@ variable {α : Type*} [DecidableEq α]
 /-- **Chronological list of arbitrary item exchanges.** Each label is an original
 item ID, not its transient position or its weight.
 
-Source: named-item model here for Aizu Online Judge, *Minimum Cost Sort*, ALDS1_6_D,
-https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_6_D&lang=en. -/
+Source: named-item model here for Aizu Online Judge, problem ALDS1_6_D, "Minimum Cost Sort",
+https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_6_D, accessed 21 December 2026. -/
 abbrev Script (α : Type*) := List (α × α)
 
 /-- **Permutation sorted by a script.** The product is written in chronological list
@@ -43,8 +43,9 @@ def product (s : Script α) : Perm α := (s.map fun (a,b) => swap a b).prod
 /-- **Full traversal bill for a swap script.** A repeated item is paid for every time
 it is exchanged. Prices belong to items rather than to fixed slots.
 
-Source: additive endpoint cost of Aizu Online Judge, ALDS1_6_D; arbitrary nonnegative
-item weights and arbitrary target placements are treated here. -/
+Source: additive endpoint cost of Aizu Online Judge, problem ALDS1_6_D, "Minimum Cost Sort",
+https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_6_D, accessed 21 December 2026; arbitrary
+nonnegative item weights and arbitrary target placements are treated here. -/
 def bill (w : α → ℕ) (s : Script α) : ℕ := (s.map (fun (a,b) => w a + w b)).sum
 
 /-- **Execute the swaps against an actual placement** from slots to occupying item IDs.

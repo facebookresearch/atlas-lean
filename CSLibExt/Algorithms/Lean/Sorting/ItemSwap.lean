@@ -29,9 +29,9 @@ variable {n : ℕ}
 relative placement `start * goal⁻¹` determines the cycles. Weights remain attached to
 item identities; equal weights on distinct items do not identify those items.
 
-Source: generalization here of Aizu Online Judge, *Minimum Cost Sort*, ALDS1_6_D,
-https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_6_D&lang=en (additive
-cost objective only; cycle proofs and witness construction developed here). -/
+Source: generalization here of Aizu Online Judge, problem ALDS1_6_D, "Minimum Cost Sort",
+https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_6_D, accessed 21 December 2026 (additive cost
+objective only; cycle proofs and witness construction developed here). -/
 def solve (w : Fin n → ℕ) (start goal : Perm (Fin n)) : ℕ × Script (Fin n) :=
   let p := start * goal⁻¹
   let s := match (List.finRange n).minOn? w with

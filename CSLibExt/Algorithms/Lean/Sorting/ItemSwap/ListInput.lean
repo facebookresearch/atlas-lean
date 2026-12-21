@@ -73,8 +73,9 @@ theorem sortedGoal_sorted (x : List ℕ) : (values x (sortedGoal x)).Pairwise (�
 the identified items in the order specified by `sortedGoal`; the objective does not
 silently allow equal-weight items to exchange identities for free.
 
-Source: executable list interface to the additive sorting objective in Aizu Online
-Judge, *Minimum Cost Sort*, ALDS1_6_D. -/
+Source: executable list interface to the additive sorting objective in
+Aizu Online Judge, problem ALDS1_6_D, "Minimum Cost Sort",
+https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_6_D, accessed 21 December 2026. -/
 @[expose] def sortValues (x : List ℕ) := solve x.get 1 (sortedGoal x)
 
 /-- **With distinct weights the script is cheapest among all scripts producing any
