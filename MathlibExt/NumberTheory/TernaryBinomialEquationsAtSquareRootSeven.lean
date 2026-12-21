@@ -332,9 +332,9 @@ respectively, with $v_3(x)=v_3(y)=2$. These solutions satisfy $(1+x)(1+y)=1$ and
 $\mathbb Q_3$, $1+x=\exp(\log(10)/c)$. Moreover $x\equiv1926\pmod{3^8}$, and the two offsets are
 $60975$ and $393516$, respectively, modulo $3^{12}$.
 
-Source: K. Conrad, [*Hensel's lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf),
-Example 8.6, pp. 17–18, for the positive exponent and residue 1926 modulo $3^8$.
-The reciprocal branch, exponential formula and higher residues are derived here. -/
+Source: [K. Conrad, *Hensel's lemma* (Example 8.6, pp. 17–18, (8.2))][conrad2026hensel] for the $c$
+branch and $x\equiv1926\pmod{3^8}$. The $-c$ branch, exponential identity and residues modulo
+$3^{12}$ are derived here. -/
 public theorem the_two_ternary_binomial_equations_with_exponents_plus_and_minus_square_root_seven :
     ∃ c x y : ℤ_[3], c^2=7 ∧ toZMod c=1 ∧ x.valuation=2 ∧ y.valuation=2 ∧
       toZModPow 8 x=1926 ∧ toZModPow 12 x=60975 ∧ toZModPow 12 y=393516 ∧
