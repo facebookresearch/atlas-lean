@@ -15,17 +15,27 @@ Here a logic $L$ is *protoalgebraic* if it has a set $\rho(x, y)$ of formulas wi
 
 ## Proof depends on
 
-
+- [The halting set is recognizable](../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-halting-set.md)
+- [The halting problem is undecidable by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Lagrange's four-square theorem](../../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md)
 - [The Hilbert calculus attached to a Diophantine equation](diophantine-hilbert-calculus.md)
 - [The Diophantine Hilbert calculus is consistent](diophantine-calculus-consistency.md)
 - [The Hilbert calculus attached to a one-variable identity](one-variable-identity-hilbert-calculus.md)
+- [Many-one reduction by precomposition with a computable map](../../../../TheoryOfComputation/degrees-and-hierarchies/many-one-reducible-mk.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-*Leibniz hierarchy.* The rule list gives an effective finite construction of $L(p)$, and Corollary 4.9 supplies consistency for every input. The remaining equivalence (Theorem 4.8) identifies integer solvability of $p\approx 0$ with each of finite regular algebraizability, protoalgebraicity, and implicit definability of truth in the reduced models of $L(p)$. The positive implication uses the finite commutative-ring axiomatization (Theorem 4.6), not just its rule list. For every class $\mathsf K$ containing the finitely regularly algebraizable logics and contained either in the protoalgebraic logics or in the logics with implicitly definable truth in reduced models, this equivalence gives $L(p)\in\mathsf K$ exactly when $p\approx 0$ has an integer solution. The hierarchy inclusions and the resulting reduction from Hilbert’s tenth problem give Theorem 4.10.
-
-*Frege hierarchy.* Definition 5.1 supplies the effective finite construction of $L(\alpha,\beta)$ from a finite identity basis in a finite signature and a one-variable identity. The remaining steps are to establish finite algebraizability via the syntactic criterion of Theorem 3.2 and to establish the two directions of the classification equivalence in Theorem 5.2: validity in the variety gives full Fregeanity, and selfextensionality forces validity. Every level of the Frege hierarchy contains the fully Fregean logics and is contained in the selfextensional logics, so the equivalence applies at all four levels. Theorem 5.3 also uses consistency of the constructed calculus for every relation-algebra input, whether the identity is valid or invalid, and the undecidability of one-variable validity in the finitely based, finite-type variety of relation algebras (Tarski and Givant, Section 8.5(viii), as cited by Moraschini).
+- The finite Hilbert axiomatization of commutative rings (Theorem 4.6).
+- The equivalences between integer solvability, finite regular algebraizability, protoalgebraicity and implicit definability of truth in reduced models for $L(p)$ (Theorem 4.8).
+- The inclusions among the Leibniz classes in Figure 1.
+- The syntactic criterion for finite algebraizability (Theorem 3.2).
+- A finite identity basis for relation algebras in a finite signature.
+- Finite algebraizability of $L(\alpha,\beta)$ and its consistency on all relation-algebra inputs.
+- The equivalences between one-variable validity, full Fregeanity and selfextensionality for $L(\alpha,\beta)$ (Theorem 5.2).
+- The inclusions among the four Frege classes in Figure 2.
+- Undecidability of one-variable validity in the variety of relation algebras (Tarski and Givant, Section 8.5(viii), as cited by Moraschini).
 
 ## Sources
 
