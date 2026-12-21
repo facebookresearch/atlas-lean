@@ -17,7 +17,6 @@ import Mathlib.Tactic
 namespace ParseRank
 
 /-- **A finite parse menu offers failure, a terminal leaf, alternatives, or child pairs.**
-Selecting an alternative retains its tag even when the two choices yield the same word.
 The menu is already finite and unfolded; it is not a recursive grammar.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
@@ -49,8 +48,7 @@ def size {A : Type*} : Menu A → Nat
   | .fail => 0 | .leaf _ => 1 | .alt l r => size l+size r | .pair l r => size l*size r
 
 /-- **The yield lists the terminal labels of one derivation in order.**
-This forgets which side of a choice was selected. It can therefore identify witnesses
-that have different indices in the menu.
+This forgets which side of a choice was selected.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse trees, p. 15,
@@ -80,8 +78,7 @@ def index {A : Type*} : (t : Menu A) → Deriv t ≃ Fin (size t)
   | .pair l r => ((index l).prodCongr (index r)).trans finProdFinEquiv
 
 /-- **A natural index selects one derivation or lies beyond the menu.**
-The selected value is a derivation rather than only its terminal word. This preserves
-ambiguity when the menu has repeated yields.
+The selected value is a derivation rather than only its terminal word.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse trees, p. 15,
@@ -92,8 +89,8 @@ def select {A : Type*} (t : Menu A) (i : Nat) : Option (Deriv t) :=
 
 /-- **Selection inverts the rank, with consecutive alternative intervals and mixed-radix pairs.**
 For a pair the numeric index equals the right index plus the right size times the left
-index. Every positional derivation has a unique index even if several of them have the
-same terminal word. This concerns a given finite menu, not general parser complexity.
+index. Every positional derivation has a unique index. This concerns a given finite menu, not
+general parser complexity.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse trees, p. 15,
