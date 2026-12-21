@@ -21,12 +21,12 @@ open Finset
 
 /-- **A ratio-cut certificate for the greatest smaller utility.** For each divisible good
 $i$, give fraction $x_i$ to agent one and the remainder to agent two, with additive values
-$a_i,b_i$. Set $k_i=(1-t)a_i-tb_i$ for a threshold $0<t<1$. Suppose $x_i=1$ on positive
-$k_i$ and $x_i=0$ on negative $k_i$, all fractions are feasible, and the two utilities
-agree at $M$. Then $M$ is the greatest possible smaller utility. Equality for a competing
-split requires equal utilities and identical fractions on every strictly ranked good.
-In particular the only freedom is on goods tied at the cutoff, and only while preserving
-utility balance. The certificate itself needs no normalization of the two valuations.
+$a_i,b_i$, real numbers indexed by a finite type. Set $k_i=(1-t)a_i-tb_i$ for a threshold
+$0<t<1$. Suppose $x_i=1$ on positive $k_i$ and $x_i=0$ on negative $k_i$, all fractions are
+feasible, and the two utilities agree at $M$. Then $M$ is the greatest possible smaller utility.
+Equality for a competing split requires equal utilities and identical fractions on every strictly
+ranked good. In particular the only freedom is on goods tied at the cutoff, and only while
+preserving utility balance. The certificate itself needs no normalization of the two valuations.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 11.1.1, p. 194, compares each agent's
@@ -70,11 +70,14 @@ theorem optimal {I : Type*} [Fintype I] (a b x : I → ℝ) (t : ℝ) (ht : t �
 
 /-- **Explicit fractional boundary of an equal-utility cut.** Give the higher-ranked goods
 entirely to agent one and the lower-ranked goods entirely to agent two. Treat the boundary
-good, or a tied group split in one common fraction, as a good with values $a,b≥0$ and
+good, or a tied group split in one common fraction, as a good with real values $a,b$ and
 $a+b>0$. If the first agent currently has utility $H$ from the high group and the second
-has utility $L$ from the low group, balance is possible exactly when $H≤L+b$ and $L≤H+a$.
-The unique balancing fraction is $(L+b-H)/(a+b)$ and gives common utility
-$(bH+aL+ab)/(a+b)$. Together with the ratio certificate this computes the maximin value.
+has utility $L$ from the low group, a balancing fraction in $[0,1]$ exists exactly when
+$H≤L+b$ and $L≤H+a$. The unique balancing fraction is $(L+b-H)/(a+b)$ and gives common utility
+$(bH+aL+ab)/(a+b)$. This solves the balance equation and checks feasibility only; it does not
+construct a threshold. When the resulting feasible balanced cut also meets the sign conditions of
+`optimal` for some interior threshold, that theorem shows the common utility is the maximin
+value.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 11.1.1, p. 194, uses shares in a
