@@ -18,7 +18,9 @@ open scoped BigOperators
 
 /-- **Restarting a cube walk determines a unique stationary density and all coefficient errors.**
 On the finite fair cube let $p$ be the density of the translation step and $b$ the restart
-density. At each step restart with probability $0<a\le1$. Writing $c_S=\widehat p(S)$,
+density. At each step restart with probability $0<a\le1$. For every real score $g$, use
+$Tg=ab+(1-a)(p*g)$, with uniform-cube convolution. The stationary density $h$ is the only fixed
+point among all real scores: $Tg=g$ if and only if $g=h$. Writing $c_S=\widehat p(S)$,
 the stationary coefficient at $S$ is $a\widehat b(S)/(1-(1-a)c_S)$. From any initial
 score the error at this label after $t$ updates is the initial error times $((1-a)c_S)^t$.
 
