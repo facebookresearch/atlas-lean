@@ -466,8 +466,9 @@ in the last orbit lie in their orthogonal plane.
 
 Source: Victor V. Batyrev,
 [Cohomology, periods and the Hodge structure of toric hypersurfaces](https://swc-math.github.io/aws/2004/04BatyrevNotes.pdf#page=8),
-§2, Example 2.20, printed p. 8. The fundamental parallelepiped gives the
-height numerator. The permutation orbits and paired numerators are derived here. -/
+lecture notes, Arizona Winter School 2004, §2, Example 2.20, printed p. 8. The fundamental
+parallelepiped gives the height numerator. The permutation orbits and paired numerators are
+derived here. -/
 public theorem ehrhart_numerators_for_quintic_simplex_lines_and_orthogonal_planes :
     let K := ZMod 5
     let J := Fin 5
