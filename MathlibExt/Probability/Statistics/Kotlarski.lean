@@ -307,9 +307,11 @@ private lemma quantile_shift (μ : Measure ℝ) [IsProbabilityMeasure μ] (c : �
   rw [cdfQuantile_le_iff _ hp, ← le_sub_iff_add_le, cdfQuantile_le_iff _ hp, cdf_eq_real,
     cdf_eq_real, map_measureReal_apply (by fun_prop) measurableSet_Iic, preimage_add_const_Iic]
 
-/-- **Identification after fixing one error quantile.** Prescribing the same generalized-inverse
-quantile at one interior probability level for the first error removes the common location
-ambiguity. Equality of the two-reading laws then gives equality of all three component laws.
+/-- **Identification after fixing one error quantile.** Assume the characteristic function of
+the first reading is nonzero on a dense set of frequencies. Prescribing the same
+generalized-inverse quantile at one interior probability level for the first error removes the
+common location ambiguity. Equality of the two-reading laws then gives equality of all three
+component laws.
 This does not require any of the means to exist, and permits atoms at the chosen quantile.
 
 Source: M. H. Neumann, [§2, (A2)(i), p. 1959](https://www.fmi.uni-jena.de/fmi_femedia/18150/deconvolution-panel-data.pdf#page=5), uses the error median to fix location, with strict crossing for consistency. Here equality of the chosen generalized-inverse quantiles at any one interior level fixes location for identification, without strict crossing and for possibly different errors. -/
