@@ -57,8 +57,7 @@ theorem status_flip (C : J → Finset I) (r : I → ZMod 2) (S : Finset I) (j : 
 check mass. The first component is the change under the toggle rule `afterBatch`; by
 `gains_word`, when `f` is the status at a binary word it is the actual change after flipping
 the batch. The second adds the isolated single-coordinate gains computed against the old
-statuses, even when several flips touch the same check. Negative check weights still satisfy the
-identity but are not a penalty.
+statuses, even when several flips touch the same check.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.5(3), pp. 161–162. The source suggests simultaneous changes of suspect symbols.
