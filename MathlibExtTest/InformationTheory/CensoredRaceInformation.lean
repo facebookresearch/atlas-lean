@@ -14,7 +14,7 @@ import Mathlib.Tactic
 open Finset Real MeasureTheory InformationTheory
 
 -- The slopes 3 and -1 cancel at weights 1/4 and 3/4. The winner-only information
--- therefore equals the information with the event time recorded.
+-- therefore equals the explicit comparison integral.
 example : let w : Fin 2 → ℝ := ![1/4,3/4]
     let u : Fin 2 → ℝ := ![3,-1]
     let m := ∑ i,w i*u i

@@ -18,17 +18,18 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Real Finset MeasureTheory intervalIntegral
 
-/-- **Hiding the event time in a censored race loses only common-rate information.**
+/-- **Winner-only Fisher information in a censored race, and an explicit comparison integral.**
 For independent exponential clocks let $w_i$ be their positive normalized rates and $z>0$
 the deadline in total-rate units. Perturb the rates with fractional slopes $u_i$, and let
-$m=\sum_i w_i u_i$. Record the winning label or a timeout. Its directional Fisher
-information is $(1-e^{-z})\sum_i w_i(u_i-m)^2+z^2m^2/(e^z-1)$. Retaining the event time
-as well gives $(1-e^{-z})\sum_i w_i u_i^2$. In particular every direction preserving the
-total rate to first order retains its full information despite the missing time.
+$m=\sum_i w_i u_i$. Record the winning label or a timeout, with the outcome masses given
+explicitly. Its directional Fisher information is
+$(1-e^{-z})\sum_i w_i(u_i-m)^2+z^2m^2/(e^z-1)$. The explicit quantity
+$e^{-z}(zm)^2+\int_0^z e^{-x}\sum_i w_i(u_i-xm)^2\,dx$ equals $(1-e^{-z})\sum_i w_i u_i^2$,
+and it equals the winner-only information when $m=0$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §2.6.2, pp. 38–39 (Fisher information of parametric models).
-Proved here: both information formulas and their directional decomposition.
+Proved here: the winner-only information formula and the value of the comparison integral.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem censored_race_information {I : Type*} [Fintype I] (w u : I → ℝ) (z : ℝ)
     (hz : 0 < z) (hw : ∀ i, 0 < w i) (mass : ∑ i, w i = 1) :
