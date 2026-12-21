@@ -52,9 +52,9 @@ theorem receipts_eq_sum_pivot {I : Type*} [Fintype I] [DecidableEq I] (C : ℝ) 
   · exact max_eq_left (by linarith)
   · rw [max_eq_right (by linarith)]; ring
 
-/-- **Exact interval of possible receipts.** For $N=n+1$ residents, nonnegative cost $C$ and
-fixed total benefit $T≥C$, put $s=T-C$. The attainable aggregate threshold payments form the
-whole interval $[\max(0,T-Ns),C]$. For one resident the interval collapses to $C$.
+/-- **Exact interval of possible receipts.** For $N=n+1$ residents with nonnegative reports,
+nonnegative cost $C$ and fixed total benefit $T≥C$, put $s=T-C$. The attainable aggregate threshold
+payments form the whole interval $[\max(0,T-Ns),C]$. For one resident the interval collapses to $C$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §15.4.3, p. 272, derives each charge and gives
