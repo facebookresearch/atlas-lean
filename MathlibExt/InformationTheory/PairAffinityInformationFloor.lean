@@ -27,8 +27,8 @@ private lemma infoJensen {T : Type*} [Fintype T] (p f : T → ℝ) (pp : ∀ i, 
 Let a finite label have positive probabilities $w_i$, and let its observation have positive
 conditional laws $q_i$ on a nonempty finite alphabet. For $0\le t\le 1$ form the overlap
 $A_{ij}=\sum_y q_i(y)^t q_j(y)^{1-t}$. Mutual information in nats is at least
-$-\sum_i w_i\log(\sum_j w_j A_{ij})$. This logarithmic average in turn bounds from below
-the negative logarithm of the single overall mean overlap. The bounds include both endpoints.
+$-\sum_i w_i\log(\sum_j w_j A_{ij})$. This logarithmic average is in turn bounded from below
+by the negative logarithm of the single overall mean overlap. The bounds include both endpoints.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercises I.57(b) and I.58, p. 188, ask for lower bounds involving
