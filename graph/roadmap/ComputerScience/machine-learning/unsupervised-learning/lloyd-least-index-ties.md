@@ -26,7 +26,7 @@ unchanged assignment rather than stopping there.
 - D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*,
   Cambridge University Press, fourth printing, version 7.2 (2005), §20.1, pp. 285–286,
   (20.2) and Algorithm 20.2 (not read; unverified): the squared-distance choice, initialization, both steps,
-  tie rule and empty clusters. The algorithm stops at the first unchanged assignment;
+  tie rule and empty clusters. The algorithm stops at the first unchanged assignment (not read; unverified);
   continuing the sequence past it is this page's convention.
 - J. Hopcroft and R. Kannan, [*Foundations of Data Science*](https://www.cs.cornell.edu/courses/cs4850/2014sp/book.pdf),
   draft dated 26 November 2013, §8.2, pp. 262–263: background on the two steps
