@@ -27,13 +27,14 @@ private abbrev integer := AddSubgroup.zmultiplesEquivInt (show (1 : ℝ) ≠ 0 f
 private def shift : D := Multiplicative.ofAdd (integer.symm 1)
 private def color : D →* Multiplicative (ZMod 3) :=
   ((Int.castAddHom (ZMod 3)).comp integer.toAddMonoidHom).toMultiplicative
-local instance : MulAction D (ZMod 3) where
+local instance instColorAction : MulAction D (ZMod 3) where
   smul g x := (color g).toAdd + x
   one_smul x := by change (color 1).toAdd + x = x; simp
   mul_smul g h x := by
     change (color (g * h)).toAdd + x = (color g).toAdd + ((color h).toAdd + x)
     rw [map_mul]; exact add_assoc ..
-local instance : ContinuousConstSMul D (ZMod 3) := ⟨fun _ ↦ continuous_of_discreteTopology⟩
+local instance instColorContinuous : ContinuousConstSMul D (ZMod 3) :=
+  ⟨fun _ ↦ continuous_of_discreteTopology⟩
 private lemma color_shift : (color shift).toAdd = 1 := by
   change ((integer (integer.symm 1) : ℤ) : ZMod 3) = 1; simp
 private lemma shift_zero : shift • (0 : ℝ) = 1 := by
@@ -80,9 +81,10 @@ end AssociatedCircleTest
 namespace AssociatedCosetTest
 
 private abbrev S := Equiv.Perm (Fin 3)
-local instance : TopologicalSpace S := ⊥
-local instance : DiscreteTopology S := ⟨rfl⟩
-local instance : ContinuousConstSMul S S := ⟨fun _ ↦ continuous_of_discreteTopology⟩
+local instance instPermTopology : TopologicalSpace S := ⊥
+local instance instPermDiscrete : DiscreteTopology S := ⟨rfl⟩
+local instance instPermContinuous : ContinuousConstSMul S S :=
+  ⟨fun _ ↦ continuous_of_discreteTopology⟩
 private abbrev H := MulAction.stabilizer S (0 : Fin 3)
 private def cycle : S := Equiv.swap 0 1 * Equiv.swap 1 2
 
