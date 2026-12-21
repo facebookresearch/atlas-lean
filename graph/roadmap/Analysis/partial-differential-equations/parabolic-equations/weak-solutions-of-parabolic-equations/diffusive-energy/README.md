@@ -10,3 +10,4 @@
 - [Decay of Dirichlet heat flow at the first eigenvalue](first-eigenvalue-decay-for-dirichlet-heat-flow.md)
 - [Stationary profile for heat flow with a fixed source](stationary-profile-for-heat-flow-with-a-fixed-source.md)
 - [Constant-source drift in Neumann and periodic interval heat flow](constant-source-drift-in-neumann-and-periodic-heat-flow.md)
+- [Short-time heat loss at an absorbing endpoint](short-time-heat-loss-at-an-absorbing-endpoint.md)

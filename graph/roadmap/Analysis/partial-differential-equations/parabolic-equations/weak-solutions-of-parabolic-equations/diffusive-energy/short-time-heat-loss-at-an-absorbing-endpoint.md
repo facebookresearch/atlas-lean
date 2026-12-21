@@ -18,17 +18,17 @@ The leading term can be present even though $u_D(0,t)=0$ for every positive time
 
 ## Depends on
 
-- [Gaussian solution of the diffusion equation on the line](../../parabolic-equations/heat-equation/fick-diffusion/gauss.md)
-- [Complementary error function](../../parabolic-equations/heat-equation/fick-diffusion/erfc.md)
-- [Reflected heat kernels on the positive half-line](../../parabolic-equations/heat-equation/heat-kernel-initial-value-construction-in-one-di/boundary-forcing-for-half-line-heat-flow/reflected-heat-kernels-on-the-positive-half-line.md)
+- [Gaussian solution of the diffusion equation on the line](../../heat-equation/fick-diffusion/gauss.md)
+- [Complementary error function](../../heat-equation/fick-diffusion/erfc.md)
+- [Reflected heat kernels on the positive half-line](../../heat-equation/heat-kernel-initial-value-construction-in-one-di/boundary-forcing-for-half-line-heat-flow/reflected-heat-kernels-on-the-positive-half-line.md)
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
-- [The Gaussian conserves total mass](../../parabolic-equations/heat-equation/fick-diffusion/gauss-mass.md)
-- [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
-- [Tail integral form of the complementary error function](../../parabolic-equations/heat-equation/fick-diffusion/erfc-tail.md)
-- [Erfc le gauss](../../parabolic-equations/heat-equation/fick-diffusion/erfc-le-gauss.md)
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [The Gaussian conserves total mass](../../heat-equation/fick-diffusion/gauss-mass.md)
+- [Gaussian integral](../../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Tail integral form of the complementary error function](../../heat-equation/fick-diffusion/erfc-tail.md)
+- [Erfc le gauss](../../heat-equation/fick-diffusion/erfc-le-gauss.md)
 
 ## Expansion
 
@@ -36,13 +36,13 @@ A good expansion links:
 
 - a page stating that for $y>0$ the half-line integrals of the two reflected kernels are $\int_0^\infty[G_t(x-y)+G_t(x+y)]\,dx=1$ and $\int_0^\infty[G_t(x-y)-G_t(x+y)]\,dx=1-\operatorname{erfc}(y/(2\sqrt{kt}))$;
 - a page stating the moments $\int_0^\infty s^j\operatorname{erfc}(s)\,ds$ for $j=0,1,2$, namely $1/\sqrt\pi$, $1/4$ and $1/(3\sqrt\pi)$;
-- [Gaussian solution of the diffusion equation on the line](../../parabolic-equations/heat-equation/fick-diffusion/gauss.md);
-- [Complementary error function](../../parabolic-equations/heat-equation/fick-diffusion/erfc.md);
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md);
-- [The Gaussian conserves total mass](../../parabolic-equations/heat-equation/fick-diffusion/gauss-mass.md);
-- [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md);
-- [Tail integral form of the complementary error function](../../parabolic-equations/heat-equation/fick-diffusion/erfc-tail.md);
-- [Erfc le gauss](../../parabolic-equations/heat-equation/fick-diffusion/erfc-le-gauss.md).
+- [Gaussian solution of the diffusion equation on the line](../../heat-equation/fick-diffusion/gauss.md);
+- [Complementary error function](../../heat-equation/fick-diffusion/erfc.md);
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md);
+- [The Gaussian conserves total mass](../../heat-equation/fick-diffusion/gauss-mass.md);
+- [Gaussian integral](../../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md);
+- [Tail integral form of the complementary error function](../../heat-equation/fick-diffusion/erfc-tail.md);
+- [Erfc le gauss](../../heat-equation/fick-diffusion/erfc-le-gauss.md).
 
 ## Sources
 
