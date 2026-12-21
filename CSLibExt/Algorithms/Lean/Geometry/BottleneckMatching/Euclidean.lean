@@ -31,14 +31,17 @@ open NoncrossingPartition Cslib.Algorithms.Lean.Geometry
 /-- **Array lookup in original coordinates.** An out-of-range index returns `(0,0)`.
 The polygon solver uses only in-range indices; this helper does not reject an invalid ID.
 
-Source: vertex-index convention in Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: vertex-index convention in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 @[expose] def vertex (pts : Array (ℚ × ℚ)) (i : ℕ) := pts.getD i (0,0)
 
 /-- **Nonnegative squared Euclidean chord length for rational coordinates.** This is the
 sum of squared coordinate differences, not a sum of distances over the matching.
 
-Source: Euclidean longest-edge criterion in Savić and Stojaković,
-[§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1); exact squares are used for comparisons. -/
+Source: Euclidean longest-edge criterion in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1, p.
+1](https://arxiv.org/pdf/1602.04922v1#page=1); exact squares are used for comparisons. -/
 @[expose] def squared (pts : Array (ℚ × ℚ)) (i j : ℕ) : ℚ≥0 :=
   let a := vertex pts i; let b := vertex pts j
   ⟨(a.1-b.1)^2+(a.2-b.2)^2,by positivity⟩
@@ -51,21 +54,26 @@ private instance orderDec (n : ℕ) (p : ℕ → ℚ × ℚ) : Decidable (Bounda
 /-- **Real-plane point of the original rational vertex.** This coordinate pair carries
 the affine structure used by `segment ℝ` in the planarity statement.
 
-Source: planar segment model of Savić and Stojaković, [§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: planar segment model of M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 @[expose] def realVertex (pts : Array (ℚ × ℚ)) (i : ℕ) : ℝ × ℝ :=
   (((vertex pts i).1 : ℝ),((vertex pts i).2 : ℝ))
 
 /-- **The same vertex with the Euclidean metric.** Use the two-dimensional inner-product
 space rather than the default metric on a product of two scalar spaces.
 
-Source: Euclidean length in Savić and Stojaković, [§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: Euclidean length in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 noncomputable def euclideanVertex (pts : Array (ℚ × ℚ)) (i : ℕ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![(realVertex pts i).1,(realVertex pts i).2]
 
 /-- **Exact squares equal the square of the actual Euclidean distance.** No floating-point
 approximation is involved, including on ties.
 
-Source: metric interpretation of the criterion of Savić and Stojaković,
+Source: metric interpretation of the criterion of M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1](https://arxiv.org/pdf/1602.04922v1#page=1), verified here for rational input. -/
 theorem dist_sq (pts : Array (ℚ × ℚ)) (i j : ℕ) :
     dist (euclideanVertex pts i) (euclideanVertex pts j) ^ 2 = ((squared pts i j : ℚ) : ℝ) := by
@@ -87,7 +95,8 @@ private theorem ccw_cast {n : ℕ} {p : ℕ → ℚ × ℚ} (h : StrictCCW n p) 
 plane.** Casting the coordinates preserves the sign tests, distinct vertices, and the
 clockwise alternative.
 
-Source: positive boundary order in Savić and Stojaković,
+Source: positive boundary order in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2); cast and orientation handling proved here. -/
 theorem boundary_real {pts : Array (ℚ × ℚ)} (h : BoundaryOrder pts.size (vertex pts)) :
     BoundaryOrder pts.size (realVertex pts) := by
@@ -100,8 +109,9 @@ matching.** Accept strict convex boundary order in either orientation. Duplicate
 collinear triples, and nonboundary order are rejected; the empty polygon has score zero,
 two distinct points have their one chord, and odd cardinality gives no matching.
 
-Source: convex-position bottleneck matching in Savić and Stojaković,
-[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2), using the standard interval recurrence. -/
+Source: convex-position bottleneck matching in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, pp.
+2–3](https://arxiv.org/pdf/1602.04922v1#page=2), using the standard interval recurrence. -/
 def polygon (pts : Array (ℚ × ℚ)) : Option (ℚ≥0 × List (ℕ × ℕ)) :=
   if BoundaryOrder pts.size (vertex pts) then
     (solve (fun _ _ => true) (squared pts) pts.size).map fun e => (e.score,chords pts.size e.mate)
@@ -113,8 +123,10 @@ real-plane noncrossing perfect matching. Its value is their maximum squared leng
 is no greater than that of *any* planar perfect matching of the input, independently of
 how its partners are chosen.
 
-Source: standard interval optimization reviewed by Savić and Stojaković,
-[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2); straight-segment realization verified here. -/
+Source: standard interval optimization reviewed by M. Savić and M. Stojaković, *Faster
+Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2); straight-segment realization
+verified here. -/
 theorem polygon_spec (pts : Array (ℚ × ℚ)) :
     ((polygon pts).isSome ↔ BoundaryOrder pts.size (vertex pts) ∧ pts.size % 2 = 0) ∧
     ∀ v edges, polygon pts = some (v,edges) → ∃ f, Planar pts.size (realVertex pts) f ∧
@@ -137,7 +149,9 @@ budget `t`, the exact squared answer is at most `t²` if and only if a geometric
 matching exists whose every edge has Euclidean length at most `t`. Thus taking the
 square root of the returned rational gives the optimum of the unsquared problem.
 
-Source: longest *length* objective of Savić and Stojaković, [§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: longest *length* objective of M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 theorem euclidean_threshold {pts : Array (ℚ × ℚ)} (ok : BoundaryOrder pts.size (vertex pts))
     {t : ℝ} (nonneg : 0 ≤ t) :
     (∃ v edges, polygon pts = some (v,edges) ∧ ((v : ℚ) : ℝ) ≤ t^2) ↔
@@ -184,8 +198,9 @@ segments are reported, each index occurs in exactly one segment, distinct report
 segments have disjoint point sets in the real plane, and each squared Euclidean length
 respects the reported bound.
 
-Source: original segment matching and bottleneck objective of Savić and Stojaković,
-[§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: original segment matching and bottleneck objective of M. Savić and M. Stojaković,
+*Faster Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1
+(2016), [§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 theorem polygon_certificate {pts : Array (ℚ × ℚ)} {v edges} (ret : polygon pts = some (v, edges)) :
     edges.Nodup ∧ 2*edges.length = pts.size ∧
     (∀ i < pts.size, ∃! e : ℕ × ℕ, e ∈ edges ∧ (e.1 = i ∨ e.2 = i)) ∧
@@ -214,7 +229,8 @@ rational square `v`, this is an attained bound over all actual noncrossing perfe
 matchings. Nonnegativity in the set gives the empty matching the conventional length
 zero rather than allowing arbitrary negative vacuous bounds.
 
-Source: the Euclidean bottleneck objective in Savić and Stojaković,
+Source: the Euclidean bottleneck objective in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1](https://arxiv.org/pdf/1602.04922v1#page=1), linked to the exact rational output here. -/
 theorem least_euclidean_length {pts : Array (ℚ × ℚ)} {v edges}
     (ret : polygon pts = some (v, edges)) :

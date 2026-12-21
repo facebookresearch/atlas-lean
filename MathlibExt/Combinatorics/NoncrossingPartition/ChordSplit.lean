@@ -26,8 +26,9 @@ namespace NoncrossingPartition
 consecutive vertices begins at original index `s`. Visit only the smaller endpoint of each
 pair, so a constraint need not be symmetric in its arguments.
 
-Source: the first-chord interval decomposition in Savić and Stojaković, *Faster Bottleneck
-Non-crossing Matchings of Points in Convex Position*, [§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: the first-chord interval decomposition in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, pp.
+2–3](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 def OnChords (s n : ℕ) (f : ℕ → ℕ) (P : ℕ → ℕ → Prop) :=
   ∀ i < n, i < f i → P (s+i) (s+f i)
 
@@ -35,8 +36,10 @@ def OnChords (s n : ℕ) (f : ℕ → ℕ) (P : ℕ → ℕ → Prop) :=
 are shifted to their true starting indices: the outer block starts *after* the selected
 partner. The equivalence includes the two cases of an empty subinterval.
 
-Source: interval recurrence of Savić and Stojaković, [§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2),
-expressed for arbitrary original-chord predicates. -/
+Source: interval recurrence of M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, pp.
+2–3](https://arxiv.org/pdf/1602.04922v1#page=2), expressed for arbitrary original-chord
+predicates. -/
 theorem onChords_glue (s j m : ℕ) (g h : ℕ → ℕ) (P : ℕ → ℕ → Prop) :
     OnChords s (j+m+2) (glue j m g h) P ↔ P s (s+j+1) ∧ OnChords (s+1) j g P ∧
       OnChords (s+j+2) m h P := by
@@ -72,8 +75,9 @@ theorem onChords_glue (s j m : ℕ) (g h : ℕ → ℕ) (P : ℕ → ℕ → Pro
 This is the competitor direction: the matching need not have been produced by a dynamic
 program. Zero is paired to `j+1` and the two smaller involutions glue back to exactly `f`.
 
-Source: first-chord split of Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2),
-using `NoncrossingPartition.splitEquiv`. -/
+Source: first-chord split of M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2), using `NoncrossingPartition.splitEquiv`. -/
 theorem IsNCMatching.factor_first {n : ℕ} {f : ℕ → ℕ} (hf : IsNCMatching n f) (pos : 0 < n) :
     ∃ j m g h, n = j+m+2 ∧ IsNCMatching j g ∧ IsNCMatching m h ∧ f = glue j m g h := by
   have lt := hf.lt 0 pos; have ne := hf.ne 0 pos
@@ -89,22 +93,27 @@ theorem IsNCMatching.factor_first {n : ℕ} {f : ℕ → ℕ} (hf : IsNCMatching
 `i`. For a perfect mate map these are the original chords, each listed once. The function
 itself does not check the partner bound or whether the pairs form a matching.
 
-Source: labeled segments of Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: labeled segments of M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 def chords (n : ℕ) (f : ℕ → ℕ) :=
   ((List.range n).filter (fun i => decide (i < f i))).map (fun i => (i,f i))
 
 /-- **Membership in the reported chord list.** Each stored pair is oriented from its
 smaller to its larger endpoint. Only the first index is checked against `n`.
 
-Source: witness convention here for Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: witness convention here for M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 theorem mem_chords {n i j : ℕ} {f : ℕ → ℕ} : (i,j) ∈ chords n f ↔ i < n ∧ i < j ∧ f i = j := by
   simp [chords]; grind
 
 /-- **Every original vertex is used by exactly one reported chord.** This asserts both
 perfect coverage and uniqueness in the explicit output; orientation does not drop a pair.
 
-Source: perfect matching definition of Savić and Stojaković,
-[§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: perfect matching definition of M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1, p.
+1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 theorem IsNCMatching.unique_chord {n : ℕ} {f : ℕ → ℕ} (hf : IsNCMatching n f) {i : ℕ} (hi : i < n) :
     ∃! c : ℕ × ℕ, c ∈ chords n f ∧ (c.1 = i ∨ c.2 = i) := by
   have inv := hf.invol i hi; have lt := hf.lt i hi
@@ -125,15 +134,17 @@ theorem IsNCMatching.unique_chord {n : ℕ} {f : ℕ → ℕ} (hf : IsNCMatching
 pairs the `n` original vertices and fixes out-of-range indices. This permits arbitrary
 competitors, including ones whose chords cross.
 
-Source: perfect matching definition of Savić and Stojaković,
-[§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: perfect matching definition of M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1, p.
+1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 def PairsUp (n : ℕ) (f : ℕ → ℕ) := (∀ i < n, f i < n) ∧ (∀ i < n, f i ≠ i) ∧
   (∀ i < n, f (f i) = i) ∧ ∀ i, n ≤ i → f i = i
 
 /-- **Alternating endpoints of two forward chords.** This is symmetric between the
 chords and strictly interleaves all four indices; sharing an endpoint is not a crossing.
 
-Source: separation of a convex polygon by a matching edge in Savić and Stojaković,
+Source: separation of a convex polygon by a matching edge in M. Savić and M. Stojaković, *Faster
+Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1.2, p. 2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 def Alternates (a b c d : ℕ) := (a<c ∧ c<b ∧ b<d) ∨ (c<a ∧ a<d ∧ d<b)
 
@@ -141,8 +152,10 @@ def Alternates (a b c d : ℕ) := (a<c ∧ c<b ∧ b<d) ∨ (c<a ∧ a<d ∧ d<b
 Both possible ways to escape the first chord's interior give crossing forward chords,
 using involutivity to reverse a chord pointing to the left.
 
-Source: chord separation in Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2),
-related here to the existing `IsNCMatching` mate-function representation. -/
+Source: chord separation in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2), related here to the existing `IsNCMatching`
+mate-function representation. -/
 theorem isNCMatching_iff_no_alternation (n : ℕ) (f : ℕ → ℕ) : IsNCMatching n f ↔
     PairsUp n f ∧ ∀ a < n, ∀ c < n, a < f a → c < f c → a ≠ c → ¬Alternates a (f a) c (f c) := by
   constructor
@@ -168,7 +181,8 @@ theorem isNCMatching_iff_no_alternation (n : ℕ) (f : ℕ → ℕ) : IsNCMatchi
 /-- **Distinct forward pairs have four distinct original endpoints.** No geometric
 argument for a crossing test must handle shared endpoints in a perfect matching.
 
-Source: perfect matching condition in Savić and Stojaković,
+Source: perfect matching condition in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 theorem PairsUp.distinct_ends {n : ℕ} {f : ℕ → ℕ} (h : PairsUp n f) {a c : ℕ}
     (ha : a < n) (hc : c < n) (fa : a < f a) (fc : c < f c) (ac : a ≠ c) :
@@ -185,8 +199,9 @@ theorem PairsUp.distinct_ends {n : ℕ} {f : ℕ → ℕ} (h : PairsUp n f) {a c
 Forward endpoints and backward endpoints are interchanged by the same involution. The
 list has no repeated chords, independently of costs or how ties are broken.
 
-Source: `n/2` segments of a perfect matching in Savić and Stojaković,
-[§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: `n/2` segments of a perfect matching in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1, p.
+1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 theorem PairsUp.chord_count {n : ℕ} {f : ℕ → ℕ} (ok : PairsUp n f) :
     (chords n f).Nodup ∧ 2*(chords n f).length = n := by
   classical

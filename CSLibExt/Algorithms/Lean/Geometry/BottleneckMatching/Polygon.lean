@@ -32,7 +32,8 @@ indices have different coordinates and every increasing triple has positive sign
 in the usual orientation (negative `direction`). This is a checkable coordinate
 hypothesis; it does not assume anything about segment intersections or matchings.
 
-Source: counterclockwise vertices in convex position in Savić and Stojaković,
+Source: counterclockwise vertices in convex position in M. Savić and M. Stojaković, *Faster
+Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1.2, p. 2](https://arxiv.org/pdf/1602.04922v1#page=2); strict position is used here. -/
 def StrictCCW (n : ℕ) (p : ℕ → K × K) :=
   (∀ a ∈ List.range n, ∀ b ∈ List.range n, a < b → p a ≠ p b) ∧
@@ -72,8 +73,9 @@ in-range endpoints, each chord indexed from smaller to larger, the closed segmen
 exactly when the indices alternate. The boundary order matters even for four points in
 strict convex position.
 
-Source: the geometric separation used in Savić and Stojaković,
-[§1.2, p. 2](https://arxiv.org/pdf/1602.04922v1#page=2); verified using the segment intersection test. -/
+Source: the geometric separation used in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, p.
+2](https://arxiv.org/pdf/1602.04922v1#page=2); verified using the segment intersection test. -/
 theorem chord_intersection_iff {n : ℕ} {p : ℕ → K × K} (h : StrictCCW n p) {a b c d : ℕ}
     (ab : a < b) (bn : b < n) (cd : c < d) (dn : d < n)
     (ac : a ≠ c) (ad : a ≠ d) (bc : b ≠ c) (bd : b ≠ d) :
@@ -91,8 +93,9 @@ theorem chord_intersection_iff {n : ℕ} {p : ℕ → K × K} (h : StrictCCW n p
 mate involution uses every vertex once and the actual segments of distinct forward pairs
 are disjoint. Nothing in this predicate prescribes a split or an interval recursion.
 
-Source: the planar bottleneck matching model of Savić and Stojaković,
-[§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: the planar bottleneck matching model of M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1, p.
+1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 def Planar (n : ℕ) (p : ℕ → K × K) (f : ℕ → ℕ) := PairsUp n f ∧
   ∀ a < n, ∀ b < n, a < f a → b < f b → a ≠ b →
     Disjoint (segment K (p a) (p (f a))) (segment K (p b) (p (f b)))
@@ -101,8 +104,10 @@ def Planar (n : ℕ) (p : ℕ → K × K) (f : ℕ → ℕ) := PairsUp n f ∧
 Thus minimizing over nested matchings optimizes against every geometric competitor, and
 an attaining nested mate map gives genuinely nonintersecting line segments.
 
-Source: convex polygon split in Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2),
-connected here to `NoncrossingPartition.IsNCMatching`. -/
+Source: convex polygon split in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2), connected here to
+`NoncrossingPartition.IsNCMatching`. -/
 theorem planar_iff_nested {n : ℕ} {p : ℕ → K × K} (ccw : StrictCCW n p) (f : ℕ → ℕ) :
     Planar n p f ↔ IsNCMatching n f := by
   rw [isNCMatching_iff_no_alternation]; unfold Planar; apply and_congr_right; intro perfect
@@ -136,15 +141,18 @@ private theorem swap_disjoint (a b c d : K × K) :
 orientation and preserves both intersections and distances. The condition checks the
 input order as given; an unordered point cloud is not silently sorted or relabeled.
 
-Source: convex boundary order in Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2),
-extended here to accept clockwise lists as well. -/
+Source: convex boundary order in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2), extended here to accept clockwise lists as
+well. -/
 def BoundaryOrder (n : ℕ) (p : ℕ → K × K) := StrictCCW n p ∨ StrictCCW n (fun i => (p i).swap)
 
 /-- **Geometric equivalence is independent of clockwise versus counterclockwise order.**
 A competitor is checked using disjoint actual segments, with the original vertex IDs.
 
-Source: orientation symmetry of the convex matching problem in Savić and Stojaković,
-[§1.2, p. 2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: orientation symmetry of the convex matching problem in M. Savić and M. Stojaković,
+*Faster Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1
+(2016), [§1.2, p. 2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 theorem planar_iff_of_boundary {n : ℕ} {p : ℕ → K × K} (h : BoundaryOrder n p) (f : ℕ → ℕ) :
     Planar n p f ↔ IsNCMatching n f := by
   rcases h with ccw|cw

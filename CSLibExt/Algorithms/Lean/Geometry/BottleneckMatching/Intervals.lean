@@ -30,30 +30,38 @@ variable {B : Type*} [LinearOrder B] [OrderBot B]
 the mate map uses indices relative to the interval and the score uses original chord
 costs. The structure itself does not check either property for a caller-supplied entry.
 
-Source: the standard interval recurrence described by Savić and Stojaković,
+Source: the standard interval recurrence described by M. Savić and M. Stojaković, *Faster
+Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 structure Entry (B : Type*) where
   /-- **Stored score.** A solver-produced cell stores its largest selected cost, or bottom if empty.
 
-Source: bottleneck criterion of Savić and Stojaković, [§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: bottleneck criterion of M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
   score : B
   /-- **Local partner function.** Solver-produced mates fix indices beyond their interval.
 
-Source: witness representation here for Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: witness representation here for M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
   mate : ℕ → ℕ
 
 /-- **Read an interval by length and start.** A missing or out-of-range cell has no
 witness. Valid recurrence calls always address previously built rows.
 
-Source: table interface here for Savić and Stojaković, [§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: table interface here for M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 @[expose] def lookup (T : Array (Array (Option (Entry B)))) (s w : ℕ) : Option (Entry B) :=
   ((T.getD w #[]).getD s none)
 
 /-- **All chosen chords are allowed and cost at most the threshold.** Constraints
 apply to increasing original endpoint IDs; the predicate is meaningful on any subinterval.
 
-Source: threshold form of the bottleneck objective in Savić and Stojaković,
-[§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1); an allowed-edge mask is included here. -/
+Source: threshold form of the bottleneck objective in M. Savić and M. Stojaković, *Faster
+Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1,
+p. 1](https://arxiv.org/pdf/1602.04922v1#page=1); an allowed-edge mask is included here. -/
 @[expose] def Within (allow : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (s w : ℕ) (f : ℕ → ℕ) (t : B) :=
   OnChords s w f (fun a b => allow a b = true ∧ cost a b ≤ t)
 
@@ -73,8 +81,10 @@ matches. Later rows have one cell per fitting start, and test fewer than `w` par
 length `w`. The table is shared by all candidate lookups, rather than recursively solving
 a subinterval again at each occurrence.
 
-Source: interval table in Savić and Stojaković, [§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2),
-which they distinguish from their faster specialized algorithm. -/
+Source: interval table in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing Matchings
+of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, pp.
+2–3](https://arxiv.org/pdf/1602.04922v1#page=2), which they distinguish from their faster
+specialized algorithm. -/
 def table (allow : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (n : ℕ) : ℕ → Array (Array (Option (Entry B)))
   | 0 => #[Array.replicate (n+1) (some ⟨⊥,id⟩)]
   | k+1 =>
@@ -142,8 +152,10 @@ noncrossing perfect matching with all original chords allowed and within its bou
 Every comparison matching under any threshold forces a returned entry at no greater
 cost. This includes empty blocks, odd blocks, ties, and forbidden chords.
 
-Source: correctness of the standard recurrence described by Savić and Stojaković,
-[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2), proved using the existing pairing split. -/
+Source: correctness of the standard recurrence described by M. Savić and M. Stojaković, *Faster
+Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
+[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2), proved using the existing pairing
+split. -/
 theorem table_spec (A : ℕ → ℕ → Bool) (c : ℕ → ℕ → B) (n k s w : ℕ) (ready : w ≤ k)
     (fits : s + w ≤ n) :
     let o := lookup (table A c n k) s w
@@ -178,8 +190,9 @@ At a built length `w`, a cell exists for each of the `n+1-w` possible starting b
 (truncated at zero); a cell may itself contain an infeasibility result. This counts table
 entries, not the bit complexity of comparing a caller's costs.
 
-Source: quadratic-size interval table in Savić and Stojaković,
-[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: quadratic-size interval table in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, pp.
+2–3](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 theorem table_shape (A : ℕ → ℕ → Bool) (c : ℕ → ℕ → B) (n k : ℕ) :
     (table A c n k).size = k+1 ∧ ∀ w ≤ k, ((table A c n k).getD w #[]).size = n+1-w := by
   refine ⟨sizeTable ..,?_⟩; induction k with

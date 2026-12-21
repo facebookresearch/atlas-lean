@@ -29,14 +29,17 @@ variable {B : Type*} [LinearOrder B] [OrderBot B]
 /-- **Literal longest selected chord cost.** Take the maximum over forward edges of
 the original mate map, with the order's bottom value for no edges.
 
-Source: bottleneck value in Savić and Stojaković, [§1, p. 1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
+Source: bottleneck value in M. Savić and M. Stojaković, *Faster Bottleneck Non-crossing
+Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1, p.
+1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 @[expose] def longest (n : ℕ) (cost : ℕ → ℕ → B) (f : ℕ → ℕ) :=
   ((range n).filter (fun i => i < f i)).sup (fun i => cost i (f i))
 
 /-- **Bounding the maximum is the same as bounding each original edge.** The mask and
 the bound use only original IDs and each tested chord has its smaller endpoint first.
 
-Source: threshold form of the bottleneck objective in Savić and Stojaković,
+Source: threshold form of the bottleneck objective in M. Savić and M. Stojaković, *Faster
+Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016),
 [§1](https://arxiv.org/pdf/1602.04922v1#page=1). -/
 theorem within_iff (A : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (n : ℕ) (f : ℕ → ℕ) (t : B) :
     Within A cost 0 n f t ↔ OnChords 0 n f (fun i j => A i j = true) ∧ longest n cost f ≤ t := by
@@ -50,8 +53,9 @@ theorem within_iff (A : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (n : �
 chords are excluded even if their numeric costs are low. The empty input succeeds at the
 bottom cost; an infeasible input has no entry.
 
-Source: standard interval DP reviewed by Savić and Stojaković,
-[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+Source: standard interval DP reviewed by M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, pp.
+2–3](https://arxiv.org/pdf/1602.04922v1#page=2). -/
 @[expose] def solve (A : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (n : ℕ) := lookup (table A cost n n) 0 n
 
 /-- **A least bottleneck over all noncrossing perfect matchings on the original indices.**
@@ -59,8 +63,9 @@ Every accepted answer is feasible and its reported value equals its actual maxim
 other allowed perfect noncrossing matching has a smaller maximum. Failure is exactly
 absence of an allowed **noncrossing** perfect matching. A mask may allow a crossing one.
 
-Source: recurrence and minimax objective in Savić and Stojaković,
-[§1.2, pp. 2–3](https://arxiv.org/pdf/1602.04922v1#page=2); proved for an optional chord mask. -/
+Source: recurrence and minimax objective in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, pp.
+2–3](https://arxiv.org/pdf/1602.04922v1#page=2); proved for an optional chord mask. -/
 theorem solve_spec (A : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (n : ℕ) :
     let feasible := fun f => IsNCMatching n f ∧ OnChords 0 n f (fun i j => A i j = true)
     ((solve A cost n).isSome ↔ ∃ f, feasible f) ∧ ∀ z, solve A cost n = some z →
@@ -86,7 +91,9 @@ given budget exists exactly when all the edges of some noncrossing perfect match
 allowed and individually fit that budget, even with ties and absent edges.
 
 Source: threshold consequence of Savić and Stojaković's bottleneck problem,
-[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). -/
+[§1.2](https://arxiv.org/pdf/1602.04922v1#page=2). Reference: M. Savić and M. Stojaković,
+*Faster Bottleneck Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1
+(2016). -/
 theorem threshold_iff (A : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (n : ℕ) (t : B) :
     (∃ z, solve A cost n = some z ∧ z.score ≤ t) ↔
       ∃ f, IsNCMatching n f ∧ Within A cost 0 n f t := by
@@ -100,8 +107,9 @@ theorem threshold_iff (A : ℕ → ℕ → Bool) (cost : ℕ → ℕ → B) (n :
 winner, but every even number of ordered points has a perfect noncrossing matching and an
 odd number never does. This includes zero.
 
-Source: parity of the feasible intervals in Savić and Stojaković,
-[§1.2, p. 2](https://arxiv.org/pdf/1602.04922v1#page=2), using the existing Catalan count. -/
+Source: parity of the feasible intervals in M. Savić and M. Stojaković, *Faster Bottleneck
+Non-crossing Matchings of Points in Convex Position*, arXiv:1602.04922v1 (2016), [§1.2, p.
+2](https://arxiv.org/pdf/1602.04922v1#page=2), using the existing Catalan count. -/
 theorem unrestricted_iff (cost : ℕ → ℕ → B) (n : ℕ) :
     (solve (fun _ _ => true) cost n).isSome ↔ n % 2 = 0 := by
   rw [(solve_spec ..).1]; constructor
