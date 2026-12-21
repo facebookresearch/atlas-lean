@@ -22,11 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import WantedExt.Complexity.NPComplete.BoxicityTwoWanted
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.IndependentSetBoxicityTwoDefs
 
 @[expose] public section
 
@@ -42,7 +38,7 @@ with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`
 
 This is INDEPENDENT SET ([GT20]) restricted to the ISGCI class "boxicity 2" (`gc_239`): graphs
 with an intersection model consisting of axis-parallel boxes in the plane. The class is
-`BoxicityTwo.BoxicityTwoFeasible` from `WantedExt.Complexity.NPComplete.BoxicityTwoWanted`, applied
+`BoxicityTwo.BoxicityTwoFeasible` from `CSLibExt.Complexity.NPComplete.BoxicityTwoDefs`, applied
 to the vertex count and edge list (vertex `v` gets a nonempty closed rectangle
 `Set.Icc (lo v) (hi v)` of `ℝ × ℝ`, and two distinct vertices are adjacent exactly when their
 rectangles intersect), and the simple-edge-list condition is `BoxicityTwo.WellFormed`. The
@@ -51,9 +47,11 @@ rectangle model is not part of the input.
 Rim and Nakajima prove that the maximum independent set problem is NP-hard even for cubic planar
 rectangle intersection graphs (isooriented rectangles, adjacent when they intersect); their
 reduction outputs rectangle intersection graphs, so it is a reduction to this problem.
-Membership in NP: the certificate is `V'` together with a rectangle model; the coordinates can
-be replaced by their ranks among the `4|V|` rectangle endpoints without changing which
-rectangles intersect, so the model has polynomial size and is checked in polynomial time.
+
+Membership in NP: since the vertex count is binary, listing even the isolated vertices can
+require exponential space. A certificate needs only two rows per edge, giving each endpoint a
+slot and a rectangle with coordinates ranked separately on each axis. Unlisted vertices are
+isolated and can join the independent set with distinct point rectangles outside the listed ones.
 
 The instance, the graph and the question follow
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`: a vertex count `n`
@@ -72,38 +70,6 @@ NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardnes
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev IndependentSetBoxicityTwoInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : IndependentSetBoxicityTwoInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`
-(`BoxicityTwo.WellFormed`), the graph has boxicity at most 2 (`BoxicityTwo.BoxicityTwoFeasible`),
-and `0 < K ≤ |V|`. -/
-def WellFormed (i : IndependentSetBoxicityTwoInstance) : Prop :=
-  BoxicityTwo.WellFormed (i.1, i.2.1) ∧ BoxicityTwo.BoxicityTwoFeasible (i.1, i.2.1) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- Some set of at least `K` vertices contains no two adjacent vertices. -/
-def IndependentSetBoxicityTwoFeasible (i : IndependentSetBoxicityTwoInstance) : Prop :=
-  ∃ s : Finset (Fin i.1), i.2.2 ≤ s.card ∧ (Graph i).IsIndepSet (s : Set (Fin i.1))
-
-open Classical in
-/-- INDEPENDENT SET on boxicity-2 graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetBoxicityTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IndependentSetBoxicityTwoInstance) x with
-  | some i => decide (WellFormed i ∧ IndependentSetBoxicityTwoFeasible i)
-  | none => false
-
-/-- **INDEPENDENT SET on boxicity-2 graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted independentSetBoxicityTwo_mem_NP :
-    independentSetBoxicityTwoDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to INDEPENDENT SET on boxicity-2 graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.

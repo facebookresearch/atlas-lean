@@ -105,8 +105,8 @@ public theorem intersects {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
   rw [Set.Icc_inter_Icc, Set.nonempty_Icc, le_inf_iff, sup_le_iff, sup_le_iff]
   simp [hab, hcd, and_comm]
 
-/-- Rank the two families together, so comparisons across the families are preserved. -/
-private theorem ranks {α : Type} [LinearOrder α] {n : ℕ} (a b : Fin n → α) :
+-- Rank the two families together, so comparisons across the families are preserved.
+public theorem ranks {α : Type} [LinearOrder α] {n : ℕ} (a b : Fin n → α) :
     ∃ r : α → ℕ, (∀ v, r (a v) < 2 * n ∧ r (b v) < 2 * n) ∧
       ∀ u v, ∀ x ∈ [a u, b u], ∀ y ∈ [a v, b v], (r x ≤ r y ↔ x ≤ y) := by
   let S := Finset.univ.image a ∪ Finset.univ.image b

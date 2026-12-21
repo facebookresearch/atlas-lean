@@ -10,12 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.IndependentSetBZeroCPGDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.Finset.Sort
 import Mathlib.Order.Interval.Finset.Nat
@@ -46,7 +46,8 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Segment comparisons -/
 
-private abbrev Seg := (ℕ × ℕ) × (ℕ × ℕ)
+-- A segment or box `(lo, hi)` with natural coordinates.
+abbrev Seg := (ℕ × ℕ) × (ℕ × ℕ)
 
 private def proper (p : Seg) : Bool :=
   (decide (p.1.1 = p.2.1) && decide (p.1.2 < p.2.2)) ||
@@ -58,7 +59,8 @@ private theorem proper_iff (p : Seg) : proper p = true ↔
     Prod.le_def]
   omega
 
-private def touch (p q : Seg) : Bool :=
+-- The closed boxes `[p.1, p.2]` and `[q.1, q.2]` of `ℕ × ℕ` meet (for ordered corners).
+def touch (p q : Seg) : Bool :=
   !(decide (p.2.1 < q.1.1) || decide (q.2.1 < p.1.1) ||
     decide (p.2.2 < q.1.2) || decide (q.2.2 < p.1.2))
 
@@ -152,10 +154,12 @@ private theorem compress {n : ℕ} (P : Fin n → Seg) :
 
 -- Each row is ((vertex, slot), segment). Duplicate rows are harmless: we can choose any
 -- representative of each vertex, since the checks compare every two different vertices.
-private abbrev Row := (ℕ × ℕ) × Seg
-private abbrev Bits := List Bool
+abbrev Row := (ℕ × ℕ) × Seg
+-- Bit strings, the alphabet of the verifiers.
+abbrev Bits := List Bool
 
-private def joins (u v : ℕ) (e : ℕ × ℕ) : Bool :=
+-- The edge `e` joins `u` and `v`, in either orientation.
+def joins (u v : ℕ) (e : ℕ × ℕ) : Bool :=
   (decide (u = e.1) && decide (v = e.2)) || (decide (u = e.2) && decide (v = e.1))
 
 private def compatible (k : ℕ) (r s : Row) (linked : Bool) : Bool :=
@@ -164,12 +168,15 @@ private def compatible (k : ℕ) (r s : Row) (linked : Bool) : Bool :=
       (decide (r.1.2 < k) || !decide (r.1.2 = s.1.2)) &&
       !(linked && decide (r.1.2 < k) && decide (s.1.2 < k)))
 
-private def point (b : Bits) := (decodeNat (firstFrame b), decodeNat (afterFrame b))
+-- Read a pair of naturals from a framed bit string.
+def point (b : Bits) := (decodeNat (firstFrame b), decodeNat (afterFrame b))
 
-private def row (b : Bits) : Row :=
+-- Read a row `((vertex, slot), segment)` from a framed bit string.
+def row (b : Bits) : Row :=
   (point (firstFrame b), point (firstFrame (afterFrame b)), point (afterFrame (afterFrame b)))
 
-private def joinsRaw (rs e : Bits) : Bool :=
+-- Read two framed rows and test whether the encoded edge joins their vertices.
+def joinsRaw (rs e : Bits) : Bool :=
   joins (row (firstFrame rs)).1.1 (row (afterFrame rs)).1.1 (point e)
 
 -- The context consists of one row followed by the entire instance.
@@ -181,14 +188,16 @@ private def inspectRow (c r : Bits) : Bool :=
   proper (row r).2 && decide ((row r).1.2 < decodeNat (firstFrame (firstFrame c))) &&
     allF compareRaw (delimit r ++ firstFrame c) (afterFrame c)
 
-private def present (v r : Bits) : Bool := decide (decodeNat v = (row r).1.1)
+-- The row `r` belongs to the vertex coded by `v`.
+def present (v r : Bits) : Bool := decide (decodeNat v = (row r).1.1)
 
-private def represented (w e : Bits) : Bool :=
+-- Both endpoints of the edge `e` have a row in `w`.
+def represented (w e : Bits) : Bool :=
   anyF present (firstFrame e) w && anyF present (afterFrame e) w
 
 -- Check simplicity by running the graph coloring verifier with the identity coloring:
 -- the two colors for each edge are its endpoints, so the edge field itself is the witness.
-private def simple (n es : Bits) : Bool :=
+def simple (n es : Bits) : Bool :=
   GraphColoring.Verification.gcCheck (delimit n ++ (delimit es ++ n)) es
 
 private def verify (q : Bits × Bits) : Bool :=
@@ -278,7 +287,8 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### What a passing certificate says -/
 
-private def Listed (rs : List Row) (u : ℕ) : Prop := ∃ r ∈ rs, u = r.1.1
+-- Some row of `rs` belongs to the vertex `u`.
+def Listed (rs : List Row) (u : ℕ) : Prop := ∃ r ∈ rs, u = r.1.1
 
 private def Valid (i : IndependentSetBZeroCPGInstance) (rs : List Row) : Prop :=
   GraphColoring.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧
@@ -287,7 +297,8 @@ private def Valid (i : IndependentSetBZeroCPGInstance) (rs : List Row) : Prop :=
       ∀ s ∈ rs, compatible i.2.2 r s (i.2.1.any (joins r.1.1 s.1.1))
 
 open GraphColoring.Verification in
-private theorem simple_iff {n k : ℕ} {es : List (ℕ × ℕ)} {a b : Bits}
+-- `simple` checks that the edge list describes a simple graph on `Fin n`.
+theorem simple_iff {n k : ℕ} {es : List (ℕ × ℕ)} {a b : Bits}
     (ha : bitDecode a = some n) (hb : bitDecode b = some es) :
     simple a b = true ↔ GraphColoring.WellFormed (n, es, k) := by
   have hd : bitDecode (α := GraphColoring.GraphColoringInstance)
@@ -309,16 +320,19 @@ private theorem simple_iff {n k : ℕ} {es : List (ℕ × ℕ)} {a b : Bits}
     refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => ?_, id, id, id, id⟩
     exact (hw e he).2.2.2 ((show f = (e.2, e.1) from Prod.ext h.2.symm h.1.symm) ▸ hf)
 
-private theorem point_eq {x : Bits} {p : ℕ × ℕ} (h : bitDecode x = some p) : point x = p := by
+-- `point` reads a decoded pair.
+theorem point_eq {x : Bits} {p : ℕ × ℕ} (h : bitDecode x = some p) : point x = p := by
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
   exact Prod.ext (Option.some.inj h₁) (Option.some.inj h₂)
 
-private theorem row_eq {x : Bits} {r : Row} (h : bitDecode x = some r) : row x = r := by
+-- `row` reads a decoded row.
+theorem row_eq {x : Bits} {r : Row} (h : bitDecode x = some r) : row x = r := by
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
   obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
   exact Prod.ext (point_eq h₁) (Prod.ext (point_eq h₃) (point_eq h₄))
 
-private theorem represented_iff {w b : Bits} {rs : List Row} {e : ℕ × ℕ}
+-- `represented` checks that both endpoints of a decoded edge have rows.
+theorem represented_iff {w b : Bits} {rs : List Row} {e : ℕ × ℕ}
     (hw : bitDecode w = some rs) (he : bitDecode b = some e) :
     represented w b = true ↔ Listed rs e.1 ∧ Listed rs e.2 := by
   have h (v : Bits) : anyF present v w = true ↔ Listed rs (decodeNat v) := by
@@ -371,7 +385,8 @@ private theorem verify_iff {x w : Bits} {i : IndependentSetBZeroCPGInstance}
 
 /-! ### Soundness, including vertices missing from the list -/
 
-private theorem linked_iff {i : IndependentSetBZeroCPGInstance} {u v : Fin i.1} (hne : u ≠ v) :
+-- Some edge joins two distinct vertices exactly when they are adjacent in the graph.
+theorem linked_iff {i : IndependentSetBZeroCPGInstance} {u v : Fin i.1} (hne : u ≠ v) :
     i.2.1.any (joins u v) = true ↔ (Graph i).Adj u v := by
   rw [List.any_eq_true, Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
   simp only [joins, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
@@ -475,11 +490,13 @@ private theorem valid_sound {i : IndependentSetBZeroCPGInstance} {rs : List Row}
 
 /-! ### Building a short witness -/
 
-private def Small (n : ℕ) (r : Row) : Prop :=
+-- Size bounds on a row: vertex and slot below `n`, coordinates below `2 * n`.
+def Small (n : ℕ) (r : Row) : Prop :=
   r.1.1 < n ∧ r.1.2 < n ∧ r.2.1.1 < 2 * n ∧ r.2.1.2 < 2 * n ∧
     r.2.2.1 < 2 * n ∧ r.2.2.2 < 2 * n
 
-private theorem slots {n k : ℕ} (s : Finset (Fin n)) (hk : 0 < k) (hs : k ≤ s.card) :
+-- Slots below `k` mark the members of `s`; the other vertices get distinct slots in `[k, n)`.
+theorem slots {n k : ℕ} (s : Finset (Fin n)) (hk : 0 < k) (hs : k ≤ s.card) :
     ∃ f : Fin n → ℕ, (∀ u, f u < n) ∧ (∀ u, f u < k ↔ u ∈ s) ∧
       ∀ u v, u ≠ v → k ≤ f u → f u ≠ f v := by
   let e := (sᶜ.orderIsoOfFin rfl).symm
@@ -557,7 +574,8 @@ private theorem row_length {n : ℕ} {r : Row} (hr : Small n r) :
   have := bound h₆
   omega
 
-private theorem certificate_length {x : Bits} {i : IndependentSetBZeroCPGInstance}
+-- The encoding length of a list of small rows, two per edge.
+theorem certificate_length {x : Bits} {i : IndependentSetBZeroCPGInstance}
     (hx : bitDecode x = some i) {rs : List Row} (hlen : rs.length = 2 * i.2.1.length)
     (hb : ∀ r ∈ rs, Small i.1 r) :
     (bitEncode rs).length ≤ (Polynomial.C 64 * (Polynomial.X + 1) ^ 2).eval x.length := by
