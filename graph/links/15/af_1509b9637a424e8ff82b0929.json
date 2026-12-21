@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/kakeya-sets/kakeya-higher-dimensional/conjecture.md"}], "id": "af_1509b9637a424e8ff82b0929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.KakeyaHigherDimensionalWanted.conjecture"}}]}

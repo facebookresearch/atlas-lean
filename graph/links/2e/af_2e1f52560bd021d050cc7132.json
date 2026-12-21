@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/free-enriched-functors-and-enriched-adjunctions/enriched-adjunction-full/forward-point.md"}], "id": "af_2e1f52560bd021d050cc7132", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedAdjunctionHom.Full.forward_point"}}]}

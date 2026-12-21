@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/ergodic-theorem-for-complex-balanced-reaction-ne/integral-occupation.md"}], "id": "af_f2c27de7c5f3b413cda28ecf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNErgodicity.integral_occupation"}}]}

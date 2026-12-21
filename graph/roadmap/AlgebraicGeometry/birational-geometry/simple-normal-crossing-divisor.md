@@ -94,7 +94,7 @@ I, E)$.
 
 ## Depends on
 
-- [Geometrically reduced variety over a field](../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the underlying variety over $k$, which the definition takes smooth and of pure dimension $n$
 
 ## Proof depends on

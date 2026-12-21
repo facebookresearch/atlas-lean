@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/ensemble-kalman-inversion/eki-step-mem.md"}], "id": "af_cb8f3f72b7db78d8240f8765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.ekiStep_mem"}}]}

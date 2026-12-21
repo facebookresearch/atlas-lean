@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/binary-relative-entropy/binomial-mass-binary-kl-bound.md"}], "id": "af_12ebd70139c581fe1b613dd0", "object": [{"location": {"declaration": "ProbabilityTheory.ofReal_choose_mul_pow_mul_pow_le_exp_neg_binaryRelativeEntropy"}}]}

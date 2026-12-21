@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/fourier-coefficients-degree-and-correlation-immunity/xor-error-enumerator.md"}], "id": "af_31f6bebfcd45107cae889ad9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.xor_error_enumerator"}}]}

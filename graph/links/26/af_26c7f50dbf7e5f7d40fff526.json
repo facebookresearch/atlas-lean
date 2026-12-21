@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/lotka-volterra-predator-prey-model/glv-field.md"}], "id": "af_26c7f50dbf7e5f7d40fff526", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ComplexBalancedGLV.EGraph.glvField"}}]}

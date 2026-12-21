@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/accelerated-gradient-methods/energy.md"}], "id": "af_7bd217847e7d742dad423009", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.AcceleratedGradientFlow.energy"}}]}

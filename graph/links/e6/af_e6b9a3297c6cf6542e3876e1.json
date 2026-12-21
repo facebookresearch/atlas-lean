@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/hayman-problem421-source-formulation/statement.md"}], "id": "af_e6b9a3297c6cf6542e3876e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HaymanProblem421SourceFormulationWanted.statement"}}]}

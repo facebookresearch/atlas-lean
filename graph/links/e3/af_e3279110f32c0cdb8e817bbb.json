@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/regularity-structures/polynomial-regularity-structure.md"}], "id": "af_e3279110f32c0cdb8e817bbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RegularityStructures.polynomialRegularityStructure"}}]}

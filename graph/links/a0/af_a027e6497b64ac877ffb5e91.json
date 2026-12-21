@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/sweep-square.md"}], "id": "af_a027e6497b64ac877ffb5e91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SignedSpechtSweep.sweepSquare"}}]}

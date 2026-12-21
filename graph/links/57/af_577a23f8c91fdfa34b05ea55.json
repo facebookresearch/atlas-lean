@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/exists-alternating-map.md"}], "id": "af_577a23f8c91fdfa34b05ea55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.DeRhamBaseChange.exists_alternatingMap"}}]}

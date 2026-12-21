@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/is-neumann-unstable.md"}], "id": "af_a979faca3bcfc20a423f64a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranches.IsNeumannUnstable"}}]}

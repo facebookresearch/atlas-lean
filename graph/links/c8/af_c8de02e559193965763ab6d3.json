@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/sat-path-is-some-of-ne.md"}], "id": "af_c8de02e559193965763ab6d3", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.satPath_isSome_of_ne"}}]}

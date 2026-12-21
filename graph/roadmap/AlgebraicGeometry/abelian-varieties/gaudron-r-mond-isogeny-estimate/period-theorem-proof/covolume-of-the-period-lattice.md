@@ -2,7 +2,7 @@
 
 Let $A$ be a complex
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) with a
-[polarization](../../polarization.md) $L$, $\Omega_A$ its lattice of periods in the tangent space
+[polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$, $\Omega_A$ its lattice of periods in the tangent space
 $t_A$, and give $t_A$, as a real vector space, the euclidean structure of the real part of the
 [Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of $L$.
 Then
@@ -20,7 +20,7 @@ This node is still to be broken down. A good expansion states and links:
   Pfaffian of the alternating form $\operatorname{Im} H$ on $\Omega_A$, whose square is the order
   of $K(L)$;
 - $\# K(L) = \deg \varphi_L = h^0(A, L)^2$ ([line bundles on abelian
-  varieties](../../line-bundles-on-abelian-varieties.md), items 2 and 3).
+  varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), items 2 and 3).
 
 Gaudron and Rémond cite D. Bertrand and P. Philippon, *Sous-groupes algébriques de groupes
 algébriques commutatifs*, Illinois J. Math. 32 (1988), 263–280, for the equality. Their list prints
@@ -32,7 +32,7 @@ paper.
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
   for $\Omega_A$
 - [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
@@ -40,7 +40,7 @@ paper.
 
 ## Proof depends on
 
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\deg
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $\deg
   \varphi_L = h^0(A, L)^2$
 
 ## Sources

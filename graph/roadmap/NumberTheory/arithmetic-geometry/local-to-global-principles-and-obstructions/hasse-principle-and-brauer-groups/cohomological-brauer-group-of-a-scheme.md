@@ -27,13 +27,13 @@ giving the canonical filtration $\operatorname{Br}_0(X) \subseteq \operatorname{
 
 ## Depends on
 
-- [The small étale site is subcanonical](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
-- [Pullback of étale cohomology along a morphism of schemes](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md)
+- [The small étale site is subcanonical](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
+- [Pullback of étale cohomology along a morphism of schemes](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md)
 
 ## Proof depends on
 
-- [The small étale site is subcanonical](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
-- [Pullback of étale cohomology along a morphism of schemes](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md)
+- [The small étale site is subcanonical](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/small-etale-site-is-subcanonical.md)
+- [Pullback of étale cohomology along a morphism of schemes](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md)
 
 ## Sources
 

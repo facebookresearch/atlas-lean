@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/contains.md"}], "id": "af_950f65575fb13fdb448a3e16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LeftRightCayleyComplex.Square.Contains"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/cash-flow-matching/cash-flow-surplus-eq-zero-of-matched.md"}], "id": "af_9a3954b81f1cbe66e5f9b427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.CashFlowMatching.cashFlowSurplus_eq_zero_of_matched"}}]}

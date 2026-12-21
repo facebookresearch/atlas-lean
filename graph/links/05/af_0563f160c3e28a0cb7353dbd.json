@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/weighted-closed-form-spaces/differential-first.md"}], "id": "af_0563f160c3e28a0cb7353dbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.WeightedClosedFormSpaces.differential_first"}}]}

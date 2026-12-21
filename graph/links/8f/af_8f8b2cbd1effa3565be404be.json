@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/is-diophantine-koenigsmann-r1.md"}], "id": "af_8f8b2cbd1effa3565be404be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.isDiophantine_koenigsmannR1"}}]}

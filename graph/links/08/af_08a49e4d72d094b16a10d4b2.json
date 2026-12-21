@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/signed-binary-representations/is-sperfect-zero-mul-succ.md"}], "id": "af_08a49e4d72d094b16a10d4b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSPerfect_zero_mul_succ"}}]}

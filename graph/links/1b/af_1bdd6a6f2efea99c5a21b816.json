@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/inner-reciprocal-primitive-vector.md"}], "id": "af_1bdd6a6f2efea99c5a21b816", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.inner_reciprocal_primitiveVector"}}]}

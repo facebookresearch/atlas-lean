@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/multiple-ergodic-averages-and-recurrence/prime-power-floor.md"}], "id": "af_3112a92fcea714a4e3ce0a06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.PrimeFractionalPowerRecurrenceAMR47Problem0027Wanted.primePowerFloor"}}]}

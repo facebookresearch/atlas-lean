@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/stable-pairs/stable-pair-serre-maps/map.md"}], "id": "af_71ebc9aa5be073978a8cfb3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StablePairSerreMaps.DerivedProjectionFormula.map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/toric-ideal-eq-span-binomials.md"}], "id": "af_5fb060fc0b683948d055d237", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ToricIdeal.toricIdeal_eq_span_binomials"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/original-to-derived-choice.md"}], "id": "af_7d3bf41a0b2905a1bbb0f4dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.EnrichedReplacementChoiceNaturality.originalToDerived_choice"}}]}

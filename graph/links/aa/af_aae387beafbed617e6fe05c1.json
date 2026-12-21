@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/extrema-nodal-eq.md"}], "id": "af_aae387beafbed617e6fe05c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.Chebyshev.extremaNodal_eq"}}]}

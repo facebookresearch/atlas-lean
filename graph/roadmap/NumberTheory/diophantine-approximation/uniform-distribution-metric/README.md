@@ -23,3 +23,6 @@ Weyl equidistribution, three-gap theorem, Duffin–Schaeffer, normal numbers, Be
 - [Three-gap theorem](three-gap-theorem/README.md)
 - [Weyl's equidistribution criterion](weyl-criterion.md)
 - [Minkowski's convex body theorem](minkowski-convex-body-theorem.md)
+- [Exponential sums of sequences in the unit interval (Erdős Problem 987)](erdos-problem987-question1/README.md)
+- [The planar Hermite constant](is-greatest-planar-hermite-invariant.md)
+- [The shortest shell and the sharp packing fraction of a reduced planar lattice](reduced-planar-lattice-shortest-shell-an.md)
