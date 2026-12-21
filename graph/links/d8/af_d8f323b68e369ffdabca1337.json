@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/representation-coefficient/representation-coefficient.md"}], "id": "af_d8f323b68e369ffdabca1337", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.representationCoefficient"}}]}

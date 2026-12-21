@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/clifford-group/pauli-mem-clifford-group.md"}], "id": "af_e0fb05f8a9e956536036e6e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.pauli_mem_cliffordGroup"}}]}

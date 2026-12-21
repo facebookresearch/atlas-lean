@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/tendsto-no-repair-fraction.md"}], "id": "af_da1d6c3315ec232cf52b4a2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.AlternatingRenewal.tendsto_noRepair_fraction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-algorithms/invoke-eq-take-drop-merge-sort.md"}], "id": "af_0434c393bf93a19299ec12c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KMerger.invoke_eq_take_drop_mergeSort"}}]}

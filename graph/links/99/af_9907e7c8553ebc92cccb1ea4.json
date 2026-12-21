@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/chosen-ciphertext-security/public-key-encryption-notions-and-relations/circular-exp.md"}], "id": "af_9907e7c8553ebc92cccb1ea4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.CircularSecurity.circularExp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/left-mapped-total-int.md"}], "id": "af_68e0f1f968c566ea64ec2624", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.leftMappedTotalInt"}}]}

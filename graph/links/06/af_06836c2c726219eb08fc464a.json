@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/median-and-closest-permutation-problems/instance.md"}], "id": "af_06836c2c726219eb08fc464a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PermutationConsensus.Instance"}}]}

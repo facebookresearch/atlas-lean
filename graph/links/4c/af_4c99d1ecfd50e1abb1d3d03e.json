@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/liquidity-pool/greedy-nonneg.md"}], "id": "af_4c99d1ecfd50e1abb1d3d03e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LiquidityPool.greedy_nonneg"}}]}

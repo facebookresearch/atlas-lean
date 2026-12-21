@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/augment-right-ker.md"}], "id": "af_076ac8babeb7fc3a76ad5f5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.augmentRight_ker"}}]}

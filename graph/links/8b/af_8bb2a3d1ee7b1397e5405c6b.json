@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fixed-support/supported-to-cc-apply.md"}], "id": "af_8bb2a3d1ee7b1397e5405c6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.supportedToCc_apply"}}]}

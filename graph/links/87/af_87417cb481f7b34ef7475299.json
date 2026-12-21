@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/bin-packing/bin-packing-mem-np.md"}], "id": "af_87417cb481f7b34ef7475299", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BinPacking.binPacking_mem_NP"}}]}

@@ -20,4 +20,4 @@ The proof has two independent parts: [MIN-MAX MULTICENTER belongs to NP with uni
 - [MIN-MAX MULTICENTER belongs to NP with unit weights and lengths on planar graphs of maximum degree 3](min-max-multicenter-unit-planar-degree-t-2-2.md)
 - [SAT reduces to MIN-MAX MULTICENTER with unit weights and lengths on planar graphs of maximum degree 3](sat-dec-poly-many-one-red-min-max-multic.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)

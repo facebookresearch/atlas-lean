@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-sorting-and-tall-cache/tall-cache-assumption.md"}], "id": "af_ed72e936f29b94293bbef2b1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IdealCache.tallCacheAssumptions"}}]}

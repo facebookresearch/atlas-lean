@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/synchronous-generator-power-angle-relation/reactive-power-eq.md"}], "id": "af_e759418ccd60458bb5a3de8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SynchronousPowerAngle.reactivePower_eq"}}]}

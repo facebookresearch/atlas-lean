@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/zero-order-sol-half-life.md"}], "id": "af_5bb7ff45a12388cd1afbb183", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.zeroOrderSol_halfLife"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-image-quasi-iso/is-kprojective-map-homological-complex-o.md"}], "id": "af_0856ac952fc4cddcb20449f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isKProjective_mapHomologicalComplex_of_projective"}}]}

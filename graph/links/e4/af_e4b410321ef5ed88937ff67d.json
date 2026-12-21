@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-04/empty.md"}], "id": "af_e4b410321ef5ed88937ff67d", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["GridFilling.empty_cells"]}}, "object": [{"location": {"declaration": "GridFilling.empty"}}]}

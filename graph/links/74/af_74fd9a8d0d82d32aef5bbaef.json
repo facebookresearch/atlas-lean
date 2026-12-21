@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/exists-residual-le-apply-eq-iff-mem-icc.md"}], "id": "af_74fd9a8d0d82d32aef5bbaef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_residual_le_apply_eq_iff_mem_Icc"}}]}

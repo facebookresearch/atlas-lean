@@ -4,7 +4,7 @@ Blackwell's informativeness preorder, standard likelihood-ratio measures on the 
 
 - [Blackwell informativeness preorder](blackwell-informativeness-preorder.md)
 - [Standard experiment and likelihood-ratio law](standard-experiment-and-likelihood-ratio-law.md)
-- [Markov dilation and concave-functional ordering on the simplex](dilation-and-concave-functional-ordering.md)
+- [Markov dilation and concave-functional ordering on a compact convex set](dilation-and-concave-functional-ordering.md)
 - [Cartier–Fell–Meyer–Strassen dilation theorem](cartier-fell-meyer-strassen-dilation-theorem.md)
 - [Blackwell–Sherman–Stein randomization theorem](blackwell-sherman-stein-theorem.md)
 - [f-divergence data-processing equivalence for dichotomies](f-divergence-data-processing-equivalence-for-dichotomies.md)

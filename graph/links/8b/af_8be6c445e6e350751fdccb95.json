@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/directed-configuration-model/sum-adjacency-out.md"}], "id": "af_8be6c445e6e350751fdccb95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.Degrees.sum_adjacency_out"}}]}
