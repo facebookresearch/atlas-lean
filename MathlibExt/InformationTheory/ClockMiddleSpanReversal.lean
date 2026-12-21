@@ -14,15 +14,17 @@ import Mathlib.Tactic
 
 namespace InformationTheory
 
-/-- **The span of a clock race reverses the ranking of two possible middle finishers.**
-Three independent exponential clocks have rates proportional to $2m-1,2m,3m$, for any integer
-$m\ge4$. Record only the finite positive time from the first finish to the last. Write $u$ for
-unit-rate survival at this span, using the common rate multiplier as the unit. Compare the densities
-with the middle finish marked as the fastest clock or the second-fastest. Common factors are
-omitted from both densities. For some unique $c_m$ strictly between $1/2$ and one, the fastest
-clock has the larger marked density exactly for $u>c_m$; the second-fastest has the larger one
-for $u<c_m$. The cutoffs strictly decrease as $m$ increases. Thus the observed span alone can
-reverse these two posterior ranks, without any uncertainty about the individual rates.
+/-- **Two explicit functions exchange order at a unique cutoff.** For $m=n+4\ge4$ and
+$0<u<1$ put $\mathrm{med}=3(1-u^{2m})(u^{2m-1}+u^{3m})$ and
+$\mathrm{fast}=2(1-u^{3m})(u^{2m-1}+u^{2m})$. For some unique $c_m$ strictly between $1/2$ and
+one, $\mathrm{fast}>\mathrm{med}$ exactly for $u>c_m$ and $\mathrm{fast}<\mathrm{med}$ exactly
+for $u<c_m$. The cutoffs strictly decrease as $m$ increases.
+
+Read with three independent exponential clocks of rates proportional to $2m-1,2m,3m$, $u$ the
+unit-rate survival at the span from the first finish to the last, and the middle finish marked as
+the fastest or the second-fastest clock, these are the two marked span densities up to common
+factors, so the observed span reverses the two posterior ranks; the theorem proves the stated
+comparison of the two functions, not this derivation of the densities.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.19, p. 178, considers observations sorted by their values.
