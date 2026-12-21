@@ -21,15 +21,21 @@ private theorem carry_factor {p q : ℝ} (pp : 0 < p) (pq : 0 < q) (a : ℝ) :
     carryLag p q a=(1-p)*(1-q)*a := by
   dsimp [carryLag,carryOdd]; field_simp; ring
 
-/-- **The folded middle odds of a counter that pays on every second success.**
-An initially fair carry bit records whether one success is waiting for a partner. Three bins
-have independent Bernoulli ticks with respective probabilities $x,y,z$ strictly between zero
-and one. Each bin initially has two ticks. Read the negatives of the three between-bin count
-covariances divided by the products of the corresponding means. Unknown positive gains on
-individual counts cancel. Two fits agree exactly when their two adjacent readings agree and
-the middle odds coincide or sum to two. Extending only the middle bin by one tick and reading
-just the new outer covariance identifies all three probabilities. A two-tick ambiguity occurs
-with every probability strictly inside the unit interval.
+/-- **Folded middle odds in an explicit family of carry readings.** For $p,q\in(0,1)$ let
+$o(p)=2p(1-p)$ and $\mathrm{read}(p,q,b)=o(p)\,o(q)\,b/(4pq)$. For triples $(x,y,z)$ and
+$(X,Y,Z)$ in $(0,1)^3$, say they fit when they have the same adjacent readings
+$(\mathrm{read}(x,y,1),\mathrm{read}(y,z,1))$ and the same outer reading
+$\mathrm{read}(x,z,(1-2y)^2)$. They fit exactly when the adjacent readings agree and the middle
+odds $y/(1-y)$ and $Y/(1-Y)$ coincide or sum to two. Two triples that fit and also have the
+same extra reading $\mathrm{read}(x,z,(1-2y)^3)$ are equal. The triples
+$(7/10,1/3,7/10)$ and $(1/2,3/5,1/2)$ fit but have different extra readings. Finally, for every
+real $m$, $\mathrm{read}(x,z,1-2m)$ equals the explicit finite sum over bits in the statement.
+
+Reading, not proved here: an initially fair carry bit records whether one success is waiting
+for a partner, three bins have independent Bernoulli ticks with probabilities $x,y,z$ and two
+ticks each, and the readings are read as the negatives of the between-bin count covariances
+divided by the products of the means; the extra reading is read as the outer covariance after
+one more tick in the middle bin.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.24, p. 179, for panels of independent Bernoulli observations.
