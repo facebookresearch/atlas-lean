@@ -14,3 +14,4 @@ In the finite case, picture two nested partitions. Choose a coset of $K$, then c
 - [Finiteness of a group from a subgroup and its cosets](finiteness-of-a-group-from-a-subgroup-and-its-co.md) — identifies when both the coset space and subgroup are finite, so their cardinalities count the pieces and their size.
 - [The coset count divides the group cardinality](the-coset-count-divides-the-group-cardinality.md) — records the resulting divisibility of the group cardinality by the number of cosets.
 - [Finite index and finite coset spaces](finite-index-and-finite-coset-spaces.md) (`Subgroup.finiteIndex_iff_finite_quotient`)
+- [Restricting a finite-index subgroup](restricting-a-finite-index-subgroup.md) — `Subgroup.instFiniteIndex_subgroupOf`.
