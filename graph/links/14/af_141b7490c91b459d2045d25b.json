@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/dynamic-programming-principles/memoized-dynamic-programming-evaluation/reach.md"}], "id": "af_141b7490c91b459d2045d25b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicProgramming.Problem.reach"}}]}

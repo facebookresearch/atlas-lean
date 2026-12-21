@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/exists-unit-eq-u-of-is-minimal.md"}], "id": "af_7196f8fe906205a740af66cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.exists_unit_eq_u_of_isMinimal"}}]}

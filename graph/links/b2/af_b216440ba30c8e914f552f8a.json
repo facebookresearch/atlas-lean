@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/sylvester-schur-theorem/block-level-reductions-for-the-sylvester-schur-t/prime-dvd-seq-implies-choose.md"}], "id": "af_b216440ba30c8e914f552f8a", "object": [{"location": {"declaration": "Nat.SylvesterSchur.Internal.prime_dvd_seq_implies_choose"}}]}

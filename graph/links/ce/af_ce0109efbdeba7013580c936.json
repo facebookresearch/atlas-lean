@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/isomorphism-of-free-group-factors/statement-holds.md"}], "id": "af_ce0109efbdeba7013580c936", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.IsomorphismOfFreeGroupFactorsWanted.statement_holds"}}]}

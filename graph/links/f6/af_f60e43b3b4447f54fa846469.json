@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/skyline-plot-estimates-of-population-size/posterior-nonneg.md"}], "id": "af_f60e43b3b4447f54fa846469", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.Skygrid.posterior_nonneg"}}]}

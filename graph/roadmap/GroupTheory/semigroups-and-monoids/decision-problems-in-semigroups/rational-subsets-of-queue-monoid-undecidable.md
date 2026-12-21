@@ -22,7 +22,7 @@ By contrast, the uniform membership problem for rational subsets of $\mathcal{Q}
 
 ## Proof depends on
 
-- [Undecidable problems for rational relations](../../../TheoryOfComputation/regular-languages/automata-and-expressions/rational-relations-and-transductions/undecidable-problems-for-rational-relations.md)
+- [Undecidable problems for rational relations](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/undecidable-problems-for-rational-relations.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/vaccination-attitude-switching-in-sir-models/dfe-jacobian.md"}], "id": "af_52d5b5828e0e7feafe4bfb0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.VaccinationAttitudeSwitching.dfeJacobian"}}]}

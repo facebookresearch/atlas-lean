@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/capture-safe-finite-ownership-transport/rekey-under-lift.md"}], "id": "af_18256a56c1f864e33afaea58", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.rekey_under_lift"}}]}

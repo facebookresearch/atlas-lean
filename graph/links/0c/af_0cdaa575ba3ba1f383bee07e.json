@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/row-arc-separating-set/jsi-arc-walk-support-subset.md"}], "id": "af_0cdaa575ba3ba1f383bee07e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.jsi_arcWalk_support_subset"}}]}

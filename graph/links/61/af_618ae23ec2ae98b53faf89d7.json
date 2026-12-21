@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/smith-waterman-local-alignment/sw-tab-aux.md"}], "id": "af_618ae23ec2ae98b53faf89d7", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.SmithWaterman.swTabAux"}}]}

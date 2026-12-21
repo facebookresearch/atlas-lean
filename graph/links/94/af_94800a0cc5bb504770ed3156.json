@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-lengths-and-circumference/exists-is-longest-cycle.md"}], "id": "af_94800a0cc5bb504770ed3156", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Walk.exists_isLongestCycle"}}]}

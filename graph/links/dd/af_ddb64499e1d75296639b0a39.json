@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/valid-invariant-remove-min-with-cost.md"}], "id": "af_ddb64499e1d75296639b0a39", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.validInvariant_removeMinWithCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/calculus-in-normed-spaces/smooth-maps/line-hessian/has-deriv-at-deriv-line.md"}], "id": "af_6155c63c4f6637200bd429f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LineHessian.hasDerivAt_deriv_line"}}]}

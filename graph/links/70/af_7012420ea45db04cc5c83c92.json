@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/k-relevancy/k-relevancy-dec.md"}], "id": "af_7012420ea45db04cc5c83c92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KRelevancy.kRelevancyDec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/geom-unnorm-tsum-shift.md"}], "id": "af_bb3bba645caa65c08a7ed009", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DiscreteMechanisms.geomUnnorm_tsum_shift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/linear-erasure-channel-rate/ambiguous.md"}], "id": "af_1fc43a929c583175b3d098b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearErasureChannelRate.ambiguous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/diagonal-pearson-ratio-max-iff.md"}], "id": "af_ac696a5e5f6e26ff33c39eec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.diagonal_pearsonRatio_max_iff"}}]}
