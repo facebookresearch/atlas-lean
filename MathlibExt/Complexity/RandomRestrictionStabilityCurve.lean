@@ -64,10 +64,14 @@ private lemma maskedStab {n : ℕ} (f : BoolCube n → ℝ) (A : Finset (Fin n))
   rw [sum_comm]; apply sum_congr rfl; intro U _; simp [mul_ite,eq_comm,c]
 
 /-- **Averaging independently restricted stability makes an affine change of correlation.**
-Keep every bit live independently with probability $p$ and freeze each remaining bit to a
-fair independent sign. Averaging the stability curve of the resulting table sends its
-argument $r$ to $1-p+pr$. The identity holds for all real arguments as a polynomial formula;
-for positive retention the original curve is recovered by the inverse substitution.
+For a real-valued table $f$ on $n$ bits and real $p$, let $R(r)$ be the sum over live masks
+$z$, with weight $\prod_i w_i$ where $w_i=p$ if bit $i$ is live in $z$ and $w_i=1-p$ otherwise,
+of the average over fair signs $y$ for the frozen bits of the stability at $r$ of the restricted
+table. For $0\le p\le1$ this is
+the random-restriction average: keep every bit live independently with probability $p$ and
+freeze each remaining bit to a fair independent sign. For other $p$ it is a signed sum with the
+same product weights. For all real $p$ and $r$, $R(r)$ is the stability of $f$ at $1-p+pr$; for
+$p>0$ the stability of $f$ at every real $u$ is $R((u-1+p)/p)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Corollary 3.22, p. 77, gives a second moment for a coefficient after
