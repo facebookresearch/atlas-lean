@@ -21,8 +21,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 The exercise asks for a polylogarithmic-server scheme from Reed–Muller codes. The line
 construction is in §7.5.1–7.5.2 of the same book: lines and restrictions (pp. 245–246),
 Algorithm 7.43 and the proof of Claim 7.44 (p. 246), and the Boolean hypercube with Lemma 7.47
-(pp. 248–249). The exact field-size condition, the individual-server view and the exact bit
-counts are derived here. No collusion guarantee is asserted. -/
+(pp. 248–249). Problem 7.6(2), p. 273, bounds the communication of the scheme built from a
+$q$-query smooth code by $q(\log\hat n+\log|\Sigma|)$ bits; here $q=d+1$, $\hat n=|F|^m$ and
+$\Sigma=F$. The exact field-size condition and the individual-server view are derived here. No
+collusion guarantee is asserted. -/
 
 public section
 
@@ -257,7 +259,10 @@ If $|F|=2^s$, sending and receiving one field element costs exactly $s$ bits. Th
 $(d+1)(m+1)s$ bits; the client can generate the uniform direction with precisely $ms$ fair
 bits, since the two finite spaces are in bijection. These are distinct budgets.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273; exact dyadic encoding counts for this protocol are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(2)–(3), p. 273.
+Problem 7.6(2) gives the count $q(\log\hat n+\log|\Sigma|)$ with $q=d+1$, $\hat n=|F|^m$ and
+$\Sigma=F$, which is $(d+1)(m+1)s$ when $|F|=2^s$. The bijection for the direction bits is
+derived here. -/
 theorem dyadic_cost [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d + 1) ↪ F)
     (s : ℕ) (hq : Fintype.card F = 2 ^ s) :
     (scheme name t).communication = (d + 1) * (m + 1) * s ∧
@@ -274,8 +279,9 @@ and single-server privacy with exactly $(m+1)^2s$ communicated bits, at most $(m
 No efficiency of a party's local evaluation or resistance to collusion is asserted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-it asks for polylogarithmic server and communication bounds. The exact dimensions and bit
-counts are derived here. -/
+it asks for polylogarithmic server and communication bounds. Problem 7.6(2), p. 273, gives the
+count $q(\log\hat n+\log|\Sigma|)$, which with $q=m+1$, $\hat n=|F|^m$ and $\Sigma=F$ is
+$(m+1)^2s$. The choice of dimensions is derived here. -/
 theorem family (n : ℕ) : let m := Nat.clog 2 n
     let s := Nat.clog 2 (m + 2)
     let F := GaloisField 2 s
@@ -306,7 +312,8 @@ all replicated tables. At extension degree $s=\lceil\log_2(m+2)\rceil$ the exact
 cost is $(m+1)^2s$ bits and the direction can be sampled from $ms$ fair bits.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-the full-cube specialization and its exact costs are derived here. -/
+Problem 7.6(2), p. 273, gives the count $q(\log\hat n+\log|\Sigma|)$, which here is $(m+1)^2s$.
+The full-cube specialization is derived here. -/
 theorem full_cube (m : ℕ) : let s := Nat.clog 2 (m + 2)
     let F := GaloisField 2 s
     letI := Fintype.ofFinite F
