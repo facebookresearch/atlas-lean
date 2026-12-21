@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/depth-limited-and-iterative-deepening-search/length.md"}], "id": "af_0d28758cb8b272dc65796cbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.Problem.Plan.length"}}]}

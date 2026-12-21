@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/comodule/postcomp-comonad-hom.md"}], "id": "af_95f5dcf5922280f5d2742b95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.postcompComonadHom"}}]}

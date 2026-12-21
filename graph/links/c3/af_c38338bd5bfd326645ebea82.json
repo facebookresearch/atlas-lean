@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/mem-dspace-iff-exists-code.md"}], "id": "af_c38338bd5bfd326645ebea82", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.mem_DSPACE_iff_exists_code"}}]}

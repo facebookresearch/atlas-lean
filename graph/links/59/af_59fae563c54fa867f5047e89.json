@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-structures-on-ringed-grothendieck-sites/is-root-closed-monoid.md"}], "id": "af_59fae563c54fa867f5047e89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogStructures.IsRootClosedMonoid"}}]}

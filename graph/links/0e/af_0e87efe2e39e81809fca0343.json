@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sliding-window-rna-folding/provisional.md"}], "id": "af_0e87efe2e39e81809fca0343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.ConsecutiveWindows.provisional"}}]}

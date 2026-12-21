@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/many-to-many-bargaining-set/is-in-bargaining-set.md"}], "id": "af_50c1197e979b8546c3a4670b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Matching.IsInBargainingSet"}}]}

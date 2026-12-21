@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/represents-contents-is-some.md"}], "id": "af_0c95378764a705ec7e36f0a5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.represents_contents_isSome"}}]}

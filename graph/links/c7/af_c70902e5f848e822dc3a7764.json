@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/statics-of-force-systems/transport.md"}], "id": "af_c70902e5f848e822dc3a7764", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EngineeringStatics.Wrench.transport"}}]}

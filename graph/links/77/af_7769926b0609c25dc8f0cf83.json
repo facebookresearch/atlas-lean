@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/mac-game.md"}], "id": "af_7769926b0609c25dc8f0cf83", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.macGame"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/lower-bound-for-online-convex-optimization/regret.md"}], "id": "af_28d27bdc8d9300ea9ed95cdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineConvexLowerBound.regret"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/integrality-of-rational-hypergeometric-coefficie/lambda.md"}], "id": "af_1236478a26143a2ddd9eae1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.HypergeometricNIntegrality.lambda"}}]}

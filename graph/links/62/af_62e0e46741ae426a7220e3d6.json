@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-cartier-group-maps/covariant-full-map.md"}], "id": "af_62e0e46741ae426a7220e3d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps.covariantFullMap"}}]}

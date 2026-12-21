@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/coefficient-l1-norm-of-multivariate-polynomials/dist-coeff-zero-eq-coeff-l1-norm.md"}], "id": "af_31eb086cfeeccdab25bb3ce6", "object": [{"location": {"declaration": "MvPolynomial.dist_coeff_zero_eq_coeffL1Norm"}}]}

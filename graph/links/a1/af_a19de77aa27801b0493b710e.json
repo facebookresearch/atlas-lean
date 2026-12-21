@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/bi-positionally-determined-mean-payoff-a.md"}], "id": "af_a19de77aa27801b0493b710e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.Arena.biPositionallyDetermined_meanPayoffAtLeast"}}]}

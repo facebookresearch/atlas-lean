@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/work-list-reaching-definitions.md"}], "id": "af_fc051a23e7cbe4fb670221ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.ReachingDefinitions.workList_reachingDefinitions"}}]}

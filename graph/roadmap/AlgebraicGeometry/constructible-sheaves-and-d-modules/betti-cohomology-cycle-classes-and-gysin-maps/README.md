@@ -1,0 +1,25 @@
+# Betti cohomology, cycle classes and Gysin maps
+
+Rational, integral and field-coefficient Betti cohomology of complex varieties: cup products, pullback and proper pushforward, compact supports and Borel–Moore homology, Verdier duality, Gysin maps and excess intersection, Chern classes, cycle class maps, blowups and Borel equivariant cohomology.
+
+- [Excess intersection formula for Betti Gysin maps on affine squares](affine-excess-betti/README.md)
+- [Chern and Segre classes in Betti cohomology through the projective bundle formula](betti-characteristic-classes/README.md)
+- [Betti cycle class map from Chow groups to Borel–Moore homology](betti-cycle-realization/README.md)
+- [Pullback on rational Betti cohomology by derived inverse image](betti-functoriality/README.md)
+- [Gysin pushforward in Betti cohomology by Poincaré duality](betti-gysin/README.md)
+- [Rational Betti cohomology of complex varieties and its cup product](betti-realization/README.md)
+- [Blowup formula for the Betti cohomology of complex varieties](blowup-betti-models/README.md)
+- [Borel equivariant cohomology and equivariant formality](borel-cohomology-models/README.md)
+- [Derived direct and inverse images of Betti sheaves and their adjunction](bounded-betti-direct-images/README.md)
+- [Realization of Chow correspondences in Betti cohomology and the Künneth isomorphism](chow-betti-realization/README.md)
+- [Betti cohomology with coefficients in an arbitrary field](coefficient-betti-models/README.md)
+- [Compactly supported cohomology, dualizing complex and trace over a coefficient field](coefficient-compact-support-models/README.md)
+- [Borel–Moore pushforward and fundamental classes over a coefficient field](coefficient-proper-duality-models/README.md)
+- [Compactly supported rational cohomology and Borel–Moore homology](compact-support-betti/README.md)
+- [Classical and derived compactly supported cohomology and their duality](compact-support-comparison/README.md)
+- [A purity family satisfying the excess intersection formula](compatible-excess.md)
+- [Algebraic and continuous torsors under the complex multiplicative group](complex-torus-torsors/README.md)
+- [Verdier duality and dualizing complexes on complex varieties](geometric-verdier-duality/README.md)
+- [Integral Betti cohomology with the Yoneda cup product](integral-betti/README.md)
+- [Proper pushforward in Borel–Moore Betti homology](proper-betti-functoriality/README.md)
+- [Fundamental classes and compact-support traces from Verdier purity](verdier-betti/README.md)

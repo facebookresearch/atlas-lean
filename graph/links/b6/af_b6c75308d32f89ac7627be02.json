@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/compactness-of-forbidden-families/contains-subgraph.md"}], "id": "af_b6c75308d32f89ac7627be02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem180Wanted.ContainsSubgraph"}}]}

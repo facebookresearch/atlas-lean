@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/schur-test/summable-schur-inf-norm.md"}], "id": "af_c6bd101f7dc0922093c85f5c", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.SchurTestInfinite.summable_schurInf_norm"}}]}
