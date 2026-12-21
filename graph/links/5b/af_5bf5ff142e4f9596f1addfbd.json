@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/algebraic-operations/grading-action.md"}], "id": "af_5bf5ff142e4f9596f1addfbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.AlgebraicTensorProduct.gradingAction"}}]}

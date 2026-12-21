@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/symmetrization-and-the-approximate-degree-of-par/total-degree-symmetrize-le.md"}], "id": "af_9058cd5911983fef57bb7762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.totalDegree_symmetrize_le"}}]}

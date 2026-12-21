@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-distortion-feasibility/mem-distortion-feasible-iff.md"}], "id": "af_939741da8ff70035fc259eef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionFeasibility.mem_distortionFeasible_iff"}}]}

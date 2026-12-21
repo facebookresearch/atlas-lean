@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/three-sum-reductions/convolution-three-sum-iff-any.md"}], "id": "af_e929f514373df2a03767d54d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ThreeSum.convolutionThreeSum_iff_any"}}]}

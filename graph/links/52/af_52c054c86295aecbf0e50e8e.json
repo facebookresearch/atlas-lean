@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-regular-contraction/s-comp-succ.md"}], "id": "af_52c054c86295aecbf0e50e8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BarRegularContraction.s_comp_σ_succ"}}]}

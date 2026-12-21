@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-translation-of-modal-logic/of-structure.md"}], "id": "af_ec19a7f5345e887e09d8be2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.ElementaryFrames.ofStructure"}}]}

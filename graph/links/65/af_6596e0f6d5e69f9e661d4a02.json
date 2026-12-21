@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/bounds-for-reduced-binary-quadratic-forms/values-off-axis.md"}], "id": "af_6596e0f6d5e69f9e661d4a02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.IsGaussReduced.values_off_axis"}}]}

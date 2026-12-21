@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/k-dnf-resolution/not-cnf-sat.md"}], "id": "af_746aa1d75198550af5ad8aca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.ResK.Refutation.not_cnfSat"}}]}

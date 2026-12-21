@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-lyapunov-stable-on-2.md"}], "id": "af_10d30235b89ea65542585716", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FixedPointStability.IsLocallyAsymptoticallyStableOn.isLyapunovStableOn"}}]}

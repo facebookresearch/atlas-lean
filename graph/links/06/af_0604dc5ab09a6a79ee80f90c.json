@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/solute-transport-with-linear-sorption/concentration-step-nonneg.md"}], "id": "af_0604dc5ab09a6a79ee80f90c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.FixedCarrierTransport.concentrationStep_nonneg"}}]}

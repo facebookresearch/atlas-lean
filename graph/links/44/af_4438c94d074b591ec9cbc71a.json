@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/substitution-2.md"}], "id": "af_4438c94d074b591ec9cbc71a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Unification.FirstOrderTerms.Substitution"}}]}

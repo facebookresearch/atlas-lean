@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered-comma-adjunction/costructured-fiber-hom-backward.md"}], "id": "af_3e57a79b8c0eda747782c79b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.costructuredFiberHomBackward"}}]}

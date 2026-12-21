@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exterior-power/scalar-extension-to-tensor-equiv-symm-tm.md"}], "id": "af_1274ee4c9d50f477c1a6efe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.scalarExtensionToTensorEquiv_symm_tmul"}}]}

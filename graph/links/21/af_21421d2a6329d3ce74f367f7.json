@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/capture-safe-finite-ownership-transport/rekey-bind.md"}], "id": "af_21421d2a6329d3ce74f367f7", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.rekey_bind"}}]}

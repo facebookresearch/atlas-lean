@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/rational-maps-and-birational-maps/divisor-dynamics/degree-growth.md"}], "id": "af_076160d97736a56b1ea407f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorDynamics.degreeGrowth"}}]}

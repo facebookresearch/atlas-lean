@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/a-relational-sorting-contract/sorting-spec.md"}], "id": "af_7206d65ec599b6c1c845a9a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Specs.Sorting.SortingSpec"}}]}

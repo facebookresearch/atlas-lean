@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/equilibrium-vacancy-fraction.md"}], "id": "af_06ba6304d3b51f68f122fde4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.VacancyFraction.equilibrium_vacancy_fraction"}}]}

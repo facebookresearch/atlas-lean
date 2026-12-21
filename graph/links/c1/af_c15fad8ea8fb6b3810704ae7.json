@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/blackwell-macqueen-urn/uniform-table-size.md"}], "id": "af_c15fad8ea8fb6b3810704ae7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.ChineseRestaurant.uniformTableSize"}}]}

@@ -1,6 +1,6 @@
 # Rabin's basis theorem
 
-For parity tree automata $\mathcal{A}$, in the sense of [tree automata on infinite trees](tree-automata-on-infinite-trees.md), it is decidable
+For a [parity tree automaton](infinite-tree-automata-model/parity-tree-automata/parity-tree-automaton.md) $\mathcal{A}$, it is decidable
 whether $T^\omega(\mathcal{A})$ is empty, and every nonempty $T^\omega(\mathcal{A})$ contains a [regular tree](regular-infinite-trees.md), whose
 generating automaton is obtained effectively from $\mathcal{A}$ (Rabin). After completing $\mathcal{A}$ by a rejecting sink state, the automaton that guesses its
 input tree has a successful run exactly when Automaton wins a finite parity game derived from it, which is decidable, and a positional winning strategy in that game is
@@ -8,7 +8,7 @@ a finite deterministic automaton generating an accepted regular tree.
 
 ## Depends on
 
-- [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Parity accepted language](infinite-tree-automata-model/parity-tree-automata/language.md)
 - [Regular infinite trees](regular-infinite-trees.md)
 
 ## Proof depends on

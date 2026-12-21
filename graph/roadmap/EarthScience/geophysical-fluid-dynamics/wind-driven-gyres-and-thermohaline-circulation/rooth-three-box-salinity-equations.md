@@ -1,8 +1,8 @@
 # Rooth three-box salinity equations in both overturning regimes
 
 Rooth's three-box interhemispheric thermohaline model, with southern polar box 1,
-equatorial box 2, and northern polar box 3. All parameters are real; the volumes, reference
-salinity, equation-of-state coefficients, and hydraulic constant are positive. Polar temperatures
+equatorial box 2, and northern polar box 3. All parameters are real, and only the three box volumes `V1, V2, V3` are assumed positive
+(in the physical model `S0, alpha, beta, k` are also taken positive). Polar temperatures
 are fixed. The freshwater fluxes are unrestricted, and the signed equatorial freshwater flux
 balances the two polar fluxes: `F2 = -(F1 + F3)`.
 

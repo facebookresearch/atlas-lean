@@ -25,7 +25,7 @@ The row on $y$ comes first in the superscript of the minor. With this sign conve
 ## Depends on
 
 - [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md), for the paths and row maps indexing the set.
-- [Field](../../../../Algebra/rings-and-fields/field.md) and [Ideal of a ring](../../../commutative-rings/ideal.md), for the coefficient field and the generated ideal.
+- [Field](../../../../Algebra/rings-and-fields/field.md) and [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md), for the coefficient field and the generated ideal.
 - [Ideal of 2-minors of a matrix](../two-minors-ideal.md), for the minor formula. Here the graph restricts the column pairs used as ideal generators.
 - [Monomial order](../../gr-bner-bases/monomial-order.md) and [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md). Reduced means the elements are monic and no term of one is divisible by the leading monomial of a different one.
 
@@ -41,7 +41,7 @@ Separate membership, reduction of S-pairs and reducedness as in the three steps 
 
 ## Related results
 
-- [When the edge minors form a quadratic Gröbner basis (PR #44111)](https://github.com/facebookresearch/atlas-lean/pull/44111) asks when the two-row edge generators already suffice. It is not a hypothesis of Rauh’s path formula.
+- [When the edge minors form a quadratic Gröbner basis](../when-edge-minors-form-a-groebner-basis.md) asks when the two-row edge generators already suffice. It is not a hypothesis of Rauh’s path formula.
 
 ## Sources
 

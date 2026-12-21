@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/structural-balance-of-complete-signed-graphs.md"}], "id": "af_bb3e30896741754f60f1fdec", "object": [{"location": {"declaration": "SimpleGraph.TopEdgeLabeling.isTriangleBalanced_iff_exists_isInducedBy"}}]}
