@@ -13,6 +13,7 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Regular word equations are NP-complete](regular-word-equations-are-np-complete.md)
 - [k-ordered quadratic word equations](k-ordered-quadratic-word-equations.md)
 - [Minimal solutions of k-ordered quadratic word equations are linearly bounded](k-ordered-quadratic-minimal-solutions-are-linearly-bounded.md)
+- [Steps of the linear bound for k-ordered quadratic equations](k-ordered-minimal-solution-steps/README.md)
 - [Satisfiability of k-ordered quadratic word equations is in NP](k-ordered-quadratic-satisfiability-is-in-np.md)
 - [Satisfiability of k-ordered quadratic word equations is NP-complete](k-ordered-quadratic-satisfiability-is-np-complete.md)
 - [Quadratic equations with boundedly many variables are in P](quadratic-equations-with-few-variables-in-p.md)
