@@ -80,7 +80,7 @@ endpoint twins, not the interior twins, have been removed.
 
 Source: Classical ordered split construction on Mathlib's lexicographic doubled line.
 M. I. Cortez and T. Hauser, [*A note on the structural stability of almost one-to-one
-maps*](https://arxiv.org/pdf/2509.23015v1), §1, p. 2, discuss irreducible maps without dense
+maps*](https://arxiv.org/pdf/2509.23015v1) (2025), §1, p. 2, discuss irreducible maps without dense
 injectivity points; this concrete projection is considered here. -/
 @[expose]
 def splitProjection (z : K) : I := ⟨(ofLex z.val).1, Prod.Lex.monotone_fst _ _ z.prop.1,
@@ -168,9 +168,9 @@ continuous irreducible surjection. Its singleton values are exactly $0$ and $1$;
 are not dense, although every nonempty open subset of the split interval contains a whole
 fiber. Compact Hausdorff irreducibility alone does not imply the metric-source conclusion.
 
-Source: Concrete calculation derived here in the ordered split interval. M. I. Cortez and
-T. Hauser, [*A note on the structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1),
-§1, p. 2, state the general distinction and cite [Ell69, Example 5.29]; no identification
+Source: Concrete calculation derived here in the ordered split interval. M. I. Cortez and T. Hauser,
+[*A note on the structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1)
+(2025), §1, p. 2, state the general distinction and cite [Ell69, Example 5.29]; no identification
 with that particular example is assumed here. -/
 theorem split_interval : CompactSpace K ∧ T2Space K ∧ Continuous splitProjection ∧
     Irreducible splitProjection ∧ singletonValues splitProjection = ({0,1} : Set I) :=

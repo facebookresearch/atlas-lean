@@ -32,8 +32,8 @@ $X$ maps onto $Y$. This predicate uses only the topology of $X$; continuity, whe
 is a separate hypothesis.
 
 Source: M. I. Cortez and T. Hauser, [*A note on the structural stability of almost one-to-one
-maps*](https://arxiv.org/pdf/2509.23015v1), §1, p. 2, give the classical definition for continuous
-surjections between compact Hausdorff spaces. -/
+maps*](https://arxiv.org/pdf/2509.23015v1) (2025), §1, p. 2, give the classical definition for
+continuous surjections between compact Hausdorff spaces. -/
 @[expose]
 def Irreducible [TopologicalSpace X] (f : X → Y) : Prop :=
   Surjective f ∧ ∀ F : Set X, IsClosed F → f '' F = univ → F = univ
@@ -45,8 +45,8 @@ some $x$. A value outside the image does not count. The inverse image of this lo
 of the injectivity points of $f$.
 
 Source: M. I. Cortez and T. Hauser, [*A note on the structural stability of almost one-to-one
-maps*](https://arxiv.org/pdf/2509.23015v1), §1, pp. 1–2, distinguish the injectivity points in
-the source from their images in the target. -/
+maps*](https://arxiv.org/pdf/2509.23015v1) (2025), §1, pp. 1–2, distinguish the injectivity points
+in the source from their images in the target. -/
 @[expose]
 def singletonValues (f : X → Y) : Set Y := {y | ∃ x : X, f ⁻¹' {y} = {x}}
 
@@ -76,9 +76,9 @@ nonempty open $U$ in the source, some nonempty open $V$ in the base has $f^{-1}(
 Equivalently, each such $U$ contains at least one entire fiber. No separation axioms are
 needed, and closedness is used only to obtain the open set in the base.
 
-Source: Classical open-fiber criteria as stated by M. I. Cortez and T. Hauser,
-[*A note on the structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1),
-§1, p. 2, citing [AG01] in the compact Hausdorff setting. -/
+Source: Classical open-fiber criteria as stated by M. I. Cortez and T. Hauser, [*A note on the
+structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1) (2025), §1,
+p. 2, citing [AG01] in the compact Hausdorff setting. -/
 theorem open_fiber_iff [TopologicalSpace Y] (hs : Surjective f) :
     (Irreducible f ↔ ∀ U : Set X, IsOpen U → U.Nonempty → ∃ y, f ⁻¹' {y} ⊆ U) ∧
     (IsClosedMap f → (Irreducible f ↔ ∀ U : Set X, IsOpen U → U.Nonempty →
@@ -97,11 +97,10 @@ Suppose every fiber of $f:X\to Y$ is compact. Inside any prescribed closed set $
 onto $Y$ there is a closed $K\subseteq C$ on which the restriction of $f$ is an irreducible
 surjection. The base need not have a topology, and the whole source need not be compact.
 
-Source: The fiberwise formulation extends the compact-source reduction already formalized in
-Mathlib as `exists_compact_surjective_zorn_subset`, attributed there to A. M. Gleason,
-*Projective topological spaces*, Lemma 2.4. Only the fibers need be compact here. The classical
-notion is recalled by M. I. Cortez and T. Hauser, [*A note on the structural stability of
-almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1), §1, p. 2. -/
+Source: The fiberwise formulation extends the compact-source reduction already formalized in Mathlib
+as `exists_compact_surjective_zorn_subset`. Only the fibers need be compact here. The classical
+notion is recalled by M. I. Cortez and T. Hauser, [*A note on the structural stability of almost
+one-to-one maps*](https://arxiv.org/pdf/2509.23015v1) (2025), §1, p. 2. -/
 theorem minimal_restriction (hf : ∀ y, IsCompact (f ⁻¹' {y})) {C : Set X} (hC : IsClosed C)
     (ho : f '' C = univ) : ∃ K ⊆ C, IsClosed K ∧ Irreducible (K.domRestrict f) := by
   let A := {K : Set X | IsClosed K ∧ f '' K = univ}
@@ -142,9 +141,9 @@ For a continuous closed map $f$, restrict the base to the set of values whose fi
 has exactly one point and the source to its entire inverse image. The resulting map is a
 homeomorphism, with no separation, density or metrizability assumptions.
 
-Source: Derived here for the injectivity locus in M. I. Cortez and T. Hauser,
-[*A note on the structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1),
-§1, pp. 1–2. -/
+Source: Derived here for the injectivity locus in M. I. Cortez and T. Hauser, [*A note on the
+structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1) (2025), §1,
+pp. 1–2. -/
 theorem singleton_homeomorph (hc : Continuous f) (hcl : IsClosedMap f) :
     IsHomeomorph ((singletonValues f).restrictPreimage f) := by
   apply isHomeomorph_iff_continuous_isClosedMap_bijective.mpr
@@ -196,9 +195,9 @@ form a $G_\delta$ in $Y$, as does their inverse image in $X$. If $Y$ is Baire,
 irreducibility is equivalent to the inverse image of the singleton values being dense in $X$;
 in this case the singleton values are dense in $Y$ as well. No metric on $X$ or $Y$ is assumed.
 
-Source: Relative metric-coordinate extension derived here. M. I. Cortez and T. Hauser,
-[*A note on the structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1),
-§1, pp. 1–2, state the classical compact metric-source equivalence, citing [AG01, Lemma 1.1]. -/
+Source: Relative metric-coordinate extension derived here. M. I. Cortez and T. Hauser, [*A note on
+the structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1) (2025), §1,
+pp. 1–2, state the classical compact metric-source equivalence, citing [AG01, Lemma 1.1]. -/
 theorem metric_coordinate {M : Type*} [MetricSpace M] (hs : Surjective f) (hc : Continuous f)
     (hcl : IsClosedMap f) (g : C(X, M)) (sep : ∀ x z, f x = f z → g x = g z → x = z) :
     IsGδ (singletonValues f) ∧ IsGδ (f ⁻¹' singletonValues f) ∧
