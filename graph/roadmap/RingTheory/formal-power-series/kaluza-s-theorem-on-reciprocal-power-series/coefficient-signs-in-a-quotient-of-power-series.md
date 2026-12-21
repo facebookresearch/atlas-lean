@@ -25,7 +25,7 @@ Formalize the two coefficient-sign implications of Baricz–Vesti–Vuorinen, Th
 ## Related results
 
 - [Reciprocal signs of a Gauss hypergeometric series](https://github.com/facebookresearch/atlas-lean/blob/db715dfd7aeb7b18300868ab8a961eb72c93d2f0/graph/roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/reciprocal-signs-of-gauss-hypergeometric-series.md), for parameter conditions on a reciprocal rather than on a quotient with arbitrary numerator.
-- [Reciprocal signs for positive combinations and Hadamard products](https://github.com/facebookresearch/atlas-lean/blob/f59591fedf2475bbd3670ebc0a6e6f01462ab9cd/graph/roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/positive-combinations-and-hadamard-products.md), for operations preserving reciprocal signs.
+- [Reciprocal signs for positive combinations and Hadamard products](positive-combinations-and-hadamard-products.md), for operations preserving reciprocal signs.
 
 ## Sources
 
