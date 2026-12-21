@@ -1110,11 +1110,13 @@ instance {m : ℕ} (h : RankedHistory m) (S : Finset (Fin m)) : Decidable (IsCla
 
 /-! #### Rosenberg's clade probability by conditioning on the first merger -/
 
-/-- Merging two blocks `a < b` replaces them by their union. -/
-private theorem mergeBlocks_perm {n : ℕ} {bs : List (Finset (Fin n))} {a b : ℕ} (hab : a < b)
-    (hb : b < bs.length) :
-    ∃ R : List (Finset (Fin n)), bs.Perm (bs[a] :: bs[b] :: R) ∧
-      (mergeBlocks bs a b).Perm ((bs[a] ∪ bs[b]) :: R) := by
+/-- At valid indices `a < b` in a list, there is a common remainder `R` such that the
+original list is a permutation of `bs[a] :: bs[b] :: R` and the list after replacing entry
+`a` by `U` and deleting entry `b` is a permutation of `U :: R`. -/
+theorem replacePair_perm {α : Type*} {bs : List α} {a b : ℕ} (hab : a < b)
+    (hb : b < bs.length) (U : α) :
+    ∃ R : List α, bs.Perm (bs[a] :: bs[b] :: R) ∧
+      ((bs.set a U).eraseIdx b).Perm (U :: R) := by
   have ha : a < bs.length := hab.trans hb
   have hlen : b - 1 < (bs.eraseIdx a).length := by
     rw [List.length_eraseIdx_of_lt ha]; omega
@@ -1125,12 +1127,7 @@ private theorem mergeBlocks_perm {n : ℕ} {bs : List (Finset (Fin n))} {a b : �
   · refine (List.getElem_cons_eraseIdx_perm ha).symm.trans (List.Perm.cons _ ?_)
     rw [← hget]
     exact (List.getElem_cons_eraseIdx_perm hlen).symm
-  · set U := bs[a] ∪ bs[b]
-    have hU : bs.getD a ∅ ∪ bs.getD b ∅ = U := by
-      rw [List.getD_eq_getElem _ _ ha, List.getD_eq_getElem _ _ hb]
-    unfold mergeBlocks
-    rw [hU]
-    have hb' : b < (bs.set a U).length := by simpa using hb
+  · have hb' : b < (bs.set a U).length := by simpa using hb
     have h1 := List.getElem_cons_eraseIdx_perm hb'
     have h2 := List.set_perm_cons_eraseIdx ha U
     have h3 : (bs.set a U)[b] = bs[b] := by
@@ -1144,8 +1141,9 @@ private theorem mergeBlocks_perm {n : ℕ} {bs : List (Finset (Fin n))} {a b : �
       exact (List.getElem_cons_eraseIdx_perm hlen).symm
     exact (List.perm_cons _).1 h4
 
-/-- The two lineages of a pair, in increasing order. -/
-private theorem pair_min_max {k : ℕ} (q : LineagePair k) :
+/-- Each pair is `{x, y}` for indices `x < y`; taking the minimum and maximum of its
+natural labels (with default zero) gives the values of `x` and `y`, respectively. -/
+theorem pair_min_max {k : ℕ} (q : LineagePair k) :
     ∃ x y : Fin k, x < y ∧ q.1 = {x, y} ∧
       (q.1.map Fin.valEmbedding).min.getD 0 = x ∧
       (q.1.map Fin.valEmbedding).max.getD 0 = y := by
@@ -1164,8 +1162,8 @@ private theorem pair_min_max {k : ℕ} (q : LineagePair k) :
   · have he' : q.1 = {y, x} := by rw [he, Finset.pair_comm]
     exact ⟨y, x, h, he', key y x h he'⟩
 
-/-- Relabel a pair of lineages along an equality of lineage counts. -/
-private def castPair {a b : ℕ} (e : a = b) (q : LineagePair a) : LineagePair b :=
+/-- Transport a pair along an equality of counts by applying `finCongr` to both indices. -/
+def castPair {a b : ℕ} (e : a = b) (q : LineagePair a) : LineagePair b :=
   ⟨q.1.map (finCongr e).toEmbedding, by rw [card_map, q.2]⟩
 
 private theorem castPair_val {a b : ℕ} (e : a = b) (q : LineagePair a) :
@@ -1182,12 +1180,14 @@ private theorem castPair_castPair {a b c : ℕ} (e : a = b) (e' : b = c) (q : Li
   subst e e'
   simp only [castPair_rfl]
 
-/-- The history of the lineages left after the first event. -/
-private def tailH {L : ℕ} (h : RankedHistory (L + 2)) : RankedHistory (L + 1) :=
+/-- Drop event zero from a history on `L + 2` lineages. Event `i` in the resulting history
+on `L + 1` lineages has the same pair of numerical indices as event `i + 1` in the input. -/
+def tailH {L : ℕ} (h : RankedHistory (L + 2)) : RankedHistory (L + 1) :=
   fun i => castPair (by simp) (h (Fin.cast (by simp) i.succ))
 
-/-- A first event followed by a history of the remaining lineages. -/
-private def consH {L : ℕ} (q : LineagePair (L + 2)) (g : RankedHistory (L + 1)) :
+/-- Form a history on `L + 2` lineages with pair `q` at event zero and the pair of `g`
+at index `i` at each event `i + 1`. -/
+def consH {L : ℕ} (q : LineagePair (L + 2)) (g : RankedHistory (L + 1)) :
     RankedHistory (L + 2) :=
   fun i => if hi : (i : ℕ) = 0 then castPair (by omega) q
     else castPair (by simp; omega) (g ⟨i - 1, by omega⟩)
@@ -1197,8 +1197,9 @@ private theorem history_congr {L : ℕ} (h : RankedHistory L) {i j : Fin (L - 1)
   subst hij
   exact castPair_rfl _ _
 
-/-- A history of `L + 2` lineages is its first event and the history of the rest. -/
-private def historyEquiv (L : ℕ) :
+/-- Splitting off event zero is a bijection between histories on `L + 2` lineages and
+pairs consisting of the initial unordered pair and a history on `L + 1` lineages. -/
+def historyEquiv (L : ℕ) :
     RankedHistory (L + 2) ≃ LineagePair (L + 2) × RankedHistory (L + 1) where
   toFun h := (h ⟨0, by omega⟩, tailH h)
   invFun x := consH x.1 x.2
@@ -1223,25 +1224,46 @@ private def historyEquiv (L : ℕ) :
       ext
       simp
 
-/-- The first event of a history, as positions `a < b` of the merged lineages. -/
-private def firstMerge {L : ℕ} (h : RankedHistory (L + 2)) {n : ℕ} (bs : List (Finset (Fin n))) :
+/-- Apply `mergeBlocks` at the minimum and maximum natural labels of `q`: on a list of
+length `L` this replaces the lower entry by the union and deletes the higher entry. -/
+def mergeQ {n L : ℕ} (q : LineagePair L) (bs : List (Finset (Fin n))) :
     List (Finset (Fin n)) :=
-  mergeBlocks bs (((h ⟨0, by omega⟩).1.map Fin.valEmbedding).min.getD 0)
-    (((h ⟨0, by omega⟩).1.map Fin.valEmbedding).max.getD 0)
+  mergeBlocks bs ((q.1.map Fin.valEmbedding).min.getD 0) ((q.1.map Fin.valEmbedding).max.getD 0)
 
-private theorem mergeAlong_zero {n m : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory m) :
+/-- For a pair `q` on a list of matching length, there are indices `x < y` forming `q` and
+a list `R` such that the input permutes to the two selected entries followed by `R` and
+`mergeQ q` permutes to their union followed by the same `R`. -/
+theorem mergeQ_perm {n L : ℕ} (q : LineagePair L) {bs : List (Finset (Fin n))}
+    (hlen : bs.length = L) :
+    ∃ x y : Fin L, x < y ∧ q.1 = {x, y} ∧ ∃ R,
+      bs.Perm (bs[(x : ℕ)] :: bs[(y : ℕ)] :: R) ∧
+      (mergeQ q bs).Perm ((bs[(x : ℕ)] ∪ bs[(y : ℕ)]) :: R) := by
+  obtain ⟨x, y, hxy, he, hx, hy⟩ := pair_min_max q
+  have hxy' : (x : ℕ) < y := hxy
+  unfold mergeQ mergeBlocks
+  rw [hx, hy, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+  exact ⟨x, y, hxy, he, replacePair_perm hxy' (by omega) _⟩
+
+private abbrev firstMerge {L : ℕ} (h : RankedHistory (L + 2)) {n : ℕ}
+    (bs : List (Finset (Fin n))) := mergeQ (h ⟨0, by omega⟩) bs
+
+/-- Taking zero events from any history leaves the starting list unchanged. -/
+theorem mergeAlong_zero {n m : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory m) :
     mergeAlong bs h 0 = bs := by
   simp [mergeAlong]
 
-private theorem mergeAlong_succ {n L : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory (L + 2))
-    (t : ℕ) : mergeAlong bs h (t + 1) = mergeAlong (firstMerge h bs) (tailH h) t := by
+/-- For a history on `L + 2` lineages and any starting list, taking `t + 1` events
+amounts to applying the first pair and taking `t` events of the remaining history. -/
+theorem mergeAlong_succ {n L : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory (L + 2))
+    (t : ℕ) : mergeAlong bs h (t + 1) =
+      mergeAlong (mergeQ (historyEquiv L h).1 bs) (historyEquiv L h).2 t := by
   unfold mergeAlong
   change ((List.finRange (L + 1)).take (t + 1)).foldl _ bs =
     ((List.finRange L).take t).foldl _ (firstMerge h bs)
   rw [List.finRange_succ, List.take_succ_cons, List.foldl_cons, ← List.map_take, List.foldl_map]
   congr 1
   funext bs' i
-  simp only [tailH, castPair_val]
+  simp only [historyEquiv, Equiv.coe_fn_mk, tailH, castPair_val]
   rfl
 
 private theorem mergeAlong_of_le_one {n m : ℕ} (hm : m ≤ 1) (bs : List (Finset (Fin n)))
@@ -1255,7 +1277,7 @@ section Invariants
 variable {n : ℕ} (S : Finset (Fin n))
 
 /-- The blocks are pairwise disjoint and nonempty. -/
-private def GoodBlocks (bs : List (Finset (Fin n))) : Prop :=
+def GoodBlocks (bs : List (Finset (Fin n))) : Prop :=
   bs.Pairwise Disjoint ∧ ∀ B ∈ bs, B.Nonempty
 
 /-- Every block lies inside `S` or outside it. -/
@@ -1269,7 +1291,9 @@ private def Dirty (bs : List (Finset (Fin n))) : Prop := ∃ B ∈ bs, ¬ B ⊆ 
 
 variable {S}
 
-private theorem inv_merge {bs M R : List (Finset (Fin n))} {A B : Finset (Fin n)}
+/-- If two lists permute respectively to `A :: B :: R` and `(A ∪ B) :: R`, pairwise
+disjointness and nonemptiness of all blocks in the first imply both in the second. -/
+theorem inv_merge {bs M R : List (Finset (Fin n))} {A B : Finset (Fin n)}
     (h1 : bs.Perm (A :: B :: R)) (h2 : M.Perm ((A ∪ B) :: R)) (h : GoodBlocks bs) :
     GoodBlocks M := by
   have hsymm : Std.Symm (α := Finset (Fin n)) Disjoint := ⟨fun _ _ h => h.symm⟩
@@ -1346,20 +1370,6 @@ private theorem not_mem_of_dirty {bs : List (Finset (Fin n))} (h : GoodBlocks bs
 
 end Invariants
 
-/-- The first event of a history of `L + 2` blocks merges two of them. -/
-private theorem firstMerge_perm {n L : ℕ} (h : RankedHistory (L + 2)) {bs : List (Finset (Fin n))}
-    (hlen : bs.length = L + 2) :
-    ∃ x y : Fin (L + 2), x < y ∧ (h ⟨0, by omega⟩).1 = {x, y} ∧ ∃ R,
-      bs.Perm (bs[(x : ℕ)] :: bs[(y : ℕ)] :: R) ∧
-      (firstMerge h bs).Perm ((bs[(x : ℕ)] ∪ bs[(y : ℕ)]) :: R) := by
-  obtain ⟨x, y, hxy, he, hx, hy⟩ := pair_min_max (h ⟨0, by omega⟩)
-  have hxy' : (x : ℕ) < y := hxy
-  obtain ⟨R, h1, h2⟩ := mergeBlocks_perm (bs := bs) hxy' (by omega)
-  refine ⟨x, y, hxy, he, R, h1, ?_⟩
-  unfold firstMerge
-  rw [hx, hy]
-  exact h2
-
 /-- From a list with a block meeting both `S` and its complement, `S` is never a block. -/
 private theorem not_mem_mergeAlong_of_dirty {n : ℕ} {S : Finset (Fin n)} :
     ∀ (L : ℕ) (bs : List (Finset (Fin n))), bs.length = L → GoodBlocks bs → Dirty S bs →
@@ -1375,7 +1385,7 @@ private theorem not_mem_mergeAlong_of_dirty {n : ℕ} {S : Finset (Fin n)} :
     rcases t with _ | t
     · rw [mergeAlong_zero]; exact not_mem_of_dirty hi hd
     rw [mergeAlong_succ]
-    obtain ⟨x, y, -, -, R, h1, h2⟩ := firstMerge_perm h hlen
+    obtain ⟨x, y, -, -, R, h1, h2⟩ := mergeQ_perm (historyEquiv L h).1 hlen
     refine ih _ ?_ (inv_merge h1 h2 hi) (dirty_merge h1 h2 hd) _ _
     have := h1.length_eq
     have := h2.length_eq
@@ -1431,11 +1441,6 @@ open scoped Classical in
 private def hitCount {n : ℕ} (S : Finset (Fin n)) (bs : List (Finset (Fin n))) (L : ℕ) : ℕ :=
   #{h : RankedHistory L | Hits S bs h}
 
-/-- The first merge of `consH q g` is given by `q`. -/
-private def mergeQ {n L : ℕ} (q : LineagePair (L + 2)) (bs : List (Finset (Fin n))) :
-    List (Finset (Fin n)) :=
-  mergeBlocks bs ((q.1.map Fin.valEmbedding).min.getD 0) ((q.1.map Fin.valEmbedding).max.getD 0)
-
 open scoped Classical in
 private theorem hitCount_succ {n L : ℕ} (S : Finset (Fin n)) (bs : List (Finset (Fin n)))
     (hS : S ∉ bs) :
@@ -1447,20 +1452,8 @@ private theorem hitCount_succ {n L : ℕ} (S : Finset (Fin n)) (bs : List (Finse
   rw [hits_succ, or_iff_right hS]
   rfl
 
-private theorem mergeQ_perm {n L : ℕ} (q : LineagePair (L + 2)) {bs : List (Finset (Fin n))}
-    (hlen : bs.length = L + 2) :
-    ∃ x y : Fin (L + 2), x < y ∧ q.1 = {x, y} ∧ ∃ R,
-      bs.Perm (bs[(x : ℕ)] :: bs[(y : ℕ)] :: R) ∧
-      (mergeQ q bs).Perm ((bs[(x : ℕ)] ∪ bs[(y : ℕ)]) :: R) := by
-  obtain ⟨x, y, hxy, he, hx, hy⟩ := pair_min_max q
-  have hxy' : (x : ℕ) < y := hxy
-  obtain ⟨R, h1, h2⟩ := mergeBlocks_perm (bs := bs) hxy' (by omega)
-  refine ⟨x, y, hxy, he, R, h1, ?_⟩
-  unfold mergeQ
-  rw [hx, hy]
-  exact h2
-
-private theorem nodup_of_inv {n : ℕ} {bs : List (Finset (Fin n))} (h : GoodBlocks bs) : bs.Nodup :=
+/-- A list of pairwise disjoint nonempty blocks has no repeated entry. -/
+theorem nodup_of_inv {n : ℕ} {bs : List (Finset (Fin n))} (h : GoodBlocks bs) : bs.Nodup :=
   h.1.imp_of_mem fun hA _ hAB e => by
     subst e
     obtain ⟨x, hx⟩ := h.2 _ hA

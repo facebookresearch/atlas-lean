@@ -70,14 +70,6 @@ theorem_wanted ranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : 
     ∀ (n : ℕ), 2 ≤ n → ∀ (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * n ^ 5) 0 (Cost.input S G) = some mem ∧ Cost.Outputs S G mem
 
-/-- For a dated tree on $n\ge2$ leaves and any family $U$ of clades,
-the branchwise multispecies-coalescent probability of $U$ is
-$\sum_{G:H(G)=U}P(G\mid S)$, summing ranked path probabilities over histories that forget to
-exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
-theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
-    geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn)) (· = U) =
-      ∑ G ∈ rankings n U, rankedProbability S G
-
 /-- Remark 6: for completely balanced binary topologies on `2^k` leaves, the number of
 rankings eventually exceeds every fixed polynomial bound. Perfect balance is expressed by
 every labeled leaf lying under exactly `k` internal clades. This is not a lower bound on
