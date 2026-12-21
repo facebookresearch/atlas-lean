@@ -622,8 +622,52 @@ private theorem no_rep32 (N s t : ℕ) (h5 : (8 * N + 1) % 5 = 0) (h25 : (8 * N 
   generalize a ^ 2 + 32 * b ^ 2 = c at h'
   omega
 
-private theorem eight_dvd (N : ℕ) (h9 : (8 * N + 1) % 9 = 3) (h5 : (8 * N + 1) % 5 = 0)
-    (h25 : (8 * N + 1) % 25 ≠ 0) : 8 ∣ distinctEvenPartsCount N := by
+-- The term at `p = (i, j)` of the coefficient of `q^(i + j)` in `ψ(q) A(q^2)` over `ZMod 2`. As
+-- `A(q)^2 = A(q^2)` there, these terms add up to the coefficient of `ψ(q) A(q)^2` modulo `2`.
+private noncomputable def pairTerm (p : ℕ × ℕ) : ZMod 2 :=
+  coeff p.1 (map (Int.castRingHom (ZMod 2)) triSeries) *
+    coeff p.2 (expand 2 (by decide) (map (Int.castRingHom (ZMod 2)) thetaTail))
+
+-- A nonzero term comes from `8 i + 1 = (2 k + 1)^2` and `j = 4 m^2` with `m > 0`.
+private theorem pairTerm_ne (p : ℕ × ℕ) (h : pairTerm p ≠ 0) :
+    ∃ k m : ℕ, 0 < m ∧ 8 * p.1 + 1 = (2 * k + 1) ^ 2 ∧ p.2 = 4 * m ^ 2 := by
+  unfold pairTerm at h
+  have hl := left_ne_zero_of_mul h
+  have hr := right_ne_zero_of_mul h
+  rw [coeff_map] at hl
+  obtain ⟨k, hk⟩ := tri_ne _ (fun h0 => hl (by rw [h0, map_zero]))
+  rw [coeff_expand] at hr
+  split_ifs at hr with hdvd
+  · rw [coeff_map] at hr
+    obtain ⟨m, hm⟩ := tail_ne _ (fun h0 => hr (by rw [h0, map_zero]))
+    refine ⟨k, m, ?_, hk, ?_⟩
+    · by_contra! he
+      have hz : p.2 / 2 = 0 := by rw [hm, show m = 0 by omega]; decide
+      exact hr (by simp [hz, thetaTail])
+    · omega
+  · exact (hr rfl).elim
+
+-- Conversely, each such pair of squares gives the term `1`.
+private theorem pairTerm_one (p : ℕ × ℕ) (k m : ℕ) (hm : 0 < m)
+    (hi : 8 * p.1 + 1 = (2 * k + 1) ^ 2) (hj : p.2 = 4 * m ^ 2) : pairTerm p = 1 := by
+  have ht : k * (k + 1) = 2 * p.1 := by nlinarith
+  have hk : p.1 ∈ (Finset.range (p.1 + 1)).image (fun a => a * (a + 1) / 2) := by
+    exact Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr (by nlinarith), by rw [ht]; omega⟩
+  have htail : coeff (2 * m ^ 2) thetaTail = (-1 : ℤ) ^ m := by
+    rw [thetaTail, coeff_mk, Finset.sum_eq_single_of_mem m (Finset.mem_Icc.mpr ⟨hm, by nlinarith⟩)]
+    · simp
+    · intro a _ hne
+      exact ite_eq_right fun he => hne (by nlinarith)
+  have hneg : (-1 : ZMod 2) = 1 := by decide
+  rw [pairTerm, coeff_map, triSeries, coeff_mk, ite_eq_left hk, map_one, one_mul, hj,
+    coeff_expand, ite_eq_left (by omega), show 4 * m ^ 2 / 2 = 2 * m ^ 2 by omega, coeff_map,
+    htail, map_pow, map_neg, map_one, hneg, one_pow]
+
+-- When `8 N + 1 ≡ 3 (mod 9)`, the count at `N` is `4 z` for an integer `z` whose parity is the
+-- sum of the terms over the pairs with `i + j = N`.
+private theorem ped_four (N : ℕ) (h9 : (8 * N + 1) % 9 = 3) :
+    ∃ z : ℤ, (distinctEvenPartsCount N : ℤ) = 4 * z ∧
+      (z : ZMod 2) = ∑ p ∈ Finset.antidiagonal N, pairTerm p := by
   have hid := congrArg (coeff N) ped_expansion
   simp only [map_sub, map_add, coeff_C_mul, coeff_pedSeries] at hid
   have hΨ : coeff N triSeries = 0 := by
@@ -638,37 +682,29 @@ private theorem eight_dvd (N : ℕ) (h9 : (8 * N + 1) % 9 = 3) (h5 : (8 * N + 1)
     obtain ⟨m, hm⟩ := tail_ne _ (right_ne_zero_of_mul hne)
     have hsum := Finset.mem_antidiagonal.mp hp
     exact no_rep16 N (2 * k + 1) m h9 (by rw [← hsum, hm]; linarith)
-  have hΨA2 : (2 : ℤ) ∣ coeff N (triSeries * thetaTail ^ 2) := by
-    have hc : coeff N (map (Int.castRingHom (ZMod 2)) (triSeries * thetaTail ^ 2)) = 0 := by
-      rw [map_mul, map_pow]
-      have hsq : (map (Int.castRingHom (ZMod 2)) thetaTail) ^ 2 =
-          expand 2 (by decide) (map (Int.castRingHom (ZMod 2)) thetaTail) := by
-        simpa [ZMod.card] using
-          (FiniteField.PowerSeries.expand_card (map (Int.castRingHom (ZMod 2)) thetaTail)).symm
-      rw [hsq, coeff_mul]
-      refine Finset.sum_eq_zero fun p hp => ?_
-      by_contra hne
-      have hl := left_ne_zero_of_mul hne
-      have hr := right_ne_zero_of_mul hne
-      rw [coeff_map] at hl
-      rw [coeff_expand] at hr
-      split_ifs at hr with hdvd
-      · rw [coeff_map] at hr
-        obtain ⟨k, hk⟩ := tri_ne _ (fun h0 => hl (by rw [h0, map_zero]))
-        obtain ⟨m, hm⟩ := tail_ne _ (fun h0 => hr (by rw [h0, map_zero]))
-        have hsum := Finset.mem_antidiagonal.mp hp
-        have hp2 : p.2 = 4 * m ^ 2 := by
-          generalize m ^ 2 = c at hm ⊢
-          omega
-        exact no_rep32 N (2 * k + 1) m h5 h25 (by rw [← hsum, hp2]; linarith)
-      · exact hr rfl
-    rw [coeff_map, eq_intCast] at hc
-    exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp hc
-  obtain ⟨t, ht⟩ := hΨA2
-  rw [hΨ, hΨA, ht] at hid
-  have h8 : (8 : ℤ) ∣ (distinctEvenPartsCount N : ℤ) :=
-    ⟨t - coeff N (pedSeries * thetaTail ^ 3), by linear_combination hid⟩
-  exact_mod_cast h8
+  rw [hΨ, hΨA] at hid
+  refine ⟨coeff N (triSeries * thetaTail ^ 2) - 2 * coeff N (pedSeries * thetaTail ^ 3),
+    by linear_combination hid, ?_⟩
+  have hsq : (map (Int.castRingHom (ZMod 2)) thetaTail) ^ 2 =
+      expand 2 (by decide) (map (Int.castRingHom (ZMod 2)) thetaTail) := by
+    simpa [ZMod.card] using
+      (FiniteField.PowerSeries.expand_card (map (Int.castRingHom (ZMod 2)) thetaTail)).symm
+  rw [Int.cast_sub, Int.cast_mul, show ((2 : ℤ) : ZMod 2) = 0 by decide, zero_mul, sub_zero,
+    ← eq_intCast (Int.castRingHom (ZMod 2)), ← coeff_map, map_mul, map_pow, hsq, coeff_mul]
+  rfl
+
+private theorem eight_dvd (N : ℕ) (h9 : (8 * N + 1) % 9 = 3) (h5 : (8 * N + 1) % 5 = 0)
+    (h25 : (8 * N + 1) % 25 ≠ 0) : 8 ∣ distinctEvenPartsCount N := by
+  obtain ⟨z, hz, hpar⟩ := ped_four N h9
+  have hc : (z : ZMod 2) = 0 := by
+    rw [hpar]
+    refine Finset.sum_eq_zero fun p hp => ?_
+    by_contra hne
+    obtain ⟨k, m, _, hi, hj⟩ := pairTerm_ne p hne
+    rw [Finset.mem_antidiagonal] at hp
+    exact no_rep32 N (2 * k + 1) m h5 h25 (by linarith)
+  obtain ⟨t, ht⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp hc
+  omega
 
 end PartitionsEvenPartsDistinctMod24Aux
 
