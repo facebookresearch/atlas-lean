@@ -18,7 +18,7 @@ Attach the product rule for applying the differentiable operator to the varying 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=22), World Scientific, §9.6, p. 236, differentiating (9.27) to obtain (9.31).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 9, World Scientific, §9.6, p. 236, differentiating (9.27) to obtain (9.31) (not read; unverified).
 
 ## Related topics
 

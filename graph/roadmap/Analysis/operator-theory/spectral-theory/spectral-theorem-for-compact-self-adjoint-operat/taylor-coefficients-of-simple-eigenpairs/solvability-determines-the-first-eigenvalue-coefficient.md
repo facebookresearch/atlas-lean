@@ -21,7 +21,7 @@ The inner product is linear in its second argument. The denominator is retained 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=22), World Scientific, §9.6, pp. 235–236, Theorem 9.26 and the solvability condition and quotient after (9.31).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 9, World Scientific, §9.6, pp. 235–236, Theorem 9.26 and the solvability condition and quotient after (9.31) (not read; unverified).
 
 ## Related topics
 

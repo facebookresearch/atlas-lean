@@ -19,4 +19,4 @@ Attach multiplication of the scalar and vector Taylor expansions in the normaliz
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=23), World Scientific, §9.6, p. 237, normalization discussion and rescaled eigenvector expansion following (9.32).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 9, World Scientific, §9.6, p. 237, normalization discussion and rescaled eigenvector expansion following (9.32) (not read; unverified).

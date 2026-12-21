@@ -19,4 +19,4 @@ The convergence for $A$ is in operator norm and for $x$ in Hilbert norm. Each co
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=22), World Scientific, §9.6, p. 236, operator Taylor expansion and simple nonzero eigenpair in (9.27)–(9.30).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 9, World Scientific, §9.6, p. 236, operator Taylor expansion and simple nonzero eigenpair in (9.27)–(9.30) (not read; unverified).
