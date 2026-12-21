@@ -37,13 +37,12 @@ a commutative additive monoid to the edges of a simple graph with finitely many 
 at each vertex the sum of the weights on its incident edges. Both endpoints receive the same
 value.
 
-Sources:
-- R. B. Bapat, *Graphs and Matrices*, [§2.6, p. 19](https://www.math.ucdavis.edu/~saito/data/graphlap/bapat-book.pdf#page=28),
-  defines the unoriented zero-one matrix with one column per edge.
-- B. Chen, *On the foundations of signed graphs I*, [§2, (2.2)–(2.7), p. 6](https://arxiv.org/pdf/2508.11288v2#page=6),
-  defines the signed incidence matrix and group-valued boundary. For an all-negative graph,
-  choose both endpoint incidences positive. The resulting sum here needs only a commutative
-  additive monoid. -/
+For an all-negative graph, choose both endpoint incidences positive in the signed boundary.
+The resulting sum here needs only a commutative additive monoid.
+
+Source: [R. B. Bapat, *Graphs and Matrices* (§2.6, p. 19)][bapat2010graphs] for the zero-one
+matrix; [B. Chen, *On the foundations of signed graphs I* (§2, (2.2)–(2.7), p. 6)][chen2025signed]
+for the signed boundary. -/
 @[expose] public def unsignedBoundary [AddCommMonoid A] [DecidableEq V] [Fintype G.edgeSet] :
     (G.edgeSet → A) →+ (V → A) := by
   exact {
@@ -123,10 +122,11 @@ two-coloring and vertex demands in any additive abelian group, edge weights real
 demands exactly when the two color classes have equal total demand. This includes the
 one-vertex graph: its sole realizable demand is zero.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.2(a), p. 25](https://arxiv.org/pdf/2508.11288v2#page=25),
-with the [converse construction, pp. 26–28](https://arxiv.org/pdf/2508.11288v2#page=26).
-An all-negative graph is balanced exactly when it is bipartite; switching by its two-coloring
-turns the condition on the image into equality of the two class totals. -/
+An all-negative graph is balanced exactly when it is bipartite; switching by its
+two-coloring turns the condition on the image into equality of the two class totals.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.2(a) and proof, pp. 25–27)][chen2025signed]. -/
 public theorem mem_range_unsignedBoundary_bipartite (conn : G.Connected) (c : G.Coloring (Fin 2))
     (b : V → A) : b ∈ (G.unsignedBoundary A).range ↔
       (∑ i, if c i = 0 then b i else -b i) = 0 := by
@@ -162,10 +162,12 @@ a demand vector over an additive abelian group $A$ is the unsigned incidence of 
 assignment exactly when its total lies in $2A$. Over the integers this means an even total;
 it does not require even demands at individual vertices.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.2(b), p. 25](https://arxiv.org/pdf/2508.11288v2#page=25),
-with the [converse construction, pp. 26–28](https://arxiv.org/pdf/2508.11288v2#page=26), for unbalanced graphs
-without outer edges. An odd cycle is unbalanced with all edge signs negative. Switching a
-vertex changes its contribution to the total by a double, so the ordinary total suffices. -/
+The source treats unbalanced graphs without outer edges. An odd cycle is unbalanced with all
+edge signs negative. Switching a vertex changes its contribution to the total by a double,
+so the ordinary total suffices.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.2(b) and proof, pp. 25–27)][chen2025signed]. -/
 public theorem mem_range_unsignedBoundary_nonbipartite (conn : G.Connected) (nb : ¬G.IsBipartite)
     (b : V → A) : b ∈ (G.unsignedBoundary A).range ↔ ∃ t : A, ∑ i, b i = t + t := by
   classical
@@ -197,8 +199,10 @@ in an additive abelian group $A$, the signed total for that coloring (the demand
 $0$ minus those on color $1$) gives an additive isomorphism from vertex demands modulo
 realizable demands to $A$.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3 and proof, p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
-for the balanced-component summand. -/
+This is the balanced-component summand of the source's decomposition.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.3, (5.7) and proof, p. 28)][chen2025signed]. -/
 public noncomputable def unsignedCokernelBipartite (conn : G.Connected) (c : G.Coloring (Fin 2)) :
     ((V → A) ⧸ (G.unsignedBoundary A).range) ≃+ A := by
   have eq : (B G).range = (bal G c (A := A)).ker := by
@@ -213,8 +217,10 @@ On a finite connected graph with an odd cycle and with coefficients in an abelia
 $A$, the ordinary total modulo $2A$ identifies the cokernel with $A/2A$. No division by
 two and no finiteness hypothesis on $A$ are needed.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3 and proof, p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
-for the unbalanced compact component. -/
+This is the unbalanced compact-component summand of the source's decomposition.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.3, (5.7) and proof, p. 28)][chen2025signed]. -/
 public noncomputable def unsignedCokernelNonbipartite (conn : G.Connected) (nb : ¬G.IsBipartite) :
     ((V → A) ⧸ (G.unsignedBoundary A).range) ≃+
       (A ⧸ (AddMonoidHom.id A + AddMonoidHom.id A).range) := by
@@ -247,10 +253,11 @@ $Nk^n=k^mk$ in the bipartite case and $Nk^n=k^m\,|A/2A|$ otherwise, where $|A/2A
 graph. The ordinary finite count, and the infeasible case, are in
 `unsignedBoundary_number_of_solutions`.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.1, p. 24](https://arxiv.org/pdf/2508.11288v2#page=24),
-for the flow group, and [Theorem 5.3, (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28), for the obstruction
-group. The stated cardinality for a feasible prescription is derived here by identifying its
-fiber with a translate of the kernel of the all-negative boundary. -/
+The stated cardinality for a feasible prescription is derived here by identifying its fiber
+with a translate of the kernel of the all-negative boundary.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.1, p. 24; Thm. 5.3, (5.7), p. 28)][chen2025signed] for the flow and obstruction groups. -/
 public theorem unsignedBoundary_fiber_count (conn : G.Connected) (b : V → A)
     (ok : b ∈ (G.unsignedBoundary A).range) :
     let N := Nat.card {w : G.edgeSet → A // G.unsignedBoundary A w = b}
@@ -273,9 +280,12 @@ simple graph and weights in a semiring whose multiplication need not be associat
 gives the unsigned boundary of its restriction to edges.
 In particular, its nonedge columns do not introduce any realizable demand.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [§2, (2.2)–(2.7), p. 6](https://arxiv.org/pdf/2508.11288v2#page=6),
-for the edge-indexed incidence convention, specialized to all-negative edges with both signs
-positive. The comparison with Mathlib's pair-indexed matrix and its zero columns is proved here. -/
+The source's edge-indexed incidence convention is specialized here to all-negative edges
+with both signs positive. The comparison with Mathlib's pair-indexed matrix and its zero
+columns is proved here.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(§2, (2.2)–(2.7), p. 6)][chen2025signed] for the edge-indexed convention. -/
 public theorem incMatrix_mulVec_eq_unsignedBoundary {R : Type*} [NonAssocSemiring R]
     (w : Sym2 V → R) :
     (G.incMatrix R).mulVec w = G.unsignedBoundary R (fun e => w e.val) := by
@@ -321,10 +331,11 @@ vertex demand on a finite graph is realizable precisely when its restriction to 
 connected component is realizable there. In particular two odd integer totals on different
 nonbipartite components do not cancel each other's obstruction.
 
-Source: B. Chen, *On the foundations of signed graphs I*,
-[Theorem 5.2, p. 25, and the proof of Theorem 5.3, p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
-for the signed boundary map. Here the local weights are joined along Mathlib's partition of
-the actual edges. -/
+The source treats the signed boundary map. Here the local weights are joined along Mathlib's
+partition of the actual edges.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thms. 5.2–5.3, pp. 25–28)][chen2025signed]. -/
 public theorem mem_range_unsignedBoundary_iff_components (b : V → A) :
     b ∈ (G.unsignedBoundary A).range ↔ ∀ C : G.ConnectedComponent,
       (fun v : C => b v.val) ∈ (C.toSimpleGraph.unsignedBoundary A).range := by
@@ -354,8 +365,10 @@ form the product, over the connected components, of the corresponding quotient g
 components. The empty graph gives the empty product. The further identification of each
 factor with a copy of $A$ or of $A/2A$ is `unsignedCokernelDecomposition`.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3, (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
-specialized to all-negative simple graphs. -/
+The source's statement is specialized here to all-negative simple graphs.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.3, (5.7) and proof, p. 28)][chen2025signed]. -/
 public noncomputable def unsignedCokernelComponents : ((V → A) ⧸ (G.unsignedBoundary A).range) ≃+
     ((C : G.ConnectedComponent) → ((C → A) ⧸ (C.toSimpleGraph.unsignedBoundary A).range)) := by
   classical
@@ -382,10 +395,11 @@ finite simple graph and demands in a ring whose multiplication need not be assoc
 equivalent to solvability using only actual edges. Dropping nonedges
 preserves existence, not the number of pair-indexed solutions.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [§2, (2.2)–(2.7), p. 6](https://arxiv.org/pdf/2508.11288v2#page=6),
-for the edge-indexed boundary. The equivalence here follows by restricting a vector to actual
-edges and, conversely, extending it by zero to nonedges; it does not need associativity of
-multiplication. -/
+The equivalence here follows by restricting a vector to actual edges and, conversely,
+extending it by zero to nonedges; it does not need associativity of multiplication.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(§2, (2.2)–(2.7), p. 6)][chen2025signed] for the edge-indexed convention. -/
 public theorem exists_incMatrix_mulVec_iff {R : Type*} [NonAssocRing R] (b : V → R) :
     (∃ x : Sym2 V → R, (G.incMatrix R).mulVec x = b) ↔ b ∈ (G.unsignedBoundary R).range := by
   constructor
@@ -403,8 +417,10 @@ one copy of $A$ per bipartite component and one copy of $A/2A$ per nonbipartite 
 Isolated vertices are counted among the bipartite components. The bipartite coordinates
 depend on choices of two-colorings; the class of the total modulo doubles does not.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3, formula (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
-specialized to all-negative simple graphs. -/
+The source's statement is specialized here to all-negative simple graphs.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.3, (5.7) and proof, p. 28)][chen2025signed]. -/
 public noncomputable def unsignedCokernelDecomposition : ((V → A) ⧸ (G.unsignedBoundary A).range) ≃+
     (({C : G.ConnectedComponent // C.toSimpleGraph.IsBipartite} → A) ×
       ({C : G.ConnectedComponent // ¬ C.toSimpleGraph.IsBipartite} →
@@ -427,14 +443,13 @@ integer vertex demands modulo the integer column lattice of the unsigned edge in
 have one free cyclic factor for every bipartite component and one cyclic factor of order two
 for every nonbipartite component. There are no other torsion factors.
 
-Sources:
-- B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3, (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
-  specialized to integer coefficients and all-negative edges.
-- J. W. Grossman, D. M. Kulkarni and I. E. Schochetman, *On the minors of an incidence matrix
-  and its Smith normal form* (1995), for the integer invariant factors, as recorded by
-  A. Dickenstein and E. A. Tobis, [*Additive edge labelings*, §5, (5.1), p. 9](https://arxiv.org/pdf/0904.2600#page=9).
-  The free and order-two cokernel factors agree with that Smith form; no Smith operations are
-  constructed here. -/
+The source's decomposition is specialized here to integer coefficients and all-negative
+edges. The free and order-two cokernel factors agree with the Smith form of Grossman,
+Kulkarni and Schochetman; no Smith operations are constructed here.
+
+Source: [B. Chen, *On the foundations of signed graphs I* (Thm. 5.3, (5.7), p. 28)][chen2025signed].
+For the Smith form of Grossman, Kulkarni and Schochetman, see [A. Dickenstein and
+E. A. Tobis, *Additive edge labelings* (§5, (5.1), p. 9)][dickenstein2009additive]. -/
 public noncomputable def intUnsignedCokernel : ((V → ℤ) ⧸ (G.unsignedBoundary ℤ).range) ≃+
     (({C : G.ConnectedComponent // C.toSimpleGraph.IsBipartite} → ℤ) ×
       ({C : G.ConnectedComponent // ¬ C.toSimpleGraph.IsBipartite} → ZMod 2)) := by
@@ -460,10 +475,11 @@ coefficient group of order $k$ with $t$ elements killed by doubling. For any fea
 prescription, the number $N$ of actual-edge assignments satisfies $N k^n=k^{m+b} t^u$.
 In particular this counts solutions over even moduli without assuming two is invertible.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.1, p. 24](https://arxiv.org/pdf/2508.11288v2#page=24), and
-[Theorem 5.3, (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28), for the flow and homology groups. The
-componentwise cardinality identity for a feasible fiber of the unsigned incidence map is
-derived here from the group decompositions and translation to its kernel. -/
+The componentwise cardinality identity for a feasible fiber of the unsigned incidence map is
+derived here from the group decompositions and translation to its kernel.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.1, p. 24; Thm. 5.3, (5.7), p. 28)][chen2025signed] for the flow and obstruction groups. -/
 public theorem unsignedBoundary_count_components [Finite A] (b : V → A)
     (ok : b ∈ (G.unsignedBoundary A).range) :
     Nat.card {w : G.edgeSet → A // G.unsignedBoundary A w = b} * Nat.card A ^ Nat.card V =
@@ -482,8 +498,11 @@ simple graph realizes a prescribed demand over an abelian group if and only if, 
 component, every two-coloring has signed total zero, and if it admits no two-coloring its
 ordinary total is a double. Thus no whole-graph parity test replaces the local tests.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorems 5.2–5.3, pp. 25–28](https://arxiv.org/pdf/2508.11288v2#page=25),
-for signed boundary and homology groups, here specialized to all-negative simple graphs. -/
+The source treats signed boundary and homology groups; here they are specialized to
+all-negative simple graphs.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thms. 5.2–5.3, pp. 25–28)][chen2025signed]. -/
 public theorem unsignedBoundary_component_test (b : V → A) : b ∈ (G.unsignedBoundary A).range ↔
     ∀ C : G.ConnectedComponent,
       (∀ c : C.toSimpleGraph.Coloring (Fin 2),
@@ -506,9 +525,11 @@ vertex prescription has $k^{m+1-n}$ solutions if $G$ is bipartite. Otherwise it 
 $t k^{m-n}$ solutions, where $t$ is the number of elements killed by doubling. Infeasible
 prescriptions have zero solutions.
 
-Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.1, p. 24 and the proof on pp. 24–25](https://arxiv.org/pdf/2508.11288v2#page=24),
-for the flow group. The displayed counts are derived here: a nonempty fiber is a translate of
-that group, and all-negative edges make its balanced case precisely the bipartite case. -/
+The displayed counts are derived here: a nonempty fiber is a translate of the source's flow
+group, and all-negative edges make its balanced case precisely the bipartite case.
+
+Source: [B. Chen, *On the foundations of signed graphs I*
+(Thm. 5.1 and proof, pp. 24–25)][chen2025signed] for the flow group. -/
 public theorem unsignedBoundary_number_of_solutions [Finite A] (conn : G.Connected) (b : V → A) :
     let N := Nat.card {w : G.edgeSet → A // G.unsignedBoundary A w = b}
     let m := Nat.card G.edgeSet
