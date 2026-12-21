@@ -10,7 +10,7 @@ $$\sum_{A \supseteq \{x, y\}} f(A, x) \ge \sum_{A \supseteq \{x, y\}} f(A, y),$$
 
 strictly whenever $\sum_{a \in \{x, y\}} f(\{x, y\}, a) > 0$.
 
-**Theorem.** If $f$ is $P$-monotone, then $P$ is a swaps preference of $f$. If moreover $\sum_{a \in A} f(A, a) > 0$ for every menu $A$, then $P$ is the unique swaps preference of $f$.
+**Theorem.** If $f$ is $P$-monotone, then $P$ is a swaps preference of $f$. If moreover $\sum_{a \in A} f(A, a) > 0$ for every nonempty menu $A$, then $P$ is the unique swaps preference of $f$.
 
 ## Depends on
 
