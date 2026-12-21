@@ -15,10 +15,11 @@ import Mathlib.Tactic
 /-!
 # Completing the suppressed bins of two independent-sum surveys
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
 §2.2.3, Theorem 2.21, p. 22. Vadhan analyzes sums of independent bounded variables. The tail-only
-completion threshold for differently sized batches is local.
--/
+completion threshold for differently sized batches is local. -/
 
 @[expose] public section
 
@@ -46,9 +47,11 @@ single-draw degrees is at most $D$, then the entire sum laws coincide and the sc
 one. The argument works for real coefficients without requiring nonnegativity. This
 identifies the sum distribution, not the individual draw law or the hidden batch size.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan considers sums of independent bounded variables. This
-completion bound for two differently batched count surveys is derived here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
+§2.2.3, Theorem 2.21, p. 22. Vadhan considers sums of independent bounded variables. This completion
+bound for two differently batched count surveys is derived here. -/
 theorem complete (P Q : ℝ[X]) (k l h : ℕ) (p : 0 < P.natDegree) (q : 0 < Q.natDegree)
     (len : 2 ≤ k ∧ k < l) (same : k * P.natDegree = l * Q.natDegree) (small : h + P.natDegree +
         Q.natDegree ≤ k * P.natDegree)

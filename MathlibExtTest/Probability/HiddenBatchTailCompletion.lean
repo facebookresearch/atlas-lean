@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Completing the suppressed bins of two independent-sum surveys
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan analyzes sums of independent bounded variables. The tail-only completion threshold for differently sized batches is local. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, Foundations and Trends in Theoretical Computer Science 7(1–3),
+§2.2.3, Theorem 2.21, p. 22. Vadhan analyzes sums of independent bounded variables. The tail-only
+completion threshold for differently sized batches is local. -/
 
 namespace HiddenBatchTailCompletionTest
 open Polynomial
