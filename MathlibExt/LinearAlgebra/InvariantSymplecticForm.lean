@@ -962,8 +962,7 @@ Source: C. de Seguins Pazzis, *When does a linear map belong to at least one ort
 symplectic group?*, Linear Algebra Appl. 436 (2012), no. 5, 1385–1405,
 [DOI](https://doi.org/10.1016/j.laa.2011.08.035), read in
 [arXiv:1008.4458v2, §1.2, Theorem 2(i)–(ii), p. 4](https://arxiv.org/pdf/1008.4458v2#page=4).
-The source does not assume splitting or exclude characteristic two; the split operator version
-in characteristic other than two is derived here. -/
+The source does not assume splitting or exclude characteristic two. -/
 public theorem exists_invariant_alternatingForm_iff_of_charpoly_splits [FiniteDimensional K V]
     (A : (End K V)ˣ) (hsplit : (A : End K V).charpoly.Splits) :
     (∃ B : BilinForm K V, B.IsAlt ∧ B.Nondegenerate ∧
