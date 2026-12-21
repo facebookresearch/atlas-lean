@@ -1226,8 +1226,12 @@ between 0 and 6, vanishing above degree 18; 73 equal 1. For $\mu=(0,0)$ and
 $\lambda=(15,9)$ the coefficients in ascending degree are
 $1,1,2,3,3,4,5,5,5,6,5,5,5,4,3,3,2,1,1$.
 
-Source: Benedict H. Gross, *On the Satake Isomorphism*,
-[§4, (4.1)–(4.6), pp. 9–10; the example in §5, pp. 10–11](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=9). -/
+Source: B. H. Gross, *On the Satake isomorphism*, in *Galois Representations in Arithmetic
+Algebraic Geometry* (Durham, 1996), ed. A. J. Scholl and R. L. Taylor, London Math. Soc. Lecture
+Note Series 254, Cambridge University Press, 1998, pp. 223–238,
+[DOI](https://doi.org/10.1017/CBO9780511662010.006); in the
+[author's preprint](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=9), §4,
+(4.1)–(4.6), pp. 9–10, and the example in §5, pp. 10–11. -/
 public theorem satake_polynomials_on_twenty_six_dominant_weights_of_type_g2 :
     (∀ w:M,Generated w ↔ ∃ i,words i=w) ∧ weights.card=26 ∧ pairs.card=345 ∧
     Finset.univ.image pairAt=pairs ∧ Function.Injective pairAt ∧
