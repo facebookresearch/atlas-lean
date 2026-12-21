@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/multi-item-revenue-and-lotteries/is-feasible.md"}], "id": "af_5aae20bedf184695330e10c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.LotteryRevenueGap.IsFeasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/arc-topology-and-hyperdescent/general-arc-topology/is-joint-arc-cover.md"}], "id": "af_883e43fbeff5b5ad3b374720", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeneralArcTopology.IsJointArcCover"}}]}

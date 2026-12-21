@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/decidability-of-presburger-arithmetic/presburger-provable.md"}], "id": "af_a9b31a41c4451d542e887792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PresburgerWanted.PresburgerProvable"}}]}

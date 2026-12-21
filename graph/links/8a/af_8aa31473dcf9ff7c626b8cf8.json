@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/subtree-at-leaf-occurrence.md"}], "id": "af_8aa31473dcf9ff7c626b8cf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGame.subtreeAt_leafOccurrence"}}]}

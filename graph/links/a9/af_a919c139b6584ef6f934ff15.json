@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/is-convergent-graph-sequence.md"}], "id": "af_a919c139b6584ef6f934ff15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.IsConvergentGraphSequence"}}]}

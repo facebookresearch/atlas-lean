@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/negligible-success.md"}], "id": "af_1919442e13e260a92ddc53c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.GapCDH.negligible_success"}}]}

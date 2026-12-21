@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-pc-lt-one-of-exit-dart-winds.md"}], "id": "af_a9d09177ca304ae18cb74217", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_pc_lt_one_of_exitDartWinds"}}]}

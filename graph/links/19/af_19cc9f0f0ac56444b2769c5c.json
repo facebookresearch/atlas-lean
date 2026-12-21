@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/universal-ctl-and-state-run-semantics/is-universal-2.md"}], "id": "af_19cc9f0f0ac56444b2769c5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.PathFormula.IsUniversal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/noisy-linearity/noisy-linearity-cubic.md"}], "id": "af_30f1058ad7f02b933e9996cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.noisyLinearity_cubic"}}]}

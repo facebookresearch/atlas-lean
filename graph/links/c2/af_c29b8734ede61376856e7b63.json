@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/zyablov-cubic-rate/rate-at-le-cubic.md"}], "id": "af_c29b8734ede61376856e7b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.Zyablov.rateAt_le_cubic"}}]}

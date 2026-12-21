@@ -16,13 +16,13 @@ $$
 
 ## Depends on
 
-- [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
+- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
 - [Effective rank $r_k$](../../supervised-learning/effective-ranks-and-benign-overfitting/eff-rank.md)
 - [Sub-Gaussian mean estimation criterion](sub-gaussian-mean-estimation-criterion.md)
 
 ## Proof depends on
 
-- [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
+- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
 - [Effective rank $r_k$](../../supervised-learning/effective-ranks-and-benign-overfitting/eff-rank.md)
 - [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
 

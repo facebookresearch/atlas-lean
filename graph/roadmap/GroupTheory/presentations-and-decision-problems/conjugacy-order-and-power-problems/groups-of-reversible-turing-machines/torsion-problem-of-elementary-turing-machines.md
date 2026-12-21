@@ -19,13 +19,19 @@ Conventions: groups of machines and their generators are as in the linked defini
 
 ## Proof depends on
 
-None.
+
+- [A reversible classical machine is a state-symbol permutation followed by a shift](classical-reversible-machine-factorization.md)
+- [Stationary moves can be removed without changing whether a machine has finite order](remove-stationary-machine-steps.md)
+- [Two involutions simulate a classical machine on a fixed alphabet and preserve finite order](fixed-alphabet-two-involution-simulation.md)
+- [One controlled position swap suffices for all zero-run lengths on an even alphabet](even-alphabet-controlled-position-swaps.md)
 
 ## Expansion
 
-Kari and Ollinger proved that periodicity of reversible classical Turing machines (whether the machine has finite order) is undecidable, by a reduction from their mortality problem, which they in turn show undecidable by a reduction from the mortality problem of reversible two-counter machines. A reversible classical machine is a state-symbol permutation followed by a state-dependent shift, so it is elementary (Proposition 4.4 of the source). Since $\mathrm{EL}(\mathbb{Z}, n, 1)$ embeds into $\mathrm{EL}(\mathbb{Z}^d, n, k)$ for all $k, d \ge 1$, it suffices to treat $d = k = 1$. The machines of Kari and Ollinger have unbounded alphabets, so the source simulates every reversible classical machine $T$ on a fixed alphabet by a product $T_1 \circ T_0$ of two involutions in $\mathrm{EL}(\mathbb{Z}, n, 1)$ that performs steps of $T$ on valid encodings; $T_0$ and $T_1$ are completed into involutions that also perform the inverse steps, so an orbit that meets a non-valid pattern reverses its time direction and retraces its steps, and the orbits only ever see valid encodings; hence $T_1 \circ T_0$ has finite order exactly when $T$ does (proof of Theorem 1.2). Item 2 combines item 1 with the finite generation of $\mathrm{EL}(\mathbb{Z}, n, k)$ (Theorem 1.1 of the source).
+The undecidability input is Kari and Ollinger's periodicity theorem for reversible classical machines with no fixed bound on alphabet size. Its reduction runs from mortality of reversible two-counter machines to mortality of reversible classical Turing machines, then from mortality to periodicity. To pass from the one-state, one-dimensional case to all $k,d\ge 1$, the proof uses an effective embedding of $\mathrm{EL}(\mathbb Z,n,1)$ into $\mathrm{EL}(\mathbb Z^d,n,k)$.
 
-A good expansion adds and links pages for the undecidability of periodicity of reversible Turing machines (Kari and Ollinger) and for the finite generation of $\mathrm{EL}(\mathbb{Z}, n, k)$.
+Proposition 4.4 puts the classical reversible machines in the elementary group. Removing stationary moves and then applying the two-involution construction gives a fixed-alphabet simulation with the same finite-order answer. The orbit argument for tapes outside the encoding is essential: when an involution fixes a configuration, alternating the two involutions retraces the preceding steps; two reversals give a periodic orbit. Compactness gives a bi-infinite alternating orbit without fixed steps in the infinite-order case. Along such an orbit the inspected blocks, rather than necessarily the entire tape, give a valid simulation in one time direction.
+
+The finitely generated subgroup conclusion combines the torsion result with Theorem 1.1, as in Corollary 4.5. The even-alphabet one-state swap lemma is one ingredient of finite generation. The remaining ingredients are finite generation of the oblivious group (Theorem 3.18), the generating descriptions of the reversible finite-state automata (Section 3.3), the reduction of general one-state controlled position swaps to the zero-run family by conjugation, the odd-alphabet one-state construction, the controlled state swaps and stateful controlled position swaps for multiple states, and the one-symbol case.
 
 ## Sources
 

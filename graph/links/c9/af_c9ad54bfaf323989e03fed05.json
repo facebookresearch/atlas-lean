@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/bilateral-shift-on-l2-z/adjoint-bilateral-shift-single.md"}], "id": "af_c9ad54bfaf323989e03fed05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.adjoint_bilateralShift_single"}}]}

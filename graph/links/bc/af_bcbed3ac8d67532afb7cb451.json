@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/transition-monoids-and-regularity/transition-monoid-to-syntactic.md"}], "id": "af_bcbed3ac8d67532afb7cb451", "object": [{"location": {"declaration": "Cslib.Language.transitionMonoidToSyntactic"}}]}

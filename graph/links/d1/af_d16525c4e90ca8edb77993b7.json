@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-attracting-scheme-models/component-evaluation.md"}], "id": "af_d16525c4e90ca8edb77993b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusAttractingSchemeModels.componentEvaluation"}}]}

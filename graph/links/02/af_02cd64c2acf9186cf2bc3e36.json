@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/list-coloring/colorable.md"}], "id": "af_02cd64c2acf9186cf2bc3e36", "object": [{"location": {"declaration": "SimpleGraph.IsListColorable.colorable"}}]}

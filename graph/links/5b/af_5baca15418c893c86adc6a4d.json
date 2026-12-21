@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/choosability/choosability-scales.md"}], "id": "af_5baca15418c893c86adc6a4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ChoosabilityScalingErdosProblem632Wanted.choosabilityScales"}}]}
