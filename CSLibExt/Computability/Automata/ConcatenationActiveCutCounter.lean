@@ -19,7 +19,8 @@ namespace CutCounter
 
 /-- **Feed letters to the left state and to every active right computation.**
 Each time the left prefix is accepted, start one additional copy at the right start state.
-Right states form a list rather than a set: different cuts can lead to the same state.
+Right states are kept as a list with one entry per restart, so a repeated state keeps its
+multiplicity.
 The caller handles the time-zero spawn, since no letter is read at that boundary.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
@@ -32,8 +33,8 @@ def advance {A P Q : Type*} (L : DFA A P) [DecidablePred (· ∈ L.accept)] (R :
   (p,if p ∈ L.accept then right++[R.start] else right)
 
 /-- **List prefix/suffix cuts in chronological order, including both endpoints.**
-A word of length $n$ has $n+1$ cut positions. Appending a letter extends all old suffixes
-and introduces just the cut after the new final letter.
+The pairs `(w.take i, w.drop i)` for `i = 0, …, w.length`, in increasing order of `i`, both
+endpoints included.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.6, proof of Theorem 2.6.2 and Figure 2.2, pp. 50–51,
