@@ -8,10 +8,7 @@ Submodularity $f(X \cap Y) + f(X \cup Y) \le f(X) + f(Y)$ and its symmetric form
 
 ## Depends on
 
-- [Minimum s-t cut of a set function](minimum-cuts-of-a-set-function.md)
-- [Value of a minimizing cut](min-stcut-value-eq.md), for the value $\lambda_f(s, t)$
-- [Is Symmetric Set Function iff](is-symmetric-set-function-iff.md), for symmetric set functions
-- [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Minimum s-t cuts of a set function](minimum-cuts-of-a-set-function.md)
 
 ## Sources
 
