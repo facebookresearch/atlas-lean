@@ -157,8 +157,7 @@ private theorem choose_vanish (k a b : ℕ) (ha : 0 < a) (hb : 0 < b) (h : a + b
 
 /-- **Prime-power indices admit no nonzero separating leading coefficient.** If
 $a,b>0$ and $a+b=p^k$, the coefficient $(-1)^a\binom{(p-1)b-1}{a}$ vanishes modulo $p$.
-Thus no power–power Adem relation separates a single operation of prime-power index
-with nonzero coefficient from quadratic terms of smaller positive indices.
+So when also $a<pb$, the term $Q^{a+b}Q^0$ of the relation for $Q^aQ^b$ has coefficient zero.
 
 Source: This binomial criterion is derived here from the power–power relation in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -171,8 +170,7 @@ theorem leading_zero {k a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h : a + b = p ^ k)
 unital associative $\mathbb F_p$-algebra satisfies the power–power Adem relations and
 $Q^0=1$. For a positive index $i$ not a power of $p$, put $b=p^{\lfloor\log_p i\rfloor}$
 and $a=i-b$. Write $c_j=(-1)^{a+j}\binom{(p-1)(b-j)-1}{a-pj}$. Then $Q^i$ is
-$c_0^{-1}$ times $Q^aQ^b-\sum_{1\le j\le\lfloor a/p\rfloor}c_jQ^{i-j}Q^j$. Both
-factors of every displayed product have positive indices smaller than $i$.
+$c_0^{-1}$ times $Q^aQ^b-\sum_{1\le j\le\lfloor a/p\rfloor}c_jQ^{i-j}Q^j$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Proposition 4L.8 and proof, p. 497. The solved formula here
@@ -265,8 +263,8 @@ theorem op_relations : HasAdemRelations p (op p) := by
 
 /-- **Evaluating Adem words in a family of operations.** Given elements $Q^i$ of a unital
 associative $\mathbb F_p$-algebra with $Q^0=1$ satisfying the power–power Adem relations,
-there is a unique algebra homomorphism from the powers presentation sending the generator
-with index $i$ to $Q^i$. No commutativity of the target multiplication is needed.
+this is the algebra homomorphism from the powers presentation sending the generator with
+index $i$ to $Q^i$. No commutativity of the target multiplication is needed.
 
 Source: This evaluation is derived here from the presentation in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -281,6 +279,12 @@ def evaluate (Q : ℕ → A) (hQ : HasAdemRelations p Q) : PowerAlgebra p →ₐ
 @[simp] theorem evaluate_op (Q : ℕ → A) (hQ : HasAdemRelations p Q) (i : ℕ) :
     evaluate p Q hQ (op p i) = Q i := by simp [evaluate, op]
 
+/-- **The evaluation is the only such homomorphism.** Given elements $Q^i$ of a unital
+associative $\mathbb F_p$-algebra with $Q^0=1$ satisfying the power–power Adem relations,
+every algebra homomorphism from the powers presentation sending the generator with index $i$
+to $Q^i$ for every $i$ equals `evaluate`.
+
+Source: This uniqueness is derived here from the defining property of the presentation. -/
 theorem evaluate_unique (Q : ℕ → A) (hQ : HasAdemRelations p Q)
     (F : PowerAlgebra p →ₐ[ZMod p] A) (hF : ∀ i, F (op p i) = Q i) : F = evaluate p Q hQ := by
   apply RingQuot.ringQuot_ext'; apply FreeAlgebra.hom_ext; funext i
@@ -367,8 +371,7 @@ theorem adjoin_eq_top_iff (S : Set ℕ) :
 /-- **A nonzero power operation detects a nonzero prime-power operation.** Suppose the
 $Q^i$ are endomorphisms of an $\mathbb F_p$-module satisfying the power–power Adem
 relations with $Q^0=1$. If $i>0$ and $Q^i(x)\ne0$, some $Q^{p^k}(x)$ is nonzero with
-$p^k\le i$. In particular the first positive index acting nontrivially on $x$ must be a
-power of $p$.
+$p^k\le i$.
 
 Source: This bounded detection criterion is derived here from A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
