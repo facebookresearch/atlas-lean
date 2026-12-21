@@ -2,7 +2,7 @@
 
 No algorithm decides, for a tag system over a two-letter alphabet and an initial word, whether the tag system halts.
 
-A tag system $T$, as in [tag systems and cyclic tag systems](tag-systems-and-cyclic-tag-systems.md), has a finite alphabet
+A tag system $T$, as in [tag systems](tag-systems-and-cyclic-tag-systems.md), has a finite alphabet
 $\Sigma$, a rule $a \to \alpha(a)$ with $\alpha(a) \in \Sigma^*$ for each $a \in \Sigma$, and a deletion number $\beta \ge 2$. On a dataword
 $w = w_0 w_1 \cdots w_{|w|-1}$ with $|w| \ge \beta$ one step deletes the first $\beta$ symbols and appends the word $\alpha(w_0)$ of the first symbol:
 
@@ -21,11 +21,12 @@ are only two rules, and in the construction one of them is the trivial rule $b \
 
 ## Depends on
 
-- [Tag systems and cyclic tag systems](tag-systems-and-cyclic-tag-systems.md)
+- [Tag systems](tag-systems-and-cyclic-tag-systems.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Cyclic tag systems](cyclic-tag-systems.md)
 - [Cyclic tag systems emulate tag systems](cyclic-tag-systems-emulate-tag-systems.md)
 
 ## Expansion
