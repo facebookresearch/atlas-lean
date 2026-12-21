@@ -24,9 +24,11 @@ to a set of original actions with decidable equality, sum the real weights over 
 Unrepresented actions receive zero. For nonnegative weights of mass one this is the induced
 distribution on the original action labels.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example 6.2.1 and Figure 6.5, p. 119, discuss a
-normal form with a repeated row. The general aggregation operation is defined here. -/
+The cited example discusses a normal form with a repeated row. The general aggregation
+operation is defined here.
+
+Source: [Karlin and Peres, *Game Theory, Alive*
+(Example 6.2.1, Fig. 6.5, p. 119)][karlin2016alive]. -/
 def aggregate {X I : Type*} [Fintype X] [DecidableEq I] (f : X → I) (p : X → ℝ) (i : I) :=
   ∑ x, if f x=i then p x else 0
 
@@ -46,9 +48,10 @@ nonnegative weights of mass one on each side, they characterise a Nash equilibri
 mixtures of pure deviations cannot exceed these pure bounds. The two payoff tables need not be
 zero-sum.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Lemma 4.3.7, p. 84, gives the best-response support
-criterion. This equivalent pure-deviation notation is used for comparing replicated games. -/
+The cited lemma gives the best-response support criterion. This equivalent pure-deviation
+notation is used for comparing replicated games.
+
+Source: [Karlin and Peres, *Game Theory, Alive* (Lemma 4.3.7, p. 84)][karlin2016alive]. -/
 def BestReplies {I J : Type*} [Fintype I] [Fintype J] (p : I → ℝ) (q : J → ℝ)
     (a b : I → J → ℝ) : Prop :=
   (∀ i, (∑ j, q j * a i j) ≤ ∑ r, p r*∑ j, q j * a r j) ∧
@@ -61,10 +64,11 @@ hold if and only if they hold for the aggregated weights. For nonnegative weight
 any redistribution within fibers therefore preserves Nash play, including arbitrary splitting of
 mass among tied copies.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example 6.2.1 and Figure 6.5, p. 119, note that
-one repeated row leaves a particular normal form's equilibria unchanged. The two-sided
-surjection equivalence for all fibers is proved here. -/
+The cited example notes that one repeated row leaves a particular normal form's equilibria
+unchanged. The two-sided surjection equivalence for all fibers is proved here.
+
+Source: [Karlin and Peres, *Game Theory, Alive*
+(Example 6.2.1, Fig. 6.5, p. 119)][karlin2016alive]. -/
 theorem project {I J X Y : Type*} [Fintype I] [Fintype J] [Fintype X] [Fintype Y]
     [DecidableEq I] [DecidableEq J] (f : X → I) (g : Y → J) (hf : Function.Surjective f)
     (hg : Function.Surjective g) (p : X → ℝ) (q : Y → ℝ) (a b : I → J → ℝ) :
@@ -90,9 +94,10 @@ whose aggregated weights are the original ones. Thus the projection theorem does
 any original Nash equilibrium. Fibers of actions with original probability zero stay empty
 of positive mass in this lift.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example 6.2.1, p. 119, illustrates a repeated row.
-The representative-based lifting and normalization statements are proved here. -/
+The cited example illustrates a repeated row. The representative-based lifting and
+normalization statements are proved here.
+
+Source: [Karlin and Peres, *Game Theory, Alive* (Example 6.2.1, p. 119)][karlin2016alive]. -/
 theorem lift {I X : Type*} [Fintype I] [Fintype X] [DecidableEq I] (f : X → I) (s : I → X)
     (right : ∀ i, f (s i) = i) (p : I → ℝ) (hn : ∀ i, 0 ≤ p i) (mass : (∑ i, p i) = 1) :
     ∃ q : X → ℝ, (∀ x, 0 ≤ q x) ∧ (∑ x, q x) = 1 ∧ aggregate f q=p ∧ ∀ x, x ≠ s (f x) → q x=0 := by
