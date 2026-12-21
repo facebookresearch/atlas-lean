@@ -11,7 +11,7 @@ module
 import MathlibExt.Probability.PrescribedHashCollisionPartition
 import Mathlib.Tactic
 
-/-! # Exact collision partitions of random tables
+/-! # Exact collision partitions of tables
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. Vadhan bounds pair collisions for a dictionary. The full equivalence-pattern fibers and their injection enumeration are derived here for unrestricted tables. -/
 

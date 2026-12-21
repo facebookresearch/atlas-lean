@@ -12,7 +12,7 @@ public import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Tactic
 
 /-!
-# Exact collision partitions of random tables
+# Exact collision partitions of tables
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. Vadhan bounds pair
@@ -30,14 +30,15 @@ realizes it when two keys hash together exactly when they have the same label. R
 only the forward implication from equal labels would allow unwanted extra collisions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. Vadhan describes a
-family of hash functions on keys. The event of a whole specified partition is local. -/
+§3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. These pages define
+pairwise independent hash families and bound the chance of any collision among stored keys; they
+contain no exact-pattern predicate or count. -/
 def Realizes (π : I → C) (h : I → B) := ∀ i j, h i=h j ↔ π i=π j
 
 /-- **A collision pattern is an injective naming of classes.** Given any surjection
 labeling the nonempty classes, realizing tables are in bijection with embeddings of class
-labels into bucket labels. This remains valid for empty types, and needs no equiprobability
-assumption until it is used to count tables.
+labels into bucket labels. This remains valid for empty types. It involves no probability
+assumption.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. The textbook seeks
@@ -59,13 +60,11 @@ open Classical in
 nonempty classes and $q$ finite buckets, the number of unrestricted tables realizing it is
 the falling factorial $(q)_k$. Once one realizing table is given, exactly one choice for
 a fresh key joins any particular existing class and exactly $q-k$ choices start a new class.
-Under completely random hashing, divide counts by the relevant number of equally likely
-tables. Pairwise independence alone is not enough for this exact occupancy law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. Vadhan bounds the
-chance of some collision. The exact probability of a specified equivalence pattern is derived
-here by labeling the classes. -/
+chance of some collision. The exact number of tables realizing a specified equivalence pattern
+is derived here by labeling the classes. -/
 theorem count [Fintype I] [Fintype C] [Fintype B] (π : I → C) (onto : Function.Surjective π) :
     #{h : I → B | Realizes π h} = (Fintype.card B).descFactorial (Fintype.card C) ∧
       ∀ h : I → B, Realizes π h → (#{b : B | ∀ i,h i ≠ b} = Fintype.card B-Fintype.card C ∧
