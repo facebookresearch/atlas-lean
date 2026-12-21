@@ -141,8 +141,8 @@ private lemma proper : (1:𝔄)∉I := by
 Let $\alpha$ be the finite adele of $\mathbb Q$ with component $p$ at every prime $p$, and
 $L=\widehat{\mathbb Z}\alpha$, where $\widehat{\mathbb Z}=\prod_p\mathbb Z_p$. Then $L$ is free of
 rank one and compact but not open. Extending scalars maps onto a dense proper principal ideal
-($\alpha$) rather than the whole adele ring. Modulo this ideal, reduction at almost every prime
-gives a product of residue fields modulo its finite-support ideal. The original compact module meets
+($\alpha$) rather than the whole adele ring. The quotient by this ideal is isomorphic as a ring to
+the product of residue fields modulo its finite-support ideal. The original compact module meets
 the rational diagonal only at zero.
 
 Source: Brian Conrad, *K-structures*, Math 248B, Example 2.1, p. 2,
