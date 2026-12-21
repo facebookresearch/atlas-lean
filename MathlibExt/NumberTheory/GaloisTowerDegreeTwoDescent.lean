@@ -254,7 +254,7 @@ private noncomputable abbrev gRep {K L : Type} [Field K] [Field L] [Algebra K L]
   Rep.ofMulDistribMulAction (Gal(L/K)) Lˣ
 
 private lemma unitVan {K L : Type} [Field K] [Field L] [Algebra K L]
-    [FiniteDimensional K L] [IsGalois K L] (E : IntermediateField K L) [IsGalois K E] :
+    [FiniteDimensional K L] (E : IntermediateField K L) :
     van (gRep (K := K) (L := L)) E.fixingSubgroup := by
   intro b hb; let e := E.fixingSubgroupEquiv
   let c (g : Gal(L/E)) : Lˣ := (b (e.symm g)).toMul
