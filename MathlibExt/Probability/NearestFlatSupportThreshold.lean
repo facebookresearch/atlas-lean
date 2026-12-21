@@ -69,14 +69,12 @@ private theorem top (w : I → ℝ) (T : Finset I) :
 /-- **Clipped atom weights characterize all nearest flat laws.** On a finite alphabet
 with nonnegative unit-sum atom masses, fix a nonempty support of size $k$. Its distance to
 the input law is one minus its sum of atom masses clipped at $1/k$. It is a closest support
-of this size iff no excluded clipped mass exceeds any included clipped mass. In particular
-a heaviest $k$-subset in the original order works, but an omitted heavier atom can tie an
-included lighter one if both have reached the clipping level.
+of this size iff no excluded clipped mass exceeds any included clipped mass. In particular,
+a support containing $k$ heaviest atoms is a closest support of this size.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169; §6.1.2, Definition 6.9 and Lemma 6.10, p. 173. Lemma 6.10
-concerns convex mixtures of flat sources. The single-support optimization and its saturation ties
-are derived here. -/
+concerns convex mixtures of flat sources. The single-support optimization is derived here. -/
 theorem nearest (p : I → ℝ) (nn : ∀ i, 0 ≤ p i) (unit : ∑ i, p i = 1)
     (T : Finset I) (k : ℕ) (pos : 0 < k) (size : T.card = k) :
     let w := fun i ↦ min (p i) (1/(k:ℝ))
