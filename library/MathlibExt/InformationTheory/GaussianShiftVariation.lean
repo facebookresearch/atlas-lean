@@ -27,8 +27,9 @@ means.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §7.7, (7.40), p. 134, for the value when the means are $0$ and $\mu$. The
-half-line is the set $\{p>q\}$ that attains the supremum in the proof of Theorem 7.7(a), (7.18),
-pp. 122–123 (not read; unverified). Arbitrary means follow by translation invariance (data
+set that attains the supremum in the proof of Theorem 7.7(a), (7.18), pp. 122–123, is
+$\{p>q\}$ (not read; unverified); for $a<b$ it is the half-line without its endpoint $(a+b)/2$,
+and for $a=b$ it is empty. Arbitrary means follow by translation invariance (data
 processing, Theorem 7.4, (7.15), p. 120, applied to a translation and its inverse)
 (not read; unverified).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
