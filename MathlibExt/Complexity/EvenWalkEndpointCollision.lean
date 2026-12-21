@@ -17,10 +17,10 @@ import Mathlib.Tactic
 @[expose] public section
 namespace WalkCollision
 
-/-- **Pair two endpoint profiles by summing the products of their masses.**
-For the rows of a stochastic transition power, this is the probability that independent
-walks started at the indicated vertices end at the same vertex. Symmetry is not needed
-for this definition, and the algebra also makes sense for unnormalized kernels.
+/-- **Pair two endpoint profiles by summing the products of their masses.** The kernel is a square
+matrix with rational entries. For the rows of a stochastic transition power, this is the probability
+that independent walks started at the indicated vertices end at the same vertex. Symmetry is not
+needed for this definition, and the algebra also makes sense for unnormalized rational kernels.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.A.1, random-walk transition powers, p. 135,
@@ -29,12 +29,11 @@ iterating the walk matrix in the text. -/
 def overlap {V : Type*} [Fintype V] [DecidableEq V] (P : Matrix V V ℚ) (t : Nat) (i j : V) :=
   ∑ k, (P^t) i k * (P^t) j k
 
-/-- **Even-time return and crossing entries determine whether two endpoint profiles agree.**
-On a finite vertex set, at time $2t$ a symmetric kernel entry equals the overlap of the two
-time-$t$ rows. The
-sum of the two diagonal entries less twice the crossing entry is a sum of squares, hence
-is nonnegative. Equality holds exactly when every endpoint receives identical mass from
-the two starts. This applies also at time zero and does not require a spectral gap.
+/-- **Even-time return and crossing entries determine whether two endpoint profiles agree.** On a
+finite vertex set, at time $2t$ an entry of a symmetric rational kernel equals the overlap of the
+two time-$t$ rows. The sum of the two diagonal entries less twice the crossing entry is a sum of
+squares, hence is nonnegative. Equality holds exactly when every endpoint receives identical mass
+from the two starts. This applies also at time zero and does not require a spectral gap.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.A.1, random-walk transition powers, p. 135,
