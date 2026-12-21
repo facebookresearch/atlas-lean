@@ -16,7 +16,8 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Only constants and signed coordinates preserve product structure after a binary observation.**
+/-- **For strictly positive product weights, only constants and signed coordinates preserve
+product structure after a binary observation.**
 Give each input bit two strictly positive weights and multiply them to weight input strings.
 For a deterministic Boolean observation, restrict this table to either observed value by
 setting its other cells to zero. Both restricted tables are products of nonnegative bit
