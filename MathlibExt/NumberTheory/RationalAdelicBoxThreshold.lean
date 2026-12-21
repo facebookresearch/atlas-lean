@@ -116,9 +116,13 @@ private lemma realNorm (a : Idl) : a.adelicNorm ℚ = boundR a / (scale a:ℝ) :
   have c : (0:ℝ)<scale a := by exact_mod_cast scalePos a
   apply (eq_div_iff c.ne').mpr; linear_combination (norm := ring) (boundR a)*h
 
-/-- **A closed rational adelic box has twice the floor of the idele norm plus one points.**
-The positive rational scale generates the lattice imposed by all finite coordinates. The
-closed archimedean condition counts its multiples and includes a nonzero one at equality.
+/-- **Rational points in a closed adelic box.** Let $a$ be an idele of $\mathbb{Q}$ with adelic
+norm $M$, and let its box be the set of $x \in \mathbb{Q}$ with $\|x\|_v \le \|a_v\|_v$ at every
+finite place $v$ and $|x| \le \|a_\infty\|_\infty$ at the real place. There is a rational $c > 0$
+such that the $x \in \mathbb{Q}$ with $\|x\|_v \le \|a_v\|_v$ at every finite place $v$ are
+exactly the integer multiples of $c$, and the box consists exactly of the $ck$ with
+$k \in \mathbb{Z}$ and $|k| \le M$. The box has $2\lfloor M \rfloor + 1$ elements, and it
+contains a nonzero element if and only if $M \ge 1$.
 
 Source: Andrew V. Sutherland, MIT 18.785 *Number Theory I*, Fall 2021, Lecture 25,
 Lemma 25.14, p. 9, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes25.pdf>.
@@ -129,7 +133,10 @@ public theorem rational_adelic_box_principal_points_and_sharp_threshold
       ‖FinitePlace.embedding v x‖ ≤ ‖(a.2 v : v.adicCompletion ℚ)‖) ∧
       |(x:ℝ)| ≤ ‖(a.1 Rat.infinitePlace : Rat.infinitePlace.Completion)‖}
     let M := TopologicalIdeleGroup.adelicNorm ℚ a
-    ∃ c : ℚ, 0 < c ∧ (∀ x : ℚ, x ∈ box ↔ ∃ k : ℤ, x = c * k ∧ |(k:ℝ)| ≤ M) ∧
+    ∃ c : ℚ, 0 < c ∧
+      (∀ x : ℚ, (∀ v : HeightOneSpectrum (𝓞 ℚ),
+        ‖FinitePlace.embedding v x‖ ≤ ‖(a.2 v : v.adicCompletion ℚ)‖) ↔ ∃ k : ℤ, x = c * k) ∧
+      (∀ x : ℚ, x ∈ box ↔ ∃ k : ℤ, x = c * k ∧ |(k:ℝ)| ≤ M) ∧
       Nat.card box = 2 * ⌊M⌋₊ + 1 ∧ ((∃ x ∈ box, x ≠ 0) ↔ 1 ≤ M) := by
   classical
   intro box M; let c := scale a
@@ -153,7 +160,7 @@ public theorem rational_adelic_box_principal_points_and_sharp_threshold
     · intro x y h; apply Subtype.ext
       exact_mod_cast mul_left_cancel₀ (scalePos a).ne' (congrArg Subtype.val h)
     · rintro ⟨x,hx⟩; obtain ⟨k,rfl,hk⟩ := (mem x).mp hx; exact ⟨⟨k,(cond _).mp hk⟩,rfl⟩
-  refine ⟨c,scalePos a,mem,?_,?_⟩
+  refine ⟨c,scalePos a,finiteTest a,mem,?_,?_⟩
   · rw [←Nat.card_congr (Equiv.ofBijective _ bij),Nat.card_eq_fintype_card,Fintype.card_coe,
       Int.card_Icc]; omega
   · constructor
