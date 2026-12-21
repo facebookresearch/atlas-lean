@@ -22,7 +22,7 @@ demonstrating that negatively curved edges act as information bottlenecks where 
 
 - [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Balanced Forman curvature of a graph edge](balanced-forman-curvature.md)
-- [Normalized](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
+- [Normalized](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized.md)
 
 ## Proof depends on
 

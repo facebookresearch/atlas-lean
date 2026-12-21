@@ -2,7 +2,7 @@
 
 A uniform positive lower bound $k_0 > 0$ on the Ollivier–Ricci or Lin–Lu–Yau curvature of every edge of a finite connected graph implies a spectral-gap lower bound $\lambda_1 \ge k_0$ for the corresponding random-walk graph Laplacian.
 
-Let $G = (V, E)$ be a finite connected simple graph with $|V| \ge 2$, let $P_\alpha$ be the transition matrix of the $\alpha$-lazy simple random walk ($\alpha \in [0, 1)$), and let $\Delta_{\mathrm{rw}} = I - P_0$ be the [random-walk graph Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md) with real eigenvalues $0 = \lambda_0 < \lambda_1(\Delta_{\mathrm{rw}}) \le \dots \le \lambda_{|V|-1}(\Delta_{\mathrm{rw}}) \le 2$.
+Let $G = (V, E)$ be a finite connected simple graph with $|V| \ge 2$, let $P_\alpha$ be the transition matrix of the $\alpha$-lazy simple random walk ($\alpha \in [0, 1)$), and let $\Delta_{\mathrm{rw}} = I - P_0$ be the [random-walk graph Laplacian](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/random-walk.md) with real eigenvalues $0 = \lambda_0 < \lambda_1(\Delta_{\mathrm{rw}}) \le \dots \le \lambda_{|V|-1}(\Delta_{\mathrm{rw}}) \le 2$.
 
 **Fixed idleness $\alpha \in [0, 1)$.** If $\kappa_\alpha(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$ (extending to all distinct vertex pairs by locality on $1$-geodesic graphs, Ollivier 2009, Proposition 19), then the smallest positive eigenvalue of $I - P_\alpha = (1 - \alpha)\Delta_{\mathrm{rw}}$ satisfies
 
@@ -17,7 +17,7 @@ $$\lambda_1(\Delta_{\mathrm{rw}}) \ge k_0.$$
 - [Alpha-lazy Ollivier–Ricci curvature of a graph](ollivier-ricci-curvature.md)
 - [Positive Ollivier–Ricci curvature implies spectral gap and ergodicity](../../../../Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/wasserstein-curvature-and-mcmc-couplings/ollivier-ricci-spectral-gap-and-uniqueness.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
-- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md)
+- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/random-walk.md)
 
 ## Proof depends on
 

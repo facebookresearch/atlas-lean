@@ -10,13 +10,13 @@ Let $T = (V, E, w)$ be a finite connected tree with $|V| \ge 2$, positive edge w
 
 $$\frac{\tau}{1 + \varepsilon}\, d_T(u, v) \le d_{\mathbb{H}^2}\bigl(f(u), f(v)\bigr) \le \tau\, d_T(u, v),$$
 
-and hence $f \colon (V, d_T) \to \mathbb{H}^2$ has [multiplicative distortion](metric-distortion-of-tree-embeddings.md) at most $1 + \varepsilon$; the displayed inequality is the [distortion at most](../../../../ComputerScience/randomized-algorithms/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/distortion-at-most.md) condition with $D = 1 + \varepsilon$ and scale $r = \tau / (1 + \varepsilon)$.
+and hence $f \colon (V, d_T) \to \mathbb{H}^2$ has [multiplicative distortion](metric-distortion-of-tree-embeddings.md) at most $1 + \varepsilon$; the displayed inequality is the [distortion at most](../../../../ComputerScience/randomized-algorithms/sketching-streaming-and-similarity-hashing/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/distortion-at-most.md) condition with $D = 1 + \varepsilon$ and scale $r = \tau / (1 + \varepsilon)$.
 
 ## Depends on
 
 - [The Poincaré ball model](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/poincare-ball.md)
 - [Multiplicative distortion of finite tree embeddings in the hyperbolic plane](metric-distortion-of-tree-embeddings.md)
-- [Distortion At Most](../../../../ComputerScience/randomized-algorithms/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/distortion-at-most.md)
+- [Distortion At Most](../../../../ComputerScience/randomized-algorithms/sketching-streaming-and-similarity-hashing/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/distortion-at-most.md)
 
 ## Proof depends on
 

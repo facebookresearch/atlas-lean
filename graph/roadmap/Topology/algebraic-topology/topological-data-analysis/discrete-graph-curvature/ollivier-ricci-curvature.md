@@ -6,7 +6,7 @@ Let $G = (V, E)$ be a locally finite simple connected graph without isolated ver
 
 $$m_x^\alpha(z) = \begin{cases} \alpha & \text{if } z = x, \\ \dfrac{1 - \alpha}{\deg(x)} & \text{if } z \sim x, \\ 0 & \text{otherwise,} \end{cases}$$
 
-where $\deg(x) \ge 1$ is the degree of $x$ (the case $\alpha = 1/2$ is the standard [lazy random walk](../../../../GraphTheory/graph-families-and-operations/expander-graphs/lazy-walk.md), and $\kappa_{1/2}(u, v) \ge 0$ for all edges is [non-negative Ollivier–Ricci curvature](../../../../GraphTheory/graph-families-and-operations/expander-graphs/is-nonnegatively-curved.md)). For any two distinct vertices $x, y \in V$, the *$\alpha$-lazy Ollivier–Ricci curvature* $\kappa_\alpha(x, y)$ is the [Ollivier–Ricci coarse curvature](../../../../Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/wasserstein-curvature-and-mcmc-couplings/ollivier-ricci-coarse-curvature.md) of the Markov kernel $(m_z^\alpha)_{z \in V}$ along $(x, y)$:
+where $\deg(x) \ge 1$ is the degree of $x$ (the case $\alpha = 1/2$ is the standard [lazy random walk](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/lazy-walk.md), and $\kappa_{1/2}(u, v) \ge 0$ for all edges is [non-negative Ollivier–Ricci curvature](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-nonnegatively-curved.md)). For any two distinct vertices $x, y \in V$, the *$\alpha$-lazy Ollivier–Ricci curvature* $\kappa_\alpha(x, y)$ is the [Ollivier–Ricci coarse curvature](../../../../Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/wasserstein-curvature-and-mcmc-couplings/ollivier-ricci-coarse-curvature.md) of the Markov kernel $(m_z^\alpha)_{z \in V}$ along $(x, y)$:
 
 $$\kappa_\alpha(x, y) = 1 - \frac{W_1(m_x^\alpha, m_y^\alpha)}{d_G(x, y)},$$
 
@@ -16,8 +16,8 @@ which simplifies along an edge $u \sim v$ ($d_G(u, v) = 1$) to $\kappa_\alpha(u,
 
 - [Ollivier–Ricci coarse curvature of a Markov kernel](../../../../Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/wasserstein-curvature-and-mcmc-couplings/ollivier-ricci-coarse-curvature.md)
 - [Wasserstein distance as an infimum over couplings](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-eq-i-inf.md)
-- [Lazy random walk on a graph](../../../../GraphTheory/graph-families-and-operations/expander-graphs/lazy-walk.md)
-- [Non-negative Ollivier–Ricci curvature](../../../../GraphTheory/graph-families-and-operations/expander-graphs/is-nonnegatively-curved.md)
+- [Lazy random walk on a graph](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/lazy-walk.md)
+- [Non-negative Ollivier–Ricci curvature](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-nonnegatively-curved.md)
 
 ## Proof depends on
 

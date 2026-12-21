@@ -2,7 +2,7 @@
 
 The Lin–Lu–Yau Ricci curvature between any two distinct vertices $x$ and $y$ equals the infimum of $(\Delta_{\mathrm{rw}} f(y) - \Delta_{\mathrm{rw}} f(x)) / d_G(x, y)$ over finitely supported $1$-Lipschitz functions attaining $f(y) - f(x) = d_G(x, y)$.
 
-Let $G = (V, E)$ be a locally finite simple connected graph without isolated vertices, let $d_G$ be the shortest-path metric, and let $\Delta_{\mathrm{rw}}$ be the positive semidefinite [random-walk graph Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md):
+Let $G = (V, E)$ be a locally finite simple connected graph without isolated vertices, let $d_G$ be the shortest-path metric, and let $\Delta_{\mathrm{rw}}$ be the positive semidefinite [random-walk graph Laplacian](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/random-walk.md):
 
 $$(\Delta_{\mathrm{rw}} f)(x) = f(x) - \frac{1}{\deg(x)} \sum_{z \sim x} f(z).$$
 
@@ -15,7 +15,7 @@ where $\mathrm{Lip}_0(1)$ denotes finitely supported $1$-Lipschitz functions on 
 ## Depends on
 
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
-- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md)
+- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/random-walk.md)
 - [Kantorovich duality and universal bounds for Ollivier–Ricci graph curvature](ollivier-ricci-kantorovich-duality-and-bounds.md)
 
 ## Proof depends on
