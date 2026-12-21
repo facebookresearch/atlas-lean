@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-tensor-products/completed-tensor-product-repr-tmul.md"}], "id": "af_9ccd9bd671f3dadaebcb76b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HilbertBasis.completedTensorProduct_repr_tmul"}}]}

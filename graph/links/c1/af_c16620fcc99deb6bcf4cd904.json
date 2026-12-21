@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/eval-comp-single.md"}], "id": "af_c16620fcc99deb6bcf4cd904", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.eval_comp_single"}}]}

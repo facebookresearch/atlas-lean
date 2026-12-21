@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/separation-distance-between-two-pmfs/separation-distance.md"}], "id": "af_48b3c0d12afa39b2558647eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.separationDistance"}}]}

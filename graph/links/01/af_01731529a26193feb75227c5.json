@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-group/is-conformal-diffeomorph.md"}], "id": "af_01731529a26193feb75227c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.IsConformalDiffeomorph"}}]}

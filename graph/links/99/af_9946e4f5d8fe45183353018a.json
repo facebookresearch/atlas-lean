@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/counter-reduction.md"}], "id": "af_9946e4f5d8fe45183353018a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CounterStatefulMAC.counterReduction"}}]}

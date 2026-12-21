@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/boolean-closure-of-b-chi-automata/language-rank-complement.md"}], "id": "af_98ecd326bd145a2b7972fccb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.language_rankComplement"}}]}

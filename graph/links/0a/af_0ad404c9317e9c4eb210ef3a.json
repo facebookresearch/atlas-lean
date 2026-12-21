@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/learning-under-the-uniform-distribution/learns-uniform-examples-iff-count.md"}], "id": "af_0ad404c9317e9c4eb210ef3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.learnsUniformExamples_iff_count"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/is-zero-family-nat-iso-iff.md"}], "id": "af_06b00cbcacb96aefcefad8e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.isZeroFamily_natIso_iff"}}]}

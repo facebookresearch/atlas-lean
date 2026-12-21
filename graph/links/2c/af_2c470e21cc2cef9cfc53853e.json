@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/radial-flow-to-wells-well-sources-and-fractional/stock-add-mul-well-cell-rate.md"}], "id": "af_2c470e21cc2cef9cfc53853e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.stock_add_mul_wellCellRate"}}]}

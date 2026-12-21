@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/umlaufsatz-ear/um-ear-total-turn-z-split.md"}], "id": "af_20aa2ec9a7d80e22ee75f12d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.umEar_totalTurnZ_split"}}]}

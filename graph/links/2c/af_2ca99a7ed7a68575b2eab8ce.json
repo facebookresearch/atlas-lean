@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/vertex-disjoint-cycle-packings/minimal-period-of-subtype.md"}], "id": "af_2ca99a7ed7a68575b2eab8ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.CyclePacking.minimalPeriod_ofSubtype"}}]}

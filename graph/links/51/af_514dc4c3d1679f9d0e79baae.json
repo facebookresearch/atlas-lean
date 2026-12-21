@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/gradually-varied-flow-profiles/manning-discharge-friction-slope.md"}], "id": "af_514dc4c3d1679f9d0e79baae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.manningDischarge_frictionSlope"}}]}

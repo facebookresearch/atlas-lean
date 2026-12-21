@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/single-machine-sequencing/instance-data/job-3.md"}], "id": "af_8087d24822fa75c66f95f82a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EqualProcessingTimeReleaseWeightedTardiness.Job"}}]}

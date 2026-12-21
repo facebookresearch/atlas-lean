@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/fisher-yates-shuffle/randomly-permute-distribution-map-to-lis.md"}], "id": "af_7c487a587e6ee78d4fa694d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.randomlyPermuteDistribution_map_toList"}}]}

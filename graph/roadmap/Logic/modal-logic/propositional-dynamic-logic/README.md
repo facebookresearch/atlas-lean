@@ -38,7 +38,7 @@ the test cases in the full-language proof.
 
 ## Related results
 
-- [Craig interpolation for propositional dynamic logic](craig-interpolation-for-pdl.md)
+- [Craig interpolation for propositional dynamic logic](craig-interpolation-for-pdl/README.md)
 - [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
 - [ALC with visibly pushdown paths and Self or nominals is undecidable](alc-with-visibly-pushdown-paths-and-self-or.md)
 - [PDL with parallel composition (PRSPDL)](pdl-with-parallel-composition-prspdl.md)

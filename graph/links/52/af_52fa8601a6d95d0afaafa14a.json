@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/absolute-convergence-and-rectangular-tails-from/has-sum-geometric-sum.md"}], "id": "af_52fa8601a6d95d0afaafa14a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.hasSum_geometricSum"}}]}

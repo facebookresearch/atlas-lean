@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/colinear-matchings-and-ordered-jaccard-index/scan.md"}], "id": "af_6f248131c715e739b8aa3edd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.OrderedJaccard.scan"}}]}

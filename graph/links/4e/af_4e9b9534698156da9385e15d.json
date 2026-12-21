@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/plus-flags.md"}], "id": "af_4e9b9534698156da9385e15d", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.plusFlags"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-02/pairs-succ.md"}], "id": "af_7bc6eb6148d3e77c8b28bf81", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.KGVerify.pairs_succ"}}]}

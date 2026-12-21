@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/best-responses-to-the-history-of-play/is-max-on-cum-score-zero.md"}], "id": "af_9acf536ccdb59b1ddab3d25a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CumulativeBestResponse.isMaxOn_cumScore_zero"}}]}

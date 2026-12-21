@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-exists.md"}], "id": "af_6f66188225780b6f935594f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_exists"}}]}

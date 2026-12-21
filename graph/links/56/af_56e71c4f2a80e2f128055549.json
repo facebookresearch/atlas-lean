@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/uniform-of-fintype-bind-map-fork-tape.md"}], "id": "af_56e71c4f2a80e2f128055549", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.uniformOfFintype_bind_map_forkTape"}}]}

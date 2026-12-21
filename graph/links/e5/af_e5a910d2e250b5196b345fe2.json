@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/zuker-vw.md"}], "id": "af_e5a910d2e250b5196b345fe2", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Zuker.zukerVW"}}]}

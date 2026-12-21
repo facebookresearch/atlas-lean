@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/logistic-branching-processes/slow-generator-comp-frequency.md"}], "id": "af_d3551ee463d6ce79f1e4a837", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogisticBranching.slowGenerator_comp_frequency"}}]}

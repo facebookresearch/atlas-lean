@@ -12,5 +12,5 @@ $$(\nu+\eta)(E)=\nu(E)+\eta(E),\qquad (a\nu)(E)=a\nu(E).$$
 ## Sources
 
 - The mathlib Community, [pointwise scalar action](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Basic.lean#L232-L245), [pointwise addition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Basic.lean#L280-L292), and the [module structure for vector measures](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Basic.lean#L360-L364). The real- and complex-valued cases are the specializations used here.
-- R. F. Bass, *Real Analysis for Graduate Students*, v5.0 (2024), §12.1, Definition 12.1, p. 103, and §13.4, Exercise 13.3, p. 116.
+- R. F. Bass, *Real Analysis for Graduate Students*, v5.0 (2024), §12.1, Definition 12.1, p. 103, and §13.4, Exercise 13.3, p. 116 (not read; unverified).
 - See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

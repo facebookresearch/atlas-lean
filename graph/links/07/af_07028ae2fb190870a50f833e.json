@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/bondareva-shapley-theorem/imputations-nonempty-iff.md"}], "id": "af_07028ae2fb190870a50f833e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Nucleolus.imputations_nonempty_iff"}}]}

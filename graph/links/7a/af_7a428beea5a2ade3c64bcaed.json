@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-04/exists-pick.md"}], "id": "af_7a428beea5a2ade3c64bcaed", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.SSVerify.exists_pick"}}]}

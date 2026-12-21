@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/is-burst-le-of-support.md"}], "id": "af_1962751a09c5e3c9a9510933", "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.isBurstLE_of_support"}}]}
