@@ -60,9 +60,9 @@ example (ε : ℝ) : epsilonSubdifferential (fun _ : ℝ => (⊤ : EReal)) 0 ε 
   simp [epsilonSubdifferential]
 
 -- The monotonicity part of the main theorem: an ε-subgradient is an ε'-subgradient for `ε ≤ ε'`.
-example (f : ℝ → EReal) (hf : Convex ℝ {p : ℝ × ℝ | f p.1 ≤ (p.2 : EReal)}) (x ε ε' : ℝ)
+example (f : ℝ → EReal) (x ε ε' : ℝ)
     (hεε' : ε ≤ ε') (g : ℝ →L[ℝ] ℝ) (hg : g ∈ epsilonSubdifferential f x ε) :
     g ∈ epsilonSubdifferential f x ε' :=
-  (isClosed_convex_monotone_iInter_epsilonSubdifferential f x hf).2.1 hεε' hg
+  (isClosed_convex_monotone_iInter_epsilonSubdifferential f x).2.1 hεε' hg
 
 end MathlibExtTest.Analysis.Convex.EpsilonSubdifferential

@@ -110,9 +110,8 @@ private theorem le_of_forall_pos_coe_sub_le {a : ℝ} {t : EReal}
   | top => exact le_top
 
 /-- **Weak*-closedness, convexity and monotonicity of the ε-subdifferential, and its
-intersection.** Let $E$ be a real normed space, let $f : E \to [-\infty, +\infty]$ be a convex
-function with values in the extended reals, meaning that its epigraph
-$\{(z, t) \in E \times \mathbb R : f(z) \le t\}$ is convex, and let $x \in E$. For a real number
+intersection.** Let $E$ be a real normed space, let $f : E \to [-\infty, +\infty]$ be any
+function with values in the extended reals, and let $x \in E$. For a real number
 $\varepsilon$, let $\partial_\varepsilon f(x)$ be the ε-subdifferential of $f$ at $x$: when $f(x)$
 is finite, the set of continuous real linear functionals $x^*$ on $E$ with
 $f(z) \ge f(x) - \varepsilon + x^*(z - x)$ for all $z \in E$, and the empty set otherwise. Let
@@ -138,8 +137,7 @@ $\varepsilon \ge 0$: the set $\partial_\varepsilon f(x)$ is weak*-closed and con
 $\partial f(x)$ is the intersection of the sets $\partial_\varepsilon f(x)$ over
 $\varepsilon > 0$. Part 2, the proofs, and the statements for every real $\varepsilon$ and without
 convexity are derived here. -/
-theorem isClosed_convex_monotone_iInter_epsilonSubdifferential (f : E → EReal) (x : E)
-    (_hf : Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)}) :
+theorem isClosed_convex_monotone_iInter_epsilonSubdifferential (f : E → EReal) (x : E) :
     (∀ ε : ℝ, IsClosed (StrongDual.toWeakDual '' epsilonSubdifferential f x ε) ∧
       Convex ℝ (epsilonSubdifferential f x ε)) ∧
     Monotone (epsilonSubdifferential f x) ∧
