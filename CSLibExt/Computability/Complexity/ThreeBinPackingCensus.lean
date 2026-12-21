@@ -82,7 +82,8 @@ theorem exactCount (ws : List Nat) (a b c : Nat) : count ws a b c =
 /-- **The eight fractional items have thirty labeled packings into three unit bins.**
 Scale volumes by ninety, preserving feasibility without rounded comparisons. The count
 is thirty at capacity $(90,90,90)$ and zero at $(90,90,0)$, so the minimum is three bins.
-This counts the two half-sized and two fifth-sized items by their indices as in the exercise.
+In item order the sizes are $(15,45,18,10,54,18,45,55)/90$. This counts the two half-sized and two
+fifth-sized items by their indices as in the exercise, with labeled bins.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 6.5, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
