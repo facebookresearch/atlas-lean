@@ -39,13 +39,11 @@ theorem removed {I : Type*} [Fintype I] (p u : I → ℝ) (M e t : ℝ) (ht : 0 
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ D)
       (fun i _ _ => mul_nonneg (nn i) (sub_nonneg.mpr (top i)))
 
-/-- **Sharp incentive bound after conditioning the opponent.** Suppose the payoff gain $g_j$
+/-- **Incentive bound after conditioning the opponent.** Suppose the payoff gain $g_j$
 of switching from a retained own action to one alternative lies in $[-R,R]$ at every pure
 opposing action. Under the original opposing distribution its expected value is at most $t$.
 Condition on a subset of opposing actions, discarding total mass $b<1$. The new expected
-gain is at most $\min(R,(t+bR)/(1-b))$. The statement applies to each retained own action
-and each unilateral alternative, so either player may prune at the same time. No independence
-between payoff comparisons at different alternatives is needed.
+gain is at most $\min(R,(t+bR)/(1-b))$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 4.3.7, p. 84, treats exact support incentives.
