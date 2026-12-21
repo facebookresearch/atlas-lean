@@ -31,7 +31,7 @@ If $X$ is $T_1$, $f:X\to Y$ is continuous and closed and each fiber is finite, t
 accumulation points of $f(A)$ are exactly the images of the accumulation points of $A$.
 This one-step assertion permits arbitrary subsets $A$; no uniform fiber bound is needed.
 
-Source: Derived here. C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287),
+Source: Derived here. C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287), arXiv:1104.0287v1 (2011),
 Lemma 1, p. 2, compares ranks for finite correspondences with a uniform multiplicity bound,
 using continuity or openness. The closed-map image identity here is not that lemma. -/
 theorem derived_image [T1Space X] (f : X → Y) (hc : Continuous f) (hf : IsClosedMap f)
@@ -60,7 +60,7 @@ of $C$ is the $\alpha$th relative derivative of $f(C)$. Neither surjectivity nor
 of $f$ is assumed. The closed starting-set hypothesis concerns relative derivative stages.
 
 Source: Stagewise identity derived here. For the transfinite derivative convention and the
-related rank inequalities see C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287),
+related rank inequalities see C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287), arXiv:1104.0287v1 (2011),
 p. 2 and Lemma 1. The paper's isolated-point convention agrees with the usual one on
 $T_1$ spaces. -/
 theorem stages_image [T1Space X] (f : X → Y) (hc : Continuous f) (hf : IsClosedMap f)

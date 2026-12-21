@@ -62,9 +62,7 @@ limit, a support missing the limit has rank zero. A support containing the limit
 $n-|A|+1$. In particular the singleton consisting of the limit is the only support of rank
 $n$, and the next derivative is empty.
 
-Source: Computed here from the collision formula. Viro et al., *Elementary Topology: Problem
-Textbook*, §6′14, Problem 6.46, p. 34, asks about isolated and limit points of particular
-subsets of the real and rational lines, not about derivatives of their finite subset spaces. -/
+Source: Computed here from the collision formula. -/
 theorem convergent_layers (n : ℕ) [NeZero n] :
     (∀ (K : Hyp) (k : ℕ), K ∈ small(n)ᵈ[(k : Ordinal)] ↔ K ∈ small(n) ∧
       (k = 0 ∨ (∞ : Seq) ∈ K ∧ k ≤ n - (K : Set Seq).ncard + 1)) ∧

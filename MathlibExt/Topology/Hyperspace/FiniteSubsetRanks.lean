@@ -102,7 +102,7 @@ stage exactly when it is the support of some $n$-tuple in the $\alpha$th derivat
 of $X^n$. A presentation means an ordered tuple with precisely that set of distinct entries.
 
 Source: Derived here for the finite subset construction in J. Mostovoy,
-[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1), §1, opening
+[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1), arXiv:2603.01439v1 (2026), §1, opening
 paragraph. The paper introduces the equal-support quotient there, not this derivative identity. -/
 theorem support_stages [CompactSpace X] [T2Space X] [NeZero n] (a : Ordinal)
     (K : NonemptyCompacts X) :
@@ -124,9 +124,9 @@ $\sum_{a\in A} r(a)+(n-|A|)\max_{a\in A}r(a)$. Equivalently, $A$ survives the $k
 finite derivative precisely when $k$ does not exceed this number. No finite-rank hypothesis
 is imposed on points outside $A$.
 
-Source: Collision formula derived here. C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287),
+Source: Collision formula derived here. C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287), arXiv:1104.0287v1 (2011),
 Proposition 3, proof p. 4, gives the product rule. J. Mostovoy, [*Finite subset spaces of
-spheres*](https://arxiv.org/html/2603.01439v1), §1, defines the equal-support quotient. Neither
+spheres*](https://arxiv.org/html/2603.01439v1), arXiv:2603.01439v1 (2026), §1, defines the equal-support quotient. Neither
 passage states this maximum over multiplicities. -/
 theorem collision [T2Space X] [CompactSpace X] (A : Finset X) (ha : A.Nonempty) (hn : A.card ≤ n)
     (r : X → ℕ) (rank : ∀ a ∈ A, ∀ k : ℕ, a ∈ (univ : Set X)ᵈ[(k : Ordinal)] ↔ k ≤ r a)

@@ -68,7 +68,7 @@ A tuple survives $k$ Cantor–Bendixson derivatives if and only if $k$ can be di
 nonnegative integer budgets among its finitely many coordinates so that each entry survives
 its own budget of derivatives. No separation, scatteredness, or compactness hypothesis is needed.
 
-Source: Classical product rule: C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287),
+Source: Classical product rule: C. Milliet, [*A remark on Cantor derivative*](https://arxiv.org/pdf/1104.0287), arXiv:1104.0287v1 (2011),
 Proposition 3 and its proof on pp. 3–4. Its ordinal formula uses the natural sum. This is the
 finite-stage formula, with ordinary sums; outside $T_1$ spaces we use the usual punctured
 neighborhood definition rather than Milliet’s finite-neighborhood convention. -/
