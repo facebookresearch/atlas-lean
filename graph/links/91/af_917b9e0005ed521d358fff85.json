@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/enclosed-area-witness/not-eaw-loop-winds-region.md"}], "id": "af_917b9e0005ed521d358fff85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.not_eaw_LoopWindsRegion"}}]}

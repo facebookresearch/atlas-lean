@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/read-based-single-individual-haplotyping/joint-prob.md"}], "id": "af_27114eb088ac66ab1e3d9a8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.ReadData.jointProb"}}]}

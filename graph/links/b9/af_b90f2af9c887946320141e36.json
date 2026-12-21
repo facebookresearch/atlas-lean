@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/kernel-causal-bayesian-networks/intervene-pa-of-ne.md"}], "id": "af_b90f2af9c887946320141e36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.KernelCBN.intervene_pa_of_ne"}}]}

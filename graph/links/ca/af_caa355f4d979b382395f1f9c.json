@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/contraction-and-left-exterior-multiplication/wedge-left.md"}], "id": "af_caa355f4d979b382395f1f9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exteriorPower.wedgeLeft"}}]}

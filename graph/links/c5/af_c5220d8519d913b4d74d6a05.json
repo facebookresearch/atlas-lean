@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/strassen-algorithm/from-blocks-run-strassen-program.md"}], "id": "af_c5220d8519d913b4d74d6a05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.StraightLineProgram.fromBlocks_run_strassenProgram"}}]}

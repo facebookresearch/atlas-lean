@@ -12,7 +12,7 @@ Consecutive layers with no square activation between them may be collapsed into 
 
 ## Remarks
 
-**The source's version.** On degree, CryptoNets says of the encryption scheme that "this cryptosystem allows to compute polynomial functions of a fixed maximal degree on the encrypted data" (Section 1), and of the network that "Since homomorphic encryption supports only additions and multiplications, only polynomial functions can be computed in a straightforward way" (Section 2); its activation is "the lowest-degree non-linear polynomial function, which is the square function" (Section 2). Of the weighted sums, it says that "the multiplications here are between precomputed weights and the values of the feeding layer" (Section 2).
+**The source's version.** On degree, CryptoNets notes that the encryption scheme can evaluate polynomials of a bounded maximal degree on encrypted data (Section 1). Because homomorphic encryption offers only additions and multiplications, polynomials are the functions the network can compute directly (Section 2). Its activation is the square function, the non-linear polynomial of least degree (Section 2). In the weighted sums, each of those multiplications pairs a precomputed weight with a value from the previous layer (Section 2).
 
 ## Depends on
 

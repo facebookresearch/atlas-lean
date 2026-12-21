@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/limiting-hodge-structures/exponential-cover.md"}], "id": "af_e37c1c57b8b82fd197957d6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LimitingHodgeStructures.exponentialCover"}}]}

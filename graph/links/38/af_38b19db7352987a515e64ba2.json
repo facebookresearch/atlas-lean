@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/numerics/error-sum-six-le-half.md"}], "id": "af_38b19db7352987a515e64ba2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KahnKalai.errorSum_six_le_half"}}]}

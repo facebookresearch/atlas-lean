@@ -2,7 +2,7 @@
 
 Anabelian and birational Galois geometry: Grothendieck's homotopy exact sequence, section map and section conjecture, hyperbolic curves and Tamagawa's and Mochizuki's theorems, Uchida's function-field theorem, Pop's birational theorem, and Bogomolov's pro-$\ell$ abelian-by-central program.
 
-Bridges the [Neukirch–Uchida theorem](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/neukirch-uchida.md) and [injectivity of the Bogomolov–Pop correspondence](../../../FieldTheory/galois-theory/bogomolov-pop-graph-injectivity.md).
+Bridges the [Neukirch–Uchida theorem](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/neukirch-uchida.md) and [injectivity of the Bogomolov–Pop correspondence](../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/bogomolov-pop-graph-injectivity.md).
 
 - [Homotopy exact sequence for the étale fundamental group](homotopy-exact-sequence-for-etale-fundamental-group.md)
 - [Section map from rational points to splittings of $\pi_1^{\mathrm{\acute{e}t}}(X)$](section-map-from-rational-points.md)

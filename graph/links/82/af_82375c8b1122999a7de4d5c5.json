@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble-weight.md"}], "id": "af_82375c8b1122999a7de4d5c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BenArousGuionnetWanted.betaEnsembleWeight"}}]}

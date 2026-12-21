@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/molecular-timing-of-copy-number-gains/allele-state-mem-icc.md"}], "id": "af_5f89d30d8807ea6314fab32c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberGainTiming.alleleState_mem_Icc"}}]}

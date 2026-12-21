@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/generator.md"}], "id": "af_017c2427ed2d993e6ec9bd23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion.StochasticCRN.generator"}}]}

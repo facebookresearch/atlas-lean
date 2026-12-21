@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/dna-origami-scaffold-routing/is-optimal-eulerian-circuit.md"}], "id": "af_d7046c4eea624c7268927cf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.IsOptimalEulerianCircuit"}}]}

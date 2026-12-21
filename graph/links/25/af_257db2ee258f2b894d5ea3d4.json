@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regrets-and-cycling-in-matrix-games/cycle-row-add-four.md"}], "id": "af_257db2ee258f2b894d5ea3d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MatrixGameCycling.cycleRow_add_four"}}]}

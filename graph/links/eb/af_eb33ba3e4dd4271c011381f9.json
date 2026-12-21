@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/partial-recursion-for-matrix-pencil-powers/pencil-diff.md"}], "id": "af_eb33ba3e4dd4271c011381f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.PencilPowerCoefficients.pencilDiff"}}]}

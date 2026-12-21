@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/derandomization/leftover-hash-lemma-as-a-strong-extractor.md"}], "id": "af_11b8a482cc9c70818680c992", "object": [{"location": {"declaration": "Cslib.Crypto.LeftoverHash.leftoverHash_isStrongExtractor"}}]}

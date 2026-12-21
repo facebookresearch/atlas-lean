@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/bernoulli-kernel-periodic.md"}], "id": "af_9fc33e63c9681d4b56124812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.bernoulliKernel_periodic"}}]}

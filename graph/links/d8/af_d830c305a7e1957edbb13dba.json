@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/predecessor-eq-some-iff.md"}], "id": "af_d830c305a7e1957edbb13dba", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.predecessor_eq_some_iff"}}]}

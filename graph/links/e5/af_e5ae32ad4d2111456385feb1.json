@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/unitization-comparison/gns-non-unital-star-alg-hom-to-gns.md"}], "id": "af_e5ae32ad4d2111456385feb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.gnsNonUnitalStarAlgHom_toGNS"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-trigonometry/spherical-angle.md"}], "id": "af_aefd2fc9321e3972ad4a8623", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.sphericalAngle"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/positional-mac-williams/enumerator.md"}], "id": "af_c5c2fc1257b724475bf4d278", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PositionalMacWilliams.enumerator"}}]}

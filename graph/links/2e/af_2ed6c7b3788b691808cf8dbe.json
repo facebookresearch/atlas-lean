@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/geometric-majorants-of-rational-multivariate-pow/is-majorized.md"}], "id": "af_2ed6c7b3788b691808cf8dbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.IsMajorized"}}]}

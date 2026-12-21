@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generators/cpa-game-stream-cipher-eq-prg-real.md"}], "id": "af_647c0f3f70e22e5e4534ceff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRG.cpaGame_streamCipher_eq_prgReal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/gamma-add-nat-eq.md"}], "id": "af_a413a392351d90683734fa91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.Gamma_add_nat_eq"}}]}

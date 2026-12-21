@@ -8,7 +8,7 @@ Under $p$ the mean of $\hat\mu_n(A)$ is $p(A) \ge q_0(A) - d_{TV}(p,q_0)$, which
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

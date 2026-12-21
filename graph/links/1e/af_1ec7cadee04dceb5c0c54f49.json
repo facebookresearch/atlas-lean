@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching-one/matching-one-arrow-iso-inv-naturality.md"}], "id": "af_1ec7cadee04dceb5c0c54f49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingOneArrowIso_inv_naturality"}}]}

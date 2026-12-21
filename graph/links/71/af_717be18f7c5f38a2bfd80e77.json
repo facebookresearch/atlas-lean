@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/is-coarse-correlated-eq-of-tendsto.md"}], "id": "af_717be18f7c5f38a2bfd80e77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.isCoarseCorrelatedEq_of_tendsto"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-rot-symmetry/zrs-rot-config-monotone.md"}], "id": "af_834d701d1d453065f1e5067b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zrs_rotConfig_monotone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/aircraft-performance-drag-polar-power-required-a/has-deriv-at-mul-exp-eq-zero.md"}], "id": "af_a6911a1084f4d17812a11492", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AircraftPerformance.hasDerivAt_mul_exp_eq_zero"}}]}

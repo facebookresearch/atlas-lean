@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78-compression/eventually-one-sub-phrase-count-eps-mul.md"}], "id": "af_8bb9b748a701e49a9773b85e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DistinctParsing.eventually_one_sub_phraseCountEps_mul_logb_pos"}}]}

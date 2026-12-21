@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/lipschitz-bounds-for-the-inverse-square-field/j2-accel-norm-le.md"}], "id": "af_16dfcc460646bf32b3adcb20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrbitalPerturbations.j2Accel_norm_le"}}]}

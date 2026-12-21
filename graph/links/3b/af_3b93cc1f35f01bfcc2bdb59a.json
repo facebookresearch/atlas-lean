@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/poonen-s-universal-existential-definition/reduced-trace-set-subset-range-coe.md"}], "id": "af_3b93cc1f35f01bfcc2bdb59a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.reducedTraceSet_subset_range_coe"}}]}

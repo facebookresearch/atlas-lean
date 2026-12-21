@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/hopf-algebra.md"}], "id": "af_9701a77be3c5bb6e8400a6ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfOrder.hopfAlgebra"}}]}

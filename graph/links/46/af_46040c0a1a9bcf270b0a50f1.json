@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/right/right-inner-right-smul.md"}], "id": "af_46040c0a1a9bcf270b0a50f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.rightInner_right_smul"}}]}

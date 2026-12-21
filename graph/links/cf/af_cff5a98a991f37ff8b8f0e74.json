@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-interval-insertion/multi-gap-inclusion.md"}], "id": "af_cff5a98a991f37ff8b8f0e74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityIntervalInsertion.multiGapInclusion"}}]}

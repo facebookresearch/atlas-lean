@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/igusa-scheme/chart-incl.md"}], "id": "af_a4786cbc34d3ad48cc385a34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.IgusaScheme.chartIncl"}}]}

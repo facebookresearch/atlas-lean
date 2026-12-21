@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/harris-fkg-bk/russo-formula/rus-sum-weight-off-sign.md"}], "id": "af_87ba50d8c46a0f30e8bafa4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.rus_sum_weightOff_sign"}}]}

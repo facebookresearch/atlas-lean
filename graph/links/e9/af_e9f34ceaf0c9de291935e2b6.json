@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/pell-even-coordinate-square-iff.md"}], "id": "af_e9f34ceaf0c9de291935e2b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pell_even_coordinate_square_iff"}}]}

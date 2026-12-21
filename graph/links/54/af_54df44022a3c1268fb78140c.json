@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/step-aux-walk-s-nil.md"}], "id": "af_54df44022a3c1268fb78140c", "object": [{"location": {"declaration": "Cslib.Complexity.Path.Machine.stepAux_walkS_nil"}}]}

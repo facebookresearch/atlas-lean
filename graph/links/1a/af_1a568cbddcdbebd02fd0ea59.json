@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/crystalline-cohomology-and-dieudonne-theory/full-pdcrystalline-tests/cover-mem.md"}], "id": "af_1a568cbddcdbebd02fd0ea59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FullPDCrystallineTests.cover_mem"}}]}

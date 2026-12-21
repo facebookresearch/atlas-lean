@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayes-updating-and-posterior-consistency-for-fin/post-weight-succ.md"}], "id": "af_e5e8f5b2578cbeb013595c57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Bayesian.postWeight_succ"}}]}

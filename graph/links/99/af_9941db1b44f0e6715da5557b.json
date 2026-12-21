@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/dbmf-equilibrium-lt-one.md"}], "id": "af_9941db1b44f0e6715da5557b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ActivityDrivenSIS.dbmf_equilibrium_lt_one"}}]}

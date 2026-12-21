@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/power-series-coordinates-on-a-tower-with-prescri/map-adic-eval.md"}], "id": "af_0a2e277c4e8a21dce1145071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.map_adicEval"}}]}

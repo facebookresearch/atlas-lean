@@ -6,7 +6,7 @@ The page assumes that ontologies are built from countably infinite sets of conce
 
 ## Remarks
 
-The source states: "Notice that in the proofs of Lemma 5 and Theorem 6, the second condition of the definition of witnessed models was never used. Moreover, the witnessed interpretation $\mathcal{I}_{\mathcal{P}}$ is also weakly witnessed. We thus have the following corollary." and "Corollary 8. Weakly witnessed consistency and quasi-witnessed consistency of $*$-$\mathcal{ALE}$ ontologies are undecidable if conjunction is interpreted using a t-norm that $q$-starts with $\Pi$ for a rational number $q \in (0, 1]$." (p. 12).
+On p. 12 the source observes that the proofs of Lemma 5 and Theorem 6 never use the second clause of the definition of a witnessed model, and that the witnessed interpretation $\mathcal{I}_{\mathcal{P}}$ is weakly witnessed as well. From this it draws Corollary 8: when conjunction is read by a t-norm that $q$-starts with $\Pi$, for some rational $q \in (0, 1]$, both weakly witnessed and quasi-witnessed consistency of $*$-$\mathcal{ALE}$ ontologies are undecidable.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ The source states: "Notice that in the proofs of Lemma 5 and Theorem 6, the seco
 - [A Post correspondence instance is solvable if and only if its extended ontology has no witnessed model](pcp-solution-iff-witnessed-inconsistent.md)
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 - [An injective word homomorphism preserves and reflects PCP solvability](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-map-iff.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources

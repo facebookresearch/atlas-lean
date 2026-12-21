@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/multiple-ergodic-averages-and-recurrence/is-hardy-field-set.md"}], "id": "af_0c89109dd21b5998c1fc57b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FrantzikinakisProblem25Wanted.IsHardyFieldSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/total-before.md"}], "id": "af_2ace2c67573f3f951e9c0c43", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.TotalBefore"}}]}
