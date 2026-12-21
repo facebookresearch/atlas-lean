@@ -139,7 +139,6 @@ private theorem yz_of_cos (LL MM NN hh kk jj y z R x : ℝ)
 
 private theorem final_of_data (LL MM NN R r x y z hh : ℝ)
     (hLLpos : 0 < LL) (hMMpos : 0 < MM) (hNNpos : 0 < NN)
-    (_hh_pos : 0 < hh)
     (hL2 : LL ^ 2 = 4 * (R ^ 2 - x ^ 2))
     (hInrad : r * (LL + MM + NN) = LL * hh)
     (hYZ : LL * (y + z) = (R - x) * (MM + NN))
@@ -550,7 +549,7 @@ theorem carnot_inradius_circumradius_general
   have hYZ : LL * (y + z) = (R - x) * (MM + NN) :=
     yz_of_cos LL MM NN hh kk jj y z R x hYK hZJ hArea1 hArea2 hMN hMMNN
       (ne_of_gt hh_pos)
-  exact final_of_data LL MM NN R r x y z hh hLLpos hMMpos hNNpos hh_pos
+  exact final_of_data LL MM NN R r x y z hh hLLpos hMMpos hNNpos
     hL2 hInrad hYZ hMMNN hMN
 
 set_option linter.unusedVariables false in
