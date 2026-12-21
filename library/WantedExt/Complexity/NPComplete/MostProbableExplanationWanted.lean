@@ -23,6 +23,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MostProbableExplanationDefs
 public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Complexity.NPComplete.MostProbableExplanationSatDecPolyManyOneRedMostProbableExplanation
 
 @[expose] public section
 
@@ -68,13 +69,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted mostProbableExplanation_mem_NP :
     mostProbableExplanationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MOST PROBABLE EXPLANATION (D-MPE) in Bayesian networks.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Shimony (1994); Park and Darwiche (2004). -/
-public theorem_wanted satDec_polyManyOneRed_mostProbableExplanation :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec mostProbableExplanationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MostProbableExplanation
