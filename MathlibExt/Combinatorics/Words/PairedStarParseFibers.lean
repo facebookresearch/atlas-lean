@@ -105,10 +105,11 @@ private theorem spec (rs : List Nat) : (∀ t, widths (parts rs t)=rs) ∧
         · rintro ⟨j,v⟩ e; obtain ⟨head,tail⟩ := List.cons.inj e
           exact Prod.ext (Fin.ext (congrArg Prod.fst head)) (uniq v tail)
 
-/-- **The number of parses is the product of one plus each terminated run length.**
-For a word in run notation, reconstruction bijects its parse layouts with its original
-token parses. Each terminated run contributes independently; trailing $10$ pairs contribute
-no factor. In particular a string containing only standalone pairs has a unique parse.
+/-- **The layouts of a run list number the product of one plus each entry.**
+The layouts of `rs` number the product of one plus each entry of `rs`, and reconstruction maps
+them injectively onto exactly the token lists whose normalized run widths are `rs` and whose
+trailing count is `n`. Each entry contributes independently; the trailing count contributes no
+factor.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
