@@ -86,7 +86,7 @@ theorem certificate {I : Type*} [Finite I] [Nonempty I] (a b : I → ℝ) (e : �
 /-- **Mixed deviations give the same parameter test.** At a fixed interpolation weight,
 all lotteries over a finite set of pure deviations have expected gain at most $e$ exactly
 when every pure deviation has gain at most $e$. There is no sign assumption on the endpoint
-gains. This test applies separately to each player with the others' strategies fixed.
+gains.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.2.1, p. 77, tests mixed strategies.
