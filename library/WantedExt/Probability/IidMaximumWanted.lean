@@ -10,17 +10,19 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
+public import MathlibExt.Probability.IidMaximumUniformEndpointLimit
 
 /-!
 # Maxima of independent, identically distributed samples
 
 Target statements about the maximum `M_n` of `n` independent real random variables with a
-common distribution function `F`: its exact law `F ^ n`, the moving-cutoff criterion
-`P(M_n ≤ t_n) → e^{-τ} ↔ n (1 - F t_n) → τ`, and the endpoint limit `e^x` of `n (M_n - 1)`
-for uniform observations on `[0, 1]`.
+common distribution function `F`: its exact law `F ^ n` and the moving-cutoff criterion
+`P(M_n ≤ t_n) → e^{-τ} ↔ n (1 - F t_n) → τ`.
+
+Proved and moved to `MathlibExt.Probability.IidMaximumUniformEndpointLimit`:
+`uniform_maximum_endpoint_limit` for uniform observations on `[0, 1]`.
 
 ## References
 
@@ -73,20 +75,5 @@ theorem_wanted iid_maximum_tendsto_exp_neg_iff {Ω : Type u} {mΩ : MeasurableSp
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (t : ℕ → ℝ) (τ : ℝ) (hτ : 0 ≤ τ) :
     Tendsto (fun n : ℕ => P.real {ω | ⨆ i : Fin n, X i ω ≤ t n}) atTop (𝓝 (Real.exp (-τ))) ↔
       Tendsto (fun n : ℕ => (n : ℝ) * (1 - P.real {ω | X 0 ω ≤ t n})) atTop (𝓝 τ)
-
-/-- **Endpoint scaling of a uniform maximum.** Let `X 0, X 1, …` be mutually independent, each
-uniformly distributed on `[0, 1]`, and let `M_n` be the maximum of the first `n` of them. For
-every fixed `x ≤ 0`, `P(n (M_n - 1) ≤ x) → e^x` as `n → ∞`. (The term `n = 0` does not affect
-the limit.)
-
-Source: R. A. Davis, *Extreme Value Theory in Time Series Analysis*, Strasbourg slides, June
-2008, slide 7, example 1 (uniform law, `a_n = 1/n`, `b_n = 1`),
-https://irma.math.unistra.fr/~guillou/meeting/Davis1.pdf. -/
-theorem_wanted uniform_maximum_endpoint_limit {Ω : Type u} {mΩ : MeasurableSpace Ω}
-    (P : Measure Ω) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ)
-    (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
-    (hunif : ∀ i, pdf.IsUniform (X i) (Set.Icc (0 : ℝ) 1) P) (x : ℝ) (hx : x ≤ 0) :
-    Tendsto (fun n : ℕ => P.real {ω | (n : ℝ) * ((⨆ i : Fin n, X i ω) - 1) ≤ x}) atTop
-      (𝓝 (Real.exp x))
 
 end MathlibExt.Probability.IidMaximumWanted
