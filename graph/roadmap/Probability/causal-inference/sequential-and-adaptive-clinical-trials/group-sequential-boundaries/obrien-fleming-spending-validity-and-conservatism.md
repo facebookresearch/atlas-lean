@@ -12,19 +12,6 @@ $$\alpha_{\mathrm{OF}}^*(t) \le \sqrt{\frac{2}{\pi}}\,\frac{\sqrt{t}}{z_{\alpha/
 
 **3. (Early-look conservatism.)** There exists $t_0 \in (0, 1)$ (depending on $\alpha$) such that for all $t \in (0, t_0)$, $\alpha_{\mathrm{OF}}^*(t) < \alpha t < \alpha_{\mathrm{P}}^*(t)$.
 
-**Proof sketch.** As $t$ increases on $(0, 1]$, $z_{\alpha/2}/\sqrt{t}$ strictly decreases to $z_{\alpha/2}$, so $2(1 - \Phi(z_{\alpha/2}/\sqrt{t}))$ is continuous and strictly increasing to $2(1 - \Phi(z_{\alpha/2})) = \alpha$. Applying the Gaussian tail bound $1 - \Phi(u) \le \phi(u)/u$ for $u > 0$ at $u = z_{\alpha/2}/\sqrt{t}$ yields the upper bound displayed in (2), which vanishes faster than any power $t^m$ as $t \to 0^+$, proving continuity at $0$ and (2). Strict concavity of $\alpha_{\mathrm{P}}^*$ on $[0, 1]$ with endpoints $0$ and $\alpha$ gives $\alpha t < \alpha_{\mathrm{P}}^*(t)$ for all $t \in (0, 1)$, while (2) with $m = 1$ yields $\alpha_{\mathrm{OF}}^*(t) < \alpha t$ on $(0, t_0)$, proving (3).
-
-## Depends on
-
-- [O'Brien–Fleming alpha-spending function](obrien-fleming-alpha-spending-function.md)
-- [Alpha-spending function](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/group-sequential-designs-and-alpha-spending/is-alpha-spending-function.md)
-- [Pocock-type spending function](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/group-sequential-designs-and-alpha-spending/pocock-spending.md)
-
-## Proof depends on
-
-- [O'Brien–Fleming alpha-spending function](obrien-fleming-alpha-spending-function.md)
-- [Pocock-type spending function](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/group-sequential-designs-and-alpha-spending/pocock-spending.md)
-
 ## Sources
 
 - K. K. G. Lan and D. L. DeMets, "Discrete sequential boundaries for clinical trials", *Biometrika* 70(3) (1983), 659–663, Section 3, <https://doi.org/10.1093/biomet/70.3.659>.
