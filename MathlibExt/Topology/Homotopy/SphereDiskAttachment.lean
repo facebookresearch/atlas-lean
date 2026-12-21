@@ -594,9 +594,9 @@ entire boundary, in the sphere summand labeled by $i$. The disk-quotient homeomo
 the boundary class to $p$.
 
 Source: Derived for the construction posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 19, printed p. 19. The disk modulo its boundary description follows
-Example 0.3, printed p. 6. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, Chapter 0,
+Exercise 19, printed p. 19 (not read; unverified). The disk modulo its boundary description follows
+Example 0.3, printed p. 6 (not read; unverified). -/
 lemma constant_disk (p : S) (i : Fin n) (d : D) :
     constantAttachment n p (disk (fun _ : Fin n ↦ ContinuousMap.const Circle p) i d) =
       leaf p i
@@ -644,9 +644,9 @@ Take the wedge of $n+1$ metric two-spheres at a common marked point $p$. Given a
 map from each sphere to a space $Z$, there exists a unique continuous map from the wedge with
 these restrictions if and only if all of them agree with the first map at $p$.
 
-Source: Derived here for the wedge appearing in the construction posed as an exercise in A.
-Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s
-online edition, Chapter 0, Exercise 19, printed p. 19. -/
+Source: Derived here for the wedge appearing in the construction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
+Chapter 0, Exercise 19, printed p. 19 (not read; unverified). -/
 lemma wedge_family {Z : Type} [TopologicalSpace Z] (p : S) (a : Fin (n + 1) → C(S, Z)) :
     (∃! g : C(wedge n p, Z), ∀ j y, g (summand n p j y) = a j y) ↔ ∀ j, a j p = a 0 p := by
   constructor
@@ -671,9 +671,10 @@ with the first wedge summand, and the two inverse homotopies fix these copies po
 throughout. This includes $n=0$ and does not require embedded or disjoint attaching circles.
 
 Source: The assertion for attachments along circles is posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 19, printed p. 19. The relative comparison follows Proposition
-0.18, printed p. 16; the arbitrary-map and marked formulations are derived here. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
+Chapter 0, Exercise 19, printed p. 19 (not read; unverified). The relative comparison follows
+Proposition 0.18, printed p. 16 (not read; unverified); the arbitrary-map and marked formulations
+are derived here. -/
 lemma relative_wedge (f : Fin n → C(Circle, S)) (p : S) :
     ∃ e : space f ≃ₕ wedge n p,
       (∀ y, e (original f y) = first n p y) ∧
@@ -754,8 +755,8 @@ a point of disk $j$ if and only if $i=j$ and the two disk coordinates agree. No 
 intersections of the boundary images is needed.
 
 Source: Derived here for the attachment posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Chapter 0, Exercise 19, printed p. 19. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, Chapter 0,
+Exercise 19, printed p. 19 (not read; unverified). -/
 lemma interior_disks (f : Fin n → C(Circle, S)) (i : Fin n) (d : D) (hd : ‖d.val‖ < 1) :
     disk f i d ∉ range (original f) ∧
       ∀ (j : Fin n) (e : D), disk f i d = disk f j e ↔ i = j ∧ d = e := by
