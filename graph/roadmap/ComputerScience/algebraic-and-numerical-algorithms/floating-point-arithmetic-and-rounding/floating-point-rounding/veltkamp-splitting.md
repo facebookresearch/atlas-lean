@@ -15,7 +15,7 @@ $$a = a_{\mathrm{hi}} + a_{\mathrm{lo}}, \qquad |a_{\mathrm{lo}}| \le |a_{\mathr
 
 and $a_{\mathrm{hi}}$ and $a_{\mathrm{lo}}$ are representable with at most $p-s$ and $s-1$ significand bits, respectively. The two parts are [nonoverlapping](nonoverlapping.md): for some integers $r,t$, one part equals $r2^t$ and the other has absolute value strictly less than $2^t$. Zero overlaps no number, and the split of zero is $(0,0)$.
 
-For comparison, two floating-point numbers $x,y$ are [nonadjacent](floating-point-expansions/nonoverlapping-expansion.md) if each of the pairs $(x,y)$, $(2x,y)$ and $(x,2y)$ is nonoverlapping.
+For comparison, two floating-point numbers $x,y$ are [nonadjacent](floating-point-expansions/nonadjacent-expansion.md) if each of the pairs $(x,y)$, $(2x,y)$ and $(x,2y)$ is nonoverlapping.
 
 ## Informally uses
 
