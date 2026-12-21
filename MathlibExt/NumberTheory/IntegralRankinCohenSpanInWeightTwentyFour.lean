@@ -29,16 +29,18 @@ public noncomputable def E (k : ℕ) (scale : ℤ) : S := PowerSeries.mk (fun n 
 $E_6$ = `E 6 (-504)`. -/
 public noncomputable def form (a b : ℕ) := (E 4 240)^a*(E 6 (-504))^b
 /-- **Weight of a monomial.** `wt a b` is $4a+6b$, the weight of $E_4^aE_6^b$. -/
-public def wt (a b : ℕ) := 4*a+6*b
+@[expose] public def wt (a b : ℕ) := 4*a+6*b
 /-- **Bracket data.** A quintuple $(a,b,c,d,r)$ standing for the order-$r$ bracket of
 $E_4^aE_6^b$ with $E_4^cE_6^d$. -/
 public abbrev P := ℕ×ℕ×ℕ×ℕ×ℕ
 /-- **Admissible quintuples.** $(a,b,c,d,r)$ is admissible when both weights
 $k=4a+6b$ and $l=4c+6d$ and the order $r$ are positive, $k+l+2r=24$, and
 $(k,a,b)\le(l,c,d)$ lexicographically. -/
-public def allowed (t : P) : Prop := let (a,b,c,d,r):=t;let k:=wt a b;let l:=wt c d
+@[expose] public def allowed (t : P) : Prop := let (a,b,c,d,r):=t;let k:=wt a b;let l:=wt c d
   0<k ∧ 0<l ∧ 0<r ∧ k+l+2*r=24 ∧ (k<l ∨ (k=l ∧ (a<c ∨ a=c ∧ b≤d)))
-private instance allowDec (t : P) : Decidable (allowed t) := by unfold allowed; infer_instance
+/-- **Admissibility is decidable.** -/
+public instance allowDec (t : P) : Decidable (allowed t) := by
+  unfold allowed; infer_instance
 /-- **Index set of the admissible quintuples.** -/
 public abbrev I := Fin 27
 /-- **The admissible quintuples, listed.** An explicit list of 27 quintuples. -/
