@@ -64,11 +64,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS belongs to NP for `K = 4`.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted maximumLengthBoundedEdgeDisjointPathsFour_mem_NP :
-    fixedBoundDec 4 ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS for `K = 4`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
