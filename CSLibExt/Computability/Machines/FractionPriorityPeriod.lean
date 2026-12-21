@@ -49,8 +49,12 @@ it does not decide whether later iterations halt.
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.4, p. 5,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source defines
-first-applicable execution. Periodic choice and the affine update are proved here and apply
-also to non-reduced input fractions. -/
+first-applicable execution and attributes the language to Conway. J. H. Conway, *FRACTRAN: A
+Simple Universal Programming Language for Arithmetic* (1987), §11, pp. 25–26 (not read;
+unverified), notes that the selected fraction depends only on the input modulo a fixed number and
+that the step therefore has an affine (Collatz) form; these are the periodic choice and the affine
+update. Here the period is the product of the denominators. Integrality of $fN$ depends only on
+the rational value $f$, so the statement also covers non-reduced input fractions. -/
 theorem dispatch (p : List (Nat × Nat)) (r q : Nat) :
     pick p (r+period p*q)=pick p r ∧
     (pick p (r+period p*q)).map (fun ab => (r+period p*q)*(ab.1+1)/(ab.2+1)) =
