@@ -5611,8 +5611,8 @@ oriented dessins; it does not decide whether two dessins are Galois conjugate.
 
 Source: Leila Schneps,
 [Grothendieck-Teichmüller Theory, Moduli Spaces and Multizeta Values](https://swc-math.github.io/aws/2005/05SchnepsNotes.pdf#page=8),
-§I.4, pp. 7–9. The rotations and valencies are from the lecture. The minimal lengths
-and their multiplicities are derived here. -/
+lecture notes for the Arizona Winter School, March 12–16, 2005, §I.4, pp. 7–9. The rotations and
+valencies are from the lecture. The minimal lengths and their multiplicities are derived here. -/
 public theorem separating_monodromy_words_for_twenty_edge_five_branch_dessins :
     ∃ v : Fin 24 → Fin 5 → Fin 5,
       Function.Injective v ∧
