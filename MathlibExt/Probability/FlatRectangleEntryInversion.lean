@@ -77,7 +77,7 @@ noncomputable def rectangle (f : I → J → ℝ) (S : Finset I) (T : Finset J) 
 /-- **Sharp entry bound from all flat rectangle means.** Let the row and column
 support sizes be positive and strictly smaller than their ambient alphabet sizes. If
 every such rectangle mean has absolute value at most $e$, each entry has magnitude at
-most $(2k-1)(2l-1)e$. On the same alphabets a real rank-one score table achieves this
+most $(2k-1)(2l-1)e$. On the same alphabets a real score table achieves this
 factor at any chosen entry while all fixed-size rectangle means have magnitude one.
 This inverse statement is for real scores, not a construction of a Boolean extractor.
 
