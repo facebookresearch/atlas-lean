@@ -487,7 +487,7 @@ private theorem slice_two_slice_one : slice 2 (slice 1 pedMod3) = 0 := by
   linear_combination 2 * hV + ((u 1 ^ 2 * u 4 ^ 4 / u 2 ^ 3 : Rˣ) : R) *
     ((u 2 ^ 2 * u 6 ^ 3 / (u 1 ^ 3 * u 4 ^ 3) : Rˣ) : R) * six_eq_zero
 
-private theorem three_dvd_ped (n : ℕ) : 3 ∣ distinctEvenPartsCount (9 * n + 7) := by
+public theorem three_dvd_ped (n : ℕ) : 3 ∣ distinctEvenPartsCount (9 * n + 7) := by
   have h := congrArg (coeff n) slice_two_slice_one
   rw [map_zero, coeff_slice, coeff_slice,
     show 3 * (3 * n + 2) + 1 = 9 * n + 7 by ring, pedMod3, coeff_map, coeff_pedSeries] at h
@@ -601,7 +601,7 @@ private theorem three_dvd_of_sq_add (s t : ℕ) (h : 3 ∣ s ^ 2 + 16 * t ^ 2) :
   obtain ⟨h1, h2⟩ := key _ _ hz
   exact ⟨(ZMod.natCast_eq_zero_iff _ _).mp h1, (ZMod.natCast_eq_zero_iff _ _).mp h2⟩
 
-private theorem five_dvd_of_sq_add (s t : ℕ) (h : 5 ∣ s ^ 2 + 32 * t ^ 2) : 5 ∣ s ∧ 5 ∣ t := by
+public theorem five_dvd_of_sq_add (s t : ℕ) (h : 5 ∣ s ^ 2 + 32 * t ^ 2) : 5 ∣ s ∧ 5 ∣ t := by
   have key : ∀ a b : ZMod 5, a ^ 2 + 32 * b ^ 2 = 0 → a = 0 ∧ b = 0 := by decide
   have hz := (ZMod.natCast_eq_zero_iff _ 5).mpr h
   push_cast at hz
@@ -624,12 +624,12 @@ private theorem no_rep32 (N s t : ℕ) (h5 : (8 * N + 1) % 5 = 0) (h25 : (8 * N 
 
 -- The term at `p = (i, j)` of the coefficient of `q^(i + j)` in `ψ(q) A(q^2)` over `ZMod 2`. As
 -- `A(q)^2 = A(q^2)` there, these terms add up to the coefficient of `ψ(q) A(q)^2` modulo `2`.
-private noncomputable def pairTerm (p : ℕ × ℕ) : ZMod 2 :=
+public noncomputable def pairTerm (p : ℕ × ℕ) : ZMod 2 :=
   coeff p.1 (map (Int.castRingHom (ZMod 2)) triSeries) *
     coeff p.2 (expand 2 (by decide) (map (Int.castRingHom (ZMod 2)) thetaTail))
 
 -- A nonzero term comes from `8 i + 1 = (2 k + 1)^2` and `j = 4 m^2` with `m > 0`.
-private theorem pairTerm_ne (p : ℕ × ℕ) (h : pairTerm p ≠ 0) :
+public theorem pairTerm_ne (p : ℕ × ℕ) (h : pairTerm p ≠ 0) :
     ∃ k m : ℕ, 0 < m ∧ 8 * p.1 + 1 = (2 * k + 1) ^ 2 ∧ p.2 = 4 * m ^ 2 := by
   unfold pairTerm at h
   have hl := left_ne_zero_of_mul h
@@ -648,7 +648,7 @@ private theorem pairTerm_ne (p : ℕ × ℕ) (h : pairTerm p ≠ 0) :
   · exact (hr rfl).elim
 
 -- Conversely, each such pair of squares gives the term `1`.
-private theorem pairTerm_one (p : ℕ × ℕ) (k m : ℕ) (hm : 0 < m)
+public theorem pairTerm_one (p : ℕ × ℕ) (k m : ℕ) (hm : 0 < m)
     (hi : 8 * p.1 + 1 = (2 * k + 1) ^ 2) (hj : p.2 = 4 * m ^ 2) : pairTerm p = 1 := by
   have ht : k * (k + 1) = 2 * p.1 := by nlinarith
   have hk : p.1 ∈ (Finset.range (p.1 + 1)).image (fun a => a * (a + 1) / 2) := by
@@ -665,7 +665,7 @@ private theorem pairTerm_one (p : ℕ × ℕ) (k m : ℕ) (hm : 0 < m)
 
 -- When `8 N + 1 ≡ 3 (mod 9)`, the count at `N` is `4 z` for an integer `z` whose parity is the
 -- sum of the terms over the pairs with `i + j = N`.
-private theorem ped_four (N : ℕ) (h9 : (8 * N + 1) % 9 = 3) :
+public theorem ped_four (N : ℕ) (h9 : (8 * N + 1) % 9 = 3) :
     ∃ z : ℤ, (distinctEvenPartsCount N : ℤ) = 4 * z ∧
       (z : ZMod 2) = ∑ p ∈ Finset.antidiagonal N, pairTerm p := by
   have hid := congrArg (coeff N) ped_expansion
