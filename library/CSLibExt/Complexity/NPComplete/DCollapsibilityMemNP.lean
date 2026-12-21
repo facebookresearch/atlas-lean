@@ -702,9 +702,9 @@ private theorem verify_spec (d : ℕ) {x w : Bits} {i : State} {r : Table} {p : 
   simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
     well_spec ht hx, traceOK_spec d hx hp]
 
-/-- **d-COLLAPSIBILITY belongs to NP for every fixed `d ≥ 4`.** A yes-instance has a polynomially
+/-- **d-COLLAPSIBILITY belongs to NP for every fixed `d : ℕ`.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
-public theorem dCollapsibility_mem_NP (d : ℕ) (_hd : 4 ≤ d) :
+public theorem dCollapsibility_mem_NP (d : ℕ) :
     dCollapsibilityDec d ∈ Cslib.Complexity.NP := by
   classical
   refine ⟨Polynomial.C 24 * (Polynomial.C 3 * Polynomial.X + 1) ^ 2, verify d, polyVerify d,
