@@ -146,7 +146,8 @@ private lemma power_index {K : Type*} [Field K] [NumberField K] (a : 𝓞 K)
   exact ⟨D, by rcases roots with e|e <;> simpa [e] using idx⟩
 
 /-- **The sum of square roots of three and five generates a power order of index 32.**
-The trace Gram determinant and the squared product of conjugate differences both give 3686400.
+The trace Gram determinant gives 3686400, and the square of the product of the pairwise
+differences of $u+v$, $u-v$, $-u+v$, $-u-v$ is also 3686400.
 The field discriminant is 3600, not the discriminant of this power basis.
 
 Source: posed as an exercise in Brian Conrad, Stanford Math 248A, Homework 2, Exercise 4, p. 2,
