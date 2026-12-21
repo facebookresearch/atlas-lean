@@ -28,10 +28,7 @@ traffic in a common unit. The reading is the resulting intensity at a named
 destination, not a conditional probability given a change. The polynomial
 formula is also defined for formal rational rates outside the unit interval.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite random
-computations. The origin-erased stationary exit survey is local. Defined here. -/
+Source: the origin-erased stationary exit survey is defined here. -/
 def intensity {I : Type*} {n : ℕ} (rate : Fin n → ℚ) (D : Fin n → I → ℕ) (j : I) (k : ℕ) :=
   ∑ q, (D q j : ℚ) * rate q ^ k
 
@@ -43,10 +40,8 @@ destination has the same number of tickets. Zero rows are allowed, so the
 common roster may contain unused rates from either fit. The intensity unit
 must be the same for the two inventories.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite random
-transitions. Identification of the pooled destination inventory is local. Proved here. -/
+Source: the model is defined here. Identification of the pooled destination inventory is proved
+here. -/
 theorem inventories {I : Type*} {n : ℕ} (rate : Fin n → ℚ) (distinct : Function.Injective rate)
     (D F : Fin n → I → ℕ) :
     (∀ j (k : Fin n), intensity rate D j k = intensity rate F j k) ↔ D = F := by
@@ -102,10 +97,7 @@ may not equal the slot's state. A complete matching gives integer directed
 traffic with balanced inflow and outflow at every state, including ties of
 holding rates and states with no traffic.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite transitions.
-This stationary integer-traffic realization is local. Defined here. -/
+Source: this stationary integer-traffic realization is defined here. -/
 def realizes {E I Q : Type*} (dst : E → I) (tag : E → Q) (c : I → Q) :=
   ∀ q, ∃ f : {e // c (dst e)=q} ≃ {e // tag e=q}, ∀ a, dst (f a).val ≠ dst a.val
 
@@ -118,10 +110,8 @@ be at least as many arrivals *away* from that site as there are departure
 slots there. These conditions are sufficient for a simultaneous integer
 realization with no self-exits; they do not assert uniqueness of its edges.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite-state random
-updates. The exact assignment obstruction and traffic realization are local. Proved here. -/
+Source: the model is defined here. The exact assignment obstruction and traffic realization are
+proved here. -/
 theorem assignments {E I Q : Type*} [Fintype E] [DecidableEq I] [DecidableEq Q]
     (dst : E → I) (tag : E → Q) (c : I → Q) : realizes dst tag c ↔ ∀ q,
     Fintype.card {e // c (dst e)=q} = Fintype.card {e // tag e=q} ∧ ∀ j,
@@ -138,10 +128,7 @@ precisely when its entries are the ticket counts and every class satisfies
 both the balance and the single-site inequalities. No origin labels or
 individual transition edges are included in the observations.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite random
-computations. The joint first-exit fit criterion is local. Proved here. -/
+Source: the model is defined here. The joint first-exit fit criterion is proved here. -/
 theorem fits {E I : Type*} [Fintype E] [DecidableEq I] {n : ℕ} (rate : Fin n → ℚ)
     (distinct : Function.Injective rate) (dst : E → I) (tag : E → Fin n) (c : I → Fin n)
     (F : Fin n → I → ℕ) :
@@ -163,11 +150,8 @@ stationary. Beginning with these unnormalized masses, the first change after
 exactly $k$ silent ticks gives the recorded destination intensity at every
 delay. On a nonempty pool division by total mass gives a stationary law.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite random
-computations. The realizing stationary process and its all-delay readings are local. Proved
-here. -/
+Source: the model is defined here. The realizing stationary process and its all-delay readings are
+proved here. -/
 theorem process {E I : Type*} [Fintype E] [DecidableEq I] {n : ℕ} (rate : Fin n → ℚ)
     (prob : ∀ q, 0 ≤ rate q ∧ rate q < 1) (dst : E → I) (tag : E → Fin n) (c : I → Fin n)
     (fit : realizes dst tag c) :
