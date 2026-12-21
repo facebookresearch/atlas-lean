@@ -11,3 +11,4 @@ Vitali and Besicovitch covering theorems, Vitali families, differentiation of on
 - [Vitali families](vitali-families/README.md)
 - [The Besicovitch covering property](the-besicovitch-covering-property/README.md)
 - [Scale invariance of the limsup of closed thickenings](scale-invariance-of-the-limsup-of-closed-thicken/README.md)
+- [Radius stages and disjoint layers in a ball covering](radius-stages-and-disjoint-ball-layers/README.md)
