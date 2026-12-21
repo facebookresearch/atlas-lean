@@ -13,10 +13,8 @@ public import MathlibExt.Combinatorics.Enumerative.ColoredCompositionsDyckPolygo
 public import MathlibExt.Combinatorics.Enumerative.PartialBellPolynomial
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.Field.Rat
-import Mathlib.Combinatorics.Enumerative.Bell
 import Mathlib.Data.Nat.Cast.Field
 import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp
 
@@ -189,29 +187,6 @@ private theorem coeff_series_pow (γ : ℕ → ℕ) (n k : ℕ) :
       simp only [ih]
       simp [series]
 
-/-- The multiplicity vectors `m` (with `m i` parts of size `i + 1`) of `k` parts summing to `n`,
-as they index the partial Bell polynomial `B_{n,k}`. -/
-private theorem piAntidiag_filter_eq (n k : ℕ) :
-    (univ.piAntidiag k).filter (fun m : Fin (n + 1) → ℕ => n = ∑ i, m i * (i.val + 1)) =
-      (Fintype.piFinset fun _ : Fin (n + 1) => range (n + 1)).filter
-        (fun m => (∑ i, (i.val + 1) * m i = n) ∧ ∑ i, m i = k) := by
-  ext m
-  simp only [mem_filter, mem_piAntidiag, Fintype.mem_piFinset, mem_range, mem_univ,
-    implies_true, and_true]
-  have hcomm : ∑ i, m i * (i.val + 1) = ∑ i, (i.val + 1) * m i :=
-    sum_congr rfl fun i _ => Nat.mul_comm _ _
-  rw [hcomm]
-  constructor
-  · rintro ⟨hk, hn⟩
-    refine ⟨fun i => ?_, hn.symm, hk⟩
-    have hle : (i.val + 1) * m i ≤ ∑ j, (j.val + 1) * m j :=
-      single_le_sum (f := fun j : Fin (n + 1) => (j.val + 1) * m j)
-        (fun _ _ => Nat.zero_le _) (mem_univ i)
-    have : m i ≤ (i.val + 1) * m i := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-    omega
-  · rintro ⟨_, hn, hk⟩
-    exact ⟨hk, hn.symm⟩
-
 /-- The multinomial expansion of the coefficient of $X^n$ in $C^k$. -/
 private theorem coeff_series_pow_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
     coeff n (series γ ^ k) =
@@ -253,19 +228,7 @@ private theorem coeff_series_pow_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
     rw [hp, ← nsmul_eq_mul, map_nsmul, coeff_monomial, nsmul_eq_mul]
   rw [hA, hB]
   simp_rw [mul_ite, mul_zero]
-  rw [← sum_filter, piAntidiag_filter_eq]
-
-/-- The multinomial coefficient in each term of `partialBellPolynomial` is an exact quotient. -/
-private theorem prod_factorial_dvd {n : ℕ} (m : Fin (n + 1) → ℕ)
-    (hm : ∑ i, (i.val + 1) * m i = n) :
-    ∏ i, (m i).factorial * (i.val + 1).factorial ^ m i ∣ n.factorial := by
-  calc ∏ i, (m i).factorial * (i.val + 1).factorial ^ m i
-      ∣ ∏ i, ((i.val + 1) * m i).factorial := prod_dvd_prod_of_dvd _ _ fun i _ =>
-        Dvd.intro_left (Nat.uniformBell (m i) (i.val + 1)) (by
-          rw [mul_comm (i.val + 1), ← Nat.uniformBell_mul_eq (m i) (Nat.succ_ne_zero i.val)]
-          ring)
-    _ ∣ (∑ i, (i.val + 1) * m i).factorial := Nat.prod_factorial_dvd_factorial_sum _ _
-    _ = n.factorial := by rw [hm]
+  rw [← sum_filter, ← partialBellPolynomial_indexSet_eq_filter_piAntidiag]
 
 /-- The normalized partial Bell polynomial `k! / n! * B_{n,k}(1! γ₁, 2! γ₂, ...)` as a sum of
 multinomial coefficients. -/
@@ -278,7 +241,7 @@ private theorem partialBell_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
   rw [partialBellPolynomial, mul_sum]
   refine sum_congr rfl fun m hm => ?_
   obtain ⟨hn, hk⟩ := (mem_filter.mp hm).2
-  have hdvd := prod_factorial_dvd m hn
+  have hdvd := prod_factorial_mul_factorial_pow_dvd_factorial m hn
   have hD : ((∏ i, (m i).factorial * (i.val + 1).factorial ^ m i : ℕ) : ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos hdvd n.factorial_pos).ne'
   have hspec : (∏ i, ((m i).factorial : ℚ)) * Nat.multinomial univ m = k.factorial := by

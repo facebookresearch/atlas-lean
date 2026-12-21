@@ -186,9 +186,8 @@ Rotated Square Region*, INTEGERS 25 (2025), Article A112, Theorem 3.3, definitio
 public theorem pellShiftBound_zero_zero (D : ℤ) : pellShiftBound D 0 0 = 1 := by
   simp [pellShiftBound]
 
-set_option linter.unusedVariables false in
 /-- **The shifted Pell norm function at zero is at most the bound.** Let $D$, $\alpha$, $\beta$,
-$a$ and $b$ be integers and let $i, j \in \{1, -1\}$. Put $\varepsilon = \alpha + \beta \sqrt{D}$
+$a$, $b$ and $j$ be integers and let $i \in \{1, -1\}$. Put $\varepsilon = \alpha + \beta \sqrt{D}$
 and $\bar\varepsilon = \alpha - \beta \sqrt{D}$, let
 $u(x) = (\varepsilon^x + \bar\varepsilon^x) / 2$ and
 $v(x) = (\varepsilon^x - \bar\varepsilon^x) / (2 \sqrt{D})$ for real $x$, let
@@ -202,7 +201,7 @@ Source: Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equa
 Rotated Square Region*, INTEGERS 25 (2025), Article A112, Lemma 3.5
 (`integers-2025-A112-lem-3-5`). -/
 public theorem pellShiftedNorm_zero_le_pellShiftBound (D α β a b : ℤ) {i j : ℤ}
-    (hi : i = 1 ∨ i = -1) (hj : j = 1 ∨ j = -1) :
+    (hi : i = 1 ∨ i = -1) :
     pellShiftedNorm D α β a b i j 0 ≤ pellShiftBound D a b := by
   have hiAbs : |(i : ℝ)| = 1 := by
     rcases hi with rfl | rfl <;> simp

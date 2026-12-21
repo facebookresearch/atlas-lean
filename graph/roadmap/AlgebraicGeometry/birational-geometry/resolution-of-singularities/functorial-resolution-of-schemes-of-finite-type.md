@@ -71,6 +71,11 @@ has to be defined on disconnected affine schemes (Warning 38).
   for Lemma 39, by which the blow-up sequence does not depend on the embedding
 - [Local embeddings of smooth morphisms](local-embeddings-of-smooth-morphisms.md), for Lemma 41,
   through which the compatibility with smooth morphisms reduces to that of principalization
+- [Restriction of blow-up sequences to closed subschemes](restriction-of-blow-up-sequences-to-closed-subschemes.md)
+
+## Expansion
+
+The restriction step is specified centre by centre: blow up the intersection with the current strict transform, then use the resulting strict transform at the next stage. The remaining gap is to specify the affine construction for reducible and nonreduced schemes in place of the variety’s generic-point stopping rule, and to verify its resolution properties and functoriality before applying descent.
 
 ## Sources
 

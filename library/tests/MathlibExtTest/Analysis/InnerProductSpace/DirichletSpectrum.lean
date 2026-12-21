@@ -122,12 +122,12 @@ example (Ω : Opens (EuclideanSpace ℝ (Fin n))) :
 
 /-- The unit-ball volume is nonnegative. -/
 example (m : ℕ) : 0 ≤ EuclideanLaplacian.unitBallVolume m :=
-  EuclideanLaplacian.unitBallVolume_nonneg m
+  measureReal_nonneg
 
 /-- The domain volume is nonnegative. -/
 example (Ω : Opens (EuclideanSpace ℝ (Fin n))) :
     0 ≤ EuclideanLaplacian.domainVolume Ω :=
-  EuclideanLaplacian.domainVolume_nonneg Ω
+  measureReal_nonneg
 
 /-- The semiclassical counting coefficient is nonnegative. -/
 example (Ω : Opens (EuclideanSpace ℝ (Fin n))) :

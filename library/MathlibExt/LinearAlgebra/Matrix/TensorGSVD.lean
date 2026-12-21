@@ -148,10 +148,6 @@ theorem ratioAngle_mem {r : ℝ} (hr : 0 < r) :
   unfold ratioAngle
   constructor <;> linarith [Real.arctan_pos.mpr hr, Real.arctan_lt_pi_div_two r]
 
-/-- For every real $r$, $\arctan(r)-\pi/4=0$ if and only if $r=1$. -/
-theorem ratioAngle_eq_zero_iff (r : ℝ) : ratioAngle r = 0 ↔ r = 1 :=
-  sub_eq_zero.trans Real.arctan_eq_pi_div_four
-
 /-- For $0<r$, $\arctan(r^{-1})-\pi/4=-(\arctan(r)-\pi/4)$: exchanging the two weights
 reverses the sign of the angle, not its magnitude. -/
 theorem ratioAngle_inv {r : ℝ} (hr : 0 < r) : ratioAngle r⁻¹ = -ratioAngle r := by

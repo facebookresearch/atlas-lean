@@ -103,7 +103,7 @@ and $v$ be harmonic on an open set $D\subseteq\mathbb R^n$. Then $uv$ is harmoni
 only if $\nabla u(x)\cdot\nabla v(x)=0$ for every $x\in D$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-22.2, p. 335. -/
+22.2, p. 335 (not read; unverified). -/
 theorem harmonicOnNhd_mul_iff {n : ℕ} {u v : EuclideanSpace ℝ (Fin n) → ℝ}
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD : IsOpen D) (hu : HarmonicOnNhd u D)
     (hv : HarmonicOnNhd v D) :
@@ -115,7 +115,7 @@ For any natural number $n$, let $D\subseteq\mathbb R^n$ be connected and open. I
 $h:\mathbb R^n\to\mathbb R$ and $h^2$ are harmonic on $D$, then $h$ is constant on $D$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-22.3, p. 335. -/
+22.3, p. 335 (not read; unverified). -/
 theorem eq_of_harmonicOnNhd_sq {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → ℝ}
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD : IsOpen D) (hD' : IsConnected D)
     (hh : HarmonicOnNhd h D) (hh2 : HarmonicOnNhd (fun y ↦ h y ^ 2) D)

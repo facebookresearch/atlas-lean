@@ -30,7 +30,7 @@ private lemma eqBand (b : Bool) : pieces (oneBand b) = bandSub b := by
   apply le_antisymm
   · intro n x hx; obtain h | ⟨i,h⟩ := (mem_pieces _ _).mp hx
     · exact seam_le b _ h
-    · simpa only [onlyBand b i] using h
+    · simpa only [Subtype.ext (a2 := just b) i.property] using h
   · intro n x h; exact (mem_pieces _ _).mpr (Or.inr ⟨just b,h⟩)
 
 private lemma onto (b : Bool) (m : SimplexCategoryᵒᵖ) : Function.Surjective ((chart b).app m) := by

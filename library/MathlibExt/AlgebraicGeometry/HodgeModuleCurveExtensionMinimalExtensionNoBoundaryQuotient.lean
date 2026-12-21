@@ -54,7 +54,10 @@ private theorem deck_nilpotent
   | smul c x hx => simp [hx]
   | tmul v => simp [hpow, hT]
 
-private theorem log_nilpotent
+/-- For a polarized period variation in fixed complex coordinates with rational deck
+operator `T` satisfying `(T - 1)^b = 0` for `0 < b`, the logarithm of its complex deck
+operator truncated below degree `b` is nilpotent. -/
+theorem log_nilpotent
     (V : ModuleCat.{0} ℚ) (C : RationalComplexification V) (r : ℕ)
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
     (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)
