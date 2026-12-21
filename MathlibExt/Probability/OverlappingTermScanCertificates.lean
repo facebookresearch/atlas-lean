@@ -50,8 +50,7 @@ noncomputable def work (A : Finset I) (E : K → Finset I) (p : I → ℝ) (c : 
 /-- **Local exchange after arbitrary previous tests.** For any prefix, swapping two
 successive inspections changes total cost by the first cost times the second term's newly
 covered weight, minus the second cost times the first term's newly covered weight. Only
-coverage among the inputs reaching that prefix counts; marginal acceptance rates on the
-original population may give the wrong comparison.
+coverage among the inputs reaching that prefix counts.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Computational Problem 2.33 and Theorem 2.34, pp. 29–30. The book uses a fixed term order.
