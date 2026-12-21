@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -23,13 +24,41 @@ namespace MathlibExt.GameTheory.TwoTrackAdmissionCutoffs
 /-- **Total score lost by the exceptional-or-balanced admission rule.** Two marks
 are independent and uniform on the unit square. A student qualifies with either
 mark at least $b$ or both at least $a$, where $0≤a≤b≤1$. Value the higher mark
-at face value and give the lower mark weight $u$. Integrating the score of rejected
-students, whose ordered marks satisfy $0≤x<a$ and $x≤y<b$, gives the loss below.
+at face value and give the lower mark weight $u$. The loss below is defined as the polynomial
+$uba^2+b^2a-(2u+1)a^3/3$; `lost_eq_integral` proves that it equals twice the integral of
+$y+ux$ over the ordered marks $0≤x≤a$, $x≤y≤b$. Read probabilistically, this is the total
+score of rejected students, the factor two counting both orders of the marks; the theorem
+proves the integral identity, not this model.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, uses comparisons
 between available actions. The admission rules and academic objective are defined here. -/
 def lost (u a b : ℝ) := u * b * a ^ 2 + b ^ 2 * a - (2 * u + 1) * a ^ 3 / 3
+
+/-- **The loss is an integral of rejected scores.** For all real $u,a,b$, twice the iterated
+integral of $y+ux$ over $0≤x≤a$ and $x≤y≤b$ equals `lost u a b`.
+
+Source: the identity is proved here. -/
+theorem lost_eq_integral (u a b : ℝ) :
+    2 * ∫ x in (0 : ℝ)..a, ∫ y in x..b, (y + u * x) = lost u a b := by
+  have ii {f : ℝ → ℝ} (hf : Continuous f) (c d : ℝ) :
+      IntervalIntegrable f MeasureTheory.volume c d :=
+    hf.intervalIntegrable c d
+  have inner (x : ℝ) : ∫ y in x..b, (y + u * x) = (b ^ 2 - x ^ 2) / 2 + u * x * (b - x) := by
+    rw [intervalIntegral.integral_add (ii (f := fun y => y) continuous_id _ _)
+      intervalIntegrable_const,
+      integral_id, intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  simp_rw [inner]
+  have outer : ∫ x in (0 : ℝ)..a, ((b ^ 2 - x ^ 2) / 2 + u * x * (b - x)) =
+      ∫ x in (0 : ℝ)..a, (b ^ 2 / 2 + u * b * x - (1 / 2 + u) * x ^ 2) := by
+    congr 1; funext x; ring
+  rw [outer, intervalIntegral.integral_sub (ii (by fun_prop) _ _) (ii (by fun_prop) _ _),
+    intervalIntegral.integral_add intervalIntegrable_const (ii (by fun_prop) _ _),
+    intervalIntegral.integral_const, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, integral_id, integral_pow, smul_eq_mul]
+  simp only [lost]
+  ring
 
 /-- **The best two-track cutoffs coalesce with a single route at low capacity.**
 Fix a rejected fraction $0<d<1$ and a positive weaker-mark weight $u$. Among all
