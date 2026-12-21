@@ -19,7 +19,7 @@ Survival of an individual with frailty $z$ is $\exp\{-z H(x) - cx\}$ with cumula
 Proof prerequisites:
 
 <<<<<<<< HEAD:graph/roadmap/Biology/population-dynamics/age-and-stage-structured-populations/life-tables/variance-in-longevity-from-absorbing-markov-chains/gamma-gompertz-makeham-frailty-hazard.md
-- [Laplace transform of the gamma density](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/lintegral-gamma-pdf-mul-exp.md)
+- [Laplace transform of the gamma density](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/lintegral-gamma-pdf-mul-exp.md)
 ========
 - [Laplace transform of the gamma density](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/lintegral-gamma-pdf-mul-exp.md)
 >>>>>>>> origin/main:graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/life-tables/variance-in-longevity-from-absorbing-markov-chains/gamma-gompertz-makeham-frailty-hazard.md

@@ -6,4 +6,4 @@ Eigen's quasispecies error threshold, singular strategies of adaptive dynamics, 
 - [Eigen's quasispecies error threshold](eigen-s-quasispecies-error-threshold/README.md)
 - [Nonlocal selection–mutation equations](nonlocal-selection-mutation-equations/README.md)
 - [Phase-field models of tumor growth](phase-field-models-of-tumor-growth/README.md)
-- [Phenotype-structured population models](phenotype-structured-population-models/README.md)
+- [Adaptive walk invasion](adaptive-walk-invasion/README.md)
