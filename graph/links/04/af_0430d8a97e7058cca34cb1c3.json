@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/is-query-bounded-with-log.md"}], "id": "af_0430d8a97e7058cca34cb1c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.isQueryBounded_withLog"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/critical-price-le-critical-price.md"}], "id": "af_940865a7cbf0a53bbc2fd7f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleMinded.criticalPrice_le_criticalPrice"}}]}

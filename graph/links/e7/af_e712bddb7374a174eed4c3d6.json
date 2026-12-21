@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/sum-range-hitting-survival-le-of-drift.md"}], "id": "af_e712bddb7374a174eed4c3d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.sum_range_hittingSurvival_le_of_drift"}}]}

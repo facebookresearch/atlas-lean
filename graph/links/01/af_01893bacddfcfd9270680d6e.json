@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/cast-desc-factorial-eq-prod.md"}], "id": "af_01893bacddfcfd9270680d6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNLLN.cast_descFactorial_eq_prod"}}]}

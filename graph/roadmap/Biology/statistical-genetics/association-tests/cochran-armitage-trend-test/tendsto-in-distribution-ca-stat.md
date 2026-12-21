@@ -8,7 +8,7 @@ case probability `p = P(Y_0 = true)` satisfies `0 < p < 1`, and that the score `
 variance (at least two genotype classes have positive probability). Then the
 [Cochran–Armitage statistic](ca-stat.md) `T_N` of the first `N` subjects converges in distribution
 under `P`, as `N → ∞`, to the
-[χ² law with one degree of freedom](../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md).
+[χ² law with one degree of freedom](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md).
 
 The case probability and the genotype frequencies are estimated from the data inside `T_N`; the
 limit still has one degree of freedom. The case–control design that fixes the numbers of cases and

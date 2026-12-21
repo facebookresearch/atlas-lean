@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/arrhenius-rate-neg-at-upper.md"}], "id": "af_5261c16e1d3b78a393619d93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.arrheniusRate_neg_at_upper"}}]}

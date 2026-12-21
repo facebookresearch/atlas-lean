@@ -150,10 +150,6 @@ along refinement. No regularity of `h` is assumed. -/
 def HasTwoTagRSIntegral (F G h : ℝ → ℝ) (a b I : ℝ) : Prop :=
   Tendsto (fun s => twoTagSum F G h (partitionPts a b s)) atTop (𝓝 I)
 
-theorem HasTwoTagRSIntegral.unique (hI : HasTwoTagRSIntegral F G h a b I)
-    (hJ : HasTwoTagRSIntegral F G h a b J) : I = J :=
-  tendsto_nhds_unique hI hJ
-
 theorem twoTagSum_add_right (P : Finset ℝ) :
     twoTagSum F G (h + g) P = twoTagSum F G h P + twoTagSum F G g P := by
   simp only [twoTagSum, Pi.add_apply, ← sum_add_distrib]

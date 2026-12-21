@@ -11,6 +11,7 @@ module
 public import PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicDual
 public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Duality
 public import PhyslibExt.CondensedMatter.IsingModel.Onsager.Torus
+import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.PlanarFKDuality
 
 /-!
 # Random-cluster duality between the triangular and hexagonal tori
@@ -60,6 +61,8 @@ results are proved unconditionally for `0 < p < 1`, `0 < q`; the defect takes on
 - V. Beffara and H. Duminil-Copin, *The self-dual point of the two-dimensional random-cluster
   model is critical for q ≥ 1*, Probab. Theory Related Fields 153 (2012), 511–542.
 -/
+
+open StatMech.BeffaraDC (pfd_openSub_edge_ncard)
 
 @[expose] public section
 
@@ -536,23 +539,6 @@ lemma triHexTorusFaceCount_openSub (L : ℕ) [Fact (2 < L)]
 
 /-! ## F. FK-weight duality -/
 
-/-- The open subgraph has `openCount` edges. See also `pfd_openSub_edge_ncard`
-(`CriticalPoint.PlanarFKDuality`), which assumes `[DecidableEq V]`. -/
-private lemma triHexTorus_openSub_edge_ncard
-    {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (omega : ConfigSpace (Sym2 V)) :
-    (FK.openSub G omega).edgeSet.ncard = FK.openCount G omega := by
-  classical
-  rw [Set.ncard_eq_toFinset_card']
-  unfold FK.openCount
-  congr 1
-  ext e
-  induction e using Sym2.inductionOn with
-  | _ x y =>
-      simp only [Set.mem_toFinset, SimpleGraph.mem_edgeSet, FK.openSub_adj,
-        Finset.mem_filter, SimpleGraph.mem_edgeFinset]
-
 /-- The triangular and hexagonal tori have the same number of edges. -/
 lemma triHexTorus_edge_card (L : ℕ) [Fact (2 < L)] :
     (triangularTorusGraph L).edgeFinset.card =
@@ -588,7 +574,7 @@ lemma triHexTorus_fkWeight_duality (L : ℕ) [Fact (2 < L)]
   have hedge := BeffaraDC.dlt_edgeProduct_duality hp hp1 hq m o hom
   have heuler : ((o + k + 1 : ℕ) : ℤ) = ((v + kd : ℕ) : ℤ) + d := by
     have h := triHexTorus_euler L (FK.openSub (triangularTorusGraph L) omega)
-    rw [triHexTorus_openSub_edge_ncard,
+    rw [pfd_openSub_edge_ncard,
       triHexTorusFaceCount_openSub] at h
     unfold FK.numClusters at h
     rw [← Nat.card_eq_fintype_card] at h

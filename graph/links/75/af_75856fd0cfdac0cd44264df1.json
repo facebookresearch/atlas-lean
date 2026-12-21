@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-fills-winding/ofw-trace-surjective-of-rev-match-cover.md"}], "id": "af_75856fd0cfdac0cd44264df1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ofw_traceSurjective_of_revMatch_cover"}}]}

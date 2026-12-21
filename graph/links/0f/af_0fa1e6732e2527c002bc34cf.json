@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/to-isqhom-resistance-dim-exponent.md"}], "id": "af_0fa1e6732e2527c002bc34cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.toISQHom_resistanceDim_exponent"}}]}

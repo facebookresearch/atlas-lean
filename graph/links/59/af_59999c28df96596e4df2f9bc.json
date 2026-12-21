@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/cycle-code-finite.md"}], "id": "af_59999c28df96596e4df2f9bc", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleGraphCode.cycleCode_finite"}}]}

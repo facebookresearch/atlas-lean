@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/plonkish-polynomial-iops/degree-of-eq-polynomial-le-one.md"}], "id": "af_3e930c842b8c3a97d8f9f3c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.degreeOf_eqPolynomial_le_one"}}]}

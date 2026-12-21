@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/adaboost/train-err-le-exp-of-round-errors.md"}], "id": "af_1f1339058f4b1d5b7eb5bd25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AdaBoost.trainErr_le_exp_of_round_errors"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/max-compatible-weight.md"}], "id": "af_18bf20941c918de7e3b3cdd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CompatibleMutationPatterns.maxCompatibleWeight"}}]}

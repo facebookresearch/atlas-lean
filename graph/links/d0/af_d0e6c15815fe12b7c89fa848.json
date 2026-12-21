@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/logarithmic-inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md"}], "id": "af_d0e6c15815fe12b7c89fa848", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.le_two_mul_mul_log_add_of_le_mul_add_log"}}]}

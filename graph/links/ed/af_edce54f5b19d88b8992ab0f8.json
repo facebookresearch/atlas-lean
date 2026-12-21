@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-ksemistability-families/fiber-variety.md"}], "id": "af_edce54f5b19d88b8992ab0f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoKSemistabilityFamilies.fiberVariety"}}]}

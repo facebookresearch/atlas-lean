@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/finite-and-unrestricted-implication-of-functional-and-inclusion.md"}], "id": "af_f7b60b17a90221e1d45abbe3", "object": [{"location": {"declaration": "Cslib.Databases.Dependency.exists_finitelyImplies_not_implies"}}]}

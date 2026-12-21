@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/cross-monotonic-cost-sharing/card-orders-predecessors-eq-of-mem.md"}], "id": "af_946bf6e7e0118af270291976", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.card_orders_predecessors_eq_of_mem"}}]}

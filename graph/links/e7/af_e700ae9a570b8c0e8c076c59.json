@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/nw-score-nil-right.md"}], "id": "af_e700ae9a570b8c0e8c076c59", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.nwScore_nil_right"}}]}

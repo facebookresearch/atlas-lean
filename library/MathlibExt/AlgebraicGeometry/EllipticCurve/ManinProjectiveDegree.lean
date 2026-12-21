@@ -18,6 +18,8 @@ import Mathlib.Tactic.Ring
 
 This file isolates the characteristic-free commutative algebra used to recover the numerator
 degrees of two rational functions from primitive projective product and sum coordinates.
+It also collects the bounds on the degrees `RatFunc.intDegree` of sums, products and powers
+of rational functions that both proofs use.
 -/
 
 @[expose] public section
@@ -218,6 +220,55 @@ theorem projective_first_natDegree {u v h : K[X]}
   rw [Polynomial.natDegree_mul hb hd] at hdegreeH
   dsimp only [a, b, c, d] at hdegreeCross hdegreeH ⊢
   omega
+
+/-! ### Degrees of rational functions -/
+
+/-- A rational function whose numerator has larger degree than its denominator is nonzero. -/
+theorem ratFunc_ne_zero_of_num_degree_gt {r : RatFunc K}
+    (hdegree : r.denom.natDegree < r.num.natDegree) : r ≠ 0 := by
+  intro hzero
+  rw [hzero] at hdegree
+  simp at hdegree
+
+/-- The degree of a power of a nonzero rational function: `(x ^ n).intDegree = n * x.intDegree`. -/
+theorem intDegree_pow {x : RatFunc K} (hx : x ≠ 0) (n : ℕ) :
+    (x ^ n).intDegree = (n : ℤ) * x.intDegree := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [pow_succ, RatFunc.intDegree_mul (pow_ne_zero n hx) hx, ih]
+      push_cast
+      ring
+
+/-- The powers of a rational function of nonpositive degree have nonpositive degree. -/
+theorem intDegree_pow_le_zero {x : RatFunc K} (hx : x.intDegree ≤ 0) (n : ℕ) :
+    (x ^ n).intDegree ≤ 0 := by
+  by_cases hx0 : x = 0
+  · cases n <;> simp [hx0]
+  rw [intDegree_pow hx0]
+  exact mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg n) hx
+
+/-- For `0 ≤ m`, a sum of two rational functions of degree at most `m` has degree at most `m`. -/
+theorem intDegree_add_le_of_le {x y : RatFunc K} {m : ℤ}
+    (hm : 0 ≤ m) (hx : x.intDegree ≤ m) (hy : y.intDegree ≤ m) :
+    (x + y).intDegree ≤ m := by
+  by_cases hxy : x + y = 0
+  · simp [hxy, hm]
+  by_cases hy0 : y = 0
+  · simpa [hy0] using hx
+  exact (RatFunc.intDegree_add_le hxy).trans (max_le hx hy)
+
+/-- For `0 ≤ m + n`, a product of rational functions of degrees at most `m` and `n` has degree at
+most `m + n`. -/
+theorem intDegree_mul_le_of_le {x y : RatFunc K} {m n : ℤ}
+    (hmn : 0 ≤ m + n) (hx : x.intDegree ≤ m) (hy : y.intDegree ≤ n) :
+    (x * y).intDegree ≤ m + n := by
+  by_cases hx0 : x = 0
+  · simp [hx0, hmn]
+  by_cases hy0 : y = 0
+  · simp [hy0, hmn]
+  rw [RatFunc.intDegree_mul hx0 hy0]
+  exact add_le_add hx hy
 
 end
 

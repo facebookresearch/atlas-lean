@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/range-equiv-of-retract.md"}], "id": "af_2f0e432fdef9d301f4aa4ca9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.rangeEquivOfRetract"}}]}

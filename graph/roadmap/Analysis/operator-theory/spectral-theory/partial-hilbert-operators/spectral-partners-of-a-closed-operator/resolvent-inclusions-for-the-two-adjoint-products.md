@@ -9,15 +9,15 @@ The inclusions mean agreement on the natural domains of the displayed composites
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
 - [The two adjoint products and their zero modes](the-two-adjoint-products-and-their-zero-modes.md): identify the zero spectral subspaces in splitting off the terms where the resolvent acts by $-1/z$.
 - [Unitary equivalence off the two nullspaces](unitary-equivalence-off-the-two-nullspaces.md): transport the restriction to the orthogonal complement by the polar isometry.
-- [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md)
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md): split the target into its zero spectral subspace and its orthogonal complement.
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): the resolvent acts on the zero spectral subspace by $-1/z$; on the complement use $s/(s-z)-1=z/(s-z)$.
+- [Polar decomposition of a closed densely defined operator](../../spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-measures-and-integrals/projection-valued-measures.md): split the target into its zero spectral subspace and its orthogonal complement.
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): the resolvent acts on the zero spectral subspace by $-1/z$; on the complement use $s/(s-z)-1=z/(s-z)$.
 
 ## Sources
 

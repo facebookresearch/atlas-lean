@@ -13,10 +13,8 @@ public import MathlibExt.Combinatorics.Enumerative.ColoredCompositionsDyckPolygo
 public import MathlibExt.Combinatorics.Enumerative.PartialBellPolynomial
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.Field.Rat
-import Mathlib.Combinatorics.Enumerative.Bell
 import Mathlib.Data.Nat.Cast.Field
 import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp
 
@@ -50,8 +48,10 @@ section Compositions
 
 variable {M : Type*} [AddCommMonoid M]
 
-/-- A sum over the compositions of `0` is the value at the empty composition. -/
-private theorem sum_zero (f : List ℕ → M) : ∑ c : Composition 0, f c.blocks = f [] := by
+/-- **Sum over compositions of zero.** For any function `f` from lists of natural numbers to
+an additive commutative monoid, the sum of `f` over the block lists of all compositions of zero
+is its value on the empty list. -/
+public theorem sum_zero (f : List ℕ → M) : ∑ c : Composition 0, f c.blocks = f [] := by
   simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card]
 
 /-- Remove the first part `a + 1` of a composition. -/
@@ -92,8 +92,11 @@ private theorem exists_blocks_eq_cons {n : ℕ} (c : Composition (n + 1)) :
     rw [hc, List.sum_cons] at hs
     omega
 
-/-- A sum over the compositions of `n + 1`, split according to the first part `a + 1`. -/
-private theorem sum_succ (n : ℕ) (f : List ℕ → M) :
+/-- **Sum over compositions by first part.** Let `n` be a natural number and `f` a function
+from lists of natural numbers to an additive commutative monoid. The sum of `f` over the block
+lists of all compositions of `n + 1` equals the sum, over all natural pairs `a + b = n` and
+all compositions of `b`, of `f` on the block list with `a + 1` prepended. -/
+public theorem sum_succ (n : ℕ) (f : List ℕ → M) :
     ∑ c : Composition (n + 1), f c.blocks =
       ∑ p ∈ antidiagonal n, ∑ c : Composition p.2, f ((p.1 + 1) :: c.blocks) := by
   rw [← Finset.sum_fiberwise_of_maps_to
@@ -184,29 +187,6 @@ private theorem coeff_series_pow (γ : ℕ → ℕ) (n k : ℕ) :
       simp only [ih]
       simp [series]
 
-/-- The multiplicity vectors `m` (with `m i` parts of size `i + 1`) of `k` parts summing to `n`,
-as they index the partial Bell polynomial `B_{n,k}`. -/
-private theorem piAntidiag_filter_eq (n k : ℕ) :
-    (univ.piAntidiag k).filter (fun m : Fin (n + 1) → ℕ => n = ∑ i, m i * (i.val + 1)) =
-      (Fintype.piFinset fun _ : Fin (n + 1) => range (n + 1)).filter
-        (fun m => (∑ i, (i.val + 1) * m i = n) ∧ ∑ i, m i = k) := by
-  ext m
-  simp only [mem_filter, mem_piAntidiag, Fintype.mem_piFinset, mem_range, mem_univ,
-    implies_true, and_true]
-  have hcomm : ∑ i, m i * (i.val + 1) = ∑ i, (i.val + 1) * m i :=
-    sum_congr rfl fun i _ => Nat.mul_comm _ _
-  rw [hcomm]
-  constructor
-  · rintro ⟨hk, hn⟩
-    refine ⟨fun i => ?_, hn.symm, hk⟩
-    have hle : (i.val + 1) * m i ≤ ∑ j, (j.val + 1) * m j :=
-      single_le_sum (f := fun j : Fin (n + 1) => (j.val + 1) * m j)
-        (fun _ _ => Nat.zero_le _) (mem_univ i)
-    have : m i ≤ (i.val + 1) * m i := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-    omega
-  · rintro ⟨_, hn, hk⟩
-    exact ⟨hk, hn.symm⟩
-
 /-- The multinomial expansion of the coefficient of $X^n$ in $C^k$. -/
 private theorem coeff_series_pow_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
     coeff n (series γ ^ k) =
@@ -248,19 +228,7 @@ private theorem coeff_series_pow_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
     rw [hp, ← nsmul_eq_mul, map_nsmul, coeff_monomial, nsmul_eq_mul]
   rw [hA, hB]
   simp_rw [mul_ite, mul_zero]
-  rw [← sum_filter, piAntidiag_filter_eq]
-
-/-- The multinomial coefficient in each term of `partialBellPolynomial` is an exact quotient. -/
-private theorem prod_factorial_dvd {n : ℕ} (m : Fin (n + 1) → ℕ)
-    (hm : ∑ i, (i.val + 1) * m i = n) :
-    ∏ i, (m i).factorial * (i.val + 1).factorial ^ m i ∣ n.factorial := by
-  calc ∏ i, (m i).factorial * (i.val + 1).factorial ^ m i
-      ∣ ∏ i, ((i.val + 1) * m i).factorial := prod_dvd_prod_of_dvd _ _ fun i _ =>
-        Dvd.intro_left (Nat.uniformBell (m i) (i.val + 1)) (by
-          rw [mul_comm (i.val + 1), ← Nat.uniformBell_mul_eq (m i) (Nat.succ_ne_zero i.val)]
-          ring)
-    _ ∣ (∑ i, (i.val + 1) * m i).factorial := Nat.prod_factorial_dvd_factorial_sum _ _
-    _ = n.factorial := by rw [hm]
+  rw [← sum_filter, ← partialBellPolynomial_indexSet_eq_filter_piAntidiag]
 
 /-- The normalized partial Bell polynomial `k! / n! * B_{n,k}(1! γ₁, 2! γ₂, ...)` as a sum of
 multinomial coefficients. -/
@@ -273,7 +241,7 @@ private theorem partialBell_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
   rw [partialBellPolynomial, mul_sum]
   refine sum_congr rfl fun m hm => ?_
   obtain ⟨hn, hk⟩ := (mem_filter.mp hm).2
-  have hdvd := prod_factorial_dvd m hn
+  have hdvd := prod_factorial_mul_factorial_pow_dvd_factorial m hn
   have hD : ((∏ i, (m i).factorial * (i.val + 1).factorial ^ m i : ℕ) : ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos hdvd n.factorial_pos).ne'
   have hspec : (∏ i, ((m i).factorial : ℚ)) * Nat.multinomial univ m = k.factorial := by

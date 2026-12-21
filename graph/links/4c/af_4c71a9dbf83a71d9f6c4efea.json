@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/tree-regularized-log-determinant-objectives/edge-energy-single-edge.md"}], "id": "af_4c71a9dbf83a71d9f6c4efea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.TreeLogDet.edgeEnergy_single_edge"}}]}

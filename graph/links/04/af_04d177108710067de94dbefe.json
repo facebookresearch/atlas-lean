@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/exists-le-finrank-eq-disjoint-of-finrank.md"}], "id": "af_04d177108710067de94dbefe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submodule.exists_le_finrank_eq_disjoint_of_finrank_inf_le"}}]}

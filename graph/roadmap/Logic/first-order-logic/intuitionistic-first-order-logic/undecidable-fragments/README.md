@@ -9,4 +9,7 @@ Quantified intuitionistic logic over a relational language, the Mints hierarchy 
 - [The two-variable fragment of intuitionistic predicate logic](two-variable-qint/README.md)
 - [Positive two-variable intuitionistic logic with one monadic letter is undecidable](positive-two-variable-intuitionistic-logic-with.md)
 - [Two-variable fragments of the predicate logic of linear frames](two-variable-qlc/README.md)
+- [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md)
+- [Halting reduces to tiling with an eventually constant left column](halting-reduces-to-tiling-with-an-eventually-constant-left-column.md)
+- [Tiling with an eventually constant left column is $\Sigma^0_1$-hard](tiling-with-an-eventually-constant-left-column-is-sigma-0-1-hard.md)
 - [The superintuitionistic predicate logic of ω is not recursively enumerable](predicate-logic-of-omega-is-not-recursively.md)

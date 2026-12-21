@@ -55,13 +55,13 @@ namespace StatMech.Sharpness
 lemma shb_supportLex_literal_domainResummation_counterexample :
     ¬shb_P3DomainResummation
       (shbK4Graph shbK4H) (shbK4Graph shbK4G)
-      (shbK4Graph_mono shbK4H_subset_shbK4G)
+      (shbK4Graph_mono (Finset.ssubset_iff_subset_ne.mp shbK4H_ssubset_shbK4G).1)
       (Real.artanh (2 / 3)) (fun _ => 1)
       (shbK4DirectPath shbK4H (by decide)) := by
   intro hresum
   have hle := shb_P3_support_of_domainResummation
     (shbK4Graph shbK4H) (shbK4Graph shbK4G)
-    (shbK4Graph_mono shbK4H_subset_shbK4G)
+    (shbK4Graph_mono (Finset.ssubset_iff_subset_ne.mp shbK4H_ssubset_shbK4G).1)
     (Real.artanh (2 / 3)) (fun _ => 1)
     (shbK4DirectPath shbK4H (by decide)) hresum
   exact (not_le_of_gt shb_supportLex_literal_P3_counterexample) hle
@@ -77,7 +77,7 @@ lemma shb_no_universal_supportLex_P3 :
   intro hP3
   have hle := hP3
     (shbK4Graph shbK4H) (shbK4Graph shbK4G)
-    (shbK4Graph_mono shbK4H_subset_shbK4G)
+    (shbK4Graph_mono (Finset.ssubset_iff_subset_ne.mp shbK4H_ssubset_shbK4G).1)
     (Real.artanh (2 / 3)) (fun _ => 1)
     (shbK4DirectPath shbK4H (by decide))
   exact (not_le_of_gt shb_supportLex_literal_P3_counterexample) hle

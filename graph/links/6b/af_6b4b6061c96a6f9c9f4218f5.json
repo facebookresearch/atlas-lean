@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/boundary-class/boundary-pair-class-iso-map.md"}], "id": "af_6b4b6061c96a6f9c9f4218f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.boundaryPairClassIso_map"}}]}

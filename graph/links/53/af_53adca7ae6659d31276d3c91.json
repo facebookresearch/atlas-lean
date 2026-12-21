@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/mutual-information-on-finite-types-in-nats/mutual-info-eq-sum.md"}], "id": "af_53adca7ae6659d31276d3c91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.mutualInfo_eq_sum"}}]}
