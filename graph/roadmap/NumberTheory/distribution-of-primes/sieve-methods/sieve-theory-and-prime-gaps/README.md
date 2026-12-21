@@ -3,6 +3,8 @@
 Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bounds, Brun's combinatorial sieve fundamental lemma, Selberg's parity barrier, Goldston–Pintz–Yıldırım sieve weights and small prime gaps, and Maynard–Tao multidimensional sieve asymptotics.
 
 - [Multiplicative large sieve inequality for primitive Dirichlet characters](multiplicative-large-sieve-inequality.md)
+- [Orthogonality of Dirichlet characters at a unit](dirichlet-character-orthogonality.md)
+- [Supermultiplicativity of Euler's totient](totient-supermultiplicativity.md)
 - [Barban–Davenport–Halberstam mean-square theorem for primes in progressions](barban-davenport-halberstam-theorem.md)
 - [Brun's combinatorial sieve and fundamental lemma](brun-combinatorial-sieve-fundamental-lemma.md)
 - [Parity supports of Selberg's two sieve sequences](liouville-parity-supports.md)
