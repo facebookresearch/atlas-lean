@@ -17,16 +17,12 @@ it does not assert that every learner has a single globally realizable infinite 
 Moreover $\mathrm{VCdim}(\mathcal{H}) \le \mathrm{Ldim}(\mathcal{H})$, and the gap can be infinite:
 thresholds on $[0,1]$ have VC dimension $1$ and infinite Littlestone dimension.
 
-## Expansion
-
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Statement prerequisite: Shattering and VC dimension.
-
 ## Depends on
 
+
 - [Online classification protocol, mistakes and regret](../online-classification-protocol-mistakes-and-regret.md)
+- [Shattering a finite set](finite-set-shattering.md)
+- [VC dimension of a binary classifier class](vc-dimension.md)
 
 ## Sources
 
