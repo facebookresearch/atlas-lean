@@ -323,8 +323,8 @@ theorem distance [DecidableEq F] (M : Matrix (Fin n) (Fin k) F) (d : ℕ) :
 /-- **Finite projective existence criterion and dimension obstruction.**
 Over a finite field with $q$ elements, write $L=(q^k-1)/(q-1)$ and $V$ for the number of words of
 weight below $d>0$. If $LV<q^n$ there is an injective generator of labeled distance at least $d$.
-The familiar volume condition $q^k V\le q^n$ suffices. Conversely $k>n$ rules out every such
-generator, even at distance one. This includes empty input/output coordinate types without
+The familiar volume condition $q^k V\le q^n$ suffices. Conversely, if $k>n$ then every matrix
+has a bad line, even for $d=1$. This includes empty input/output coordinate types without
 dividing by $n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(5), p. 161
