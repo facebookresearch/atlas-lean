@@ -89,6 +89,8 @@ private theorem nonnegativeJoint (r : PMF (Fin 2 × Fin 3)) : 0 ≤ finiteCondit
 
 private theorem actualPair (t : Fin 4) :
     ((positiveCellEquiv p q ((refinement p q).index t)).val) = (q.index t, p.index t) := by
-  rw [positiveCellEquiv_apply, cell_index]
+  rw [positiveCellEquiv_apply]
+  exact Prod.ext_iff.mpr
+    ((refinement_index_eq_iff p q _ _).mp ((refinement p q).index_embedding _ _))
 
 end Composition.Segmentation.Tests

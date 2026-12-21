@@ -156,11 +156,6 @@ lemma isProbabilityMeasure (h : IsYuleImmigration θ T E P) (hθ : 0 < θ) :
 lemma iIndepFun_interarrival (h : IsYuleImmigration θ T E P) : iIndepFun T P :=
   h.indep.precomp (g := Sum.inl) Sum.inl_injective
 
--- The holding times are independent.
-lemma iIndepFun_holding (h : IsYuleImmigration θ T E P) :
-    iIndepFun (Function.uncurry E) P :=
-  h.indep.precomp (g := Sum.inr) Sum.inr_injective
-
 -- The immigrants arrive at the points of a Poisson process of rate `θ`: the counting process
 -- `PoissonProcess.count T` of the interarrival times is a Poisson process of rate `θ`.
 lemma isPoissonProcess_count (h : IsYuleImmigration θ T E P) (hθ : 0 < θ) :
