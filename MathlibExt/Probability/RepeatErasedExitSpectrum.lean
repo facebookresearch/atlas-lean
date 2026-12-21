@@ -16,9 +16,10 @@ import Mathlib.Tactic
 /-!
 # Marked-class recovery from exits after erasing repeats
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Found. Trends Theor. Comput. Sci.* 7(1–3) (2011), 1–336 (December 2012 version),
 §4.2, Theorem 4.17, p. 93. Vadhan studies avoidance of a marked set along walks. The inverse
-problem for the repeat-erased walk and its unknown gain is local.
+problem for the repeat-erased walk and its unknown gain is defined here.
 -/
 
 @[expose] public section
@@ -35,9 +36,10 @@ $p_i$ encoded by the poles $a_i=1-1/p_i$, $b$ the outside mass divided by the ma
 $h_i$ the entrance probability of label $i$ times its exit reading; this reading is not
 formalized here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Found. Trends Theor. Comput. Sci.* 7(1–3) (2011), 1–336 (December 2012 version),
 §4.2, Theorem 4.17, p. 93. Vadhan studies visits to marked vertex sets. These exit equations for
-a sampler that skips repeats are local. -/
+a sampler that skips repeats are defined here. -/
 def readout (S : Finset ℝ) (b z y : ℝ) := ∃ h : ℝ → ℝ, (∑ i∈S,h i)=y ∧
   ∀ i∈S,(z-i)*h i=b+z*y
 
@@ -66,7 +68,8 @@ discounts lie strictly between zero and one are not used in the proof. Under the
 described at `readout`, readings at $2m$ discounts determine the gain and the poles of the
 marked class, hence its unordered marked masses; that reading is not formalized here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Found. Trends Theor. Comput. Sci.* 7(1–3) (2011), 1–336 (December 2012 version),
 §4.2, Theorem 4.17, p. 93. Vadhan considers avoidance probabilities for walks. The inverse
 problem for repeat-erased first-exit data is proved here. -/
 theorem identify (S T Z : Finset ℝ) (m : ℕ) (hm : 2 ≤ m) (s : S.card = m) (t : T.card = m)
