@@ -30,4 +30,7 @@ example := shift (I := Fin 3) (k := 2)
     · norm_num
     · norm_num)
 
+example : weight ![(3 : ℝ), 2, 1] {0, 1} = 6 := by
+  simp [weight]; norm_num
+
 end ProductPanelRatioShiftTest
