@@ -4,3 +4,6 @@ Logics that relate several executions of a Markov decision process under quantif
 
 - [Model checking probabilistic hyperproperties of MDPs is undecidable](phl-model-checking-on-mdps-is-undecidable.md)
 - [Model checking PHyperLTL is undecidable](phyperltl-model-checking-is-undecidable.md)
+- [Strict-cutpoint emptiness for probabilistic automata with an absorbing accepting state](absorbing-pfa-strict-cutpoint-emptiness.md)
+- [The two-component last-letter MDP of a probabilistic automaton](pfa-last-letter-mdp.md)
+- [One PHyperLTL constraint captures strict-cutpoint nonemptiness](pfa-single-constraint-encoding.md)
