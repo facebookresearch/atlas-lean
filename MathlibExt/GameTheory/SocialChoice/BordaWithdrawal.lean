@@ -65,7 +65,7 @@ private theorem lowest {I : Type*} [Fintype I] (d : I → ℝ) (S : Finset I) :
 other candidates, the minimum Borda margin over all choices of remaining opponents is the
 direct margin plus the sum of all negative contributions. Retaining just those adverse
 opponents attains the minimum. The first finalist strictly beats the second in every field
-if and only if this minimum is positive; keeping or removing a neutral opponent has no effect.
+if and only if this minimum is positive.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.6, p. 222, gives the Borda point rule.
