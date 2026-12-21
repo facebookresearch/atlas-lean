@@ -8,13 +8,32 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Databases.ConjunctiveQueryCores
 public import CSLibExt.Databases.SafeConjunctiveQueries
 public import CSLibExt.ComputerScience.ConjunctiveQueryAnswers
 
 /-!
 # Conjunctive queries with inequalities
+
+Syntax, active-domain evaluation, common-head unions and containment for conjunctive queries with
+inequalities, built over the relational queries with constants of
+`CSLibExt.Databases.ConjunctiveQueriesConstants`.
+
+* `InequalityQuery`, `InequalityQuery.Admissible`, `InequalityQuery.answers`,
+  `InequalityQuery.Contained`: queries with a finite inequality list `(v, t)` whose variables
+  occur in body atoms, their whole-database active-domain answer sets and their containment
+  relation.
+* `InequalityUnion`, `InequalityUnion.answers`, `InequalityUnion.Contained`: nonempty unions of
+  admissible queries with an exact common head tuple, their answer sets and their containment
+  relation.
+* `InequalityQuerySemantics`, `conjunctiveQueryWithInequalities`: the definition package fixing
+  each component over a schema `S` to the corresponding definition.
+
+## References
+
+* M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*,
+  preliminary version of 19 August 2022, Definitions 30.1 and 30.2 (pp. 272–273) and
+  Definition 30.13 (p. 279), <https://github.com/pdm-book/community>.
 -/
 
 @[expose] public section
@@ -118,6 +137,16 @@ Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris,
 *Database Theory: Querying Data*, preliminary version of 19 August 2022,
 Definitions 30.1 and 30.2 (pp. 272–273) and Definition 30.13 (p. 279),
 <https://github.com/pdm-book/community>. -/
-def_wanted conjunctiveQueryWithInequalities (S : Schema) : InequalityQuerySemantics S
+def conjunctiveQueryWithInequalities (S : Schema) : InequalityQuerySemantics S where
+  queries := {q | q.Admissible S}
+  queries_eq := rfl
+  queryAnswers := InequalityQuery.answers
+  queryAnswers_eq := rfl
+  unionAnswers := InequalityUnion.answers S
+  unionAnswers_eq := rfl
+  queryContained := InequalityQuery.Contained S
+  queryContained_eq := rfl
+  unionContained := InequalityUnion.Contained S
+  unionContained_eq := rfl
 
 end Cslib.Databases.ConjunctiveQueries.WithConstants
