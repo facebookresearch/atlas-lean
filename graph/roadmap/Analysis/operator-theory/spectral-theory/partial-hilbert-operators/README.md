@@ -21,3 +21,5 @@ Partial linear maps retain their actual domains. The adjoint uses the inner prod
 - [Spectral partners of a closed operator](spectral-partners-of-a-closed-operator/README.md)
 - [Nonclosability of a point-evaluation form](nonclosability-of-a-point-evaluation-form/README.md)
 - [Graph closure under orthogonal decomposition](graph-closure-under-orthogonal-decomposition/README.md)
+- [Closure of a partial linear map](closure-of-a-partial-linear-map.md)
+- [Core of a partial linear map](core-of-a-partial-linear-map.md)
