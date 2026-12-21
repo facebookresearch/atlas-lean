@@ -24,10 +24,7 @@ $A$ or $1/A$ and $B$ or $1/B$, respectively, as selected by the two flags;
 true selects the larger ratio when $A,B>1$. Only the maximum conditional
 mass in this three-name menu is read, not the maximizing name.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and input queries, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies named input queries.
-The anonymous conditional menu is local. Defined here. -/
+Source: defined here. -/
 noncomputable def menu (A B : ℝ) (s : Bool × Bool) :=
   let a:=if s.1 then A else 1/A; let b:=if s.2 then B else 1/B
   max 1 (max a b)/(a+1+b)
@@ -59,10 +56,7 @@ two downs. At $A=B^2+B-1$ the left flag alone may reverse when the right
 neighbor is above the center. Interchanging left and right covers the other
 ordering. Each listed alternative is sufficient, not just necessary.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and input queries, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite search
-inputs. The three ambiguity mechanisms are local. Proved here. -/
+Source: proved here. -/
 theorem exceptions (A B : ℝ) (b : 1 < B) (ba : B ≤ A) (s t : Bool × Bool) :
     menu A B s=menu A B t ↔ s=t ∨
       (A=B ∧ ((s=(true,false) ∧ t=(false,true)) ∨ (s=(false,true) ∧ t=(true,false)))) ∨
@@ -147,10 +141,7 @@ the reading, the two change flags must agree. These pins and links are both
 necessary and sufficient for an entire flip pattern to preserve every
 triple; hence unpinned connected components can be switched independently.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and input queries, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite search
-inputs. The directory-wide orientation constraints are local. Proved here. -/
+Source: proved here. -/
 theorem switches (n : ℕ) (r : ℕ → ℝ) (large : ∀ i, 1 < r i) (s t : ℕ → Bool) :
     let ok:=fun i x y => menu (r i) (r (i+1)) (xor (!s i) x,xor (s (i+1)) y)=
       menu (r i) (r (i+1)) (!s i,s (i+1))
@@ -174,10 +165,7 @@ oriented successive ratios. Its conditional largest mass on each edge is
 $r/(1+r)$ independently of orientation. Thus the pins and links for the
 three-name readings govern actual possible priors, not only sign vectors.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and input queries, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite input
-distributions. The path-prior realization is local. Proved here. -/
+Source: proved here. -/
 theorem realizes (n : ℕ) (r : ℕ → ℝ) (large : ∀ i, 1 < r i) (s : ℕ → Bool) :
     ∃ p : ℕ → ℝ,(∀ i,0<p i) ∧ (∑ i ∈ Finset.range (n+1),p i)=1 ∧
       ∀ i,p (i+1)/p i=(if s i then r i else 1/r i) ∧
@@ -214,10 +202,7 @@ particular one probe anywhere in each unpinned component suffices, and
 omitting such a component leaves a different fit. Isolated edges are
 components too, including when they have no local comparison on one side.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and input queries, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies named input
-inspections. The orientation probe criterion is local. Proved here. -/
+Source: proved here. -/
 theorem probes {I : Type*} (link : I → I → Prop) (fixedEdge ask : I → Prop) :
     (∀ t : I → Bool,(∀ i j,link i j → t i=t j) → (∀ i,fixedEdge i → t i=false) →
       (∀ i,ask i → t i=false) → ∀ i,t i=false) ↔
@@ -251,10 +236,7 @@ If their successive ratios on the first $n$ edges agree, then their masses
 at every named index through $n$ coincide. No statement is made about their
 values beyond this roster.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and input queries, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite input
-distributions. The normalized path criterion is local. Proved here. -/
+Source: proved here. -/
 theorem normalized (n : ℕ) (p q : ℕ → ℝ) (pp : ∀ i, 0 < p i) (qp : ∀ i, 0 < q i)
     (ps : ∑ i ∈ Finset.range (n + 1), p i = 1) (qs : ∑ i ∈ Finset.range (n + 1), q i = 1)
     (rat : ∀ i < n, p (i + 1) / p i = q (i + 1) / q i) : ∀ i ≤ n,p i=q i := by
@@ -280,10 +262,7 @@ is the stated menu. On a neighboring pair a success share $u$ strictly
 between one half and one gives larger-to-smaller ratio $u/(1-u)$; this
 quantity does not identify which endpoint was the larger one.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision trees and input queries, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite search menus.
-The connection to positive named masses is local. Proved here. -/
+Source: proved here. -/
 theorem readings (p q z A B : ℝ) (pp : 0 < p) (qp : 0 < q) (zp : 0 < z)
     (s t : Bool) (a : p / q = if s then A else 1 / A) (b : z / q = if t then B else 1 / B) :
     max q (max p z)/(p+q+z)=menu A B (s,t) ∧
