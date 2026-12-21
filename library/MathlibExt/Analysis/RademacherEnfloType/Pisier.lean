@@ -115,7 +115,8 @@ private theorem avg_norm_rpow_le {X : Type*} [NormedAddCommGroup X] [NormedSpace
         rw [← Finset.mul_sum, ← Finset.mul_sum]
         congr 1
         exact (Finset.sum_congr rfl fun x _ ↦ by rw [cubeMul_comm]).trans
-          (sum_cubeMul ξ (fun y ↦ ‖∑ j, biasedSign s ξ j • D j f y‖ ^ p))
+          (Fintype.sum_bijective (cubeMul ξ) (Involutive.bijective (cubeMul_cubeMul ξ))
+            _ (fun y ↦ ‖∑ j, biasedSign s ξ j • D j f y‖ ^ p) fun _ ↦ rfl)
     _ ≤ (2 ^ n : ℝ)⁻¹ * ∑ y : Fin n → ({-1, 1} : Set ℤ),
         2 ^ (p - 1) * K * ∑ j, ‖D j f y‖ ^ p := by
         refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y _ ↦ ?_) h2
