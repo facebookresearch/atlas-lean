@@ -20,6 +20,7 @@ namespace PinchedDisk
 local notation "Disk" => (closedBall (0 : ℂ) 1)
 local notation "I" => unitInterval
 local notation "T" => UnitAddCircle
+/-- Two distinct points of the unit circle, the marks to be identified. -/
 structure Marks where
   first : Circle
   second : Circle
@@ -28,9 +29,12 @@ structure Marks where
 namespace Marks
 variable (m : Marks)
 
+/-- The disk point $p$ is one of the two marks. -/
 def ends (p : Disk) :=
   p = rimPoint m.first ∨ p = rimPoint m.second
 
+/-- The equivalence relation on the closed unit disk that identifies the two marks with each other
+and nothing else. -/
 def glue : Setoid Disk where
   r p q := p = q ∨ m.ends p ∧ m.ends q
   iseqv :=
@@ -41,12 +45,16 @@ def glue : Setoid Disk where
         · exact .inr ⟨a, b⟩
         · exact .inr ⟨a, c⟩⟩
 
+/-- The quotient of the closed unit disk by `glue`: the disk with its two marks identified. -/
 abbrev Space :=
   Quotient m.glue
 
+/-- The quotient map from the closed unit disk to `m.Space`. -/
 def proj : C(Disk, m.Space) :=
   ⟨Quotient.mk m.glue, continuous_quot_mk⟩
 
+/-- Two disk points have the same image in `m.Space` exactly when they are equal or both are
+marks. -/
 lemma proj_eq (p q : Disk) :
     m.proj p = m.proj q ↔
       p = q ∨
@@ -64,6 +72,7 @@ private lemma root_zero (p : Disk) : m.prodRoot p = 0 ↔ m.ends p := by
   change (p.val = (rimPoint m.first).val ∨ p.val = (rimPoint m.second).val) ↔ _
   exact or_congr Subtype.ext_iff.symm Subtype.ext_iff.symm
 
+/-- The disk with its two marks identified is a Hausdorff space. -/
 instance hausdorff : T2Space m.Space := by
   let f (p : Disk) := (m.prodRoot p, p.val * m.prodRoot p)
   have c : Continuous (m.prodRoot) :=
@@ -85,9 +94,11 @@ instance hausdorff : T2Space m.Space := by
   · exact .inr ⟨(m.root_zero a).mp (eq.trans hz), (m.root_zero b).mp hz⟩
   · exact .inl (Subtype.ext (mul_right_cancel₀ hz e))
 
+/-- The image in `m.Space` of the unit circle. -/
 def rim : Set m.Space :=
   m.proj '' {p | onRim p}
 
+/-- The image boundary `m.rim`, as a subspace of `m.Space`. -/
 abbrev Boundary :=
   m.rim
 
@@ -210,6 +221,9 @@ private lemma raw_onto : Surjective (Function.uncurry raw) := by
     refine ⟨(s, t), Subtype.ext (Complex.ext xt ?_)⟩; change coord s * height t = y
     dsimp [coord, s]; field_simp; ring
 
+/-- The square parametrization of `m.Space`. It sends $(s,t)$ to the image of the disk point
+$(2t-1,(2s-1)\sqrt{1-(2t-1)^2})$ under a fixed homeomorphism of the disk taking $-1$ and $1$
+to the first and second marks (chosen with `exists_chart`), followed by `proj`. -/
 def sheet (p : I × I) : m.Space :=
   m.proj (m.chart (raw p.1 p.2))
 
@@ -270,12 +284,17 @@ private def arcAt (i : Bool) (t : I) : m.Boundary :=
     ⟨m.chart (raw (endpoint i) t),
       (m.chart_rim _).mpr ((rim_raw ..).mpr (.inl (isEnd i))), rfl⟩⟩
 
+/-- The point `m.sheet (0, 0)` of `m.Boundary`. `identified_base` shows that it is the image of
+each of the two marks. -/
 def base : m.Boundary :=
   m.arcAt false 0
 
 private lemma weld (s : I) (t : I) (h : EndPt t) : m.sheet (s, t) = m.base.val :=
   (m.sheet_eq ..).mpr (.inl ⟨h, .inl rfl⟩)
 
+/-- The two boundary loops at `m.base`: `arc i` sends $t$ to `m.sheet (s, t)` with $s=0$ when $i$
+is false and $s=1$ when $i$ is true. `original_arc_at` identifies them with the two boundary
+arcs of the disk, each run from the first mark to the second. -/
 def arc (i : Bool) : Path m.base m.base where
   toFun := m.arcAt i
   continuous_toFun :=
@@ -311,6 +330,7 @@ private def sq : C(I × I, m.Space) :=
 
 variable {Y : Type*} [TopologicalSpace Y]
 
+/-- The map $f$ extends to a continuous map on `m.Space` with the same values on `m.Boundary`. -/
 @[expose]
 def Extends (f : C(m.Boundary, Y)) :=
   ∃ F : C(m.Space, Y), ∀ x : m.Boundary, F x.val = f x
@@ -431,9 +451,13 @@ private lemma clockOnto : Surjective clock := by
 private lemma clockQ : IsQuotientMap clock :=
   .of_surjective_continuous clockOnto clock.continuous
 
+/-- The union of the two coordinate circles through $(0,0)$ in $(\mathbb R/\mathbb Z)^2$, given by
+main's `CyclicWedgeCover.base`. -/
 abbrev Rose :=
   (CyclicWedgeCover.base (0 : T) : Set (T × T))
 
+/-- The point at parameter $t$ of a petal of `Rose`: $([t],0)$ when $i$ is false and $(0,[t])$
+when $i$ is true, with $[t]$ the class of $t$ modulo one. -/
 def petal (i : Bool) (t : I) : Rose :=
   if i then CyclicWedgeCover.baseAttachment 0 (clock t) else CyclicWedgeCover.baseCircle 0 (clock t)
 
@@ -460,11 +484,14 @@ private lemma petalsQ : IsQuotientMap petals := by
 private lemma same_fibres (p q : Bool × I) : m.arcs p = m.arcs q ↔ petals p = petals q :=
   (m.arc_eq p.1 q.1 p.2 q.2).trans (petalEq p.1 q.1 p.2 q.2).symm
 
+/-- A homeomorphism from `m.Boundary` onto `Rose`; `marked_petals` gives its values on the two
+arcs. -/
 def boundaryRose : m.Boundary ≃ₜ Rose :=
   m.arcsQ.homeomorph.symm.trans
     ((Homeomorph.Quotient.congrRight (r := Setoid.ker m.arcs) (r' := Setoid.ker petals)
       m.same_fibres).trans petalsQ.homeomorph)
 
+/-- `boundaryRose` sends the point of `arc i` at parameter $t$ to `petal i t`. -/
 lemma marked_petals (i : Bool) (t : I) : m.boundaryRose (m.arc i t) = petal i t := by
   have he : m.arcsQ.homeomorph (Quotient.mk (Setoid.ker m.arcs) (i,t)) = m.arc i t := rfl
   unfold boundaryRose; simp only [Homeomorph.trans_apply]
@@ -515,6 +542,8 @@ private lemma thread_factor : FactorsThrough m.thread clock := by
   · exact (m.sheet_eq ..).mpr (.inl h)
   · rfl
 
+/-- The circle in `m.Space` traced by the middle chord: the class of $t$ modulo one goes to
+`m.sheet (1/2, t)`. -/
 def chordCircle : C(T, m.Space) :=
   clockQ.lift m.thread m.thread_factor
 
@@ -530,12 +559,15 @@ private lemma time_factor : FactorsThrough longitude m.sq := by
   · exact clockEq.mpr (.inl h)
   · rfl
 
+/-- The continuous map from `m.Space` to $\mathbb R/\mathbb Z$ sending `m.sheet (s, t)` to the
+class of $t$. -/
 def time : C(m.Space, T) :=
   m.sheetQ.lift (f := m.sq) longitude m.time_factor
 
 private lemma time_at (s t : I) : m.time (m.sheet (s, t)) = clock t :=
   DFunLike.congr_fun (m.sheetQ.lift_comp (f := m.sq) longitude m.time_factor) (s, t)
 
+/-- `time` is a left inverse of `chordCircle`. -/
 lemma retracts : m.time.comp m.chordCircle = ContinuousMap.id T := by
   apply ContinuousMap.ext; intro z; obtain ⟨t, rfl⟩ := clockOnto z
   change m.time (m.chordCircle (clock t)) = clock t; rw [m.chord_at, m.time_at]
@@ -568,6 +600,8 @@ private lemma sweep_at (r s t : I) :
     m.sweep r (m.sheet (s, t)) = m.sheet (slide r s, t) :=
   DFunLike.congr_fun (m.sheetQ.lift_comp (f := m.sq) _ (m.row_factor r)) (s, t)
 
+/-- The homotopy from the identity of `m.Space` to `chordCircle` after `time` that sends
+`m.sheet (s, t)` at time $r$ to `m.sheet ((1-r)s+r/2, t)`. -/
 def straighten : (ContinuousMap.id m.Space).Homotopy (m.chordCircle.comp m.time) where
   toFun p := m.sweep p.1 p.2
   continuous_toFun := by
@@ -590,6 +624,7 @@ def straighten : (ContinuousMap.id m.Space).Homotopy (m.chordCircle.comp m.time)
     rw [m.sweep_at, slide1]; change _ = m.chordCircle (m.time (m.sheet (s, t)))
     rw [m.time_at, m.chord_at]
 
+/-- `straighten` fixes every point of the chord circle at every time. -/
 lemma fixed_circle (r : I) (z : T) :
     m.straighten (r, m.chordCircle z) = m.chordCircle z := by
   obtain ⟨t, rfl⟩ := clockOnto z; rw [m.chord_at]
@@ -614,6 +649,7 @@ lemma chord_segment (t : I) :
   refine ⟨m.chart (diameter t), ?_, (exists_chart _ _ m.distinct).choose_spec.2.2.2 t⟩
   rw [← e]; exact m.chord_at t
 
+/-- `chordCircle` is an embedding. -/
 lemma chord_embedding : IsEmbedding m.chordCircle := by
   have h : LeftInverse m.time m.chordCircle := DFunLike.congr_fun m.retracts
   exact h.isEmbedding m.time.continuous m.chordCircle.continuous
@@ -647,27 +683,38 @@ lemma boundary_coordinates (t : I) :
       (m.boundaryRose (m.arc true t)).val = (0, (t.val : T)) := by
   rw [m.marked_petals, m.marked_petals]; exact ⟨rfl, rfl⟩
 
+/-- A boundary arc of the closed disk from the first mark to the second: the lower ($i$ false) or
+upper ($i$ true) half of the unit circle from $-1$ to $1$, moved by the homeomorphism used in
+`sheet`. -/
 def originalArc (i : Bool) : Path (rimPoint m.first) (rimPoint m.second) where
   toFun t := m.chart (raw (endpoint i) t)
   continuous_toFun := m.chart.continuous.comp (rawC.comp (continuous_const.prodMk continuous_id))
   source' := by rw [raw_left, m.chart_left]
   target' := by rw [raw_right, m.chart_right]
 
+/-- Each point of `originalArc i` has norm one, and its image in `m.Space` is the point of `arc i`
+at the same parameter. -/
 lemma original_arc_at (i : Bool) (t : I) : onRim (m.originalArc i t) ∧
     m.proj (m.originalArc i t) = (m.arc i t).val :=
   ⟨(m.chart_rim _).mpr ((rim_raw ..).mpr (.inl (isEnd i))), rfl⟩
 
+/-- `m.base` is the image of the first mark and also the image of the second. -/
 lemma identified_base : m.base.val = m.proj (rimPoint m.first) ∧
     m.base.val = m.proj (rimPoint m.second) := by
   have a : m.sheet (endpoint false, 0) = m.proj (rimPoint m.first) := by
     unfold sheet; rw [raw_left, m.chart_left]
   refine ⟨a, a.trans ((m.proj_eq ..).mpr (.inr ⟨.inl rfl, .inr rfl⟩))⟩
 
+/-- A point of `m.Space` lies in `m.rim` exactly when it is the image of a disk point of norm
+one. -/
 lemma rim_iff (z : m.Space) : z ∈ m.rim ↔ ∃ p : Disk, ‖p.val‖ = 1 ∧ m.proj p = z := Iff.rfl
 
+/-- Every point of `m.Boundary` lies on one of the two arcs. -/
 lemma arcs_cover (z : m.Boundary) : ∃ i : Bool, ∃ t : I, m.arc i t = z := by
   obtain ⟨⟨i, t⟩, e⟩ := m.arcSurj z; exact ⟨i, t, e⟩
 
+/-- The point of `arc false` at $t$ equals the point of `arc true` at $v$ exactly when $t$ and $v$
+are both endpoints of the unit interval. -/
 lemma arcs_meet (t v : I) : m.arc false t = m.arc true v ↔
     (t = 0 ∨ t = 1) ∧ (v = 0 ∨ v = 1) := by
   rw [m.arc_eq]; simp [EndPt]

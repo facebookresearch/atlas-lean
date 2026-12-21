@@ -20,18 +20,22 @@ open Set Function Topology Metric
 namespace PinchedDisk
 local notation "Disk" => (closedBall (0 : ℂ) 1)
 
+/-- The point $p$ of the closed unit disk has norm one. -/
 @[expose]
 def onRim (p : Disk) :=
   ‖p.val‖ = 1
 
+/-- A point $z$ of the unit circle, viewed as a point of the closed unit disk. -/
 @[expose]
 def rimPoint (z : Circle) : Disk :=
   Set.inclusion sphere_subset_closedBall z
 
+/-- The point $-1$ of the closed unit disk. -/
 @[expose]
 def left : Disk :=
   ⟨-1, by simp⟩
 
+/-- The point $1$ of the closed unit disk. -/
 @[expose]
 def right : Disk :=
   ⟨1, by simp⟩
@@ -46,6 +50,7 @@ private lemma bound (p : Disk) : p.val.re ^ 2 + p.val.im ^ 2 ≤ 1 := by
   nlinarith [sq_nonneg (1 - ‖p.val‖),
     mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 1 + ‖p.val‖ by positivity)]
 
+/-- If $x^2+y^2\le1$, the complex number $x+iy$ lies in the closed unit ball. -/
 lemma memDisk {x y : ℝ} (h : x ^ 2 + y ^ 2 ≤ 1) : (⟨x, y⟩ : ℂ) ∈ closedBall 0 1 := by
   rw [mem_closedBall, dist_zero_right]; have e := squares (⟨x, y⟩ : ℂ)
   change x ^ 2 + y ^ 2 = _ at e; nlinarith [norm_nonneg (⟨x, y⟩ : ℂ)]
@@ -141,6 +146,7 @@ private lemma boost_rim {l c : ℝ} (h : l ^ 2 + c ^ 2 = 1) (hc : |c| < 1) (hl :
     linarith [(mul_eq_zero.mp e).resolve_left (pow_ne_zero _ hl)]
   · rw [w, sub_self, mul_zero] at eq; linarith
 
+/-- The point $2t-1$ of the real diameter of the closed unit disk. -/
 @[expose]
 def diameter (t : unitInterval) : Disk :=
   ⟨⟨2 * t.val - 1, 0⟩,
