@@ -261,8 +261,9 @@ second on $j\bmod6$. All twelve joint traces are distinct, each occurs $(p-1)/12
 times, and the two traces never equal one another. At 193 the first four pairs are
 $(-14,2),(-24,-23),(14,-25),(24,-2)$.
 
-Source: Don Zagier, *Elliptic Modular Forms and Their Applications*,
-[§6.4, Proposition 29, eq. (103) and the sextic twist calculation, pp. 91–92](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=91). -/
+Source: D. Zagier, *Elliptic Modular Forms and Their Applications*, in *The 1-2-3 of Modular
+Forms*, Universitext, Springer (2008),
+[§6.4, Proposition 29, eq. (103) and the following paragraph, pp. 91–92](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=91). -/
 public theorem joint_quartic_and_sextic_twist_traces_at_primes_below_two_hundred :
     (∀ p:Fin 200, (p.val.Prime ∧ p.val%12=1) ↔ ∃ i,primes i=p.val) ∧
     (∀ i:I, primitive i (base i) ∧ ∀ a:Fin (base i),¬primitive i a.val) ∧
