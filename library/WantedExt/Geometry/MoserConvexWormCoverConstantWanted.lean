@@ -44,7 +44,6 @@ open MeasureTheory Set
 
 namespace MoserConvexWormCoverConstant
 
-
 /-- **Statement of Gerriets' upper bound $0.3214$ for convex worm covers.** The proposition that
 Moser's convex worm cover constant, the infimum of the areas of convex planar sets containing a
 rotated and translated copy of every planar curve of length $1$, is at most $0.3214$.
@@ -230,7 +229,6 @@ theorem nonconvexUpperBoundPloymaklamWichiramala2018_of_cover
     nonconvexUpperBoundPloymaklamWichiramala2018 :=
   nonconvexUpperBound_of_cover (by norm_num) h
 
-
 /-- **Gerriets' upper bound for the convex worm cover constant.** Moser's convex worm cover
 constant, the infimum of the areas of convex planar sets containing a rotated and translated copy
 of every planar curve of length $1$, is at most $0.3214$.
@@ -293,18 +291,6 @@ Source: Optimization Problems, constant 13a, closed claim
 `lowerBoundKhandhawitSriswasdi2009`.
 -/
 theorem_wanted lowerBoundKhandhawitSriswasdi2009_holds : lowerBoundKhandhawitSriswasdi2009
-
-/-- **Khandhawit–Pagonakis–Sriswasdi 2013 lower bound on the convex worm cover constant.** Let
-$\mu$ be the convex worm cover constant, the infimum of the areas of the nonempty convex sets
-$\Omega \subseteq \mathbb{C}$ such that every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of
-length exactly $1$ can be moved into $\Omega$ by a rotation followed by a translation. Then
-$0.232239 \le \mu$.
-
-Source: Optimization Problems, constant 13a, closed claim
-`lowerBoundKhandhawitPagonakisSriswasdi2013`.
--/
-theorem_wanted lowerBoundKhandhawitPagonakisSriswasdi2013_holds :
-    lowerBoundKhandhawitPagonakisSriswasdi2013
 
 /-- **Norwood–Poole universal cover for unit arcs.** There is a nonempty set
 $\Omega \subseteq \mathbb{C}$ of area (Lebesgue outer measure) at most $0.260437$ such that every
