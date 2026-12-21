@@ -35,7 +35,9 @@ parent contributed a symbol; no metric radius or stochastic channel is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Vadhan compares words
-coordinate by coordinate for Hamming distance. The descendant predicate is defined here. -/
+coordinate by coordinate for Hamming distance. For the pair $\{a,b\}$ this predicate says that
+$u$ lies in the feasible set of H. G. Schaathun and T. Helleseth, *Separating and Intersecting
+Properties of BCH and Kasami Codes* (2003), §1, p. 2 (not read; unverified). -/
 def Desc {A : Type*} (a b u : I → A) := ∀ i, u i = a i ∨ u i = b i
 
 /-- **Two-parent observation.** At each coordinate the two candidate parents must give the
