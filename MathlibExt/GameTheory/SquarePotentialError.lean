@@ -21,9 +21,11 @@ open Finset
 
 /-- **Weighted error on the square of profiles.** Number the four outcomes of a two-by-two
 game cyclically, so each forward edge changes just one action. Let $g_i$ be the moving
-player's payoff gain and $w_i>0$ its allowed error weight. A real-valued potential fits at
-level $e$ if every forward difference misses its gain by at most $e w_i$; reversing an edge
-negates both differences, hence has the same error.
+player's payoff gain and $w_i$ a real weight on that edge. A real-valued potential fits at a
+real level $e$ if every forward difference misses its gain by at most $e w_i$; reversing an
+edge negates both differences, hence has the same error. The predicate places no sign condition
+on the weights or the level; `minimax_error` assumes $w_i>0$, where $w_i$ reads as an allowed
+error weight and $e$ as a normalized error.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, equation (4.9), p. 87, requires exact equality
