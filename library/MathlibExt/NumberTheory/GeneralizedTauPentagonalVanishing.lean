@@ -64,7 +64,7 @@ public theorem generalizedTau_modEq_zero_of_pentagonal (n : ℕ) (hn : 0 < n) (k
     have hcop := (hk.coprime_iff_not_dvd.mpr ht).symm
     have hτ : generalizedTau ((k - 1 : ℕ) : ℤ) (j + 1) ≡ 0 [ZMOD ((k - 1 : ℕ) : ℤ)] := by
       simpa using generalizedTau_modEq_zero_of_coprime 0 ((k - 1 : ℕ) : ℤ)
-        (by exact_mod_cast hp) 1 (by simp) (by simpa using hk.one_lt) j (by simpa using hcop)
+        1 (by simp) (by simpa using hk.one_lt) j (by simpa using hcop)
     rw [Int.modEq_zero_iff_dvd, generalizedTau_natCast, coeff_succ_X_mul] at hτ
     exact dvd_mul_of_dvd_right hτ _
   · simp [coeff_pentagonalSeries_eq_zero ℤ hi]
