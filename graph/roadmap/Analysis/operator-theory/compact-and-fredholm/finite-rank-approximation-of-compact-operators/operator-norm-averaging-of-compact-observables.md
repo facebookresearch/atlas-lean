@@ -10,12 +10,12 @@ The integrand is continuous in $t$ for the operator norm and the integral is tak
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../spectral-theory/projection-valued-measures.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
 - [The unitary exponential of a self-adjoint operator](../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-theory/separable-unbounded-spectral-multiplication.md)
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
 - [Operators determined by square-integrable kernels](../../integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
 - [Compact operators are norm limits of finite-rank operators](exists-tendsto-finite-rank-approx.md)
 
