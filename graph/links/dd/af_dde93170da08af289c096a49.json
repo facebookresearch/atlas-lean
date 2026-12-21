@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/exists-round-robin-draft.md"}], "id": "af_dde93170da08af289c096a49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.exists_roundRobinDraft"}}]}

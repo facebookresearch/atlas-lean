@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/empirical-risk-minimization/empirical-risk-eq-inv-mul-sum.md"}], "id": "af_0d6122a036e4587ea0c9a167", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.GeneralizationBounds.empiricalRisk_eq_inv_mul_sum"}}]}

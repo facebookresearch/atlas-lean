@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/vaccination-strategies-and-epidemic-games/mean-action.md"}], "id": "af_267e0425c2eaa5bc930ca4f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EquityConstrainedDistancing.Model.meanAction"}}]}

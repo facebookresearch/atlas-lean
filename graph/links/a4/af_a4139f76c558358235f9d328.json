@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-02/ham-check-iff.md"}], "id": "af_a4139f76c558358235f9d328", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.hamCheck_iff"}}]}

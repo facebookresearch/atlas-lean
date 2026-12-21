@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pseudomanifold/vertices-nonempty.md"}], "id": "af_c32bbf1740b27c0313a1ac44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.IsPure.vertices_nonempty"}}]}

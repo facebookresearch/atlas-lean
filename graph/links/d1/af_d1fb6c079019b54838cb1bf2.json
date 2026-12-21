@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/right-inner-single-ne-2.md"}], "id": "af_d1fb6c079019b54838cb1bf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.StandardPre.rightInner_single_ne"}}]}

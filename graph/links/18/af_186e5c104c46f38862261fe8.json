@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/one-ne-zero.md"}], "id": "af_186e5c104c46f38862261fe8", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.one_ne_zero"}}]}

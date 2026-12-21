@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/exists-orthonormal-row-factorization.md"}], "id": "af_d7f4664786a797950280e8bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_orthonormal_row_factorization"}}]}

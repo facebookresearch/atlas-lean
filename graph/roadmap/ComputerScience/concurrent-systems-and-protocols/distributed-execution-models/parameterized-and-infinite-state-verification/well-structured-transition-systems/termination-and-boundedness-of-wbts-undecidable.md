@@ -10,12 +10,12 @@ Under the analogous monotonicity and effectiveness hypotheses both problems are 
 
 ## Depends on
 
-- [Well-structured transition systems](../../../../../Logic/temporal-logic/timed-and-infinite-state-verification/well-structured-transition-systems.md)
+- [Well-structured transition systems](../../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/well-structured-transition-systems.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

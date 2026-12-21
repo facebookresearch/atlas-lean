@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/limiting-hodge-structures/truncated-complex-log.md"}], "id": "af_1f47845b4f08a4277c8e567c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LimitingHodgeStructures.truncatedComplexLog"}}]}

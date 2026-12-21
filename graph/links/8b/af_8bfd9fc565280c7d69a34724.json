@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/log-lik-nonpos.md"}], "id": "af_8bfd9fc565280c7d69a34724", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SiteModelLRT.SiteModel.logLik_nonpos"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/tangent-spaces-and-point-derivations/of-tangent-space-injective.md"}], "id": "af_3e39e5be27092f2099d56362", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointDerivation.ofTangentSpace_injective"}}]}

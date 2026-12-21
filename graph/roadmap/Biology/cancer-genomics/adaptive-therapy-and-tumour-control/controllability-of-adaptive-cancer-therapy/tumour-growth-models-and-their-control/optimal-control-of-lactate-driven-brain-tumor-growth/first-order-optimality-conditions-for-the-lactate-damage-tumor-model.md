@@ -29,7 +29,7 @@ $$-\int_Q \varphi^*\Big(1 - \frac{\varphi^*}{N}\Big)(\chi_1 - \chi_1^*)\, q + \i
 
 ## Remarks
 
-The source states the differentiability of $\mathcal{S}$ on the whole ball (Theorem 5.1: "The control-to-state operator $\mathcal{S} : \mathcal{U} \to \mathcal{V}$ is Fréchet differentiable in $\mathcal{U}_R$"), with $\mathcal{U}_R \supseteq \mathcal{U}_{ad}$ an open ball of $\mathcal{U}$ (Remark 1.1), and these results for thresholds of any sign (Section 1); these claims fail as printed, see the Expansion.
+The source states the differentiability of $\mathcal{S}$ on the whole ball (Theorem 5.1: the control-to-state operator $\mathcal{S} : \mathcal{U} \to \mathcal{V}$ is Fréchet differentiable on $\mathcal{U}_R$), with $\mathcal{U}_R \supseteq \mathcal{U}_{ad}$ an open ball of $\mathcal{U}$ (Remark 1.1), and these results for thresholds of any sign (Section 1); these claims fail as printed, see the Expansion.
 
 ## Expansion
 

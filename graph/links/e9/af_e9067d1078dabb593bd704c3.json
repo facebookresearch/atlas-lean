@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/weighted-vertex-cover-by-the-pricing-method/pricing-scan-residual.md"}], "id": "af_e9067d1078dabb593bd704c3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.pricingScan_residual"}}]}

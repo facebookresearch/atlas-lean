@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/ld-score-regression-and-summary-statistics/ld-score-regression/ld-block-model.md"}], "id": "af_2142b70a8214ce72c5e0daa1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.LDScoreDesignSequence.ldBlockModel"}}]}

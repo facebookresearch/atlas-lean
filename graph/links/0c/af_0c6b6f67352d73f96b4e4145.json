@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/sum-range-neg-one-pow-mul-choose-mul-min.md"}], "id": "af_0c6b6f67352d73f96b4e4145", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_range_neg_one_pow_mul_choose_mul_min"}}]}

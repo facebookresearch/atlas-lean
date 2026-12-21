@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/outgoing-law-map-fst.md"}], "id": "af_15a8fd4d058b153c93d76cce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaussianBlockSphericalPotential.outgoingLaw_map_fst"}}]}

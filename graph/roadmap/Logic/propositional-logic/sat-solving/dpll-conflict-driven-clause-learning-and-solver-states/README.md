@@ -1,0 +1,27 @@
+# DPLL, conflict-driven clause learning and solver states
+
+Abstract DPLL with learning as a transition system and DPLL search trees; trails, decision levels, propagation and conflict states, asserting and empowering clauses, termination of CDCL, and clause learning as a proof system p-simulating resolution.
+
+- [DPLL search trees and tree-like resolution simulate each other](dpll-search-trees-and-tree-like-resolution.md)
+- [Abstract DPLL with learning](abstract-dpll-with-learning.md)
+- [Certificates from abstract DPLL with learning](certificates-from-abstract-dpll-with-learning.md)
+- [DPLL with learning and restarts decides satisfiability](dpll-with-learning-and-restarts-decides-satisfiability.md)
+- [Final states of abstract DPLL with learning](final-states-of-abstract-dpll-with-learning.md)
+- [Termination of abstract DPLL with learning](termination-of-abstract-dpll-with-learning.md)
+- [Termination of CDCL without restarts or clause deletion](termination-of-cdcl-without-restarts-or-clause-d/README.md)
+- [Unit Derivable](unit-derivable.md)
+- [SATState](satstate.md)
+- [Variable Level](variable-level.md)
+- [Propagates](propagates.md)
+- [Reaches](reaches.md)
+- [Trail Properties](trail-properties.md)
+- [Conflict State](conflict-state.md)
+- [Unit resolution and SAT-solver states](unit-resolution-and-sat-solver-states.md)
+- [Conflict clauses and asserting clauses](conflict-clauses-and-asserting-clauses.md)
+- [Clause learning as a proof system](clause-learning-as-a-proof-system.md)
+- [Empowering and 1-provable clauses](empowering-and-1-provable-clauses.md)
+- [Refutations contain an empowering 1-provable clause](refutations-contain-an-empowering-1-provable-clause.md)
+- [Clause learning absorbs empowering 1-provable clauses](clause-learning-absorbs-empowering-1-provable-clauses.md)
+- [Empowering conflict clauses have trivial resolution derivations](empowering-conflict-clauses-have-trivial-resolution-derivations.md)
+- [Clause learning p-simulates general resolution](clause-learning-p-simulates-general-resolution.md)
+- [Abstract DPLL and failing search trees](abstract-dpll-and-failing-search-trees/README.md)

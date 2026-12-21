@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/finite-state-of-finite-time.md"}], "id": "af_2f29a4eb223e5bcd013585db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Spatiotemporal.Model.finiteState_of_finite_time"}}]}

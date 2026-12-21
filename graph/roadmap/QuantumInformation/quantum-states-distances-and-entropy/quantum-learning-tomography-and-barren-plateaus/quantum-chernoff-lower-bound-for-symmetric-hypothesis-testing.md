@@ -19,7 +19,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Nussbaum and Szkoła, Section 1: "Recently, Audenaert et al. have shown in [1] that in accordance with our conjecture stated in a previous version of the present work, [17], the lower bound is indeed achievable." Section 2, after Theorem 2.2: "As already noted in the Introduction, and as conjectured in [17], it turns out to be achievable (see [1])."
+The source's claims beyond the statement above. Nussbaum and Szkoła, Section 1: Audenaert et al. have recently proved in [1] that the lower bound can in fact be attained, as the authors had conjectured in an earlier version of this work, [17]. Section 2, after Theorem 2.2: the bound is attainable (see [1]), as the Introduction notes and as [17] conjectured.
 
 ## Sources
 

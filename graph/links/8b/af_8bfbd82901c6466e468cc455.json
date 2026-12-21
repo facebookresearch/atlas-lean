@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/translation-occurrence.md"}], "id": "af_8bfbd82901c6466e468cc455", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TranslationalTilingsWanted.TranslationOccurrence"}}]}

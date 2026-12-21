@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-shifted-dgspectrum-models/dg-hom-spectrum.md"}], "id": "af_4328bcad3c11aaedb54e2a2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeShiftedDGSpectrumModels.dgHomSpectrum"}}]}

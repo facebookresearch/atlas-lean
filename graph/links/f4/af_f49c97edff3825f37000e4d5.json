@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/pharmacokinetic-observation-models/oral-scaling-curve.md"}], "id": "af_f49c97edff3825f37000e4d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.PharmacokineticObservation.OralCurve.oral_scaling_curve"}}]}

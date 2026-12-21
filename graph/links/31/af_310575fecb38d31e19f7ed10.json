@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/descending-holds-in-deps.md"}], "id": "af_310575fecb38d31e19f7ed10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.FiniteImplication.descending_holdsIn_deps"}}]}

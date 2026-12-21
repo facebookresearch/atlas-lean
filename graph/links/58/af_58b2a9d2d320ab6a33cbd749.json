@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/diag-code-cells-eq-enc-out.md"}], "id": "af_58b2a9d2d320ab6a33cbd749", "object": [{"location": {"declaration": "Cslib.Turing.Universal.diag_codeCells_eq_encOut"}}]}

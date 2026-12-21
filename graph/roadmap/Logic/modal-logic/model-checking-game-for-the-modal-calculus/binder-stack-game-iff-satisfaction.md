@@ -15,11 +15,9 @@ Let $M$ be a Kripke model, $\rho$ an environment, $\varphi$ a closed modal μ-ca
 
 ## Expansion
 
-Bradfield and Stirling reduce the game theorem to the two directions of the fundamental semantic theorem in §3.6. State the following proof prerequisites from that section:
-
-- The definition of a well-founded pre-model: a locally consistent annotation with a choice function whose infinite dependency trails have a greatest-fixpoint variable as their outermost infinitely recurring variable (p. 10).
-- Soundness of well-founded pre-models (Theorem 3.1, p. 10): every annotated subformula holds at its annotated state.
-- The converse (Theorem 3.2, pp. 10–11): satisfaction yields a locally consistent annotation and a choice function making a well-founded pre-model. Its signature construction uses ordinal approximants, not just the finite-state approximants.
+- Define a well-founded pre-model of a structure for $\varphi$: an annotation of states by subformulae of $\varphi$ that is locally consistent (a state carries a conjunction iff it carries both conjuncts, a disjunction iff at least one disjunct, $[a]\psi$ only if every $a$-successor carries $\psi$, $\langle a\rangle\psi$ only if some $a$-successor carries $\psi$, and a fixpoint formula or bound variable only together with the fixpoint's body), with a choice function picking one disjunct of each annotated disjunction and one $\psi$-annotated $a$-successor for each annotated $\langle a\rangle\psi$, such that on every maximal dependency trail the outermost fixpoint variable occurring infinitely often is a $\nu$-variable (Bradfield and Stirling, 2007, §3.6, p. 10).
+- Prove that in a well-founded pre-model every state annotated with a subformula $\psi$ satisfies $\psi$ (stated without proof in Bradfield and Stirling, 2007, §3.6, Theorem 3.1, pp. 10–11).
+- Prove that if $s\models\varphi$, the structure has a locally consistent annotation and a choice function that make it a well-founded pre-model (stated without proof in Bradfield and Stirling, 2007, §3.6, Theorem 3.2, pp. 10–11).
 
 ## Sources
 

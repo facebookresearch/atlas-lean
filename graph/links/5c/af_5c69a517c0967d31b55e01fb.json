@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/model-count.md"}], "id": "af_5c69a517c0967d31b55e01fb", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.modelCount"}}]}

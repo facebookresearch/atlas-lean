@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/construction-of-markov-chains/is-markov-chain-markov-chain-measure.md"}], "id": "af_f2bcba91c4d7cad1693fbf5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChainConstruction.isMarkovChain_markovChainMeasure"}}]}

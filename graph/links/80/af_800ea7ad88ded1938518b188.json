@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/independence-generating-polynomial-mem-l.md"}], "id": "af_800ea7ad88ded1938518b188", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.LorentzianToolboxWanted.independenceGeneratingPolynomial_mem_L"}}]}

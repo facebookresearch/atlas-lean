@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/pseudo-variances.md"}], "id": "af_439f83f7c133fccd84fa4a0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PseudoExpectationGaussSeidelWanted.pseudoVariances"}}]}

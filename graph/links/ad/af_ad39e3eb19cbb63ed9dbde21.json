@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/totally-isotropic-subspaces/map-isometry-equiv.md"}], "id": "af_ad39e3eb19cbb63ed9dbde21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticMap.IsTotallyIsotropic.map_isometryEquiv"}}]}

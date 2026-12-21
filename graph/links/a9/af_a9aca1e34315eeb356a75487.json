@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/coe-mul-sub-one-sub-mem-maximal-ideal-po.md"}], "id": "af_a9aca1e34315eeb356a75487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.coe_mul_sub_one_sub_mem_maximalIdeal_pow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-restriction-cohomology-maps/cohomology-map.md"}], "id": "af_159e23ae46a96ed1816965d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeRestrictionCohomologyMaps.cohomologyMap"}}]}

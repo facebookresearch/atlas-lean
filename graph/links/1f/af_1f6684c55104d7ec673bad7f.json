@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/lotka-volterra-darboux/lotka-volterra-nonresonant.md"}], "id": "af_1f6684c55104d7ec673bad7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.LotkaVolterraNonresonant"}}]}

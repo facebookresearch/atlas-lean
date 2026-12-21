@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/threshold-for-triangles/five-le-card-union.md"}], "id": "af_5e1a9bbab143e1cdae3317e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RandomGraphTriangleThreshold.five_le_card_union"}}]}

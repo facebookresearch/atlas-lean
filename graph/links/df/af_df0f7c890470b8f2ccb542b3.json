@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/polygons-and-triangulations/is-polygon-region.md"}], "id": "af_df0f7c890470b8f2ccb542b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.PolygonTriangulation.IsPolygonRegion"}}]}

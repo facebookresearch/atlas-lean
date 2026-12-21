@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/outermost-contour/out-c-up-edge-config-up-mem.md"}], "id": "af_73f49aa75fe5ba8e7ca0d489", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.outC_upEdgeConfig_up_mem"}}]}
