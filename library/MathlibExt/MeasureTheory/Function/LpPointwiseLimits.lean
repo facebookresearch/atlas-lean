@@ -22,7 +22,7 @@ corresponding assertion for $L^1$ fails even for a sequence of nonnegative inter
 
 ## Further reading
 
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282 (not read; unverified).
 -/
 
 public section
@@ -39,12 +39,12 @@ let $f_n,f$ be $L^p$ functions from a measure space into a normed abelian group.
 any function from that space into the same group.
 If $\|f_n-f\|_p\to0$ and $f_n(x)\to g(x)$ almost everywhere, then $g=f$ almost everywhere.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 7B,
-Exercise 13, stated there for $1\le p\le\infty$ and scalar-valued functions; the cases
-$0<p<1$ and values in a normed abelian group are derived here. See also Axler, Section 7B,
-Exercise 10 (result 7.23 on almost everywhere convergent subsequences, for $0<p<1$), and
-R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Propositions 10.2(2) and 10.5,
-pp. 84–85. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 7B, Exercise 13 (not
+read; unverified), stated there for $1\le p\le\infty$ and scalar-valued functions; the cases $0<p<1$
+and values in a normed abelian group are derived here. See also Axler, Section 7B, Exercise 10
+(result 7.23 on almost everywhere convergent subsequences, for $0<p<1$) (not read; unverified), and
+R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Propositions 10.2(2) and 10.5, pp. 84–85
+(not read; unverified). -/
 theorem ae_eq_of_tendsto_lpNorm_sub_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0)
     {F : ℕ → X → E} {f g : X → E} (hF : ∀ n, MemLp (F n) p μ) (hf : MemLp f p μ)
     (h : Tendsto (fun n ↦ lpNorm (F n - f) p μ) atTop (𝓝 0))
@@ -63,7 +63,8 @@ abelian group. Suppose each $f_n-f$ is essentially
 bounded and almost everywhere strongly measurable. If $\|f_n-f\|_\infty\to0$, there is
 a measurable null set outside which $f_n$ tends uniformly to $f$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282 (not
+read; unverified). -/
 theorem exists_null_tendstoUniformlyOn_of_tendsto_lpNorm_top {F : ℕ → X → E} {f : X → E}
     (hF : ∀ n, MemLp (F n - f) ∞ μ)
     (h : Tendsto (fun n ↦ lpNorm (F n - f) ∞ μ) atTop (𝓝 0)) :
@@ -109,7 +110,8 @@ For Lebesgue measure restricted to $[0,1]$ there is a sequence of integrable rea
 $L^1$ norms converge to zero although at every $x\in[0,1]$ their values are unbounded above. The
 functions are represented on the real line with the restricted measure.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 7B, Exercise 12. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 7B, Exercise 12 (not
+read; unverified). -/
 theorem exists_integrable_tendsto_lpNorm_zero_unbounded_everywhere :
     ∃ F : ℕ → ℝ → ℝ, (∀ n, Integrable (F n) (volume.restrict (Icc (0 : ℝ) 1))) ∧
       Tendsto (fun n ↦ lpNorm (F n) 1 (volume.restrict (Icc (0 : ℝ) 1))) atTop (𝓝 0) ∧
