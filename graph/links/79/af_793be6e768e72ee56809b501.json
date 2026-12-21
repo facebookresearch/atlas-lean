@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/braun-tree-priority-queues/part-04/replace-min-sift-down.md"}], "id": "af_793be6e768e72ee56809b501", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.ReplaceMin.replaceMin_siftDown"}}]}

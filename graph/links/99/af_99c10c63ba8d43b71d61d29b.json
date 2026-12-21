@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/sum-cost-le-sum-amortized-cost-of-nonneg.md"}], "id": "af_99c10c63ba8d43b71d61d29b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PotentialMethod.sum_cost_le_sum_amortizedCost_of_nonneg"}}]}

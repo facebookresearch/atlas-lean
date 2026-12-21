@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/function-reconstruction-by-quadtrees/get-qt-of-fun.md"}], "id": "af_c72b727a6e7a50bde4f58c2d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.get_qt_of_fun"}}]}

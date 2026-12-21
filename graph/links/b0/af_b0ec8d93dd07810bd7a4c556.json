@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-conjugate.md"}], "id": "af_b0ec8d93dd07810bd7a4c556", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftConjugate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/analytic-nullstellensatz/vanishing-ideal.md"}], "id": "af_5b6929772dce6396a370400d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.holomorphicGerms.vanishingIdeal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/tensor-monad-naturality/tensor-monad-hom-app.md"}], "id": "af_d233c2c42c4f2952d1a1a6d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.tensorMonadHom_app"}}]}

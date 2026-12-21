@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coefficients/right-module-self-eq.md"}], "id": "af_ec111fb6dc8d4121e426d326", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.Coefficients.rightModule_self_eq"}}]}

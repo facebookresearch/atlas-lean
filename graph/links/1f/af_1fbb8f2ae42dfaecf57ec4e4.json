@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/infinite-sums/has-sum-prod-pi.md"}], "id": "af_1fbb8f2ae42dfaecf57ec4e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasSum_prod_pi"}}]}

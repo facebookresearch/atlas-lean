@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/collinear-block-detection/best-extension.md"}], "id": "af_124a03b0b7822276ad7de843", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CollinearChaining.bestExtension"}}]}

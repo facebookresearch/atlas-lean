@@ -16,3 +16,4 @@ Binary search trees, AVL, red-black, 2-3, weight-balanced, order-statistic, Cart
 - [Strongly Joinable RBT](strongly-joinable-rbt/README.md)
 - [Strongly Joinable](strongly-joinable/README.md)
 - [Two Three Join](two-three-join/README.md)
+- [Joinable binary search trees, CDCL trails and byte codecs](basic/README.md)

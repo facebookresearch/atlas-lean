@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/constant-source-prism/from-zero-zero.md"}], "id": "af_35a444b68207ea61d817641c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ConstantSourcePrism.fromZero_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/mutation-selection-balance/moran-rate.md"}], "id": "af_9118f75f60f38f3b76fc8933", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.KilledAncestralSelectionGraph.moranRate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distance-vector-round-updates/is-split-horizon-step.md"}], "id": "af_bc43cfaa44d292ee5b359b1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Networking.DistanceVector.IsSplitHorizonStep"}}]}

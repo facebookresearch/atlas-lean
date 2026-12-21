@@ -9,14 +9,14 @@ There is no additional polynomial or constant matrix term. Nothing here assigns 
 ## Depends on
 
 - [Fuchs system on the Riemann sphere in a fixed frame](fuchs-system-in-a-fixed-frame.md)
-- [Residue of a function at a point](../../residue-theorem/residue.md)
+- [Residue of a function at a point](../../isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md)
 - [Principal part with finitely many coefficients](../../../entire-functions/mittag-leffler-theorem/principal-part.md)
 - [Chart Infty](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [Laurent expansion on an annulus](../../laurent-expansion.md): at a finite pole each entry has only its $(z-a_j)^{-1}$ term in the principal part. Its coefficient is the stated limit, so subtracting the displayed sum removes all finite poles.
+- [Laurent expansion on an annulus](../../isolated-singularities-laurent-series-and-residues/laurent-expansion.md): at a finite pole each entry has only its $(z-a_j)^{-1}$ term in the principal part. Its coefficient is the stated limit, so subtracting the displayed sum removes all finite poles.
 - [Simple-pole test in the reciprocal coordinate for a linear system](coefficient-of-the-system-in-the-infinity-chart.md): the original coefficient tends to zero at infinity; each of the finitely many subtracted fractions also tends to zero.
 - [An entire function of sublinear growth is constant](../../../entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md): the difference after filling its removable singularities is entrywise entire and tends to zero. In particular it has sublinear growth, so Liouville’s theorem makes each entry constant; its limit makes the constant zero.
 

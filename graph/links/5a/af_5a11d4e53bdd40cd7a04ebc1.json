@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/exponential-diophantine/erdos-moser-equation/conjecture-holds.md"}], "id": "af_5a11d4e53bdd40cd7a04ebc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosMoserEquationWanted.conjecture_holds"}}]}

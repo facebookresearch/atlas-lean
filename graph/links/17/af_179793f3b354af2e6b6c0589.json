@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/old-edge.md"}], "id": "af_179793f3b354af2e6b6c0589", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PushdownSaturation.DenseNormalForm.oldEdge?"}}]}

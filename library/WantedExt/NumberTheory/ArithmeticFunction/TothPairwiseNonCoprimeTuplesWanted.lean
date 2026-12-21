@@ -16,10 +16,10 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.ArithmeticFunction.CoprimalityDensityIndependentSet
 public import MathlibExt.NumberTheory.ArithmeticFunction.CoprimalityIndicatorMultiplicativity
+public import MathlibExt.NumberTheory.ArithmeticFunction.PairwiseNonCoprimeDensity
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuples
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp
-public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv
 
 /-!
 # Tóth, k-tuples with pairwise non-coprime components — wishlist
@@ -34,17 +34,20 @@ the real-`x` statements.
 
 Theorem 2 of the paper (Ushiroya's mean-value theorem) is already in
 `MathlibExt/NumberTheory/ArithmeticFunction/WintnerMeanValueMultivariable.lean`.
-The vertex-cover product formula for the coprimality density,
-`coprimalityDensity_eq_vertex_cover_product`, is proved in
-`MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct.lean`.
-The asymptotic count of $k$-tuples with exactly $r$ coprime pairs,
-`exactly_coprime_pairs_count_asymp`, is proved in
-`MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp.lean`.
-`coprimalityDensity_eq_tsum_moebius_conv` is proved in
-`MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv.lean`.
-`MathlibExt/NumberTheory/ArithmeticFunction/EulerProductMeanValue.lean` proves Theorem 3
-only under coordinatewise multiplicativity, which is stronger than the source's; the
-source-strength Theorem 3 is `euler_product_mean_value_of_coprime_prod` below.
+The following results are proved in `MathlibExt/NumberTheory/ArithmeticFunction/`:
+
+* `coprimalityDensity_eq_vertex_cover_product` in
+  `TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct.lean`;
+* `exactly_coprime_pairs_count_asymp` in
+  `TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp.lean`;
+* `coprimalityDensity_eq_tsum_moebius_conv` in
+  `TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv.lean`;
+* `pairwise_non_coprime_density_eq_tsum_moebius_conv` in `PairwiseNonCoprimeDensity.lean`.
+
+`MathlibExt/NumberTheory/ArithmeticFunction/EulerProductMeanValue.lean` assumes coordinatewise
+multiplicativity. The Euler product under coprimality of coordinate products,
+`euler_product_mean_value_of_coprime_prod`, is proved in
+`MathlibExt/NumberTheory/ArithmeticFunction/CoprimeProductMeanValue.lean`.
 -/
 
 open Finset
@@ -90,54 +93,6 @@ public theorem_wanted at_least_coprime_pairs_inclusion_exclusion {k : ℕ} (hk :
         ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
           (coprimalityIndicator E n : ℤ)
 
-/-- **Dirichlet series of the coprimality indicator.** Let $k \ge 2$, let $E$ be a set of pairs
-$(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set $E$, and
-let $J$ be a vertex cover of $G$, that is, every edge of $E$ has an endpoint in $J$. Let
-$\delta_G(n_1, \dots, n_k)$ be $1$ if $\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$
-otherwise. For $L \subseteq J$ let $N(L)$ be the set of vertices adjacent to some vertex of $L$.
-Then for all complex numbers $s_1, \dots, s_k$ with $\operatorname{Re} s_i > 1$ for every $i$,
-$$\sum_{n_1, \dots, n_k \ge 1} \frac{\delta_G(n_1, \dots, n_k)}{n_1^{s_1} \cdots n_k^{s_k}} =
-\zeta(s_1) \cdots \zeta(s_k) \prod_p \sum_{L} \prod_{\ell \in L} p^{-s_\ell}
-\prod_{i \in (J \setminus L) \cup (N(L) \setminus J)} \left(1 - p^{-s_i}\right),$$
-where $\zeta$ is the Riemann zeta function, the product runs over all primes $p$, and the sum over
-all independent sets $L \subseteq J$ of $G$, that is, subsets of $J$ such that no edge of $E$ has
-both endpoints in $L$.
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 7 (`jis-2024-24.8.5-thm-7`). -/
-public theorem_wanted coprimality_dirichlet_series_eq {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2)
-    (J : Finset (Fin k)) (hJ : ∀ e ∈ E, e.1 ∈ J ∨ e.2 ∈ J)
-    (s : Fin k → ℂ) (hs : ∀ i, 1 < (s i).re) :
-    ∑' n : Fin k → ℕ, (coprimalityIndicator E (fun i => n i + 1) : ℂ) /
-        ∏ i, ((n i + 1 : ℕ) : ℂ) ^ s i =
-      (∏ i, riemannZeta (s i)) *
-        ∏' p : Nat.Primes, ∑ L ∈ J.powerset.filter (fun L => ∀ e ∈ E, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
-          (∏ l ∈ L, ((p : ℕ) : ℂ) ^ (-s l)) *
-            ∏ i ∈ (J \ L) ∪ ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J),
-              (1 - ((p : ℕ) : ℂ) ^ (-s i))
-
-/-- **Prime-power Euler product for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $A_G$ be its coprimality density. For natural numbers $n_1, \dots, n_k$ let
-$\delta_G(n_1, \dots, n_k)$ be $1$ if $\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$
-otherwise. Then
-$$A_G = \prod_p \left(1 - \frac{1}{p}\right)^k \sum_{\nu \in \mathbb{N}^k}
-\frac{\delta_G(p^{\nu_1}, \dots, p^{\nu_k})}{p^{\nu_1 + \dots + \nu_k}},$$
-the product running over all primes $p$ and the sum over all $k$-tuples $\nu$ of natural numbers
-(zero allowed).
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
-public theorem_wanted coprimalityDensity_eq_prime_power_product {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
-    coprimalityDensity E =
-      ∏' p : Nat.Primes, (1 - 1 / ((p : ℕ) : ℝ)) ^ k *
-        ∑' ν : Fin k → ℕ, (coprimalityIndicator E (fun i => (p : ℕ) ^ ν i) : ℝ) /
-          ((p : ℕ) : ℝ) ^ (∑ i, ν i)
-
 /-- **Asymptotic count of $k$-tuples with at least $r$ coprime pairs.** Let $k \ge 2$ and
 $r \ge 1$. For a set $E$ of pairs $(a, b)$ with $1 \le a < b \le k$, let $A_E$ be the coprimality
 density of the graph on $\{1, \dots, k\}$ with edge set $E$, and put
@@ -159,78 +114,6 @@ public theorem_wanted at_least_coprime_pairs_count_asymp {k : ℕ} (hk : 2 ≤ k
             ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
               coprimalityDensity E) * (N : ℝ) ^ k|
         ≤ C * (N : ℝ) ^ (k - 1) * Real.log N ^ (k - 1)
-
-/-- **The Möbius series for pairwise non-coprime tuples equals the inclusion–exclusion sum.**
-Let $k \ge 2$. For a $k$-tuple $n = (n_1, \dots, n_k)$ of positive integers let $\beta(n) = 1$
-if the number of coprime pairs of $n$ is $0$, that is, if $\gcd(n_i, n_j) \ne 1$ for all
-$1 \le i < j \le k$, and $\beta(n) = 0$ otherwise. Let
-$(\mu * \beta)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k} \mu(d_1) \cdots \mu(d_k)\,
-\beta(n_1/d_1, \dots, n_k/d_k)$, where $\mu$ is the Möbius function. Then
-$$
-\sum_{n} \frac{(\mu * \beta)(n)}{n_1 \cdots n_k}
-  = \sum_{j=0}^{k(k-1)/2} (-1)^j \sum_{|E| = j} A_E,
-$$
-where the left sum runs over all $k$-tuples $n$ of positive integers, the inner sum on the right
-runs over all sets $E$ of $j$ pairs $(i, i')$ with $1 \le i < i' \le k$, and $A_E$ is the
-coprimality density of the graph on $\{1, \dots, k\}$ with edge set $E$.
-
-In the source the common value is the density $C_k$ of pairwise non-coprime $k$-tuples. The
-asymptotic count of such tuples is the case $r = 0$ of the count of $k$-tuples with exactly $r$
-coprime pairs.
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Corollary 12 (`jis-2024-24.8.5-cor-12`). -/
-public theorem_wanted pairwise_non_coprime_density_eq_tsum_moebius_conv {k : ℕ}
-    (hk : 2 ≤ k) :
-    ∑' n : Fin k → ℕ,
-        (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
-            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
-              (if coprimePairCount (fun i => (n i + 1) / d i) = 0 then 1 else 0)) /
-          ∏ i, ((n i : ℝ) + 1) =
-      ∑ j ∈ range (k * (k - 1) / 2 + 1), (-1 : ℝ) ^ j *
-        ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
-          coprimalityDensity E
-
-/-- **Euler product for the mean value of a multiplicative function of several variables.**
-Let $f : \mathbb{N}^k \to \mathbb{C}$ satisfy $f(a_0 b_0, \dots, a_{k-1} b_{k-1}) = f(a) f(b)$
-for all $a, b \in \mathbb{N}^k$ with $\gcd(a_0 \cdots a_{k-1}, b_0 \cdots b_{k-1}) = 1$. Let $\mu$
-be the Möbius function, and for $n \in \mathbb{N}^k$ with every $n_i \ge 1$ put
-$(\mu * f)(n) = \sum_{d} \mu(d_0) \cdots \mu(d_{k-1}) f(n_0/d_0, \dots, n_{k-1}/d_{k-1})$, the
-sum over all $d \in \mathbb{N}^k$ with each $d_i$ a positive divisor of $n_i$. For a prime $p$
-and $\nu \in \mathbb{N}^k$ write $p^\nu = (p^{\nu_0}, \dots, p^{\nu_{k-1}})$ and
-$|\nu| = \nu_0 + \dots + \nu_{k-1}$. Assume that the family $|(\mu * f)(p^\nu)| / p^{|\nu|}$,
-indexed by the pairs of a prime $p$ and a nonzero $\nu \in \mathbb{N}^k$, is summable. Then there
-is a complex number $M$ such that the averages
-$$\frac{1}{x_0 \cdots x_{k-1}} \sum_{1 \le n_i \le x_i} f(n)$$
-(the sum over all $n \in \mathbb{N}^k$ with $1 \le n_i \le x_i$ for every $i$) tend to $M$ as
-$x \in \mathbb{N}^k$ tends to infinity in every coordinate jointly, and
-$$M = \prod_p \Bigl(1 - \frac{1}{p}\Bigr)^k \sum_{\nu} \frac{f(p^\nu)}{p^{|\nu|}},$$
-the product running over all primes $p$ and the sum over all $\nu \in \mathbb{N}^k$.
-
-The averages are taken over integer $x_i$; this is equivalent to real $x_i$, since only
-$\lfloor x_i \rfloor$ enters the sum and $\lfloor x_i \rfloor / x_i \to 1$. The multiplicativity
-hypothesis is the source's multivariable one, weaker than coordinatewise multiplicativity.
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive Integers with
-Pairwise Non-Coprime Components*, Journal of Integer Sequences 27 (2024), Article 24.8.5,
-Theorem 3 (`jis-2024-24.8.5-thm-3`). -/
-public theorem_wanted euler_product_mean_value_of_coprime_prod
-    {k : ℕ} (f : (Fin k → ℕ) → ℂ)
-    (hmult : ∀ a b : Fin k → ℕ, Nat.Coprime (∏ i, a i) (∏ i, b i) →
-      f (fun i => a i * b i) = f a * f b)
-    (hsumm : Summable (fun q : { q : { p : ℕ // p.Prime } × (Fin k → ℕ) // q.2 ≠ 0 } =>
-      ‖(∑ d ∈ Fintype.piFinset (fun i => Nat.divisors ((q.1.1 : ℕ) ^ (q.1.2 i))),
-          (∏ i, ((ArithmeticFunction.moebius (d i) : ℤ) : ℂ)) *
-          f (fun i => (q.1.1 : ℕ) ^ (q.1.2 i) / d i)) /
-        (((q.1.1 : ℕ) : ℂ) ^ (∑ i, q.1.2 i))‖)) :
-    ∃ M : ℂ, Filter.Tendsto (fun x : Fin k → ℕ =>
-      (∑ n ∈ Fintype.piFinset (fun i => Finset.Icc 1 (x i)), f n) / ∏ i, (x i : ℂ))
-      Filter.atTop (nhds M) ∧
-      M = ∏' (p : { p : ℕ // p.Prime }),
-        ((1 - 1 / ((p : ℕ) : ℂ)) ^ k *
-        (∑' (ν : Fin k → ℕ),
-          f (fun i => (p : ℕ) ^ (ν i)) / (((p : ℕ) : ℂ) ^ (∑ i, ν i))))
 
 end
 

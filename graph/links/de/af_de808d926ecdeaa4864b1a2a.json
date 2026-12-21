@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/second-order-propositions-of-classical-linear-lo/subst-at-dual.md"}], "id": "af_de808d926ecdeaa4864b1a2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CLL.SecondOrder.SOProposition.substAt_dual"}}]}

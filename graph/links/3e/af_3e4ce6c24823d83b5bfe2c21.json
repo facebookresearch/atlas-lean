@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/exists-perm-of-mul-eq-one.md"}], "id": "af_3e4ce6c24823d83b5bfe2c21", "object": [{"location": {"declaration": "Cslib.MachineLearning.NMF.exists_perm_of_mul_eq_one"}}]}

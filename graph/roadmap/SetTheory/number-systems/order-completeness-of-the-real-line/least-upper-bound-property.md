@@ -4,8 +4,8 @@ Let $S$ be a totally ordered set. It has the least-upper-bound property if for e
 
 ## Depends on
 
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Sources
 

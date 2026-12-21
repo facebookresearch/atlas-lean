@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/arithmetic-coding/prefix-freeness-of-the-arithmetic-code.md"}], "id": "af_7e464f1c513a988ea6de6095", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "MathlibExt.InformationTheory.ArithmeticCoding.arithCode_isPrefixFree", "relation": "variant"}]}}}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/entries-of-nums.md"}], "id": "af_6bf175e5c41f6ff7b4b9db44", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Diag.entriesOfNums"}}]}

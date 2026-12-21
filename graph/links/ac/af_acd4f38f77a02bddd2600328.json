@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/perceptron/train-classifies.md"}], "id": "af_acd4f38f77a02bddd2600328", "object": [{"location": {"declaration": "Cslib.MachineLearning.Perceptron.train_classifies"}}]}

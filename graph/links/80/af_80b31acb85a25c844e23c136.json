@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/janson-s-inequalities/random-subset-law-real-singleton.md"}], "id": "af_80b31acb85a25c844e23c136", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.RandomSubset.randomSubsetLaw_real_singleton"}}]}

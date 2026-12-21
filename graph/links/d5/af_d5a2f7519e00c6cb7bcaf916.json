@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-coefficient-convergence-and-positivity/bernstein-error-constant-c.md"}], "id": "af_d5a2f7519e00c6cb7bcaf916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinErrorConstant_C"}}]}

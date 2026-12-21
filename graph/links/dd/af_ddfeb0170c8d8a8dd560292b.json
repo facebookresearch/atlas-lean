@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/search-frictions-matching-and-efficiency/offer-prob-high.md"}], "id": "af_ddfeb0170c8d8a8dd560292b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoLocationPlanningWanted.offerProbHigh"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/stochastic-approximation-and-q-learning/temporal-difference-learning/v-trace/policy-evaluated-by-v-trace.md"}], "id": "af_5a22ec0ea331fc5d2501fd2d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.VTrace.evaluatedPolicy"}}]}

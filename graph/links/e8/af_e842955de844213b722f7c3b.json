@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/hs-operator-hs-diagonal-apply.md"}], "id": "af_e842955de844213b722f7c3b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.hsOperator_hsDiagonal_apply"}}]}

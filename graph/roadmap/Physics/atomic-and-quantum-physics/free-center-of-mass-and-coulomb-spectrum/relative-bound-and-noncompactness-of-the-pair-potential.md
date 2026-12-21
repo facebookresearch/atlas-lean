@@ -6,7 +6,7 @@ On $L^2(\mathbb R^6)$ write $H_0=-\Delta_{y_1}-\Delta_{y_2}$, $D(H_0)=H^2(\mathb
 
 - [Orthogonal coordinate split for two Coulomb particles](orthogonal-coordinate-split-for-two-coulomb-particles.md)
 - [Densely defined Hilbert operators and their adjoints](../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../Analysis/not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../Analysis/operator-theory/compact-and-fredholm/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on
 

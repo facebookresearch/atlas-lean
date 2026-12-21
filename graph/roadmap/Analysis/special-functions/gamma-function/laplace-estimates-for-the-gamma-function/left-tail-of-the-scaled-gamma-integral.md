@@ -17,7 +17,7 @@ In particular $L(t)=O(t^{-1})$ as $t\to+\infty$: $tL(t)$ is bounded for all suff
 ## Depends on
 
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the displayed integrals use the real parameter.
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
 
 ## Expansion
 

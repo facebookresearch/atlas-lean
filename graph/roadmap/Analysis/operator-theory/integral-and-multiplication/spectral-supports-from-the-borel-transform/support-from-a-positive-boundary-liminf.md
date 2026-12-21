@@ -10,7 +10,7 @@ Then $\sigma(\mu)=\overline M$, with ordinary closure in $\mathbb R$. Here $\sig
 
 - [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): finite means finite total mass.
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the underlying measurable sets are the Borel sets of the real line.
-- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the same integral and sign convention apply here without probability normalization.
+- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the same integral and sign convention apply here without probability normalization.
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): take the usual closure, including all limit points of the displayed set.
 - [Essential range](../multiplication-operators-on-l/essential-range.md): for the coordinate function the essential-range test is that every interval about the point has positive measure.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/ordered-join.md"}], "id": "af_23b8cbe20cfd4421b760fe47", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.ordered_join"}}]}

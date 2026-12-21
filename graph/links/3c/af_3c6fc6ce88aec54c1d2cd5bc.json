@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/circle-squaring-by-translations/disc-square-equidecomposable.md"}], "id": "af_3c6fc6ce88aec54c1d2cd5bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.CircleSquaringErdosProblem1124Wanted.discSquareEquidecomposable"}}]}

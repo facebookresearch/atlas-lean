@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/mac-game-hmac-scheme-on.md"}], "id": "af_ce5a4c618893e8edffbf5ab1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.macGame_hmacSchemeOn"}}]}
