@@ -94,26 +94,6 @@ private lemma iso {R : Type*} [CommRing R] [CharP R 3] [Finite R]
   change e i = ∑ j, c ((Pi.single i 1 : J → ZMod 3) j) * e j
   simp [Pi.single_apply, apply_ite c]
 
-/-- A surjection onto $\mathbb F_3^4$ gives four distinct residue maps, so
-`Algebra.prime_dvd_adjoin_index_of_residue_maps` applies. -/
-private lemma divides {R : Type*} [CommRing R] [inst : Algebra ℤ R] (h : R →+* (J → ZMod 3))
-    (onto : Function.Surjective h) (z : R) :
-    3 ∣ (Algebra.adjoin ℤ { z }).toSubmodule.toAddSubgroup.index := by
-  let e : Fin (3 + 1) ≃ J := Fintype.equivOfCardEq (by simp [J])
-  let f : Fin (3 + 1) → R →+* ZMod 3 := fun k => (Pi.evalRingHom _ (e k)).comp h
-  have inj : Function.Injective f := by
-    intro k l hkl
-    obtain ⟨v, hv⟩ := onto (Pi.single (e k) 1)
-    have := congrArg (fun g : R →+* ZMod 3 => g v) hkl
-    simp only [f, RingHom.comp_apply, Pi.evalRingHom_apply, hv, Pi.single_eq_same] at this
-    by_contra ne
-    have ne' : e l ≠ e k := fun h' => ne (e.injective h').symm
-    rw [Pi.single_eq_of_ne ne'] at this
-    exact one_ne_zero this
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have h3 := Algebra.prime_dvd_adjoin_index_of_residue_maps f inj z
-  rwa [Subsingleton.elim inst (Ring.toIntAlgebra R)]
-
 /-- **Three divides every power-order index in the biquadratic field of seven and ten.**
 Let $K=\mathbb Q(\sqrt7,\sqrt{10})$, so that $\mathcal O_K/3\mathcal O_K\cong\mathbb F_3^4$. The
 four products $(1\pm\sqrt7)(1\pm\sqrt{10})$ reduce, up to units, to the four coordinate idempotents.
@@ -185,13 +165,30 @@ public theorem biquadratic_seven_ten_common_index_three (K : Type*) [Field K]
   obtain ⟨one, mul⟩ := table x1 y1
   obtain ⟨E, e⟩ :=
     iso _ nz one mul (by rcases dims with d | d <;> rw [card, d] <;> decide)
+  -- The four coordinates of `E` are distinct residue maps to `ZMod 3`.
+  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+  let c : Fin (3 + 1) ≃ J := Fintype.equivOfCardEq (by simp [J])
+  let f : Fin (3 + 1) → R →+* ZMod 3 := fun k => (Pi.evalRingHom _ (c k)).comp E.toRingHom
+  have inj : Function.Injective f := by
+    intro k l hkl
+    obtain ⟨v, hv⟩ := E.surjective (Pi.single (c k) 1)
+    have := congrArg (fun g : R →+* ZMod 3 => g v) hkl
+    simp only [f, RingHom.comp_apply, Pi.evalRingHom_apply, RingEquiv.toRingHom_eq_coe,
+      RingHom.coe_coe, hv, Pi.single_eq_same] at this
+    by_contra ne
+    have ne' : c l ≠ c k := fun h' => ne (c.injective h').symm
+    rw [Pi.single_eq_of_ne ne'] at this
+    exact one_ne_zero this
+  have injq : Function.Injective fun k => (f k).comp q :=
+    fun k l h => inj ((RingHom.cancel_right Ideal.Quotient.mk_surjective).mp h)
   refine ⟨⟨E, fun i => (congrArg E (mapped i)).trans (e i)⟩, ?_, ?_⟩
   · intro t ht
-    have de := divides E.toRingHom E.surjective t
-    rw [ht] at de; change 3 ∣ (⊤ : AddSubgroup R).index at de; simp at de
+    have de := Algebra.prime_dvd_adjoin_index_of_residue_maps f inj t
+    rw [Subsingleton.elim (Ring.toIntAlgebra R) inferInstance, ht] at de
+    change 3 ∣ (⊤ : AddSubgroup R).index at de; simp at de
   intro z
-  have d :=
-    divides (E.toRingHom.comp q) (E.surjective.comp Ideal.Quotient.mk_surjective) z
+  have d := Algebra.prime_dvd_adjoin_index_of_residue_maps _ injq z
+  rw [Subsingleton.elim (Ring.toIntAlgebra (𝓞 K)) inferInstance] at d
   refine ⟨d, fun h => ?_⟩; rw [h] at d; change 3 ∣ (⊤ : AddSubgroup (𝓞 K)).index at d
   simp at d
 
