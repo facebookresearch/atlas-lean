@@ -3,7 +3,11 @@
 Critical directions at smooth boundary points, residue reduction, and coefficient asymptotics near nondegenerate saddles.
 
 - [Directional logarithmic height](directional-logarithmic-height.md)
-- [Smooth locus of a rational pole variety](smooth-locus-of-a-rational-pole-variety.md)
+- [Analytic cotangent space of a set germ](analytic-cotangent-space-of-a-set-germ.md)
+- [Algebraic cotangent dimension at a zero of the reduced gradient](algebraic-cotangent-at-a-zero-of-the-reduced-gradient.md)
+- [Analytic cotangent dimension at a zero of the reduced gradient](analytic-cotangent-at-a-zero-of-the-reduced-gradient.md)
+- [Cotangent dimension in a complex hypersurface chart](cotangent-dimension-in-a-complex-hypersurface-chart.md)
+- [Reduced gradient criterion at a rational pole](smooth-locus-of-a-rational-pole-variety.md)
 - [Logarithmic equations for a smooth critical point](logarithmic-critical-equations.md)
 - [Contributing smooth minimal points](contributing-smooth-minimal-points.md)
 - [Implicit angular phase](implicit-angular-phase.md)

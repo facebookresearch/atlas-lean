@@ -5,7 +5,7 @@ Let $q$ be the square-free part of a nonzero polynomial denominator $Q$, let $V=
 ## Depends on
 
 - [Directional logarithmic height](directional-logarithmic-height.md)
-- [Smooth locus of a rational pole variety](smooth-locus-of-a-rational-pole-variety.md)
+- [Reduced gradient criterion at a rational pole](smooth-locus-of-a-rational-pole-variety.md)
 
 ## Sources
 
