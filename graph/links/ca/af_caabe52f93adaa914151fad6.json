@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/integral-pow-law.md"}], "id": "af_caabe52f93adaa914151fad6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SaturatedGammaMixture.integral_pow_law"}}]}

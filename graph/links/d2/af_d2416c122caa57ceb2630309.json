@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/collecting-semantics-of-imp/collecting-step.md"}], "id": "af_d2416c122caa57ceb2630309", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.collectingStep"}}]}

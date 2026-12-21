@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/vector-bundles/smooth-sections-and-local-frames/continuous-on-coeff.md"}], "id": "af_473d7c343baec6bd8ace833e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalFrameOn.continuousOn_coeff"}}]}

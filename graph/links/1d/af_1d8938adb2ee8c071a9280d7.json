@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-sigma-functor-maps/yoneda-to-ind.md"}], "id": "af_1d8938adb2ee8c071a9280d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndSigmaFunctorMaps.yonedaToInd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/trivial-grading.md"}], "id": "af_b1e041ef7d8f6b0b1feaee15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedAlgebra.trivialGrading"}}]}

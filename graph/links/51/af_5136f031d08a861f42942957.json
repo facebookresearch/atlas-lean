@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-structures-on-functor-categories/chosen-exp.md"}], "id": "af_5136f031d08a861f42942957", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.chosenExp"}}]}

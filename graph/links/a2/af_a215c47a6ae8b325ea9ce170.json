@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/functor-transport/transport-whole.md"}], "id": "af_a215c47a6ae8b325ea9ce170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ParametrizedAdjunction.transportWhole"}}]}

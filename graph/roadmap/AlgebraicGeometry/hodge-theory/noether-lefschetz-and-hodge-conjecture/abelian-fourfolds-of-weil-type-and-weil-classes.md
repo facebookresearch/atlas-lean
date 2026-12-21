@@ -19,14 +19,14 @@ satisfies $W_K(A) \otimes_{\mathbb{Q}} \mathbb{C} = \bigwedge^4_{\mathbb{C}} V_+
 
 - [The Hodge conjecture](statement-of-the-hodge-conjecture.md)
 - [Polarized Hodge structures](../kahler-hodge-theory/polarized-hodge-structures.md)
-- [Polarization](../../abelian-varieties/polarization.md)
+- [Polarization](../../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md)
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-scheme.md)
 
 ## Proof depends on
 
 - [The Hodge conjecture](statement-of-the-hodge-conjecture.md)
 - [Polarized Hodge structures](../kahler-hodge-theory/polarized-hodge-structures.md)
-- [Polarization](../../abelian-varieties/polarization.md)
+- [Polarization](../../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md)
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-scheme.md)
 
 ## Sources

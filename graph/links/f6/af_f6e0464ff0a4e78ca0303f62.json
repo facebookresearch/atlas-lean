@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential-pos-iff.md"}], "id": "af_f6e0464ff0a4e78ca0303f62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.MembraneCable.nernstPotential_pos_iff"}}]}

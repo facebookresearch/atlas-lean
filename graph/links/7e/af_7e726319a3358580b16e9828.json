@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/max-min-indecomposable-sequences-and-lunar-prime/lunar-level-count-singleton.md"}], "id": "af_7e726319a3358580b16e9828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lunarLevelCount_singleton"}}]}

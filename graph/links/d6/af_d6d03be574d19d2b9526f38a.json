@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/constant-operators/canonical-base-change-map-eq-const.md"}], "id": "af_d6d03be574d19d2b9526f38a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.canonicalBaseChangeMap_eq_const"}}]}

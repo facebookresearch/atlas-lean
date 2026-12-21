@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/single-tape-recognizable.md"}], "id": "af_140b876d268044d4c3eabbaf", "object": [{"location": {"declaration": "Cslib.URM.Recognizable.singleTapeRecognizable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/group-torsor-geometry/reindex-object.md"}], "id": "af_7183bab87e8c5bf4d2ad307a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupTorsorGeometry.reindexObject"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/reduced-critical-hessian-models/cotangent-map.md"}], "id": "af_8246fdcb3023f117c04dc8a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ReducedCriticalHessianModels.cotangentMap"}}]}

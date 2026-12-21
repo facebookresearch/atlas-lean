@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/primitive-normalization.md"}], "id": "af_8e71aab0a39afd5edb9a9859", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.primitive_normalization"}}]}

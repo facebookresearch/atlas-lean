@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-and-orders/primitive-roots-modulo-prime-powers/exists-unique-order-add-mul-prime-eq.md"}], "id": "af_2a7481b8c8163141a7be60d2", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GaussPrimitiveRoots.existsUnique_order_add_mul_prime_eq"}}]}

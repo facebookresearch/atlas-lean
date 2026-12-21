@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/well-posedness-of-the-turing-reaction-diffusion/is-mild-solution-const.md"}], "id": "af_02c0dc0a3f9e5777befaa078", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringModel.isMildSolution_const"}}]}

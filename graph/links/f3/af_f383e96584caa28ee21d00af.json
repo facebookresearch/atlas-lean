@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/binary-search/bin-search-eq-some-iff-mem.md"}], "id": "af_f383e96584caa28ee21d00af", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.binSearch_eq_some_iff_mem"}}]}

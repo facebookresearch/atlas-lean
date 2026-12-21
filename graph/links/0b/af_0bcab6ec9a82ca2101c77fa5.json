@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilpotent/dpow-ideal-antitone.md"}], "id": "af_0bcab6ec9a82ca2101c77fa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DividedPowers.dpowIdeal_antitone"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski/exists-diagonal-eq-iff-forall-local.md"}], "id": "af_aae1f2ae8262a80fe16a87cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.exists_diagonal_eq_iff_forall_local"}}]}

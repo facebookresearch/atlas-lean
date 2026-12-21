@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/generalized-collatz-problem/residue.md"}], "id": "af_c89a771f6f6ea6ee91077663", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GeneralizedCollatz.Table.residue"}}]}

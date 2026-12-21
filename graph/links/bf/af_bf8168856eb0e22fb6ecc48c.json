@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/gaussian-input-mem-input-feasible.md"}], "id": "af_bf8168856eb0e22fb6ecc48c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.gaussianInput_mem_inputFeasible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/irwin-series/tendsto-integral-inv-add-irwin-measure.md"}], "id": "af_74bf3b5b2c944ff1b8e3aac1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tendsto_integral_inv_add_irwinMeasure"}}]}

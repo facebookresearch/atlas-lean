@@ -17,11 +17,11 @@ respect to $Q$. Applied to $Q$, $P$ and $\Omega \setminus A$, it gives the same 
 In a test between $P$ and $Q$ that decides for $Q$ on $A$, the left side is the sum of the two error
 probabilities.
 
-*The textbook statement.* Lattimore and Szepesvári state: "Theorem 14.2 (Bretagnolle–Huber inequality). Let $P$ and
-$Q$ be probability measures on the same measurable space $(\Omega, \mathcal F)$, and let $A \in \mathcal F$ be an
-arbitrary event. Then, $P(A) + Q(A^c) \ge \frac12 \exp(-D(P, Q))$, (14.7) where $A^c = \Omega \setminus A$ is the
-complement of $A$." (p. 190), and add: "Note that if $P$ is not absolutely continuous with respect to $Q$, then
-$D(P, Q) = \infty$, and the result is vacuous." (p. 190). The statement above is (14.7), with $D(P \,\|\, Q)$ for their
+*The textbook statement.* Lattimore and Szepesvári's Theorem 14.2 (Bretagnolle–Huber inequality) takes probability measures $P$ and
+$Q$ on one measurable space $(\Omega, \mathcal F)$ and any event $A \in \mathcal F$,
+and gives $P(A) + Q(A^c) \ge \frac12 \exp(-D(P, Q))$, (14.7) with $A^c = \Omega \setminus A$ the
+complement of $A$ (p. 190); they add that when $P$ is not absolutely continuous with respect to $Q$,
+$D(P, Q) = \infty$ and the bound says nothing (p. 190). The statement above is (14.7), with $D(P \,\|\, Q)$ for their
 $D(P, Q)$, stated in $[0, \infty]$ with $\exp(-\infty) = 0$, which covers $D(P \,\|\, Q) = \infty$.
 
 ## Proof

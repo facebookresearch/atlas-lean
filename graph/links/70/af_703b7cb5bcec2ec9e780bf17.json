@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/phi-gen/eval-at-jq-n.md"}], "id": "af_703b7cb5bcec2ec9e780bf17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.evalAtJqN"}}]}
