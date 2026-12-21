@@ -12,17 +12,27 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic
 
+/-!
+# Integer replicate allocation by a common marginal price
+
+Motivation: for a family of independent sample means, where component $i$ gets one compulsory
+reading and $q_i$ extra readings, the variance of a weighted sum is $\sum_i a_i/(q_i+1)$ with
+$a_i\ge0$ the weighted single-reading variances. The theorem below is a deterministic
+statement about this sum; it does not state or prove this probabilistic reading.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Finset
 open scoped BigOperators
 
 /-- **One marginal price characterizes all optimal integer replicate allocations.**
-For a nonempty finite family of independent sample means, let $a_i\ge0$ be their weighted
-single-reading variance contributions. Give component $i$ one compulsory reading and $m_i$
-extra readings. At fixed total cost the variance is smallest precisely when every next gain
-is at most every removable last gain. Equivalently a common price lies above all next gains
-and below all removable gains. The result allows tied prices and zero variance components.
+For a nonempty finite index type $I$, reals $a_i\ge0$ and $m:I\to\mathbb N$, put
+$V(q)=\sum_i a_i/(q_i+1)$ and $g_i(k)=a_i/((k+1)(k+2))$, the decrease of the $i$-th term
+when $q_i$ goes from $k$ to $k+1$. Then $m$ minimizes $V$ over all $q:I\to\mathbb N$ with
+$\sum_i q_i=\sum_i m_i$ if and only if $g_j(m_j)\le g_i(m_i-1)$ for all $i,j$ with $0<m_i$,
+and if and only if some real $t$ satisfies $g_i(m_i)\le t$ for every $i$ and
+$t\le g_i(m_i-1)$ for every $i$ with $0<m_i$. Ties and zero $a_i$ are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.41(a), p. 90, discusses sample reuse in estimating parity
