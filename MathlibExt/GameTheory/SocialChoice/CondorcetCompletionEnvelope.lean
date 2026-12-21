@@ -74,9 +74,7 @@ private theorem monoVotes {V : Type*} [Fintype V] {P Q : V → Prop} (h : ∀ i,
 order. Fix a candidate $a$. Some completion makes $a$ a strict Condorcet winner exactly
 when, against each rival $b$, a strict majority does not require $b$ above $a$. Every
 completion makes $a$ a strict winner exactly when a strict majority already requires $a$
-above each rival. Both envelopes are simultaneous across all rivals: for the given $a$ a
-single favorable profile and a single unfavorable profile realize all individual extremes.
-No independence model for missing comparisons is assumed.
+above each rival. No independence model for missing comparisons is assumed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5, p. 220, describes winning all pairwise
