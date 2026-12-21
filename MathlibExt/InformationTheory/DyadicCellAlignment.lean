@@ -21,7 +21,7 @@ $0\le e<D$, cannot contain a parent cell and always contains a half-width cell. 
 cell fits if the next full-width boundary is at most $e$ ticks away. Exactly $b=D-e-1$
 of the $D$ phases cost an extra code bit. For two equal-length intervals with relative
 phase $t<D$, the number of shared phases at which both pay that bit is
-$(b-t)_+ +(b-(D-t))_+$. In particular the two alignment penalties need not be independent.
+$(b-t)_+ +(b-(D-t))_+$.
 The phase origin is the first bad offset, and all cells are half-open.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
