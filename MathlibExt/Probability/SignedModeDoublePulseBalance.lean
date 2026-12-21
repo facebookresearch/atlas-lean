@@ -31,10 +31,8 @@ Its $(i,j)$ coefficient in these coordinates is $B_{ij}=\sum_x f_i(x)\sum_y K(x,
 For gaps $u,v$ this is the sum $\sum_{i,j}r_i^u r_j^v B_{ij}B_{ji}$ of the closed two-mode
 contributions.
 
-Read as a walk, with $f$ and $r$ the full nonconstant eigensystem of a symmetric walk $W$
-and $K$ a symmetric stochastic pulse, this sum is the return trace $\mathrm{tr}(W^uKW^vK)$
-minus the stationary contribution one. That identity is not proved here; the definition is
-the mode sum itself.
+The mode sum is motivated by return traces of a symmetric walk with two pulses; no walk is
+defined here, and the definition is the mode sum itself.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
@@ -52,9 +50,8 @@ Specify real decay factors and a nonnegative gap $m$. Among the two gap choices
 $(m,m+2)$ and $(m+1,m+1)$, the latter gives no larger value of the mode sum `trace` for
 *every* strictly positive symmetric row-stochastic pulse exactly when $m$ is even or
 no two supplied decay factors have opposite nonzero signs. No separation of repeated
-eigenvalues is assumed, and the algebra needs no bounds on the rates. Read as a walk, the
-supplied modes and rates come from the unpulsed symmetric walk and `trace` is its return
-trace minus one; the theorem proves the statement for the mode sum, not that identity.
+eigenvalues is assumed, and the algebra needs no bounds on the rates. The mode sum is
+motivated by return traces of a symmetric walk with two pulses; no walk is defined here.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
