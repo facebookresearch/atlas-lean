@@ -327,7 +327,7 @@ theorem sub_smul_one_approxVec_apply_zero {μ : 𝕜} (N : ℕ) :
     Pi.sub_apply, Pi.smul_apply, smul_eq_mul, shiftCLM_apply, shiftFun_zero,
     approxVec_apply, approxFun, ite_eq_left (Nat.zero_le N), pow_zero, mul_one, zero_sub]
 
-theorem sub_smul_one_approxVec_apply_succ {μ : 𝕜} (_hμ : ‖μ‖ = 1) (N : ℕ) :
+theorem sub_smul_one_approxVec_apply_succ {μ : 𝕜} (N : ℕ) :
     ((LpShiftOperator.shiftCLM (𝕜 := 𝕜) - μ • 1) (approxVec μ N)) (N + 1) = (star μ) ^ N := by
   simp only [sub_apply, smul_apply, one_apply_eq_self, lp.coeFn_sub, lp.coeFn_smul,
     Pi.sub_apply, Pi.smul_apply, smul_eq_mul, shiftCLM_apply, shiftFun_succ,
@@ -370,7 +370,7 @@ theorem norm_sq_sub_smul_one_approxVec {μ : 𝕜} (hμ : ‖μ‖ = 1) (N : ℕ
   rw [hpow]
   rw [tsum_eq_sum (s := {0, N + 1})]
   · rw [Finset.sum_pair (by omega : (0 : ℕ) ≠ N + 1),
-      sub_smul_one_approxVec_apply_zero, sub_smul_one_approxVec_apply_succ hμ]
+      sub_smul_one_approxVec_apply_zero, sub_smul_one_approxVec_apply_succ]
     have h1 : ‖-(μ : 𝕜)‖ ^ 2 = 1 := by simp [norm_neg, hμ]
     have h2 : ‖(star μ) ^ N‖ ^ 2 = 1 := by simp [norm_pow, hμ]
     rw [h1, h2]
