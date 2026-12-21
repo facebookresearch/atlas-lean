@@ -37,9 +37,8 @@ arbitrary dependence in an inclusion design. -/
 noncomputable def moment (A : I → Finset (Fin n)) (w : I → ℝ) :=
   ∑ t : Fin n,(∑ i,if t ∈ A i then w i else 0)^2
 
-/-- **Nested ticket sets of assigned sizes.** Give an item with quota $d$ exactly the
-first $d$ tickets. Quotas are at most the ticket count. Since every pair of these initial
-segments is nested, their intersection has the largest possible size for those marginals.
+/-- **Nested ticket sets of assigned sizes.** `initial n d` is the set of tickets with index
+less than $d$: the first $d$ tickets when $d\le n$, and all $n$ tickets otherwise.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
