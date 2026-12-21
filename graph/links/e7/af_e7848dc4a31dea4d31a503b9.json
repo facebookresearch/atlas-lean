@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/star-structures/unitary-elements-and-unitary-conjugation/mul-add-one-sub-mem-unitary.md"}], "id": "af_e7848dc4a31dea4d31a503b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsStarProjection.mul_add_one_sub_mem_unitary"}}]}

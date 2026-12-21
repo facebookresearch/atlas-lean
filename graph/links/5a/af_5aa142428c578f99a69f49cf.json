@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/finite-tate-root-coefficients/root-power-map.md"}], "id": "af_5aa142428c578f99a69f49cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteTateRootCoefficients.rootPowerMap"}}]}

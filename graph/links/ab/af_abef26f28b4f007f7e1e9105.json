@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/convergence-tests/geometric-triangular-series/column-sums.md"}], "id": "af_abef26f28b4f007f7e1e9105", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.GeometricTriangularSeries.column_sums"}}]}

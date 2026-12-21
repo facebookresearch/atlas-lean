@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/is-chain-parent-child-root-path.md"}], "id": "af_84dff86a7f784e5f663684ea", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.isChain_parentChild_rootPath"}}]}

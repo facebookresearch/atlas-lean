@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/effective-exposure-perfect.md"}], "id": "af_a05e32d3e799098147c24bb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PedigreeSiteRate.effectiveExposure_perfect"}}]}

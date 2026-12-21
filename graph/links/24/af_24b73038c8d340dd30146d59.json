@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-interleaving/b-naturality.md"}], "id": "af_24b73038c8d340dd30146d59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredInterleaving.b_naturality"}}]}

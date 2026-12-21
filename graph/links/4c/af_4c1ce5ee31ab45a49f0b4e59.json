@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/bscquadratic-gap/decode.md"}], "id": "af_4c1ce5ee31ab45a49f0b4e59", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.BSCQuadraticGap.decode"}}]}

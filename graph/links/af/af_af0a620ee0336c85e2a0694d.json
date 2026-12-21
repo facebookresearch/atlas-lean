@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/composite-certificate/not-prime-iff-two-bit-slack.md"}], "id": "af_af0a620ee0336c85e2a0694d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.not_prime_iff_two_bit_slack"}}]}

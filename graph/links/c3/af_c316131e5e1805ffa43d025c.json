@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-arithmetic-completion/completed-evaluation.md"}], "id": "af_c316131e5e1805ffa43d025c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerArithmeticCompletion.completedEvaluation"}}]}

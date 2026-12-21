@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/degree-l2-norm/degree-l2-norm-nonneg.md"}], "id": "af_484bcf6ad006c31f3dd077fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.degreeL2Norm_nonneg"}}]}

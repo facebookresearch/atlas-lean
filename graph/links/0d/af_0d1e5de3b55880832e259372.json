@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/six-degree-of-freedom-flight-dynamics-trim-and-l/trim-relative-equilibrium.md"}], "id": "af_0d1e5de3b55880832e259372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.FlightPlant.trim_relative_equilibrium"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/zumkeller-numbers/sum-unitary-divisors-eq-sum-powerset.md"}], "id": "af_b24d68ff6137d791ec8e7dfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_unitaryDivisors_eq_sum_powerset"}}]}

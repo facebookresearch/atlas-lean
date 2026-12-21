@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-for-scheduling/list-scheduling-on-identical-machines/least-loaded.md"}], "id": "af_6249a9532b1140d2270465f7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Scheduling.leastLoaded"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/local-term.md"}], "id": "af_2a619951e4d3fd6ea3c6f478", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QMA.LocalTerm"}}]}

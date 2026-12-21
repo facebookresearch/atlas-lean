@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/geometric-majorants-of-rational-multivariate-pow/mono.md"}], "id": "af_6e96489fcbaf146d315dfbc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.IsMajorized.mono"}}]}

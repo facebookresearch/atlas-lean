@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/rely-guarantee-trace-semantics/trace-model.md"}], "id": "af_054396118f1e8320758be471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.RelyGuarantee.TraceModel"}}]}

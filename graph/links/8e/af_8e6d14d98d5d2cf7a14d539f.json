@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-program-constraints/length-le.md"}], "id": "af_8e6d14d98d5d2cf7a14d539f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PSST.Machine.AcceptsFrom.length_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-ikfunctor-sources/internal-hom-parameter-map.md"}], "id": "af_dc9922cc9861fef69b2d71ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeIKFunctorSources.internalHomParameterMap"}}]}

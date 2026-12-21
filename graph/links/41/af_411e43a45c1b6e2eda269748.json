@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/weight-splitting.md"}], "id": "af_411e43a45c1b6e2eda269748", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicGroupPointRepresentations.WeightSplitting"}}]}

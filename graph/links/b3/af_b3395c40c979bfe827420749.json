@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/traced-top-level-list-sort-impl/list-sort-impl-traced.md"}], "id": "af_b3395c40c979bfe827420749", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSortImplTraced?"}}]}

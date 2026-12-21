@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/exists-state-seminorm-eq-gns-norm.md"}], "id": "af_fe0b25c19eb1dc4762961630", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.exists_stateSeminorm_eq_gns_norm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/rpow-card-sdiff-add-rpow-card-sdiff-rpow.md"}], "id": "af_461c274dfb14c7d0c13f802d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.rpow_card_sdiff_add_rpow_card_sdiff_rpow_le"}}]}

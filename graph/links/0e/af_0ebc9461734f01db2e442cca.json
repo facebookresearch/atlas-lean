@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/regular-intersection-emptiness/regular-intersection-finite-eq-true-iff.md"}], "id": "af_0ebc9461734f01db2e442cca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.regularIntersectionFinite_eq_true_iff"}}]}

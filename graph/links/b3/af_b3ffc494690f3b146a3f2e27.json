@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/chain-of-generalized-eigenvectors.md"}], "id": "af_b3ffc494690f3b146a3f2e27", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Module.End.HasGenEigenvector", "relation": "weaker"}]}}}

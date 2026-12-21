@@ -6,7 +6,7 @@ The page assumes that ontologies are built from countably infinite sets of conce
 
 ## Remarks
 
-The source states: "Corollary 7. Witnessed consistency of $*$-$\mathcal{ALE}$ ontologies is undecidable if conjunction is interpreted using a t-norm that $q$-starts with $\Pi$ for a rational number $q \in (0, 1]$." (p. 12).
+Corollary 7 of the source (p. 12): when conjunction is read by a t-norm that $q$-starts with $\Pi$, for some rational $q \in (0, 1]$, no algorithm decides whether a $*$-$\mathcal{ALE}$ ontology has a witnessed model.
 
 ## Depends on
 
@@ -18,7 +18,7 @@ The source states: "Corollary 7. Witnessed consistency of $*$-$\mathcal{ALE}$ on
 - [A Post correspondence instance is solvable if and only if its extended ontology has no witnessed model](pcp-solution-iff-witnessed-inconsistent.md)
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 - [An injective word homomorphism preserves and reflects PCP solvability](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-map-iff.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources

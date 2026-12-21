@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-strong-equilibrium-2.md"}], "id": "af_646376c8435d521c9a1ce7ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.IsStrongNashEquilibrium.isStrongEquilibrium"}}]}

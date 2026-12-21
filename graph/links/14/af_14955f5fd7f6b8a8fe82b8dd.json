@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/stirling-permutations/letter-mem-icc.md"}], "id": "af_14955f5fd7f6b8a8fe82b8dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsStirlingPermutation.letter_mem_Icc"}}]}

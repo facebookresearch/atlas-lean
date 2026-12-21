@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elliptic-curve-cryptography/elliptic-curve-scalar-multiplication/double-and-add-without-the-intermediate-y-coordinate.md"}], "id": "af_f8404ed25e818f6294bf9ea3", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.EllipticCurveDoubleAdd.two_nsmul_add_of_X_ne"}}]}

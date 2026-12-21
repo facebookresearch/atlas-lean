@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/marshallian-demand/convex-budget-set.md"}], "id": "af_cc783b04016ef2e9fbc5df81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.convex_budgetSet"}}]}

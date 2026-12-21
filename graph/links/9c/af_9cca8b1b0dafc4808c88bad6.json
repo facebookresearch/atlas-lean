@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/myerson-payment-eq-sum-of-step.md"}], "id": "af_9cca8b1b0dafc4808c88bad6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.myersonPayment_eq_sum_of_step"}}]}

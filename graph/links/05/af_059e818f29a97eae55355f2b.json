@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/next-fit-bin-packing/packings-and-the-volume-bound/sum-le-capacity-mul-length.md"}], "id": "af_059e818f29a97eae55355f2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.sum_le_capacity_mul_length"}}]}

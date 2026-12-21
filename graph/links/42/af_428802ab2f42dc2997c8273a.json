@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/bernoulli-numbers/denominators-of-bernoulli-polynomials/coprime-coprime-part.md"}], "id": "af_428802ab2f42dc2997c8273a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.coprime_coprimePart"}}]}

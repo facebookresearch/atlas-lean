@@ -22,9 +22,9 @@ $$\qquad+\frac{2}{n-1}\sum_{k=1}^{n-2}E_Y(I_k)R_I(n-k-1)+\frac{f_I(n-1,1)^2}{n-1
 
 The source's claims beyond the statement above.
 
-- Cardona, Mir and Rosselló (2012), Section 4 (The variance of Sackin’s index), proof of Theorem 4.1: "As we have seen, Sackin’s index satisfies the hypotheses in Corollary 1, with $f_{S}(k,n-k)=n$, …"
-- Cardona, Mir and Rosselló (2012), Section 5 (The variance of the total cophenetic index $\Phi$): "Therefore, $\Phi$ is a recursive shape index with $f_{\Phi}(k,n-k)=\binom{k}{2}+\binom{n-k}{2}$, and in particular $\varepsilon_{\Phi}(k,n-k-1)=n-k-1$."
-- Cardona, Mir and Rosselló (2012), Section 7 (The variance of Colless’ index): "In particular, it is a recursive shape index with $f_{C}(a,b)=|b-a|$." (display set inline)
+- Cardona, Mir and Rosselló (2012), Section 4 (The variance of Sackin’s index), proof of Theorem 4.1: as shown earlier, Sackin’s index meets the hypotheses of Corollary 1, with $f_{S}(k,n-k)=n$.
+- Cardona, Mir and Rosselló (2012), Section 5 (The variance of the total cophenetic index $\Phi$): hence $\Phi$ counts as a recursive shape index, with $f_{\Phi}(k,n-k)=\binom{k}{2}+\binom{n-k}{2}$ and, in particular, $\varepsilon_{\Phi}(k,n-k-1)=n-k-1$.
+- Cardona, Mir and Rosselló (2012), Section 7 (The variance of Colless’ index): in particular, Colless’ index counts as a recursive shape index, with $f_{C}(a,b)=|b-a|$.
 
 ## Sources
 

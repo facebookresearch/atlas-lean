@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/forward-price-bounds-under-trading-frictions/strategy.md"}], "id": "af_c1640d42c7c42b4cc9ca0ccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ForwardPriceBounds.Strategy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/recursive-cut-rod-correct.md"}], "id": "af_31591b2bdfa5b8d6c7b277e1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.recursiveCutRod_correct"}}]}
