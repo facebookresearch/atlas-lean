@@ -20,10 +20,14 @@ namespace InformationTheory
 open Finset
 
 /-- **The midpoint of two exchangeable increments is optimally predicted from their sum.**
-Let $U,V$ be exchangeable real increments on a finite joint experiment. Observing $U+V$,
-the unique least-squares prediction of $U$ on positive-mass endpoints is $(U+V)/2$.
-Every competing rule's risk exceeds the optimum by its mean squared distance from that
-predictor, and the optimum equals $E[(U-V)^2]/4$. The increments need not be independent.
+On a finite type, take real values $v_i$ and nonnegative symmetric weights $w_{ij}=w_{ji}$.
+For a rule $T$, its risk is the weighted sum $\sum_{i,j}w_{ij}(v_i-T(v_i+v_j))^2$. The least
+risk is $\frac14\sum_{i,j}w_{ij}(v_i-v_j)^2$. Every rule's risk exceeds it by the weighted sum
+$\sum_{i,j}w_{ij}(T(v_i+v_j)-(v_i+v_j)/2)^2$, so a rule attains it exactly when
+$T(v_i+v_j)=(v_i+v_j)/2$ at every pair with $w_{ij}>0$. When the weights sum to one, they are
+the joint law of two exchangeable increments $U,V$; the sums are then expectations, the rule
+predicts $U$ from $U+V$, the least risk is $E[(U-V)^2]/4$, and the increments need not be
+independent.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.33, p. 181, asks how the endpoint at time $2n$ informs the
