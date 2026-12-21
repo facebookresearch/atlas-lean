@@ -19,7 +19,7 @@ open WeierstrassCurve Affine
 /-- Primality of the boundary characteristic. -/
 public instance mestre229Prime : Fact (Nat.Prime 229) := ⟨by norm_num⟩
 private abbrev F := ZMod 229
-/-- Two cubic models at the boundary of Mestre's interval theorem. -/
+/-- The curve $y^2=x^3+b$ over $\mathbb Z/229$. -/
 public def mestre229Model (b : ZMod 229) : WeierstrassCurve (ZMod 229) := ⟨0,0,0,0,b⟩
 private abbrev W := mestre229Model
 private instance mestre229OneElliptic : (W 1).IsElliptic := by
