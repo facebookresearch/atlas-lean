@@ -115,8 +115,7 @@ private lemma digits (n : ℕ) (c : ℕ) (hc : c % 5 = 2) (hm : 5 ^ (n + 1) ∣ 
   obtain ⟨d,hd,uniq⟩ := ex
   exact ⟨d,((equiv d).trans (tst d)).mpr hd,fun y hy => uniq y (((equiv y).trans (tst y)).mp hy)⟩
 
-/-- **$\sum_{n\ge0}\tfrac12\binom{1/2}{n}(-5)^n$ sums to a five-adic root of minus one; digit lifts
-are unique.**
+/-- **$\sum_{n\ge0}\tfrac12\binom{1/2}{n}(-5)^n$ sums to a five-adic root of minus one.**
 The series $\sum_{n\ge0}\tfrac12\binom{1/2}{n}(-5)^n$ converges to a square root $S$ of $-1$ in
 $\mathbb Z_5$ that is congruent to three modulo five, and $-S$ is congruent to seven modulo
 twenty-five. The roots of $x^2=-1$ in
