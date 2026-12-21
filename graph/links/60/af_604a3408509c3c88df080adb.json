@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/stochastic-seir-epidemic-with-vital-dynamics/clock-eq.md"}], "id": "af_604a3408509c3c88df080adb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.StochasticSEIRVital.clock_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/refl-trans-gen-chase.md"}], "id": "af_57a278f445b3eeb3be1e34d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TableauChase.reflTransGen_chase"}}]}

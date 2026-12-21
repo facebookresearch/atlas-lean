@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/eilenberg-moore-categories/lift-functor-to-coalgebra.md"}], "id": "af_15a045d9b9da4859a6cd79cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MixedDistributiveLaw.liftFunctorToCoalgebra"}}]}

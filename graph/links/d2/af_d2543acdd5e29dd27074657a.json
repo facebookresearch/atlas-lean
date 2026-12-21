@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/conv-mul-apply-mem-mul.md"}], "id": "af_d2543acdd5e29dd27074657a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.convMul_apply_mem_mul"}}]}

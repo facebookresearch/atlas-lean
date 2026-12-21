@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/adelic-closed-cycle-heights/cycle-norm-class.md"}], "id": "af_1b29f377c8a470911db91dd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdelicClosedCycleHeights.cycleNormClass"}}]}

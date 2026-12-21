@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/mul-vec-eq-of-tendsto-splitting-step.md"}], "id": "af_e2366be284a6b28e9f528107", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.mulVec_eq_of_tendsto_splittingStep"}}]}

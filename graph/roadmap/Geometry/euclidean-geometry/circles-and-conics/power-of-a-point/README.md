@@ -44,6 +44,6 @@ statement, a test for four points to lie on one circle.
 
 Source: Euclid, *Elements*, in D. E. Joyce's online edition (Clark University, 1996–1998), [Book III, Propositions 35–37](https://mathcs.clarku.edu/~djoyce/elements/bookIII/bookIII.html).
 
-Source: K. S. Kedlaya, *Geometry Unbound* (version of 17 January 2006), [§6.1, pp. 47–48](https://kskedlaya.org/geometryunbound/gu-060118.pdf#page=57).
+Source: K. S. Kedlaya, *Geometry Unbound* (version of 17 January 2006), §6.1, pp. 47–48.
 
 Source: Y. Zhao, *Power of a point* (Trinity Training 2011, Trinity College, Cambridge, April 2011), [pp. 1–2](https://yufeizhao.com/olympiad/power_of_a_point.pdf#page=1).

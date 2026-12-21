@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/basic/local-view.md"}], "id": "af_22b77ff2416f205f8125bf33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.localView"}}]}

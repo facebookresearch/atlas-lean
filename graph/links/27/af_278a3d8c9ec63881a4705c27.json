@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/circular-sequence-comparison/profile.md"}], "id": "af_278a3d8c9ec63881a4705c27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Filtering.BlockwiseQGram.profile"}}]}

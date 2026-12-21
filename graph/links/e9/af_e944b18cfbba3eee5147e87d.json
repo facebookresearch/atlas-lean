@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/card-incident-squares.md"}], "id": "af_e944b18cfbba3eee5147e87d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LeftRightCayleyComplex.card_incidentSquares"}}]}

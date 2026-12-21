@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/exact-categories/functor/reflects-admissible-exact.md"}], "id": "af_504f5f243602b127c19dff0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.ReflectsAdmissibleExact"}}]}

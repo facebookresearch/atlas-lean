@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/add-basepoint/add-basepoint-forget-adjunction.md"}], "id": "af_065856b245962dedd0cde528", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.addBasepointForgetAdjunction"}}]}

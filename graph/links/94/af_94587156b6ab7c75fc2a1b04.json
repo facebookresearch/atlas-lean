@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/pow-f-succ.md"}], "id": "af_94587156b6ab7c75fc2a1b04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.pow_f_succ"}}]}

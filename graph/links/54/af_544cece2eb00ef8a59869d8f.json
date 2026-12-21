@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/grammars-and-regular-expressions/lsymbol.md"}], "id": "af_544cece2eb00ef8a59869d8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EDOLGrammarNonEmptiness.LSymbol"}}]}

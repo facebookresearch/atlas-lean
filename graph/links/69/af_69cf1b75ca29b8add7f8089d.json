@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/size-change-termination/contains-call.md"}], "id": "af_69cf1b75ca29b8add7f8089d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.ComputerScience.SizeChangeTermination.ContainsCall"}}]}

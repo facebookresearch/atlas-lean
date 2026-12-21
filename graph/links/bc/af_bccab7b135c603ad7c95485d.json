@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-cochains-of-ordered-affine-covers/cup/front-face.md"}], "id": "af_bccab7b135c603ad7c95485d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.OrderedAffineCover.frontFace"}}]}

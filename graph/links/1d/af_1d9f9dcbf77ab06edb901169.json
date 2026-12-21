@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-stable-matchings/block-partner-block-partner.md"}], "id": "af_1d9f9dcbf77ab06edb901169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.blockPartner_blockPartner"}}]}

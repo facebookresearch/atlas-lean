@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plasticity/deviatoric-return-map-in-the-frobenius-metric/plastic-strain-increment.md"}], "id": "af_b8544067d29de0902cebbd38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Plasticity.plasticStrainIncrement"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/wilson-cowan-neural-population-model/box-proj.md"}], "id": "af_06c24a54f149e20d8c54836e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.NeuralPopulation.BoxFlow.boxProj"}}]}

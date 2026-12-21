@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/barker-sequence/is-barker-sequence-length-thirteen.md"}], "id": "af_ecf71a5d4fc6cc22ed9a6741", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BarkerSequenceWanted.isBarkerSequence_length_thirteen"}}]}

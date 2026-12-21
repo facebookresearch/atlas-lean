@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functor/spectral-object-functor.md"}], "id": "af_3ddb7ffb2144b357b1c3c875", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.spectralObjectFunctor"}}]}

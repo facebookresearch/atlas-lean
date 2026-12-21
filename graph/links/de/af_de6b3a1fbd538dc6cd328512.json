@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/mem-occurrences-iff.md"}], "id": "af_de6b3a1fbd538dc6cd328512", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SuffixArrayBWT.mem_occurrences_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/laws-of-random-variables-and-identical-distribut/prefix-dependent-finite-horizon-probability-law/map-take.md"}], "id": "af_7c95a83a12f3d94211e5136b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FinitePrefix.map_take"}}]}

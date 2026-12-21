@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/gaussian-free-field/laplacian.md"}], "id": "af_621976e49d36ff05016bdd24", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "WantedExt.Probability.DiscreteGaussianFreeField.laplacian"}}]}

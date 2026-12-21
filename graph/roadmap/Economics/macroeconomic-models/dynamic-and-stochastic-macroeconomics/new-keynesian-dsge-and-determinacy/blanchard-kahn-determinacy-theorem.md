@@ -24,7 +24,7 @@ Let $(A, B, n_1, n_2)$ be a [linear rational expectations system](linear-rationa
 ## Proof depends on
 
 - [Linear rational expectations difference system](linear-rational-expectations-system.md)
-- [Exponential stability of linear difference equations](../../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md)
+- [Exponential stability of linear difference equations](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md)
 
 ## Sources
 

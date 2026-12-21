@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/unitors-of-the-derived-tensor/derived-right-unitor.md"}], "id": "af_c469b5161f351b17746a6025", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.derivedRightUnitor"}}]}

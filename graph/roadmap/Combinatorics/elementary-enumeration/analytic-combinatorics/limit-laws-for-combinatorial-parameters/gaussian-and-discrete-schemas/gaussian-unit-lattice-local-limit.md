@@ -8,7 +8,7 @@ Here $p_{n,k}=0$ at integers outside the support.
 
 ## Depends on
 
-- [Standard Gaussian density function](../../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-pdfreal.md)
+- [Standard Gaussian density function](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/std-gaussian-pdfreal.md)
 
 ## Proof depends on
 

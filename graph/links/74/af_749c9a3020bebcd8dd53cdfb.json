@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/dense-sat-dec-mem-np.md"}], "id": "af_749c9a3020bebcd8dd53cdfb", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.denseSatDec_mem_NP"}}]}

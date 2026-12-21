@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/sum-le-char-fun-sup.md"}], "id": "af_134dab41dad5d66cfd200df3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.IsSuperadditive.sum_le_charFun_sup"}}]}

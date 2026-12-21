@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/toeplitz-matrices/lower-toeplitz-apply-of-gt.md"}], "id": "af_c68a1b21ccc20f55cba9d923", "object": [{"location": {"declaration": "Matrix.lowerToeplitz_apply_of_gt"}}]}

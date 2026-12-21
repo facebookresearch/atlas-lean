@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/decode-cnf-eq-some-iff.md"}], "id": "af_eb4630620af2eb8b0e0e4033", "object": [{"location": {"declaration": "Cslib.CookLevin.decodeCNF_eq_some_iff"}}]}

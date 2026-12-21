@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/star-height/has-gen-height-le-zero-singleton.md"}], "id": "af_d3f11e31c70fdb98cbecf908", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.hasGenHeightLe_zero_singleton"}}]}

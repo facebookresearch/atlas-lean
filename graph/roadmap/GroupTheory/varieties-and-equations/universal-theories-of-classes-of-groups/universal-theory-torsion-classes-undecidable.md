@@ -17,11 +17,18 @@ Theorem 1.2 is a corollary of a more general statement: if a class $\mathcal{C}$
 
 ## Proof depends on
 
-None.
+
+- [Finite presentation of the ambient quotient](finite-presentation-of-ambient-quotient.md)
+- [The Burnside quotient survives passage to the exponent quotient](burnside-quotient-embedding.md)
+- [A universal sentence detects word triviality](word-triviality-as-universal-validity.md)
 
 ## Expansion
 
-The proof of Theorem 2.4 combines two results the source quotes. Kharlampovich: for $n = pq$ with $p \ge 3$ prime and $q$ having an odd divisor at least $665$, some quotient $B(m, n)/N$ of a free Burnside group by the normal closure of finitely many elements has undecidable word problem (Theorem 2.3 of the source). Olshanskii and Sapir, simplified by Ivanov: for odd sufficiently large $n$, $B(m, n)$ embeds in a finitely presented group $G$ such that (a) $B(m, n)$ is a Q-subgroup (one with the congruence extension property) of $G$, and (b) the natural map $\varepsilon\colon G \to H = G/G^n$ is injective on $B(m, n)$ and $\varepsilon(B(m, n))$ is a Q-subgroup of $H$ (Theorem 2.1 of the source). With a finite presentation $\langle x_1, \dots, x_s \mid U_1, \dots, U_p \rangle$ of $G_1 = G / \langle\!\langle N \rangle\!\rangle$, a word $V$ in the generators of $B(m, n)/N$ is trivial exactly when the universal sentence $\forall \bar x\, (U_1 = 1 \wedge \dots \wedge U_p = 1 \to \hat V(\bar x) = 1)$ lies in $\mathrm{Th}_\forall(\mathcal{C})$: if it does, it holds in $H_1 = H/\langle \varepsilon(N) \rangle^H$, which lies in $\mathfrak{B}_n$ and, by part (b), contains the image of $\varepsilon(B(m, n))$, a copy of $\varepsilon(B(m, n))/\varepsilon(N) \cong B(m, n)/N$, so $V = 1$; if it fails in some group of $\mathcal{C}$, then $V \ne 1$. Clause (a), for torsion groups, is Slobodskoi's result. A good expansion links pages for the theorems of Kharlampovich and of Olshanskii and Sapir.
+The finite-presentation and quotient-map lemmas supply the presentation of $G_1$ and identify $B(m,n)/N$ with the embedded subgroup in the exponent-dividing-$n$ witness $H_1$. The word-to-sentence lemma supplies both directions of the equivalence between triviality of $V$ and membership of its universal sentence in $\mathrm{Th}_\forall(\mathcal C)$.
+
+Two quoted inputs remain. Kharlampovich's theorem (Theorem 2.3) supplies, when $n=pq$ with $p\ge 3$ prime and $q$ having an odd divisor at least $665$, some $m\ge 2$ and a finitely normally generated $N\trianglelefteq B(m,n)$ for which $B(m,n)/N$ has undecidable word problem. Applying it in Theorem 2.4 uses the factorization of every odd composite $n>2^{48}$ with these bounds. The Olshanskii–Sapir embedding theorem, with Ivanov's simplification (Theorem 2.1), supplies the finitely presented ambient group $G$ for sufficiently large odd $n$: the embedded $B(m,n)$ is a Q-subgroup of $G$, and the map to $G/G^n$ is injective on it with Q-subgroup image there. The definition of a Q-subgroup is recorded separately; these existence claims are not consequences of that definition.
+
+Clause (a) also has Slobodskoi's independent argument. The construction used in Lemma 3.1 remains a separate input: an effective family of sentences and two recursively inseparable index sets, with validity in all torsion groups on one set and a finite counterexample on the other.
 
 ## Sources
 
