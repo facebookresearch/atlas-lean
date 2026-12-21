@@ -26,10 +26,7 @@ the fastest or the second-fastest clock, these are the two marked span densities
 factors, so the observed span reverses the two posterior ranks; the theorem proves the stated
 comparison of the two functions, not this derivation of the densities.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.19, p. 178, considers observations sorted by their values.
-Proved here: the unique span cutoff and its ordering across the indicated family of races.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: proved here, the unique cutoff and its ordering across the family. -/
 public theorem clock_middle_span_reversal :
     let med:=fun (n : ℕ) (u : ℝ)=>let m:=n+4
       3*(1-(u^m)^2)*(u^(2*m-1)+(u^m)^3)
