@@ -26,14 +26,14 @@ namespace MathlibExt.InformationTheory.PooledSymbolListBudget
 open Finset
 variable {I A : Type*} [Fintype I] [Fintype A] [DecidableEq A]
 
-/-- **Covered agreement mass of symbol-dependent lists.** For each input symbol
-select a nonempty list of allowed output symbols. The real cell weights can be aligned
-word counts or other nonnegative agreement scores. Mathematically they may also be signed.
+/-- **Covered agreement mass of symbol-dependent lists.** For each input symbol $i$, take any
+finite set $L_i$ of output symbols (possibly empty). `score w L` is the total weight
+$\sum_i\sum_{a\in L_i}w_i(a)$ of the selected cells. The real cell weights can be aligned word
+counts or other nonnegative agreement scores. Mathematically they may also be signed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.3, Construction 5.27 and list agreement, pp. 152–153. Vadhan relates coordinate agreement to
-membership in a set of tagged symbols. Here prediction lists are indexed by input symbols and
-share one budget. -/
+membership in a set of tagged symbols. Here prediction lists are indexed by input symbols. -/
 noncomputable def score (w : I → A → ℝ) (L : I → Finset A) := ∑ i,∑ a ∈ L i,w i a
 
 /-- **Optimal symbol lists at a pooled marginal price.** In each finite row require
