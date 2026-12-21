@@ -4,6 +4,7 @@ Let $U\subseteq\mathbb C^n$ be a domain, $n\ge1$, and let $g$ be holomorphic on 
 
 ## Depends on
 
+- [The volume Bergman space of a domain in several variables](../../analytic-function-spaces/bergman-kernels-on-complex-domains/square-integrable-holomorphic-functions.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy is joint complex differentiability on the indicated open set.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): $A^2$ uses holomorphic representatives, with squared norm $\int |f|^2\,dV$.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): the open set $U$ is nonempty and connected.
