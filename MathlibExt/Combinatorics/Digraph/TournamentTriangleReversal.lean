@@ -53,7 +53,9 @@ private lemma forward {T : Mat n} (h : IsTournament T) {x y : Fin n} (ne : x ≠
 order. The transformation alone does not test the direction; the checked script interpreter
 tests all three arcs before accepting a move.
 
-Source: Kolesnik, Mitchell and Przybyłowski, [*Coxeter interchange graphs*, §1.2, pp. 2–3](https://arxiv.org/pdf/2312.04532v3#page=3). -/
+Source: B. Kolesnik, R. Mitchell and T. Przybyłowski, *Coxeter interchange graphs*,
+arXiv:2312.04532v3, 2024, [§1.2, pp. 2–3](https://arxiv.org/pdf/2312.04532v3#page=3); cited below as
+Kolesnik–Mitchell–Przybyłowski. -/
 @[expose] public def flip (T : Fin n → Fin n → Bool) (t : Fin n × Fin n × Fin n) :
     Fin n → Fin n → Bool := fun x y => if s(x, y) ∈ ({s(t.1, t.2.1), s(t.2.1, t.2.2), s(t.2.2,
       t.1)} : Finset (Sym2 (Fin n))) then T y x else T x y
