@@ -46,4 +46,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=205), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), for the setting: §7.1, Theorem 7.11 and (7.18), printed p. 193, for the centered position and momentum spreads of a function, and (8.13), printed p. 209, for the Gaussian profile without quadratic phase. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=205), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), for the setting: §7.1, Theorem 7.11 and (7.18), printed p. 193, for the centered position and momentum spreads of a function, and (8.13), printed p. 209, for the Gaussian profile without quadratic phase.
+
+- G. B. Folland and A. Sitaram, *The uncertainty principle: a mathematical survey*, J. Fourier Anal. Appl. 3 (1997), §3, identity (3.9), p. 215 (attributed there to de Bruijn), with the transformations in §0, (0.2), p. 208. Translation, modulation and dilation give the inequality and equality case at zero covariance from the Hermite moment identity.
+
+The quadratic phase correction, the covariance-adjusted deficit and its bound in terms of the matched chirped Gaussian, including the general equality case, are derived here.
