@@ -2,6 +2,7 @@
 
 These articles relate invariant means to the Følner condition and compare examples from finite, abelian and free groups. They also examine invariant means on subgroups, quotients and extensions.
 
+- [Invariant set functions from Følner filters](invariant-set-functions-from-folner-filters.md)
 - [A finitely generated group admits a left-invariant mean if and only if it satisfies the Følner condition](invariant-means-and-the-folner-condition.md)
 - [Finite groups admit left-invariant means](finite-groups-admit-invariant-means.md)
 - [Extending a proper filter to an ultrafilter](extending-a-filter-to-an-ultrafilter.md)
