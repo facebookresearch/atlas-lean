@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/kernel-causal-bayesian-networks/parent-values.md"}], "id": "af_6942d556d9471f874f30ab1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.KernelCBN.parentValues"}}]}

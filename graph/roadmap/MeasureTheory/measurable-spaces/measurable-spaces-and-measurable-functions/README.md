@@ -1,4 +1,4 @@
-# Measurable spaces and measurable functions
+# σ-algebras, measurable functions and products
 
 - [σ-algebras](sigma-algebras/README.md)
 - [Measurable functions](measurable-functions/README.md)

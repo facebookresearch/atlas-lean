@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/games-of-repeating-values/environment-booleans-only.md"}], "id": "af_e82933691eb2a68783594d44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.RepeatingValuesWanted.environmentBooleansOnly"}}]}

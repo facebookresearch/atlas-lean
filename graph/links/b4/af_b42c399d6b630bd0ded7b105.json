@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/fourier-coeff-eq-bool-fourier-coeff.md"}], "id": "af_b42c399d6b630bd0ded7b105", "object": [{"location": {"declaration": "BooleanCube.fourierCoeff_eq_boolFourierCoeff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/noetherian-and-artinian-rings/length-eq-sum-prime-spectrum.md"}], "id": "af_28c71857674b314088a4b049", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsArtinianRing.length_eq_sum_primeSpectrum"}}]}

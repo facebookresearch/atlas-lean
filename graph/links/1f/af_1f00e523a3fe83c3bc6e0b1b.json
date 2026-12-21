@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cyclic-and-mixed-complexes/mixed-complexes/id.md"}], "id": "af_1f00e523a3fe83c3bc6e0b1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MixedComplex.Hom.id"}}]}

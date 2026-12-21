@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/surviving-walk-law/exists-law.md"}], "id": "af_01b7e6cee79ed3d23b4e320b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SurvivingWalk.exists_law"}}]}

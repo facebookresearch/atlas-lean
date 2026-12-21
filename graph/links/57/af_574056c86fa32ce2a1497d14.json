@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/volume-wait-top-of-finite-intensity.md"}], "id": "af_574056c86fa32ce2a1497d14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IntegratedHazardClock.volume_wait_top_of_finite_intensity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/peterson-s-mutual-exclusion-algorithm/reachable-init.md"}], "id": "af_ca8b3f68b433050094041513", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Peterson.reachable_init"}}]}

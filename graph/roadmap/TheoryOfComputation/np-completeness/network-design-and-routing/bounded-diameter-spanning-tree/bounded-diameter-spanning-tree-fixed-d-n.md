@@ -16,7 +16,7 @@ The proof has two independent parts: [BOUNDED DIAMETER SPANNING TREE belongs to 
 - [BOUNDED DIAMETER SPANNING TREE belongs to NP for every fixed `D ≥ 4`, even with edge weights 1 or 2](bounded-diameter-spanning-tree-fixed-d-m.md)
 - [SAT reduces to BOUNDED DIAMETER SPANNING TREE for every fixed `D ≥ 4`, even with edge weights 1 or 2](sat-dec-poly-many-one-red-bounded-diamet.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

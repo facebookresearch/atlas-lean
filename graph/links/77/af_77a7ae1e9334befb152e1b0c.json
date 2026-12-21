@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/not-is-total-operation-iff.md"}], "id": "af_77a7ae1e9334befb152e1b0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Linearizability.not_isTotalOperation_iff"}}]}

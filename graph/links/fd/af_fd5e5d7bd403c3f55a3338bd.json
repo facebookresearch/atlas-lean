@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-base-cases/is-zero-relative-singular-homology-zero.md"}], "id": "af_fd5e5d7bd403c3f55a3338bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.isZero_relativeSingularHomologyZero_of_pathConnectedSpace"}}]}

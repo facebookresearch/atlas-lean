@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/witt-vector-affine-grassmannians/witt-loop-groups/rational-test.md"}], "id": "af_7a31f57cde10d6033c38b454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WittLoopGroups.rationalTest"}}]}

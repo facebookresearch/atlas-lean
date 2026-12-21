@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integrable-of-bounded.md"}], "id": "af_3975696175d676cdb26b1db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DonskerVaradhan.integrable_of_bounded"}}]}

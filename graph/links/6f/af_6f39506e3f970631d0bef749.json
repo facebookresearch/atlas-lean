@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/reflection-calculus-and-worms/substitution.md"}], "id": "af_6f39506e3f970631d0bef749", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RC.Derives.substitution"}}]}

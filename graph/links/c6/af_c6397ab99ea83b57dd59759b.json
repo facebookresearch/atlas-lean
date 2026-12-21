@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/capacitated-spanning-tree/graph.md"}], "id": "af_c6397ab99ea83b57dd59759b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CapacitatedSpanningTree.Graph"}}]}

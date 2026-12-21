@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/overlap-evaluation-fiber/ambiguity-witness.md"}], "id": "af_5cb990e50da871bc25c050c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OverlapEvaluation.ambiguity_witness"}}]}

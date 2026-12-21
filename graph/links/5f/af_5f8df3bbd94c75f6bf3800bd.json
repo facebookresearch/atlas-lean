@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/exists-rat-is-bimatrix-nash-of-is-bimatr.md"}], "id": "af_5f8df3bbd94c75f6bf3800bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.exists_rat_isBimatrixNash_of_isBimatrixNash"}}]}

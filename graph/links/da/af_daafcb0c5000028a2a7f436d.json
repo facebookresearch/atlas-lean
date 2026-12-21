@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/first-order-theory-purification/to-formula.md"}], "id": "af_daafcb0c5000028a2a7f436d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.TheoryPurification.Literal.toFormula"}}]}

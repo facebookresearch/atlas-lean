@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/merge-init-storage/merge-init-temp-capacity-keyed-to-nat.md"}], "id": "af_eefc10d95bf95366144f6b4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeInitTempCapacity_keyed_toNat"}}]}

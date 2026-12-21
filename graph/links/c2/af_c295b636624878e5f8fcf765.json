@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/telegrapher-s-equations-and-line-energy/traveling-wave-current.md"}], "id": "af_c295b636624878e5f8fcf765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DistributedLineEnergy.travelingWaveCurrent"}}]}

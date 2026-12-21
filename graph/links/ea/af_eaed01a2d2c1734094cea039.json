@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/vector-clocks/stamp.md"}], "id": "af_eaed01a2d2c1734094cea039", "object": [{"location": {"declaration": "Cslib.Distributed.VectorClock.stamp"}}]}

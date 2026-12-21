@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/structural-and-system-reliability/gaussian-affine-failure/std-gaussian-affine-le-measure.md"}], "id": "af_88e1ace288297e85a770c51c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Reliability.stdGaussian_affine_le_measure"}}]}

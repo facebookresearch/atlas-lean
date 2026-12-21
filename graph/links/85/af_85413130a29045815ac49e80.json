@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/circular-flow-numbers/is-rgraph.md"}], "id": "af_85413130a29045815ac49e80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.CircularFlowOddRegularGraphsOpenGardenProblem59997Wanted.IsRGraph"}}]}

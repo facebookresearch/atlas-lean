@@ -18,8 +18,8 @@ public import Mathlib.RingTheory.Coprime.Basic
 /-!
 # Sets with more products than quotients
 
-This module defines MPTQ sets and describes which pairings of four distinct positive
-real numbers can have equal products.
+This module defines MPTQ sets and describes which other pairings can have equal products
+when `a` is real, `b, c, d > 0`, `a ≠ c`, `a ≠ d`, and `a * b = c * d`.
 -/
 
 @[expose] public section
@@ -76,15 +76,15 @@ public theorem not_isMPTQSet_insert_of_le {A : Finset ℝ} {x : ℝ} {n m : ℕ}
     _ ≤ (A / A).card + m := Nat.add_le_add hle hnm
     _ ≤ (insert x A / insert x A).card := hm
 
-set_option linter.unusedVariables false in
-/-- **One equal pairing of products excludes the other two.** Let $a$, $b$, $c$, $d$ be pairwise
-distinct positive real numbers with $ab = cd$. Then $ad \neq bc$ and $ac \neq bd$.
+/-- **One equal pairing of products excludes the other two.** Let $a \in \mathbb{R}$ and let
+$b, c, d > 0$ be real numbers with $a \neq c$, $a \neq d$, and $ab = cd$. Then $ad \neq bc$
+and $ac \neq bd$.
 
 Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
 INTEGERS 24 (2024), Article A96, Lemma 2 (`integers-2024-A96-lem-2`). -/
-theorem mul_ne_of_mul_eq_of_distinct {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hc : 0 < c) (hd : 0 < d) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hcd : c ≠ d) (h : a * b = c * d) : a * d ≠ b * c ∧ a * c ≠ b * d := by
+theorem mul_ne_of_mul_eq_of_distinct {a b c d : ℝ} (hb : 0 < b)
+    (hc : 0 < c) (hd : 0 < d) (hac : a ≠ c) (had : a ≠ d) (h : a * b = c * d) :
+    a * d ≠ b * c ∧ a * c ≠ b * d := by
   constructor
   · intro hadbc
     apply hac
