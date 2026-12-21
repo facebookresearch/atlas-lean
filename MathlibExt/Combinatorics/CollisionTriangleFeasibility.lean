@@ -18,8 +18,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.5.3, collision example, pp. 66–67. Vadhan defines pairwise
-independent hash functions. This feasible region allows arbitrary joint hash laws and is proved
-here.
+independent hash functions. This feasible region is proved here.
 -/
 
 @[expose] public section
@@ -45,8 +44,8 @@ every shape except the no-collision shape.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.5.3, collision example, pp. 66–67. Vadhan compares pairwise
-output probabilities. This feasible-region and support calculation for three keys under arbitrary
-weighted hash tables is proved here. -/
+output probabilities. This feasible-region and support calculation for three keys is proved
+here. -/
 theorem region (a b c t : ℝ) :
     let ok := fun p : Fin 5 → ℝ ↦ (∀ i,0 ≤ p i) ∧ (∑ i,p i)=1 ∧ p 0=t ∧
       p 0+p 1=a ∧ p 0+p 2=b ∧ p 0+p 3=c
