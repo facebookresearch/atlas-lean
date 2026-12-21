@@ -47,4 +47,4 @@ None.
 
 ## Sources
 
-- S. Agrawal and N. Goyal, [*Thompson Sampling for Contextual Bandits with Linear Payoffs*](https://proceedings.mlr.press/v28/agrawal13.pdf), ICML 2013, PMLR 28(3), §2.1 (p. 129, regret before Remark 1) and §3.2, Definition 6 (p. 132, conditioning information).
+- S. Agrawal and N. Goyal, *Thompson Sampling for Contextual Bandits with Linear Payoffs*, ICML 2013, PMLR 28(3), §2.1 (p. 129, regret before Remark 1) and §3.2, Definition 6 (p. 132, conditioning information).

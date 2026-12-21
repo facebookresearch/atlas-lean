@@ -42,4 +42,4 @@ None.
 
 ## Sources
 
-- S. Agrawal and N. Goyal, [*Thompson Sampling for Contextual Bandits with Linear Payoffs*](https://proceedings.mlr.press/v28/agrawal13.pdf), ICML 2013, PMLR 28(3), §3.2, Definitions 1–5 (p. 132).
+- S. Agrawal and N. Goyal, *Thompson Sampling for Contextual Bandits with Linear Payoffs*, ICML 2013, PMLR 28(3), §3.2, Definitions 1–5 (p. 132).

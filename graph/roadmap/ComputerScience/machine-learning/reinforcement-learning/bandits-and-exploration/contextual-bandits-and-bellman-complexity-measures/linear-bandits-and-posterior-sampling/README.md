@@ -12,11 +12,11 @@ Minimax lower bounds for stochastic linear bandits and regret guarantees for pos
 
 ## Two versions of linear Thompson sampling
 
-Agrawal and Goyal's [ICML 2013 paper](https://proceedings.mlr.press/v28/agrawal13.pdf), §§2.1–2.3,
+Agrawal and Goyal's ICML 2013 paper, §§2.1–2.3,
 uses a single Gaussian draw per round with a scale set by the noise parameter $R$, dimension $d$ and
 parameters $\epsilon$ and $\delta$. The five pages above on the shared-parameter setting and fixed-scale Thompson sampling follow its setting (§2.1), its Algorithm 1 (§2.2) and the definitions and the proof of Lemma 4 in its §3.2.
 
-The separate [long version, arXiv:1209.3352v4](https://arxiv.org/pdf/1209.3352v4) of S. Agrawal and N. Goyal,
+The separate long version, arXiv:1209.3352v4 of S. Agrawal and N. Goyal,
 *Thompson Sampling for Contextual Bandits with Linear Payoffs* (2014), §§2.1–2.3 (pp. 4–6), uses
 $v=R\sqrt{9d\ln(T/\delta)}$ for a known horizon and analyses $v_t=R\sqrt{9d\ln(t/\delta)}$ without it.
 For dimension $d$, $N$ arms and $0<\delta<1$, its Theorem 1, equations (1) and (2), claims the smaller of

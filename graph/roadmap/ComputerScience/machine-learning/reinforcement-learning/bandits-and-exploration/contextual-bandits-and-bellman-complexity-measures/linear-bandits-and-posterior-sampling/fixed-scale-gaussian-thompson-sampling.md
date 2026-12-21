@@ -48,5 +48,5 @@ None.
 
 ## Sources
 
-- S. Agrawal and N. Goyal, [*Thompson Sampling for Contextual Bandits with Linear Payoffs*](https://proceedings.mlr.press/v28/agrawal13.pdf), ICML 2013, PMLR 28(3), §2.2, Algorithm 1 and the preceding formulas (p. 129), §2.3, Theorem 1 (p. 130, parameter ranges) and §3.2, Definitions 1 and 3 (p. 132, score and scale).
-- S. Agrawal and N. Goyal, [supplement to *Thompson Sampling for Contextual Bandits with Linear Payoffs*](https://proceedings.mlr.press/v28/agrawal13-supp.pdf), ICML 2013, Appendix A.3 (PDF p. 1). The fresh randomness convention makes explicit how Algorithm 1 is sampled here: A.3 conditions the noise of the chosen arm on information that already includes $a(t)$.
+- S. Agrawal and N. Goyal, *Thompson Sampling for Contextual Bandits with Linear Payoffs*, ICML 2013, PMLR 28(3), §2.2, Algorithm 1 and the preceding formulas (p. 129), §2.3, Theorem 1 (p. 130, parameter ranges) and §3.2, Definitions 1 and 3 (p. 132, score and scale).
+- S. Agrawal and N. Goyal, supplement to *Thompson Sampling for Contextual Bandits with Linear Payoffs*, ICML 2013, Appendix A.3 (PDF p. 1). The fresh randomness convention makes explicit how Algorithm 1 is sampled here: A.3 conditions the noise of the chosen arm on information that already includes $a(t)$.
