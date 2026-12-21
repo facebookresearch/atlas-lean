@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/glove-market/three-worths.md"}], "id": "af_dcb3f09d262f32b7e70ecac5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GloveMarket.three_worths"}}]}

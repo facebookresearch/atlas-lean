@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/symmetric-encryption-security-notions/plaintext-integrity.md"}], "id": "af_123f9276d203b4ef7dba153c", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.plaintextIntegrity"}}]}

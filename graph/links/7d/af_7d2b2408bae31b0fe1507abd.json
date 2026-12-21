@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/tendsto-gap-density-zero.md"}], "id": "af_7d2b2408bae31b0fe1507abd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.SurfaceExcessAdsorption.tendsto_gap_density_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/output-law-apply.md"}], "id": "af_deaa8cfd97af556e8fba5ce4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.RandomTapeTM.outputLaw_apply"}}]}

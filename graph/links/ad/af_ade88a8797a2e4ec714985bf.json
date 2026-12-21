@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/capture-safe-finite-ownership-transport/lookup-received-opposite.md"}], "id": "af_ade88a8797a2e4ec714985bf", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lookup_received_opposite"}}]}

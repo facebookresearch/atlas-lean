@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/per-label-measurement/pauli-expect.md"}], "id": "af_b585c9a1f75e2a2488561db5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QMA.pauliExpect"}}]}

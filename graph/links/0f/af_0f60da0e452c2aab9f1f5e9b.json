@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/get-d-depth-table.md"}], "id": "af_0f60da0e452c2aab9f1f5e9b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.getD_depthTable"}}]}

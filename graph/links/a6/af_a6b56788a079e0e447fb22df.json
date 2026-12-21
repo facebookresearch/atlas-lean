@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/ordered-two-set-cover/space-left-pair-functor.md"}], "id": "af_a6b56788a079e0e447fb22df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.OrderedTwoSetCover.spaceLeftPairFunctor"}}]}

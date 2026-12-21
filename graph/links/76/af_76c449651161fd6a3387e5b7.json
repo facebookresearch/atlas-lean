@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/similarities-and-generators/add-smul-homeomorph.md"}], "id": "af_76c449651161fd6a3387e5b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Mobius.addSMulHomeomorph"}}]}

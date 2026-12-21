@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/natural-comp-apply-2.md"}], "id": "af_1dbc4770e5a81147682bbb67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SemilinearPMap.naturalComp_apply"}}]}

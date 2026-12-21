@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/covariance-propagation-and-lipschitz-error-bound/lipschitz-error-propagation.md"}], "id": "af_6d7bfcca9c6de1e456542061", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.UncertaintyPropagation.lipschitz_error_propagation"}}]}

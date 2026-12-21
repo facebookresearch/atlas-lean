@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/realization-std-simplex/to-top-iso-naturality.md"}], "id": "af_a54934f06bf548c8e36e96f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.toTopIso_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/finite-determination-of-linear-observations/observation-prefix-iff-all.md"}], "id": "af_2099bf9301387d6f27516270", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.observation_prefix_iff_all"}}]}

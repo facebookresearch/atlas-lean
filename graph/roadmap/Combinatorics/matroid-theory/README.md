@@ -31,3 +31,9 @@ degree one.
   homogeneous stable polynomials with nonnegative coefficients are Lorentzian.
 - [Tropical varieties](../../AlgebraicGeometry/varieties-and-projective-geometry/tropical-varieties/README.md):
   the Bergman fan of a matroid is a tropical linear space.
+
+- [Symmetric Submodular](exists-monotone-submodular-connectivity.md)
+
+- [Minimum-weight bases of matroids](min-weight-base/README.md)
+
+- [Rank-two matroids and their h-vectors](rank-two-hvector/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/thompson-s-construction/concat.md"}], "id": "af_2cda9fbb667cf2a940df3ecd", "object": [{"location": {"declaration": "Cslib.Automata.Thompson.concat"}}]}

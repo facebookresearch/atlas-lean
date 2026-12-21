@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/heat-rate-adiabatic.md"}], "id": "af_8555a9c3f413615d408f9b98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.IsFinSteadyState.heatRate_adiabatic"}}]}

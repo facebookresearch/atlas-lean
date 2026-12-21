@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action/monoid-module-h-map-apply.md"}], "id": "af_e9cf188a5c4fd06f2acfce48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.monoidModule_H_map_apply"}}]}

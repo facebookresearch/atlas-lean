@@ -18,7 +18,7 @@ the diffusion time $\Delta$.
 
 ## Proof depends on
 
-- [Parameter derivative of a fixed-interval integral](<../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md>), for the small-b limit of the orientation integral
+- [Parameter derivative of a fixed-interval integral](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md), for the small-b limit of the orientation integral
 
 ## Expansion
 

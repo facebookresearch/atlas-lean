@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/run-max-eq-sup.md"}], "id": "af_3c0d0ea993e6c8e8cde55329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SequentialMutants.runMax_eq_sup'"}}]}

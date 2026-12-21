@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/colimits/tensor-left-comp-iso-lan.md"}], "id": "af_18bddca46de2163ef57d68f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.LawfulDayConvolutionMonoidalCategoryStruct.tensorLeftCompιIsoLan"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/upper-lebesgue-sum/exists-bounded-upper-partition-integral.md"}], "id": "af_3ca27766029a570a11b58c10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.exists_bounded_upperPartitionIntegral_count_top"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/arrhenius-law/eq-on-iff-pos-and-log-ratio.md"}], "id": "af_4f095cb93c15734870064faf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.ArrheniusConductance.eqOn_iff_pos_and_log_ratio"}}]}

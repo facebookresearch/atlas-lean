@@ -11,11 +11,11 @@ Finite vector sequences, the Euclidean norm and its unit ball, signs, permutatio
 
 ## Remarks
 
-Bárány and the preprint below call only the second the conjecture. Bárány states it for the Steinitz constant $S(B)$: "It has been conjectured that S(B₂ᵈ) = O(d^{1/2}). But even the much weaker S(B₂ᵈ) = o(d) estimate seems to be out of reach though quite a few mathematicians have tried." (Section 3, "The story of the Steinitz lemma"). The preprint writes, for the Euclidean Steinitz constant $S_2(d)$: "The Euclidean Steinitz–Bergström conjecture asks whether S₂(d) = O(√d)." (Section 1, p. 2).
+Bárány and the preprint below call only the second the conjecture. Bárány states it for the Steinitz constant $S(B)$: S(B₂ᵈ) = O(d^{1/2}) is a standing conjecture, yet even the far weaker bound S(B₂ᵈ) = o(d) appears to be beyond reach, although many mathematicians have attempted it (Section 3, "The story of the Steinitz lemma").
 
-**Known bounds.** The Steinitz lemma goes back to Steinitz: "The first complete proof, from 1913, is due to Steinitz" (Bárány, Section 2). For the unit ball $B$ of any norm on $\mathbb R^d$ and a finite set $V\subset B$ with sum zero, "there is an ordering $v_1, v_2, \dots, v_n$ of the elements of $V$ such that for all $k\in[n]$, $\sum_{i=1}^k v_i\in dB$" (Bárány, Theorem 2.1, whose proof is "due to Grinberg and Sevastyanov"). In the plane, "In 1931 Bergström [9] proved that S(B₂) = √5/2 for d = 2" (Bárány, Section 3).
+**Known bounds.** The Steinitz lemma goes back to Steinitz, whose 1913 proof was the first complete one (Bárány, Section 2). For the unit ball $B$ of any norm on $\mathbb R^d$ and a finite set $V\subset B$ with sum zero, the elements of $V$ can be listed in an order $v_1, v_2, \dots, v_n$ with $\sum_{i=1}^k v_i\in dB$ for every $k\in[n]$ (Bárány, Theorem 2.1, with a proof that he credits to Grinberg and Sevastyanov). In the plane, Bergström [9] showed in 1931 that S(B₂) = √5/2 when d = 2 (Bárány, Section 3).
 
-**A claimed resolution.** OpenAI's preprint "The Euclidean Steinitz–Bergström theorem" (September 24, 2026) states both parts with one absolute constant, for every sequence in the Euclidean unit ball of $\mathbb R^d$ and every zero-sum family there (its Theorems 1.1 and 1.2), and says that this "determines the Euclidean Steinitz constant up to absolute factors, S₂(d) = Θ(√d), and resolves the Euclidean Steinitz–Bergström conjecture" (abstract). The source is an unrefereed preprint.
+**A claimed resolution.** OpenAI's preprint "The Euclidean Steinitz–Bergström theorem" (September 24, 2026) states both parts with one absolute constant, for every sequence in the Euclidean unit ball of $\mathbb R^d$ and every zero-sum family there (its Theorems 1.1 and 1.2) (abstract). The source is an unrefereed preprint.
 
 ## Sources
 
