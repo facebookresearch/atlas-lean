@@ -21,8 +21,7 @@ error probability $p_B=\Pr[g(Y)\ne I]$. Then $d p_B/(2n)\le p_b\le p_B$.
 
 Source: D. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
 University Press (2003), online Version 7.2 of March 28, 2005, §13.13, Theorem 13.1, p. 221,
-equation (13.39) (not read; unverified), for binary linear codes and equiprobable codewords. The
-finite-code, arbitrary-prior version is proved here. -/
+equation (13.39) (not read; unverified), for binary linear codes and equiprobable codewords. -/
 public theorem optimal_bitwise_vs_block {M Y : Type*} [Fintype M] [Nonempty M] [Fintype Y]
     [DecidableEq M] {n d : ℕ} (hn : 0 < n) (E : M → Fin n → Bool)
     (hd : ∀ i j, i ≠ j → d ≤ hammingDist (E i) (E j)) (p : PMF (M × Y))
