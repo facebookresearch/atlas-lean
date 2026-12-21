@@ -9,10 +9,10 @@ Ordinary prime avoidance tests whether an ideal fits inside one member of a fini
 
 ## Related results
 
-- [Reading route: core graduate commutative algebra](../../core-commutative-algebra-reading-route.md), §1, for the ordinary two-exception prime-avoidance lemma.
+- [Reading route: core graduate commutative algebra](../../../core-commutative-algebra-reading-route.md), §1, for the ordinary two-exception prime-avoidance lemma.
 - [Avoiding a prime and its contraction](../prime-spectrum-not-mem-comap-as-ideal-if.md)
-- [Prime avoidance for the translates of a prime](../../../not-yet-classified/invariant-localization/exists-mem-forall-smul-not-mem.md), for a finite family of prime translates.
-- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md), for the ordinary prime-ideal result.
+- [Prime avoidance for the translates of a prime](../../../../invariant-theory/invariant-localization/exists-mem-forall-smul-not-mem.md), for a finite family of prime translates.
+- [Prime avoidance](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-avoidance.md), for the ordinary prime-ideal result.
 
 ## Sources
 

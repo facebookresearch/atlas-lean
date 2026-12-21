@@ -5,12 +5,12 @@ In a commutative ring $R$ with $1\ne0$, suppose an ideal $J$ lies in the union o
 ## Depends on
 
 - [Avoidance for a family of ideals](avoidance-property.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Proof depends on
 
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), for separating primes for the radical members.
-- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md), in its form with two arbitrary ideals among the members.
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md), for separating primes for the radical members.
+- [Prime avoidance](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-avoidance.md), in its form with two arbitrary ideals among the members.
 
 ## Sources
 

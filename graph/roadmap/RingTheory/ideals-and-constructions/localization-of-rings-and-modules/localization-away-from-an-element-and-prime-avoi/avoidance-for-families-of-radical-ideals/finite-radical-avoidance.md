@@ -5,12 +5,12 @@ In a commutative ring $R$ with $1\ne0$, let $K_1,\ldots,K_n$ be radical ideals. 
 ## Depends on
 
 - [Avoidance for a family of ideals](avoidance-property.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Proof depends on
 
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), for separating an element outside a radical ideal by a prime containing that ideal.
-- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md), applied to the separating primes.
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md), for separating an element outside a radical ideal by a prime containing that ideal.
+- [Prime avoidance](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-avoidance.md), applied to the separating primes.
 
 ## Sources
 

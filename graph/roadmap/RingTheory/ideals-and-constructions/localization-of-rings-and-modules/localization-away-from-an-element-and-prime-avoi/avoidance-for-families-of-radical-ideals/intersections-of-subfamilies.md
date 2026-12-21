@@ -9,13 +9,13 @@ where the empty intersection is $R$. Every subfamily of $\mathcal T$ then satisf
 ## Depends on
 
 - [Avoidance for a family of ideals](avoidance-property.md)
-- [Power set of a subset of a fixed set](../../../../SetTheory/sets-functions-relations/power-set.md), for all subfamilies of the given set of ideals.
-- [Submodule](../../../../Algebra/modules/submodule.md), for intersections in the ideal lattice of the regular module.
+- [Power set of a subset of a fixed set](../../../../../SetTheory/sets-functions-relations/power-set.md), for all subfamilies of the given set of ideals.
+- [Submodule](../../../../../Algebra/modules/submodule.md), for intersections in the ideal lattice of the regular module.
 
 ## Proof depends on
 
 - [Avoidance for a family of ideals](avoidance-property.md)
-- [Power set of a subset of a fixed set](../../../../SetTheory/sets-functions-relations/power-set.md)
+- [Power set of a subset of a fixed set](../../../../../SetTheory/sets-functions-relations/power-set.md)
 
 ## Sources
 
