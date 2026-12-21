@@ -46,6 +46,7 @@ import json
 import os
 import re
 import stat
+import sys
 import time
 import unicodedata
 from collections.abc import Callable, Iterable
@@ -696,6 +697,59 @@ def _folded_path(path: PurePosixPath) -> tuple[str, ...]:
     return tuple(unicodedata.normalize("NFC", part).casefold() for part in path.parts)
 
 
+def _pack_declarations(found: list[Declaration], line_count: int) -> list[object]:
+    return [
+        line_count,
+        [
+            [
+                d.name,
+                d.line,
+                d.keyword,
+                d.protected,
+                d.private,
+                None if d.alias is None else [list(d.alias.candidates), d.alias.atomic, d.alias.iff],
+            ]
+            for d in found
+        ],
+    ]
+
+
+def _unpack_declarations(relative_path: Path, raw: object) -> tuple[list[Declaration], int] | None:
+    if not isinstance(raw, list) or len(raw) != 2:
+        return None
+    line_count, items = raw
+    if not isinstance(line_count, int) or isinstance(line_count, bool) or not isinstance(items, list):
+        return None
+    found: list[Declaration] = []
+    for entry in items:
+        if not isinstance(entry, list) or len(entry) != 6:
+            return None
+        name, line, keyword, protected, private, raw_alias = entry
+        if (
+            not isinstance(name, str)
+            or not isinstance(line, int)
+            or isinstance(line, bool)
+            or not isinstance(keyword, str)
+            or not isinstance(protected, bool)
+            or not isinstance(private, bool)
+        ):
+            return None
+        alias: Alias | None = None
+        if raw_alias is not None:
+            if (
+                not isinstance(raw_alias, list)
+                or len(raw_alias) != 3
+                or not isinstance(raw_alias[0], list)
+                or not all(isinstance(c, str) for c in raw_alias[0])
+                or not isinstance(raw_alias[1], bool)
+                or not isinstance(raw_alias[2], bool)
+            ):
+                return None
+            alias = Alias(tuple(raw_alias[0]), raw_alias[1], raw_alias[2])
+        found.append(Declaration(name, relative_path, line, keyword, protected, private, alias))
+    return found, line_count
+
+
 def _indexed_source_snapshot(
     root: Path, snapshot: TreeSnapshot, *, names: frozenset[str] | None = None
 ) -> IndexedSourceSnapshot:
@@ -712,21 +766,67 @@ def _indexed_source_snapshot(
     source_files: list[tuple[Path, bytes]] = []
     digest = hashlib.sha256(b"autoform-lean-source-index/v1\0")
     spellings = None if names is None else _spelling_pattern(names)
-    for relative_text, data in snapshot.files:
-        relative_path = Path(relative_text)
-        _update_source_digest(digest, relative_path, data)
-        source_files.append((relative_path, data))
-        if spellings is not None and not spellings.search(data):
-            continue
-        try:
-            text = data.decode("utf-8")
-        except UnicodeError:
-            continue
-        found, line_counts[relative_path] = _scan(text, relative_path)
-        for declaration in found:
-            # Lean declares no name its grammar refuses, such as `$typeName.x` in a syntax quotation.
-            if _CONTINUATION_IDENTIFIER.fullmatch(declaration.name):
-                by_name.setdefault(declaration.name, []).append(declaration)
+    ns = "autoform.lean_scan.v8"
+    _cache_mod = None
+    _cache_state = None
+    cache = None
+    if os.environ.get("ATLAS_GRAPH_CACHE") == "1":
+        from . import _check_cache as _cache_mod
+
+        _cache_state = _cache_mod.enter_scope(root)
+        cache = _cache_state[0]
+        if cache is not None:
+            _cache_before_mods = set(sys.modules)
+    try:
+        if cache is None:
+            for relative_text, data in snapshot.files:
+                relative_path = Path(relative_text)
+                _update_source_digest(digest, relative_path, data)
+                source_files.append((relative_path, data))
+                if spellings is not None and not spellings.search(data):
+                    continue
+                try:
+                    text = data.decode("utf-8")
+                except UnicodeError:
+                    continue
+                found, line_counts[relative_path] = _scan(text, relative_path)
+                for declaration in found:
+                    # Lean declares no name its grammar refuses, such as `$typeName.x` in a syntax quotation.
+                    if _CONTINUATION_IDENTIFIER.fullmatch(declaration.name):
+                        by_name.setdefault(declaration.name, []).append(declaration)
+        else:
+            candidates: list[tuple[Path, bytes, str]] = []
+            for relative_text, data in snapshot.files:
+                relative_path = Path(relative_text)
+                _update_source_digest(digest, relative_path, data)
+                source_files.append((relative_path, data))
+                if spellings is not None and not spellings.search(data):
+                    continue
+                candidates.append((relative_path, data, f"{relative_text}\0{_cache_mod.sha256_bytes(data)}"))
+            cached_scans = cache.get_many(ns, [ck for _, _, ck in candidates])
+            to_store: list[tuple[str, object]] = []
+            for relative_path, data, cache_key in candidates:
+                unpacked = _unpack_declarations(relative_path, cached_scans.get(cache_key))
+                if unpacked is not None:
+                    found, line_count = unpacked
+                    cache.stats.hits += 1
+                else:
+                    try:
+                        text = data.decode("utf-8")
+                    except UnicodeError:
+                        continue
+                    found, line_count = _scan(text, relative_path)
+                    cache.stats.misses += 1
+                    to_store.append((cache_key, _pack_declarations(found, line_count)))
+                line_counts[relative_path] = line_count
+                for declaration in found:
+                    if _CONTINUATION_IDENTIFIER.fullmatch(declaration.name):
+                        by_name.setdefault(declaration.name, []).append(declaration)
+            if to_store and cache.modules_covered(_cache_before_mods):
+                cache.put_many(ns, to_store)
+    finally:
+        if _cache_mod is not None and _cache_state is not None:
+            _cache_mod.exit_scope(_cache_state)
     return IndexedSourceSnapshot(
         SourceIndex(
             root=root,

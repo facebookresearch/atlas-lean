@@ -269,100 +269,109 @@ def _add_check_parser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def _check(args: argparse.Namespace) -> int:
+    _cache_state = None
+    if os.environ.get("ATLAS_GRAPH_CACHE") == "1":
+        from . import _check_cache
+
+        _cache_state = _check_cache.enter_check_scope(args.lean_root, args.blueprint_dir)
     try:
-        graph = load_graph(args.blueprint_dir, site_reading=True)
-    except GraphValidationError as exc:
-        for issue in exc.issues:
-            print(f"error: {issue}")
-        return 1
-    source_issues, source_warnings = _source_link_issues(graph)
-    if source_issues:
-        for issue in source_issues:
-            print(f"error: {issue}")
-        return 1
-    # Check only looks each lean: name up, so it scans only the sources that
-    # could declare one.
-    index = None
-    if args.lean_root is not None:
-        names = frozenset(name for node in graph.nodes.values() for name in declaration_names(node.lean or ""))
         try:
-            root = resolve_lean_root(args.lean_root)
-            snapshot = snapshot_project_sources(root, names=names)
-            # The error for a name declared nowhere describes its parent, which a
-            # source spelling none of the names may declare.
-            parents = frozenset(_name_prefix(name) for name in names if not snapshot.index.occurrences(name))
-            if parents:
-                snapshot = snapshot_project_sources(root, names=names | parents)
-        except OSError as error:
-            print(f"error: {index_failure_message(error)}")
+            graph = load_graph(args.blueprint_dir, site_reading=True)
+        except GraphValidationError as exc:
+            for issue in exc.issues:
+                print(f"error: {issue}")
             return 1
-        index = snapshot.index
-
-    # The targets and inventories, counted as the catalog and the map count them.
-    statuses = status.derive(graph)
-    target_statuses = {node_id: statuses[node_id] for node_id in _countable(graph)}
-    inventories = len(_module_inventories(graph))
-    summary = " · ".join(
-        f"{count} {state.label}" for state, count in status.summarize(target_statuses)
-    )
-    print(f"OK: {len(graph.nodes)} articles, {graph.edge_count} dependencies")
-    if summary:
-        print(f"    {summary}")
-    if inventories:
-        label = "module inventory" if inventories == 1 else "module inventories"
-        print(f"    {inventories} {label}")
-
-    if index is not None:
-        missing = [
-            f"{node.id}: declaration defined more than once in {args.lean_root}: {name} ({ambiguous})"
-            if (ambiguous := index.ambiguity(name))
-            else f"{node.id}: declaration not found in {args.lean_root}: {name}"
-            + ("; a name Lean generates is not indexed and belongs in the catalog's ledger" if node.catalog else "")
-            + ("" if node.catalog else _generated_name(index, name))
-            for node in graph.nodes.values()
-            for name in declaration_names(node.lean or "")
-            if index.find(name) is None
-        ]
-        for issue in missing:
-            print(f"error: {issue}")
-        if any(": declaration not found in " in issue and _GENERATED not in issue for issue in missing):
-            print(
-                "note: check resolves lean: names only in the project's own Lean files, not in Mathlib or other "
-                "dependencies under .lake; if a name is a shared library's declaration, record it in the article's "
-                "implementation note instead"
-            )
-        if missing:
+        source_issues, source_warnings = _source_link_issues(graph)
+        if source_issues:
+            for issue in source_issues:
+                print(f"error: {issue}")
             return 1
-        print(f"    {len(graph.lean_names())} declaration name(s) resolved in the Lean sources")
-    for omission in projection_omissions(graph):
-        print(f"warning: {omission}")
-    for omission in atlas_omissions(graph):
-        print(f"warning: atlas.json: {omission}")
-    for node_id in catalogs_without_ledger(graph):
-        print(
-            f"warning: {node_id}: module catalog links no declaration ledger under blueprint/sources/ from '## Sources'"
+        # Check only looks each lean: name up, so it scans only the sources that
+        # could declare one.
+        index = None
+        if args.lean_root is not None:
+            names = frozenset(name for node in graph.nodes.values() for name in declaration_names(node.lean or ""))
+            try:
+                root = resolve_lean_root(args.lean_root)
+                snapshot = snapshot_project_sources(root, names=names)
+                # The error for a name declared nowhere describes its parent, which a
+                # source spelling none of the names may declare.
+                parents = frozenset(_name_prefix(name) for name in names if not snapshot.index.occurrences(name))
+                if parents:
+                    snapshot = snapshot_project_sources(root, names=names | parents)
+            except OSError as error:
+                print(f"error: {index_failure_message(error)}")
+                return 1
+            index = snapshot.index
+
+        # The targets and inventories, counted as the catalog and the map count them.
+        statuses = status.derive(graph)
+        target_statuses = {node_id: statuses[node_id] for node_id in _countable(graph)}
+        inventories = len(_module_inventories(graph))
+        summary = " · ".join(
+            f"{count} {state.label}" for state, count in status.summarize(target_statuses)
         )
-    for warning in (
-        _byte_order_mark_warnings(graph)
-        + _formalizable_container_warnings(graph)
-        + _unknown_declaration_warnings(graph)
-        + list(graph.warnings)
-        + [f"{node_id}: {warning}" for node_id, warning in graph.site_reading_warnings]
-        + informal_cycle_warnings(graph)
-        + source_warnings
-        + scan_links(graph.blueprint_dir)
-    ):
-        print(f"warning: {warning}")
-    # What the site would leave out or show as typed, and what would stop
-    # render; none of it fails check. Render reports the same, so the flag
-    # leaves all of it to render.
-    if not args.no_site_warnings:
-        from .ui.render import publication_issues
+        print(f"OK: {len(graph.nodes)} articles, {graph.edge_count} dependencies")
+        if summary:
+            print(f"    {summary}")
+        if inventories:
+            label = "module inventory" if inventories == 1 else "module inventories"
+            print(f"    {inventories} {label}")
 
-        issues = publication_issues(graph, Path(args.blueprint_dir), pool=args.page_workers)
-        for warning in issues:
+        if index is not None:
+            missing = [
+                f"{node.id}: declaration defined more than once in {args.lean_root}: {name} ({ambiguous})"
+                if (ambiguous := index.ambiguity(name))
+                else f"{node.id}: declaration not found in {args.lean_root}: {name}"
+                + ("; a name Lean generates is not indexed and belongs in the catalog's ledger" if node.catalog else "")
+                + ("" if node.catalog else _generated_name(index, name))
+                for node in graph.nodes.values()
+                for name in declaration_names(node.lean or "")
+                if index.find(name) is None
+            ]
+            for issue in missing:
+                print(f"error: {issue}")
+            if any(": declaration not found in " in issue and _GENERATED not in issue for issue in missing):
+                print(
+                    "note: check resolves lean: names only in the project's own Lean files, not in Mathlib or other "
+                    "dependencies under .lake; if a name is a shared library's declaration, record it in the article's "
+                    "implementation note instead"
+                )
+            if missing:
+                return 1
+            print(f"    {len(graph.lean_names())} declaration name(s) resolved in the Lean sources")
+        for omission in projection_omissions(graph):
+            print(f"warning: {omission}")
+        for omission in atlas_omissions(graph):
+            print(f"warning: atlas.json: {omission}")
+        for node_id in catalogs_without_ledger(graph):
+            print(
+                f"warning: {node_id}: module catalog links no declaration ledger under blueprint/sources/ from '## Sources'"
+            )
+        for warning in (
+            _byte_order_mark_warnings(graph)
+            + _formalizable_container_warnings(graph)
+            + _unknown_declaration_warnings(graph)
+            + list(graph.warnings)
+            + [f"{node_id}: {warning}" for node_id, warning in graph.site_reading_warnings]
+            + informal_cycle_warnings(graph)
+            + source_warnings
+            + scan_links(graph.blueprint_dir)
+        ):
             print(f"warning: {warning}")
-    return 0
+        # What the site would leave out or show as typed, and what would stop
+        # render; none of it fails check. Render reports the same, so the flag
+        # leaves all of it to render.
+        if not args.no_site_warnings:
+            from .ui.render import publication_issues
+
+            issues = publication_issues(graph, Path(args.blueprint_dir), pool=args.page_workers)
+            for warning in issues:
+                print(f"warning: {warning}")
+        return 0
+    finally:
+        if _cache_state is not None:
+            _check_cache.exit_scope(_cache_state)
 
 
 def _add_audit_parser(subparsers: argparse._SubParsersAction) -> None:
