@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-priority-queue-costs/valid.md"}], "id": "af_71d629d2f9cfa5502952d060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue.QueueCalls.Valid"}}]}

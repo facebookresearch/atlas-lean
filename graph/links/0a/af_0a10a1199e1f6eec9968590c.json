@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/ironing-and-irregular-distributions/revenue-envelope.md"}], "id": "af_0a10a1199e1f6eec9968590c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.revenueEnvelope"}}]}

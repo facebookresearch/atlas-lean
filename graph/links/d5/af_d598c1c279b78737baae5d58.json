@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/nodup-compact-iff.md"}], "id": "af_d598c1c279b78737baae5d58", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.nodup_compact_iff"}}]}

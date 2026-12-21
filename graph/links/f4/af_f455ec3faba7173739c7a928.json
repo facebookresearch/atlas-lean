@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/level-three-modulus-and-the-deuring-form/flex-form-deuring-curve.md"}], "id": "af_f455ec3faba7173739c7a928", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.flexForm_deuringCurve"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/orbit-edge-transport/icb-orbit-reached-wall-step.md"}], "id": "af_bbc6f0e5ec0edd3c9f0bc64e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.icb_orbitReached_wallStep"}}]}

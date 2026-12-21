@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/essential-components/hoeffding-two-sided.md"}], "id": "af_52b2aa8329d85e0f26956771", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem38.hoeffding_two_sided"}}]}

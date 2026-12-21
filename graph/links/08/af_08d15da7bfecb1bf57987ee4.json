@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/restrict-extend.md"}], "id": "af_08d15da7bfecb1bf57987ee4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.TriangleExpansion.restrict_extend"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/sideal-eos-fails-at-n-zero.md"}], "id": "af_2a529440ad2a143aea85efc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.sideal_EOS_fails_at_N_zero"}}]}

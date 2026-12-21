@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/two-word-reductions/poly-many-one-red-iff-mem-p-of-nontrivia.md"}], "id": "af_b16cbbd1b01bf8d6f1823cf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.polyManyOneRed_iff_mem_P_of_nontrivial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-the-full-data-mean-is-not/map-obs-xry-map-stratum-shift.md"}], "id": "af_f4217c91c0a57431157ea963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.map_obsXRY_map_stratumShift"}}]}
