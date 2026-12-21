@@ -1702,8 +1702,13 @@ private theorem card_brown {F : Type*} [Field F] [Fintype F] [DecidableEq F] (r 
         field_simp
         ring
 
-/-- The upper bound on `opx(n, Q_{P,t,c}, 3)` for the plus sign `P` of size `r`. -/
-private theorem opxD_le {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc : 0 < c)
+/-- **Upper bound for stacked plus signs.** For $t \ge 2$ and $r,c,n>0$, let $Q$ consist of
+$t$ plus signs with arm length $r$ at heights $c,2c,\ldots,tc$. Then
+$\mathrm{opx}(n,Q,3) \le tcn^2 + t(4r)^{1/t}n^{3-1/t}$.
+
+Source: For the asymptotic stack bound, [J. Geneson, *Continuous Turán Numbers*
+(Theorem 5.16)][geneson2024continuous]. -/
+public theorem opxD_le {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc : 0 < c)
     (hn : 0 < n) :
     opxD 3 n {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧ (v 0 = 0 ∨ v 1 = 0) ∧
       ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v 2 = i * c} ≤
