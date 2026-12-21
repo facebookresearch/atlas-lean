@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/empty-lower-iso.md"}], "id": "af_8243294ffd054898c0f4de53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTree.emptyLowerIso"}}]}

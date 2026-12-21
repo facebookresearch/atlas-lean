@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/umlaufsatz-base-cases/um-base-turn-z-left-iff.md"}], "id": "af_1ac44b80d323dd22e387904d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.umBase_turnZ_left_iff"}}]}

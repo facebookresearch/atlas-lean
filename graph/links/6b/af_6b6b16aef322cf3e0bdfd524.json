@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/statistical-distance-and-couplings/xor-law-apply.md"}], "id": "af_6b6b16aef322cf3e0bdfd524", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.XorConstruction.xorLaw_apply"}}]}

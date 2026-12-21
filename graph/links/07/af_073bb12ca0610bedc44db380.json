@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/g-del-s-completeness-theorem/provable-not-iff-not-consistent-insert.md"}], "id": "af_073bb12ca0610bedc44db380", "object": [{"location": {"declaration": "Cslib.Logic.FOL.provable_not_iff_not_consistent_insert"}}]}

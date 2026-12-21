@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/card-strict-total-order.md"}], "id": "af_f37d4e4d80d4dbcd915a3124", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.card_strictTotalOrder"}}]}

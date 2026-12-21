@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/strict-rational-cuts/eq-lt-s-sup.md"}], "id": "af_687e36a40fc63b061831ad73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.IsStrictLowerCut.eq_lt_sSup"}}]}

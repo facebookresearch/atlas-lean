@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/figure-eight-four-thin/wpc-fig8-raycount.md"}], "id": "af_a2a296c9d77692c5c9336ca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wpc_fig8_raycount"}}]}

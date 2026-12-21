@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/kl-posterior-nonneg.md"}], "id": "af_cc0272b911bca98204e9f50a", "object": [{"location": {"declaration": "Cslib.MachineLearning.Variational.kl_posterior_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/meromorphic-completion-refinements/local-reindex.md"}], "id": "af_2e3570355fdaeb8683315dbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicCompletionRefinements.localReindex"}}]}

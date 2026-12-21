@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/vaccination-attitude-switching-in-sir-models/omega-star.md"}], "id": "af_bd0ccdf001fa5bab15c3095e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.VaccinationAttitudeSwitching.omegaStar"}}]}

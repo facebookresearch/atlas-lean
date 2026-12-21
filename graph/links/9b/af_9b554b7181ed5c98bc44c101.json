@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-shifted-dgspectrum-models/cochain-tensor-shift-iso.md"}], "id": "af_9b554b7181ed5c98bc44c101", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeShiftedDGSpectrumModels.cochainTensorShiftIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/color-of-delete-bal.md"}], "id": "af_c760d0af4f5b1b5dfd3f7e19", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.DeleteBalanced.colorOf_deleteBal"}}]}

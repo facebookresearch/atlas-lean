@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/expected-shortfall/quantile-expected-shortfall.md"}], "id": "af_73de7ff8fa9f5b17e3622607", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ExpectedShortfall.quantileExpectedShortfall"}}]}

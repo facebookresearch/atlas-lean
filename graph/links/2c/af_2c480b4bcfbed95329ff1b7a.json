@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/pullback-of-sheaves-along-functors-of-sites/sheafified-restriction.md"}], "id": "af_2c480b4bcfbed95329ff1b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.sheafifiedRestriction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/solution-nonneg.md"}], "id": "af_4948cac2b89efcc3fce43678", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.CSTR.solution_nonneg"}}]}

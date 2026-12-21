@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/restricted-sumsets/restricted-signed-sumsets/signed-neg.md"}], "id": "af_afec7d66deb277f10b03f646", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.signed_neg"}}]}

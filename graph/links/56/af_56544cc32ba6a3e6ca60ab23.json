@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-locally-free/cartier-dual-dual-iso-hom-naturality.md"}], "id": "af_56544cc32ba6a3e6ca60ab23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.FiniteLocallyFreeCommAffineGroupSchemeCat.cartierDualDualIso_hom_naturality"}}]}

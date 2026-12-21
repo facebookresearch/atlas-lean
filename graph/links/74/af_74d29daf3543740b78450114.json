@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/canonical-base-change/canonical-base-change-map-factor.md"}], "id": "af_74d29daf3543740b78450114", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.IsModel.canonicalBaseChangeMap_factor"}}]}

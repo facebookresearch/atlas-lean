@@ -11,7 +11,7 @@ Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers i
 ## Proof depends on
 
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md), for the independence of the untruncated cells from $s$.
-- [Extending smooth germs](../../../../../Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md) and [symmetry of mixed partial derivatives](../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for the interchange on the open region of joint analyticity.
+- [Extending smooth germs](../../../../../Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md) and [symmetry of mixed partial derivatives](../../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for the interchange on the open region of joint analyticity.
 
 ## Expansion
 

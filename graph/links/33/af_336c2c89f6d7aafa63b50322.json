@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/predictive-bayes-klrisk/posterior-predictive.md"}], "id": "af_336c2c89f6d7aafa63b50322", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.PredictiveBayes.posteriorPredictive"}}]}

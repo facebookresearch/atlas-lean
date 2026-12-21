@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-and-orders/primitive-roots-modulo-prime-powers/exists-unique-mem-lift-fiber-order-eq.md"}], "id": "af_9b652878b4593015c73025c7", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GaussPrimitiveRoots.existsUnique_mem_liftFiber_order_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/prerequisite-apis-for-the-frozen-cut-elimination/rw-conclusion-height.md"}], "id": "af_016ebb551cee0b26d6586c63", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.rwConclusion_height"}}]}

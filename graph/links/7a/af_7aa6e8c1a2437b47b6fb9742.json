@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/safe-backward-rules-for-heap-imp/seq.md"}], "id": "af_7aa6e8c1a2437b47b6fb9742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.safePre.seq"}}]}

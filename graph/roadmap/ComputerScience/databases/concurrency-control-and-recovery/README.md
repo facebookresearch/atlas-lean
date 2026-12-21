@@ -3,7 +3,9 @@
 Recoverability classes of transaction histories, timestamp ordering and multiversion concurrency control, multiversion histories and one-copy serializability, snapshot isolation and its dangerous structures, liveness of the wait-die and wound-wait schemes, and write-ahead logging with undo/redo recovery. Conflict serializability and two-phase locking have folders of their own.
 
 - [Recoverable, cascadeless and strict schedules](recoverable-cascadeless-and-strict-schedules.md)
-- [Timestamp ordering and multiversion concurrency control](timestamp-ordering-and-multiversion-concurrency-control.md)
+- [Basic timestamp ordering serializes committed transactions in timestamp order](basic-timestamp-ordering-serializes-in-timestamp-order.md)
+- [Topological orders of an acyclic multiversion serialization graph give one-copy serial equivalents](acyclic-mvsg-topological-order-gives-one-copy-serial-history.md)
+- [Multiversion timestamp ordering produces one-copy serializable histories](multiversion-timestamp-ordering-is-one-copy-serializable.md)
 - [Multiversion histories and one-copy serializability](remaining-clauses-of-multiversion-histories-and-one-copy-ser.md)
 - [One-copy serializability of finite histories is decidable](one-copy-serializability-of-finite-histories-is-decidable.md)
 - [Snapshot isolation and the write-skew anomaly](snapshot-isolation-and-the-write-skew-anomaly.md)

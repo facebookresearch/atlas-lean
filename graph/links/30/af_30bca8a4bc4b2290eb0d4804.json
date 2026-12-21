@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/derived-global-mixed-models/mixed-limit-nc.md"}], "id": "af_30bca8a4bc4b2290eb0d4804", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedGlobalMixedModels.MixedLimitNC"}}]}

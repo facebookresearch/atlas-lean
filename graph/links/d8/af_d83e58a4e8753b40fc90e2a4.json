@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/the-kernel-augmented-tail-of-a-nonnegative-resol/kernel-tail-embedding-f-one.md"}], "id": "af_d83e58a4e8753b40fc90e2a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.kernelTailEmbedding_f_one"}}]}

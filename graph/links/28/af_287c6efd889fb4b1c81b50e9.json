@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/lefschetz-decomposition/lefschetz-morphism.md"}], "id": "af_287c6efd889fb4b1c81b50e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.LefschetzDecomposition.lefschetzMorphism"}}]}

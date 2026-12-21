@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/control-flow-integrity/read.md"}], "id": "af_97a31cc29f2018c77fd1881d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ControlFlowIntegrity.State.read"}}]}

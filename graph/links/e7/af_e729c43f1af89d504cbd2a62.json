@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/key-count.md"}], "id": "af_e729c43f1af89d504cbd2a62", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.keyCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-tate-shafarevich-group-of-a-weierstrass-curv/galois-points-over.md"}], "id": "af_e003032c6c7bb708acf171d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.galoisPointsOver"}}]}

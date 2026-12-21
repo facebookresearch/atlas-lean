@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/impartial-pebbling-games/pebbling-step-apply.md"}], "id": "af_bccd1f64d524520aa11de391", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pebblingStep_apply"}}]}

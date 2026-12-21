@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/leibniz-constructions-and-fibres/pullback-fibre-base-change/factor-snd.md"}], "id": "af_05a5b3ee58cb46e58e4737e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.PullbackFibreBaseChange.factor_snd"}}]}

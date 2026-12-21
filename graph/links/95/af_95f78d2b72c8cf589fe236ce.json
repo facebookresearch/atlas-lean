@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/min-dist-eq-min-weight.md"}], "id": "af_95f78d2b72c8cf589fe236ce", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.minDist_eq_minWeight"}}]}

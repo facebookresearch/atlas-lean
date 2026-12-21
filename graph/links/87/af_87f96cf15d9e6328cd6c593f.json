@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/measured-line-point-heights/height-smul.md"}], "id": "af_87f96cf15d9e6328cd6c593f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights.height_smul"}}]}

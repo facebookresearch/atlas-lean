@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/mem-segment-iff-line-y.md"}], "id": "af_7d80cbb366dab2ea895dccb0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.mem_segment_iff_lineY"}}]}

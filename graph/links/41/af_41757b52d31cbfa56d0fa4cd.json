@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/cnf-sat-iff-of-is-two-cnf.md"}], "id": "af_41757b52d31cbfa56d0fa4cd", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.cnfSat_iff_of_isTwoCNF"}}]}

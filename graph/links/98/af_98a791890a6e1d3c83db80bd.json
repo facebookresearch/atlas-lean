@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-abs-unit-load-response-sum-smu.md"}], "id": "af_98a791890a6e1d3c83db80bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_abs_unitLoadResponse_sum_smul_le_sup'_abs"}}]}

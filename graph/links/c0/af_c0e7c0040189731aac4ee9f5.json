@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/kitaev-s-geometric-lemma/kitaev-geometric-lemma.md"}], "id": "af_c0e7c0040189731aac4ee9f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KitaevGeometricLemma.kitaev_geometric_lemma"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/sets-functions-relations/tuple-shell-rank/exists-injective-pair-quadratic-bound.md"}], "id": "af_e282f119869859326681f25c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.exists_injective_pair_quadratic_bound"}}]}

@@ -19,12 +19,12 @@ and for $T \le 1$, $\|\mathcal{I}(g)\|_{C_T \mathcal{C}^{\alpha + 2 - \varepsilo
 ## Depends on
 
 - [Littlewood–Paley dyadic blocks and Besov–Hölder spaces $B^s_{p, q}$](littlewood-paley-decomposition-and-besov-spaces.md)
-- [Fundamental solution of the heat equation](../../../../Analysis/partial-differential-equations/heat-equation/heat-kernel.md)
+- [Fundamental solution of the heat equation](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-kernel.md)
 
 ## Proof depends on
 
 - [Littlewood–Paley dyadic blocks and Besov–Hölder spaces $B^s_{p, q}$](littlewood-paley-decomposition-and-besov-spaces.md)
-- [Fundamental solution of the heat equation](../../../../Analysis/partial-differential-equations/heat-equation/heat-kernel.md)
+- [Fundamental solution of the heat equation](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-kernel.md)
 
 ## Sources
 
