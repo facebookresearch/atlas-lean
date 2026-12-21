@@ -1014,18 +1014,14 @@ lemma quasiMeasurePreserving_zy :
       volume :=
   Measure.quasiMeasurePreserving_fst.comp measurePreserving_eZYX.quasiMeasurePreserving
 
--- `w ↦ z` is quasi-measure-preserving.
-lemma quasiMeasurePreserving_z :
-    QuasiMeasurePreserving (fun w : ℝ × ℝ × (Fin d → ℝ) => w.2.2) volume volume :=
-  Measure.quasiMeasurePreserving_fst.comp (quasiMeasurePreserving_zy (d := d))
-
 -- Almost everywhere, `p(x, z)`, `p(y, z)` and `p(z)` are positive.
 lemma ae_marginals_pos :
     ∀ᵐ w : ℝ × ℝ × (Fin d → ℝ), 0 < densXZ P w.1 w.2.2 ∧ 0 < densYZ P w.2.1 w.2.2 ∧
       0 < densZ P w.2.2 := by
   filter_upwards [quasiMeasurePreserving_zx.ae (ae_integrable_sectionY P),
     quasiMeasurePreserving_zy.ae (ae_integrable_sectionX P),
-    quasiMeasurePreserving_z.ae (ae_densZ_pos P)] with w h1 h2 h3
+    (Measure.quasiMeasurePreserving_fst.comp (quasiMeasurePreserving_zy (d := d))).ae
+      (ae_densZ_pos P)] with w h1 h2 h3
   exact ⟨densXZ_pos P h1, densYZ_pos P h2, h3⟩
 
 -- The log-likelihood ratio of the joint law against `p(x, z) p(y, z) / p(z)` is

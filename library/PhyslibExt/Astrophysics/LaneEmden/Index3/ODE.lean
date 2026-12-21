@@ -207,19 +207,21 @@ lemma sol_D1_bound {b M : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ)
   calc |Bint θ x| ≤ M ^ 3 * x ^ 3 / 3 := hB
     _ = M ^ 3 * x / 3 * x ^ 2 := by ring
 
+/-- If `|f y| ≤ g y` for all `y ∈ (0, ε)`, with `ε > 0` and `g` continuous with `g 0 = 0`,
+then `f y → 0` as `y → 0⁺`. -/
+private lemma tendsto_nhdsGT_zero_of_abs_le {f g : ℝ → ℝ} {ε : ℝ} (hε : 0 < ε)
+    (hg : Continuous g) (hg0 : g 0 = 0) (h : ∀ y ∈ Ioo 0 ε, |f y| ≤ g y) :
+    Tendsto f (𝓝[>] 0) (𝓝 0) :=
+  squeeze_zero_norm' (by filter_upwards [Ioo_mem_nhdsGT hε] with y hy using h y hy)
+    ((hg.tendsto' 0 0 hg0).mono_left nhdsWithin_le_nhds)
+
 /-- For a solution on `[0, b]` with `b > 0`, `D1 θ x → 0` as `x → 0⁺`. -/
 lemma sol_D1_tendsto {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0 < b) :
     Tendsto (D1 θ) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hs.1
   have hM : ∀ x ∈ Icc (0 : ℝ) b, |θ x| ≤ C := fun x hx => Real.norm_eq_abs _ ▸ hC x hx
-  have hl : Tendsto (fun y : ℝ => C ^ 3 * y / 3) (𝓝[>] 0) (𝓝 0) := by
-    have := ((by fun_prop : Continuous fun y : ℝ => C ^ 3 * y / 3).tendsto (0 : ℝ)).mono_left
-      (nhdsWithin_le_nhds (s := Ioi 0))
-    simpa using this
-  apply squeeze_zero_norm' _ hl
-  filter_upwards [Ioo_mem_nhdsGT hb] with y hy
-  rw [Real.norm_eq_abs]
-  exact sol_D1_bound hs hM ⟨hy.1, hy.2.le⟩
+  exact tendsto_nhdsGT_zero_of_abs_le (g := fun y => C ^ 3 * y / 3) hb (by fun_prop) (by simp)
+    fun y hy => sol_D1_bound hs hM ⟨hy.1, hy.2.le⟩
 
 /-- For a solution on `[0, b]` with `b > 0`, the right derivative of `θ` at the centre is
 `0`. -/
@@ -233,16 +235,12 @@ lemma sol_rightDeriv_zero {b : ℝ} {θ : ℝ → ℝ} (hs : IsSol b θ) (hb : 0
     simp only [Set.mem_sdiff, mem_Ici, mem_singleton_iff, mem_Ioi]
     exact ⟨fun h => lt_of_le_of_ne h.1 (Ne.symm h.2), fun h => ⟨h.le, h.ne'⟩⟩
   rw [hasDerivWithinAt_iff_tendsto_slope, hset]
-  have hl : Tendsto (fun y : ℝ => C ^ 3 * y / 6) (𝓝[>] 0) (𝓝 0) := by
-    have := ((by fun_prop : Continuous fun y : ℝ => C ^ 3 * y / 6).tendsto (0 : ℝ)).mono_left
-      (nhdsWithin_le_nhds (s := Ioi 0))
-    simpa using this
-  apply squeeze_zero_norm' _ hl
-  filter_upwards [Ioo_mem_nhdsGT hb] with y hy
+  refine tendsto_nhdsGT_zero_of_abs_le (g := fun y => C ^ 3 * y / 6) hb (by fun_prop) (by simp)
+    fun y hy => ?_
   have hyb : y ∈ Icc (0 : ℝ) b := ⟨hy.1.le, hy.2.le⟩
   have hT := T_sub_one_bound hs.1 hM hyb
   rw [← hs.2 y hyb] at hT
-  rw [slope_def_field, h0, Real.norm_eq_abs, sub_zero, abs_div, abs_of_pos hy.1,
+  rw [slope_def_field, h0, sub_zero, abs_div, abs_of_pos hy.1,
     div_le_iff₀ hy.1]
   calc |θ y - 1| ≤ C ^ 3 * y ^ 2 / 6 := hT
     _ = C ^ 3 * y / 6 * y := by ring
@@ -267,7 +265,7 @@ lemma div_form_to_sol {b : ℝ} {θ θ' : ℝ → ℝ} (hc : ContinuousOn θ (Ic
     intro x hx
     set w : ℝ → ℝ := fun y => y ^ 2 * θ' y + Bint θ y with hw_def
     have hw0 : w 0 = 0 := by simp [w, Bint]
-    have hwd : ∀ y ∈ Ioo (0 : ℝ) x, HasDerivAt w ((fun _ => (0 : ℝ)) y) y := by
+    have hwd : ∀ y ∈ Ioo (0 : ℝ) x, HasDerivAt w 0 y := by
       intro y hy
       have hy' : y ∈ Ioo (0 : ℝ) b := ⟨hy.1, hy.2.trans hx.2⟩
       exact ((hu y hy').add (Bint_hasDerivAt hc hy')).congr_deriv (by ring)
@@ -277,27 +275,19 @@ lemma div_form_to_sol {b : ℝ} {θ θ' : ℝ → ℝ} (hc : ContinuousOn θ (Ic
       · subst h
         rw [continuousWithinAt_Icc_iff_Ici hx.1, ← continuousWithinAt_Ioi_iff_Ici,
           ContinuousWithinAt, hw0]
-        have h1 : Tendsto (fun y : ℝ => y ^ 2) (𝓝[>] 0) (𝓝 0) := by
-          have := ((continuous_pow 2).tendsto (0 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-          simpa using this
-        have h2 : Tendsto (fun y => Bint θ y) (𝓝[>] 0) (𝓝 0) := by
-          have hl : Tendsto (fun y : ℝ => C ^ 3 * y ^ 3 / 3) (𝓝[>] 0) (𝓝 0) := by
-            have := ((by fun_prop : Continuous fun y : ℝ => C ^ 3 * y ^ 3 / 3).tendsto
-              (0 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-            simpa using this
-          apply squeeze_zero_norm' _ hl
-          filter_upwards [Ioo_mem_nhdsGT (hx.1.trans hx.2)] with y hy
-          rw [Real.norm_eq_abs]
-          exact Bint_abs_le hc hM ⟨hy.1.le, hy.2.le⟩
+        have h1 : Tendsto (fun y : ℝ => y ^ 2) (𝓝[>] 0) (𝓝 0) :=
+          ((continuous_pow 2).tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
+        have h2 : Tendsto (fun y => Bint θ y) (𝓝[>] 0) (𝓝 0) :=
+          tendsto_nhdsGT_zero_of_abs_le (g := fun y => C ^ 3 * y ^ 3 / 3) (hx.1.trans hx.2)
+            (by fun_prop) (by simp) fun y hy => Bint_abs_le hc hM ⟨hy.1.le, hy.2.le⟩
         simpa using (h1.mul hlim).add h2
       · have hy' : y ∈ Ioo (0 : ℝ) b := ⟨h, hy.2.trans_lt hx.2⟩
         exact ((hu y hy').add (Bint_hasDerivAt hc hy')).continuousAt.continuousWithinAt
-    obtain ⟨c, _, hcw⟩ := exists_hasDerivAt_eq_slope w (fun _ => (0 : ℝ)) hx.1 hwc hwd
-    have h' : (w x - w 0) / (x - 0) = 0 := hcw.symm
-    rw [div_eq_zero_iff] at h'
-    rcases h' with h' | h'
-    · rw [hw0, sub_zero] at h'; exact h'
-    · linarith [hx.1]
+    have hwx : w x = w 0 := by
+      simpa only [intervalIntegral.integral_zero, sub_eq_zero] using
+        (intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (f' := fun _ => (0 : ℝ))
+          hx.1.le hwc hwd intervalIntegrable_const).symm
+    exact hwx.trans hw0
   -- Step 2: `θ' = D1 θ` on `(0,b)`.
   have hθ' : ∀ x ∈ Ioo (0 : ℝ) b, θ' x = D1 θ x := by
     intro x hx
@@ -313,19 +303,16 @@ lemma div_form_to_sol {b : ℝ} {θ θ' : ℝ → ℝ} (hc : ContinuousOn θ (Ic
   · set v : ℝ → ℝ := fun y => θ y - T θ y with hv_def
     have hvc : ContinuousOn v (Icc 0 x) :=
       (hc.sub (T_continuousOn hc)).mono (Icc_subset_Icc le_rfl hx.2)
-    have hvd : ∀ y ∈ Ioo (0 : ℝ) x, HasDerivAt v ((fun _ => (0 : ℝ)) y) y := by
+    have hvd : ∀ y ∈ Ioo (0 : ℝ) x, HasDerivAt v 0 y := by
       intro y hy
       have hy' : y ∈ Ioo (0 : ℝ) b := ⟨hy.1, hy.2.trans_le hx.2⟩
       exact ((hd y hy').sub (T_hasDerivAt hc hy')).congr_deriv (by rw [hθ' y hy', sub_self])
-    obtain ⟨c, _, hcv⟩ := exists_hasDerivAt_eq_slope v (fun _ => (0 : ℝ)) hpos hvc hvd
     have hv0 : v 0 = 0 := by simp [v, T, h0]
-    have h' : (v x - v 0) / (x - 0) = 0 := hcv.symm
-    rw [div_eq_zero_iff] at h'
-    rcases h' with h' | h'
-    · rw [hv0, sub_zero] at h'
-      simp only [v] at h'
-      linarith
-    · linarith
+    have hvx : v x = v 0 := by
+      simpa only [intervalIntegral.integral_zero, sub_eq_zero] using
+        (intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (f' := fun _ => (0 : ℝ))
+          hpos.le hvc hvd intervalIntegrable_const).symm
+    exact sub_eq_zero.mp (hvx.trans hv0)
 
 /-- At `x ≠ 0`, `θ'' + (2/x) θ' + θ³ = 0` gives the divergence form
 `(x² θ')' = -x² θ³`. -/

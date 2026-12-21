@@ -45,7 +45,7 @@ origin. -/
 
 example {n : ℕ} {f g : (Fin n → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
     (h : ∀ m, taylorCoeff f m = taylorCoeff g m) : f =ᶠ[𝓝 0] g := by
-  rw [← ofAnalyticAt_eq_ofAnalyticAt_iff hf hg]
+  rw [← Filter.Germ.coe_eq, ← coe_ofAnalyticAt f hf, ← coe_ofAnalyticAt g hg, Subtype.coe_inj]
   apply taylorMap_injective
   rw [taylorMap_ofAnalyticAt, taylorMap_ofAnalyticAt]
   exact funext h

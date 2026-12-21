@@ -61,14 +61,6 @@ theorem l1norm_eq_sum {d : ℕ} (θ : Fin d → ℝ) : l1norm θ = ∑ j, |θ j|
 theorem sqL2norm_eq_sum {n : ℕ} (v : Fin n → ℝ) : sqL2norm v = ∑ i, v i ^ 2 := by
   rfl
 
-/-- The `ℓ₁` norm is nonnegative. -/
-theorem l1norm_nonneg {d : ℕ} (θ : Fin d → ℝ) : 0 ≤ l1norm θ := by
-  exact Finset.sum_nonneg fun j _ => abs_nonneg _
-
-/-- The squared `ℓ₂` norm is nonnegative. -/
-theorem sqL2norm_nonneg {n : ℕ} (v : Fin n → ℝ) : 0 ≤ sqL2norm v := by
-  exact Finset.sum_nonneg fun i _ => sq_nonneg _
-
 /-- A Lasso estimator has a positive tuning parameter. -/
 theorem IsLassoEstimator.tau_pos {n d : ℕ} {X : Matrix (Fin n) (Fin d) ℝ} {Y : Fin n → ℝ}
     {τ : ℝ} {θhat : Fin d → ℝ} (h : IsLassoEstimator X Y τ θhat) : 0 < τ := by

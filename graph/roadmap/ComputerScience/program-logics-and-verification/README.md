@@ -5,6 +5,7 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Hoare-style program logics and verification conditions](hoare-style-program-logics-and-verification-conditions/README.md)
 - [Successful array-read credits](successful-array-read-credits/README.md)
 - [Interactive device state machines](interactive-device-state-machines.md)
+- [Interface correctness](interface-correctness.md)
 - [Decidable interface correctness criterion](decidable-interface-correctness-criterion.md)
 - [Mode confusion as mental-model divergence](mode-confusion-as-mental-model-divergence.md)
 - [Formal usability predicates on interaction machines](formal-usability-predicates-on-interaction-machines.md)

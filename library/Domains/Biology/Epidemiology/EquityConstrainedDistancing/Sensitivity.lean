@@ -147,7 +147,8 @@ private noncomputable def augClamped (κ δκ : Fin 2 → ℝ → ℝ) (a : ℝ)
 
 private theorem boxHi_pos (i : Fin 3) : 0 < M.boxHi i := by
   refine Fin.cases ?_ (fun k => ?_) i
-  · simp only [boxHi, Fin.cons_zero]; linarith [M.zBound_nonneg]
+  · simp only [boxHi, Fin.cons_zero, Model.zBound]
+    linarith [mul_nonneg M.T_nonneg M.sBound_nonneg]
   · simp only [boxHi, Fin.cons_succ]; linarith [M.sBound_nonneg]
 
 private theorem augClamped_eq {κ δκ : Fin 2 → ℝ → ℝ} {a : ℝ} {w : (Fin 3 → ℝ) × ℝ}

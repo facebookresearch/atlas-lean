@@ -106,13 +106,6 @@ theorem lqrCost_zero_eq_sum (A : Matrix σ σ ℝ) (B : Matrix σ ι ℝ) (Q : M
   simp [lqrCost, lqrStageCost]
 
 omit [DecidableEq ι] in
--- The stage costs are nonnegative.
-theorem lqrStageCost_nonneg {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Matrix σ σ ℝ}
-    {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef) (x₀ : σ → ℝ) (u : ℕ → ι → ℝ)
-    (k : ℕ) : 0 ≤ lqrStageCost A B Q R x₀ u k :=
-  add_nonneg (quad_nonneg hQ _) (quad_nonneg hR _)
-
-omit [DecidableEq ι] in
 -- Under the feedback `u_k = -L x_k`, the states are `(A - B L)^k x₀`.
 theorem lqrState_of_feedback [DecidableEq σ] {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ}
     {L : Matrix ι σ ℝ} {x₀ : σ → ℝ} {u : ℕ → ι → ℝ}
@@ -217,7 +210,7 @@ theorem quad_lqrState_le_tsum {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q :
     rw [lqrStageCost, lqrStageCost, hy, ← lqrState_add, Nat.add_comm N k]
   simp only [hshift]
   exact ((summable_nat_add_iff N).2 hs).sum_le_tsum _ fun k _ =>
-    lqrStageCost_nonneg hQ hR.posSemidef x₀ u (k + N)
+    add_nonneg (quad_nonneg hQ _) (quad_nonneg hR.posSemidef _)
 
 /-! ### Optimality on the finite-cost inputs -/
 
@@ -227,8 +220,8 @@ theorem summable_of_lqrInfiniteCost_lt_top {A : Matrix σ σ ℝ} {B : Matrix σ
     {Q : Matrix σ σ ℝ} {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef) {x₀ : σ → ℝ}
     {u : ℕ → ι → ℝ} (h : lqrInfiniteCost A B Q R x₀ u < ⊤) :
     Summable (lqrStageCost A B Q R x₀ u) :=
-  (ENNReal.summable_toReal h.ne).congr fun k =>
-    ENNReal.toReal_ofReal (lqrStageCost_nonneg hQ hR x₀ u k)
+  (ENNReal.summable_toReal h.ne).congr fun _ =>
+    ENNReal.toReal_ofReal (add_nonneg (quad_nonneg hQ _) (quad_nonneg hR _))
 
 omit [DecidableEq ι] in
 -- For summable stage costs, the cost is their real sum.
@@ -236,7 +229,8 @@ theorem lqrInfiniteCost_eq_ofReal_tsum {A : Matrix σ σ ℝ} {B : Matrix σ ι 
     {Q : Matrix σ σ ℝ} {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef) {x₀ : σ → ℝ}
     {u : ℕ → ι → ℝ} (hs : Summable (lqrStageCost A B Q R x₀ u)) :
     lqrInfiniteCost A B Q R x₀ u = ENNReal.ofReal (∑' k, lqrStageCost A B Q R x₀ u k) :=
-  (ENNReal.ofReal_tsum_of_nonneg (lqrStageCost_nonneg hQ hR x₀ u) hs).symm
+  (ENNReal.ofReal_tsum_of_nonneg (fun _ => add_nonneg (quad_nonneg hQ _) (quad_nonneg hR _))
+    hs).symm
 
 -- The cost identity on the finite-cost inputs, in real numbers.
 theorem hasSum_completion {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Matrix σ σ ℝ}
@@ -489,7 +483,8 @@ theorem posSemidef_steinSeries_sub_riccatiCostToGo [DecidableEq σ] {A : Matrix 
     _ ≤ x ⬝ᵥ (steinSeries (A - B * L) (Q + Lᵀ * R * L) *ᵥ x) := by
         rw [← h.tsum_eq]
         exact h.summable.sum_le_tsum _ fun k _ =>
-          (lqrStageCost_of_feedback hu k) ▸ lqrStageCost_nonneg hQ hR.posSemidef x u k
+          (lqrStageCost_of_feedback hu k) ▸
+            add_nonneg (quad_nonneg hQ _) (quad_nonneg hR.posSemidef _)
 
 -- The limit of the iterates from zero is dominated by the Stein series of a stabilizing gain.
 theorem posSemidef_steinSeries_sub [DecidableEq σ] {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ}

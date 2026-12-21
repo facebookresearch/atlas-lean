@@ -10,6 +10,7 @@ module
 
 import MathlibExt.LinearAlgebra.Matrix.RealJordanForm
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.RingTheory.Complex
 import Mathlib.Tactic.NormNum
 
 /-! Concrete tests for the real Jordan block of a length-two conjugate-pair chain. -/
@@ -36,8 +37,9 @@ example : realJordanBlock 2 2 3 (1, 0) (0, 0) = 0 := by
   norm_num [realJordanBlock_apply]
 
 -- The explicit rotation is Mathlib's matrix for left multiplication by `I`.
-example : complexPair 0 1 = Algebra.leftMulMatrix Complex.basisOneI Complex.I :=
-  complexPair_eq_leftMulMatrix 0 1
+example : complexPair 0 1 = Algebra.leftMulMatrix Complex.basisOneI Complex.I := by
+  simpa only [complexPair, Complex.I_re, Complex.I_im] using
+    (Algebra.leftMulMatrix_complex Complex.I).symm
 
 -- The single real rotation block splits into the two stated complex blocks at `I` and `-I`.
 example :

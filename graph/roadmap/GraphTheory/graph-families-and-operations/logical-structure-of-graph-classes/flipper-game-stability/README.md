@@ -15,7 +15,19 @@ Localizer chooses which ball survives; Flipper changes the distances that will d
 - [Flip-flatness characterizes monadic stability](flip-flatness-and-stability.md)
 - [A radius ball meets a scattered set at most once](ball-meets-scattered-set.md)
 - [Monadic stability gives bounded Flipper wins](stability-gives-bounded-wins.md)
-- [Bounded Flipper wins imply monadic stability](bounded-wins-imply-stability.md)
+- [Existential ladders give Localizer arbitrarily long plays](existential-ladders-and-long-plays.md)
+- [Bounded Flipper wins force a stable edge relation](edge-stability-from-flipper-wins.md)
+- [Monadic dependence for existential formulas on pairs](dependence-for-existential-pairs.md)
+- [Bounded Flipper wins force dependence for existential pairs](existential-dependence-from-flipper-wins.md)
+- [Pattern-free graph classes](pattern-free-classes.md)
+- [Dependence for existential pairs excludes subdivision patterns](existential-dependence-excludes-patterns.md)
+- [Separation by flips over marked vertices](separation-over-marked-vertices.md)
+- [Separability in elementary graph extensions](separability-in-elementary-extensions.md)
+- [Stable edges and excluded patterns give finite separators](separators-from-excluded-patterns.md)
+- [The confining game with quantifier-free definable separation](confining-game-with-definable-separation.md)
+- [Separability bounds the confining game](confining-wins-from-separability.md)
+- [Bounded confining wins imply flip-flatness](flip-flatness-from-confining-wins.md)
+- [Monadic stability from bounded wins in the shrinking game](monadic-stability-from-shrinking-wins.md)
 
 ## Sources
 

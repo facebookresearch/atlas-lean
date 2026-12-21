@@ -25,6 +25,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DomaticNumberDefs
+public import CSLibExt.Complexity.NPComplete.DomaticNumberMemNP
 
 @[expose] public section
 
@@ -45,15 +46,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from 3SAT
+(`Cslib.Complexity.Karp.sat3Dec`). `domaticNumber_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.DomaticNumberMemNP`.
 -/
-
-/-- **DOMATIC NUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted domaticNumber_mem_NP :
-    domaticNumberDec ∈ Cslib.Complexity.NP
 
 /-- **3SAT reduces to DOMATIC NUMBER.** The reduction is polynomial-time and preserves the
 decision on every bit string.

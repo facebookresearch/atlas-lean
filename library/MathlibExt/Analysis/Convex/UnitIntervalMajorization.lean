@@ -150,11 +150,6 @@ def meanPreservingContractions (f : ℝ → ℝ) : Set L1UnitInterval :=
   {g | IsNondecreasingRightContinuous f ∧ Majorizes g (toL1 f) ∧
     ∀ᵐ s ∂unitVolume, f 0 ≤ g s ∧ g s ≤ f 1}
 
--- A function non-decreasing on `[0, 1]` is integrable on `[0, 1]`.
-theorem integrable_of_monotoneOn {f : ℝ → ℝ} (hf : MonotoneOn f (Icc 0 1)) :
-    Integrable f unitVolume :=
-  hf.integrableOn_isCompact isCompact_Icc
-
 -- The class of a function integrable on `[0, 1]` is a.e. equal to it.
 theorem toL1_ae_eq {f : ℝ → ℝ} (hf : Integrable f unitVolume) : toL1 f =ᵐ[unitVolume] f := by
   simp only [toL1, hf, ↓reduceDIte]
@@ -163,7 +158,7 @@ theorem toL1_ae_eq {f : ℝ → ℝ} (hf : Integrable f unitVolume) : toL1 f =�
 -- The class of a function non-decreasing on `[0, 1]` is non-decreasing.
 theorem isNondecreasing_toL1 {f : ℝ → ℝ} (hf : MonotoneOn f (Icc 0 1)) :
     IsNondecreasing (toL1 f) :=
-  ⟨f, hf, toL1_ae_eq (integrable_of_monotoneOn hf)⟩
+  ⟨f, hf, toL1_ae_eq (hf.integrableOn_isCompact isCompact_Icc)⟩
 
 -- Majorization is reflexive on the non-decreasing classes.
 theorem majorizes_refl {f : L1UnitInterval} (hf : IsNondecreasing f) : Majorizes f f :=

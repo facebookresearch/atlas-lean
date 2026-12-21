@@ -196,7 +196,7 @@ theorem hasSum_negBinomialReal {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
     have hp : 0 < θ / (θ + μ) := div_pos hθ hsum
     have hp1 : θ / (θ + μ) ≤ 1 := by
       rw [div_le_one hsum]; linarith
-    have h := hasSum_negBinomialPMF hθ hp hp1
+    have h := hasSum_negBinomialPMF (r := θ) hp hp1
     have heq : negBinomialReal θ μ = negBinomialPMF θ (θ / (θ + μ)) :=
       funext (negBinomialReal_eq_negBinomialPMF hθ hμ.le)
     rw [heq]

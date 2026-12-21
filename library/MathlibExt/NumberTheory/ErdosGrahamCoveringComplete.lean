@@ -21,14 +21,8 @@ public import MathlibExt.NumberTheory.NotCoveringOfNonintersecting
 public import MathlibExt.NumberTheory.ErdosGrahamPrimePowerCovering
 
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Field.GeomSum
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Int.CardIntervalMod
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.ExactlyOneDivisorDensity
 
 /-!
 # A question of Erdős and Graham on covering systems
@@ -118,49 +112,6 @@ private lemma incExc_indicator_real {ι : Type*} (F : Finset ι) (P : ι → Pro
       exact h (hGne.mpr hne)
     have hpow1 : ∑ S ∈ G.powerset, (-1 : ℝ) ^ S.card = 1 := by simp [hG]
     linarith
-
-private lemma tendsto_card_Icc_modEq_div {d : ℕ} (hd : 0 < d) (z : ℤ) :
-    Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter fun x : ℕ =>
-      (x : ℤ) ≡ z [ZMOD (d : ℤ)]).card : ℝ) / N) atTop (𝓝 (1 / (d : ℝ))) := by
-  let P : ℕ → Prop := fun x => (x : ℤ) ≡ z [ZMOD (d : ℤ)]
-  have hP (x : ℕ) : P (x % d) ↔ P x := by
-    have hm := Int.natCast_modEq_iff.mpr (Nat.mod_modEq x d)
-    exact ⟨hm.symm.trans, hm.trans⟩
-  have h := ExactlyOneDivisorDensity.tendsto_count_below_pos_div hd hP
-  let r := (z % (d : ℤ)).toNat
-  have hr : (r : ℤ) ≡ z [ZMOD (d : ℤ)] := by
-    dsimp only [r]
-    rw [Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast hd.ne'))]
-    exact Int.mod_modEq _ _
-  have hcard : ((Finset.range d).filter P).card = 1 := by
-    have hfilter : (Finset.range d).filter P = (Finset.range d).filter (· ≡ r [MOD d]) :=
-      Finset.filter_congr fun x _ =>
-        ⟨fun hx => Int.natCast_modEq_iff.mp (hx.trans hr.symm),
-          fun hx => (Int.natCast_modEq_iff.mpr hx).trans hr⟩
-    rw [hfilter, ← Nat.count_eq_card_filter_range, Nat.count_modEq_card d hd]
-    simp [Nat.div_self hd]
-  rw [hcard, Nat.cast_one] at h
-  have hscale : Tendsto (fun N : ℕ => ((N + 1 : ℕ) : ℝ) / N) atTop (𝓝 1) := by
-    have h₁ : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
-    have h₂ := h₁.add (tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ))
-    rw [add_zero] at h₂
-    apply h₂.congr'
-    filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-    rw [Nat.cast_add, Nat.cast_one, add_div, div_self (by exact_mod_cast hN.ne')]
-  have hprod := (h.comp (tendsto_add_atTop_nat 1)).mul hscale
-  rw [mul_one] at hprod
-  apply hprod.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-  have hset : ((Finset.range (N + 1)).filter fun x => 0 < x ∧ P x) = (Finset.Icc 1 N).filter P := by
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
-    constructor
-    · rintro ⟨hx, h₁, hP⟩; exact ⟨⟨h₁, by omega⟩, hP⟩
-    · rintro ⟨⟨h₁, hx⟩, hP⟩; exact ⟨by omega, h₁, hP⟩
-  dsimp only [Function.comp_apply]
-  rw [hset]
-  dsimp only [P]
-  field_simp
 
 private lemma exists_crt_finset {ι : Type*} (d : ι → ℕ) (a : ι → ℤ)
     (S : Finset ι) (hd : ∀ i ∈ S, 0 < d i)
@@ -317,7 +268,8 @@ public theorem tendsto_coveredCount_div_of_coprimeDisjoint {t : ℕ}
     obtain ⟨_, _, hcop⟩ := mem_filter.mp hS
     obtain ⟨z, hz⟩ := exists_crt_finset d a S (fun i _ => hd i) hcop
     have hprod_pos : 0 < ∏ i ∈ S, d i := Finset.prod_pos fun i _ => hd i
-    have hlim := (tendsto_card_Icc_modEq_div hprod_pos z).const_mul ((-1 : ℝ) ^ (S.card + 1))
+    have hlim := (tendsto_card_filter_Icc_modEq_div_atTop hprod_pos z).const_mul
+      ((-1 : ℝ) ^ (S.card + 1))
     have hlim' : Tendsto (fun N : ℕ => (-1 : ℝ) ^ (S.card + 1) *
         ((((Finset.Icc 1 N).filter fun x : ℕ =>
           (x : ℤ) ≡ z [ZMOD ((∏ i ∈ S, d i : ℕ) : ℤ)]).card : ℝ) / N))
@@ -332,21 +284,6 @@ public theorem tendsto_coveredCount_div_of_coprimeDisjoint {t : ℕ}
   refine hsum_lim.congr fun N => ?_
   rw [hcard_eq N, Finset.sum_div]
   refine Finset.sum_congr rfl fun S _ => (mul_div_assoc _ _ _).symm
-
-private lemma sum_inv_prime_pow_real (p k : ℕ) (hp : p.Prime) :
-    ∑ j ∈ Finset.Icc 1 k, (1 : ℝ) / (p : ℝ) ^ j =
-      ((p : ℝ) ^ k - 1) / ((p : ℝ) ^ k * ((p : ℝ) - 1)) := by
-  have hp₀ : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hp₁ : (p : ℝ) ≠ 1 := by exact_mod_cast hp.ne_one
-  have hinv : (p : ℝ)⁻¹ ≠ 1 := by
-    intro h
-    exact hp₁ (by simpa only [inv_inv, inv_one] using congrArg Inv.inv h)
-  have hIco : Finset.Icc 1 k = Finset.Ico 1 (k + 1) := by ext j; simp
-  rw [hIco]
-  simp only [one_div, ← inv_pow]
-  rw [geom_sum_Ico' hinv (by omega : 1 ≤ k + 1), pow_one, pow_succ, inv_pow]
-  have hden : 1 - (p : ℝ)⁻¹ ≠ 0 := sub_ne_zero.mpr hinv.symm
-  field_simp
 
 private lemma divisors_prime_mul_prime_pow (p q k : ℕ) (hp : p.Prime) (hq : q.Prime)
     (hpq : p ≠ q) :
@@ -865,7 +802,7 @@ public theorem isNonIntersecting_prime_mul_prime_pow_iff_and_density (p q k : �
           Nat.pow_right_injective hp.two_le (mul_left_cancel₀ hq.ne_zero h))]
         refine Finset.sum_congr rfl fun j _ => by push_cast; rfl
       rw [h1, h2, add_assoc]
-    rw [hsum_sing, hsum_pairs, hsum_D, sum_inv_prime_pow_real p k hp]
+    rw [hsum_sing, hsum_pairs, hsum_D, sum_Icc_one_div_prime_pow p k hp]
     ring
 
 end MathlibExt.NumberTheory.ErdosGrahamCoveringWanted

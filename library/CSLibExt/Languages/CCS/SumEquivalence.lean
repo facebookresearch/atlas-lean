@@ -70,12 +70,6 @@ theorem sum_append_comm_bisimilar (left right : List (Summand Name)) :
   intro branch
   simp only [List.mem_append, or_comm]
 
-omit [DecidableEq Name] in
-/-- Reassociating three blocks of summands leaves the finite sum unchanged. -/
-theorem sum_append_assoc (first second third : List (Summand Name)) :
-    sum ((first ++ second) ++ third) = sum (first ++ (second ++ third)) := by
-  rw [List.append_assoc]
-
 /-- Inserting a branch that is already present does not change a finite sum. -/
 theorem sum_cons_of_mem_bisimilar {branch : Summand Name}
     {summands : List (Summand Name)} (member : branch ∈ summands) :

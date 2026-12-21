@@ -134,11 +134,6 @@ lemma inferredRadius_pos (p : Measurements) {β : ℝ} (hβ : 0 < β) :
     0 < inferredRadius p β := by
   exact Real.sqrt_pos.mpr (div_pos (viscosityProduct_pos p hβ) (diffusionProduct_pos p))
 
-/-- For positive measurements and `β > 0`, the inferred count per mole is positive. -/
-lemma inferredAvogadro_pos (p : Measurements) {β : ℝ} (hβ : 0 < β) :
-    0 < inferredAvogadro p β := by
-  exact div_pos (diffusionProduct_pos p) (inferredRadius_pos p hβ)
-
 /-! ## B. Equivalence of the model equations and the unique positive solution -/
 
 private lemma product_solution {q r a N : ℝ} (hq : 0 < q) (hr : 0 < r)
@@ -200,7 +195,8 @@ positive and satisfy both stipulated viscosity and diffusion equations. -/
 lemma inferred_fits (p : Measurements) {β : ℝ} (hβ : 0 < β) :
     Fits p β (inferredRadius p β) (inferredAvogadro p β) := by
   apply (fits_iff_products p hβ).mpr
-  refine ⟨inferredRadius_pos p hβ, inferredAvogadro_pos p hβ, ?_, ?_⟩
+  refine ⟨inferredRadius_pos p hβ,
+    div_pos (diffusionProduct_pos p) (inferredRadius_pos p hβ), ?_, ?_⟩
   · unfold inferredAvogadro
     field_simp [ne_of_gt (inferredRadius_pos p hβ)]
   · have hs : inferredRadius p β ^ 2 = viscosityProduct p β / diffusionProduct p :=

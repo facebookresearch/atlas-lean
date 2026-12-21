@@ -33,7 +33,7 @@ after restriction equals $\nu(X)/\mu(X)$ almost everywhere for the restricted $\
 $\mu=0$, this equality is vacuous; it does not assert absolute continuity of $\nu$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §13.4,
-Exercise 13.14, p. 118. -/
+Exercise 13.14, p. 118 (not read; unverified). -/
 theorem rnDeriv_trim_bot_ae_eq_mass_ratio {X : Type*} [m : MeasurableSpace X]
     (ν μ : Measure X) [IsFiniteMeasure μ] :
     let h : (⊥ : MeasurableSpace X) ≤ m := bot_le
@@ -66,7 +66,7 @@ mass has total mass one. Moreover $\nu\ll\mu$. On the full
 one half at both points, so the densities disagree even up to $\mu$-null sets.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §13.4,
-Exercise 13.14, p. 118, hint p. 436. -/
+Exercise 13.14, p. 118, hint p. 436 (not read; unverified). -/
 theorem dirac_count_density_changes_on_coarsening :
     let μ : Measure Bool := count
     let ν := dirac true

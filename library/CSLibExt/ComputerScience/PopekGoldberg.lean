@@ -755,6 +755,29 @@ private theorem visibleMem_mkToHost (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     unfold VisibleMem
     rw [dite_eq_right hHn, dite_eq_right hGn]
 
+-- Two states with the same relocation register, of bound `0`, show the same visible memory when
+-- they hold the same word at the relocation cell: address `0` is the only visible one.
+private theorem visibleMem_eq_of_rel_eq (q w : Nat) (hw : 0 < w) (u t : MachineState q w)
+    (hRel : u.psw.rel = t.psw.rel) (hB : (t.psw.rel.bound : Nat) = 0)
+    (hCell : u.store t.psw.rel.reloc = t.store t.psw.rel.reloc) :
+    VisibleMem q w hw u = VisibleMem q w hw t := by
+  funext a
+  unfold VisibleMem
+  by_cases h : AddressOk q t.psw.rel a
+  · have hu : AddressOk q u.psw.rel a := by rw [hRel]; exact h
+    rw [dite_eq_left hu, dite_eq_left h]
+    have ha : a = 0 := by have := h.1; omega
+    subst ha
+    have hu0 : (⟨0 + (u.psw.rel.reloc : Nat), hu.2⟩ : Fin q) = t.psw.rel.reloc := by
+      apply Fin.ext
+      change 0 + (u.psw.rel.reloc : Nat) = t.psw.rel.reloc
+      rw [hRel, Nat.zero_add]
+    have ht0 : (⟨0 + (t.psw.rel.reloc : Nat), h.2⟩ : Fin q) = t.psw.rel.reloc :=
+      Fin.ext (Nat.zero_add _)
+    rw [hu0, ht0, hCell]
+  · have hu : ¬AddressOk q u.psw.rel a := by rw [hRel]; exact h
+    rw [dite_eq_right hu, dite_eq_right h]
+
 /-- Why true: `hClassify` makes every innocuous routine definitionally `[i]`. -/
 private theorem pgb_direct_gap_efficiency (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (Instr : Type)
@@ -1023,53 +1046,6 @@ private theorem pgb_comm_gap_vis1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
       l ≠ u → Function.update f u v l = f l :=
     fun f u l v h => Function.update_of_ne h v f
-  have hVisGen : ∀ (g : MachineState q w) (hg : WindowSupported q w hw 1 g),
-      VisibleMem q w hw
-        (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨g, hg⟩) =
-        VisibleMem q w hw g := by
-    intro g hg
-    have hBg := hg.1
-    have hRBg := hg.2.1
-    have hB0g : (g.psw.rel.bound : Nat) = 0 := by omega
-    have hR0g : (g.psw.rel.reloc : Nat) = 0 := by omega
-    have hMkStoreG :
-        (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨g, hg⟩).store =
-          Function.update (Function.update (Function.update (fun _ => ⟨0, hw⟩)
-            ⟨1, by omega⟩ (encodePSW entryPSW)) cWin (g.store ⟨0, by omega⟩))
-            cFlag (encodePSW g.psw) := rfl
-    funext a
-    by_cases ha : a = 0
-    · subst ha
-      have hG : AddressOk q g.psw.rel 0 := by
-        unfold AddressOk
-        omega
-      have hH : AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨g, hg⟩).psw.rel 0 := by
-        show 0 ≤ (g.psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-        omega
-      unfold VisibleMem
-      rw [dite_eq_left hH, dite_eq_left hG]
-      have eG : 0 + (g.psw.rel.reloc : Nat) = 0 := by omega
-      have hG0 : (⟨0 + (g.psw.rel.reloc : Nat), hG.2⟩ : Fin q) =
-          ⟨0, by omega⟩ := Fin.ext eG
-      have eH : 0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨g, hg⟩).psw.rel.reloc : Nat) = (cWin : Nat) := by
-        show 0 + (cWin : Nat) = (cWin : Nat)
-        omega
-      have hH0 : (⟨0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨g, hg⟩).psw.rel.reloc : Nat), hH.2⟩ : Fin q) = cWin := Fin.ext eH
-      simp only [hG0, hH0, hMkStoreG, hUpdNe _ _ _ _ hWNe,
-        Function.update_self]
-    · have hGn : ¬AddressOk q g.psw.rel a := by
-        unfold AddressOk
-        omega
-      have hHn : ¬AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-          ⟨g, hg⟩).psw.rel a := by
-        unfold AddressOk
-        show ¬(a ≤ (g.psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-        omega
-      unfold VisibleMem
-      rw [dite_eq_right hHn, dite_eq_right hGn]
   have hCell1 : ∀ (g : MachineState q w) (hg : WindowSupported q w hw 1 g),
       (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨g, hg⟩).store
         ⟨1, by omega⟩ = encodePSW entryPSW := by
@@ -1118,7 +1094,7 @@ private theorem pgb_comm_gap_vis1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   obtain ⟨hModeS, hRelS⟩ := hCtrl s hnt
   obtain ⟨hModeH, hRelH⟩ := hCtrl
     (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) hHnt
-  have hVis := hVisGen s h
+  have hVis := visibleMem_mkToHost q w hq hw entryPSW encodePSW cFlag cWin hWNe s h
   have hSuccVis : VisibleMem q w hw (step i s) =
       VisibleMem q w hw (step i (mkToHost q w hw hq entryPSW encodePSW
         cFlag cWin ⟨s, h⟩)) := by
@@ -1136,7 +1112,8 @@ private theorem pgb_comm_gap_vis1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     · exact hRelH
     · exact hnt
     · exact hHnt
-  have hVis' := hVisGen (step i s) h'
+  have hVis' :=
+    visibleMem_mkToHost q w hq hw entryPSW encodePSW cFlag cWin hWNe (step i s) h'
   have hRun : RunSeq Instr step [i] (mkToHost q w hw hq entryPSW encodePSW
       cFlag cWin ⟨s, h⟩) =
       step i (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) := rfl
@@ -2638,44 +2615,9 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
       rw [hS8Store]
       exact hS7Win
     have hVisEq : VisibleMem q w hw (mkToHost q w hw hq entryPSW encodePSW
-        cFlag cWin ⟨step i s, h'⟩) = VisibleMem q w hw s8 := by
-      funext a
-      by_cases ha : a = 0
-      · subst ha
-        have hG : AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag
-            cWin ⟨step i s, h'⟩).psw.rel 0 := by
-          show 0 ≤ ((step i s).psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-          omega
-        have hH : AddressOk q s8.psw.rel 0 := by
-          rw [hRel8]
-          show 0 ≤ ((step i s).psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-          omega
-        unfold VisibleMem
-        rw [dite_eq_left hH, dite_eq_left hG]
-        have eG : 0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-            ⟨step i s, h'⟩).psw.rel.reloc : Nat) = (cWin : Nat) := by
-          show 0 + (cWin : Nat) = (cWin : Nat)
-          omega
-        have hG0 : (⟨0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-            ⟨step i s, h'⟩).psw.rel.reloc : Nat), hG.2⟩ : Fin q) = cWin :=
-          Fin.ext eG
-        have eH : 0 + (s8.psw.rel.reloc : Nat) = (cWin : Nat) := by
-          rw [hRel8]
-          show 0 + (cWin : Nat) = (cWin : Nat)
-          omega
-        have hH0 : (⟨0 + (s8.psw.rel.reloc : Nat), hH.2⟩ : Fin q) = cWin :=
-          Fin.ext eH
-        rw [hG0, hH0, hImgWin, hS8Win]
-      · have hGn : ¬AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag
-          cWin ⟨step i s, h'⟩).psw.rel a := by
-          show ¬(a ≤ ((step i s).psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-          omega
-        have hHn : ¬AddressOk q s8.psw.rel a := by
-          rw [hRel8]
-          show ¬(a ≤ ((step i s).psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-          omega
-        unfold VisibleMem
-        rw [dite_eq_right hHn, dite_eq_right hGn]
+        cFlag cWin ⟨step i s, h'⟩) = VisibleMem q w hw s8 :=
+      visibleMem_eq_of_rel_eq q w hw _ s8 hRel8.symm (by rw [hRel8]; exact hB0')
+        (by rw [hRel8]; exact hImgWin.trans hS8Win.symm)
     have e87 : s8.store ⟨1, by omega⟩ = s7.store ⟨1, by omega⟩ := by
       rw [hS8Store]
     have e54 : s5.store ⟨1, by omega⟩ = s4.store ⟨1, by omega⟩ := by
@@ -2828,44 +2770,9 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
       rw [hS8Store]
       exact hS7Win
     have hVisEq : VisibleMem q w hw (mkToHost q w hw hq entryPSW encodePSW
-        cFlag cWin ⟨step i s, h'⟩) = VisibleMem q w hw s8 := by
-      funext a
-      by_cases ha : a = 0
-      · subst ha
-        have hG : AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag
-            cWin ⟨step i s, h'⟩).psw.rel 0 := by
-          show 0 ≤ ((step i s).psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-          omega
-        have hH : AddressOk q s8.psw.rel 0 := by
-          rw [hRel8]
-          show 0 ≤ ((step i s).psw.rel.bound : Nat) ∧ 0 + (cWin : Nat) < q
-          omega
-        unfold VisibleMem
-        rw [dite_eq_left hH, dite_eq_left hG]
-        have eG : 0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-            ⟨step i s, h'⟩).psw.rel.reloc : Nat) = (cWin : Nat) := by
-          show 0 + (cWin : Nat) = (cWin : Nat)
-          omega
-        have hG0 : (⟨0 + ((mkToHost q w hw hq entryPSW encodePSW cFlag cWin
-            ⟨step i s, h'⟩).psw.rel.reloc : Nat), hG.2⟩ : Fin q) = cWin :=
-          Fin.ext eG
-        have eH : 0 + (s8.psw.rel.reloc : Nat) = (cWin : Nat) := by
-          rw [hRel8]
-          show 0 + (cWin : Nat) = (cWin : Nat)
-          omega
-        have hH0 : (⟨0 + (s8.psw.rel.reloc : Nat), hH.2⟩ : Fin q) = cWin :=
-          Fin.ext eH
-        rw [hG0, hH0, hImgWin, hS8Win]
-      · have hGn : ¬AddressOk q (mkToHost q w hw hq entryPSW encodePSW cFlag
-          cWin ⟨step i s, h'⟩).psw.rel a := by
-          show ¬(a ≤ ((step i s).psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-          omega
-        have hHn : ¬AddressOk q s8.psw.rel a := by
-          rw [hRel8]
-          show ¬(a ≤ ((step i s).psw.rel.bound : Nat) ∧ a + (cWin : Nat) < q)
-          omega
-        unfold VisibleMem
-        rw [dite_eq_right hHn, dite_eq_right hGn]
+        cFlag cWin ⟨step i s, h'⟩) = VisibleMem q w hw s8 :=
+      visibleMem_eq_of_rel_eq q w hw _ s8 hRel8.symm (by rw [hRel8]; exact hB0')
+        (by rw [hRel8]; exact hImgWin.trans hS8Win.symm)
     have e87 : s8.store ⟨1, by omega⟩ = s7.store ⟨1, by omega⟩ := by
       rw [hS8Store]
     have e76 : s7.store ⟨1, by omega⟩ = s6.store ⟨1, by omega⟩ := by

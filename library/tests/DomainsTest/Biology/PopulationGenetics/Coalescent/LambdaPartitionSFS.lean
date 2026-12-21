@@ -76,7 +76,7 @@ example : familyLength volume 2 0 rootSteps = 0 :=
 /-- Adding the mutations leaves the law of the genealogy unchanged. -/
 example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (μ : ℝ≥0) :
     (sfsMeasure Λ n μ).fst = inputMeasure Λ n :=
-  fst_sfsMeasure Λ n μ
+  Measure.fst_compProd _ _
 
 /-- Bolthausen–Sznitman, two genes, `rootSteps`: given these steps, the number of mutations carried
 by exactly one gene is Poisson with mean `μ ℓ_{2,1} = 2 μ`. -/

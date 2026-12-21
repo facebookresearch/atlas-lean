@@ -88,9 +88,8 @@ These have no pages of their own.
   as a Markov kernel of Mathlib (`ProbabilityTheory.Kernel` with `IsMarkovKernel`) from
   `X × A` to `ℝ × X`.
 * `rewardMeasure_apply`, `rewardMeasure_univ_eq`, `transitionProb_eq`, `transitionProb_nonneg`,
-  `ofReal_transitionProb_ne_zero`, `law_preimage_snd_singleton`, `law_snd_singleton`: the slice of
-  `p(· | x, a)` at a next state, and its mass `P(x' | x, a)`, the mass of `{x'}` under the
-  next-state marginal `P(· | x, a)` (the last for `X` with measurable singletons).
+  `ofReal_transitionProb_ne_zero`, `law_preimage_snd_singleton`: the slice of `p(· | x, a)` at a
+  next state, and its mass `P(x' | x, a)`.
 * `rewardMeasure_eq_smul_condRewardLaw`: `p(·, x' | x, a) = P(x' | x, a) • ρ_{x,a,x'}` for every
   `x'`; `condRewardLaw_real_apply`: `ρ_{x,a,x'}(B) = p(B, x' | x, a) / P(x' | x, a)` in `ℝ`;
   `condRewardLaw_eq_zero`: the zero-measure convention when `P(x' | x, a) = 0`;
@@ -314,10 +313,6 @@ theorem rewardMeasure_univ (x : X) (a : A) (x' : X) :
 theorem law_preimage_snd_singleton (x : X) (a : A) (x' : X) :
     κ.law x a (Prod.snd ⁻¹' {x'}) = ENNReal.ofReal (κ.transitionProb x a x') := by
   rw [← rewardMeasure_univ_eq, rewardMeasure_univ]
-
-theorem law_snd_singleton [MeasurableSingletonClass X] (x : X) (a : A) (x' : X) :
-    (κ.law x a).snd {x'} = ENNReal.ofReal (κ.transitionProb x a x') := by
-  rw [Measure.snd_apply (measurableSet_singleton x'), law_preimage_snd_singleton]
 
 /-- **The next-state masses of a reward–transition kernel form a stochastic MDP.** Let
 $\mathsf{p}$ be a reward–transition kernel with a finite set of states $\mathcal{X}$, whose
@@ -570,7 +565,8 @@ theorem rewardMeasure_eq_of_law_eq_prod [MeasurableSingletonClass X] {x : X} {a 
   ext B hB
   rw [rewardMeasure_apply _ _ _ _ hB, smul_apply, smul_eq_mul]
   conv_lhs => rw [h]
-  rw [Measure.prod_prod, law_snd_singleton, mul_comm]
+  rw [Measure.prod_prod, Measure.snd_apply (measurableSet_singleton _),
+    law_preimage_snd_singleton, mul_comm]
 
 theorem condRewardLaw_eq_of_law_eq_prod [MeasurableSingletonClass X] {x : X} {a : A}
     {ν : Measure ℝ} (h : κ.law x a = ν.prod (κ.law x a).snd) {x' : X}
@@ -646,7 +642,8 @@ theorem law_eq_prod_iff [Finite X] [MeasurableSingletonClass X] (x : X) (a : A)
   have hT' : (κ.law x a).snd T = ∑ x' ∈ T.toFinset, ENNReal.ofReal (κ.transitionProb x a x') := by
     have hcoe : (κ.law x a).snd T = (κ.law x a).snd (↑T.toFinset) := by rw [Set.coe_toFinset]
     rw [hcoe, ← sum_measure_singleton]
-    exact Finset.sum_congr rfl fun x' _ ↦ κ.law_snd_singleton x a x'
+    exact Finset.sum_congr rfl fun x' _ ↦ by
+      rw [Measure.snd_apply (measurableSet_singleton x'), law_preimage_snd_singleton]
   rw [hBT, hT', Finset.mul_sum]
   refine Finset.sum_congr rfl fun x' _ ↦ ?_
   rw [← rewardMeasure_apply _ _ _ _ hB, hslice, smul_apply, smul_eq_mul, mul_comm]

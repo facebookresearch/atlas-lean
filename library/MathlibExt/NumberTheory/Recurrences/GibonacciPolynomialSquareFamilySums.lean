@@ -48,7 +48,8 @@ local notation "𝔩" => generalizedFibonacciPolynomial 2 X X 1
 /-- **Reciprocal sums of shifted squares of the Fibonacci or Lucas polynomials, with the Catalan
 constant.** Let `x > 0`, let `g` be the Fibonacci polynomials `f_n` or the Lucas polynomials
 `l_n`, and let `C = g_1(x)^2 - g_0(x) g_2(x)` (`C = 1` for `f` and `C = -(x^2 + 4)` for `l`).
-For positive integers `k`, `p`, `r`, `t` with `t ≤ 2p` and `α = (x + √(x^2 + 4))/2`, the series
+For positive integers `k`, `p`, `t` with `t ≤ 2p`, any nonnegative integer `r`, and
+`α = (x + √(x^2 + 4))/2`, the series
 `∑_{n ≥ 0} (-1)^{tk} C f_r(x) f_{2pk}(x) / (g_{(2pn+p+t)k}(x)^2 - (-1)^{tk} C f_{pk}(x)^2)`
 converges to `g_{tk+r}(x)/g_{tk}(x) - α^r` (`HasSum`: the series is summable with this sum).
 The proof shows that `g_n(x) > 0` for `n ≥ 1`, factors each denominator as
@@ -58,7 +59,7 @@ The proof shows that `g_n(x) > 0` for `n ≥ 1`, factors each denominator as
 public theorem hasSum_gibonacciPoly_sq_sub_family_of_catalan {x : ℝ} (hx : 0 < x) (g : ℕ → ℤ[X])
     (C : ℝ) (hg : g = 𝔣 ∨ g = 𝔩) (hC : aeval x (g 1) * aeval x (g 1) -
       aeval x (g 0) * aeval x (g 2) = C)
-    {k p r t : ℕ} (hk : 0 < k) (hp : 0 < p) (hr : 0 < r) (ht₀ : 0 < t) (ht : t ≤ 2 * p) :
+    {k p r t : ℕ} (hk : 0 < k) (hp : 0 < p) (ht₀ : 0 < t) (ht : t ≤ 2 * p) :
     HasSum (fun n : ℕ => (-1) ^ (t * k) * C * aeval x (𝔣 r) * aeval x (𝔣 (2 * p * k)) /
         (aeval x (g ((2 * p * n + p + t) * k)) ^ 2 -
           (-1) ^ (t * k) * C * aeval x (𝔣 (p * k)) ^ 2))
@@ -96,8 +97,7 @@ public theorem hasSum_gibonacciPoly_sq_sub_family_of_catalan {x : ℝ} (hx : 0 <
   have hprev (n : ℕ) : 2 * p * (n + 1) + t - 2 * p = 2 * p * n + t := by
     rw [Nat.mul_succ]
     omega
-  have hsum := hasSum_gibonacciPoly_pow_ratio_telescoping g hg hx hk hr ht₀
-    (m := 1) one_pos ht
+  have hsum := hasSum_gibonacciPoly_pow_ratio_telescoping g hg hx (r := r) (m := 1) hk ht₀ ht
   simp only [hprev, pow_one, one_mul] at hsum
   refine hsum.congr_fun fun n => ?_
   have he : 0 < e n := Nat.mul_pos (Nat.add_pos_right _ ht₀) hk
@@ -123,7 +123,8 @@ public theorem hasSum_gibonacciPoly_sq_sub_family_of_catalan {x : ℝ} (hx : 0 <
 /-- **Reciprocal sums of shifted squares of Fibonacci and Lucas polynomials (Koshy–Gao,
 Theorem 2.1).** Let $f_n(x)$ and $l_n(x)$ be the Fibonacci and Lucas polynomials, given by
 $z_{n+2} = x z_{n+1} + z_n$ with initial values $f_0 = 0$, $f_1 = 1$ and $l_0 = 2$, $l_1 = x$.
-Let $x > 0$ be real, let $k$, $p$, $r$, $t$ be positive integers with $t \le 2p$, and let
+Let $x > 0$ be real, let $k$, $p$, $t$ be positive integers and $r \in \mathbb{N}$ with
+$t \le 2p$, and let
 $\alpha = (x + \sqrt{x^2 + 4})/2$. Then
 $$
 \sum_{n=0}^{\infty} \frac{(-1)^{tk} f_r(x) f_{2pk}(x)}
@@ -144,7 +145,7 @@ Source: Thomas Koshy and Zhenguang Gao, *Sums Involving a Family of Jacobsthal P
 Squares*, The Fibonacci Quarterly 62 (2024), Article koshy12202023,
 Theorem 2.1 (`fq-2024-koshy12202023-thm-2.1`). -/
 public theorem tsum_gibonacciPoly_sq_sub_family {x : ℝ} (hx : 0 < x) {k p r t : ℕ}
-    (hk : 0 < k) (hp : 0 < p) (hr : 0 < r) (ht₀ : 0 < t) (ht : t ≤ 2 * p) :
+    (hk : 0 < k) (hp : 0 < p) (ht₀ : 0 < t) (ht : t ≤ 2 * p) :
     ∑' n : ℕ, (-1) ^ (t * k) * aeval x (𝔣 r) * aeval x (𝔣 (2 * p * k)) /
         (aeval x (𝔣 ((2 * p * n + p + t) * k)) ^ 2 - (-1) ^ (t * k) * aeval x (𝔣 (p * k)) ^ 2) =
       aeval x (𝔣 (t * k + r)) / aeval x (𝔣 (t * k)) - ((x + √(x ^ 2 + 4)) / 2) ^ r ∧
@@ -155,10 +156,11 @@ public theorem tsum_gibonacciPoly_sq_sub_family {x : ℝ} (hx : 0 < x) {k p r t 
   constructor
   · simpa only [mul_one] using
       (hasSum_gibonacciPoly_sq_sub_family_of_catalan hx 𝔣 1 (Or.inl rfl)
-        (by simp) hk hp hr ht₀ ht).tsum_eq
+        (by simp) (r := r) hk hp ht₀ ht).tsum_eq
   · simpa only [pow_succ (-1 : ℝ) (t * k), mul_neg, mul_neg_one, neg_mul, sub_neg_eq_add,
       mul_assoc, one_mul] using
       (hasSum_gibonacciPoly_sq_sub_family_of_catalan hx 𝔩 (-(x ^ 2 + 4)) (Or.inr rfl)
-        (by norm_num [generalizedFibonacciPolynomial, map_ofNat]; ring) hk hp hr ht₀ ht).tsum_eq
+        (by norm_num [generalizedFibonacciPolynomial, map_ofNat]; ring)
+        (r := r) hk hp ht₀ ht).tsum_eq
 
 end MetaMathlibExt

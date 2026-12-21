@@ -186,7 +186,7 @@ private theorem hasSum_negBinomialPMF_siteSuccessProb (N : ℕ) (x : ℝ) :
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp_rw [Nat.cast_zero, negBinomialPMF_zero_left]
     exact hasSum_ite_eq 0 1
-  · exact hasSum_negBinomialPMF (by exact_mod_cast hN) (siteSuccessProb_pos x)
+  · exact hasSum_negBinomialPMF (siteSuccessProb_pos x)
       (siteSuccessProb_le_one x)
 
 private theorem negBinomialPMF_siteSuccessProb_le_one (N n : ℕ) (x : ℝ) :

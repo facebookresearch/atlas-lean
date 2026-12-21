@@ -17,7 +17,8 @@ proportion of ones strictly between zero and one is not regular.** Here `false` 
 is one.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The modular-weight characterization and
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The modular-weight characterization and
 the nonregularity of proper proportional thresholds are proved here.
 -/
 
@@ -32,7 +33,7 @@ open scoped Computability
 concatenation of the block $0^*1$. Here $0$ and $1$ are literal bits.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
 
 Source: A. Maheshwari and M. Smid, *Introduction to Theory of Computation*, 29 August 2024,
 Definition 2.7.2, p. 55, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
@@ -76,7 +77,8 @@ private theorem mem_exactOnes_iff (n : ℕ) (w : List Bool) :
 number of ones. At $m=0$ only words of zeros match. The empty word matches for every $m$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The equivalence with divisibility of
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The equivalence with divisibility of
 Hamming weight, including $m=0$, is proved here. -/
 theorem mem_onesMultipleRegex_iff (m : ℕ) (w : List Bool) :
     w ∈ (onesMultipleRegex m).matches' ↔ m ∣ w.count true := by
@@ -89,7 +91,8 @@ theorem mem_onesMultipleRegex_iff (m : ℕ) (w : List Bool) :
 bitstrings whose number of ones is divisible by four, including the empty word.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The characterization for four ones per
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The characterization for four ones per
 group is proved here. -/
 theorem mem_fourOnesRegex_iff (w : List Bool) :
     w ∈ ((((char false).star * char true) ^ 4).star * (char false).star).matches' ↔
@@ -101,7 +104,8 @@ $a|w|\le q\,\#_1(w)$ do not form a regular language. Here $\#_1(w)$ counts ones.
 The inequality includes the empty word and does not round the threshold.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The nonregularity assertion for every
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The nonregularity assertion for every
 rational threshold strictly between zero and one is proved here. -/
 theorem not_isRegular_onesDensity {a q : ℕ} (ha : 0 < a) (haq : a < q) :
     ¬Language.IsRegular {w : List Bool | a * w.length ≤ q * w.count true} := by
@@ -142,7 +146,8 @@ one quarter as many ones as bits is not regular. Equality qualifies, in particul
 word.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quarter-density nonregularity
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The quarter-density nonregularity
 assertion, with equality included, is proved here. -/
 theorem not_isRegular_quarterOnes :
     ¬Language.IsRegular {w : List Bool | w.length ≤ 4 * w.count true} := by

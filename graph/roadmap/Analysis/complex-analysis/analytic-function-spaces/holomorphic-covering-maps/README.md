@@ -6,4 +6,4 @@ These pages describe inverse branches on evenly covered neighborhoods, their con
 - [Every local inverse sheet continues along every path in the base](unrestricted-continuation-of-inverse-branches.md)
 - [A holomorphic cover of a simply connected base has one sheet](simply-connected-base.md)
 - [A holomorphic universal cover factors through another holomorphic cover](universal-cover-factors-through-another-cover.md)
-- [Holomorphic universal covers are equivalent over their common base](universal-covers-equivalent-over-the-base.md)
+- [Holomorphic universal covers are equivalent over their common base](biholomorphic-factorization-between-universal-covers.md)

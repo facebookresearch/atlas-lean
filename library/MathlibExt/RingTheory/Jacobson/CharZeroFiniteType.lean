@@ -39,52 +39,34 @@ public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.Localization.Integral
 import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.RingTheory.Ideal.NatInt
+import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
+import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
-private theorem isJacobsonRing_int : IsJacobsonRing ℤ := by
-  rw [isJacobsonRing_iff_prime_eq]
+/-- **The integers form a Jacobson ring.** Every prime ideal of `ℤ` is the intersection of the
+maximal ideals containing it: a nonzero prime ideal is maximal because `ℤ` has finite quotients,
+and the zero ideal is the Jacobson radical of `ℤ`, since `x * x + 1` is a unit only for
+`x = 0`. -/
+instance Int.isJacobsonRing : IsJacobsonRing ℤ := by
+  apply isJacobsonRing_iff_prime_eq.mpr
   intro P hP
-  rcases eq_or_ne P ⊥ with rfl | hne
-  · apply eq_bot_iff.mpr
+  by_cases h : P = ⊥
+  · subst P
+    apply le_antisymm _ Ideal.le_jacobson
     intro x hx
-    rw [Submodule.mem_bot]
-    by_contra hx0
-    have hn1 : x.natAbs + 1 ≠ 1 := by
-      intro h
-      apply hx0
-      have hxnat : x.natAbs = 0 := by omega
-      exact Int.natAbs_eq_zero.mp hxnat
-    obtain ⟨q, hqprime, hqdvd⟩ := Nat.exists_prime_and_dvd hn1
-    have hqdvd' : ¬ (q : ℤ) ∣ x := by
-      intro hd
-      have h1 : ((q : ℤ)) ∣ (((x.natAbs : ℕ)) : ℤ) :=
-        dvd_trans hd (Int.dvd_natAbs.mpr (dvd_refl x))
-      have h2 : q ∣ x.natAbs := Int.natCast_dvd_natCast.mp h1
-      have h3 : q ∣ 1 := (Nat.dvd_add_right h2).mp hqdvd
-      have h4 : q = 1 := Nat.dvd_one.mp h3
-      exact hqprime.ne_one h4
-    have hxspan : x ∉ Ideal.span ({(q : ℤ)} : Set ℤ) := by
-      rw [Ideal.mem_span_singleton]
-      exact hqdvd'
-    have hmax : (Ideal.span ({(q : ℤ)} : Set ℤ)).IsMaximal := by
-      have hP : Prime ((q : ℤ)) := Nat.prime_iff_prime_int.mp hqprime
-      exact PrincipalIdealRing.isMaximal_of_irreducible hP.irreducible
-    have hmem : x ∈ Ideal.span ({(q : ℤ)} : Set ℤ) :=
-      Submodule.mem_sInf.mp hx _ ⟨bot_le, hmax⟩
-    exact hxspan hmem
-  · obtain rfl | ⟨p, hp, hPeq⟩ := Ideal.isPrime_int_iff.mp hP
-    · exact absurd rfl hne
-    · rw [hPeq]
-      have hmax : (Ideal.span ({(p : ℤ)} : Set ℤ)).IsMaximal := by
-        have hP : Prime ((p : ℤ)) := Nat.prime_iff_prime_int.mp hp
-        exact PrincipalIdealRing.isMaximal_of_irreducible hP.irreducible
-      exact Ideal.jacobson_eq_self_of_isMaximal (I := Ideal.span {(p : ℤ)})
+    have hu := Ring.mem_jacobson_iff.mp (by simpa only [Ideal.jacobson_bot] using hx) x
+    rcases Int.isUnit_iff.mp hu with h | h
+    · simp only [Ideal.mem_bot]
+      nlinarith [sq_nonneg x]
+    · nlinarith [sq_nonneg x]
+  · let := hP
+    let : P.IsMaximal := Ring.HasFiniteQuotients.maximalOfPrime h
+    exact Ideal.jacobson_eq_self_of_isMaximal
 
 private theorem exists_prime_natCast_eq_zero
     {K : Type*} [Field K] [Algebra ℤ K] [Algebra.FiniteType ℤ K] :
     ∃ p : ℕ, p.Prime ∧ (p : K) = 0 := by
-  haveI := isJacobsonRing_int
   haveI := finite_of_finite_type_of_isJacobsonRing ℤ K
   haveI : Algebra.IsIntegral ℤ K := Algebra.IsIntegral.of_finite ℤ K
   obtain ⟨p, hp⟩ := CharP.exists K
@@ -116,7 +98,6 @@ public theorem Algebra.FiniteType.exists_isMaximal_natCast_mem_of_ne_of_charZero
     ∃ (p₁ p₂ : ℕ) (𝔪₁ 𝔪₂ : Ideal A), p₁.Prime ∧ p₂.Prime ∧ p₁ ≠ p₂ ∧
       𝔪₁.IsMaximal ∧ 𝔪₂.IsMaximal ∧ (p₁ : A) ∈ 𝔪₁ ∧ (p₂ : A) ∈ 𝔪₂ := by
   classical
-  haveI := isJacobsonRing_int
   haveI : IsJacobsonRing A := isJacobsonRing_of_finiteType (A := ℤ) (B := A)
   obtain ⟨𝔪₁, h𝔪₁⟩ := Ideal.exists_maximal A
   obtain ⟨p₁, hp₁, hp₁m⟩ := exists_prime_natCast_mem 𝔪₁ h𝔪₁

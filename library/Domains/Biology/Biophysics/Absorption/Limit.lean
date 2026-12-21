@@ -42,13 +42,11 @@ lemma gut_amount_tendsto {D ka : ℝ} (hka : 0 < ka) :
     rw [MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_bolus]
   rwa [heq]
 
-set_option linter.unusedVariables false in
 /-- **Central amount vanishes at infinity.** The central amount at
 distinct rates, `F * D * ka * (exp (-k t) - exp (-ka t)) / (ka - k)`
-with `F ∈ [0,1]`, `D, ka, k ≥ 0`, tends to `0` as `t → ∞`, provided
-both rates are positive. -/
-lemma central_amount_tendsto {F D ka k : ℝ} (hF0 : 0 ≤ F) (hF1 : F ≤ 1)
-    (hD : 0 ≤ D) (hka : 0 < ka) (hk : 0 < k) (hne : ka ≠ k) :
+with `ka, k > 0` and `ka ≠ k`, tends to `0` as `t → ∞` for any real `F, D`. -/
+lemma central_amount_tendsto {F D ka k : ℝ}
+    (hka : 0 < ka) (hk : 0 < k) (_hne : ka ≠ k) :
     Tendsto (fun t => F * D * ka * (Real.exp (-k * t) - Real.exp (-ka * t)) / (ka - k))
       atTop (𝓝 0) := by
   have hk0 := exp_neg_mul_tendsto_zero hk

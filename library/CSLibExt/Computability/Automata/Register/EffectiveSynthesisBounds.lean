@@ -93,12 +93,9 @@ def orbitParam (_A : RADesc S Q r) (_B : RADesc S Q' r') : ℕ :=
 def registerBudget (A : RADesc S Q r) (B : RADesc S Q' r') : ℕ :=
   detRegisterBound (orbitParam A B) (max r r')
 
-theorem detRegisterBound_pos (l d : ℕ) : 0 < detRegisterBound l d :=
-  Nat.zero_lt_one.trans_le (Nat.le_max_left _ _)
-
 omit [FinEnum S] [DecidableEq Q] [DecidableEq Q'] in
 theorem registerBudget_pos (A : RADesc S Q r) (B : RADesc S Q' r') : 0 < registerBudget A B :=
-  detRegisterBound_pos _ _
+  Nat.zero_lt_one.trans_le (Nat.le_max_left _ _)
 
 /-- The control budget `splitOrbitBound l d * R ^ R` of a pair of descriptions (a specification;
 the search compares with it through `leControlBudget`). -/
@@ -129,7 +126,7 @@ theorem exists_boundedTest_eq_true (A : RADesc S Q r) (B : RADesc S Q' r')
   obtain ⟨n, hn, Dra, hdet, hL⟩ :=
     exists_dra_of_complementary_nras (Atom := ℕ) (A.toRA ℕ) (B.toRA ℕ) rfl hc
   obtain ⟨m, c, hcm, hcr, hcn, hcdet, hcL⟩ :=
-    exists_mem_candidates (Atom := ℕ) Dra (detRegisterBound_pos _ _) hdet
+    exists_mem_candidates (Atom := ℕ) Dra (Nat.zero_lt_one.trans_le (Nat.le_max_left _ _)) hdet
   refine ⟨m, List.any_eq_true.mpr ⟨c, hcm, ?_⟩⟩
   rw [Nat.card_fin] at hcn
   simp only [boundedTest, Bool.and_eq_true]

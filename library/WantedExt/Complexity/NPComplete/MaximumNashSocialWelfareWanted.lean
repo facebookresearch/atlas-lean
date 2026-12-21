@@ -29,17 +29,17 @@ namespace MetaMathlibExt.Complexity.NPComplete.MaximumNashSocialWelfare
 /-!
 # MAXIMUM NASH SOCIAL WELFARE with additive valuations is NP-complete
 
-INSTANCE: a finite set `A` of agents, a finite set `R` of indivisible goods, for each agent `i`
-and good `r` a value `v_i(r) ∈ ℤ₀⁺` (agent `i`'s utility for a bundle is the sum of the values of
-its goods), and an integer `W`. QUESTION: is there an allocation, a partition of all of `R`
-among the agents, such that the product `∏_{i ∈ A} u_i(A(i))` of the agents' utilities is at
-least `W`?
+INSTANCE: a nonempty finite set `A` of agents, a finite set `R` of indivisible goods, for each
+agent `i` and good `r` a value `v_i(r) ∈ ℤ₀⁺` (agent `i`'s utility for a bundle is the sum of the
+values of its goods), and a nonnegative integer `W`. QUESTION: is there an allocation, a partition
+of all of `R` among the agents, such that the product `∏_{i ∈ A} u_i(A(i))` of the agents'
+utilities is at least `W`?
 
 Ramezani and Endriss define an allocation as a map `A` from agents to pairwise disjoint bundles
 covering `R` (every good goes to exactly one agent) and the Nash collective utility as the
 product of the agents' utilities; their decision problem asks whether some allocation has Nash
 welfare above a rational `K`, which for integer utilities is the question "at least `W`" with
-`W = ⌊K⌋ + 1`. Here the utilities are additive, given by a value matrix.
+`W = max 0 (⌊K⌋ + 1)`. Here the utilities are additive, given by a value matrix.
 
 Hardness, from PARTITION: for sizes `s(r)` with even sum `S`, take two agents who both value
 good `r` at `s(r)`, and `W = (S / 2)²`. For every allocation `u₁ + u₂ = S`, so
@@ -57,15 +57,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MaximumNashSocialWelfareMemNP`.
 -/
-
-/-- **MAXIMUM NASH SOCIAL WELFARE with additive valuations belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted maximumNashSocialWelfare_mem_NP :
-    maximumNashSocialWelfareDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MAXIMUM NASH SOCIAL WELFARE with additive valuations.** The reduction is
 polynomial-time and preserves the decision on every bit string.

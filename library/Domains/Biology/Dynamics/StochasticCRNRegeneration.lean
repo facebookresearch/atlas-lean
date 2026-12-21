@@ -726,15 +726,12 @@ theorem measurable_holdingTime (q : σ → ℝ) (x : σ) (k : ℕ) :
     Measurable fun ω => JumpHold.holdingTime q x ω k :=
   ((measurable_pi_apply k).snd).div ((measurable_of_countable q).comp (measurable_jumpChain x k))
 
-theorem measurable_jumpTime (q : σ → ℝ) (x : σ) (k : ℕ) :
-    Measurable fun ω => JumpHold.jumpTime q x ω k :=
-  Finset.measurable_sum _ fun i _ => measurable_holdingTime q x i
-
 theorem measurable_abelSum (q g : σ → ℝ) (a : ℝ) (x : σ) : Measurable (abelSum q g a x) :=
   Measurable.tsum fun k =>
     (ENNReal.measurable_ofReal.comp ((measurable_of_countable g).comp
       (measurable_jumpChain x k))).mul (ENNReal.measurable_ofReal.comp
-      ((Real.measurable_exp.comp ((measurable_jumpTime q x k).const_mul a).neg).mul
+      ((Real.measurable_exp.comp
+        ((Finset.measurable_sum _ fun i _ => measurable_holdingTime q x i).const_mul a).neg).mul
         (measurable_const.sub (Real.measurable_exp.comp
           ((measurable_holdingTime q x k).const_mul a).neg))))
 

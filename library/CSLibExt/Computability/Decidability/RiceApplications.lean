@@ -112,9 +112,6 @@ functions have the same domain: for every $n \in \mathbb{N}$, the function compu
 defined at $n$ if and only if the function computed by $c_2$ is. -/
 def EqCode (p : Code × Code) : Prop := p.1.eval.Dom = p.2.eval.Dom
 
-theorem eqCode_iff {c₁ c₂ : Code} : EqCode (c₁, c₂) ↔ ∀ n, (c₁.eval n).Dom ↔ (c₂.eval n).Dom :=
-  Set.ext_iff
-
 /-- **A code defined nowhere.** There is a code $e$ of a partial recursive function on
 $\mathbb{N}$ whose computed function is the empty partial function, undefined at every input. -/
 theorem exists_code_empty : ∃ e : Code, e.eval = fun _ ↦ Part.none :=
@@ -129,7 +126,7 @@ One can take $f(c) = (c, e)$ for a code $e$ defined nowhere. -/
 theorem manyOneReducible_empty_eq : ManyOneReducible EmptyCode EqCode := by
   obtain ⟨e, he⟩ := exists_code_empty
   refine ⟨fun c ↦ (c, e), Computable.pair Computable.id (Computable.const e), fun c ↦ ?_⟩
-  rw [eqCode_iff, he]
+  rw [EqCode, Set.ext_iff, he]
   exact ⟨fun h n ↦ ⟨fun hn ↦ h n hn, fun hn ↦ hn.elim⟩, fun h n hn ↦ (h n).mp hn⟩
 
 /-- **Equivalence is not recognizable.** The set $EQ$ of pairs of codes of partial recursive
@@ -165,8 +162,9 @@ theorem manyOneReducible_halting_eq :
     fun c ↦ ?_⟩
   · exact (Code.primrec₂_comp.comp (Primrec.const _) (Code.primrec₂_comp.comp Primrec.id
       (Primrec.const _))).to_comp
-  · rw [eqCode_iff]
-    simp only [eval_haltsOnZeroCode, Code.eval_const, Part.map_Dom, Part.some_dom, iff_true]
+  · rw [EqCode, Set.ext_iff]
+    simp only [PFun.Dom, Set.mem_ofPred_eq, eval_haltsOnZeroCode, Code.eval_const, Part.map_Dom,
+      Part.some_dom, iff_true]
     exact ⟨fun h _ ↦ h, fun h ↦ h 0⟩
 
 /-- **Equivalence is not co-recognizable.** The set $EQ$ of pairs of codes of partial recursive

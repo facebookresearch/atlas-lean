@@ -16,9 +16,13 @@ $$\frac{dG}{dt}=-\sum_k\mu_k(j_k+p_k)-\pi_{\rm w}j_{\rm w},\qquad G=v\Big[\sum_k
 2. If $f_{\min}>0$, there is no steady state and $v(t)\to\infty$ for every solution: the cell swells without bound.
 3. If $f_{\min}=0$, then $v(t)\to\infty$ and $c_k(t)\to c_k^{\rm e}e^{-q_k-z_k\phi_{\min}}$.
 
-The same dichotomy holds for two-membrane epithelial models with $L=L_{\rm m}+L_{\rm s}$ and $\zeta=\zeta_{\rm m}+\zeta_{\rm s}$.
+For the same cell with $A>0$ and at least one nonzero ionic valence, the dichotomy also holds in the two-membrane epithelial model. There the cell exchanges ions and water with a mucosal and a serosal bath with fixed concentrations $c_k^{\rm m},c_k^{\rm s}>0$ (with $\sum_kz_kc_k^{\rm m}=\sum_kz_kc_k^{\rm s}=0$) and fixed potentials $\phi^{\rm m}$, $\phi^{\rm s}$, through membranes with symmetric positive semi-definite matrices $L_{\rm m}$, $L_{\rm s}$, hydraulic permeabilities $\zeta_{\rm m},\zeta_{\rm s}\ge0$ and constant pump vectors $p^{\rm m}$, $p^{\rm s}$. Each membrane follows the linear law, with its chemical potential jumps $\mu_k^{\rm m,s}=\ln(c_k/c_k^{\rm m,s})+z_k(\phi-\phi^{\rm m,s})$ measured against its own bath, and the two membrane fluxes add. If $L=L_{\rm m}+L_{\rm s}$ is positive definite and $\zeta=\zeta_{\rm m}+\zeta_{\rm s}>0$, the three cases above hold with the effective extracellular concentrations $c_k^{\rm e}=(\zeta_{\rm m}c_k^{\rm m}+\zeta_{\rm s}c_k^{\rm s})/\zeta$ and the effective pump $p=p^{\rm m}+p^{\rm s}-L_{\rm m}\beta^{\rm m}-L_{\rm s}\beta^{\rm s}$, where $\beta_k^{\rm m,s}=\ln(c_k^{\rm m,s}/c_k^{\rm e})+z_k\phi^{\rm m,s}$, so that $q=L^{-1}p$.
 
-**Theorem (general fluxes, weak pumps).** Suppose $j_k(\phi,0)=0$, $j_{\rm w}(0)=0$, $j_{\rm w}'(0)>0$, and $\partial j/\partial\mu(\phi,0)$ is symmetric positive definite for all $\phi$. Let the pump be $\alpha p$. If $\big\langle c^{\rm e},(\partial j/\partial\mu)^{-1}p\big\rangle>0$ at $\phi=0$, $\mu=0$, then for all sufficiently small $\alpha>0$ there is a steady state with $v>0$, and it is exponentially asymptotically stable.
+**Theorem (general fluxes, weak pumps).** Let the passive fluxes $j$, the pump $p$ and the water flux $j_{\rm w}$ be $C^1$ functions of their arguments, where the pump $p=p(\phi,\mu)$ may depend on $\phi$ and $\mu$. Suppose that for every $\phi$, $j_k(\phi,0)=0$ for every $k$ and $\partial j/\partial\mu(\phi,0)$ is symmetric positive definite, and that $j_{\rm w}(0)=0$ and $j_{\rm w}'(0)>0$. Let the pump flux be $\alpha p(\phi,\mu)$ with a pump strength $\alpha>0$. If $\big\langle c^{\rm e},(\partial j/\partial\mu)^{-1}p\big\rangle>0$ at $\phi=0$, $\mu=0$, then for all sufficiently small $\alpha>0$ there is a steady state with $v>0$, and it is exponentially asymptotically stable.
+
+## Remarks
+
+In Mori's arXiv v2, Eq. (3.94) uses $L_{\rm m}$ in the serosal correction; the formula above uses $L_{\rm s}$.
 
 ## Expansion
 
@@ -26,4 +30,4 @@ Without pumps, $G$ is a Lyapunov function and the cell relaxes to Donnan equilib
 
 ## Sources
 
-- Yoichiro Mori, "Mathematical Properties of Pump-Leak Models of Cell Volume Control and Electrolyte Balance", arXiv:1104.4097 (2011), Section 2 (model, Proposition 2.1), Proposition 3.1, Lemmas 3.2–3.3, Proposition 3.4, Theorems 3.5, 3.7–3.8, Proposition 4.4 and Theorem 4.8, <https://doi.org/10.48550/arXiv.1104.4097>.
+- Yoichiro Mori, "Mathematical Properties of Pump-Leak Models of Cell Volume Control and Electrolyte Balance", arXiv:1104.4097v2 (2011), Section 2 (model, Proposition 2.1), Proposition 3.1, Lemmas 3.2–3.3, Proposition 3.4, Theorems 3.5, 3.7–3.8 (Section 3.3 for the epithelial model), the opening of Section 4 (the pump $\alpha p(\phi,\mu)$ and the $C^1$ assumption), Proposition 4.4 and Theorem 4.8, <https://arxiv.org/abs/1104.4097v2>. This is version 2 of the author's preprint of the article published in the Journal of Mathematical Biology (2012); the locators refer to the preprint.

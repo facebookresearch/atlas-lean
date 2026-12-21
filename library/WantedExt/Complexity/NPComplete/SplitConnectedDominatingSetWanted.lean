@@ -58,13 +58,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted splitConnectedDominatingSet_mem_NP :
     splitConnectedDominatingSetDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to CONNECTED DOMINATING SET ON SPLIT GRAPHS.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: White, Farber and Pulleyblank (1985); Mohanapriya, Renjith
-and Sadagopan (2024). -/
-public theorem_wanted satDec_polyManyOneRed_splitConnectedDominatingSet :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec splitConnectedDominatingSetDec
-
 end MetaMathlibExt.Complexity.NPComplete.SplitConnectedDominatingSet

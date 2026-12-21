@@ -37,7 +37,7 @@ almost everywhere. Then $\mu(X)^2\le(\int f\,d\mu)(\int g\,d\mu)$, with extended
 integrals. In particular the estimate does not need finite total mass or integrable factors.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.16, p. 157, hint p. 442. -/
+Exercise 15.16, p. 157, hint p. 442 (not read; unverified). -/
 theorem measure_univ_sq_le_mul_lintegral {f g : X → ℝ≥0∞} (hf : AEMeasurable f μ)
     (hg : AEMeasurable g μ) (hfg : ∀ᵐ x ∂μ, 1 ≤ f x * g x) :
     (μ univ) ^ 2 ≤ (∫⁻ x, f x ∂μ) * ∫⁻ x, g x ∂μ := by
@@ -62,7 +62,7 @@ $f(x)g(x)\ge1$ almost everywhere, then $(\int f\,d\mu)(\int g\,d\mu)\ge1$. The i
 are nonnegative Lebesgue integrals and need not be finite.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.16, p. 157, hint p. 442. -/
+Exercise 15.16, p. 157, hint p. 442 (not read; unverified). -/
 theorem one_le_mul_lintegral_of_one_le_mul [IsProbabilityMeasure μ] {f g : X → ℝ≥0}
     (hf : Measurable f) (hg : Measurable g) (hfg : ∀ᵐ x ∂μ, 1 ≤ f x * g x) :
     1 ≤ (∫⁻ x, f x ∂μ) * ∫⁻ x, g x ∂μ := by
@@ -77,7 +77,7 @@ $fg\ge1$ almost everywhere. Then $(\int f\,d\mu)(\int g\,d\mu)=1$ exactly when, 
 $c>0$, $f=c$ and $g=1/c$ almost everywhere.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.16, p. 157. -/
+Exercise 15.16, p. 157 (not read; unverified). -/
 theorem integral_mul_integral_eq_one_iff [IsProbabilityMeasure μ] {f g : X → ℝ}
     (hf : Integrable f μ) (hg : Integrable g μ) (hn : 0 ≤ᵐ[μ] f)
     (hfg : ∀ᵐ x ∂μ, 1 ≤ f x * g x) :

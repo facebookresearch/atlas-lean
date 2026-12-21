@@ -2,7 +2,7 @@
 
 Let $\mathfrak{A}$ be a finite simple relation algebra, with $3$-frame $\mathcal{F}_{\mathfrak{A},3} = (T_{\mathfrak{A}}, R_0, R_1, R_2)$ as on [The n-frame and the frame formula of a finite simple relation algebra](frame-and-formula-of-a-relation-algebra.md). Then for all $t, t' \in T_{\mathfrak{A}}$ there are $s_0, s_1 \in T_{\mathfrak{A}}$ with $t R_0 s_0$, $s_0 R_1 s_1$ and $s_1 R_2 t'$.
 
-Here relation algebras and simplicity are as on [Relation algebras, simple relation algebras and their representations](relation-algebras.md).
+Here relation algebras and simplicity are as on [Simple relation algebras](simple-relation-algebras.md).
 
 ## Remarks
 
@@ -11,7 +11,7 @@ The source's claims beyond the statement above. The source's proof starts from $
 ## Depends on
 
 - [The n-frame and the frame formula of a finite simple relation algebra](frame-and-formula-of-a-relation-algebra.md)
-- [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
+- [Simple relation algebras](simple-relation-algebras.md)
 
 ## Proof depends on
 

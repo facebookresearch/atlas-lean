@@ -17,12 +17,14 @@ import Mathlib.Tactic.Linarith
 /-!
 # Admissible parameter range and log-likelihood concavity in the Kong–Cox linear model
 
-For a finite set `V` of inheritance vectors, null distribution `P₀ : V → ℝ` with `∑_v P₀(v) = 1`,
-and allele-sharing score `S : V → ℝ` with null mean `μ` and positive null variance `σ² > 0`, Kong
-and Cox's linear model `P_δ(v) = P₀(v) (1 + δ γ Z(v))` with weight `γ > 0` is nonnegative on `V`
-whenever `δ ≥ 0` satisfies `δ γ (μ - a) ≤ σ` for a lower bound `a` of `S` on the support of `P₀`,
-and strictly negative at any supported minimizer `v₀` with `S(v₀) < μ` once
-`δ γ (μ - S(v₀)) > σ`. Across finitely many independent pedigrees, the log-likelihood ratio
+For a finite set `V` of inheritance vectors, real weights `P₀ : V → ℝ` (normalized to
+`∑_v P₀(v) = 1` in the probability-distribution special case), and allele-sharing score `S : V → ℝ`
+with weighted mean `μ` and positive weighted variance `σ² > 0`, Kong and Cox's linear model
+`P_δ(v) = P₀(v) (1 + δ γ Z(v))` (where `Z = (S - μ) / σ`) is nonnegative on `V` whenever `P₀ ≥ 0`,
+`γ > 0`, and `δ ≥ 0` satisfy `δ γ (μ - a) ≤ σ` for a lower bound `a` of `S` on
+`{v | 0 < P₀(v)}`,
+and strictly negative at any `v₀` with `P₀(v₀) > 0` once `δ γ (μ - S(v₀)) > σ`.
+Across finitely many independent pedigrees, the log-likelihood ratio
 `δ ↦ ∑ᵢ log (1 + δ γᵢ Z̄ᵢ)` is concave on `{δ | ∀ i, 0 < 1 + δ γᵢ Z̄ᵢ}` and strictly concave when
 some `γᵢ Z̄ᵢ ≠ 0`.
 
@@ -42,19 +44,18 @@ open WantedExt.Biology.StatisticalGenetics.KongCoxAlleleSharingWanted
 variable {V : Type*} [Fintype V]
 
 /-- **Admissible range of `δ`** (Kong and Cox 1997, bound on `δ`). Let `V` be a finite set, let
-`P₀ : V → ℝ` satisfy `0 ≤ P₀ v` for all `v` and `∑ v, P₀ v = 1`, and let `S : V → ℝ` have positive
-null variance `0 < nullVariance P₀ S` with null mean `μ = nullMean P₀ S` and standard deviation
-`σ = Real.sqrt (nullVariance P₀ S)`. Let `a : ℝ` satisfy `a ≤ S v` whenever `0 < P₀ v`, and let
-`γ > 0` and `δ ≥ 0` satisfy `δ * γ * (μ - a) ≤ σ`. Then `0 ≤ linearModel P₀ S γ δ v` for every
-`v : V`.
+`P₀ : V → ℝ` satisfy `0 ≤ P₀ v` for all `v` (unit total mass is not assumed), and let `S : V → ℝ`
+have positive weighted variance `0 < nullVariance P₀ S` with weighted mean `μ = nullMean P₀ S`
+(summed against `P₀` without renormalization), `σ = Real.sqrt (nullVariance P₀ S)`, and
+`Z = (S - μ) / σ`. Let `a : ℝ` satisfy `a ≤ S v` whenever `0 < P₀ v`, and let `γ > 0` and `δ ≥ 0`
+satisfy `δ * γ * (μ - a) ≤ σ`. Then `0 ≤ linearModel P₀ S γ δ v` for every `v : V`.
 
 Source: Kong and Cox (1997), the bound `δ ≤ σ / (γ (μ - a))`. -/
 public theorem linearModel_nonneg (P₀ S : V → ℝ) (hP₀ : ∀ v, 0 ≤ P₀ v)
-    (hsum : ∑ v, P₀ v = 1) (hvar : 0 < nullVariance P₀ S) (a γ δ : ℝ)
+    (hvar : 0 < nullVariance P₀ S) (a γ δ : ℝ)
     (ha : ∀ v, 0 < P₀ v → a ≤ S v) (hγ : 0 < γ) (hδ : 0 ≤ δ)
     (hb : δ * γ * (nullMean P₀ S - a) ≤ Real.sqrt (nullVariance P₀ S)) (v : V) :
     0 ≤ linearModel P₀ S γ δ v := by
-  have _ := hsum
   by_cases hv : P₀ v = 0
   · simp [linearModel, hv]
   have hPv : 0 < P₀ v := lt_of_le_of_ne (hP₀ v) (Ne.symm hv)
@@ -67,21 +68,20 @@ public theorem linearModel_nonneg (P₀ S : V → ℝ) (hP₀ : ∀ v, 0 ≤ P�
   exact mul_nonneg (hP₀ v) (by linarith)
 
 /-- **The bound on `δ` is sharp** (Kong and Cox 1997). Let `V` be a finite set, let `P₀ : V → ℝ`
-satisfy `0 ≤ P₀ v` for all `v` and `∑ v, P₀ v = 1`, let `S : V → ℝ` have positive null variance
-`0 < nullVariance P₀ S`, and let `v₀ : V` satisfy `0 < P₀ v₀` and `S v₀ < nullMean P₀ S`. If
-`γ > 0` and `Real.sqrt (nullVariance P₀ S) < δ * γ * (nullMean P₀ S - S v₀)`, then
-`linearModel P₀ S γ δ v₀ < 0`, so the linear model is not a probability distribution.
+be an arbitrary real weight function, let `S : V → ℝ` have positive weighted variance
+`0 < nullVariance P₀ S` (with `μ = nullMean P₀ S` and `σ² = nullVariance P₀ S` computed as
+unrenormalized weighted sums against `P₀`, and `Z = (S - μ) / σ`), and let `v₀ : V` satisfy
+`0 < P₀ v₀`. For arbitrary real `γ, δ` with
+`Real.sqrt (nullVariance P₀ S) < δ * γ * (nullMean P₀ S - S v₀)` (neither `γ > 0` nor `S v₀ < μ`
+is required separately), we have `linearModel P₀ S γ δ v₀ < 0`, so the linear model is not a
+probability distribution.
 
 Source: Kong and Cox (1997), the bound `δ ≤ σ / (γ (μ - a))`. -/
-public theorem linearModel_neg_of_gt (P₀ S : V → ℝ) (hP₀ : ∀ v, 0 ≤ P₀ v)
-    (hsum : ∑ v, P₀ v = 1) (hvar : 0 < nullVariance P₀ S) (v₀ : V) (hv₀ : 0 < P₀ v₀)
-    (hlt : S v₀ < nullMean P₀ S) (γ δ : ℝ) (hγ : 0 < γ)
+public theorem linearModel_neg_of_gt (P₀ S : V → ℝ)
+    (hvar : 0 < nullVariance P₀ S) (v₀ : V) (hv₀ : 0 < P₀ v₀)
+    (γ δ : ℝ)
     (hb : Real.sqrt (nullVariance P₀ S) < δ * γ * (nullMean P₀ S - S v₀)) :
     linearModel P₀ S γ δ v₀ < 0 := by
-  have _ := hP₀
-  have _ := hsum
-  have _ := hlt
-  have _ := hγ
   have hs : 0 < Real.sqrt (nullVariance P₀ S) := Real.sqrt_pos.mpr hvar
   have ht : δ * γ * (S v₀ - nullMean P₀ S) / Real.sqrt (nullVariance P₀ S) < -1 :=
     (div_lt_iff₀ hs).mpr (by nlinarith)

@@ -37,7 +37,8 @@ theorem concrete_inner_le {n d : ℕ} (base a b : Equiv.Perm (Fin n)) :
     ClosestShortRadius.inner.cost (permWord a) (permWord b) d ≤
       innerBound (bitEncode (permWord base)).length d := by
   change ClosestShortRadius.cost (permWord a) (permWord b) d ≤ _
-  refine (ClosestShortRadius.cost_le_cubic _ _ _).trans_eq ?_
+  refine (Nat.mul_le_mul_right _
+    (ClosestShortRadius.poly_le_cubic _ (by unfold ClosestShortRadius.wireSize; omega))).trans_eq ?_
   rw [ClosestShortRadius.wireSize, permWord_bitLength_eq a base, permWord_bitLength_eq b base]
   unfold innerBound
   ring

@@ -510,7 +510,8 @@ theorem producerInterrupt_correct {σ : Type v} {α : Type u} (H : InterruptHand
   have h1 := driverLTS_mtr_systemVisibleLabels H hH q₀ ms x h
   have h2 := registerLTS_mtr_registerTrace H hH q₀ ms x h
   exact ⟨h1, h2, fun i n v hi => exists_publish_index_of_read_mem _ _ h2 i n v hi,
-    exists_injective_readIds_to_publishIds _ _ h2, fun hinc => readIds_pairwise_lt _ _ h2 hinc,
+    exists_injective_readIds_to_publishIds _ _ h2,
+    fun hinc => List.Pairwise.sublist (readIds_sublist_publishIds _ _ h2) hinc,
     fun i n v hi => exists_publication_of_deliver H hH q₀ ms x h i n v hi⟩
 
 /-! ### Validation -/

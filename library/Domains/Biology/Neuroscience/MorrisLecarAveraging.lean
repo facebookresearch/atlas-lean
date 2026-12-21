@@ -20,7 +20,6 @@ public import Mathlib.Probability.Moments.Covariance
 
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Constructions.Projective
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.MeasureTheory.Measure.Prokhorov
@@ -30,6 +29,7 @@ import Mathlib.RingTheory.Complex
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 import Mathlib.Topology.MetricSpace.UniformConvergence
 import Mathlib.Topology.UniformSpace.Ascoli
+import MathlibExt.Probability.ContinuousPathConvergence
 
 /-!
 # OU-modulated rotation at a Morris–Lecar stable focus
@@ -42,6 +42,7 @@ The main result is `morris_lecar_ou_modulated_rotation`.
 namespace WantedExt.Biology.MorrisLecarAveragingWanted
 
 open MeasureTheory ProbabilityTheory Filter
+open MathlibExt.Probability.ContinuousPathConvergence
 open scoped Topology NNReal ProbabilityTheory Matrix Matrix.Norms.Frobenius
 
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
@@ -577,145 +578,6 @@ private lemma gaussian_process_finite_evaluations {J : Type*}
     ((hW.hasGaussianLaw I).map_fun L.toContinuousLinearMap)
     (fun k ↦ hMean k.1 k.2) (fun k l ↦ hCov k.1 l.1 k.2 l.2)
   exact h.continuous_comp K.toContinuousLinearMap.continuous
-
-section PathLaws
-
-open Set
-
-variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
-  [SecondCountableTopology E] [CompleteSpace E]
-
-omit [NormedAddCommGroup E] [BorelSpace E] [SecondCountableTopology E] [CompleteSpace E] in
-private lemma probabilityMeasure_pi_ext_of_finset_eval
-    {ι : Type*} (μ ν : ProbabilityMeasure (ι → E))
-    (h : ∀ I : Finset ι, μ.map I.restrict = ν.map I.restrict) :
-    μ = ν := by
-  let P := fun I : Finset ι =>
-    ((μ.map I.restrict : ProbabilityMeasure (I → E)) : Measure (I → E))
-  let _ (I : Finset ι) : IsProbabilityMeasure (P I) := by
-    dsimp [P]
-    infer_instance
-  have hμ : IsProjectiveLimit (μ : Measure (ι → E)) P := by
-    intro I
-    rfl
-  have hν : IsProjectiveLimit (ν : Measure (ι → E)) P := by
-    intro I
-    exact congrArg ProbabilityMeasure.toMeasure (h I).symm
-  exact ProbabilityMeasure.toMeasure_injective (hμ.unique hν)
-
-private lemma probabilityMeasure_map_map {Ω Ω' Ω'' : Type*} [MeasurableSpace Ω]
-    [MeasurableSpace Ω'] [MeasurableSpace Ω''] (μ : ProbabilityMeasure Ω)
-    {f : Ω → Ω'} {g : Ω' → Ω''} (hf : Measurable f) (hg : Measurable g) :
-    (μ.map f).map g = μ.map (g ∘ f) := by
-  apply ProbabilityMeasure.toMeasure_injective
-  simp only [ProbabilityMeasure.toMeasure_map]
-  exact Measure.map_map hg hf
-
-private lemma continuousPath_measure_ext_of_finset_eval (T : ℝ)
-    (μ ν : ProbabilityMeasure C(Set.Icc (0 : ℝ) T, E))
-    (h : ∀ I : Finset (Set.Icc (0 : ℝ) T),
-      μ.map (fun f => I.restrict (fun t => f t)) =
-        ν.map (fun f => I.restrict (fun t => f t))) :
-    μ = ν := by
-  classical
-  obtain ⟨s, hs_countable, hs_dense⟩ :=
-    TopologicalSpace.exists_countable_dense (Set.Icc (0 : ℝ) T)
-  let _ : Countable s := hs_countable
-  let e := fun f : C(Set.Icc (0 : ℝ) T, E) => fun t : s => f t
-  have he : Continuous e :=
-    continuous_pi fun t => continuous_eval_const (t : Set.Icc (0 : ℝ) T)
-  have he_injective : Function.Injective e := by
-    intro f g hfg
-    apply ContinuousMap.coe_injective
-    apply hs_dense.denseRange_val.equalizer f.continuous g.continuous
-    simpa only [e, Function.comp_def] using hfg
-  have he_embedding : MeasurableEmbedding e :=
-    he.measurableEmbedding he_injective
-  have hmap : μ.map e = ν.map e := by
-    apply probabilityMeasure_pi_ext_of_finset_eval
-    intro J
-    let I := J.image fun t : s => (t : Set.Icc (0 : ℝ) T)
-    have hdj (j : J) : (j : Set.Icc (0 : ℝ) T) ∈ I :=
-      Finset.mem_image.2 ⟨j, j.2, rfl⟩
-    let eI := fun f : C(Set.Icc (0 : ℝ) T, E) =>
-      I.restrict (fun t => f t)
-    let eJ := fun f : C(Set.Icc (0 : ℝ) T, E) =>
-      J.restrict (fun j => f (j : Set.Icc (0 : ℝ) T))
-    let r := fun x : I → E => fun j : J =>
-      x ⟨(j : Set.Icc (0 : ℝ) T), hdj j⟩
-    have heI : Measurable eI :=
-      Measurable.of_eval fun t => ContinuousMap.measurable_eval
-        (t : Set.Icc (0 : ℝ) T)
-    have hr : Measurable r :=
-      Measurable.of_eval fun j =>
-        measurable_pi_apply
-          (⟨(j : Set.Icc (0 : ℝ) T), hdj j⟩ : I)
-    have hcomp : r ∘ eI = eJ := by
-      funext f j
-      rfl
-    have hrestrict : J.restrict ∘ e = eJ := by
-      funext f j
-      rfl
-    calc
-      (μ.map e).map J.restrict = μ.map eJ := by
-        rw [probabilityMeasure_map_map μ he.measurable J.measurable_restrict, hrestrict]
-      _ = (μ.map eI).map r := by rw [probabilityMeasure_map_map μ heI hr, hcomp]
-      _ = (ν.map eI).map r := congrArg (fun ρ => ρ.map r) (h I)
-      _ = ν.map eJ := by rw [probabilityMeasure_map_map ν heI hr, hcomp]
-      _ = (ν.map e).map J.restrict := by
-        rw [probabilityMeasure_map_map ν he.measurable J.measurable_restrict, hrestrict]
-  apply ProbabilityMeasure.toMeasure_injective
-  apply he_embedding.map_injective
-  simpa only [ProbabilityMeasure.toMeasure_map] using
-    congrArg ProbabilityMeasure.toMeasure hmap
-
-private lemma tendsto_continuousPath_of_tight_of_finset_eval (T : ℝ)
-    (μs : ℕ → ProbabilityMeasure C(Set.Icc (0 : ℝ) T, E))
-    (μ : ProbabilityMeasure C(Set.Icc (0 : ℝ) T, E))
-    (htight : IsTightMeasureSet
-      {((ν : ProbabilityMeasure C(Set.Icc (0 : ℝ) T, E)) :
-        Measure C(Set.Icc (0 : ℝ) T, E)) | ν ∈ Set.range μs})
-    (hfdd : ∀ I : Finset (Set.Icc (0 : ℝ) T),
-      Tendsto
-        (fun n => (μs n).map
-          (fun f : C(Set.Icc (0 : ℝ) T, E) =>
-            I.restrict (fun t => f t)))
-        atTop
-        (𝓝 (μ.map
-          (fun f : C(Set.Icc (0 : ℝ) T, E) =>
-            I.restrict (fun t => f t))))) :
-    Tendsto μs atTop (𝓝 μ) := by
-  classical
-  have hcompact : IsCompact (closure (Set.range μs)) :=
-    isCompact_closure_of_isTightMeasureSet htight
-  apply tendsto_of_subseq_tendsto
-  intro ns hns
-  have hmem : ∀ n, μs (ns n) ∈ closure (Set.range μs) := fun n =>
-    subset_closure (Set.mem_range_self (ns n))
-  obtain ⟨ν, -, φ, hφ, hconv⟩ := hcompact.tendsto_subseq hmem
-  refine ⟨φ, ?_⟩
-  have hnsφ : Tendsto (fun n => ns (φ n)) atTop atTop :=
-    hns.comp hφ.tendsto_atTop
-  have hν : ν = μ := by
-    apply continuousPath_measure_ext_of_finset_eval T
-    intro I
-    let e := fun f : C(Set.Icc (0 : ℝ) T, E) =>
-      I.restrict (fun t => f t)
-    have he : Continuous e :=
-      continuous_pi fun t => continuous_eval_const
-        (t : Set.Icc (0 : ℝ) T)
-    have hcluster : Tendsto
-        (fun n => (μs (ns (φ n))).map e) atTop (𝓝 (ν.map e)) :=
-      ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous
-        (fun n => μs (ns (φ n))) ν hconv he
-    have hlimit : Tendsto
-        (fun n => (μs (ns (φ n))).map e) atTop (𝓝 (μ.map e)) := by
-      simpa only [e, Function.comp_def] using (hfdd I).comp hnsφ
-    exact tendsto_nhds_unique hcluster hlimit
-  simpa only [Function.comp_def, hν] using hconv
-
-
-end PathLaws
 
 private lemma gaussian_scalar_path_law_eq {A B : Type*}
     [MeasurableSpace A] [MeasurableSpace B]
@@ -1357,7 +1219,7 @@ public theorem morris_lecar_ou_modulated_rotation
     ⟨(P n).map (U n), inferInstance⟩
   let limitLaw : ProbabilityMeasure C(Set.Icc (0 : ℝ) T, Plane) := ⟨P'.map S, inferInstance⟩
   refine ⟨hUMeasurable, hSMeasurable, ?_⟩
-  apply tendsto_continuousPath_of_tight_of_finset_eval T laws limitLaw
+  apply tendsto_continuousPath_of_tight_of_finset_eval_metric T laws limitLaw
   swap
   · intro I
     let e (f : C(Set.Icc (0 : ℝ) T, Plane)) := I.restrict (fun t ↦ f t)

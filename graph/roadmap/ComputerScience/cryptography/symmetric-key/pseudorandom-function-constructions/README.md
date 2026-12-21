@@ -11,7 +11,7 @@
 - [Pseudorandom coins derived from a pseudorandom function](pseudorandom-coins-from-a-prf.md)
 - [RAM model for several independent PRF keys](ram-model-for-several-independent-prf-keys/README.md)
 - [Several independent keys of a pseudorandom function](multi-key-prf-hybrid.md)
-- [Weak pseudorandom function](weak-pseudorandom-function.md)
+- [Weak pseudorandom functions](weak-pseudorandom-functions/README.md)
 - [Prefix-free encoding of messages](prefix-free-encoding.md)
 - [The cascade construction is a prefix-free pseudorandom function](cascade-is-a-prefix-free-prf.md)
 - [The Naor–Reingold function is a PRF under DDH](naor-reingold-prf-security-under-ddh.md)

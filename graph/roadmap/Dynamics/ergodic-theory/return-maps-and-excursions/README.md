@@ -5,6 +5,8 @@ Watching an orbit only when it visits a chosen set changes its clock. In a finit
 - [What a return time measures](return-clock-and-section-law.md)
 - [Which part of a system can wander?](wandering-and-conservative-parts.md)
 - [Recovering the original clock from a tower](reconstructing-time-by-towers.md)
+- [Summing an observable over one excursion](induced-function.md)
+- [Induced sums and the occupation identity](induced-sums-and-occupation.md)
 - [Comparing orbit sums by counting excursions](excursion-sums-and-ratio-limits.md)
 
 ## Sources

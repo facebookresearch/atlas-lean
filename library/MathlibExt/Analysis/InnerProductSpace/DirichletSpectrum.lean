@@ -110,19 +110,12 @@ noncomputable def polyaEigenvalueBenchmark {n : ℕ}
     ((((j + 1 : ℕ) : ℝ) /
       (unitBallVolume n * domainVolume Ω)) ^ (2 / (n : ℝ)))
 
-theorem unitBallVolume_nonneg (n : ℕ) : 0 ≤ unitBallVolume n :=
-  measureReal_nonneg
-
-theorem domainVolume_nonneg {n : ℕ}
-    (Ω : Opens (EuclideanSpace ℝ (Fin n))) : 0 ≤ domainVolume Ω :=
-  measureReal_nonneg
-
 theorem semiclassicalCountingCoefficient_nonneg {n : ℕ}
     (Ω : Opens (EuclideanSpace ℝ (Fin n))) :
     0 ≤ semiclassicalCountingCoefficient Ω := by
   unfold semiclassicalCountingCoefficient
   exact div_nonneg
-    (mul_nonneg (unitBallVolume_nonneg n) (domainVolume_nonneg Ω))
+    (mul_nonneg measureReal_nonneg measureReal_nonneg)
     (pow_nonneg (mul_nonneg (by norm_num) Real.pi_nonneg) n)
 
 theorem polyaEigenvalueBenchmark_nonneg {n : ℕ}
@@ -133,6 +126,6 @@ theorem polyaEigenvalueBenchmark_nonneg {n : ℕ}
     (pow_nonneg (mul_nonneg (by norm_num) Real.pi_nonneg) 2)
     (Real.rpow_nonneg
       (div_nonneg (Nat.cast_nonneg _)
-        (mul_nonneg (unitBallVolume_nonneg n) (domainVolume_nonneg Ω))) _)
+        (mul_nonneg measureReal_nonneg measureReal_nonneg)) _)
 
 end EuclideanLaplacian

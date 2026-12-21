@@ -38,6 +38,7 @@ nonpositive integers, that the complex derivative of `Gamma` restricts to the re
 negative integers, and that for `1 < s.re` the complex digamma function satisfies
 the expansion `ψ(s) + γ = ∑ j, (1/(j+1) - 1/(j+s))` (as a `HasSum` statement). Finally it
 evaluates the trigamma function `ψ'` at `1/2` and `1` and proves `ψ'(z + 1) = ψ'(z) - 1/z²`.
+On the positive reals it writes `Complex.digamma` as `Γ'/Γ` and proves `ψ(x + 1) = ψ(x) + 1/x`.
 -/
 
 @[expose] public section
@@ -683,6 +684,40 @@ theorem deriv_Gamma_ofReal (t : ℝ) (ht : 0 < t) :
     Filter.Eventually.of_forall fun y => Complex.Gamma_ofReal y
   have hC'' := hC'.congr_of_eventuallyEq heq.symm
   exact hC''.unique hR'
+
+/-- **The digamma function at a positive real.** For every real $x > 0$, the complex digamma
+function $\psi = \Gamma'/\Gamma$ at $x$ is the real number $\Gamma'(x)/\Gamma(x)$ formed with the
+real Gamma function.
+
+Source: derived here. -/
+theorem digamma_ofReal_of_pos (x : ℝ) (hx : 0 < x) :
+    Complex.digamma (x : ℂ) = ((deriv Real.Gamma x / Real.Gamma x : ℝ) : ℂ) := by
+  rw [Complex.digamma_def, logDeriv_apply, deriv_Gamma_ofReal x hx, Complex.Gamma_ofReal,
+    Complex.ofReal_div]
+
+/-- **Digamma recurrence on the positive reals.** For every real $x > 0$, the real Gamma function
+satisfies
+$$
+\frac{\Gamma'(x + 1)}{\Gamma(x + 1)} = \frac{\Gamma'(x)}{\Gamma(x)} + \frac{1}{x},
+$$
+that is, $\psi(x + 1) = \psi(x) + 1/x$ for the digamma function $\psi = \Gamma'/\Gamma$. This is the
+real case of Mathlib's `Complex.digamma_apply_add_one`.
+
+Source: [NIST, *Digital Library of Mathematical Functions* (§5.5(i), (5.5.2))][nistdlmf]. -/
+theorem _root_.Real.deriv_Gamma_div_Gamma_add_one (x : ℝ) (hx : 0 < x) :
+    deriv Real.Gamma (x + 1) / Real.Gamma (x + 1) =
+      deriv Real.Gamma x / Real.Gamma x + 1 / x := by
+  have hrec := Complex.digamma_apply_add_one (x : ℂ) fun m hm => by
+    have hre := congrArg Complex.re hm
+    simp only [Complex.ofReal_re, Complex.neg_re, Complex.natCast_re] at hre
+    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    linarith
+  rw [← Complex.ofReal_one, ← Complex.ofReal_add, digamma_ofReal_of_pos x hx,
+    digamma_ofReal_of_pos (x + 1) (by linarith)] at hrec
+  have hr : deriv Real.Gamma (x + 1) / Real.Gamma (x + 1) =
+      deriv Real.Gamma x / Real.Gamma x + x⁻¹ := by
+    exact_mod_cast hrec
+  simpa only [one_div] using hr
 
 /-- **Absolute convergence of the trigamma series.** For every complex number $z$, the series
 $\sum_{k \ge 0} \frac{1}{(z + k + 1)^2}$ converges absolutely, that is, the series of absolute

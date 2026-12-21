@@ -38,11 +38,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **EXACT COVER BY 3-SETS belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted exactCoverBy3Sets_mem_NP :
-    exactCoverBy3SetsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to EXACT COVER BY 3-SETS.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 

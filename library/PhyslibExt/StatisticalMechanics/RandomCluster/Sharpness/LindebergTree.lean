@@ -210,10 +210,6 @@ lemma evalR_sub_mean_eq_sum {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ 
 noncomputable def meanAbs (μ : ConfigSpace E → ℝ) (g : ConfigSpace E → ℝ) : ℝ :=
   ∑ ω, |g ω| * μ ω
 
-lemma meanAbs_nonneg {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (g : ConfigSpace E → ℝ) :
-    0 ≤ meanAbs μ g :=
-  Finset.sum_nonneg (fun ω _ => mul_nonneg (abs_nonneg _) (hpos ω).le)
-
 lemma var_le_meanAbs {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
     {f : ConfigSpace E → ℝ} (hf0 : 0 ≤ f) (hf1 : ∀ ω, f ω ≤ 1) :
     Lindeberg.var μ f ≤ meanAbs μ (fun ω => f ω - mean μ f) := by

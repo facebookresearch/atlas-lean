@@ -2,8 +2,7 @@
 
 Let $J_n(x)$ and $j_n(x)$ be the Jacobsthal and Jacobsthal–Lucas
 polynomials, given by $z_{n+2} = z_{n+1} + x z_n$ with initial values $J_0 = 0$, $J_1 = 1$ and
-$j_0 = 2$, $j_1 = 1$. Let $x > 0$ be real, let $k$, $p$, $r$, $t$ be positive integers with
-$t \le 2p$, let $w = (1 + \sqrt{4x + 1})/2$, and write $e_n = (2pn + t)k$. Then
+$j_0 = 2$, $j_1 = 1$. Let $x > 0$ be real, let $k$, $p$, $t$ be positive integers and $r \in \mathbb{N}$, let $w = (1 + \sqrt{4x + 1})/2$, and write $e_n = (2pn + t)k$. Then
 
 $$
 \sum_{n=0}^{\infty} \frac{(-1)^{tk} x^{e_n} J_r(x) J_{2pk}(x)}
@@ -26,3 +25,5 @@ index shifted to start at $n = 0$.
 ## Sources
 
 - Thomas Koshy and Zhenguang Gao, *Sums Involving a Family of Jacobsthal Polynomial Squares*, The Fibonacci Quarterly 62 (2024), no. 2, 130–135, Theorem 3.1.
+
+The source assumes $r > 0$ and $0 < t \le 2p$; the extension to $r = 0$ and $t > 2p$ is derived here.

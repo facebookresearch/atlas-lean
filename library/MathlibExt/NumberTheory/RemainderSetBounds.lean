@@ -121,7 +121,7 @@ private theorem sum_primeDensity (y : ℕ) :
     rfl
   rw [hsum] at h
   linarith
-private theorem rough_interval_error (a t y : ℕ) (ha : 0 < a) (ht : 0 < t) :
+private theorem rough_interval_error (a t y : ℕ) (ha : 0 < a) :
     |(((Icc (a + 1) (a + t)).filter (fun m => y < m.minFac)).card : ℝ) -
       t * ∏ p ∈ y.primesLE, (1 - 1 / (p : ℝ))| ≤ (y + 1) * (2 : ℝ) ^ y := by
   let s := Icc (a + 1) (a + t)
@@ -150,7 +150,7 @@ private theorem rough_interval_error (a t y : ℕ) (ha : 0 < a) (ht : 0 < t) :
       intro m hm
       apply minFac_sieve_iff m p (by have := (mem_Icc.mp hm).1; omega) hprime
     rw [hset]
-    have h := MetaMathlibExt.card_leastPrimeFactor_interval_error ha ht hprime
+    have h := MetaMathlibExt.card_leastPrimeFactor_interval_error (a := a) (t := t) hprime
     have hcount : (p - 1).primeCounting ≤ p := by
       simpa only [Nat.primeCounting, Nat.primeCounting',
         Nat.sub_add_cancel (by have := hprime.two_le; omega : 1 ≤ p)] using
@@ -449,7 +449,7 @@ private theorem cell_interval_error (n p : ℕ) (hn : 2 ≤ n) (hp : p.Prime) :
     apply filter_congr
     intro m hm
     exact minFac_sieve_iff m p (by have := (mem_Icc.mp hm).1; omega) hp
-  have hbase := card_leastPrimeFactor_interval_error ha ht hp
+  have hbase := card_leastPrimeFactor_interval_error (a := a) (t := t) hp
   have hcount : (p - 1).primeCounting ≤ p := by
     simpa only [Nat.primeCounting, Nat.primeCounting',
       Nat.sub_add_cancel (by have := hp.two_le; omega : 1 ≤ p)] using
@@ -540,7 +540,7 @@ private theorem remainder_finite_error (n y : ℕ) (hn : 2 ≤ n) (hy : 1 ≤ y)
   have ha : 0 < a := by change 0 < n - (q + 1); omega
   have hat : a + t = n := by dsimp [a]; omega
   have hat' : a + 1 = n - q := by change n - (q + 1) + 1 = n - q; omega
-  have hrough := rough_interval_error a t y ha ht
+  have hrough := rough_interval_error a t y ha
   have hlarge := remainder_large_count_le n y hn
   change large ≤ ((Icc (n - q) n).filter (fun m => y < m.minFac)).card at hlarge
   conv_rhs at hlarge => rw [← hat', ← hat]

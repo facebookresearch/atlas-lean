@@ -24,7 +24,7 @@ private noncomputable def quadraticMax (p : ℕ) : ℝ :=
 example : 1 < quadraticMax 5 * Real.log 5 := by
   have : Fact (1 < (5 : ℕ)) := ⟨by decide⟩
   have h := MetaMathlibExt.norm_incompleteSum_lt_sup_mul_log 5 (by decide) le_rfl
-    (X ^ 2) (by simp) 1 le_rfl (by decide)
+    (X ^ 2) 1 le_rfl (by decide)
   simpa [quadraticMax, norm_exp] using h
 
 -- The closed upper endpoint includes the representative of zero modulo the prime.
@@ -32,7 +32,7 @@ example : ‖∑ x ∈ Icc 1 (37 : ℕ), exp (2 * Real.pi * I * (x : ℂ) ^ 2 / 
     quadraticMax 37 * Real.log 37 := by
   have : Fact (1 < (37 : ℕ)) := ⟨by decide⟩
   have h := MetaMathlibExt.norm_incompleteSum_lt_sup_mul_log 37 (by decide) (by decide)
-    (X ^ 2) (by simp) 37 (by decide) le_rfl
+    (X ^ 2) 37 (by decide) le_rfl
   simpa [quadraticMax] using h
 
 private lemma exp_mod_two (t : ℕ) : exp (2 * Real.pi * I * (t : ℂ) / 2) = (-1 : ℂ) ^ t := by

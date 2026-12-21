@@ -14,7 +14,7 @@ In particular, for the attractive hydrogen potential this holds for each normali
 ## Proof depends on
 
 - [Finite dilation commutator on an eigenfunction](finite-dilation-commutator-on-an-eigenfunction.md)
-- [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md): use the free kinetic scaling; for $V$ use its assumed degree rather than any pointwise formula.
+- [Dilation of the free Laplacian on its Sobolev domain](free-scaling-on-the-sobolev-domain.md): use the free kinetic scaling; for $V$ use its assumed degree rather than any pointwise formula.
 - [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Plancherel inner-product identity on $L^2$](../../../Analysis/harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): compute the kinetic expectation in Fourier variables using the free multiplier (7.32), with the multiplier scaled to the chosen Fourier convention.

@@ -3137,10 +3137,7 @@ lemma exists_alignedCrossNestedPairedSequence_with_primalAdjacent
           (data.triple n).current.raw.data.wideRight 0
           (data.triple n).currentY))) atTop (nhds 1) := by
   let template : Nat -> Finset V := fun n => P.orbitBox n
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [<- hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have htemplateHit : Tendsto (fun n =>
       mu.real (P.setHitsInfinite (template n : Set V)))
       atTop (nhds 1) := by
@@ -3264,10 +3261,7 @@ lemma exists_alignedCrossNestedPairedSequence_with_primalAdjacent_ge
           (data.triple n).current.raw.data.wideRight 0
           (data.triple n).currentY))) atTop (nhds 1) := by
   let template : Nat -> Finset V := fun n => P.orbitBox n
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [<- hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have htemplateHit : Tendsto (fun n =>
       mu.real (P.setHitsInfinite (template n : Set V)))
       atTop (nhds 1) := by
@@ -8267,10 +8261,7 @@ lemma exists_uniformAdjacentBoundaryBandRadius_with_cofinalConnectorSchedule
       forall m, (family m).AlignedMarginSchedule E
         (fun _ => E.connectorMarginRequirement (radius m))
         (fun _ => E.connectorMarginRequirement (radius m)) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [<- hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   obtain ⟨radius, hradius⟩ :=
     E.exists_uniformTemplateAdjacentBoundaryBandCrossingRadius
@@ -8356,10 +8347,7 @@ lemma PeriodicPlaneEmbedding.exists_uniformOutwardBoundaryCrossingRadius
     (pad : Nat -> Int) (hpad : forall n, 0 <= pad n) :
     exists radius,
       E.UniformOutwardBoundaryCrossingRadius mu pad radius := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [<- hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   obtain ⟨radius, hcross⟩ :=
     E.exists_uniformTemplate_outwardBoundaryScores_crossing_max_tendsto_one
@@ -8423,10 +8411,7 @@ lemma exists_pairedAdjacentBoundaryBandScheduleData
     (step : Nat -> Int) (hstep : forall n, 0 <= step n) :
     Nonempty (PairedAdjacentBoundaryBandScheduleData
       E Edual mu muDual step) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [<- hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
   obtain ⟨radius, hmerge, hprimal⟩ :=
     E.exists_uniformTemplateAdjacentBoundaryBandCrossingRadius_with_pairMerge
@@ -9966,10 +9951,7 @@ lemma PeriodicPlaneEmbedding.exists_uniformOrbitBoxMixedRadius_alignedExact_prim
             (data n).raw.data.wideLeft (data n).raw.data.wideRight
             0 (extentY n)))) atTop (nhds 1) := by
   let template : Nat -> Finset V := fun n => P.orbitBox n
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [<- hunique]
-    exact measure_mono fun _ h => h.1
+  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
   have htemplateHit : Tendsto (fun n =>
       mu.real (P.setHitsInfinite (template n : Set V)))
       atTop (nhds 1) := by
