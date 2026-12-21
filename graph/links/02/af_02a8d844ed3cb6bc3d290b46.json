@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/residual.md"}], "id": "af_02a8d844ed3cb6bc3d290b46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PseudoExpectationGaussSeidelWanted.residual"}}]}

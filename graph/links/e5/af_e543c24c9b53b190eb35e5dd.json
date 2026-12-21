@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/basic/forbidden.md"}], "id": "af_e543c24c9b53b190eb35e5dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.MajorityDynamics.Forbidden"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/advanced-data-structures/lowest-common-ancestors-from-euler-tour-depth-minima.md"}], "id": "af_31993084c9ce37bdcdd9f3c5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.lowest_common_ancestor_of_depth_minimum"}}]}

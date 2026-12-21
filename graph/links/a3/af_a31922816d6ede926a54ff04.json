@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/lotteries-over-feasible-allocations/mem-allocation-bundle.md"}], "id": "af_a31922816d6ede926a54ff04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.mem_allocationBundle"}}]}

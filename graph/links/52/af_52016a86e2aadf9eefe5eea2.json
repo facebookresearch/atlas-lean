@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/join-list-catenable-heap/to-multiset-empty.md"}], "id": "af_52016a86e2aadf9eefe5eea2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CatenableHeap.toMultiset_empty"}}]}

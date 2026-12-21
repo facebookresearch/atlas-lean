@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/rename-3.md"}], "id": "af_fa1ba8ffe457d096cd05dae0", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.IsCanonical.rename"}}]}

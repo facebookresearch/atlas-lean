@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/bi-interpretable-of-uniform-witness.md"}], "id": "af_03f98294c87b55f97be908e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.biInterpretable_of_uniformWitness"}}]}

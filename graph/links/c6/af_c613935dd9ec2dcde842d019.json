@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/measurable-local-fdr.md"}], "id": "af_c613935dd9ec2dcde842d019", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel.measurable_localFdr"}}]}

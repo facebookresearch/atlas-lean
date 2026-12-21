@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/unitig-safety-under-incomplete-coverage/window.md"}], "id": "af_33d0c37cd61e9ccfa21aa791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.UnsafeUnitigs.window"}}]}

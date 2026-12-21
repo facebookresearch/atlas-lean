@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/born-prob-smul.md"}], "id": "af_3e2b25c2884746e16a490042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.bornProb_smul"}}]}

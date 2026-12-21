@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/lattice-normalisation/conj-linear.md"}], "id": "af_7a432280e63249aaf9de2568", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineIsometryEquiv.conjLinear"}}]}

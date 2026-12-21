@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/aalen-johansen-estimator-and-multi-state-models/part-04/influence-coeff.md"}], "id": "af_394697d3d8a35e0944e8d2ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.AalenJohansenClosedForm.influenceCoeff"}}]}

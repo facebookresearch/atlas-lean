@@ -2,7 +2,7 @@
 
 Let $n$ be a natural number, let $p$ be a probability mass function on the set $\{0,1\}^n$ of
 $n$-bit strings, and let $U_n$ be the uniform distribution on $\{0,1\}^n$. Let $\delta$ be the
-[total variation distance](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+[total variation distance](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 of $p$ and $U_n$: the supremum, over all sets $B \subseteq \{0,1\}^n$, of $|p(B) - U_n(B)|$. Let
 $H(p) = -\sum_{x} p(x) \log_2 p(x)$ be the [Shannon entropy](../shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
 of $p$ in bits, where a term with $p(x) = 0$ contributes $0$. Then
@@ -24,7 +24,7 @@ Both subtractions are taken in the real numbers, not truncated at $0$.
 
 Other pages give the half-sum form of $\delta$: by
 [Total variation norm is twice the supremum over events](../../information-inequalities/total-variation-and-pinsker-s-inequality/tv-dist-eq-two-mul-total-variation-dist.md)
-and [Total variation norm of discrete laws is the l1 distance of their masses](../../../Probability/convergence-of-measures/tv-dist-to-measure-eq-tsum-abs-sub.md),
+and [Total variation norm of discrete laws is the l1 distance of their masses](../../../Probability/convergence-of-measures/distances-between-probability-measures/tv-dist-to-measure-eq-tsum-abs-sub.md),
 $\delta = \frac{1}{2} \sum_{x} |p(x) - 2^{-n}|$, half the sum of the absolute differences of the
 atom masses. This half sum is the statistical distance that Liu and Pass use (arXiv:2009.11514v1,
 Section 2.5, p. 9).

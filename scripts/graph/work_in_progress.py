@@ -23,7 +23,18 @@ previous job list read after this one was built (before it was published) get a 
 Closed pull requests leave the list; those merged into main since the job list's commit stay in `merged`.
 Without a previous list, or with --full, a pass reads every open pull request by creation, FULL_PAGES pages a run,
 resuming from the header's `cursor` (null once the pass is done). Every run recomputes every stage, as lapses and
-cut.json (the release asset) move without GitHub noticing. When nothing changed, it writes nothing.
+cut.json (the release asset) move without GitHub noticing. When nothing changed, it writes nothing, unless it carried
+pull requests (below), as its `indexed_through` must then be kept. Rows keep only the LABELS among their labels.
+Queries go PACE seconds apart; one that GitHub's rate limits refuse (HTTP 429, a 403 that says so, or a RATE_LIMITED
+error) is sent again no sooner than GitHub asks (GraphQL), and once its retries run out the run stops, but in the
+details phase; any other refusal stops the run. That phase reads first, whatever it costs, the pull requests the list
+holds no row for (opened, merged into main, or closed since), then the pending and updated ones, least recently read
+first, and the daily and catch-up reads, while the points the token has left stay at RATE_RESERVE or more and for
+DETAIL_SECONDS at most: the pending and updated pull requests it leaves unread are carried in `pending` to the next
+run. A carried row keeps its row, and no lapse, takeover or handover is drawn from its old facts: it keeps the
+`lapsed` and `takeover` it had, or loses them, and a handover it was in stands only while its taker still takes it
+over (hand_over). The daily and catch-up reads are picked again by `verified_at`. The listing is read whole or not at
+all, so `indexed_through` moves on only once every pull request updated in its window is read or carried.
 
 Only GitHub metadata is kept: no title, body, comment or review text is stored, printed or logged. From a body the
 script keeps only its `Tasks:` and `Nodes:` lines outside HTML comments, and only the ids on them that tasks.json
@@ -68,6 +79,7 @@ run alone, one writer at a time. Standard library only.
 from __future__ import annotations
 
 import argparse
+import email.utils
 import functools
 import gzip
 import http.client
@@ -93,7 +105,10 @@ CUT_SCHEMA = "atlas-cut/v1"
 CHECKOUT = Path(__file__).resolve().parents[2]
 STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
           "ongoing-review", "awaiting-review")
-LABELS = STAGES[1:]
+# The stage labels on GitHub: each stage's name behind LABEL_PREFIX, but in-work's, as drafts carry none. No other
+# label is kept or written, not even stage:ongoing-work, which is set by hand.
+LABEL_PREFIX = "stage:"
+LABELS = tuple(LABEL_PREFIX + stage for stage in STAGES[1:])
 # The order the label writes go in when a run cannot make them all: the stages someone acts on first, then the
 # drafts that lose theirs.
 LABEL_ORDER = ("merging", "ready-to-merge", "awaiting-author", "ongoing-review", "needs-maintainer",
@@ -127,6 +142,28 @@ FULL_PAGES = 100  # pages of a full pass per run: 1,000 pull requests, about 100
 MAX_REFRESH = 2000  # rows read again per run at most, about 200 points
 CATCH_UP = 100  # of those, recent rows that claim nothing read again per run at most, about 10 points
 CATCH_UP_AGE = timedelta(days=3)  # how recent: opened (`created`) less than this long ago
+# GraphQL queries go PACE seconds apart at least: sent back to back, the 200 listing pages of a window in which
+# thousands of pull requests changed at once tripped GitHub's secondary rate limits within about a minute.
+PACE = 1.0
+TIMEOUT = 120  # seconds a request may wait on GitHub, as urllib counts them
+# A query that GitHub's rate limits refuse is sent again at most RETRIES times, never before the wait the answer asks
+# for (Retry-After, in seconds or as a date; else, once x-ratelimit-remaining is 0, until x-ratelimit-reset; else
+# RETRY_DEFAULT, as GitHub advises). A wait over RETRY_WAIT, or one that would end more than RETRY_TOTAL after the
+# query was first sent, gives the query up, so that a query takes RETRY_TOTAL + TIMEOUT at most.
+RETRIES = 3
+RETRY_DEFAULT = 60
+RETRY_WAIT = 120
+RETRY_TOTAL = 300
+# The details phase stops once the token's points left fall below RATE_RESERVE: the workflow token has 1,000 an hour
+# for the repository's workflows, and a listing page or a query of HEAVY pull requests costs one; the reserve keeps the
+# hour's later runs (a 15-minute window lists in a few pages and its new pull requests read in a few queries, ten
+# points a run or so, with dispatched runs too) and the other workflows going. It sends no query that could end more
+# than DETAIL_SECONDS after it began, so that a run ends before the next one is due, 15 minutes after it, and that one
+# builds on the list this one published: a query and its retries take TIMEOUT + RETRY_TOTAL (7 minutes) at most, so
+# none goes after 5, and with the listing (about a minute for a 15-minute window) and the rest of the run (about one),
+# a run takes about 8 minutes, 14 at most.
+RATE_RESERVE = 200
+DETAIL_SECONDS = 12 * 60
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?")
 OID = re.compile(r"[0-9a-f]{40}")
 CURSOR = re.compile(r"[A-Za-z0-9+/=:_-]{1,200}")
@@ -178,6 +215,10 @@ class Paused(Exception):
     """Why the label writer stops early on purpose: the next scheduled run takes what is left."""
 
 
+class Limited(Failure):
+    """GitHub's rate limits refused a query, its retries included."""
+
+
 def need(condition: object) -> None:
     """Refuse malformed input (a ValueError, which the callers turn into their own refusal)."""
     if not condition:
@@ -221,7 +262,7 @@ def request(url: str, token: str | None = None, data: bytes | None = None, metho
     if data is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with OPENER.open(req, timeout=120) as answer:
+    with OPENER.open(req, timeout=TIMEOUT) as answer:
         if received is not None:
             received.update((name.lower(), value) for name, value in answer.headers.items())
         return answer.read()
@@ -558,13 +599,17 @@ def merge_holders(rows, names: set[str], onboarded: set[str], now: datetime) -> 
     return holders
 
 
-def hand_over(rows: list[dict], merged: list[dict]) -> None:
+def hand_over(rows: list[dict], merged: list[dict], carried: frozenset[int] = frozenset(),
+              edges: dict[int, int] | None = None) -> None:
     """Mark the stalled pull requests (`takeover`) that another author's pull request has taken over by claiming one
     of their tasks or nodes: `taken_over_by` the earliest such pull request, and `takeover` false, so that the picker
     offers them no more. One merged since the job list's commit counts too, until the next job list drops the tasks
     it did. A lapsed draft claims nothing, and one stalled pull request does not take over another. Every other row
-    has `taken_over_by` null."""
-    stalled = {row["pr"] for row in rows if row["takeover"]}
+    has `taken_over_by` null. A pull request of *carried* (known to have changed and not read again) is neither taken
+    over nor takes over on its old facts: such a handover is only the one of *edges* (the previous list's, taken over
+    by taker), and only while the taker still takes it over so; one it was taken over in counts it as stalled."""
+    edges = edges or {}
+    stalled = {row["pr"] for row in rows if row["takeover"] or (row["pr"] in carried and row["pr"] in edges)}
     for row in rows:
         row["taken_over_by"] = None
     for row in rows:
@@ -573,7 +618,8 @@ def hand_over(rows: list[dict], merged: list[dict]) -> None:
         ids, author = claimed_ids(row), (row["author"] or "").casefold()
         by = [(other["created"], other["pr"]) for other in rows + merged
               if other["pr"] not in stalled and not other.get("lapsed")
-              and (other["author"] or "").casefold() != author and claimed_ids(other) & ids]
+              and (other["author"] or "").casefold() != author and claimed_ids(other) & ids
+              and (row["pr"] not in carried and other["pr"] not in carried or edges.get(row["pr"]) == other["pr"])]
         if by:
             row["takeover"], row["taken_over_by"] = False, min(by)[1]
 
@@ -589,23 +635,90 @@ def stats(rows: list[dict], now: datetime) -> dict:
             "takeover": sum(row["takeover"] for row in rows)}
 
 
-def graphql(token: str, query: str, variables: dict) -> dict:
-    """The repository part of GitHub's answer to *query*; any error stops the run, as a partial answer could drop a
-    claim. Only error types and counts are printed, never text from GitHub."""
-    data = json.dumps({"query": query, "variables": variables}).encode()
+def retry_after(headers: dict, wall: float) -> float:
+    """The seconds a refused answer's headers (*headers*, by lower-case name) ask to wait, *wall* being the time in
+    seconds since the epoch: Retry-After, in seconds (any digits, an endless wait past nine) or as an HTTP date; else,
+    once x-ratelimit-remaining is 0, until x-ratelimit-reset; else RETRY_DEFAULT. One at least."""
+    value = headers.get("retry-after")
     try:
-        answer = json.loads(request(f"{API}/graphql", token, data))
-    except urllib.error.HTTPError as error:
-        raise Failure(f"GitHub's GraphQL API answered HTTP {error.code}") from None
-    except (OSError, ValueError) as error:
-        raise Failure(f"GitHub's GraphQL API could not be read: {type(error).__name__}") from None
-    if not isinstance(answer, dict) or answer.get("errors") or not isinstance(answer.get("data"), dict):
-        types = sorted({str(e.get("type")) for e in answer.get("errors") or [] if isinstance(e, dict)}) \
-            if isinstance(answer, dict) else []
-        raise Failure(f"GitHub's GraphQL API refused the query ({', '.join(types) or 'no data'})")
-    cost = answer["data"].get("rateLimit") or {}
-    print(f"graphql: cost {cost.get('cost')}, remaining {cost.get('remaining')}", file=sys.stderr)
-    return answer["data"]["repository"]
+        if value is not None:
+            if re.fullmatch(r"[0-9]+", value.strip()):
+                digits = value.strip().lstrip("0") or "0"
+                return float("inf") if len(digits) > 9 else max(1.0, float(digits))
+            return max(1.0, email.utils.parsedate_to_datetime(value).timestamp() - wall)
+        if headers.get("x-ratelimit-remaining") == "0" and "x-ratelimit-reset" in headers:
+            return max(1.0, float(headers["x-ratelimit-reset"]) - wall)
+    except (TypeError, ValueError, AttributeError):
+        pass
+    return float(RETRY_DEFAULT)
+
+
+def rate_limited(status: int, headers: dict, body: bytes) -> bool:
+    """Whether a refusal comes from GitHub's rate limits: HTTP 429; or a 403 with Retry-After, with no points left, or
+    whose body says it hit a secondary rate limit (the body is only searched, never kept or printed). Any other 403
+    refuses the token itself."""
+    return status == 429 or status == 403 and (
+        "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"
+        or b"secondary rate limit" in body[:4096].lower())
+
+
+class GraphQL:
+    """GitHub's GraphQL API with *token*, as index() calls it: a query and its variables in, the repository part of
+    GitHub's answer out. Queries go one at a time, PACE seconds apart at least; one that GitHub's rate limits refuse
+    (rate_limited, or an answer with an error of type RATE_LIMITED) is sent again as RETRIES says, then raises
+    Limited; any other error stops the run, as a partial answer could drop a claim. `remaining` is the points the last
+    answer said were left (None before one). Only error types, counts and the rate-limit headers' numbers are printed,
+    never text from GitHub. *clock* (monotonic) times the pace and the waits; *wall* (seconds since the epoch) reads
+    x-ratelimit-reset and dates; *sleep* waits."""
+
+    def __init__(self, token: str, sleep=time.sleep, clock=time.monotonic, wall=time.time):
+        self.token, self.sleep, self.clock, self.wall = token, sleep, clock, wall
+        self.last: float | None = None
+        self.remaining: int | None = None
+
+    def __call__(self, query: str, variables: dict) -> dict:
+        data = json.dumps({"query": query, "variables": variables}).encode()
+        first = None
+        for attempt in range(RETRIES + 1):
+            if self.last is not None and (gap := self.last + PACE - self.clock()) > 0:
+                self.sleep(gap)
+            first = self.clock() if first is None else first
+            headers: dict = {}
+            try:
+                answer, status = json.loads(request(f"{API}/graphql", self.token, data, received=headers)), 200
+            except urllib.error.HTTPError as error:
+                headers = {name.lower(): value for name, value in (error.headers or {}).items()}
+                try:
+                    body = error.read() or b""
+                except (OSError, ValueError, http.client.HTTPException):
+                    body = b""
+                if not rate_limited(error.code, headers, body):
+                    raise Failure(f"GitHub's GraphQL API answered HTTP {error.code}") from None
+                answer, status = None, error.code
+            except (OSError, ValueError) as error:
+                raise Failure(f"GitHub's GraphQL API could not be read: {type(error).__name__}") from None
+            self.last = self.clock()
+            errors = answer.get("errors") if isinstance(answer, dict) else None
+            if status == 200 and not any(isinstance(e, dict) and e.get("type") == "RATE_LIMITED"
+                                         for e in (errors if isinstance(errors, list) else ())):
+                break
+            shown = [(name, headers.get(name)) for name in ("x-ratelimit-remaining", "x-ratelimit-reset",
+                                                            "retry-after")]
+            print(f"graphql: rate limited (HTTP {status}); " + ", ".join(
+                f"{name} {value if isinstance(value, str) and re.fullmatch(r'[0-9]{1,12}', value) else '-'}"
+                for name, value in shown), file=sys.stderr)
+            wait = retry_after(headers, self.wall())
+            if attempt == RETRIES or wait > RETRY_WAIT or self.last + wait - first > RETRY_TOTAL:
+                raise Limited(f"GitHub's rate limits refused a query {attempt + 1} times")
+            self.sleep(wait)
+        if not isinstance(answer, dict) or answer.get("errors") or not isinstance(answer.get("data"), dict):
+            types = sorted({str(e.get("type")) for e in answer.get("errors") or [] if isinstance(e, dict)}) \
+                if isinstance(answer, dict) else []
+            raise Failure(f"GitHub's GraphQL API refused the query ({', '.join(types) or 'no data'})")
+        cost = answer["data"].get("rateLimit") or {}
+        self.remaining = cost.get("remaining") if type(cost.get("remaining")) is int else None
+        print(f"graphql: cost {cost.get('cost')}, remaining {cost.get('remaining')}", file=sys.stderr)
+        return answer["data"]["repository"]
 
 
 def required_checks(token: str) -> list[dict] | None:
@@ -704,10 +817,12 @@ def label_only(node: dict, previous: dict | None, since: datetime) -> bool:
 
 def index(api, tasks_json: object, previous: object, cut_json: object, legacy_json: object, onboarded: set[str],
           now: datetime, full: bool = False, entries: dict[str, str] | None = None,
-          required: list[dict] | None = None) -> dict:
+          required: list[dict] | None = None, clock=time.monotonic, report: dict | None = None) -> dict:
     """The new in-progress list (see the module docstring), with main's merge areas (`entries`, as
     scripts/landing/merge_areas.py loads them) and main's required checks (`required`, as required_checks reads them,
-    None when they could not be read); *api* answers one GraphQL query with the repository part."""
+    None when they could not be read); *api* answers one GraphQL query with the repository part, and its `remaining`,
+    if it has one, is the points its last answer said were left; *clock* times the details phase; *report*, when
+    given, gets `carried`, how many pull requests the run carried."""
     tasks = load_tasks(tasks_json)
     commit_date = moment(tasks[0]["commit_date"])
     old = previous if isinstance(previous, dict) and previous.get("schema") == SCHEMA else None
@@ -760,8 +875,8 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
         if number not in wanted:
             wanted.append(number)
     # And the rows least recently read, enough of them that every row is read again about daily (80 runs a day).
-    stale = sorted((row["verified_at"], number) for number, row in rows.items()
-                   if number not in reread and number not in wanted)
+    taken = reread | set(wanted)
+    stale = sorted((row["verified_at"], number) for number, row in rows.items() if number not in taken)
     daily = [number for _, number in stale[:min(MAX_REFRESH, len(rows) // 80 + 1)]]
     # And, out of what MAX_REFRESH leaves, CATCH_UP at most of the next rows in that order (least recently read, then
     # number, none already read or wanted) that claim nothing, were opened less than CATCH_UP_AGE ago and were read
@@ -772,9 +887,40 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     unclaimed = [] if built is None else [
         number for read, number in stale[len(daily):] if moment(read) <= built and not claimed_ids(rows[number])
         and now - moment(rows[number]["created"]) < CATCH_UP_AGE]
-    wanted += daily + unclaimed[:min(CATCH_UP, MAX_REFRESH - len(daily))]
-    for node in details(api, wanted):
-        take(node)
+    # Read them in full, HEAVY at a time: first, whatever it costs, the wanted ones the list holds no row for (opened,
+    # merged into main, or closed since), as no row can stand for them; then the other wanted ones, least recently
+    # read first (so those an earlier run carried go before those it read), and the daily and catch-up reads, while
+    # the points left stay at RATE_RESERVE or more, a query and its retries would end within DETAIL_SECONDS and
+    # GitHub's rate limits let the queries through. The wanted ones left are carried in `pending`, their rows as they
+    # are (claims as below); the daily and catch-up reads are picked again.
+    deadline = clock() + DETAIL_SECONDS
+    fresh = [number for number in wanted if number not in rows]
+    known = sorted((number for number in wanted if number in rows), key=lambda n: (rows[n]["verified_at"], n))
+    for start in range(0, len(fresh), HEAVY):
+        for node in details(api, fresh[start:start + HEAVY]):
+            take(node)
+    order = known + daily + unclaimed[:min(CATCH_UP, MAX_REFRESH - len(daily))]
+    done, why = 0, None
+    while done < len(order):
+        remaining = getattr(api, "remaining", None)
+        why = "points" if remaining is not None and remaining < RATE_RESERVE else \
+            "time" if clock() + TIMEOUT + RETRY_TOTAL > deadline else None
+        if why:
+            break
+        try:
+            found = details(api, order[done:done + HEAVY])
+        except Limited:
+            why = "rate limit"
+            break
+        for node in found:
+            take(node)
+        done += len(found)
+    carried = known[done:]
+    held = frozenset(carried)  # their rows stand as they were
+    if report is not None:
+        report["carried"] = len(carried)
+    print(f"details: read {len(fresh) + done}, carried {len(carried)}" + (f" (budget: {why})" if why else ""),
+          file=sys.stderr)
     cut = load_cut(cut_json)
     names = set(entries.values()) | {"other"} if entries else set()
     # Rows of an older list, until each is read again within a day: the fields it lacked; and, read against other
@@ -802,6 +948,7 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             row["checks_pending"] = row["checks_pending"] or standing != row["checks_failed"]
             row["checks_failed"], row["checks_missing"] = standing, None
         row.setdefault("queued", False)
+        row["labels"] = [label for label in row["labels"] if label in LABELS]  # an older list's labels go
         if not set(row.get("merge_task", {}).get("areas", [])) <= names:  # main's map no longer names an area
             row.pop("merge_task")
     excluded = over_cap(list(rows.values()), onboarded, now)
@@ -828,15 +975,19 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
         else:
             done["since"] = stamp(max(moment(done["created"]), min(now, moment(done["updated"])))
                                   if number in reread else now)
+        if number in held:  # changed since it was read: no new lapse or takeover on its old facts (handovers below)
+            done.update(lapsed=done["lapsed"] and (prior or {}).get("lapsed") is True,
+                        takeover=done["takeover"] and (prior or {}).get("takeover") is True)
         out.append(done)
     kept = [row for _, row in sorted(merged.items()) if moment(row["merged"]) >= commit_date]
     for row in kept:  # as for the open rows: a later job list can drop a task a merged pull request claimed
         row["claims"] = {kind: [i for i in row["claims"][kind] if i in tasks[1] | tasks[2]] for kind in row["claims"]}
-    hand_over(out, kept)
+    hand_over(out, kept, held, {n: row["taken_over_by"] for n, row in before.items() if row.get("taken_over_by")})
     return {"schema": SCHEMA, "indexed_through": stamp(now), "tasks_commit": tasks[0]["commit"],
             "built_at": stamp(datetime.now(timezone.utc)), "cursor": cursor,
             "legacy_open": sum(moment(row["created"]) < LEGACY_CUTOVER for row in out),
-            "pending": [row["pr"] for row in out if row["checks_pending"] and not row["draft"]],
+            "pending": list(dict.fromkeys([row["pr"] for row in out if row["checks_pending"] and not row["draft"]]
+                                          + carried)),
             "merge_tasks": {area: {"pr": row["pr"], "author": row["author"], "since": row["created"]} if row else None
                             for area, row in holders.items()},
             "required_checks": required, "stats": stats(out, now), "rows": out, "merged": kept}
@@ -848,7 +999,7 @@ def label_plan(progress: dict) -> list[dict]:
     put right; later runs take the rest, and any hand edit."""
     plan, writes = [], 0
     for row in sorted(progress["rows"], key=lambda row: (LABEL_ORDER.index(row["stage"]), row["since"], row["pr"])):
-        want = None if row["stage"] == "in-work" else row["stage"]
+        want = None if row["stage"] == "in-work" else LABEL_PREFIX + row["stage"]
         # One request adds its label, one removes each other.
         cost = (want is not None and want not in row["labels"]) + sum(label != want for label in row["labels"])
         if writes + cost > LABEL_WRITES:
@@ -1080,13 +1231,16 @@ def main(argv: list[str] | None = None) -> int:
         load_tasks(tasks)  # a malformed job list stops the run before GitHub is read
         previous = download(args.previous)
         entries, names = main_areas()
-        progress = index(lambda query, variables: graphql(token, query, variables), tasks, previous,
+        report: dict = {}
+        progress = index(GraphQL(token), tasks, previous,
                          download(RELEASE + "cut.json"), download(args.legacy or RELEASE + "legacy-claims.json"),
                          owners(CHECKOUT / ".github" / "CODEOWNERS"),
                          datetime.now(timezone.utc).replace(microsecond=0), full=args.full, entries=entries,
-                         required=required_checks(token))
+                         required=required_checks(token), report=report)
         check(progress, tasks, names)
-        if unchanged(progress, previous):
+        # A run that carried pull requests publishes its new indexed_through, even with nothing else new, so that the
+        # next run lists from there rather than again from the previous one.
+        if unchanged(progress, previous) and not report.get("carried"):
             print(f"no change since {previous['indexed_through']}: nothing to publish")
             return 0
         plan = label_plan(progress)

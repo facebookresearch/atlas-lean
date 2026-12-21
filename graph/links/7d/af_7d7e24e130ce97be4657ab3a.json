@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/categorical-topology/compact-open-homotopy-pullbacks/homotopy-pullback-path-eval-one.md"}], "id": "af_7d7e24e130ce97be4657ab3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.homotopyPullbackPath_evalOne"}}]}

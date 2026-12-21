@@ -190,16 +190,19 @@ public theorem IsSmoothCoconut.two_le_leaf {p s : ℕ} {d r : Fin p ⊕ Fin s �
     (h : IsSmoothCoconut p s d r) (j : Fin s) : 2 ≤ d (.inr j) :=
   h.2.2 j
 
-namespace IsSmoothCoconut
+namespace coconutTree
 
--- Path vertices occupy levels 1 through p, and all leaves occupy level p + 1.
-private def level (p s k : ℕ) : Set (Fin p ⊕ Fin s) :=
+/-- The vertices of `coconutTree p s` at level `k`: the path vertex `i` is at level `i + 1`,
+and every leaf is at level `p + 1`. -/
+def level (p s k : ℕ) : Set (Fin p ⊕ Fin s) :=
   {v | Sum.elim (fun i : Fin p => i.val + 1) (fun _ : Fin s => p + 1) v = k}
 
-private noncomputable def levelSum {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (k : ℕ) : ℕ :=
+/-- The sum of a vertex labelling `r` over the vertices at level `k`. -/
+noncomputable def levelSum {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (k : ℕ) : ℕ :=
   ∑ᶠ w ∈ level p s k, r w
 
-private theorem levelSum_path {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (i : Fin p) :
+/-- Level `i + 1` holds only the path vertex `i`. -/
+theorem levelSum_path {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (i : Fin p) :
     levelSum r (i.val + 1) = r (.inl i) := by
   have heq : level p s (i.val + 1) = {Sum.inl i} := by
     ext (j | j)
@@ -207,7 +210,8 @@ private theorem levelSum_path {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (i : Fin
     · simp [level, Nat.ne_of_gt i.isLt]
   rw [levelSum, heq, finsum_mem_singleton]
 
-private theorem levelSum_leaves {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) :
+/-- Level `p + 1` holds exactly the leaves. -/
+theorem levelSum_leaves {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) :
     levelSum r (p + 1) = ∑ j, r (.inr j) := by
   have heq : level p s (p + 1) = Set.range Sum.inr := by
     ext (i | j)
@@ -215,13 +219,14 @@ private theorem levelSum_leaves {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) :
     · simp [level]
   rw [levelSum, heq, finsum_mem_range Sum.inr_injective, finsum_eq_sum_of_fintype]
 
-private theorem levelSum_zero {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) : levelSum r 0 = 0 := by
+/-- No vertex is at level `0`. -/
+theorem levelSum_zero {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) : levelSum r 0 = 0 := by
   have hempty : level p s 0 = ∅ := by
     ext (i | j) <;> simp [level]
   rw [levelSum, hempty, finsum_mem_empty]
 
--- At a path vertex the neighbours are precisely the two adjacent levels.
-private theorem sum_neighbors_path {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (i : Fin p) :
+/-- The neighbours of the path vertex `i` are the vertices at levels `i` and `i + 2`. -/
+theorem finsum_adj_inl {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (i : Fin p) :
     (∑ᶠ w ∈ {w | (coconutTree p s).Adj (.inl i) w}, r w) =
       levelSum r i.val + levelSum r (i.val + 2) := by
   have hadj : {w | (coconutTree p s).Adj (.inl i) w} =
@@ -239,10 +244,16 @@ private theorem sum_neighbors_path {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (i 
   rw [hadj]
   exact finsum_mem_union hdisj (Set.toFinite _) (Set.toFinite _)
 
+end coconutTree
+
+namespace IsSmoothCoconut
+
+open coconutTree
+
 private theorem path_equation {p s : ℕ} {d r : Fin p ⊕ Fin s → ℕ}
     (h : IsArithmeticalStructure (coconutTree p s) d r) (i : Fin p) :
     d (.inl i) * levelSum r (i.val + 1) = levelSum r i.val + levelSum r (i.val + 2) := by
-  rw [levelSum_path, h.2.2.1 (.inl i), sum_neighbors_path]
+  rw [levelSum_path, h.2.2.1 (.inl i), finsum_adj_inl]
 
 -- The nonterminal d-label bounds force growth from level 0 up to the central vertex.
 private theorem levelSum_lt_succ {p s : ℕ} {d r : Fin p ⊕ Fin s → ℕ}
@@ -315,7 +326,7 @@ public theorem IsArithmeticalStructure.coconut_tfae {p s : ℕ}
           (r (.inl ⟨i + 1, by omega⟩) : ℤ) - r (.inl ⟨i, by omega⟩)
             ≤ (r (.inl ⟨i + 2, hi⟩) : ℤ) - r (.inl ⟨i + 1, by omega⟩),
       StrictMono fun i : Fin p => r (.inl i)].TFAE := by
-  open IsSmoothCoconut in
+  open IsSmoothCoconut coconutTree in
   tfae_have 1 → 2 := by
     intro hd
     constructor
@@ -351,7 +362,7 @@ public theorem IsArithmeticalStructure.coconut_tfae {p s : ℕ}
           omega
       intro i
       exact hadj i.val (by omega)
-  open IsSmoothCoconut in
+  open IsSmoothCoconut coconutTree in
   tfae_have 3 → 1 := by
     intro hm i hi
     let j : Fin p := ⟨i.val + 1, hi⟩
@@ -397,6 +408,7 @@ public theorem IsArithmeticalStructure.isSmoothCoconut_iff {p s : ℕ}
   · rintro ⟨hl, hm⟩
     exact ⟨h, hpath.mpr hm, fun j => (hleaf j).mpr (hl j)⟩
 
+open coconutTree in
 /-- **The leaf labels of a smooth arithmetical structure on a coconut tree are coprime.** Let
 $(d, r)$ be a smooth arithmetical structure on the coconut tree $\mathrm{CT}(p, s)$ with leaves
 $v_{\ell_1}, \dots, v_{\ell_s}$. If a natural number $g$ divides $r(v_{\ell_j})$ for every
@@ -540,7 +552,7 @@ private theorem coconutChain_pos_iff (x y k : ℕ) :
       omega
 
 -- The chain determines a smooth labeling when read from the centre back to the end of the path.
-open IsSmoothCoconut in
+open IsSmoothCoconut coconutTree in
 private theorem reverse_levelSum_eq_coconutChain {p s : ℕ} (hp : 0 < p)
     {d r : Fin p ⊕ Fin s → ℕ} (h : IsSmoothCoconut p s d r) (k : ℕ) :
     levelSum r (p + 1 - k) =
@@ -567,7 +579,7 @@ private theorem reverse_levelSum_eq_coconutChain {p s : ℕ} (hp : 0 < p)
       simp [negativeRemainder]
 
 -- The last path vertex in the reversed chain is positive, and the next entry is zero.
-open IsSmoothCoconut in
+open IsSmoothCoconut coconutTree in
 /-- **Path length of a smooth arithmetical structure on a coconut tree.** Let $F$ be the
 Euclidean chain function, let $p \ge 1$, and let $(d, r)$ be a smooth arithmetical structure on
 the coconut tree $\mathrm{CT}(p, s)$, with path vertices $v_1, \dots, v_p$ and leaves
@@ -598,7 +610,7 @@ public theorem IsSmoothCoconut.eq_euclideanChainLength_sub_one {p s : ℕ}
   change p = euclideanChainLength x y - 1
   omega
 
-open IsSmoothCoconut in
+open IsSmoothCoconut coconutTree in
 /-- **Smooth coconut structures with prescribed labels.** Let $s \ge 1$ and let $c$ and
 $a_1, \dots, a_s$ be natural numbers with $a_i > 0$, $a_i \mid c$ and $a_i < c$ for every $i$, such
 that the only natural number dividing $c$ and all of $a_1, \dots, a_s$ is $1$. Write $CT(p, s)$ for
@@ -674,7 +686,7 @@ public theorem existsUnique_isSmoothCoconut {s : ℕ} (hs : 1 ≤ s) {c : ℕ}
           have hlabel : r (.inl i) = f (k + 1) :=
             (levelSum_path r i).symm.trans (h₁ ▸ hlevel (k + 1) (by omega))
           have hsum : N (.inl i) = f k + f (k + 2) := calc
-            _ = levelSum r i.val + levelSum r (i.val + 2) := sum_neighbors_path r i
+            _ = levelSum r i.val + levelSum r (i.val + 2) := finsum_adj_inl r i
             _ = f k + f (k + 2) := by
               rw [add_comm]
               exact congrArg₂ Nat.add (h₀ ▸ hlevel k (by omega)) (h₂ ▸ hlevel (k + 2) (by omega))

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/disjoint-sum-connected-left.md"}], "id": "af_2616c83b86d0caca13ee6978", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.disjointSum_connected_left"}}]}

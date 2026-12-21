@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/mobius-coeff-unanimity.md"}], "id": "af_83fb8fa56096014cb1f93fa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.mobiusCoeff_unanimity"}}]}

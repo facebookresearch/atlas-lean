@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/permutations-decomposed-by-an-endpoint-value/ordered-last-equiv.md"}], "id": "af_1e58e2669d64b5511d1e034c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.orderedLastEquiv"}}]}

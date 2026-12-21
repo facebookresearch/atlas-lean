@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/plotkin-construction/plotkin-encoder.md"}], "id": "af_d61180b265bf7550865bceaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.plotkinEncoder"}}]}

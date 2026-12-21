@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-spec.md"}], "id": "af_11099fc116c788cabf41c671", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ConvexProjection.convexProjection_spec"}}]}

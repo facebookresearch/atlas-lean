@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift/chain-shift-hom-via-term-iso.md"}], "id": "af_81b156d3a5cc817e3bb5f837", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.chainShift_hom_via_termIso"}}]}

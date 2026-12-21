@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/evaluation-bilinear-apply.md"}], "id": "af_db68cf31ce8774ef49f04d4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.evaluationBilinear_apply"}}]}

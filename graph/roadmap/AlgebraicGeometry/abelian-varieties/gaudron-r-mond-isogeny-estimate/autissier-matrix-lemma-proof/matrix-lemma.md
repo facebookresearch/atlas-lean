@@ -1,7 +1,7 @@
 # Autissier's matrix lemma
 
 Let $K$ be a number field, $\varepsilon \in \mathopen]0, 1\mathclose[$ a real number and $(A, L)$ a
-principally [polarized](../../polarization.md)
+principally [polarized](../../rigidity-line-bundles-and-duality/polarization.md)
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
 $g \ge 1$ over $K$. For an embedding $\sigma \colon K \hookrightarrow \mathbb{C}$, let
 $\rho(A_\sigma, L_\sigma)$ be the
@@ -26,7 +26,7 @@ form $T \le \frac{6}{\pi(1 - \varepsilon)} h(A) + \frac{3g}{\pi(1 - \varepsilon)
 L_\sigma)^{-2}$, noting that replacing $h_F(A)$ by $h(A) = h_F(A) + \frac{g}{2} \log \pi$ replaces
 $2\pi^2$ by $2\pi$ in Autissier's formula. In the proof of the isogeny estimate it is applied with
 $\varepsilon = 1/8$ to the principally polarized abelian varieties $Z(A) = (A \times
-\widehat A)^4$, with $\widehat A$ the [dual abelian variety](../../dual-abelian-variety.md), and
+\widehat A)^4$, with $\widehat A$ the [dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), and
 $Z(B)$, of heights $8 h_F(A)$ and $8 h_F(B)$ (Gaudron and Rémond, *Polarisations et isogénies*,
 Lemme 8.4). The constant left after factoring $b^4 \max(1, h_F(A), h_F(B))$ out of the resulting
 bound, $\frac{6 \times 16^2}{(1 - \varepsilon)\pi} \bigl(136 + 68 \log
@@ -49,7 +49,7 @@ term of its sum from below by [the real inequality](real-inequality-for-the-matr
 ## Depends on
 
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $K$
 - [The injectivity diameter of a polarized complex abelian variety](injectivity-diameter-of-a-polarization.md),

@@ -7,7 +7,7 @@ For open sets $E,B\subseteq\mathbb C$, a holomorphic covering map $p:E\to B$ is 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Biholomorphic maps between open sets of the plane](../../geometric-function-theory/riemann-mapping-theorem/is-biholomorphic-on.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 
 ## Sources
 

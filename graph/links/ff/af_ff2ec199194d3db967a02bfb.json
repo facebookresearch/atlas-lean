@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/unsafe-locking-policies/is-schedule.md"}], "id": "af_ff2ec199194d3db967a02bfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UnsafeLockingPolicyTwoDistributed.IsSchedule"}}]}

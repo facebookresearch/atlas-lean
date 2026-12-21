@@ -25,3 +25,4 @@ Network, gene-set and multivariate analyses of high-throughput biological data: 
 - [Global network alignment](global-network-alignment/README.md)
 - [Maximal biclique enumeration](maximal-biclique-enumeration/README.md)
 - [Motif counts under node sampling](motif-counts-under-node-sampling/README.md)
+- [Co-occurrence affinity of two species under an urn model](cooccurrence-affinity/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/eulerian-numbers/eulerian-polynomial-coefficients/descent-binomial-polynomial-eval-one.md"}], "id": "af_82eefde942a788f6ff6dcf42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentBinomialPolynomial_eval_one"}}]}

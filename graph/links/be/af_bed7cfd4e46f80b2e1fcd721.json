@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/sum-mul-sub-mixed-loss-eq.md"}], "id": "af_bed7cfd4e46f80b2e1fcd721", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.sum_mul_sub_mixedLoss_eq"}}]}

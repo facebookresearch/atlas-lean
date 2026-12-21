@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/highly-arc-transitive-digraphs/level-maps-translate.md"}], "id": "af_66ef76245fcfaf57a41696fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.DigraphTemplate.level_maps_translate"}}]}

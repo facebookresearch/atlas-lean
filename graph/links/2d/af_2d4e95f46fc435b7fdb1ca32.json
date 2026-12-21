@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/reputation-and-peer-to-peer-incentives/lower.md"}], "id": "af_2d4e95f46fc435b7fdb1ca32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GenerosityEquilibrium.lower"}}]}

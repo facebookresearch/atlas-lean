@@ -28,9 +28,9 @@ import MathlibExt.NumberTheory.GaussKuzminFundamentalIntervals
 /-!
 # Symmetry up to a fixed length does not force the Gauss–Kuzmin density
 
-This module proves that for every integer `N ≥ 1` there is a continuous probability density on
-`[0, 1]`, distinct from the Gauss–Kuzmin density, whose integrals over fundamental intervals are
-reversal-symmetric for all strings of length at most `N`.
+This module proves that for every natural number `N`, including zero, there is a continuous
+probability density on `[0, 1]`, distinct from the Gauss–Kuzmin density, whose integrals over
+fundamental intervals are reversal-symmetric for all strings of length at most `N`.
 
 Source: Shreyas Singh, Zhuo Zhang and AJ Hildebrand, *An Elementary Characterization of the
 Gauss-Kuzmin Measure in the Theory of Continued Fractions*, INTEGERS 25 (2025), Article A89,
@@ -731,10 +731,9 @@ private theorem integral_bump_cylinder (c : List ℕ) (N : ℕ) (hc : c.length =
       (ae_restrict_iff hmeas).2 (Filter.Eventually.of_forall hvanish)
     exact integral_eq_zero_of_ae hae
 
-set_option linter.unusedVariables false in
 /-- **Symmetry up to a fixed length does not force the Gauss–Kuzmin density.** Write $I(a)$ for
 the fundamental interval of a string $a$ and $\overleftarrow{a}$ for the reverse of $a$. For every
-integer $N \ge 1$ there is a real function $f$, continuous and nonnegative on $[0, 1]$ with
+natural number $N$ there is a real function $f$, continuous and nonnegative on $[0, 1]$ with
 $\int_0^1 f(x)\,dx = 1$, such that $\int_{I(a)} f(x)\,dx = \int_{I(\overleftarrow{a})} f(x)\,dx$
 for every string $a$ of positive integers of length at most $N$, but
 $f(x) \ne \frac{1}{\log 2 \cdot (1 + x)}$ for some $x \in [0, 1]$.
@@ -742,7 +741,7 @@ $f(x) \ne \frac{1}{\log 2 \cdot (1 + x)}$ for some $x \in [0, 1]$.
 Source: Shreyas Singh, Zhuo Zhang and AJ Hildebrand, *An Elementary Characterization of the
 Gauss-Kuzmin Measure in the Theory of Continued Fractions*, INTEGERS 25 (2025), Article A89,
 Theorem 2 (`integers-2025-A89-thm-2`). -/
-public theorem exists_reverse_symmetric_density_ne_gaussKuzmin (N : ℕ) (hN : 1 ≤ N) :
+public theorem exists_reverse_symmetric_density_ne_gaussKuzmin (N : ℕ) :
     ∃ f : ℝ → ℝ, ContinuousOn f (Set.Icc 0 1) ∧ (∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x) ∧
       ∫ x in (0 : ℝ)..1, f x = 1 ∧
       (∀ a : List ℕ, (∀ x ∈ a, 0 < x) → a.length ≤ N →

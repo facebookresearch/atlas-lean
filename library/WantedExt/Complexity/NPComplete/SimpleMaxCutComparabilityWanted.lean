@@ -28,13 +28,11 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutComparabilityMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutComparability
-
-open MetaMathlibExt.Complexity.NPComplete.MaxCut (MaxCutInstance MaxCutFeasible)
 
 /-!
 # SIMPLE MAX CUT on comparability graphs is NP-complete
@@ -63,40 +61,16 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The definitions and the proof of membership in `Cslib.Complexity.NP` are in
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutComparabilityMemNP`. The remaining target is a
+polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the vertex count `n`, the edge list, and the bound `K`; this is the MAXIMUM
-CUT instance type. -/
-abbrev SimpleMaxCutComparabilityInstance := MaxCutInstance
-
-/-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
-the vertices `0, ..., n - 1`) whose graph is a comparability graph, and `0 < K`. -/
-def WellFormed (i : SimpleMaxCutComparabilityInstance) : Prop :=
-  MaxCut.WellFormed i ∧
-    ComparabilityGraphSandwich.IsComparabilityGraph (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
-    0 < i.2.2
-
-/-- A partition `V₁ = S`, `V₂ = V - S` with at least `K` edges between the two sets (the
-MAXIMUM CUT question). -/
-def SimpleMaxCutComparabilityFeasible (i : SimpleMaxCutComparabilityInstance) : Prop :=
-  MaxCutFeasible i
-
-open Classical in
-/-- SIMPLE MAX CUT on comparability graphs as a decision problem over bitstrings. -/
-noncomputable def simpleMaxCutComparabilityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SimpleMaxCutComparabilityInstance) x with
-  | some i => decide (WellFormed i ∧ SimpleMaxCutComparabilityFeasible i)
-  | none => false
-
-/-- **SIMPLE MAX CUT on comparability graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted simpleMaxCutComparability_mem_NP :
-    simpleMaxCutComparabilityDec ∈ Cslib.Complexity.NP
+-- Unfolding the comparability predicate in the proved library preserves the original condition.
+example (i : SimpleMaxCutComparabilityInstance) : WellFormed i ↔
+    MaxCut.WellFormed i ∧
+      ComparabilityGraphSandwich.IsComparabilityGraph (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
+      0 < i.2.2 := Iff.rfl
 
 /-- **SAT reduces to SIMPLE MAX CUT on comparability graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.

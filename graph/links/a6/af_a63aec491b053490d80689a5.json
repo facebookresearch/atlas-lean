@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/list-ranking-by-pointer-jumping/suffix-sum-eq.md"}], "id": "af_a63aec491b053490d80689a5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ListPrefix.suffixSum_eq"}}]}

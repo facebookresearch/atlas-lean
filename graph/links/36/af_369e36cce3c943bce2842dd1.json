@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/reimer-inequality/reimer-butterfly-mono-refute/slice-disjoint-occurrence-true-strong.md"}], "id": "af_369e36cce3c943bce2842dd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.slice_disjointOccurrence_true_strong"}}]}

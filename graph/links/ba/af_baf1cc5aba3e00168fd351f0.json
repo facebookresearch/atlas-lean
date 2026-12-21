@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/parameterized-complexity/is-pihinstance.md"}], "id": "af_baf1cc5aba3e00168fd351f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.ParameterizedInapproximabilityHypothesis.IsPIHInstance"}}]}

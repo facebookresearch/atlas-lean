@@ -43,9 +43,9 @@ Part 1 proves the smooth-pasting principle that Leland and Toft had conjectured,
 
 ## Proof depends on
 
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): exchanging the Laplace transform in maturity and the expectation in Lemma 2.1 (Appendix A), where every integrand is non-negative, so no integrability hypothesis is needed.
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): exchanging the Laplace transform in maturity and the expectation in Lemma 2.1 (Appendix A), where every integrand is non-negative, so no integrability hypothesis is needed.
 - [The one-sided Laplace transform](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace.md): the Laplace transform of the bond price in maturity (Lemma 2.1).
-- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): the limit
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): the limit
 
     $$
     \lim_{T \to 0} E\big[ \frac{1}{T} \int_0^T e^{-r s} \, ds \cdot \mathbf{1}_{\{\tau \ge T\}} \big] = 1

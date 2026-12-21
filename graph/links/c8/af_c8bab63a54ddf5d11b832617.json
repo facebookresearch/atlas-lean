@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/random-order-and-iid-prophet-inequalities/first-threshold-time.md"}], "id": "af_c8bab63a54ddf5d11b832617", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ProphetRatios.firstThresholdTime"}}]}

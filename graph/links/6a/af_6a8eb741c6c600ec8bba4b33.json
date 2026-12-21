@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/crystalline-prismatic-site/base-complete.md"}], "id": "af_6a8eb741c6c600ec8bba4b33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CrystallinePrismaticSite.baseComplete"}}]}

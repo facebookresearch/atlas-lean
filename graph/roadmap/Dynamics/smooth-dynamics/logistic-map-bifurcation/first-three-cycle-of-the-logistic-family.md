@@ -13,7 +13,7 @@ There is no such orbit for $0\le\mu<\mu_*$. At $\mu=\mu_*$ there is a point $x$ 
 
 ## Proof depends on
 
-- [Minimal Period](../../not-yet-classified/minimal-period-eq-iff.md): a nonfixed point returning after three iterates has least period three, since its least return divides three.
+- [Minimal Period](../../topological-symbolic-dynamics/minimal-period-eq-iff.md): a nonfixed point returning after three iterates has least period three, since its least return divides three.
 - [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): a simple root of the third-return equation continues locally with the parameter, so a local collision of roots must satisfy the unit-derivative condition.
 - [Fixed points and multipliers of the logistic map](fixed-points.md): fixed points solve the third-return equation without being points of least period three.
 - [An explicit logistic three-cycle at four](an-explicit-logistic-three-cycle-at-four.md): at the upper parameter endpoint the nonfixed third-return roots do exist.

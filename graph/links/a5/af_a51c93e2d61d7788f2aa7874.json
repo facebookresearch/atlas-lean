@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/valued-line-fibres/evaluate-section-zero.md"}], "id": "af_a51c93e2d61d7788f2aa7874", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ValuedLineFibres.evaluateSection_zero"}}]}

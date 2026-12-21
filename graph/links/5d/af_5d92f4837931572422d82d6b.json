@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/profit-scaling-for-0-1-knapsack/knapsack-scaling-loss.md"}], "id": "af_5d92f4837931572422d82d6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.knapsack_scaling_loss"}}]}

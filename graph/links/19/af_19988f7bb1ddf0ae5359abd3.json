@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/probabilistic-serial/probabilistic-serial.md"}], "id": "af_19988f7bb1ddf0ae5359abd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.ProbabilisticSerial.probabilisticSerial"}}]}

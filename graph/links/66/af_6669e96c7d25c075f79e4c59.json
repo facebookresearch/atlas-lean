@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/degreewise-monomorphisms-of-degreewise-s.md"}], "id": "af_6669e96c7d25c075f79e4c59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.degreewiseMonomorphisms_of_degreewiseSplitMonomorphisms"}}]}

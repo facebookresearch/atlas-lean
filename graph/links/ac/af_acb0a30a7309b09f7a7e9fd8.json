@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/integral-operators-with-continuous-kernels/is-compact-operator-kernel-operator.md"}], "id": "af_acb0a30a7309b09f7a7e9fd8", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.KernelOperator.isCompactOperator_kernelOperator"}}]}

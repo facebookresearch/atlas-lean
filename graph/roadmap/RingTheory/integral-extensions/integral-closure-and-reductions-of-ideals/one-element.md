@@ -9,7 +9,7 @@ needs a finiteness hypothesis.
 
 - [Integral dependence over an ideal](integral-over-an-ideal.md)
 - [Reduction of an ideal](reduction.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Sources
 

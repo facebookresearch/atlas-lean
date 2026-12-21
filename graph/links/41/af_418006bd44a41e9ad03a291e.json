@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/is-halted-equiv-urm-iff.md"}], "id": "af_418006bd44a41e9ad03a291e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.CounterState.isHalted_equivURM_iff"}}]}

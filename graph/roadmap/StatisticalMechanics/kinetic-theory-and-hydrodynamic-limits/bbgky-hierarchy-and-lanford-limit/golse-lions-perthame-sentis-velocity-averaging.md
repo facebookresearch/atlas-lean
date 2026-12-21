@@ -36,7 +36,7 @@ None.
 ## Proof depends on
 
 - [Dunford–Pettis weak compactness criterion](../../../Analysis/banach-spaces/duality-and-weak-topologies/dunford-pettis-compactness.md): localization and uniform integrability of the weakly compact sequences
-- [Egorov's theorem on a finite-measure set](../../../MeasureTheory/integration/egorov-s-theorem/tendsto-uniformly-on-of-ae-tendsto.md): replacement of almost-everywhere convergence by uniform convergence off a set of arbitrarily small measure
+- [Egorov's theorem on a finite-measure set](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/egorov-s-theorem/tendsto-uniformly-on-of-ae-tendsto.md): replacement of almost-everywhere convergence by uniform convergence off a set of arbitrarily small measure
 
 ## Sources
 

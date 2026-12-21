@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/is-monoidal-of-is-monoidal-unit.md"}], "id": "af_84b0645411a50aae164ec1ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.isMonoidal_of_isMonoidal_unit"}}]}

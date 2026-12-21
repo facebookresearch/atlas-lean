@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elliptic-curve-cryptography/elliptic-curve-signatures-and-key-agreement/scalar.md"}], "id": "af_154f09c8596a95bd6f8e5a82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.ECDSA.Scalar"}}]}
