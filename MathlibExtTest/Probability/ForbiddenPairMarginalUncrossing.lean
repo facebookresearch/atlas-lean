@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Uncrossing forbidden cells in a capped joint law
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.2, Definition 6.9, p. 173. Vadhan describes a weak source by an atom bound. Here the compatibility of that bound with two changed structural zeros and fixed marginals is proved. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science, Vol. 7, Nos. 1–3 (2011), 1–336, published December 2012 version, §6.1.2, Definition 6.9, p. 173. Vadhan describes a weak source by an atom bound. Here the compatibility of that bound with two changed structural zeros and fixed marginals is proved. -/
 
 namespace ForbiddenPairMarginalUncrossingTest
 open MathlibExt.Probability.ForbiddenPairMarginalUncrossing

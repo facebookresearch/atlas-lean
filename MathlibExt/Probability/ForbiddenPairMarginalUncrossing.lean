@@ -16,7 +16,7 @@ import Mathlib.Tactic
 /-!
 # Uncrossing forbidden cells in a capped joint law
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science, Vol. 7, Nos. 1–3 (2011), 1–336, published December 2012 version,
 §6.1.2, Definition 6.9, p. 173. Vadhan describes a weak source by an atom bound. Here the
 compatibility of that bound with two changed structural zeros and fixed marginals is proved.
 -/
@@ -91,7 +91,7 @@ in $[0,C]$ with the same row and column masses and zeros at both crossed cells.
 All cells outside the union of these two rows and two columns stay unchanged.
 Normalization to total one is optional, and ties and zero margins are allowed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science, Vol. 7, Nos. 1–3 (2011), 1–336, published December 2012 version,
 §6.1.2, Definition 6.9, p. 173. Vadhan bounds individual atom probabilities of a source. Here
 structural zeros are moved while preserving both margins and the original ceiling. -/
 theorem uncross {I J : Type*} [Fintype I] [Fintype J]
