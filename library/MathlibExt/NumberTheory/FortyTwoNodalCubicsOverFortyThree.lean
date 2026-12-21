@@ -19,15 +19,19 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace SteinNodes
+/-- $43$ is prime, so `ZMod 43` is a field. -/
 public instance prime43 : Fact (Nat.Prime 43) := ⟨by decide⟩
+/-- The field $\mathbb F_{43}$. -/
 public abbrev K := ZMod 43
+/-- Indices for the nonzero elements of $\mathbb F_{43}$: `i : Fin 42` stands for $i+1$. -/
 public abbrev R := Fin 42
+/-- The nonzero element $i+1$ of $\mathbb F_{43}$. -/
 public def r (i : R) : K := (i.val+1:ℕ)
-public def onCurve (i : R) (x y : K) := y^2=(x-r i)^2*(x+2*r i)
-public def smooth (i : R) (x y : K) := onCurve i x y ∧ (2*y≠0 ∨ 3*x^2-3*(r i)^2≠0)
-public def coords (i : R) (t : K) : K×K := (t^2-2*r i,t*(t^2-3*r i))
-public abbrev legal (i : R) (t : K) := t^2≠3*r i
-public abbrev slopes (i : R) := Option {t:K // legal i t}
+private def onCurve (i : R) (x y : K) := y^2=(x-r i)^2*(x+2*r i)
+private def smooth (i : R) (x y : K) := onCurve i x y ∧ (2*y≠0 ∨ 3*x^2-3*(r i)^2≠0)
+private def coords (i : R) (t : K) : K×K := (t^2-2*r i,t*(t^2-3*r i))
+private abbrev legal (i : R) (t : K) := t^2≠3*r i
+private abbrev slopes (i : R) := Option {t:K // legal i t}
 private lemma nonzero (i : R) : r i≠0 := (by decide +kernel : ∀ i:R,r i≠0) i
 private lemma on (i : R) (t : K) : onCurve i (coords i t).1 (coords i t).2 := by
   unfold onCurve coords; dsimp; ring
@@ -49,11 +53,11 @@ legal i t ∧ coords i t=(x,y) := by
   · unfold coords; rw [t2]; ext <;> dsimp
     · ring
     · field_simp [dx]; ring
-public abbrev T := Fin 44
-public def inf : T := 43
-public def encodeSlope (t : K) : T := ⟨t.val,by have := ZMod.val_lt t; omega⟩
-public abbrev ok (i : R) (t : T) := t=inf ∨ legal i (t.val:K)
-public def plus (i : R) (t u : T) : T := if t=inf then u else if u=inf then t else
+private abbrev T := Fin 44
+private def inf : T := 43
+private def encodeSlope (t : K) : T := ⟨t.val,by have := ZMod.val_lt t; omega⟩
+private abbrev ok (i : R) (t : T) := t=inf ∨ legal i (t.val:K)
+private def plus (i : R) (t u : T) : T := if t=inf then u else if u=inf then t else
   let x:K:=t.val; let y:K:=u.val
   if x+y=0 then inf else encodeSlope ((x*y+3*r i)/(x+y))
 private def slopeMap (i : R) : slopes i ≃ {t:T // ok i t} where
@@ -74,8 +78,8 @@ private def slopeMap (i : R) : slopes i ≃ {t:T // ok i t} where
       change ((t.val:K).val)=t.val
       have lt:t.val<43 := by have hh:t.val≠43 := fun e => h (Fin.ext e); omega
       rw [ZMod.val_natCast,Nat.mod_eq_of_lt lt]
-public def size (i : R) := if ∃ t:K,t^2=3*r i then 42 else 44
-public instance spos (i : R) : NeZero (size i) := ⟨by unfold size; split <;> decide⟩
+private def size (i : R) := if ∃ t:K,t^2=3*r i then 42 else 44
+private instance spos (i : R) : NeZero (size i) := ⟨by unfold size; split <;> decide⟩
 private def lst0 : Array ℕ := #[43,5,20,11,9,28,33,18,19,22,1,30,40,37,27,7,39,26,14,31,2,8,0,
     35,41,12,29,17,4,36,16,
     6,3,13,42,21,24,25,10,15,34,32,23,38]
@@ -328,7 +332,7 @@ private def lst41 : Array ℕ := #[43,2,11,18,21,26,34,3,35,39,27,24,10,5,1,14,1
 private def log41 : Array ℕ := #[21,14,1,7,33,13,25,24,34,36,12,2,19,0,15,16,32,37,3,31,22,4,
     38,20,11,39,5,10,26,27,0,
     23,40,30,6,8,18,17,29,9,35,41,28,0]
-public def pt (i : R) (j : Fin (size i)) : T := Fin.ofNat 44 (((#[lst0,lst1,lst2,lst3,lst4,lst5,
+private def pt (i : R) (j : Fin (size i)) : T := Fin.ofNat 44 (((#[lst0,lst1,lst2,lst3,lst4,lst5,
     lst6,lst7,lst8,lst9,lst10,lst11,lst12,lst13,lst14,lst15,
     lst16,lst17,lst18,lst19,lst20,lst21,lst22,lst23,lst24,lst25,lst26,lst27,lst28,lst29,
     lst30,lst31,lst32,lst33,lst34,lst35,lst36,lst37,lst38,lst39,lst40,lst41]: Array
