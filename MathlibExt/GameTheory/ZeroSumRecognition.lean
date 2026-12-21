@@ -21,7 +21,6 @@ open Finset
 
 /-- **Anchored interaction of a payoff table.** Given reference actions $r,c$, subtract the
 payoffs at $(i,c)$ and $(r,j)$ from the payoff at $(i,j)$ and add back the reference payoff.
-Terms depending on only one of the two actions have zero interaction.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.2.1, p. 77, compares unilateral
