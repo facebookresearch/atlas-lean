@@ -17,6 +17,7 @@ import Mathlib.Tactic
 # Finite clipping time for two-sided atom caps
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.2, Definition 6.9, p. 173. Vadhan characterizes a weak source by an atom ceiling. The
 simultaneous conditional caps and the finite stopping bound for deletion are local.
 -/
@@ -35,6 +36,7 @@ sites are cells of a joint table, the other entries in the row and column are po
 alternative sets. A multiplier $a$ then bounds the cell's conditional share by $a/(1+a)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.2, Definition 6.9, p. 173. Vadhan bounds single atom probabilities. This two-direction
 clipping operation is defined here. -/
 def clip {E : Type*} (p a b : E → ℝ) (L R : E → Finset E) : ℕ → E → ℝ
@@ -66,6 +68,7 @@ is the greatest nonnegative retained submass bounded by its supplies and both mu
 alternative sums simultaneously, in pointwise order. The alternative sets may be empty.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.2, Definition 6.9, p. 173. Vadhan's single-site cap motivates the mass constraints. The
 strict-drop count and stopping bound are proved here. -/
 theorem settle {E : Type*} [Fintype E] (p a b : E → ℝ) (L R : E → Finset E)
@@ -153,6 +156,7 @@ on both sides, every cell after $t$ updates has mass $c^t$. No finite update lea
 table fixed. Thus arbitrarily many rounds are possible even with this fixed roster.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.2, Definition 6.9, p. 173. Vadhan defines sources with bounded atoms. The failure of finite
 stabilization at the smaller multiplier is proved here. -/
 theorem four_cells (c : ℝ) (pos : 0 < c) (small : c < 1) :

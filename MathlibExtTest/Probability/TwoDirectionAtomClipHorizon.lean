@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Finite clipping time for two-sided atom caps
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.2, Definition 6.9, p. 173. Vadhan characterizes a weak source by an atom ceiling. The simultaneous conditional caps and the finite stopping bound for deletion are local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), §6.1.2, Definition 6.9, p. 173. Vadhan characterizes a weak source by an atom ceiling. The simultaneous conditional caps and the finite stopping bound for deletion are local. -/
 
 namespace TwoDirectionAtomClipHorizonTest
 open MathlibExt.Probability.TwoDirectionAtomClipHorizon
