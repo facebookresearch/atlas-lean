@@ -74,6 +74,7 @@ private noncomputable def spectralIntegralFormLinear
       star c • complexIntegral (E.scalarMeasure g h) phi
     rw [E.scalarMeasure_smul_right, complexIntegral_smul_measure]
 
+-- The bound |∫ f dμ_(g,h)| ≤ ‖f‖∞ ‖h‖ ‖g‖ supplies the continuity estimate for mkContinuous₂.
 private theorem norm_spectralIntegralFormLinear_apply_le
     (E : ProjectionValuedMeasure X H) (phi : BoundedMeasurableFunction X) (h g : H) :
     ‖spectralIntegralFormLinear E phi h g‖ ≤ ‖phi‖ * ‖h‖ * ‖g‖ := by
@@ -87,11 +88,14 @@ private theorem norm_spectralIntegralFormLinear_apply_le
         (norm_nonneg phi)
     _ = ‖phi‖ * ‖h‖ * ‖g‖ := by ring
 
-/-- **Bounded sesquilinear form of a spectral integral.** Let `X` be a measurable space and
-`H` a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
-countably additive PVM. Write `μ_(g,h)(s)=⟨h,E(s)g⟩` for its scalar coefficient measures.
-for bounded measurable `f : X → ℂ`, `spectralIntegralForm E f (h,g)=∫ f dμ_(g,h)`. This is
-conjugate-linear in `h`, linear in `g`, and has bound `|F(h,g)|≤‖f‖∞‖h‖‖g‖`. -/
+/-- **Bounded sesquilinear form of a spectral integral.** Let `E` be a strongly countably
+additive projection-valued measure on a measurable space `X` acting on a complete complex
+Hilbert space `H`. For bounded measurable `f : X → ℂ`, the form `spectralIntegralForm E f`
+is conjugate-linear in its first argument `h` and complex-linear in its second argument `g`.
+By `scalarMeasure_apply`, the measure `μ_(g,h) = scalarMeasure E g h` satisfies
+`μ_(g,h)(s) = ⟨h, E s g⟩` for every `s : Set X`.
+By `spectralIntegralForm_apply`, the form evaluated at `h, g` is the integral of `f`
+against `μ_(g,h)`, with the arguments in reverse order. -/
 @[no_expose]
 noncomputable def spectralIntegralForm
     (E : ProjectionValuedMeasure X H) (phi : BoundedMeasurableFunction X) :
@@ -105,11 +109,13 @@ theorem spectralIntegralForm_apply
     spectralIntegralForm E phi h g = complexIntegral (E.scalarMeasure g h) phi := by
   simp [spectralIntegralForm, spectralIntegralFormLinear]
 
-/-- **Bounded operator integral of a measurable function.** Let `X` be a measurable space and
-`H` a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
-countably additive PVM. Write `μ_(g,h)(s)=⟨h,E(s)g⟩` for its scalar coefficient measures.
-for bounded measurable `f : X → ℂ`, `spectralIntegral E f : H →L[ℂ] H` is the unique
-operator `I_E(f)` satisfying `⟨h,I_E(f)g⟩=∫ f dμ_(g,h)` for all `g,h ∈ H`. -/
+/-- **Bounded operator integral of a measurable function.** Let `E` be a strongly
+countably additive projection-valued measure on a measurable space `X` acting on a complete
+complex Hilbert space `H`. For bounded measurable `f : X → ℂ`, let `T = spectralIntegral E f`.
+By `inner_spectralIntegral_apply`, this bounded complex-linear operator satisfies
+`⟨h, T g⟩ = ∫ f dμ_(g,h)` for all `g, h : H`, where `μ_(g,h) = scalarMeasure E g h`.
+For every `s : Set X`, `scalarMeasure_apply` gives `μ_(g,h)(s) = ⟨h, E s g⟩`. The inner
+product is linear in its second argument. These coefficients determine `T` uniquely. -/
 @[no_expose]
 noncomputable def spectralIntegral
     (E : ProjectionValuedMeasure X H) (phi : BoundedMeasurableFunction X) :
@@ -189,12 +195,12 @@ theorem spectralIntegral_smul
   simp only [inner_spectralIntegral_apply, smul_apply, inner_smul_right,
     complexIntegral_smul, smul_eq_mul]
 
-/-- **Contractive linear map of bounded spectral integration.** Let `X` be a measurable space
-and `H` a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a
-strongly countably additive PVM. Write `μ_(g,h)(s)=⟨h,E(s)g⟩` for its scalar coefficient
-measures. For bounded measurable `f : X → ℂ`, let `I_E(f)=∫ f dE` be the bounded operator
-integral. `spectralIntegralCLM E` is the bounded complex-linear map `f ↦ I_E(f)` from
-bounded measurable functions with supremum norm to `B(H)`, with norm at most one. -/
+/-- **Contractive linear map of bounded spectral integration.** Let `E` be a strongly
+countably additive projection-valued measure on a measurable space `X` acting on a complete
+complex Hilbert space `H`. The map `spectralIntegralCLM E` is complex-linear in the bounded
+measurable function `f : X → ℂ`. Its value is the operator `spectralIntegral E f` by
+`spectralIntegralCLM_apply`. The bound `‖spectralIntegral E f‖ ≤ ‖f‖∞` from
+`norm_spectralIntegral_le` implies `‖spectralIntegralCLM E‖ ≤ 1`. -/
 @[no_expose]
 noncomputable def spectralIntegralCLM (E : ProjectionValuedMeasure X H) :
     BoundedMeasurableFunction X →L[ℂ] (H →L[ℂ] H) :=
