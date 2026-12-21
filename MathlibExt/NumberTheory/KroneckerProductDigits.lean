@@ -26,7 +26,7 @@ open Polynomial Finset
 $\mathbb N$ whose coefficients of degree $0$ through $d$ are the values `ZMod.val` of those of $f$:
 the least nonnegative representatives when $p>0$, and the absolute values when $p=0$.
 Coefficients of $f$ above degree $d$ are discarded. -/
-public noncomputable def kroneckerLift {p : ℕ} (d : ℕ) (f : (ZMod p)[X]) : ℕ[X] :=
+@[expose] public noncomputable def kroneckerLift {p : ℕ} (d : ℕ) (f : (ZMod p)[X]) : ℕ[X] :=
   ∑ i ∈ range (d + 1), monomial i (f.coeff i).val
 
 private lemma liftCoeff {p d i : ℕ} (f : (ZMod p)[X]) (h : f.natDegree ≤ d) :
