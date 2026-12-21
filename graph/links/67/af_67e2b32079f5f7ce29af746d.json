@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/horn-gluing/enriched-functor-ext.md"}], "id": "af_67e2b32079f5f7ce29af746d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoricalSource.HornThickening.enrichedFunctor_ext"}}]}

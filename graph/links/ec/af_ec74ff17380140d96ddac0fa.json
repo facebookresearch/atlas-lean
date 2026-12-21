@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/is-labelled-perfect-matching-iff.md"}], "id": "af_ec74ff17380140d96ddac0fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.isLabelledPerfectMatching_iff"}}]}

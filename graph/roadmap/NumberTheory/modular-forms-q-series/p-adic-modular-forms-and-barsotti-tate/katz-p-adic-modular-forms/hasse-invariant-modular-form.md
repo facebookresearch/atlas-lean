@@ -17,13 +17,13 @@ The source's claims beyond the statement above. The Hasse invariant has $q$-expa
 ## Depends on
 
 - [Katz algebraic modular forms and the q-expansion principle](katz-algebraic-modular-forms.md)
-- [Hasse coefficient of a Weierstrass curve](../../../../AlgebraicGeometry/elliptic-curves/hasse-invariant-and-the-legendre-curve/hasse-invariant.md)
-- [Supersingularity and divisibility of the Frobenius trace](../../../../AlgebraicGeometry/elliptic-curves/hasse-invariant-and-the-legendre-curve/supersingular-iff-frobenius-trace-divisible.md)
+- [Hasse coefficient of a Weierstrass curve](../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-invariant-and-the-legendre-curve/hasse-invariant.md)
+- [Supersingularity and divisibility of the Frobenius trace](../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-invariant-and-the-legendre-curve/supersingular-iff-frobenius-trace-divisible.md)
 
 ## Proof depends on
 
 - [Katz algebraic modular forms and the q-expansion principle](katz-algebraic-modular-forms.md)
-- [Hasse coefficient of a Weierstrass curve](../../../../AlgebraicGeometry/elliptic-curves/hasse-invariant-and-the-legendre-curve/hasse-invariant.md)
+- [Hasse coefficient of a Weierstrass curve](../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-invariant-and-the-legendre-curve/hasse-invariant.md)
 
 ## Sources
 

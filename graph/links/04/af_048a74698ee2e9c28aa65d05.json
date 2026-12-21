@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/sym-bet-graph.md"}], "id": "af_048a74698ee2e9c28aa65d05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SymmetricBestHits.symBetGraph"}}]}

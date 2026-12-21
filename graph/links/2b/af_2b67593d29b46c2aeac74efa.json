@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/coins.md"}], "id": "af_2b67593d29b46c2aeac74efa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.GreaterThanSearch.Coins"}}]}

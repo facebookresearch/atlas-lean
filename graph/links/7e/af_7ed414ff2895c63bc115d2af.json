@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/is-bounded-coin-one-way.md"}], "id": "af_7ed414ff2895c63bc115d2af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Trapdoor.Family.IsBoundedCoinOneWay"}}]}

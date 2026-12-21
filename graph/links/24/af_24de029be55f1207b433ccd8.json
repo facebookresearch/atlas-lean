@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/internal-grade/coe-decompose-internal-grade.md"}], "id": "af_24de029be55f1207b433ccd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectSum.coe_decompose_internalGrade"}}]}

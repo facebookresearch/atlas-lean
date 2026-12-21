@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/stackelberg-commitment/is-downplay.md"}], "id": "af_e799644e506ea6cfcf23a0f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BinaryPersuasion.Policy.IsDownplay"}}]}

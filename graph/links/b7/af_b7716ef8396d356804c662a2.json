@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/termination-analysis/mem-transition-polyhedron-iff.md"}], "id": "af_b7716ef8396d356804c662a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LinearLoop.LinearConstraintPath.mem_transitionPolyhedron_iff"}}]}

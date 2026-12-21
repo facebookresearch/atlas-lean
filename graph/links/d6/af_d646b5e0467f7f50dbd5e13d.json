@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/get-perm.md"}], "id": "af_d646b5e0467f7f50dbd5e13d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.get_perm"}}]}

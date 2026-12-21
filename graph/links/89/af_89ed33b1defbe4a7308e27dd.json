@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/jacobi-char-odd-prime.md"}], "id": "af_89ed33b1defbe4a7308e27dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "jacobiChar_odd_prime"}}]}

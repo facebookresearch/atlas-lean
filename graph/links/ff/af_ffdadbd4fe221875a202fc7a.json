@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/sat.md"}], "id": "af_ffdadbd4fe221875a202fc7a", "object": [{"location": {"declaration": "Cslib.CTL.sat"}}]}

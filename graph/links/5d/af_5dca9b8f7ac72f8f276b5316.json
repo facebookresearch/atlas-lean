@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/geometric-cotangent-complex/affine-complex.md"}], "id": "af_5dca9b8f7ac72f8f276b5316", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricCotangentComplex.affineComplex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-free/reduced-free-tensor-comp-act.md"}], "id": "af_aba8ed2b6b618eba8db2035e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.reducedFreeTensorCompAct"}}]}

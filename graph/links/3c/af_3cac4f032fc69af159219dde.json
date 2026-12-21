@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/crossing-count-eq-zero-of-double-point-s.md"}], "id": "af_3cac4f032fc69af159219dde", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.crossingCount_eq_zero_of_doublePointSet_eq_empty"}}]}

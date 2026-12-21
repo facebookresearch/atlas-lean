@@ -19,13 +19,13 @@ The source's claims beyond the statement above. When $N \ge 3$, the fine moduli 
 
 ## Depends on
 
-- [Congruence subgroup Γ₀(N)](../../modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
-- [Cusp form of weight k for a congruence subgroup](../../modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
+- [Congruence subgroup Γ₀(N)](../../modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Cusp form of weight k for a congruence subgroup](../../modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
 
 ## Proof depends on
 
-- [Congruence subgroup Γ₀(N)](../../modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
-- [Cusp form of weight k for a congruence subgroup](../../modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
+- [Congruence subgroup Γ₀(N)](../../modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Cusp form of weight k for a congruence subgroup](../../modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
 
 ## Sources
 

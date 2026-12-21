@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/game-of-euclid/euclid-smith-remoteness-of-nearby-piles.md"}], "id": "af_fa2ea90db89995935fca4cef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.euclid_smithRemoteness_of_nearby_piles"}}]}

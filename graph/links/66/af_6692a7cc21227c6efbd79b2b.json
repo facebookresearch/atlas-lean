@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/charge-law-is-dimensionally-correct.md"}], "id": "af_6692a7cc21227c6efbd79b2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.chargeLaw_isDimensionallyCorrect"}}]}

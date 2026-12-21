@@ -15,7 +15,7 @@ In particular the multiplier is harmonic: $\Delta\lambda=0$ in $\Omega$. Here $\
 - [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): the scalar constraint is the sum of the diagonal entries of the Jacobian.
 - [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the energy sums squares of all coordinate derivatives, including the off-diagonal entries.
 - [Is Harmonic On](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): harmonicity means that the sum of the pure second derivatives vanishes.
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the components of the vector-field variation and the independent scalar-multiplier variation are smooth functions with compact support in $\Omega$.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the components of the vector-field variation and the independent scalar-multiplier variation are smooth functions with compact support in $\Omega$.
 
 ## Proof depends on
 

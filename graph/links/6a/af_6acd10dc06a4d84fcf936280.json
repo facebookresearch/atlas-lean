@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/pairing-sentence-mem-zermelo-theory.md"}], "id": "af_6acd10dc06a4d84fcf936280", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.pairingSentence_mem_zermeloTheory"}}]}

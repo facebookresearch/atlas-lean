@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/monte-carlo-estimation/estimator.md"}], "id": "af_a218fd7ae0c76fc1f707e272", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Stratification.estimator"}}]}

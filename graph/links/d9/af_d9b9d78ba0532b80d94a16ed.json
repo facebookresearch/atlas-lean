@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/induced-ordinary/opposite-inverse-function.md"}], "id": "af_d9b9d78ba0532b80d94a16ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedOrdinaryCategory.opposite_inverse_function"}}]}

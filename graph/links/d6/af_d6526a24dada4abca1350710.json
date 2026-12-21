@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/log-lik-eq-glm-poisson-log-lik.md"}], "id": "af_d6526a24dada4abca1350710", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.logLik_eq_glm_poissonLogLik"}}]}

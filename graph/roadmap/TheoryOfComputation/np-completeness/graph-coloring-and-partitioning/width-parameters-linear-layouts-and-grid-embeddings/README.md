@@ -1,0 +1,27 @@
+# Width parameters, linear layouts and grid embeddings
+
+Treewidth, pathwidth, branchwidth, clique-width and related widths, rankings and cycle rank, bandwidth and linear arrangements, linear ordering of tournaments, grid embeddings, crossing number and thickness.
+
+- [Bandwidth variants](bandwidth-variants/README.md)
+- [Edge embedding on a grid](edge-embedding-on-a-grid/README.md)
+- [Edge ranking](edge-ranking/README.md)
+- [Elimination degree sequence](elimination-degree-sequence/README.md)
+- [Eumorphous tree layout](eumorphous-tree-layout/README.md)
+- [Generalized hypertree width at most 3](generalized-hypertree-width-at-most-3/README.md)
+- [Graph bandwidth](graph-bandwidth/README.md)
+- [Graph thickness 2](graph-thickness-2/README.md)
+- [Graph thickness](graph-thickness/README.md)
+- [Grid embeddings and layouts](grid-embeddings-and-layouts/README.md)
+- [Linear ordering of tournaments](linear-ordering-of-tournaments/README.md)
+- [Minimum linear arrangement](minimum-linear-arrangement/README.md)
+- [Pathwidth](pathwidth/README.md)
+- [Treewidth](treewidth/README.md)
+- [Vertex ranking](vertex-ranking/README.md)
+- [Branchwidth](branchwidth/README.md)
+- [Bipartite crossing number](bipartite-crossing-number/README.md)
+- [Clique-width](clique-width/README.md)
+- [Cycle rank](cycle-rank/README.md)
+- [Directed bandwidth for rooted trees with out-degree at most 2](directed-bandwidth-for-rooted-trees-with-out-deg/README.md)
+- [Directed bandwidth](directed-bandwidth/README.md)
+- [Linear clique-width](linear-clique-width/README.md)
+- [Minimum cut linear arrangement](minimum-cut-linear-arrangement/README.md)

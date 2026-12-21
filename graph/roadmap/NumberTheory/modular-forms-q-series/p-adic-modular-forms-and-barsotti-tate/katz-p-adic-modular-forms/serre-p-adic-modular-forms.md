@@ -18,13 +18,13 @@ The source's claims beyond the statement above. If $f \ne 0$ is a Serre $p$-adic
 
 - [Katz algebraic modular forms and the q-expansion principle](katz-algebraic-modular-forms.md)
 - [Hasse invariant as a mod-p modular form](hasse-invariant-modular-form.md)
-- [The p-adic numbers](../../../p-adic-numbers/p-adic-numbers.md)
-- [The p-adic integers](../../../p-adic-numbers/p-adic-integers.md)
+- [The p-adic numbers](../../../p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
+- [The p-adic integers](../../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 
 ## Proof depends on
 
 - [Hasse invariant as a mod-p modular form](hasse-invariant-modular-form.md)
-- [The p-adic integers](../../../p-adic-numbers/p-adic-integers.md)
+- [The p-adic integers](../../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 
 ## Sources
 

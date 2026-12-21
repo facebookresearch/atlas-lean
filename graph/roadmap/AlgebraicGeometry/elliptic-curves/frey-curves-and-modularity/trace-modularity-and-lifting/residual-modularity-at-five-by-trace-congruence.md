@@ -5,7 +5,7 @@ Let $W,W'$ be integral Weierstrass models and $N$ a natural number. Suppose $W'$
 ## Depends on
 
 - [Trace matching and levels](trace-matching-modularity-and-levels.md)
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Expansion
 

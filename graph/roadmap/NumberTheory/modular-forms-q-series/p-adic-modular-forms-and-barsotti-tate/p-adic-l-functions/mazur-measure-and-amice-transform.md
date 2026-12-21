@@ -24,12 +24,12 @@ The source's claims beyond the statement above. The Amice–Mahler transform is 
 
 ## Depends on
 
-- [The p-adic integers](../../../p-adic-numbers/p-adic-integers.md)
-- [The p-adic numbers](../../../p-adic-numbers/p-adic-numbers.md)
+- [The p-adic integers](../../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
+- [The p-adic numbers](../../../p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
 
 ## Proof depends on
 
-- [The p-adic integers](../../../p-adic-numbers/p-adic-integers.md)
+- [The p-adic integers](../../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 
 ## Sources
 

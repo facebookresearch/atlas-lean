@@ -4,7 +4,7 @@ Reciprocal sums over sets of positive integers can be finite even when
 their members are difficult to count. Examples include
 [twin-prime pairs](../../../distribution-of-primes/prime-patterns/brun-s-theorem/brun-twin-prime-reciprocal-series-summab.md),
 with the pair-indexed sum $1/p+1/(p+2)$, and
-[even base-2 pseudoprimes](../../../primes-primality/primality-tests-pseudoprimes/even-pseudoprimes/even-pseudoprime-reciprocal-sum-bounds.md).
+[even base-2 pseudoprimes](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/even-pseudoprimes/even-pseudoprime-reciprocal-sum-bounds.md).
 This topic collects such convergence theorems and explicit bounds. Set sums
 count each integer once; pair-indexed sums are identified explicitly. None
 of the prime-pattern convergence statements assumes that the pattern occurs

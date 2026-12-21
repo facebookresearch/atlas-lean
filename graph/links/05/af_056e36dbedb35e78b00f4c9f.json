@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/adj-operator-pow-basis-fun-apply.md"}], "id": "af_056e36dbedb35e78b00f4c9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.adjOperator_pow_basisFun_apply"}}]}

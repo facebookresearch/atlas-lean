@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/russo-seymour-welsh-theory/elementary-box-crossing-bounds-on/square-crossing-event.md"}], "id": "af_7d1594caf6f64fce0ccf40d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.RSW.BoxCrossing.squareCrossingEvent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/rectangular-two-dimensional-dft-adapter/row-dft.md"}], "id": "af_b6b154e7e1ab3346d62fb06e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.RectangularDFTAdapter.rowDFT"}}]}

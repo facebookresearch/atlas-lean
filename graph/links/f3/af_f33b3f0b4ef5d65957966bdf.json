@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/voltage-plus-current-not-is-dimensionall.md"}], "id": "af_f33b3f0b4ef5d65957966bdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.voltagePlusCurrent_not_isDimensionallyCorrect"}}]}

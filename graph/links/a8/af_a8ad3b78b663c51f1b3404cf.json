@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/wasserstein-two-conv-sq-le.md"}], "id": "af_a8ad3b78b663c51f1b3404cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MallowsMetric.wasserstein_two_conv_sq_le"}}]}

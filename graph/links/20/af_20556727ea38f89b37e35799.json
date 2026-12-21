@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/not-yet-classified/advection-diffusion-nondimensional/peclet-pos.md"}], "id": "af_20556727ea38f89b37e35799", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.peclet_pos"}}]}

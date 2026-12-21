@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/get.md"}], "id": "af_0f721aac9f3c624dcf7eac62", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.get"}}]}

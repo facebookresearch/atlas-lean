@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/drain-run.md"}], "id": "af_3720da267a69baffecee7b76", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.Verifier.drain_run"}}]}

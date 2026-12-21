@@ -3,24 +3,22 @@
 A *forcing notion* (forcing poset) is a triple $(P, \le, 1_P)$ where $\le$ is a reflexive and
 transitive relation on $P$ (a preorder) and $1_P \in P$ is a largest element, $p \le 1_P$ for all
 $p \in P$. Elements of $P$ are *conditions*; $p$ is *stronger* than $q$ when $p \le q$, and
-conditions are *compatible* when they have a common extension, as for partial orders.
+conditions are *compatible* when they have a common extension, as for
+[partial orders](../proper-forcing-and-the-proper-forcing-axiom/is-compatible.md).
 
 - $D \subseteq P$ is *dense* in $P$ if for every $p \in P$ there is $q \in D$ with $q \le p$.
 - $G \subseteq P$ is a *filter* on $P$ if $1_P \in G$; $q \in G$ and $q \le p$ imply $p \in G$; and
   any two elements of $G$ have a common extension in $G$.
-- Let $M$ be a transitive set with $(P, \le, 1_P) \in M$. A filter $G$ on $P$ is *$M$-generic* if
-  $G \cap D \ne \emptyset$ for every $D \in M$ that is dense in $P$.
 
-Genericity refers only to the dense sets that are elements of $M$.
+The conditions may be presented by a separate preorder $A$ with greatest element $\top$ and a
+bijection $e : A \to P$. In this presentation $1_P = e(\top)$, the order on $P$ is
+$R = \{(e(a),e(b)) : a,b \in A,\ a \le b\}$, and the forcing triple is coded as $(P,(R,1_P))$
+using Kuratowski pairs. We identify a filter on $A$ with its image $G$ under $e$.
 
-## Depends on
-
-- [Compatible conditions](../proper-forcing-and-the-proper-forcing-axiom/is-compatible.md)
-- [Transitive set](../../axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/transitive-set.md)
-
-## Proof depends on
-
-None for the definition.
+For a set $M$, a filter $G$ on $P$ is *$M$-generic* if and only if $M$ is a
+[transitive set](../../axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/transitive-set.md),
+$(P,(R,1_P)) \in M$, and $G \cap D \ne \emptyset$ for every dense subset $D$ of $P$ that belongs
+to $M$.
 
 ## Sources
 

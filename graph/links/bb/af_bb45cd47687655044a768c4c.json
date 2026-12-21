@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/witt-structural-scalar-bindings/structural-scalars.md"}], "id": "af_bb45cd47687655044a768c4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.WittStructuralScalarBindings.ResidueScalarSource.structuralScalars"}}]}
