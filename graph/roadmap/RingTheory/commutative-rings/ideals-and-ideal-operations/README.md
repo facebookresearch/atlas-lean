@@ -13,6 +13,7 @@ Ideals and the ideals they generate, sums, products, intersections and colon ide
 - [Homomorphisms of monoids with zero preserve nilpotence](homomorphisms-of-monoids-with-zero-preserve-nilpotence.md)
 - [Prime ideals and radicals](prime-ideals-and-radicals/README.md)
 - [Products and powers of ideals](products-and-powers-of-ideals/README.md)
+- [A vanishing power of a sum of commuting elements](vanishing-power-of-a-sum-of-commuting-elements.md)
 - [Calculating colon ideals](colon-ideals-and-ideal-quotients/README.md)
 - [Ideal of a ring](ideal.md)
 - [Ideals, generation and lattice operations](ideals-generation-and-lattice-operations/README.md)
