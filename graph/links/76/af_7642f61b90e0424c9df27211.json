@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/ideal-airfoil-models/physical-velocity.md"}], "id": "af_7642f61b90e0424c9df27211", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.IdealAirfoilModels.JoukowskiBranch.physicalVelocity"}}]}

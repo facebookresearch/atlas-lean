@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/absence-absorbing.md"}], "id": "af_f88d3c227991f92450f46a25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LocalTreeSelectionHMM.AbsenceAbsorbing"}}]}

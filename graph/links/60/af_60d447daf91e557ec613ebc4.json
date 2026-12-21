@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/hermitian-objects-and-specified-adjoints/forget.md"}], "id": "af_60d447daf91e557ec613ebc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HermitianDuality.HermitianObject.forget"}}]}

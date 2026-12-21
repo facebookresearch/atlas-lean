@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-attractors-and-repetitiveness-measures/is-run-start.md"}], "id": "af_6ccb4dfd77db94617f3cf95b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.isRunStart"}}]}

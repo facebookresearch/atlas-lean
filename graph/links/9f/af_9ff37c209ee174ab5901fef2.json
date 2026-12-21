@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/single-peaked-functions/peak-eq-of-deriv-eq-zero.md"}], "id": "af_9ff37c209ee174ab5901fef2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.SinglePeaked.peak_eq_of_deriv_eq_zero"}}]}

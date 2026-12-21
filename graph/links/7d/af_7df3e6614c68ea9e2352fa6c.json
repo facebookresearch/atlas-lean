@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/prefix-glue/restrict-state.md"}], "id": "af_7df3e6614c68ea9e2352fa6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CoherentRetracts.PrefixSplitGlue.restrict_state"}}]}

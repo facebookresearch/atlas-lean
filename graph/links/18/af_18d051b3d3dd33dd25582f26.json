@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/affine-obstruction-complexes/dual-differential.md"}], "id": "af_18d051b3d3dd33dd25582f26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineObstructionComplexes.dualDifferential"}}]}

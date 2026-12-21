@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/decides-reaches-accepting-component.md"}], "id": "af_d90037cc57ed949e8548130f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTL.Fair.decidesReachesAcceptingComponent"}}]}

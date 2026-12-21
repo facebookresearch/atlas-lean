@@ -23,3 +23,7 @@ Smooth manifolds and smooth maps between them: immersions, submersions, transver
 - [Hairy ball theorem](hairy-ball-even-sphere-ambient.md)
 - [Index sum of a vector field pointing outward on a compact convex set](index-sum-of-outward-vector-field-on-convex-set.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
+- [Higher Chern–Weil forms and classes of connections and their vanishing for flat connections](harmonic-chern-weil-formulas/README.md)
+- [Comparisons of Chern–Weil, de Rham and rational singular classes on smooth manifolds](manifold-chern-comparisons/README.md)
+- [Rational Chern classes of smooth bundles through singular and de Rham cochains](manifold-rational-chern-models/README.md)
+- [The smooth Poincaré statement in dimension n](the-smooth-poincar-statement-in-dimension-n/README.md)

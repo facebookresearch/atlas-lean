@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/accessible-adjunction/restricted-yoneda.md"}], "id": "af_e31e621d5c80f193f57ae2f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.AccessibleAdjunction.restrictedYoneda"}}]}

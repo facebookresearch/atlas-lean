@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/one-eighteenth-lt-dist-product.md"}], "id": "af_bb2d06beb0878cc21bc2e657", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.one_eighteenth_lt_dist_product"}}]}

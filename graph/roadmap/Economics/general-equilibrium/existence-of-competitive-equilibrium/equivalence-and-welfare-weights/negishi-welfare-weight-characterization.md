@@ -30,7 +30,7 @@ Searching over welfare weights instead of prices gives an alternative route to t
 ## Proof depends on
 
 - [Walrasian equilibrium allocations are Pareto efficient](../../first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
-- [Slater's theorem, multiplier form](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/exists-multiplier-of-slater.md)
+- [Slater's theorem, multiplier form](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-multiplier-of-slater.md)
 - [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
 - [Kakutani fixed-point theorem](../../../../Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self.md)
 

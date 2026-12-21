@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/counting-solutions-of-congruences/count-int-mod-eq-card.md"}], "id": "af_83b4bfd31bed9e6f85af66cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.count_intModEq_card"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/lt-neg-one-div-of-deriv-le-neg-sq.md"}], "id": "af_a26834e2f8cca592743638de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.lt_neg_one_div_of_deriv_le_neg_sq"}}]}

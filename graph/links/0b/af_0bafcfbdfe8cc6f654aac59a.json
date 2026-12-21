@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/adiabatic-evolution/ground-projection.md"}], "id": "af_0bafcfbdfe8cc6f654aac59a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuantumAdiabaticEvolution.groundProjection"}}]}

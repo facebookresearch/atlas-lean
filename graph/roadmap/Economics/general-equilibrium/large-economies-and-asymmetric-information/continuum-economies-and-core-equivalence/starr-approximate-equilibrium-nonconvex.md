@@ -27,7 +27,7 @@ Non-convex preferences can destroy the existence of competitive equilibrium, but
 ## Proof depends on
 
 - [Shapley–Folkman lemma](../../../../Analysis/convex-analysis-and-variations/shapley-folkman-lemma.md)
-- [Carathéodory's convexity theorem](../../../../Analysis/convex-analysis-and-variations/caratheodory-convexity-theorem.md)
+- [Carathéodory's convexity theorem](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/caratheodory-convexity-theorem.md)
 
 ## Sources
 

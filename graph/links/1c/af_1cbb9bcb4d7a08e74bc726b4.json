@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/scan-order-eq-map-greedy-order.md"}], "id": "af_1cbb9bcb4d7a08e74bc726b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.scanOrder_eq_map_greedyOrder"}}]}

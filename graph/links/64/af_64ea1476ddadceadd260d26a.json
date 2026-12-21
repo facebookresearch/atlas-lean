@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/hutchinson-delayed-logistic-equation/abs-log-div-le.md"}], "id": "af_64ea1476ddadceadd260d26a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.DelayedLogistic.abs_log_div_le"}}]}

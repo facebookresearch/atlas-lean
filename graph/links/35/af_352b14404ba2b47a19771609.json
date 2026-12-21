@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/axioms-for-metric-wu-planes-and-origami-planes/is-fold-onto.md"}], "id": "af_352b14404ba2b47a19771609", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WuPlane.WuStructure.IsFoldOnto"}}]}

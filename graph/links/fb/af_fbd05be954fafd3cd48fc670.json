@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/of-fundamental-group.md"}], "id": "af_fbd05be954fafd3cd48fc670", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.ofFundamentalGroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-ho-closed-models/spectrum-ho-closed-source.md"}], "id": "af_e47907a0c5e17bcdbc65faf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumHoClosedModels.SpectrumHoClosedSource"}}]}

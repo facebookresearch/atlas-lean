@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/child-class-prob-nonneg.md"}], "id": "af_0523d3756f5b5c66b1e4207a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DriverAccumulationWrightFisher.childClassProb_nonneg"}}]}

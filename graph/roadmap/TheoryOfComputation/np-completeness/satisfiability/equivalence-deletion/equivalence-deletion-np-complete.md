@@ -16,7 +16,7 @@ The proof has two independent parts: [EQUIVALENCE DELETION belongs to NP](equiva
 - [EQUIVALENCE DELETION belongs to NP](equivalence-deletion-mem-np.md)
 - [SAT reduces to EQUIVALENCE DELETION](sat-dec-poly-many-one-red-equivalence-de.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

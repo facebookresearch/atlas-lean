@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/target-weight-is-submodular.md"}], "id": "af_d20fc9bfa79dccc00c10cdd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Genomics.TargetAssociatedKSet.targetWeight_isSubmodular"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/toeplitz-operators-on-the-fock-space/fock-measure.md"}], "id": "af_0ab6707b25cd2107f354cdbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BergerCoburnHeatFlowWanted.fockMeasure"}}]}

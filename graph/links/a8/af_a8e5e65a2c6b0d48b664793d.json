@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/enc-matrix-map-int-cast.md"}], "id": "af_a8e5e65a2c6b0d48b664793d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.encMatrix_map_intCast"}}]}

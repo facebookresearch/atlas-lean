@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/sync-reach-imp-async-reach.md"}], "id": "af_d0f74eef7ed92dad89d4ef29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.ParikhOmega.syncReach_imp_asyncReach"}}]}

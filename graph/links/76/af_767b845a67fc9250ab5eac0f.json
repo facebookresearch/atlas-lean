@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/one-le-lehmer-constant.md"}], "id": "af_767b845a67fc9250ab5eac0f", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LehmerConstant.one_le_lehmerConstant"}}]}

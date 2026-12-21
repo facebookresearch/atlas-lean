@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/parallel-weakly-bisimilar-congr.md"}], "id": "af_59dddfc97c318f98620bb3e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.parallel_weaklyBisimilar_congr"}}]}

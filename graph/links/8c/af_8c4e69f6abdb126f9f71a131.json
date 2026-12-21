@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/ibd-model-kinship.md"}], "id": "af_8c4e69f6abdb126f9f71a131", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Kinship.Pedigree.ibdModel_kinship"}}]}

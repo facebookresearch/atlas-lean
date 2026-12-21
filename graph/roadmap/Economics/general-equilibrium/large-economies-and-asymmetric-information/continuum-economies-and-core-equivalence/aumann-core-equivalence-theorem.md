@@ -38,4 +38,4 @@ In a market where every trader is negligible, the allocations that no coalition 
 
 ## Sources
 
-- Robert J. Aumann, "Markets with a Continuum of Traders", *Econometrica* 32(1/2):39–50, 1964, [doi:10.2307/1913732](https://doi.org/10.2307/1913732): the Theorem of Section 2 ("The core coincides with the set of equilibrium allocations"), under assumptions (2.1) (aggregate positivity), (2.2) (desirability), (2.3) (continuity) and (2.4) (measurability, part of the linked definition); Aumann assumes neither completeness nor transitivity of the preferences. Proof in Section 4.
+- Robert J. Aumann, *Markets with a Continuum of Traders*, *Econometrica* 32(1/2):39–50, 1964, [doi:10.2307/1913732](https://doi.org/10.2307/1913732): the Theorem of Section 2 (*The core coincides with the set of equilibrium allocations*), under assumptions (2.1) (aggregate positivity), (2.2) (desirability), (2.3) (continuity) and (2.4) (measurability, part of the linked definition); Aumann assumes neither completeness nor transitivity of the preferences. Proof in Section 4.

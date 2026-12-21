@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-degree-elevation/bernstein-coeff-elevate-zero.md"}], "id": "af_a2220742f2f51eab2d09fd2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.bernsteinCoeff_elevate_zero"}}]}

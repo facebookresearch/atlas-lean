@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-covariant-models/initial-vertex-prepend.md"}], "id": "af_5b382ed362c0a1a2df716d8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialCovariantModels.initialVertex_prepend"}}]}

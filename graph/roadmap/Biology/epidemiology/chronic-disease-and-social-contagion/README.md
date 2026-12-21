@@ -9,3 +9,4 @@ Models of non-communicable health states: multistate and lifetime risks of chron
 - [Evolution of sociality under coupled contagions](evolution-of-sociality-under-coupled-contagions/README.md)
 - [Opioid use disorder transmission models](opioid-use-disorder-transmission-models/README.md)
 - [Two-stage contagion models](two-stage-contagion-models/README.md)
+- [Signature-mixture disease hazard with Gaussian-process loadings](signature-mixture-disease-hazard-with-ga.md)

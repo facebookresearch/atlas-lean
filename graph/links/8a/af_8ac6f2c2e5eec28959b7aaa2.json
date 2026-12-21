@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/occupancy-prob-ne-zero.md"}], "id": "af_8ac6f2c2e5eec28959b7aaa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.IntermutationDistance.occupancyProb_ne_zero"}}]}

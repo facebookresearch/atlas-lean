@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting/is-split-of-d-eq-zero.md"}], "id": "af_72be980c7fb181f60c1c7613", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isSplit_of_d_eq_zero"}}]}

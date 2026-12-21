@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/janson-s-inequalities/random-subset-law-real-avoid-event.md"}], "id": "af_2742299e2cdd91293bae2556", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.RandomSubset.randomSubsetLaw_real_avoidEvent"}}]}

@@ -28,7 +28,7 @@ The bitwise convention is what allows sublinear running times. A circuit of size
 - [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 - [Oracle circuits and local circuit classes](../../hardness-magnification/oracle-circuits-and-local-circuit-classes.md)
 - [The class E](../../../complexity-classes/time-and-space-complexity-classes/e.md)
-- [Deterministic space classes on multi-tape machines](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/dspace.md)
+- [Deterministic space classes on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dspace.md)
 - [The class coNP](../../../complexity-classes/the-classes-p-np-and-conp/co-np.md)
 
 ## Proof depends on

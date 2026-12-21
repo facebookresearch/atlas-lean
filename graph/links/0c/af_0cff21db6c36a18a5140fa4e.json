@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/empty.md"}], "id": "af_0cff21db6c36a18a5140fa4e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.empty"}}]}

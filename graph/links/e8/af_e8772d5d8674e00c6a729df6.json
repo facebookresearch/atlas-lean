@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/character-one-point/character-with-zero-embedding-is-embeddi.md"}], "id": "af_e8772d5d8674e00c6a729df6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.characterWithZeroEmbedding_isEmbedding"}}]}

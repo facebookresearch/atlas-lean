@@ -18,7 +18,7 @@ so it is nearly $0$ when $\xi \ll \theta$ and $\ell$ is large.
 
 ## Proof depends on
 
-- [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
+- [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
 - [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 
 ## Expansion

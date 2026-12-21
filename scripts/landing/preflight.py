@@ -43,7 +43,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
    each of its change requests blocks until it is dismissed.
 3. Required checks: every check that main's rules require passed on the head, in its latest run that is this
    pull request's (see Provenance), reported by the app the rules name. A skipped or neutral run passes, as GitHub
-   counts them: CI skips four of them on pull requests, and the merge group runs every required check and decides.
+   counts them: CI skips three of them on pull requests, and the merge group runs every required check and decides.
    A failed, timed-out, cancelled, stale or missing one does not. A commit status of the check's name must not fail
    or be pending either; as it names no app, it passes, or stands in for a missing run, only for a check whose rule
    names none. Advisory checks are never waited for; a failed one is a warning.
@@ -174,7 +174,7 @@ REPO = "facebookresearch/atlas-lean"
 API = "https://api.github.com"
 PIN_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
 # The conclusions with which a required check's run passes, as GitHub counts them: a skipped run passes too (CI skips
-# four of the required checks on pull requests and runs them in merge groups, docs/infra/github-ci.md), and so does a
+# three of the required checks on pull requests and runs them in merge groups, docs/infra/github-ci.md), and so does a
 # neutral one.
 PASSED = ("success", "neutral", "skipped")
 ACTIONS_APP_ID = 15368  # GitHub Actions
@@ -245,28 +245,29 @@ MAX_BLOBS_BYTES = 512 << 20
 # The libraries that CI's declaration-collision check imports together (scripts/checks/list_v2_modules.sh).
 # Test modules are built one by one, so two of them may declare the same name.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
-LEAN_PATHSPEC = tuple(f":(glob){library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
+# Their sources are under library/ (lakefile.toml's srcDir).
+LEAN_PATHSPEC = tuple(f":(glob)library/{library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
 ZERO_OID = "0" * 40
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 # Modules that about 1,900 other modules import: a change to one's interface rebuilds them in every
 # merge group behind it (measured 23 November 2026).
 HUB_MODULES = (
-    "MathlibExt/Computability/Complexity.lean",
-    "MathlibExt/Computability/BinaryNatEncoding.lean",
-    "CSLibExt/Computability/CookLevin.lean",
-    "CSLibExt/Computability/Complexity/Defs.lean",
-    "CSLibExt/Logics/Propositional/CNF/Basic.lean",
+    "library/MathlibExt/Computability/Complexity.lean",
+    "library/MathlibExt/Computability/BinaryNatEncoding.lean",
+    "library/CSLibExt/Computability/CookLevin.lean",
+    "library/CSLibExt/Computability/Complexity/Defs.lean",
+    "library/CSLibExt/Logics/Propositional/CNF/Basic.lean",
 )
 # Path prefixes of modules that take five minutes or more to build on a CI runner, or that ci.yml
 # builds one at a time for memory ("Build memory-heavy modules one at a time").
 HEAVY_MODULES = (
-    "MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
-    "MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
-    "MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
-    "MathlibExtTest/Combinatorics/TensorNetwork/Grid",
-    "MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
-    "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
-    "MathlibExt/NumberTheory/Digits/HappySixMin",
+    "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
+    "library/MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
+    "library/tests/MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
+    "library/tests/MathlibExtTest/Combinatorics/TensorNetwork/Grid",
+    "library/MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
+    "library/PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
+    "library/MathlibExt/NumberTheory/Digits/HappySixMin",
 )
 
 
@@ -921,12 +922,16 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
     return jobs, unreadable
 
 
-DATA = ("scripts/taxonomy.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
-        "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE")
+DATA = ("graph/taxonomy.json", "graph/taxonomy/**/*.json", "graph/references/*.bib", "scripts/mathgraph-map.jsonl",
+        "scripts/card-moves.jsonl", "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl",
+        "graph/links/*/af_*.json", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
-taxonomy, the mathgraph map, the card-move ledger and its fragments, the wiki's
-links (in blueprint/ or, since the move, graph/), and the attribution notice and licence. Proofs and graph changes
-edit them, and main changes
+taxonomy (its core and a file a placement), the bibliography (a file an entry), the mathgraph map, the card-move
+ledger and its fragments, the wiki's links (in blueprint/ before the move, then a file a row in graph/links/), and the
+attribution notice and licence. Below graph/links/, graph/taxonomy/ and graph/references/, a file is data only in the
+exact shape of its entity's file (DATA_SHAPES). The combined files the graph data cutover retired
+(graph/links/*.jsonl, scripts/taxonomy.json) are listed no more, so that a pull request that brings one back counts
+as code and fails closed. Proofs and graph changes edit them, and main changes
 some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules
 outside scripts/ are content too (see is_data).
@@ -941,11 +946,23 @@ every pull request's CI runs (repository integrity runs scripts/check.sh, and wi
 fails if any string in the JSON listed here names a tracked file that is not data."""
 
 
+# The graph's data files, one an entity, each named by what it holds (scripts/graph/fragments.py, whose names a test
+# holds these to): a row's in the folder of its article id's first two hexadecimal digits, a placement's by its module,
+# a path of Lean identifiers, and a bibliography entry's by its citation key. Below these folders nothing else is data:
+# another file there, a Markdown or a Lean file among them, counts as code and fails closed.
+DATA_SHAPES = {"graph/links/": re.compile(r"graph/links/([0-9a-f]{2})/af_\1[0-9a-f]{22}\.json"),
+               "graph/taxonomy/": re.compile(r"graph/taxonomy/[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)+\.json"),
+               "graph/references/": re.compile(r"graph/references/[A-Za-z][A-Za-z0-9_-]*\.bib")}
+
+
 def is_data(path: str) -> bool:
-    """Whether `path` is content that the checks check: see DATA. Nothing in autoform/, AutoformBot's engine, is: its
-    prompts, templates, reference docs and Lean probes are code."""
+    """Whether `path` is content that the checks check: see DATA, and DATA_SHAPES for the graph's data files. Nothing
+    in autoform/, AutoformBot's engine, is: its prompts, templates, reference docs and Lean probes are code."""
     if path.startswith("autoform/"):
         return False
+    for folder, shape in DATA_SHAPES.items():
+        if path.startswith(folder):
+            return shape.fullmatch(path) is not None
     if path.endswith(".lean"):
         return not path.startswith(("scripts/", ".github/"))  # a module CI builds, not a checker
     return path.endswith(".md") or any(_layout(path.split("/"), entry.split("/")) for entry in DATA)
@@ -2818,7 +2835,8 @@ def placed_declarations(changes: list[tuple[str, str, str]], texts: dict[str, st
 
 
 def is_library_lean(path: str) -> bool:
-    return path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES
+    parts = path.split("/")
+    return path.endswith(".lean") and parts[:1] == ["library"] and len(parts) > 2 and parts[1] in LIBRARIES
 
 
 def head_changes(git: Git, main: str, heads: list[str], lean: bool = True) -> dict[str, list[tuple[str, str, str]]]:
@@ -3087,7 +3105,8 @@ def main_names(git: Git, main: str, since: str) -> tuple[dict[str, list[tuple[st
     when a file cannot be read, or when a library path is a symbolic link or a submodule, whose declarations the
     index would miss: the duplicate check then fails, closed."""
     files = {}
-    for record in git.out("ls-tree", "-r", "-z", main, "--", *LIBRARIES).split("\0"):
+    roots = [f"library/{library}" for library in LIBRARIES]
+    for record in git.out("ls-tree", "-r", "-z", main, "--", *roots).split("\0"):
         meta, _, path = record.partition("\t")
         if not path:
             continue
@@ -3682,7 +3701,8 @@ def merges_to_read(simulation: dict, main: str) -> list[dict]:
 MERGE_LAPSE = dt.timedelta(hours=24)  # a merge task holds its areas this long after it was opened, at most
 MERGE_SEARCH = 100  # the merge tasks one author's search lists, on one page: more saturates it, which fails closed
 CLOSURES_QUERY = """query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) {
-  pullRequest(number: $number) { timelineItems(itemTypes: [CLOSED_EVENT, REOPENED_EVENT]) { totalCount } } } }"""
+  pullRequest(number: $number) { timelineItems(first: 1, itemTypes: [CLOSED_EVENT, REOPENED_EVENT]) {
+    nodes { __typename } pageInfo { hasNextPage } } } } }"""
 SEARCHABLE_LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
 
 
@@ -3746,15 +3766,22 @@ def merge_task(gh: GitHub, task: int, main: str, now: dt.datetime, owners: set[s
                 "branch": branch, "areas": merge_areas.task_areas(branch, entries) or []}
 
     def reopened(number: int) -> bool:
-        """Whether it was ever closed, as its timeline counts closings and reopenings; read only for a pull request
+        """Whether it was ever closed, from its filtered closing and reopening events; read only for a pull request
         that could hold an area, and failing closed."""
         owner, name = gh.repo.split("/")
-        pull = (graphql_data(gh.graphql(CLOSURES_QUERY, {"owner": owner, "name": name, "number": number}),
-                             f"#{number}'s timeline").get("repository") or {}).get("pullRequest") or {}
-        count = (pull.get("timelineItems") or {}).get("totalCount")
-        if type(count) is not int:
+        repository = graphql_data(gh.graphql(CLOSURES_QUERY, {"owner": owner, "name": name, "number": number}),
+                                  f"#{number}'s timeline").get("repository")
+        pull = repository.get("pullRequest") if isinstance(repository, dict) else None
+        items = pull.get("timelineItems") if isinstance(pull, dict) else None
+        nodes = items.get("nodes") if isinstance(items, dict) else None
+        page = items.get("pageInfo") if isinstance(items, dict) else None
+        # GitHub's totalCount can include events outside itemTypes, so inspect the filtered nodes instead.
+        if not isinstance(nodes, list) or len(nodes) > 1 or not isinstance(page, dict) \
+                or type(page.get("hasNextPage")) is not bool \
+                or any(not isinstance(node, dict) or node.get("__typename") not in ("ClosedEvent", "ReopenedEvent")
+                       for node in nodes) or (not nodes and page["hasNextPage"]):
             raise Failure(f"#{number}'s timeline cannot tell whether it was ever closed")
-        return count > 0
+        return bool(nodes)
 
     writers: dict[str, bool] = {}
 

@@ -17,8 +17,8 @@ The quotient is evaluated only at nonzero frequency.
 ## Proof depends on
 
 - [Fourier transforms under an invertible linear change of variables](../fourier-transform/fourier-transform-of-dilations/fourier-transforms-under-an-invertible-linear-change.md): for an orthogonal $Q$, $|\det Q|=1$ and $(Q^{-1})^*=Q$. Since $u\circ Q=u$, the transform at $Q\xi$ equals that at $\xi$. The constant relating the two forward normalizations multiplies both sides. Choose $Q\xi=(0,0,k)$.
-- [Change of variables to spherical coordinates](../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md): in this frame $\xi\cdot x=kr\cos\varphi$ and the volume factor is $r^2\sin\varphi$. The weighted hypothesis makes the absolute integral in these coordinates finite.
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): absolute integrability permits integrating first in the two angles. The azimuth contributes $2\pi$.
+- [Change of variables to spherical coordinates](../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md): in this frame $\xi\cdot x=kr\cos\varphi$ and the volume factor is $r^2\sin\varphi$. The weighted hypothesis makes the absolute integral in these coordinates finite.
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): absolute integrability permits integrating first in the two angles. The azimuth contributes $2\pi$.
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for $kr>0$, an antiderivative of $e^{-ikr\cos\varphi}\sin\varphi$ is $e^{-ikr\cos\varphi}/(ikr)$. Evaluating at $\pi$ and $0$ gives $2\sin(kr)/(kr)$.
 
 ## Sources

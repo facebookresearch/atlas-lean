@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md"}], "id": "af_f54ab50a150a7fa88c24e02d", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PicardIterationWanted.picard_iterates_converge"}}]}

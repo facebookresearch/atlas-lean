@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/successor-of-sorted-list-eq-some-iff.md"}], "id": "af_a5c56e3bcee6b211b0d651a0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.successor_ofSortedList_eq_some_iff"}}]}

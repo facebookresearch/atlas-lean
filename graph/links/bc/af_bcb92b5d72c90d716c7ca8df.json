@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/whole-arrow-retyping/reflect-retyped-heq.md"}], "id": "af_bcb92b5d72c90d716c7ca8df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.reflect_retyped_heq"}}]}

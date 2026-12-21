@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/johnson-s-algorithm/johnson-time-of-success.md"}], "id": "af_96433bc33d8d80d26088259f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Johnson.johnson_time_of_success"}}]}

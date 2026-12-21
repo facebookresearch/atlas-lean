@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/equiv-list.md"}], "id": "af_142c17c7b666ed5b5f887bc1", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.equivList"}}]}

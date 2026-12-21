@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/is-poly-time-out.md"}], "id": "af_d183d23e050e7b257e1f1380", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.TokThen.isPolyTime_out"}}]}
