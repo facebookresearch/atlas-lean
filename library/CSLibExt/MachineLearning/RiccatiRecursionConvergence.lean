@@ -464,12 +464,12 @@ theorem eq_lyapunov_of_fixed (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosS
 
 omit [Fintype ι] [DecidableEq ι] in
 -- Real and imaginary parts of a real matrix applied to a complex vector.
-private theorem re_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+theorem re_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
     ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).re = (X *ᵥ fun j => (v j).re) i := by
   simp [Matrix.mulVec, dotProduct, Complex.re_sum]
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
     ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).im = (X *ᵥ fun j => (v j).im) i := by
   simp [Matrix.mulVec, dotProduct, Complex.im_sum]
 
