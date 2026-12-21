@@ -17,22 +17,40 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace GrossDyadicCrossed
 open Matrix
+/-- The index type `Fin 4`, for the four entries of an integral endomorphism of a rank-two
+lattice and for the four generators in `crossed`. -/
 public abbrev I := Fin 4
+/-- Integer vectors with four coordinates, indexed by `I`. -/
 public abbrev V := I → ℤ
+/-- Coordinates $(x,y)$ of the element $x+y\omega$ of an order $\mathbb Z[\omega]$. -/
 public abbrev Pair := ℤ × ℤ
+/-- The trace $T$ of $w$ in the three cases $k=0,1,2$: $1$, $0$ and $1$. -/
 public def traceT : Fin 3 → ℤ := ![1,0,1]
+/-- The norm $N$ of $w$ in the three cases $k=0,1,2$: $-1$, $1$ and $0$. -/
 public def normN : Fin 3 → ℤ := ![-1,1,0]
+/-- The trace $u=2^eT$ of $\omega=2^ew$. -/
 public def u (k : Fin 3) (e : Fin 13) := (2:ℤ) ^ e.val * traceT k
+/-- The norm $v=4^eN$ of $\omega=2^ew$. -/
 public def v (k : Fin 3) (e : Fin 13) := (4:ℤ) ^ e.val * normN k
+/-- Multiplication in $\mathbb Z[\omega]$ with $\omega^2=t\omega-n$, in the coordinates of
+`Pair`. -/
 public def times (t n : ℤ) (x y : Pair) : Pair :=
   (x.1*y.1-n*x.2*y.2,x.1*y.2+x.2*y.1+t*x.2*y.2)
+/-- Conjugation $x+y\omega\mapsto x+y(t-\omega)$, in the coordinates of `Pair`. -/
 public def conj (t : ℤ) (x : Pair) : Pair := (x.1 + t * x.2, -x.2)
+/-- The four generators $1$, $\omega$, $\tau$ and $\omega\tau$ of $O+O\tau$, where $\tau$ is
+conjugation and $\omega$ acts by multiplication, applied to `w`. -/
 public def crossed (t n : ℤ) (i : I) (w : Pair) : Pair :=
   (![w,times t n (0,1) w,conj t w,times t n (0,1) (conj t w)]:I → Pair) i
+/-- The four integer entries of a map on `Pair`, read off from the images of $1$ and
+$\omega$: the first coordinates of $f(1)$ and $f(\omega)$, then their second coordinates. -/
 public def entries (f : Pair
     → Pair) : V := ![(f (1, 0)).1, (f (0, 1)).1, (f (1, 0)).2, (f (0, 1)).2]
+/-- The $4\times4$ integer matrix whose $j$-th column holds the entries of the $j$-th
+generator of $O+O\tau$, for $O=\mathbb Z[2^ew]$ in case $k$. -/
 public def A (k : Fin 3) (e : Fin 13) : Matrix I I ℤ := fun i j => entries (crossed (u k e)
     (v k e) j) i
+/-- The four natural numbers $1,1,g,|u^2-4v|/g$, where $g=\gcd(2,u)$. -/
 public def factors (k : Fin 3) (e : Fin 13) : I
     → ℕ := let t:=u k e; let n:=v k e; let g:=Int.gcd 2 t
   ![1,1,g,(t^2-4*n).natAbs/g]
@@ -96,6 +114,7 @@ private def same (a b : Matrix I I ℤ) := (List.finRange 4).all fun i =>
 private lemma meq {a b : Matrix I I ℤ} (h : same a b = true) : a = b := by
   ext i j; simp only [same,List.all_eq_true,decide_eq_true_eq] at h
   exact h i (List.mem_finRange _) j (List.mem_finRange _)
+/-- The diagonal matrix with the entries of `factors k e`. -/
 public def diag (k : Fin 3) (e : Fin 13) : Matrix I I ℤ := diagonal fun j => (factors k e j:ℤ)
 private lemma eqs (k : Fin 3) (e : Fin 13) :
     leftC k e*leftInv k e=1 ∧ leftInv k e*leftC k e=1 ∧ rightC k e*rightInv k e=1 ∧
@@ -106,6 +125,8 @@ private lemma eqs (k : Fin 3) (e : Fin 13) :
   · exact (by decide +kernel : ∀ k e,same (rightC k e*rightInv k e) (1)=true) k e
   · exact (by decide +kernel : ∀ k e,same (rightInv k e*rightC k e) (1)=true) k e
   · exact (by decide +kernel : ∀ k e,same (leftC k e*A k e*rightC k e) (diag k e)=true) k e
+/-- The map from integer vectors to the product of the cyclic groups of orders `factors k e`:
+apply `leftC k e` and reduce each coordinate modulo its factor. -/
 public def classOf (k : Fin 3) (e : Fin 13) (x : V) (i : I) : ZMod (factors k e i) :=
   (((leftC k e).mulVec x i:ℤ):ZMod (factors k e i))
 private lemma quotient (k : Fin 3) (e : Fin 13) : Function.Surjective (classOf k e) ∧
