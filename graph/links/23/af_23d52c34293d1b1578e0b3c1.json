@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choices-and-stability-in-contract-markets/reject-h.md"}], "id": "af_23d52c34293d1b1578e0b3c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.rejectH"}}]}

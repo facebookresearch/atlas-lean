@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits-for-matrix-multiplication/square-matrix-multiplication-circuit-exp-2.md"}], "id": "af_06e982c2ede001782d7dbc3a", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.squareMatrixMultiplicationCircuitExponent_def"}}]}

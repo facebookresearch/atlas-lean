@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/emptiness-of-realtime-alternating-automata/to-int.md"}], "id": "af_3262664efe8edaa83c626390", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RealtimeA1CAWanted.CounterIncr.toInt"}}]}

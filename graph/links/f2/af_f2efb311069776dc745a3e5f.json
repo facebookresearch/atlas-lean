@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/pisano-periods/sum-fib-mod-prime-eq-and-not-dvd.md"}], "id": "af_f2efb311069776dc745a3e5f", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Recurrences.FibonacciSumDivisibilityWanted.sum_fib_mod_prime_eq_and_not_dvd"}}]}

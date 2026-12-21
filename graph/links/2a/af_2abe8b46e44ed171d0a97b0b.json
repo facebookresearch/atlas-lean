@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/eigenvalues-skat-o-nonneg.md"}], "id": "af_2abe8b46e44ed171d0a97b0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.BurdenSKATO.eigenvalues_skatO_nonneg"}}]}

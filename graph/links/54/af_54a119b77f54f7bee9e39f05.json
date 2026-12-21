@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/many-one-reducible-univ-is-regular.md"}], "id": "af_54a119b77f54f7bee9e39f05", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.manyOneReducible_univ_isRegular"}}]}

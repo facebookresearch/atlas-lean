@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-covering-graphs-and-path-lifting/cover-paths-projection-map-path.md"}], "id": "af_646f2ffdb4a20f86c8f52446", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.coverPathsProjection_mapPath"}}]}

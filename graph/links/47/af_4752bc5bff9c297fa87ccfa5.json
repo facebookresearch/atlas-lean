@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/pow-eq-self-of-mod-eq.md"}], "id": "af_4752bc5bff9c297fa87ccfa5", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.pow_eq_self_of_modEq"}}]}

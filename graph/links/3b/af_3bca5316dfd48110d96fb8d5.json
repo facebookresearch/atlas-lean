@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/airy-equation-and-kato-smoothing/exists-pos-const-integral-norm-deriv-air.md"}], "id": "af_3bca5316dfd48110d96fb8d5", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AiryKatoSmoothingIdentityWanted.exists_pos_const_integral_norm_deriv_airySolution_sq_eq"}}]}

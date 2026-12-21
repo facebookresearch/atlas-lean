@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/products-of-factorials-and-binomial-coefficients/factorial-error.md"}], "id": "af_3ec3f8f8d6001271b35333aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LogFactorialExpansion.factorialError"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/metric-simplices/tetrahedra-and-simplices/orthocentric-tetrahedra.md"}], "id": "af_aeda223f8b076cd5faa36d19", "object": [{"location": {"declaration": "MathlibExt.Geometry.Euclidean.isOrthocentricTetrahedron_iff_two_pairs"}}]}

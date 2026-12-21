@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/difference-equations-in-sequences/map-x-eq-smul.md"}], "id": "af_5aef4c8c61816837813b686b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MPolynomial.map_X_eq_smul"}}]}

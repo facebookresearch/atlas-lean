@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/stirling-bell-eulerian/eulerian-numbers/eulerian-polynomial-coefficients/descent-binomial-polynomial-coeff-zero.md"}], "id": "af_be0b4bd71941da2496161fad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentBinomialPolynomial_coeff_zero"}}]}

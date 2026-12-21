@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/zeros-of-random-sign-polynomials/conjecture-holds.md"}], "id": "af_b7148fd477a959159b62aa1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.AMR22Problem4015Wanted.conjecture_holds"}}]}

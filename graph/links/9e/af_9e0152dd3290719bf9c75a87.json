@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/eq-of-not-lt-of-not-lt.md"}], "id": "af_9e0152dd3290719bf9c75a87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingDistribLattice.eq_of_not_lt_of_not_lt"}}]}

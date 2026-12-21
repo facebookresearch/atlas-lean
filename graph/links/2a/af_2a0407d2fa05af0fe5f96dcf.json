@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/exists-ternary-eq-zero-iff.md"}], "id": "af_2a0407d2fa05af0fe5f96dcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.exists_ternary_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functor/map-homology-functor-iso.md"}], "id": "af_2adfc29bd4745c6b6c3f3ff2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.mapHomologyFunctorIso"}}]}

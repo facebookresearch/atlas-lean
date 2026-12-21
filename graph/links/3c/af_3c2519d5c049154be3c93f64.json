@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/arrows-squares-and-graded-objects/pushforward-of-graded-objects-along-finite-fiber/fiber-inclusion.md"}], "id": "af_3c2519d5c049154be3c93f64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GradedObject.fiberInclusion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/rational-certificates-for-explicit-euler-cooling/admissible.md"}], "id": "af_8cd8874c4122b7f4429b561e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalTraceCertificate.TraceToken.Admissible"}}]}

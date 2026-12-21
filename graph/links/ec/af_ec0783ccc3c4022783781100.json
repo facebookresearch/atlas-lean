@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/regular-signed-measure-subspace-and-continuous-i/total-variation-regular.md"}], "id": "af_ec0783ccc3c4022783781100", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.RegularSignedMeasure.totalVariation_regular"}}]}

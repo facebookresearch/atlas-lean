@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/decidability-of-presburger-arithmetic/code-formula.md"}], "id": "af_eba17f51adc24363b15d818b", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.Logic.PresburgerWanted.codeSentence"]}}, "object": [{"location": {"declaration": "Cslib.Logic.PresburgerWanted.codeFormula"}}]}

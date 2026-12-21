@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/tseitin-step.md"}], "id": "af_549ed51f275039e6ab9ca92c", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.tseitinStep"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/bit-sym.md"}], "id": "af_890edded90dd9173c01d4470", "object": [{"location": {"declaration": "Cslib.Turing.Universal.bitSym"}}]}

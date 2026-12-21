@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/contraction-principle/set-of-pushforward-rate-le.md"}], "id": "af_1ef5af95dabfbd711f92a7ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContractionPrinciple.setOf_pushforwardRate_le"}}]}

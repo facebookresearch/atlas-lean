@@ -10,14 +10,14 @@ Moreover, when $\mathcal{X}$ is a semistable model of $(X, D)$, the tropicalizat
 
 ## Depends on
 
-- [Berkovich skeleton and strong deformation retraction for semistable curves](../skeletons-and-semistable-models/berkovich-skeleton-and-retraction-for-curves.md)
+- [Berkovich skeleton and strong deformation retraction for semistable curves](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/berkovich-skeleton-and-retraction-for-curves.md)
 - [Tropicalization map from Berkovich analytification](tropicalization-map-from-berkovich-analytification.md)
 - [Payne's inverse limit theorem for Berkovich analytifications](payne-inverse-limit-theorem.md)
 
 ## Proof depends on
 
-- [Berkovich skeleton and strong deformation retraction for semistable curves](../skeletons-and-semistable-models/berkovich-skeleton-and-retraction-for-curves.md)
-- [Non-Archimedean Poincaré–Lelong slope formula on curve skeletons](../skeletons-and-semistable-models/baker-payne-rabinoff-slope-formula.md)
+- [Berkovich skeleton and strong deformation retraction for semistable curves](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/berkovich-skeleton-and-retraction-for-curves.md)
+- [Non-Archimedean Poincaré–Lelong slope formula on curve skeletons](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/baker-payne-rabinoff-slope-formula.md)
 - [Structure theorem and balancing condition for tropical varieties](structure-theorem-and-balancing-for-tropical-varieties.md)
 
 ## Sources

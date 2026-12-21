@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-preserving-perm-of-smul-eq.md"}], "id": "af_2eac307abe6bd55d04983d56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.DistinctTuples.exists_preserving_perm_of_smul_eq"}}]}

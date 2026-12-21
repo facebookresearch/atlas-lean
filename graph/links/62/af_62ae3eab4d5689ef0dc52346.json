@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-locality/ihom-eval-smul-right.md"}], "id": "af_62ae3eab4d5689ef0dc52346", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.ihomEval_smul_right"}}]}

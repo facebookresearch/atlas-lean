@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/secretary-problem/card-threshold-rule-wins-div-factorial.md"}], "id": "af_a6ae8ce38590846c59b066ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.card_thresholdRule_wins_div_factorial"}}]}

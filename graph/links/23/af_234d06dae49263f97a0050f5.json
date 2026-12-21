@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-cofree-matching-lifting/cofree.md"}], "id": "af_234d06dae49263f97a0050f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.CofreeMatching.cofree"}}]}
