@@ -92,8 +92,9 @@ lemma map_z_homologyProjection (i : ι) :
     change (Z.sc i).homologyπ ≫ hdata.homologyIso.hom = (Z.sc i).iCycles
     rw [ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom]
     exact hdata.cyclesIso_hom_comp_i
-  change ((R.mappedCycleLift F i ≫ M.homologyπ i) ≫ homologyMap P i) ≫ E.hom =
+  change (R.mappedCycleLift F i ≫ M.homologyπ i) ≫ (homologyMap P i ≫ E.hom) =
     F.map (R.p i)
+  rw [← Category.assoc]
   calc
     ((R.mappedCycleLift F i ≫ M.homologyπ i) ≫ homologyMap P i) ≫ E.hom =
         (R.mappedCycleLift F i ≫ (cyclesMap P i ≫ Z.homologyπ i)) ≫ E.hom := by
