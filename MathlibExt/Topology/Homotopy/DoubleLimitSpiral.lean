@@ -106,6 +106,8 @@ private lemma nonzero (z : locus) : z.val ∈ ({0}ᶜ : Set ℂ) := by
 private def away : C(locus, ({0}ᶜ : Set ℂ)) :=
   ⟨fun z ↦ ⟨z.val, nonzero z⟩, continuous_subtype_val.subtype_mk nonzero⟩
 
+/-- The unit direction $z/\lVert z\rVert$ of a point $z$ of the spiral space, as a point of the
+circle. -/
 public def direction (z : locus) : Circle := (homeomorphUnitSphereProd ℂ (away z)).1
 
 private lemma dir_val (z : locus) : (direction z : ℂ) = ‖z.val‖⁻¹ • z.val := by
@@ -117,6 +119,7 @@ public theorem continuous_direction : Continuous direction :=
 private lemma recover (z : locus) : ‖z.val‖ • (direction z : ℂ) = z.val := by
   rw [dir_val]; rw [smul_smul, mul_inv_cancel₀ (by linarith [(bounds z).1]), one_smul]
 
+/-- The spiral as a map from $\mathbb R$ into the spiral space. -/
 public def thread (u : ℝ) : locus := ⟨spiral u, Or.inr (Or.inl ⟨u, rfl⟩)⟩
 
 public theorem thread_val (u : ℝ) : (thread u).val = spiral u := by rfl
