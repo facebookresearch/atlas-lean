@@ -26,6 +26,9 @@ local notation "Param" k:arg => StdSimplex ℝ (Ax k)
 local notation "Ambient" n:arg => EuclideanSpace ℝ (Ax n)
 local notation "Round" n:arg => Metric.sphere (0 : Ambient n) 1
 
+/-- A signed face of dimension $k$ on the sphere in $\mathbb R^{n+1}$: an increasing choice of
+$k+1$ coordinate axes (`axes`) and, for each chosen axis, whether its sign is negative
+(`negative`). -/
 structure Face (n k : ℕ) where
   axes : Ax k ↪o Ax n
   negative : Ax k → Bool
@@ -33,10 +36,12 @@ structure Face (n k : ℕ) where
 namespace Face
 variable {n k l : ℕ}
 
+/-- The face with the same axes and every sign reversed. -/
 @[expose]
 def opposite (F : Face n k) : Face n k :=
   ⟨F.axes, fun i ↦ !(F.negative i)⟩
 
+/-- The face of `F` selected by an order embedding `e`: the axes `F.axes (e i)` with their signs. -/
 @[expose]
 def restrict (F : Face n k) (e : Ax l ↪o Ax k) : Face n l :=
   ⟨e.trans F.axes, fun i ↦ F.negative (e i)⟩
@@ -70,6 +75,8 @@ private lemma map_else (e : Ax k ↪o Ax n) (w : Param k) (j : Ax n) (h : j ∉ 
     (w.map e).weights j = 0 :=
   Finsupp.mapDomain_of_notMem_range w.weights j h
 
+/-- The signed vector of barycentric weights `w`: the weight of the $i$th chosen axis, with the sign
+of that axis, in the coordinate `F.axes i`, and zero in the other coordinates. -/
 def vector (F : Face n k) (w : Param k) : Ambient n :=
   WithLp.toLp 2 (fun j ↦ twist (chooseSign F j) ((w.map F.axes).weights j))
 
@@ -125,6 +132,8 @@ private lemma unit_mass (x : Round n) : mass (unscale x) = 1 := by
   have pos := mass_pos (ne_zero_of_mem_unit_sphere x)
   rw [unscale, mass_smul, abs_of_pos (inv_pos.mpr pos), inv_mul_cancel₀ pos.ne']
 
+/-- The characteristic map of `F`: the radial normalization of `F.vector w`, a point of the unit
+sphere. -/
 def chart (F : Face n k) : C(Param k, Round n) :=
   ⟨fun w ↦
     ⟨NormedSpace.normalize (F.vector w),
@@ -208,10 +217,13 @@ lemma chart_embedding (F : Face n k) : IsEmbedding F.chart := by
   intro x y h; exact StdSimplex.map_injective F.axes.injective (chart_weights h)
 
 end Face
+/-- Open-cell data on the sphere: a dimension $k$, a face of dimension $k$, and barycentric weights
+that are all positive. -/
 @[expose]
 def OpenPoint (n : ℕ) :=
   Σ k, Σ _ : Face n k, { w : Param k // ∀ i, 0 < w.weights i }
 
+/-- The point of the sphere given by open-cell data: the chart of its face at its weights. -/
 @[expose]
 def openPoint {n : ℕ} (a : OpenPoint n) : Round n :=
   a.2.1.chart a.2.2.val

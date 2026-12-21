@@ -25,6 +25,7 @@ local notation "Ambient" n:arg => EuclideanSpace ℝ (Ax n)
 local notation "Round" n:arg => Metric.sphere (0 : Ambient n) 1
 local notation "Lines" n:arg => Projectivization ℝ (Ambient n)
 
+/-- Projective faces: the signed faces whose first chosen axis has positive sign. -/
 abbrev PFace (n k : ℕ) :=
   { F : Face n k // F.negative 0 = false }
 
@@ -52,6 +53,8 @@ private lemma proj_eq (x y : Round n) :
     · exact ⟨1, one_smul ..⟩
     · exact ⟨-1, by simpa using e.symm⟩
 
+/-- The projective face of a signed face: `F` itself if its first sign is positive, and the opposite
+face otherwise. -/
 def representative (F : Face n k) : PFace n k :=
   if e : F.negative 0 = true then ⟨F.opposite, by simp [Face.opposite, e]⟩
   else ⟨F, by simpa using e⟩
@@ -86,6 +89,8 @@ lemma representative_eq (F G : Face n k) :
     · rfl
     · exact representative_opposite _
 
+/-- The characteristic map of a projective face: its spherical chart followed by the map sending a
+unit vector to its line. -/
 def chart (F : PFace n k) : C(Param k, Lines n) :=
   (project n).comp F.val.chart
 
@@ -118,6 +123,8 @@ lemma chart_embedding (F : PFace n k) : IsEmbedding F.chart := by
       StdSimplex.map_injective F.val.axes.injective
         (Face.chart_weights (G := F.val.opposite) h)
 
+/-- The face of a projective face selected by `e`: the restricted signed face, with all its signs
+reversed when its new first sign is negative. -/
 def restrict (F : PFace n k) (e : Ax l ↪o Ax k) : PFace n l :=
   representative (F.val.restrict e)
 
@@ -179,10 +186,13 @@ lemma cell_count (n k : ℕ) : Nat.card (PFace n k) = 2 ^ k * (n + 1).choose (k 
   simp [Nat.mul_comm]
 
 end PFace
+/-- Open-cell data on projective space: a dimension $k$, a projective face of dimension $k$, and
+barycentric weights that are all positive. -/
 @[expose]
 def POpenPoint (n : ℕ) :=
   Σ k, Σ _ : PFace n k, { w : Param k // ∀ i, 0 < w.weights i }
 
+/-- The line given by open-cell data: the chart of its projective face at its weights. -/
 @[expose]
 def linePoint {n : ℕ} (x : POpenPoint n) : Lines n :=
   x.2.1.chart x.2.2.val
@@ -254,6 +264,8 @@ lemma PFace.vertex_line (F : PFace n k) (i : Ax k) :
   · exact ⟨-1, neg_one_smul ..⟩
   · exact ⟨1, one_smul ..⟩
 
+/-- The semi-simplicial set of spherical face labels: in degree $k$ the signed faces of dimension
+$k$, with face maps given by `Face.restrict`. -/
 @[expose]
 def sphereLabels (n : ℕ) : SemiSimplexCategoryᵒᵖ ⥤ Type where
   obj a := Face n a.unop.len
@@ -264,6 +276,8 @@ def sphereLabels (n : ℕ) : SemiSimplexCategoryᵒᵖ ⥤ Type where
     change F.restrict (SemiSimplexCategory.homEquiv (f ≫ g).unop) = _
     rw [unop_comp, SemiSimplexCategory.homEquiv_comp]; rfl
 
+/-- The semi-simplicial set of projective face labels: in degree $k$ the projective faces of
+dimension $k$, with face maps given by `PFace.restrict`. -/
 @[expose]
 def lineLabels (n : ℕ) : SemiSimplexCategoryᵒᵖ ⥤ Type where
   obj a := PFace n a.unop.len
@@ -274,6 +288,8 @@ def lineLabels (n : ℕ) : SemiSimplexCategoryᵒᵖ ⥤ Type where
     change F.restrict (SemiSimplexCategory.homEquiv (f ≫ g).unop) = _
     rw [unop_comp, SemiSimplexCategory.homEquiv_comp]; exact (F.restrict_comp _ _).symm
 
+/-- The map from spherical to projective face labels sending each signed face to
+`PFace.representative`. -/
 def orbitLabels (n : ℕ) : sphereLabels n ⟶ lineLabels n where
   app a := ↾(fun F ↦ PFace.representative F)
   naturality _ _ f := by
