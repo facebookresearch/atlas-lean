@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/double-digest/double-digest-feasible.md"}], "id": "af_edfebfa16a9c9aa5028fcf93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DoubleDigest.DoubleDigestFeasible"}}]}

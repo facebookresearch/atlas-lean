@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/sheaf-module-graded-cohomology/hom-equiv.md"}], "id": "af_f78a075d9a3c786046d0e3c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SheafModuleGradedCohomology.homEquiv"}}]}

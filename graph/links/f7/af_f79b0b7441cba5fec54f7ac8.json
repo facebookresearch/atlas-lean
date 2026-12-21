@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/cograph-decomposition/p4-free-iff-induced-has-twins.md"}], "id": "af_f79b0b7441cba5fec54f7ac8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.p4_free_iff_induced_has_twins"}}]}

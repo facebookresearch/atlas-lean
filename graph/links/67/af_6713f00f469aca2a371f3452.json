@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/clock.md"}], "id": "af_6713f00f469aca2a371f3452", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.VectorTimestampBroadcast.clock"}}]}

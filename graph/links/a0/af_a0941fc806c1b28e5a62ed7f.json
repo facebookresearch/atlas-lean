@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/ae-tail-invariant/ati-cylinder-ring-generate-from.md"}], "id": "af_a0941fc806c1b28e5a62ed7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.atiCylinderRing_generateFrom"}}]}

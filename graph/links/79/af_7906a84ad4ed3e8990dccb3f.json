@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/jukes-cantor-model/sum-jc-prob-mul-jc-rate.md"}], "id": "af_7906a84ad4ed3e8990dccb3f", "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.JukesCantor.sum_jcProb_mul_jcRate"}}]}

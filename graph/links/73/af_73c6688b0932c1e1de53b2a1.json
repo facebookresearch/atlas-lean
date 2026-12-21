@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/differential-forms/normalized-relative-de-rham/affine-kappa.md"}], "id": "af_73c6688b0932c1e1de53b2a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NormalizedRelativeDeRham.affineKappa"}}]}

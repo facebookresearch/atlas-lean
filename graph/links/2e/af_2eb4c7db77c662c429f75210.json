@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/function-field-pullbacks-on-a-weierstrass-curve/place-of.md"}], "id": "af_2eb4c7db77c662c429f75210", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.placeOf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/is-consistent-edge-set.md"}], "id": "af_fe0d20b19d1684fbaaf72585", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PathConsistency.IsConsistentEdgeSet"}}]}

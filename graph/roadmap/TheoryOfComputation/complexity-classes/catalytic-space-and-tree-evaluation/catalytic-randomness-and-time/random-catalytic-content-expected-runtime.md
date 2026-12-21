@@ -14,7 +14,8 @@ The computation paths from distinct initial contents are vertex-disjoint in the 
 
 ## Depends on
 
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Deterministic catalytic space (CSPACE)](cspace.md)
+- [Catalytic logspace (CL)](cl.md)
 - [ZPP](../../time-and-space-complexity-classes/zpp.md)
 
 ## Proof depends on

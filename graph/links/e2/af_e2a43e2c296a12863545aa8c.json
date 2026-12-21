@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/cumulative-increments/lintegral-sliding-window-mass.md"}], "id": "af_e2a43e2c296a12863545aa8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.Measure.lintegral_sliding_window_mass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/circle-product/lift-cells.md"}], "id": "af_4c23bd7daa02d863b0e67f0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Topology.CWComplex.liftCells"}}]}

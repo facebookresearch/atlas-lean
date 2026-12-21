@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prf-rand.md"}], "id": "af_9424755d6e389fdac163a465", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.prfRand"}}]}

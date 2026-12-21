@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/synchronous-generator-power-angle-relation/power-at-zero-angle.md"}], "id": "af_5ba6cbac8d0b40c527c632c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SynchronousPowerAngle.power_at_zero_angle"}}]}

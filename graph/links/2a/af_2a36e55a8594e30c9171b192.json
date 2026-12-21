@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/transport-cost-eq-sum-prod.md"}], "id": "af_2a36e55a8594e30c9171b192", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteTransport.transportCost_eq_sum_prod"}}]}

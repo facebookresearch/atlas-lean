@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/length-le-of-mem-support-eval-log.md"}], "id": "af_71ffb7de172aa24a92fe1d7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.length_le_of_mem_support_evalLog"}}]}

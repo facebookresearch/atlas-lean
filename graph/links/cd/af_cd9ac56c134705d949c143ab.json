@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/affine-dilatations/ring.md"}], "id": "af_cd9ac56c134705d949c143ab", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["AffineDilatation.subalgebra"]}}, "object": [{"location": {"declaration": "AffineDilatation.Ring"}}]}

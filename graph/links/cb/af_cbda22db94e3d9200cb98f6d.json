@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/external-memory-algorithms/execute-legal.md"}], "id": "af_cbda22db94e3d9200cb98f6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExternalMemory.execute_legal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cup-pairing/cup-coordinate.md"}], "id": "af_a5c102ab90dea59464b20b87", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SurfacePolygon.cup_coordinate"}}]}

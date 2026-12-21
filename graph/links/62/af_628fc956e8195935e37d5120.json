@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/lucas-sequences-primitive-divisors/divisibility-properties-of-lucas-sequences/is-lucas-frobenius-pseudoprime-iff-of-no.md"}], "id": "af_628fc956e8195935e37d5120", "object": [{"location": {"declaration": "MetaMathlibExt.isLucasFrobeniusPseudoprime_iff_of_not_isStrongLucasPseudoprime"}}]}

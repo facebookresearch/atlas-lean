@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/exists-left-integral-sum-apply-mul-eq-co.md"}], "id": "af_e807f5ef1fef9ee3f450059c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HopfAlgebra.exists_leftIntegral_sum_apply_mul_eq_counit"}}]}
