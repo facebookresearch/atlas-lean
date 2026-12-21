@@ -262,33 +262,6 @@ theorem readableCoreBits_le_linear (n q a k s : ℕ) (hs : 0 < s) (hn : Nat.clog
   calc _ ≤ 2 * s + Nat.clog 2 (q + 1) * s + 3 * k * s + s * Nat.clog 2 (a + 1) := by gcongr
     _ = _ := by ring
 
-/-- **A uniform exponential bound on the reachable vertices.**
-For a fixed nondeterministic machine with finitely many states and symbols and $k$ initially
-blank two-way work tapes with heads at zero, one constant $c$ works for all read-only inputs.
-On an input of length $n$, assume $s>0$, $\lceil\log_2 n\rceil\le s$ (logarithm zero at $n=0$),
-and at most $s$ work cells visited in total on each computation prefix. There are at most
-$2^{cs}$ distinct reachable configurations after dropping write-only output but retaining the
-input head (with both boundary positions), work heads, work contents and control state.
-
-Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, §4.1, Claim 4.4(1) and the configuration-graph argument for Theorem
-4.3, pp. 77–78, and Remark 4.2, p. 76 (not read; unverified),
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-Claim 4.4(1) covers configuration graphs of deterministic and nondeterministic machines and
-gives the uniform bound of $2^{cS}$ vertices under the standing assumption $S(n)>\log n$
-(Remark 4.2). The exact hypotheses $s>0$ and $\lceil\log_2 n\rceil\le s$ (logarithm zero at
-$n=0$), and dropping the write-only output, are derived here. -/
-theorem exists_encard_reachableCores_le_pow [Finite Γ] [Finite Q] (M : MultiTapeNTM k Γ Q) :
-    ∃ c : ℕ, ∀ (x : List Γ) (s : ℕ), 0 < s → Nat.clog 2 x.length ≤ s → M.RunsInSpace x s →
-      (Set.range fun p : M.ComputationPath x => p.last.core).encard ≤ (2 ^ (c * s) : ℕ) := by
-  let _ := Fintype.ofFinite Γ
-  let _ := Fintype.ofFinite Q
-  refine ⟨2 + Nat.clog 2 (Fintype.card Q + 1) + 3 * k + Nat.clog 2 (Fintype.card Γ + 1), ?_⟩
-  intro x s hs hn hspace
-  apply (encard_reachableCores_le hspace).trans
-  exact_mod_cast (bound_le_codes ..).trans (Nat.pow_le_pow_right (by decide : 0 < 2)
-    (readableCoreBits_le_linear _ _ _ _ _ hs hn))
-
 -- Core steps omit output, but they can be replayed on real configurations. In particular,
 -- shortening a path preserves the endpoint core, not necessarily the output word.
 private def coreStep (M : MultiTapeNTM k Γ Q) (x : List Γ) (u v : Core x Q k) :=
