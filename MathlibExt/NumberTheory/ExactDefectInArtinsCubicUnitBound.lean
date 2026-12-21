@@ -85,11 +85,11 @@ private lemma sharp (A B C : ℝ) (H : ∀ n, |((cubic n).discr : ℝ)| < A * u 
     have endp := le_of_tendsto_of_tendsto' tendsto_const_nhds (cz.const_add A) h; linarith
 
 /-- **The cubic discriminant defect decreases strictly to fifteen.**
-For $a=n+1$, let $x$ be the positive root of $X^3+aX-1$ and $u=1/x$ the corresponding
-unit in the real embedding of the power order. Let $D=4a^3+27$, the absolute discriminant of
-$X^3+aX-1$ (that of the power order, not necessarily of the full ring of integers). Then
-$D-4u^3=15+12x^3-4x^6$, which decreases strictly to $15$. Its growth forces exponent at least three,
-and at exponent three the leading coefficient is at least four.
+For $n=0,1,2,\ldots$ and $a=n+1$, let $x$ be the positive root of $X^3+aX-1$ and $u=1/x$ the
+corresponding unit in the real embedding of the power order. Let $D=4a^3+27$, the absolute
+discriminant of $X^3+aX-1$ (that of the power order, not necessarily of the full ring of
+integers). Then $D-4u^3=15+12x^3-4x^6$, which decreases strictly to $15$. If fixed real numbers
+$A,B,C$ satisfy $D<Au^B+C$ for every $n$, then $B\ge3$, and if $B=3$ then $A\ge4$.
 
 Source: K. Conrad, [*Dirichlet's unit theorem*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/unittheorem.pdf),
 Example 4.12 and Remark 4.13, p. 12. The exact defect and strict decrease are derived. -/
