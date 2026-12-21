@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/stiffness.md"}], "id": "af_a72e871c04f4387fb4bb6014", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.stiffness"}}]}

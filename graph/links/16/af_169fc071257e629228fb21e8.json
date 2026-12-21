@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/nonlinear-conjugate-gradient-methods/dai-yuan-beta.md"}], "id": "af_169fc071257e629228fb21e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.DaiYuan.daiYuanBeta"}}]}

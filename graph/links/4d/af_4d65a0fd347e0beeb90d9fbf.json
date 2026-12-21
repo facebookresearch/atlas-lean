@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/beckmann-potential.md"}], "id": "af_4d65a0fd347e0beeb90d9fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.beckmannPotential"}}]}

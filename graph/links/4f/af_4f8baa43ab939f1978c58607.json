@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/minkowski-sums/first-edge-index.md"}], "id": "af_4f8baa43ab939f1978c58607", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons.firstEdgeIndex"}}]}

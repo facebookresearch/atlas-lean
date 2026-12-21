@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/assign-lists-length.md"}], "id": "af_2c3fd37c2b01392ba9cfe0cd", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.assignLists_length"}}]}

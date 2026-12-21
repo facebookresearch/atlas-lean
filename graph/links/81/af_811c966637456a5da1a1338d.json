@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/autonomous-experiment-planning/route-score-pool.md"}], "id": "af_811c966637456a5da1a1338d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.SyntheticRouteScore.routeScore_pool"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/reduced-polynomial-distance/rpow-le-grid-bound.md"}], "id": "af_c47bb6e795d5ca95073f5fd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedMuller.rpow_le_grid_bound"}}]}

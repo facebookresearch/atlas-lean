@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/is-cyclically-monotone-of-dsic.md"}], "id": "af_4432412d9cce303cb73191f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.isCyclicallyMonotone_of_dsic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/not-exists-signal-rule-eq-grim.md"}], "id": "af_e1a0515db438cb288786db71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GrimTriggerMonitoring.not_exists_signal_rule_eq_grim"}}]}

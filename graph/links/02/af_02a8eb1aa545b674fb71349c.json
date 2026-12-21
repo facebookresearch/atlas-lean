@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/clock-regions/region-equiv-iff-sig-equiv.md"}], "id": "af_02a8eb1aa545b674fb71349c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Timed.regionEquiv_iff_sigEquiv"}}]}

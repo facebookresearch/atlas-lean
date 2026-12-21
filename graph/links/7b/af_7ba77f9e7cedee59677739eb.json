@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-component/inclusion-decoder-of-mem-range.md"}], "id": "af_7ba77f9e7cedee59677739eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroupoid.SigmaComponent.inclusion_decoder_of_mem_range"}}]}

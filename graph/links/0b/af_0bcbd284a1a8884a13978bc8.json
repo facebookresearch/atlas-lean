@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/finite-ramification-conductors/conductor-summand-zero.md"}], "id": "af_0bcbd284a1a8884a13978bc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteRamificationConductors.conductorSummand_zero"}}]}

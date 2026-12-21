@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/overlap-and-string-graphs-of-reads/q-interval.md"}], "id": "af_0a108491c928d5dda500fca3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.StringGraphConstruction.qInterval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md"}], "id": "af_152c7fab9901e2db635a09ef", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.kruskal_minimal"}}]}

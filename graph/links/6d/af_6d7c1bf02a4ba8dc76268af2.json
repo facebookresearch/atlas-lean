@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/arrhenius-rate-constant-le.md"}], "id": "af_6d7c1bf02a4ba8dc76268af2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.ReactingTransportPorts.arrheniusRateConstant_le"}}]}

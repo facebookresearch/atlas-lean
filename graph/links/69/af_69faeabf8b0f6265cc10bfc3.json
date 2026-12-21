@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/algorithmic-stability/index-measure.md"}], "id": "af_69faeabf8b0f6265cc10bfc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.GeneralizationBounds.indexMeasure"}}]}

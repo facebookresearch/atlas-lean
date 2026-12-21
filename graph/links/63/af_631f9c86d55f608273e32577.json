@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/intercept-step.md"}], "id": "af_631f9c86d55f608273e32577", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PseudoExpectationGaussSeidelWanted.interceptStep"}}]}

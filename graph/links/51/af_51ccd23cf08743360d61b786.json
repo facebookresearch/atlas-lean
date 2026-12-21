@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/timestamps-get-d-take.md"}], "id": "af_51ccd23cf08743360d61b786", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.timestamps_getD_take"}}]}

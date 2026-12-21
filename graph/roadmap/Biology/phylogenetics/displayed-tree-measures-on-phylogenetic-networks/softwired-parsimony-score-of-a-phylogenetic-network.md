@@ -20,15 +20,15 @@ Replacing single sites by non-overlapping blocks of sites, each block forced to 
 
 ## Remarks
 
-**The source's version.** Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "The evolutionary network model": "An evolutionary (phylogenetic) network *N* = (*V*, *E*) over the set *χ* of taxa is a rooted, directed, acyclic graph such that there is a bijection between *χ* and the set *L*(*N*) of the network's leaves" and "The set *V* is partitioned into two sets: $V_T$, the set of *tree nodes*, which are the nodes with in-degree smaller than two, and $V_N$, the set of *network nodes*, which are the nodes with in-degree greater than or equal to two."
+**The source's version.** Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "The evolutionary network model": an evolutionary, or phylogenetic, network *N* = (*V*, *E*) on a taxon set *χ* is a rooted directed acyclic graph whose leaf set *L*(*N*) is in bijection with *χ*, and *V* splits into $V_T$, the *tree nodes*, of in-degree below two, and $V_N$, the *network nodes*, of in-degree two or more.
 
-Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Evolutionary network characterization": "A tree *T* is induced by a network *N* if *T* is obtained from *N* as follows: (1) for each node of in-degree larger than one, remove all but one of the network edges incident into it, and (2) for every node of in-degree and out-degree 1, and whose parent is *u* and child is *v*, remove the two edges incident with it, and add an edge from *u* to *v*. We denote by … the set of all trees induced by *N*" (symbol elided: $\mathcal{T}(N)$).
+Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Evolutionary network characterization": a network *N* induces a tree *T* when *T* arises from *N* in two steps: (1) at every node whose in-degree exceeds one, all incoming network edges but one are deleted, and (2) every node with in-degree 1 and out-degree 1, with parent *u* and child *v*, is bypassed, its two edges being replaced by a single edge joining *u* to *v*; $\mathcal{T}(N)$ collects every tree that *N* induces.
 
-Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Evolutionary network characterization": "An evolutionary network *N* with …, such that …, induces *m* trees, where …" (formulas elided; stated below): $V_N = \{v_1, \dots, v_\ell\}$, $\mathrm{indegree}(v_i) = \rho_i$ and $m \le \prod_{i=1}^{\ell} \rho_i$.
+Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Evolutionary network characterization": for an evolutionary network *N* in which $V_N = \{v_1, \dots, v_\ell\}$ and $\mathrm{indegree}(v_i) = \rho_i$, the number *m* of induced trees satisfies $m \le \prod_{i=1}^{\ell} \rho_i$.
 
-Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Parsimony of evolutionary networks", Definition 2: "Given a set S of sequences, a maximum parsimony tree for S is a tree leaf-labeled by S and assigned labels for the internal nodes, of minimum parsimony score" (italics not reproduced).
+Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Parsimony of evolutionary networks", Definition 2: given sequences S, a tree is a maximum parsimony tree for S when its leaves are labelled by S, its internal nodes carry labels, and its parsimony score is minimal.
 
-Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Parsimony of evolutionary networks", Definition 3: "where TCost(T, $s_i$) is the parsimony score of site $s_i$ on tree T" (italics not reproduced).
+Than, Ruths and Nakhleh, BMC Bioinformatics 9 (2008), Results and discussion, "Parsimony of evolutionary networks", Definition 3: TCost(T, $s_i$) is site $s_i$'s parsimony score on the tree T.
 
 ## Sources
 

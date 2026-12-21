@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/counter-machines/testable-of-guard-alphabet.md"}], "id": "af_e6386c8e6c5d855a781010e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DenseChoice.Machine.testable_of_guard_alphabet"}}]}

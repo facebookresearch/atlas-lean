@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/tangents-from-an-external-point-to-a-convex-polygon.md"}], "id": "af_de47b1e9dc17de773799bf6e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TangentSearch.tangents_logarithmic_orientation_tests"}}]}

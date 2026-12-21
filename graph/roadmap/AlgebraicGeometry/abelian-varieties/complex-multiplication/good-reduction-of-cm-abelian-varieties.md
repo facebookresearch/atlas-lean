@@ -7,9 +7,9 @@ an involution $\iota \ne 1$ such that complex conjugation acts on $\sigma(E)$ as
 \sigma^{-1}$ for every embedding $\sigma \colon E \to \mathbb{C}$. An
 [abelian variety](../abelian-schemes/abelian-scheme.md) $A$ over $\mathbb{C}$ has **complex multiplication** by $E$ if
 $E \subset \operatorname{End}(A) \otimes \mathbb{Q}$, $2 \dim A = [E : \mathbb{Q}]$, and for some
-[polarization](../polarization.md) $\lambda$ of $A$ the Rosati involution $\alpha \mapsto \lambda^{-1}
+[polarization](../rigidity-line-bundles-and-duality/polarization.md) $\lambda$ of $A$ the Rosati involution $\alpha \mapsto \lambda^{-1}
 \circ \alpha^\vee \circ \lambda$ of $\operatorname{End}(A) \otimes \mathbb{Q}$, with $\alpha^\vee$
-the [dual homomorphism](../dual-abelian-variety.md), stabilizes $E$ and acts on it as $\iota$.
+the [dual homomorphism](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), stabilizes $E$ and acts on it as $\iota$.
 
 An abelian variety $A$ over the fraction field $K$ of a discrete valuation ring $R$ has **good
 reduction** if it is the generic fibre of an abelian scheme over $R$ (Milne's notes on complex
@@ -44,8 +44,8 @@ trivial on the $\ell^m$-torsion is trivial when $\ell^m \ge 3$).
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties and abelian schemes
-- [Polarization](../polarization.md), for the Rosati involution
-- [Dual abelian variety](../dual-abelian-variety.md), for the dual homomorphism $\alpha^\vee$
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for the Rosati involution
+- [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for the dual homomorphism $\alpha^\vee$
 
 ## Proof depends on
 

@@ -28,7 +28,7 @@ Local-global compatibility (Tate 1979, §1.6): as a consequence of (W1)–(W4) a
 
 - [Fundamental class of global class field theory](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/fundamental-class.md), for constructing the Artin–Tate group extensions $W_{L/K}$ and their transition compatibility
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for identifying $W_K^{\mathrm{ab}}$ with $C_K$ and verifying compatibility with the Artin map
-- [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/local-class-field-theory.md), for local-global compatibility of $\iota_w \colon W_{K_v} \to W_K$
+- [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for local-global compatibility of $\iota_w \colon W_{K_v} \to W_K$
 
 ## Sources
 

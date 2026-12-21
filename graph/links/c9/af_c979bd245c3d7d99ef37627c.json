@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/constant-terms-of-powers-of-laurent-polynomials/is-uniformly-recurrent-seq-const.md"}], "id": "af_c979bd245c3d7d99ef37627c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isUniformlyRecurrentSeq_const"}}]}

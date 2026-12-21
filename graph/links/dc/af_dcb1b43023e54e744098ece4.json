@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/exponential-law/is-embedding-curry-of-t2-space.md"}], "id": "af_dcb1b43023e54e744098ece4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ContinuousMap.isEmbedding_curry_of_t2Space"}}]}

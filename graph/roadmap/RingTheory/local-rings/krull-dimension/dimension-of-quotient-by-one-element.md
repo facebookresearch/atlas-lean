@@ -13,7 +13,7 @@ If moreover $x$ lies in none of the minimal prime ideals of $R$, for example if 
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Local ring](../local-rings-and-residue-fields/local-ring.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

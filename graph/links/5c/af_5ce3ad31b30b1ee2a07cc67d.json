@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/represented-five-lemma/bijective-transfer.md"}], "id": "af_5ce3ad31b30b1ee2a07cc67d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.NullExactSequenceTransfer.bijective_transfer"}}]}

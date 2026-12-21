@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/map-succ-eq-bind.md"}], "id": "af_2b3ab8c7e134d4a34a425a71", "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteMarkovChain.IsFiniteMarkovChain.map_succ_eq_bind"}}]}

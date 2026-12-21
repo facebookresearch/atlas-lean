@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/box-invariant-of-rate-bounds.md"}], "id": "af_e9bbe8ebaae8e7791f3d4df8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.ReactingTransportPorts.box_invariant_of_rate_bounds"}}]}

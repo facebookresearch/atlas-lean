@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/fokker-planck-control-of-a-stochastic-sir-model/cost.md"}], "id": "af_533d5795d2d5deff66d3b7db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.StochasticSIRFokkerPlanckControl.cost"}}]}

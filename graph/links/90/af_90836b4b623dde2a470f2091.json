@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/computable-pred.md"}], "id": "af_90836b4b623dde2a470f2091", "object": [{"location": {"declaration": "Cslib.URM.Decidable.computablePred"}}]}

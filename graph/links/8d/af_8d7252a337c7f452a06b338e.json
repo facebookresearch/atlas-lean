@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-and-path-formulas/embed-ltl-sat-at.md"}], "id": "af_8d7252a337c7f452a06b338e", "object": [{"location": {"declaration": "Cslib.CTLStar.embedLTL_sat_at"}}]}

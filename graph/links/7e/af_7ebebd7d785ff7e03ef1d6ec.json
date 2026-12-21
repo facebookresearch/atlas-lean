@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/holomorphic-de-rham/rational-unit-complex.md"}], "id": "af_7ebebd7d785ff7e03ef1d6ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HolomorphicDeRham.rationalUnitComplex"}}]}

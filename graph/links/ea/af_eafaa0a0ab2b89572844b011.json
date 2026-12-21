@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/mem-polyhedron-of-has-deriv-at.md"}], "id": "af_eafaa0a0ab2b89572844b011", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.mem_polyhedron_of_hasDerivAt"}}]}

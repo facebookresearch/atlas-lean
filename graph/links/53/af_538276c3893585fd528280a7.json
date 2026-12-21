@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/sum-sub-sample-mean-mul-resid-ols.md"}], "id": "af_538276c3893585fd528280a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.sum_sub_sampleMean_mul_resid_ols"}}]}
