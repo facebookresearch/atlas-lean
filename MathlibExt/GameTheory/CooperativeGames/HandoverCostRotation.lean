@@ -22,9 +22,7 @@ both incur administrative cost $h$ at the current date if a swap occurs. Future
 burdens are discounted by $d$. The two equations require the announced burdens
 $x,y$ for the current holder and partner to include both possible continuations.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, discusses random
-choices. The repeated duty and role transitions are defined here. -/
+Source: defined here; the repeated duty and role transitions are specified here. -/
 def accounts (d h p x y : ℝ) :=
   x=1 + h * p + d * ((1 - p) * x + p * y) ∧ y=h * p + d * (p * x + (1 - p) * y)
 
@@ -35,9 +33,7 @@ The least bound acceptable in both roles is the holder's burden at $q$. Exactly 
 randomized roster can operate at this bound: never handing over and compulsory
 alternation both require strictly more, even when the initial holder is chosen freely.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, gives the random
-choice setting. The burdens and strict advantage of interior rotation are derived here. -/
+Source: the burdens and the strict advantage of interior rotation are derived here. -/
 theorem rotation (d q : ℝ) (discount : d ∈ Set.Ioo 0 1) (target : q ∈ Set.Ioo 0 1) :
     let k := 1 - d; let g := fun p : ℝ => k + 2 * d * p
     let h := d * k / (g q) ^ 2
