@@ -43,10 +43,10 @@ $\mathbb E[\min\{1,(M-1)2^{-S}/2\}]$, where $S$ is the number of visible bits an
 $\mathrm{Bin}(n,1-d)$. Codewords need not be distinct.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Theorem 18.6 (DT bound), (18.11), p. 356 (not read; unverified), specialized
-to $n$ uses of the erasure channel with uniform input; Exercise IV.4(c), (IV.2), p. 460, is its
-corollary for $M=2^k$. The evaluation of the information density as $S\log 2$ for the erasure
-channel is derived here.
+of August 16, 2024, Theorem 18.6 (DT bound), (18.11), p. 356, specialized to $n$ uses of the
+erasure channel with uniform input. Exercise IV.4(c), (IV.2), p. 460, asks for this specialization
+and states the resulting bound, with $M$ in place of $M-1$, for $M=2^k$ and erasure probability in
+$[0,1)$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem random_erasure_code_achievability (n M : ℕ) (hM : 0 < M) (d : ℝ)
     (hd : d ∈ Set.Icc 0 1) :
