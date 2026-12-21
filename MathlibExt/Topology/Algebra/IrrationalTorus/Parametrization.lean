@@ -42,8 +42,9 @@ orbit subspace topology when $a$ is irrational.
 
 Source: Derived for the non-homeomorphism example posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.3x, printed p. 158; 29.1x(6), p. 157 gives the flow formula. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
+29.1x(6), p. 157 gives the flow formula. -/
 theorem orbit_bijection {a : ℝ} (ha : Irrational a) (z : T) : Continuous (naturalMap a z) ∧
     ¬ Continuous (naturalMap a z).symm := by
   refine ⟨natural_cont a z,fun h => (no_homeomorphism ha z).2.2.2.false ?_⟩
@@ -64,8 +65,9 @@ into the orbit is continuous on the entire unit interval, including both endpoin
 
 Source: Derived for the non-homeomorphism example posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§29, Problem 29.3x, printed p. 158; 29.1x(6), p. 157 gives the flow formula. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §29, Problem 29.3x, printed p. 158;
+29.1x(6), p. 157 gives the flow formula. -/
 theorem time_on_paths {a : ℝ} (ha : Irrational a) (z : T) : ¬ Continuous (parameter ha z).symm ∧
     ∀ p : C(I, orbit a z), Continuous ((parameter ha z).symm ∘ p) := by
   constructor
