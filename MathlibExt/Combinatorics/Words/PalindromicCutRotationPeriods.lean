@@ -20,8 +20,8 @@ import Mathlib.Tactic
 namespace MirrorCuts
 
 /-- **Mark a cut when both its adjacent factors read the same in either direction.**
-An empty factor counts as a palindrome. In the indexing test only gaps between zero and
-the word length are needed. Distinct cuts can produce the same rotated word.
+`Good w k` holds when the first `k` letters of `w` and the remaining letters are both
+palindromes. An empty factor counts as a palindrome.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 24, pp. 14–15; Lecture 4, Exercise 6(i), p. 18,
