@@ -22,6 +22,8 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 ## Bases, relations and equality of the bounds
 
 - [Standard monomials in exchange pairs](standard-monomials.md)
+- [The image of multivariate polynomial evaluation](image-of-polynomial-evaluation.md)
+- [Multivariate polynomial evaluation as a sum over the support](evaluation-over-the-support.md)
 - [Standard monomials span the lower bound](straightening.md)
 - [Acyclicity characterizes the standard monomial basis](basis-criterion.md)
 - [Exchange equations present an acyclic lower bound](relations-of-the-lower-bound.md)
