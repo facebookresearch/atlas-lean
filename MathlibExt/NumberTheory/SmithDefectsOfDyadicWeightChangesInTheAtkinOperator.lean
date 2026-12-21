@@ -1389,7 +1389,10 @@ $C_4\oplus C_{2^{12}}$. The other two factors have orders $2^{25},2^{33}$ at $h=
 $2^{26},2^{32}$ at $h=16$. In particular the kernel sizes of $B_8,B_{16}$ modulo $2^j$ first
 differ at $j=26$, where they are $2^{65}$ and $2^{66}$.
 
-Source: Kevin Buzzard, [Project for “p-adic modular forms” lectures](https://swc-math.github.io/aws/2001/01BuzzardPD.pdf#page=2), pp. 1–2, “Introduction and weight 0” and “Other weights.” The Eisenstein series and the change of weight are from the project; the four integral differences and their Smith factors are derived here.
+Source: Kevin Buzzard, [Project for “p-adic modular forms” lectures](https://swc-math.github.io/aws/2001/01BuzzardPD.pdf#page=2)
+(6 February 2001), pp. 1–2, “Introduction and weight 0” and “Other weights.” The Eisenstein
+series and the change of weight are from the project; the four integral differences and their
+Smith factors are derived here.
 -/
 public theorem smith_defects_of_dyadic_weight_changes_in_the_atkin_operator :
     let h : Fin 5 → ℕ := ![0, 2, 4, 8, 16]
