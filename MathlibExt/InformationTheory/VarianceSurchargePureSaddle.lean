@@ -28,14 +28,20 @@ private theorem fused_square {I : Type*} [Fintype I] [Nonempty I] (u w : I → �
   simp_rw [e]; rw [sum_add_distrib,sum_sub_distrib,← mul_sum,← mul_sum,sw]
   change _ = T⁻¹+(_ - 2*T⁻¹*1+T⁻¹^2*T); field_simp; ring
 
-/-- **When assigning all variance surcharges without randomization is least favorable.**
-Fuse finitely many uncorrelated unbiased readings with positive variances by real weights summing
-to one. A fixed surcharge $c>0$ may be spread across the readings: each receives between zero and
-$c$, with the same total as charging the nonempty set $S$ in full. Against any such allocation
-the least variance is the reciprocal sum of precisions, with an exact squared residual for any
-weights. Charging precisely $S$ maximizes this least variance if and only if even after its
-surcharge every member of $S$ is no noisier than any outsider. At an inverted pair, splitting
-a positive portion of a single surcharge between the two strictly raises the least variance.
+/-- **When assigning all surcharges to one set maximizes the least weighted quadratic form.**
+Let $v_i>0$ on a finite index set. A fixed surcharge $c>0$ may be spread across the indices: each
+receives $a_i\in[0,c]$, with the same total as charging the nonempty set $S$ in full. For any such
+allocation let $W(a)=(\sum_i(v_i+a_i)^{-1})^{-1}$. The weights $W(a)/(v_i+a_i)$ sum to one, and
+for real weights $w$ summing to one, $\sum_i(v_i+a_i)w_i^2$ equals $W(a)$ plus an exact squared
+residual. Charging precisely $S$ maximizes $W$ if and only if $v_i+c\le v_j$ for every $i\in S$
+and $j\notin S$. At an inverted pair, moving a positive portion of a single surcharge from the
+member of $S$ to the outsider strictly raises $W$.
+
+Read with $v_i+a_i$ the variances of uncorrelated unbiased readings fused by the weights $w$,
+$\sum_i(v_i+a_i)w_i^2$ is the variance of the fused reading and $W(a)$ is its least value (for
+pairwise independent readings, main's `variance_inverseVariance_le` in
+`MathlibExt/Probability/Statistics/MetaAnalysis.lean`, not imported here, states this); the
+theorem proves the stated facts about the quadratic form, not this model.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §28.1, pp. 558–560, for estimating a parameter under squared loss.
