@@ -14,7 +14,7 @@ namespace MetaMathlibExt
 
 -- With divisor one the quotient set is the original set.
 example (A : Set ℕ) (r : ℕ) (hA : IsRAccessible r A) : IsRAccessible r A := by
-  have h := accessible_integral_quotients A 1 r Nat.one_pos (by simpa only [Nat.mul_one] using hA)
+  have h := accessible_integral_quotients A 1 r (by simpa only [Nat.mul_one] using hA)
   have hset : {n : ℕ | 0 < n ∧ ∃ a ∈ A, a = n * 1} = A := by
     ext n
     constructor
@@ -36,7 +36,7 @@ example : IsRAccessible 1 (Set.Ioi (0 : ℕ)) := by
     refine ⟨2, ⟨by decide, dvd_rfl⟩, ?_⟩
     change ((2 * (i + 1 + 1) : ℕ) : ℤ) - ((2 * (i + 1) : ℕ) : ℤ) = 2
     omega
-  have h := accessible_integral_quotients A 2 1 (by decide) hA
+  have h := accessible_integral_quotients A 2 1 hA
   have hset : {n : ℕ | 0 < n ∧ ∃ a ∈ A, a = n * 2} = Set.Ioi (0 : ℕ) := by
     ext n
     exact ⟨fun hn ↦ hn.1, fun hn ↦
