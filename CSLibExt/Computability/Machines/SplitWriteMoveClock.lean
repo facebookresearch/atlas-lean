@@ -21,10 +21,9 @@ namespace SplitMotion
 A missing instruction freezes the configuration. A present instruction names the next
 state, replacement symbol and direction (true for right). A left move at zero clamps to zero.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the
-combined-action model compared with the separated-action variant. -/
+This is the combined-action model compared with the separated-action variant.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 6, §6.4, p. 7)][erickson2018models]. -/
 def step {Q A : Type*} (δ : Q → A → Option (Q × A × Bool))
     (c : Q × Nat × (Nat → A)) : Q × Nat × (Nat → A) :=
   match δ c.1 (c.2.2 c.2.1) with
@@ -37,10 +36,9 @@ ready configuration unchanged. Otherwise the first tick writes at the current he
 target state and direction. The pending (right-injected) tick enters that state without a lookup
 or write, moving right for `true` and left for `false`, with left clamped at zero.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This implements the
-write-or-move convention described in the text. -/
+This implements the write-or-move convention described in the text.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 6, §6.4, p. 7)][erickson2018models]. -/
 def tick {Q A : Type*} (δ : Q → A → Option (Q × A × Bool))
     (c : (Q ⊕ (Q × Bool)) × Nat × (Nat → A)) : (Q ⊕ (Q × Bool)) × Nat × (Nat → A) :=
   match c.1 with
@@ -53,10 +51,9 @@ def tick {Q A : Type*} (δ : Q → A → Option (Q × A × Bool))
 Pending moves are not halts even when the state remembered for the next lookup has no
 outgoing instruction. This distinction fixes the first halting time exactly.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This specifies
-halting in the two-phase compilation used here. -/
+This specifies halting in the two-phase compilation used here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 6, §6.4, p. 7)][erickson2018models]. -/
 def halted {Q A : Type*} (δ : Q → A → Option (Q × A × Bool))
     (c : (Q ⊕ (Q × Bool)) × Nat × (Nat → A)) : Bool :=
   match c.1 with | .inl q => (δ q (c.2.2 c.2.1)).isNone | .inr _ => false
@@ -67,11 +64,10 @@ ready and its tape and head agree exactly. If the first missing instruction in t
 is at time $n$, the simulator first halts at time $2n$, not on the preceding pending move.
 No source table lookup is needed in the move-only half of a simulated transition.
 
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-describes the machine conventions. The clock and first-halt correspondence for this explicit
-compilation are proved here. -/
+The lecture describes the machine conventions. The clock and first-halt correspondence for this
+explicit compilation are proved here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 6, §6.4, p. 7)][erickson2018models]. -/
 theorem clock {Q A : Type*} (δ : Q → A → Option (Q × A × Bool))
     (c : Q × Nat × (Nat → A)) (n : Nat) :
     let lift := fun z : Q × Nat × (Nat → A) => (Sum.inl (β:=Q × Bool) z.1,z.2)
