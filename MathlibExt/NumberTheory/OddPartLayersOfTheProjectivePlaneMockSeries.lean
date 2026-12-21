@@ -2622,7 +2622,7 @@ The eight frequencies modulo 8 are $28,16,25,23,23,14,16,15$. At 160 the total i
 15617264457; the unique largest contribution is 5262584849 at $m=7$, compared with
 5245053271 at $m=6$. These are coefficient assertions only in the stated range.
 
-Source: Ken Ono, *The Last Words of a Genius*,
+Source: Ken Ono, *The Last Words of a Genius*, Notices of the AMS 57(11), December 2010,
 [Donaldson Invariants, definition of M after Theorem 2.2, pp. 1416–1417](https://uva.theopenscholar.com/files/ken-ono/files/127_7.pdf#page=7). -/
 public theorem odd_part_multiplicities_in_the_projective_plane_mock_series :
     (∀ n:Fin 160, 0<number (n.val+1) ∧ coeff (n.val+1) B=(-1:ℤ)^(n.val+1)*number (n.val+1)) ∧
