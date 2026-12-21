@@ -20,9 +20,9 @@ State $i$ occurs with positive probability $p_i$. One unit assigned to state $i$
 $o_i>0$ there and zero elsewhere, while one cash unit pays one everywhere. Suppose a
 positive cash level $c$ and allocations $b_i=\max(0,p_i-c/o_i)$ exhaust the unit budget.
 This portfolio maximizes expected log payoff among nonnegative unit-budget portfolios
-with positive state payoffs. The regret splits into positive logarithmic slack for payoff
-mismatch and a linear penalty for spending on inactive states. Another portfolio ties
-exactly if its state payoffs agree everywhere; the portfolio representation need not be unique.
+with positive state payoffs. The regret splits into logarithmic slack for payoff
+mismatch and a linear penalty. Another portfolio ties exactly if its state payoffs agree
+everywhere.
 
 Source: J. L. Kelly Jr., *A New Interpretation of Information Rate*, Bell System Technical
 Journal 35(4) (1956), 917–926, pp. 923–925 (odds with a house cut), for the allocation and its
