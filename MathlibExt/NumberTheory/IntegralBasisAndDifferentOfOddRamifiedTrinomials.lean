@@ -394,11 +394,16 @@ derived here. -/
 public theorem the_auxiliary_uniformizer_equation_for_the_odd_ternary_family_is_irreducible
     (h : ℕ) : Irreducible (X ^ (2 * h + 1)-C 3 * (1-X ^ 2) ^ h : ℚ_[3][X]) := irr h
 
-/-- **The integral basis and different of the odd-degree $3$-adic trinomial family.**
-Let $n=2h+1\ge3$ and $\alpha^n=9\alpha+9$. Normalizing by $v(3)=n$, one has
-$v(\alpha)=2$, and $\alpha^{h+1}/3$ is a uniformizer. Dividing each $\alpha^i$
-by $3^{\lfloor 2i/n\rfloor}$ gives an integral basis; the power order has index $3^h$.
-The different exponent is $n-1$ in the tame case and $n+1$ if $3\mid n$.
+/-- **Integral basis, index and different for $X^n-9X-9$ over $\mathbb Q_3$, $n$ odd.**
+Let $n=2h+1\ge3$ and let $E=\mathbb Q_3[X]/(X^n-3(1-X^2)^h)$. Then $[E:\mathbb Q_3]=n$, and there
+are $\alpha\in E$ with $\alpha^n=9\alpha+9$ and a real $0<t<1$ such that the spectral norm of $E$
+is $t^n$ at $3$, $t^2$ at $\alpha$ and $t$ at $\alpha^{h+1}/3$, and each of its nonzero values is
+an integer power of $t$. The elements $\alpha^i/3^{\lfloor 2i/n\rfloor}$ for $0\le i<n$ form a
+$\mathbb Q_3$-basis of $E$ whose $\mathbb Z_3$-span is the integral closure $O$ of $\mathbb Z_3$
+in $E$. $\mathbb Z_3[\alpha]$ is the kernel of a surjective additive map $O\to(\mathbb Z/3)^h$,
+so it has index $3^h$ in $O$. Writing $\|x\|=t^{v(x)}$, an element $x$ satisfies
+$\operatorname{Tr}_{E/\mathbb Q_3}(xy)\in\mathbb Z_3$ for every $y\in O$ exactly when
+$v(x)\ge-d$, where $d=n+1$ if $3\mid n$ and $d=n-1$ if $3\nmid n$.
 
 Source: K. Conrad, [*Totally ramified primes and Eisenstein polynomials*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/totram.pdf),
 Theorem 5.1 and Example 5.2, p. 10, for total ramification. The basis, index, uniformizer
