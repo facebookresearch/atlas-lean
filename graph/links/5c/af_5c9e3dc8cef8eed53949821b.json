@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/gumbel-limit-of-the-maximal-segment-score/of-ladder-2.md"}], "id": "af_5c9e3dc8cef8eed53949821b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.LatticeRenewalInput.ofLadder"}}]}

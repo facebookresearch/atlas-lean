@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/hadamard-matrices/is-hadamard-matrix-iff-is-hadamard.md"}], "id": "af_20c85a4a04665fcf8a19685c", "object": [{"location": {"declaration": "MetaMathlibExt.isHadamardMatrix_iff_isHadamard"}}]}

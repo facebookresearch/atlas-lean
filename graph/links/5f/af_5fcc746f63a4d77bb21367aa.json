@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/modulus-amplification-of-formula-model-counts/guard-frames.md"}], "id": "af_5fcc746f63a4d77bb21367aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ParityModulusAmplification.Runtime.guardFrames"}}]}

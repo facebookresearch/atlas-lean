@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/apply-op.md"}], "id": "af_18d7e19457aff05cf1f167d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.MsiTrace.applyOp"}}]}

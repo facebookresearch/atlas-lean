@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/the-tale-site/roots-of-unity-algebra.md"}], "id": "af_4836d92fe62ed36b0f0dff19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootsOfUnityScheme.rootsOfUnityAlgebra"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/alc-tableau-algorithm-in-lean/branches.md"}], "id": "af_6bd58239d74d791771042959", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.TableauWanted.Branches"}}]}

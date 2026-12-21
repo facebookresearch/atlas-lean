@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/retardation-of-sorbing-solutes/stored-mass-coefficient.md"}], "id": "af_1f72ecc9a8fcbeb0f91c22f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.storedMassCoefficient"}}]}

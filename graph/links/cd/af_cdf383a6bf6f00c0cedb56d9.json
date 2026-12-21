@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/weighted-coend-mapped-point/balanced-of-unit-points.md"}], "id": "af_cdf383a6bf6f00c0cedb56d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.weightedCoend.Mapped.balanced_of_unitPoints"}}]}

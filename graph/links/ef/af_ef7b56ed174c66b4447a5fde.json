@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biochemistry/molecular-biophysics/semi-markov-jump-process/mean-step-duration-pos.md"}], "id": "af_ef7b56ed174c66b4447a5fde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.SemiMarkovJumpProcess.meanStepDuration_pos"}}]}

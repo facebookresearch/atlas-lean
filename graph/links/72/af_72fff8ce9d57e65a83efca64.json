@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/partial-sum-fourier/partial-sum-zero.md"}], "id": "af_72fff8ce9d57e65a83efca64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirichletCharacter.partialSum_zero"}}]}

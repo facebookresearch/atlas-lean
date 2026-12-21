@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/words-morphisms-and-patterns/exists-coded-word-of-is-morphic.md"}], "id": "af_7aa8bc0c8cb8aa0956e475ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.PD0L.exists_codedWord_of_isMorphic"}}]}

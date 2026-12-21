@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/with-density-inv-mul-lt-le.md"}], "id": "af_9ca646fde917f3555f5c5429", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.UniversalInference.withDensity_inv_mul_lt_le"}}]}

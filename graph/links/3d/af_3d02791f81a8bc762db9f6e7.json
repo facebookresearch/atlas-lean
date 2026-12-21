@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/chang-roberts-message-complexity/chang-roberts-message-complexity.md"}], "id": "af_3d02791f81a8bc762db9f6e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.changRoberts_message_complexity"}}]}

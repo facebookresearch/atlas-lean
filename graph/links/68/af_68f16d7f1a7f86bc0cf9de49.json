@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/lattices-of-ancestral-configurations/antipodal-config.md"}], "id": "af_68f16d7f1a7f86bc0cf9de49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.AncestralConfiguration.antipodalConfig"}}]}

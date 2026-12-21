@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/rocket-and-electric-propulsion/thrust-efficiency-eq-le-one.md"}], "id": "af_1ae3b3c75a2da944732a1ffa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ElectricPropulsion.thrustEfficiency_eq_le_one"}}]}

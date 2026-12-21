@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/unitary/right-inner-map-map.md"}], "id": "af_6b2032bef4273e0985c1735e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.UnitaryEquiv.rightInner_map_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/kogge-stone.md"}], "id": "af_3995a868dbb9950e7275e24a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.koggeStone"}}]}

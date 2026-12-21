@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/hochschild-presentation/relation-map-tmul.md"}], "id": "af_434dda0d55a2cd1e7aac7c48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.Hochschild.relationMap_tmul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cohomology/orientation-coordinate.md"}], "id": "af_f53dc4562f08ba70e629ec86", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.CrosscapPolygon.orientationCoordinate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/eichler-integrals/add.md"}], "id": "af_24161505e68604f4215ab267", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EichlerIntegral.IsEichlerIntegral.add"}}]}

@@ -2,7 +2,7 @@
 
 The reduced product of two abstract domains combines their Cartesian product with the optimal reduction operator, eliminating pairs that represent the same concrete intersection.
 
-Let $(C, \sqsubseteq)$, $(A_1, \le_1)$, and $(A_2, \le_2)$ be [complete lattices](../../../../Order/lattices-boolean-algebras/complete-lattice.md), and let $(\alpha_1, \gamma_1)$ between $C$ and $A_1$ and $(\alpha_2, \gamma_2)$ between $C$ and $A_2$ be [Galois connections](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md).
+Let $(C, \sqsubseteq)$, $(A_1, \le_1)$, and $(A_2, \le_2)$ be [complete lattices](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md), and let $(\alpha_1, \gamma_1)$ between $C$ and $A_1$ and $(\alpha_2, \gamma_2)$ between $C$ and $A_2$ be [Galois connections](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md).
 
 1. **Cartesian product abstraction.** Equip $A_1 \times A_2$ with the componentwise order $(a_1, a_2) \le_\times (b_1, b_2) \iff a_1 \le_1 b_1 \land a_2 \le_2 b_2$. The product abstraction and concretization maps are
 
@@ -26,7 +26,7 @@ ordered by the restriction of $\le_\times$. The construction extends verbatim to
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Sound, optimal and complete abstractions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md)
 
 ## Proof depends on

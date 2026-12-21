@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/packing-lemma-for-quadtree-cells.md"}], "id": "af_840be2e805a8545141ce260f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.encard_quadtreeCells_meeting_ball_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-closed-colimit/is-colimit-of-is-colimit-forget-of-is-cl.md"}], "id": "af_086057eab486aba8454031dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isColimitOfIsColimitForgetOfIsClosedMap"}}]}

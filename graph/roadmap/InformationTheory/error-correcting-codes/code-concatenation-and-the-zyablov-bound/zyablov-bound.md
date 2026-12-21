@@ -17,9 +17,9 @@ is reached or exceeded by $q$-ary linear codes at an unbounded sequence of block
 ## Proof depends on
 
 - [Product distance of concatenated linear codes](concatenation-distance-product.md)
-- [Reed–Solomon code](../reed-solomon-codes/code.md)
-- [Reed–Solomon codes meet the Singleton bound](../reed-solomon-codes/min-dist-code-eq-singleton.md)
-- [Gilbert–Varshamov bound for linear codes](../bounds-on-code-size/exists-linear-code-finrank-eq.md)
+- [Reed–Solomon code](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
+- [Reed–Solomon codes meet the Singleton bound](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/min-dist-code-eq-singleton.md)
+- [Gilbert–Varshamov bound for linear codes](../hamming-space-bounds/bounds-on-code-size/exists-linear-code-finrank-eq.md)
 - A singly exponential construction of an inner linear code at the Gilbert–Varshamov bound.
 
 ## Proof outline

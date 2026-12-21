@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-cochains/map-update-mul-of-add-add-mul-eq-zero.md"}], "id": "af_e80d9a2a79b5451dea15daf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearMap.map_update_mul_of_add_add_mul_eq_zero"}}]}

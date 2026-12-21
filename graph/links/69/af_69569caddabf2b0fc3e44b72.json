@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/dividends-and-share-repurchases/repurchase-total-identity.md"}], "id": "af_69569caddabf2b0fc3e44b72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.PayoutNeutrality.repurchaseTotal_identity"}}]}

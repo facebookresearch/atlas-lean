@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced/point-singular-homology-functor.md"}], "id": "af_34231cc03578d61e21b63e29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.pointSingularHomologyFunctor"}}]}

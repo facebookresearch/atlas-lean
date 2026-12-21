@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/semantic-equivalent-transpose-transpose.md"}], "id": "af_581a08719c5341104081aac7", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.semanticEquivalent_transpose_transpose"}}]}

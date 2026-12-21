@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/machine-learning-attacks-on-lwe/angle.md"}], "id": "af_f1b91083a4cc6bb043ee9a54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CircularRegression.angle"}}]}

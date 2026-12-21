@@ -20,7 +20,9 @@
 
 - [Coefficient truncation stability for Itô processes](coefficient-truncation-stability-for-ito-process.md)
 - [Exponential martingale for bounded integrands](exponential-martingale-for-bounded-integrands.md)
-- [Girsanov's theorem for bounded progressive drift](girsanov-change-of-measure-for-bounded-drift.md)
+- [Stochastic exponentials of bounded Brownian integrands are martingales](martingale-exponentials-of-bounded-brownian-integrands.md)
+- [Martingale transfer by a density process](martingale-transfer-by-a-density-process.md)
+- [Girsanov's theorem for bounded progressive drift](girsanov-theorem-for-bounded-progressive-drift.md)
 - [Itô's formula for continuous semimartingales with bounded derivatives](ito-formula-for-continuous-semimartingales-bound.md)
 - [Itô's formula for $f(t,B_t)$ with bounded derivatives](ito-formula-for-f-t-b-t-with-bounded-derivatives.md)
 - [Itô's formula for Itô processes with locally integrable coefficients](ito-formula-for-ito-processes-time-dependent-loc.md)

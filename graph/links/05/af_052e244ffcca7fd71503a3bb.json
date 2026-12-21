@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-processes/mean-gap-eq-of-integrable.md"}], "id": "af_052e244ffcca7fd71503a3bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RenewalProcess.meanGap_eq_of_integrable"}}]}
