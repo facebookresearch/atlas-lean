@@ -83,8 +83,7 @@ private theorem triangular_not_modEq (l : ℕ) (hl : l.Prime) (h5 : 5 ≤ l)
   · let r := u - 1
     have hr : r ≤ (l - 3) / 2 := by omega
     have hrl : r < l := by omega
-    have hchoose := choose_add_modEq_prime l hl
-      (hl.odd_of_ne_two (by omega)) 2 (by decide) (by omega) r
+    have hchoose := choose_add_modEq_prime l hl 2 (by omega) r
     have hres : (m : ℤ) ≡ (-1 : ℤ) ^ r * ((l - 3).choose r : ℤ) [ZMOD l] := by
       have hbound : r ≤ l - 2 - 1 := by omega
       have hu_eq : u + 1 = r + 2 := by omega
