@@ -22,7 +22,7 @@ multiplier and the root count over the quotient field are in V. Guruswami and A.
 *Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
 IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
 Lemma 3.5 (§3.3), the proof of Theorem 3.6 and §4 (not read; unverified). Each declaration
-below says what it adds; there is no interpolation or decoding algorithm. -/
+below states its scope; there is no interpolation or decoding algorithm. -/
 
 namespace Cslib.CodingTheory.FoldedFrobenius
 
@@ -68,8 +68,9 @@ question. V. Guruswami and A. Rudra,
 *Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
 IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
 Lemma 3.5(2) (§3.3) and §4 (not read; unverified), state f(γ^j X) = f(X)^(q^j) modulo
-X^(q−1)−γ for primitive γ and every j ≥ 1. Derived here: the same congruence for arbitrary γ,
-and its divisibility form. -/
+X^(q−1)−γ for primitive γ and every j ≥ 1. The proof of Lemma 3.5(2) there does not use
+primitivity and gives the divisibility by X^(q−1)−γ directly. The statement here is for
+arbitrary γ and arbitrary f ∈ F[X]. -/
 public theorem shift_congr (γ : F) (f : F[X]) (i : ℕ) :
     mk (modulus γ) (f.comp (C (γ ^ i) * X)) = mk (modulus γ) f ^ (Fintype.card F ^ i) ∧
       modulus γ ∣ f.comp (C (γ ^ i) * X) - f ^ (Fintype.card F ^ i) := by
@@ -95,9 +96,9 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https:/
 V. Guruswami and A. Rudra,
 *Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
 IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
-proof of Lemma 3.5(1) (§3.3) (not read; unverified), use this Frobenius-return argument for a
-root of a factor of X^(q−1)−γ. Derived here: for γ of order exactly q−1 and a root in any
-extension field, the i-th Frobenius fixes the root exactly when q−1 divides i. -/
+proof of Lemma 3.5(1) (§3.3) (not read; unverified): there, a root of a degree-b factor fixed
+by the b-th Frobenius forces (q−1) ∣ b. The statement here is the equivalence, for a root in
+any field extension of F. -/
 public theorem root_fixed_iff {γ : F} (hγ : IsPrimitiveRoot γ (Fintype.card F - 1))
     {L : Type*} [Field L] [Algebra F L] {x : L}
     (hx : x ^ (Fintype.card F - 1) = algebraMap F L γ) (i : ℕ) :
@@ -126,9 +127,9 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https:/
 V. Guruswami and A. Rudra,
 *Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
 IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
-Lemma 3.5(1) (§3.3) and the proof of Theorem 3.6 (not read; unverified), prove X^(q−1)−γ
-irreducible for primitive γ and use that its quotient is a field. Derived here: the cardinality
-q^(q−1) of the quotient. -/
+Lemma 3.5(1) (§3.3), the proof of Theorem 3.6 and Remark 4.2 (§4) (not read; unverified),
+prove X^(q−1)−γ irreducible for primitive γ, use that its quotient is a field, and identify
+the quotient's elements with the polynomials of degree below q−1. -/
 public theorem primitive_modulus {γ : F} (hγ : IsPrimitiveRoot γ (Fintype.card F - 1)) :
     Irreducible (modulus γ) ∧ IsField (AdjoinRoot (modulus γ)) ∧
       Nat.card (AdjoinRoot (modulus γ)) = Fintype.card F ^ (Fintype.card F - 1) := by
@@ -166,15 +167,15 @@ modulo $H$. Then its size is at most $q^{\max(0,s-1)}$. This counts candidate me
 it neither constructs an interpolation relation nor asserts a decoding radius or runtime.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§17.5, Exercise 17.1, p. 366, asks for a decoding approach based on one congruence.
+§17.5, Exercise 17.1, p. 366, asks for a decoding approach based on one congruence; the same
+book's Lemma 17.3.4, p. 357, proves the bound q^(s−1) for an affine relation in the shifts,
+and §17.4, Bibliographic Notes, p. 363, credits the bound q^(s−1) to Guruswami and Rudra.
 V. Guruswami and A. Rudra,
 *Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
 IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
 §4 (not read; unverified), reduce the shifts by Lemma 3.5 and count roots over the quotient
-field, with the general bound q^s. Derived here: the bound q^max(0,s−1) for a relation that is
-affine in the shifts and holds only modulo X^(q−1)−γ, for candidates of degree below q−1, when
-at least one coefficient of a message shift survives reduction; no interpolation, decoding
-radius, or runtime is proved. -/
+field. The statement here is for a relation holding modulo X^(q−1)−γ and candidates of degree
+below q−1; no interpolation, decoding radius or runtime is proved. -/
 public theorem list_bound {γ : F} (hγ : IsPrimitiveRoot γ (Fintype.card F - 1)) {s : ℕ}
     (A : Fin s → F[X]) (b : F[X]) (hA : ∃ i, ¬modulus γ ∣ A i) (S : Finset F[X])
     (hdeg : ∀ f ∈ S, f.degree < ((Fintype.card F - 1 : ℕ) : WithBot ℕ))
