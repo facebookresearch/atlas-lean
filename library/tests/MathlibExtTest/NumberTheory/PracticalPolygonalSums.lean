@@ -17,8 +17,8 @@ import Mathlib.Tactic.NormNum
 open MetaMathlibExt
 
 -- At the smallest exponent the interval forces the root to be 1.
-example (n : ℕ) (hn : 0 < n) : 1 ≡ 8 * n + 1 [MOD 8] := by
-  obtain ⟨x, hlo, hhi, hsq⟩ := exists_sq_modEq_eight_mul_add_one 1 n (by decide) hn
+example (n : ℕ) : 1 ≡ 8 * n + 1 [MOD 8] := by
+  obtain ⟨x, hlo, hhi, hsq⟩ := exists_sq_modEq_eight_mul_add_one 1 n (by decide)
   have hx : x = 1 := by omega
   subst x
   exact hsq
@@ -27,7 +27,7 @@ example (n : ℕ) (hn : 0 < n) : 1 ≡ 8 * n + 1 [MOD 8] := by
 example : (∃ x : ℕ, x ≤ 7 ∧ x ^ 2 ≡ 17 [MOD 32]) ∧
     ¬ ∃ x : ℕ, x < 7 ∧ x ^ 2 ≡ 17 [MOD 32] := by
   constructor
-  · obtain ⟨x, _, hhi, hsq⟩ := exists_sq_modEq_eight_mul_add_one 3 2 (by decide) (by decide)
+  · obtain ⟨x, _, hhi, hsq⟩ := exists_sq_modEq_eight_mul_add_one 3 2 (by decide)
     exact ⟨x, hhi, hsq⟩
   · rintro ⟨x, hx, hsq⟩
     interval_cases x <;> norm_num [Nat.ModEq] at hsq
