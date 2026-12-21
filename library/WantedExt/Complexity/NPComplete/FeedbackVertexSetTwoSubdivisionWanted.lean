@@ -23,18 +23,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
-public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivision
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
-  (FeedbackVertexSetInstance Graph FeedbackVertexSetFeasible)
-open MinimumCutLinearArrangementTwoSubdivisionPlanar (IsTwoSubdivision)
 
 /-!
 # FEEDBACK VERTEX SET on 2-subdivision graphs is NP-complete
@@ -48,44 +41,24 @@ a vertex of `S`, i.e. `G - S` is a forest?
 
 The instance, its graph, its well-formedness (a simple edge list) and the question (`G - S`
 acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
-(`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted`). `WellFormed` adds `0 < K ≤ |V|`
+(`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs`). `WellFormed` adds `0 < K ≤ |V|`
 ([GT7]'s instance class) and the class, with the predicate `IsTwoSubdivision` of
-`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`: `G` is
+`CSLibExt.Complexity.NPComplete.TwoSubdivisionDefs`: `G` is
 isomorphic to the 2-subdivision of a simple graph given by a simple edge list.
 
 ISGCI's note 1648 gives the reduction from FEEDBACK VERTEX SET, which is NP-complete for
 undirected graphs ([GT7], comment): a feedback vertex set of `H` is one of its 2-subdivision,
 and a vertex of a feedback vertex set of the 2-subdivision that is not a vertex of `H` can be
 replaced by its neighbour in `H`, so the 2-subdivision has a feedback vertex set of size `k`
-iff `H` does. The problem is in NP: a certificate gives `H` (at most `|V|` vertices and
-`|E| / 3` edges), the isomorphism, and the set `S`.
+iff `H` does.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP is proved in `CSLibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivision`.
+The remaining target is a polynomial-time many-one reduction from SAT.
 -/
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance with
-`0 < K ≤ |V|` whose graph is a 2-subdivision. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ IsTwoSubdivision (Graph i)
-
-open Classical in
-/-- FEEDBACK VERTEX SET on 2-subdivision graphs as a decision problem over bitstrings. -/
-noncomputable def feedbackVertexSetTwoSubdivisionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
-
-/-- **FEEDBACK VERTEX SET on 2-subdivision graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted feedbackVertexSetTwoSubdivision_mem_NP :
-    feedbackVertexSetTwoSubdivisionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FEEDBACK VERTEX SET on 2-subdivision graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
