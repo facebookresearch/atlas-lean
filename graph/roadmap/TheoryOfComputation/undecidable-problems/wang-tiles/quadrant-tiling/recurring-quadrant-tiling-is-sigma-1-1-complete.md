@@ -17,17 +17,24 @@ The statement is Theorem 6.4 of the source for its problem R5, whether $T$ can t
 
 ## Proof depends on
 
-None.
+- [The pairing function is computable](../../../degrees-and-hierarchies/arithmetical-hierarchy/computable-pair.md) — indices for the bits of a tiling.
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md) — recurrence of instruction $1$ from configuration $(1,0,0)$.
 
 ## Expansion
 
-The source proves Theorem 6.4 by pointing to the proof of Theorem 6.3, with one change for R5: the machine $M$ must first go to the left end of the tape whenever it is about to signal (p. 236). The proof of its Theorem 6.3 (pp. 234–236) has steps that no page states:
+**Membership.** A uniform arithmetical predicate of an input code and a binary oracle that holds exactly for valid codes and oracles describing a matching tiling with $d$ in the first column at unbounded heights. The bit at $\langle\langle i,j\rangle,a\rangle$ indicates whether tile number $a$ occupies $(i,j)$, for $0\le a<|T|$ in a fixed computable ordering of $T$.
 
-- The $\Sigma^1_1$-completeness of problem C1, whether a nondeterministic Turing machine, run from a blank tape, has an infinite computation in which it returns to its start state $q_0$ infinitely often, stated after Corollary 6.2 (p. 233) and obtained from Lemma 6.1, whose proof rests on Section 5 of the source.
-- Membership in $\Sigma^1_1$: a nondeterministic machine that tiles the positions one by one in a spiral, rejects on a colour mismatch and returns to $q_0$ whenever it places $d$, which reduces the tiling problem to C1 (first paragraph of the proof of Theorem 6.3, p. 234).
-- Hardness: the $\Sigma^1_1$-hardness of the machine problem C2, whether, on some tape and from some state and head position, a machine has an infinite computation in which it enters $q_0$ infinitely often, each time stepping leftward onto a blank cell, which the source obtains by changing the machines of Lemma 6.1 so that nothing they do before they first enter $q_0$ matters (p. 235); and the domino construction of Claim 2, which reduces C2 to tilings of $G^+$ with $d$ infinitely often (pp. 235–236), modified for R5 as above. Claim 1, with problem C1′ and its own domino construction (pp. 234–235), gives the version with a boundary condition.
+**Hardness from two-counter recurrence.** The missing results for this formulation are:
 
-Leads: the page on [recurring computations of two-counter machines](../../../equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md) names the same statement on Turing machines as C1, crediting it to D. Harel, A. Pnueli and J. Stavi, *Journal of Computer and System Sciences* 26 (1983); and the source's survey of these problems (D. Harel, *Recurring dominoes: making the highly undecidable highly understandable*, *Annals of Discrete Mathematics* 24, 1985, pp. 51–72) states R5 as its problem R2 (p. 54) and its $\Sigma^1_1$-completeness as Fact (v) (p. 55), citing its reference [H2].
+- $\Sigma^1_1$-hardness under many-one reductions for the linked machine problem with computable encoding and decoding of instruction tables, decidable code validity and invalid codes counted as no-instances.
+- A computable translation of a machine to a finite Wang tile set $U$ and subsets $F\subseteq L\subseteq U$ such that the machine has a recurring computation if and only if some quadrant tiling by $U$ has its first column entirely in $L$ and infinitely many entries of that column in $F$. There is no additional condition on the bottom row.
+- A computable translation of $(U,L,F)$ to an instance $(T,d)$ with no boundary condition. For every infinite $S\subseteq\mathbb N$, some quadrant tiling by $U$ has first column in $L$ with entries in $F$ exactly at heights in $S$ if and only if some quadrant tiling by $T$ has $d$ in its first column exactly at heights in $S$.
+
+**Turing-machine problems in the source.** These are distinct from the two-counter problem:
+
+- The $\Sigma^1_1$-completeness of C1: an infinite computation of a nondeterministic Turing machine from a blank tape with infinitely many returns to the start state $q_0$ (after Corollary 6.2, p. 233). The two-counter page credits this Turing-machine result to D. Harel, A. Pnueli and J. Stavi, *Journal of Computer and System Sciences* 26 (1983).
+- The $\Sigma^1_1$-hardness of C2: an infinite computation from some tape, state and head position with infinitely many entries into $q_0$, each by a leftward step onto a blank cell (p. 235).
+- The first-column versions of the two reductions: R5 to C1 (Theorem 6.3, p. 234, and Theorem 6.4, p. 236) and C2 to R5 (Claim 2, pp. 235–236, and Theorem 6.4, p. 236). Neither may impose the boundary condition of Claim 1 for C1′ (pp. 234–235).
 
 ## Sources
 
