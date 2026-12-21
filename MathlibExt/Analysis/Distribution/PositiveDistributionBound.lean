@@ -36,8 +36,11 @@ distribution on a finite-dimensional real normed space $E$ with $T(f)\ge0$ for e
 test function $f$, and let $K\subseteq E$ be compact. Then there is a constant $c\ge0$ such that
 $|T(f)|\le c\,\sup_{x\in K}|f(x)|$ for every test function $f$ whose closed support lies in $K$.
 
-Source: proved here, as the real-scalar step for `exists_norm_le_mul_sSup`. See also R. F. Bass,
-*Real Analysis for Graduate Students*, v5.0, Exercise 26.5, p. 413. -/
+This real-scalar form is the step used for `exists_norm_le_mul_sSup`.
+
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise 26.5, p. 413, with the
+opening of Chapter 26, p. 401, for the extension of the chapter to $\mathbb R^n$ (not read;
+unverified). -/
 theorem exists_abs_le_mul_sSup (T : 𝓓'((⊤ : Opens E), ℝ))
     (hT : ∀ f : 𝓓((⊤ : Opens E), ℝ), (∀ x, 0 ≤ f x) → 0 ≤ T f) {K : Set E}
     (hK : IsCompact K) :
@@ -77,8 +80,9 @@ real normed space $E$, with $T(f)\ge0$ for every test function $f$ with values i
 and let $K\subseteq E$ be compact. Then there is a constant $c\ge0$ such that
 $|T(f)|\le c\,\sup_{x\in K}|f(x)|$ for every test function $f$ whose closed support lies in $K$.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-26.5, p. 413. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise 26.5, p. 413, with the
+opening of Chapter 26, p. 401, for the extension of the chapter to $\mathbb R^n$ (not read;
+unverified). -/
 theorem exists_norm_le_mul_sSup (T : 𝓓((⊤ : Opens E), ℂ) →L[ℂ] ℂ)
     (hT : ∀ f : 𝓓((⊤ : Opens E), ℂ), (∀ x, 0 ≤ f x) → 0 ≤ T f) {K : Set E}
     (hK : IsCompact K) :
