@@ -68,9 +68,9 @@ divergence $K$ in place of $K^+$.
 
 A good expansion also states three facts that the proof uses:
 
-- the auxiliary upper index of arm $a$ after $t$ rounds is $1$ when arm $a$ has no pulls or only successes in those
-  rounds, and otherwise it is the KL-UCB index of the Bayes-UCB comparison, with $m = N_{a,t}$, $s$ the number of
-  successes of arm $a$ in those rounds and level $\gamma = 1/(t \ln(T))$;
+- for $T \ge 3$ and $1 \le t < T$, the auxiliary upper index of arm $a$ after $t$ rounds is $1$ when arm $a$ has
+  no pulls or only successes in those rounds, and otherwise it is the KL-UCB index of the Bayes-UCB comparison,
+  with $m = N_{a,t}$, $s$ the number of successes of arm $a$ in those rounds and level $\gamma = 1/(t \ln(T))$;
 - for every integer $k \ge 0$, at most one round $t + 1 \le T$ that selects arm $a$ has $N_{a,t} = k$;
 - the horizon $T = 2$ is handled by $N_{a,2} \le 2$; for $T \ge 3$ the first round is counted separately, and the level
   $\gamma = 1/(t \ln(T))$ lies in $(0, 1)$ for $1 \le t < T$.
