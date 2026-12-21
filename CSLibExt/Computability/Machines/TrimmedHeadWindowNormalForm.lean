@@ -40,10 +40,9 @@ def normal {A : Type*} [DecidableEq A] (blank : A) (w : List A × A × List A) :
   (trim blank w.1,w.2.1,trim blank w.2.2)
 
 /-- **Head-relative observations identify exactly the windows with equal normal forms.**
-Every representative is a normal form with two blank tails, one per side. With $e$ spare
-cells the same pointed tape has exactly $e+1$ representatives of that total excess size.
-These are distinguished by the length of the left tail; in particular the representative
-with zero spare cells is unique.
+With $e$ spare cells the same pointed tape has exactly $e+1$ representatives of that total excess
+size. These are distinguished by the length of the left tail; in particular the representative with
+zero spare cells is unique.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.6, two-way infinite tape and sentinels, pp. 10–11,
