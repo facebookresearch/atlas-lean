@@ -33,8 +33,9 @@ open Finset
 variable {V : Type*} (G : SimpleGraph V) (A : Type*)
 
 /-- **Unsigned incidence homomorphism on actual edges.** For each assignment of weights in
-a commutative additive monoid to the edges of a finite simple graph, return at each vertex the
-sum of the weights on its incident edges. Both endpoints receive the same value.
+a commutative additive monoid to the edges of a simple graph with finitely many edges, return
+at each vertex the sum of the weights on its incident edges. Both endpoints receive the same
+value.
 
 Sources:
 - R. B. Bapat, *Graphs and Matrices*, [§2.6, p. 19](https://www.math.ucdavis.edu/~saito/data/graphlap/bapat-book.pdf#page=28),
@@ -191,8 +192,10 @@ public theorem mem_range_unsignedBoundary_nonbipartite (conn : G.Connected) (nb 
          _ = 0 := by rw [sum, map_add]; exact add_eq_zero_iff_eq_neg.mpr (neg t)
 
 /-- **The cokernel of bipartite unsigned incidence is one copy of the coefficient group.**
-On a finite connected bipartite graph, the two-color signed total gives an additive
-isomorphism from vertex demands modulo realizable demands to the group of edge values.
+On a finite connected simple graph with a chosen proper two-coloring, and with coefficients
+in an additive abelian group $A$, the signed total for that coloring (the demands on color
+$0$ minus those on color $1$) gives an additive isomorphism from vertex demands modulo
+realizable demands to $A$.
 
 Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3 and proof, p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
 for the balanced-component summand. -/
@@ -236,10 +239,13 @@ private theorem fiber_count {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
   rw [fiber, dom, ran, f.range.card_eq_card_quotient_mul_card_addSubgroup]; ac_rfl
 
 /-- **Count all edge weightings for a feasible prescription.** On a finite connected graph
-with $n$ vertices, $m$ edges and coefficients in a finite abelian group $A$, let $N$ count
-the edge assignments realizing a given feasible vector of demands. Then $N|A|^n$ is
-$|A|^m|A|$ in the bipartite case and $|A|^m|A/2A|$ otherwise. These forms need no negative
-exponents, so also cover trees and the one-vertex graph. An infeasible vector has no solutions.
+with $n$ vertices and $m$ edges, and with coefficients in an additive abelian group $A$, let
+$N$ be the `Nat.card` of the set of edge assignments realizing a given feasible vector of
+demands, and let $k$ be the `Nat.card` of $A$; `Nat.card` is zero on infinite types. Then
+$Nk^n=k^mk$ in the bipartite case and $Nk^n=k^m\,|A/2A|$ otherwise, where $|A/2A|$ is again a
+`Nat.card`. These forms need no negative exponents, so also cover trees and the one-vertex
+graph. The ordinary finite count, and the infeasible case, are in
+`unsignedBoundary_number_of_solutions`.
 
 Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.1, p. 24](https://arxiv.org/pdf/2508.11288v2#page=24),
 for the flow group, and [Theorem 5.3, (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28), for the obstruction
@@ -262,8 +268,9 @@ public theorem unsignedBoundary_fiber_count (conn : G.Connected) (b : V → A)
     exact h.trans (congrArg _ (Nat.card_congr (unsignedCokernelNonbipartite G conn nb).toEquiv))
 
 /-- **Unoriented incidence matrix times a vector is the actual-edge boundary.** For a finite
-simple graph and semiring weights, multiplying the ordinary vertex-by-pair
-incidence matrix by a vector gives the unsigned boundary of its restriction to edges.
+simple graph and weights in a semiring whose multiplication need not be associative
+(`NonAssocSemiring`), multiplying the ordinary vertex-by-pair incidence matrix by a vector
+gives the unsigned boundary of its restriction to edges.
 In particular, its nonedge columns do not introduce any realizable demand.
 
 Source: B. Chen, *On the foundations of signed graphs I*, [§2, (2.2)–(2.7), p. 6](https://arxiv.org/pdf/2508.11288v2#page=6),
@@ -341,10 +348,11 @@ private abbrev localQuot (C : G.ConnectedComponent) :=
   (C → A) ⧸ (C.toSimpleGraph.unsignedBoundary A).range
 
 open Classical in
-/-- **Component product of the unsigned incidence cokernel.** Vertex demands modulo those
-realized by edge weights form the product of the corresponding groups of the connected
-components. A bipartite component contributes one copy of $A$; a nonbipartite component
-contributes one copy of $A/2A$. The empty graph contributes the empty product.
+/-- **Component product of the unsigned incidence cokernel.** For a finite simple graph and
+an additive abelian group $A$, vertex demands in $A$ modulo those realized by edge weights
+form the product, over the connected components, of the corresponding quotient groups of the
+components. The empty graph gives the empty product. The further identification of each
+factor with a copy of $A$ or of $A/2A$ is `unsignedCokernelDecomposition`.
 
 Source: B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3, (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
 specialized to all-negative simple graphs. -/
@@ -369,8 +377,9 @@ public noncomputable def unsignedCokernelComponents : ((V → A) ⧸ (G.unsigned
   change QuotientAddGroup.mk' _ (fun u : C => b u.val) = _; rw [restrict, hz]
 
 /-- **Realizability is unchanged by adding the incidence matrix's nonedge columns.** For a
-finite simple graph and ring-valued demands, solvability using Mathlib's full pair-indexed
-incidence matrix is equivalent to solvability using only actual edges. Dropping nonedges
+finite simple graph and demands in a ring whose multiplication need not be associative
+(`NonAssocRing`), solvability using Mathlib's full pair-indexed incidence matrix is
+equivalent to solvability using only actual edges. Dropping nonedges
 preserves existence, not the number of pair-indexed solutions.
 
 Source: B. Chen, *On the foundations of signed graphs I*, [§2, (2.2)–(2.7), p. 6](https://arxiv.org/pdf/2508.11288v2#page=6),
@@ -413,10 +422,10 @@ public noncomputable def unsignedCokernelDecomposition : ((V → A) ⧸ (G.unsig
   exact ((unsignedCokernelComponents G).trans split).trans
     ((AddEquiv.piCongrRight plus).prodCongr (AddEquiv.piCongrRight minus))
 
-/-- **Integer incidence cokernel: free and binary factors.** Integer vertex demands modulo
-the integer column lattice of the unsigned edge incidence map have one free cyclic factor
-for every bipartite component and one cyclic factor of order two for every nonbipartite
-component. There are no other torsion factors.
+/-- **Integer incidence cokernel: free and binary factors.** For a finite simple graph,
+integer vertex demands modulo the integer column lattice of the unsigned edge incidence map
+have one free cyclic factor for every bipartite component and one cyclic factor of order two
+for every nonbipartite component. There are no other torsion factors.
 
 Sources:
 - B. Chen, *On the foundations of signed graphs I*, [Theorem 5.3, (5.7), p. 28](https://arxiv.org/pdf/2508.11288v2#page=28),
