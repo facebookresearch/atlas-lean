@@ -127,9 +127,9 @@ sheet from its old attachment point to its new one. There is a homotopy equivale
 the parametrized sheets and the hubs. Each old interval traverses its chosen path on the new
 sheet and then the new interval. The marks need not be distinct.
 
-Source: Derived toward A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-Chapter 0, Exercise 21, printed p. 19. -/
+Source: Derived toward A. Hatcher, [Algebraic
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, Chapter 0, Exercise 21,
+printed p. 19 (not read; unverified). -/
 lemma change_marks :
     ∃ f : Y ≃ₕ Y',
       (∀ i x, f (P.sheet i x) = Q.sheet i x) ∧

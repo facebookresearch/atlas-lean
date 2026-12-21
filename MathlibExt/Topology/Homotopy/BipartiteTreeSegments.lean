@@ -346,10 +346,10 @@ Take one vertex for each member of two finite sets and draw a straight segment f
 incidence, using the two respective coordinate vectors as its endpoints. If the bipartite graph
 is a tree, its realization contracts to any chosen vertex through maps fixing that vertex.
 
-Source: The tree contraction follows A. Hatcher,
-[Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§1.A, proof of Proposition 1A.1, printed p. 84. The coordinate model is derived toward
-Chapter 0, Exercise 21, printed p. 19. -/
+Source: The tree contraction follows A. Hatcher, [Algebraic
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §1.A, proof of
+Proposition 1A.1, printed p. 84 (not read; unverified). The coordinate model is derived toward
+Chapter 0, Exercise 21, printed p. 19 (not read; unverified). -/
 lemma rooted_contraction (tree : (graph F).IsTree) (root : L ⊕ J) :
     Nonempty
       ((ContinuousMap.id (carrier F)).HomotopyRel (.const _ (vertex F root))
