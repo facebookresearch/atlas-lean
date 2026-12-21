@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/maps-to-polyhedron.md"}], "id": "af_8b0faabaf2a008c5d839894e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.mapsTo_polyhedron"}}]}

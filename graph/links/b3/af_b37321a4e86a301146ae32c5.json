@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattice-energies-and-crystallisation/owr822-problem002/hex-energy.md"}], "id": "af_b37321a4e86a301146ae32c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.OWR822Problem002Wanted.hexEnergy"}}]}

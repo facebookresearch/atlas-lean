@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister/crc-reg-nil.md"}], "id": "af_f82c2a692af1650ede7966fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.crcReg_nil"}}]}

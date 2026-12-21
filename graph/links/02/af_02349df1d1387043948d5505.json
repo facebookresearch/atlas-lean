@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/bipartite-graph-chomp/forest-nimber.md"}], "id": "af_02349df1d1387043948d5505", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BipartiteGraphChomp.forest_nimber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/discrepancy-theory/discrepancy-of-two-colourings-of-pairs/lower-bound-match-holds.md"}], "id": "af_dc525783471b508f7cc8285e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1028Wanted.lowerBoundMatch_holds"}}]}

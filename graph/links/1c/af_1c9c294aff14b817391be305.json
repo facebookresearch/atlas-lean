@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/exists-eq-map-diagonal-subalgebra.md"}], "id": "af_1c9c294aff14b817391be305", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.exists_eq_map_diagonalSubalgebra"}}]}

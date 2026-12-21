@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/connectivity-of-directed-graphs/cycle-arcs.md"}], "id": "af_260fab4a50be806c01b2043e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ThomassenEdgeDisjointHamiltonCyclesOpenGardenProblem47031Wanted.cycleArcs"}}]}

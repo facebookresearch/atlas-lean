@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-pad-circular-coeff-eq-polynomial.md"}], "id": "af_efa6a64ffc136c9650f6633f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftPad_circular_coeff_eq_polynomial"}}]}

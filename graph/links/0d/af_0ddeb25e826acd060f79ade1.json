@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/is-nondegenerate-gaussian-real.md"}], "id": "af_0ddeb25e826acd060f79ade1", "object": [{"location": {"declaration": "MathlibExt.Probability.StableDistribution.isNondegenerate_gaussianReal"}}]}

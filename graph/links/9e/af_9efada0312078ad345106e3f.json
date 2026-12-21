@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/secretary-problem/card-rank-rule-wins-div-factorial-le.md"}], "id": "af_9efada0312078ad345106e3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.card_rankRule_wins_div_factorial_le"}}]}

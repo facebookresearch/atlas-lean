@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/process-streams-amount-flow-rates-and-compositio/is-balance.md"}], "id": "af_03fe4b8d291d8fbdf2837e8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Streams.StreamFlow.IsBalance"}}]}

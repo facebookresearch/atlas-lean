@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/edit-distance/edit-distance-eq-zero-iff.md"}], "id": "af_6f08ee131268574d009cdf02", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.editDistance_eq_zero_iff"}}]}

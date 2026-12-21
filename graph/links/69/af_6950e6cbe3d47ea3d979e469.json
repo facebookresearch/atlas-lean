@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/support-coeff-hodge-tate-action.md"}], "id": "af_6950e6cbe3d47ea3d979e469", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplex.support_coeff_hodgeTateAction"}}]}

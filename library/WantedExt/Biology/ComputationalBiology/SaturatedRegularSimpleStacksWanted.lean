@@ -13,6 +13,7 @@ public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd
+public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksFormula
 
 /-!
 # Enumeration of saturated regular simple stacks
@@ -31,12 +32,11 @@ proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`.
 The theorem `kSaturatedCount_one_of_odd` is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd`.
+The theorem `saturatedCount_eq_saturatedFormula` is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksFormula`.
 
 The statements recorded here:
 
-* `saturatedCount_eq_saturatedFormula`: for natural numbers `m`, `n` and `k` with $m \ge 1$ and
-  $n \ge m - 1$, $R_s(n, k; m)$ is the coefficient of $x^{n-2k} y^k$ in `stackSeries m k`
-  (Theorem 2).
 * `saturatedCount_two_eq_saturatedFormulaTwo`: for natural numbers `n` and `k` with $n \ge 1$,
   $R_s(n, k; 2)$ is the binomial sum `saturatedFormulaTwo n k` (Corollary 1).
 * `kSaturatedCount_one_of_even`: for every even `n` with $n \ge 2$,
@@ -56,21 +56,6 @@ P. Clote, *Combinatorics of saturated secondary structures of RNA*, J. Comput. B
 namespace WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
-
-/-- **Enumeration of saturated regular simple stacks by a coefficient formula.** For natural numbers
-`m`, `n` and `k` with $m \ge 1$ and $n \ge m - 1$, the number $R_s(n, k; m)$ of saturated
-$m$-regular simple stacks on $[n]$ with $k$ arcs is the coefficient of $x^{n-2k} y^k$ in
-
-$$\frac{\bigl(y - y^2 + xy + x^{m-1}(1-y)^2 - x^{m+1}\bigr)^{k+1}}
-{(k+1)(1-x)^{k+1}(1-y)^{2(k+1)}},$$
-
-which is $0$ when $2k > n$.
-
-Source: Q. Guo, Y. Jin, L. H. Sun and M. Weng, *A semi-bijective algorithm for saturated extended
-2-regular simple stacks*, arXiv:2112.13087 (2021), Theorem 2, equation (3.2). -/
-public theorem_wanted saturatedCount_eq_saturatedFormula (m n k : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n + 1) :
-    (saturatedCount m n k : ℚ) = saturatedFormula m n k
 
 /-- **Enumeration of saturated 2-regular simple stacks by binomial sums.** For natural numbers
 `n` and `k` with $n \ge 1$, the number of saturated 2-regular simple stacks on $[n]$ with $k$ arcs

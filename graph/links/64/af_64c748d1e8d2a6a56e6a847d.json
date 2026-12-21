@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/overlap-add-block-convolution-with-a-finite-fft/block.md"}], "id": "af_64c748d1e8d2a6a56e6a847d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Lean.Fourier.FFT.FiniteOverlapAdd.block"}}]}

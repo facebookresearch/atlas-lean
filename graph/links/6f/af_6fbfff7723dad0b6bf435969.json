@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/valid-of-groups.md"}], "id": "af_6fbfff7723dad0b6bf435969", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.valid_ofGroups"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-rate-distortion/gaussian-backward-channel-bounds-the-rate-distortion-function.md"}], "id": "af_2a142576c10d298c8a08f5fe", "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionAttainment.backwardChannel_attains"}}]}

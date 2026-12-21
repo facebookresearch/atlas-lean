@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/generator-basis/marked-edge.md"}], "id": "af_c2a6f374a06800db8a5b4029", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.GeneratorBasis.markedEdge"}}]}

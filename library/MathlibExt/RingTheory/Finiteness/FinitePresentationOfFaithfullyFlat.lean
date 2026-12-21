@@ -66,6 +66,8 @@ universe u v w
 
 open TensorProduct PrimeSpectrum
 
+open MvPolynomial (ker_eq_map_map map_span_range_eq_span)
+
 namespace Algebra.FinitePresentation.OfFaithfullyFlat
 
 section FF
@@ -324,62 +326,11 @@ private theorem ker_fg_of_faithfullyFlat_baseChange (h : Function.Surjective (al
 
 end EndGame
 
-section Lift
-
-variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] {σ : Type*}
-
-private theorem exists_map_eq_of_coeff_mem (E : Subalgebra R A) (g : MvPolynomial σ A)
-    (hg : ∀ m, g.coeff m ∈ E) :
-    ∃ g₀ : MvPolynomial σ E, MvPolynomial.map (algebraMap E A) g₀ = g := by
-  classical
-  refine ⟨∑ m ∈ g.support, MvPolynomial.monomial m ⟨g.coeff m, hg m⟩, ?_⟩
-  rw [map_sum]
-  conv_rhs => rw [g.as_sum]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [MvPolynomial.map_monomial]
-  rfl
-
-open scoped Classical in
-private noncomputable def coeffSet (g : MvPolynomial σ A) : Finset A :=
-  g.support.image fun m => g.coeff m
-
-private theorem coeff_mem_of_coeffSet_subset (E : Subalgebra R A) (g : MvPolynomial σ A)
-    (h : ↑(coeffSet g) ⊆ (E : Set A)) (m : σ →₀ ℕ) : g.coeff m ∈ E := by
-  classical
-  by_cases hm : m ∈ g.support
-  · apply h
-    simp only [coeffSet, Finset.coe_image, Set.mem_image, Finset.mem_coe]
-    exact ⟨m, hm, rfl⟩
-  · rw [MvPolynomial.notMem_support_iff.mp hm]
-    exact zero_mem E
-
-end Lift
-
 section Model
 
 variable {R₀ A B : Type*} [CommRing R₀] [CommRing A] [CommRing B]
   [Algebra R₀ A] [Algebra A B] {n : ℕ}
   (J₀ : Ideal (MvPolynomial (Fin n) R₀)) (f : MvPolynomial (Fin n) A →ₐ[A] B)
-
-private theorem algebraTensorAlgEquiv_comp_includeRight :
-    ((MvPolynomial.algebraTensorAlgEquiv (σ := Fin n) R₀ A : _ ≃ₐ[A] _) :
-        A ⊗[R₀] MvPolynomial (Fin n) R₀ →+* MvPolynomial (Fin n) A).comp
-      (Algebra.TensorProduct.includeRight (R := R₀) (A := A)
-        (B := MvPolynomial (Fin n) R₀) :
-        MvPolynomial (Fin n) R₀ →+* A ⊗[R₀] MvPolynomial (Fin n) R₀)
-      = MvPolynomial.map (algebraMap R₀ A) := by
-  apply RingHom.ext
-  intro p
-  simp [Algebra.TensorProduct.includeRight_apply]
-
-private theorem ker_eq_map_map
-    (hJ : J₀.map (MvPolynomial.map (algebraMap R₀ A)) = RingHom.ker f) :
-    RingHom.ker f = (J₀.map (Algebra.TensorProduct.includeRight (R := R₀) (A := A))).map
-      ((MvPolynomial.algebraTensorAlgEquiv (σ := Fin n) R₀ A : _ ≃ₐ[A] _) :
-        A ⊗[R₀] MvPolynomial (Fin n) R₀ →+* MvPolynomial (Fin n) A) := by
-  rw [← hJ, ← algebraTensorAlgEquiv_comp_includeRight (R₀ := R₀) (A := A) (n := n),
-    ← Ideal.map_map]
-  rfl
 
 private noncomputable def modelEquiv (hf : Function.Surjective f)
     (hJ : J₀.map (MvPolynomial.map (algebraMap R₀ A)) = RingHom.ker f) :
@@ -391,28 +342,6 @@ private noncomputable def modelEquiv (hf : Function.Surjective f)
       (Ideal.quotientKerAlgEquivOfSurjective hf))
 
 end Model
-
-section MapSpan
-
-variable {R₀ A : Type*} [CommRing R₀] [CommRing A] [Algebra R₀ A]
-
-private theorem map_span_range_lift {n : ℕ} (tk : Finset (MvPolynomial (Fin n) A))
-    (g₀ : tk → MvPolynomial (Fin n) R₀)
-    (hg₀ : ∀ g, MvPolynomial.map (algebraMap R₀ A) (g₀ g) = g) :
-    (Ideal.span (Set.range g₀)).map (MvPolynomial.map (algebraMap R₀ A))
-      = Ideal.span (↑tk : Set (MvPolynomial (Fin n) A)) := by
-  rw [Ideal.map_span, ← Set.range_comp]
-  congr 1
-  ext g
-  simp only [Set.mem_range, Function.comp_apply, Finset.mem_coe]
-  constructor
-  · rintro ⟨g', rfl⟩
-    rw [hg₀]
-    exact g'.2
-  · intro hg
-    exact ⟨⟨g, hg⟩, hg₀ ⟨g, hg⟩⟩
-
-end MapSpan
 
 section Assembly
 
@@ -547,7 +476,7 @@ private theorem ker_fg_of_lifts (P : Type*) (A : Type*) (B : Type*) [CommRing P]
   classical
   let J₀ : Ideal (MvPolynomial (Fin k) R₀) := Ideal.span (Set.range g₀)
   have hJ : J₀.map (MvPolynomial.map (algebraMap R₀ A)) = RingHom.ker ψ := by
-    rw [← htk]; exact map_span_range_lift tk g₀ hg₀
+    rw [← htk]; exact map_span_range_eq_span tk g₀ hg₀
   have : Algebra.FinitePresentation R₀ (MvPolynomial (Fin k) R₀ ⧸ J₀) :=
     Algebra.FinitePresentation.quotient (Submodule.fg_span (Set.finite_range g₀))
   exact ker_fg_of_model P A B hπ R₀ (MvPolynomial (Fin k) R₀ ⧸ J₀) (modelEquiv J₀ ψ hψ hJ)
@@ -563,17 +492,18 @@ private theorem ker_fg_of_surjective (P : Type*) (A : Type*) (B : Type*) [CommRi
   have htk' : Ideal.span (↑tk : Set (MvPolynomial (Fin k) A)) = RingHom.ker ψ := htk
   choose gl hgl using fun g : tk ↦
     MvPolynomial.map_surjective (algebraMap P A) hπ (g : MvPolynomial (Fin k) A)
-  let c : Finset P := Finset.univ.biUnion fun g : tk ↦ coeffSet (gl g)
+  let c : Finset P := Finset.univ.biUnion fun g : tk ↦ (gl g).coeffs
   let R₀ : Subalgebra ℤ P := Algebra.adjoin ℤ (↑c : Set P)
   have : Algebra.FiniteType ℤ R₀ :=
     ⟨(Subalgebra.fg_top R₀).mpr (Subalgebra.fg_adjoin_finset c)⟩
   have : IsNoetherianRing R₀ := Algebra.FiniteType.isNoetherianRing ℤ R₀
-  have hcoef : ∀ g : tk, ∀ m, (gl g).coeff m ∈ R₀ := fun g ↦
-    coeff_mem_of_coeffSet_subset R₀ (gl g) fun _ ha ↦ Algebra.subset_adjoin (by
+  have hcoef : ∀ g : tk, ↑(gl g).coeffs ⊆ Set.range (algebraMap R₀ P) := fun g a ha ↦
+    ⟨⟨a, Algebra.subset_adjoin (by
       simp only [c, Finset.coe_biUnion, Finset.coe_univ, Set.mem_univ, Set.iUnion_true,
         Set.mem_iUnion, Finset.mem_coe]
-      exact ⟨g, ha⟩)
-  choose g₀ hg₀ using fun g : tk ↦ exists_map_eq_of_coeff_mem R₀ (gl g) (hcoef g)
+      exact ⟨g, ha⟩)⟩, rfl⟩
+  choose g₀ hg₀ using fun g : tk ↦
+    Set.mem_range.mp (MvPolynomial.mem_range_map_iff_coeffs_subset.mpr (hcoef g))
   have hg₀A : ∀ g : tk, MvPolynomial.map (algebraMap R₀ A) (g₀ g) = g := fun g ↦ by
     rw [IsScalarTower.algebraMap_eq R₀ P A, ← MvPolynomial.map_map, hg₀, hgl]
   exact ker_fg_of_lifts P A B hπ R₀ ψ hψ tk htk' g₀ hg₀A

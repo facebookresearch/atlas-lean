@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-spectrum-boundary-sources/span-square-index.md"}], "id": "af_51b23d148ef95ce55d193e3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSpectrumBoundarySources.spanSquareIndex"}}]}

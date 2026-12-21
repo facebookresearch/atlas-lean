@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-06/is-closed-comparison-carrier.md"}], "id": "af_ff8ae22cd764051b47a64f7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.isClosed_comparisonCarrier"}}]}

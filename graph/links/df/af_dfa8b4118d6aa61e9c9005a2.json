@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/selmer-bound-for-the-elliptic-curve-15a1/delta-pair.md"}], "id": "af_dfa8b4118d6aa61e9c9005a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.FifteenA1.deltaPair"}}]}

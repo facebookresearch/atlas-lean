@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/exists-admissible-of-prefix-free.md"}], "id": "af_4d49d8240864460d226b5fc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanTree.exists_admissible_of_prefixFree"}}]}

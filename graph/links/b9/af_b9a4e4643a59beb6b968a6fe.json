@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/integral-i-sup-le-gamma-two.md"}], "id": "af_b9a4e4643a59beb6b968a6fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.integral_iSup_le_gammaTwo"}}]}

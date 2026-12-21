@@ -14,3 +14,9 @@ Analytic combinatorics uses generating functions to count discrete structures an
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 ([authors’ full text](https://ac.cs.princeton.edu/home/AC.pdf)).
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge University Press, 2024 ([authors’ full text](https://acsvproject.com/PemantleWilsonMelczer23.pdf)).
+
+- [Combinatorial class](combinatorial-class.md)
+
+- [Entire Hayman Admissibility](is-entire-hayman-admissible.md)
+
+- [Supercritical Sequence](is-supercritical-sequence.md)

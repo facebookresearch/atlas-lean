@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/range-base-change-eq-fixed-points.md"}], "id": "af_ac38bb96ffdf1861ee5da8b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.Point.range_baseChange_eq_fixedPoints"}}]}

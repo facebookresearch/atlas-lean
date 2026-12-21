@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-04/range-flat-map-get-d.md"}], "id": "af_acbfbea6b2d4a3580372765a", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.range_flatMap_getD"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/bit-stream/bits-to-octets-be-eq-nil-of-length-lt.md"}], "id": "af_4e0413b90f2cc514674f8e2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.bitsToOctetsBE_eq_nil_of_length_lt"}}]}

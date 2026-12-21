@@ -4,25 +4,25 @@ Let $\theta \ge 0$ and $\sigma$ be real. In the Poisson random field model, new 
 
 $$R_N = 2N \cdot \frac{\theta}{2} \cdot u_\sigma\Bigl(\frac{1}{2N}\Bigr),$$
 
-where $u_\sigma$ is [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md). As $N \to \infty$,
+where $u_\sigma$ is [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md). As $N \to \infty$,
 
 $$R_N \to \frac{\theta}{2} K_\sigma = \frac{\theta \sigma}{1 - e^{-2\sigma}} \quad (\sigma \ne 0), \qquad R_N = \frac{\theta}{2} \text{ for every } N \quad (\sigma = 0),$$
 
-where $K_\sigma$ is the [slope constant](../wright-fisher-diffusion/kimura-slope.md). By the [probability current of the Poisson random field density](current-prf-density.md), the limiting rate $\theta K_\sigma/2$ is the current $\sigma F(x) - \frac{1}{2} F'(x)$ of the [Poisson random field density](prf-density.md) $\varphi_{\theta,\sigma}$ at every $x \in (0, 1)$, where $F(y) = y(1 - y)\, \varphi_{\theta,\sigma}(y)$.
+where $K_\sigma$ is the [slope constant](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md). By the [probability current of the Poisson random field density](current-prf-density.md), the limiting rate $\theta K_\sigma/2$ is the current $\sigma F(x) - \frac{1}{2} F'(x)$ of the [Poisson random field density](prf-density.md) $\varphi_{\theta,\sigma}$ at every $x \in (0, 1)$, where $F(y) = y(1 - y)\, \varphi_{\theta,\sigma}(y)$.
 
 ## Depends on
 
 - [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
 - [Kimura's fixation probability, process form](../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-fixation.md)
-- [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md)
-- [Slope constant of Kimura's fixation probability](../wright-fisher-diffusion/kimura-slope.md)
+- [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
+- [Slope constant of Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-slope.md)
 - [Sawyer–Hartl Poisson random field density](prf-density.md)
 - [Probability current of the Poisson random field density](current-prf-density.md)
 
 ## Proof depends on
 
 - [Scaled new-mutant limit at fixed α, closed-form version](../fixation-and-absorption-in-the-wright-fisher-dif/tendsto-nat-cast-mul-one-div-of-kimura-f.md)
-- [Neutral fixation probability equals the initial frequency](../wright-fisher-diffusion/kimura-fixation-neutral.md)
+- [Neutral fixation probability equals the initial frequency](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md)
 
 ## Remarks
 

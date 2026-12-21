@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/byzantine-generals-problem/init-state-of-ne.md"}], "id": "af_642083f22654ff30aac19b01", "object": [{"location": {"declaration": "Cslib.Distributed.Byzantine.Impossibility.OralProtocol.initState_of_ne"}}]}

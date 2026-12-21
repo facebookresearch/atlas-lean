@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies.md"}], "id": "af_221e390aa6311a8584ec8262", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNFLiteral.Satisfies"}}]}

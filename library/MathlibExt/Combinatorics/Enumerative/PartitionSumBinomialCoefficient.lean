@@ -559,7 +559,6 @@ theorem choose_mul_eq_partition_sum_unconditional
   rw [hsub]
   rfl
 
-set_option linter.unusedVariables false in
 /--
 **Partition-sum expansion of $\binom{nm}{l}$.** Let $n$ and $m$ be positive natural numbers and
 let $l$ be a natural number with $1 \le l \le nm$. Let $P$ be the set of tuples
@@ -567,6 +566,9 @@ $s = (s_1, \dots, s_m)$ of natural numbers with $\sum_{j=1}^{m} j\,s_j = l$, and
 write $T_j(s) = s_{j+1} + \dots + s_m$. Then
 $$\binom{nm}{l} = \sum_{s \in P} \prod_{j=1}^{m} \binom{n - T_j(s)}{s_j} \binom{m}{j}^{s_j},$$
 where $n - T_j(s)$ is read as $0$ when $T_j(s) > n$.
+
+The five bounds (`_hn`, `_hm`, `_hl`, `_hl_lower`, `_hl_upper`) are retained to match the source
+statement; `choose_mul_eq_partition_sum_unconditional` proves the same identity without them.
 
 Proves `Wanted` entry `choose_mul_eq_partition_sum`.
 
@@ -576,8 +578,8 @@ Theorem (label thm:1.2), lines 329–336.
 `https://cs.uwaterloo.ca/journals/JIS/VOL13/Kwong/kwong6.tex`
 -/
 theorem choose_mul_eq_partition_sum
-    (n m l : ℕ) (hn : 0 < n) (hm : 0 < m) (hl : 0 < l)
-    (hl_lower : 1 ≤ l) (hl_upper : l ≤ n * m) :
+    (n m l : ℕ) (_hn : 0 < n) (_hm : 0 < m) (_hl : 0 < l)
+    (_hl_lower : 1 ≤ l) (_hl_upper : l ≤ n * m) :
     Nat.choose (n * m) l =
       ∑ s : {s : Fin m → Fin (l + 1) //
           ∑ k : Fin m, ((k : ℕ) + 1) * (s k : ℕ) = l},

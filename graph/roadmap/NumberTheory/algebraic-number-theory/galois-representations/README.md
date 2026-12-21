@@ -9,7 +9,7 @@
 - [Fontaine's period rings and admissible representations](fontaine-period-rings/README.md)
 - [Galois characters of Dirichlet characters](galois-characters-of-dirichlet-characters/README.md)
 - [Hecke relations of primitive forms](hecke-relations-of-primitive-forms/README.md)
-- [Cyclotomic character and Tate twists](cyclotomic-character-and-tate-twists.md)
+- [Cyclotomic character and Tate twists](cyclotomic-character/exists-cyclotomic-character-tate-twists.md)
 - [Conductor of an ℓ-adic representation](conductor-of-an-l-adic-representation.md)
 - [Conductor of the ℓ-adic representation of a newform](conductor-of-the-l-adic-representation-of-a-newform.md)
 - [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](galois-representations-attached-to-polarized-cuspidal-representations.md)
