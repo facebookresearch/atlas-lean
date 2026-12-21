@@ -18,6 +18,12 @@ Thus the *unclosed* product equals $A$ exactly when $D(A)\subseteq D(f(T))$, for
 - [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): the scalar measures $\mu_x$ and the truncation construction, used here for complex $f$ and $g$.
 - [Closable operator and its closure](../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md): the closure $\overline C$.
 
+## Proof depends on
+
+- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Closable operator and its closure](../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
+
 ## Expansion
 
 A good expansion links:
