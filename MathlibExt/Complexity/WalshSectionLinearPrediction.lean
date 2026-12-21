@@ -17,19 +17,19 @@ open Finset
 open scoped BigOperators
 
 /-- **An observed cube section predicts each aliased amplitude by its share of total variance.**
-Suppose a random real table on two blocks of bits has centered pairwise uncorrelated Walsh
-amplitudes, all of positive variance. Observing the entire section with the second block
-fixed at plus reveals one sum per first-block label. Among linear predictors from these
-sums, the unique least-squares estimate of one amplitude uses only its own sum, with weight
-its variance over the sum variance. The irreducible error is its variance times one minus
+Take a finite type $\Omega$ of outcomes with real weights $p$ (neither nonnegativity nor
+normalization is assumed) and, for each outcome, Walsh amplitudes $Z_o(S,T)$ of a real table on
+two blocks of bits. Assume $\sum_o p(o)Z_o(S,T)Z_o(U,V)=v(S,T)$ when $(S,T)=(U,V)$ and $0$
+otherwise, with every $v(S,T)>0$. Observing the entire section with the second block fixed at
+plus reveals one sum per first-block label. Among linear predictors from these sums, the unique
+least-squares estimate of one amplitude, for this weighted sum, uses only its own sum, with
+weight $v(S,T)$ over the sum of $v(S,\cdot)$. The irreducible error is $v(S,T)$ times one minus
 that weight; arbitrary competing weights incur an explicit sum of squared deviations.
-More generally, the identities require only that the weighted second-moment matrix of the
-amplitudes is diagonal with strictly positive diagonal, without centering or normalization.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Corollary 3.22, p. 77, describes coefficients under random restrictions.
-The optimal linear prediction of random parity amplitudes from one full observed section and its
-irreducible variance are proved here. -/
+The optimal linear prediction of parity amplitudes from one full observed section and its
+irreducible error, for such weighted sums, are proved here. -/
 theorem walsh_section_linear_prediction {n m : ℕ} {Ω : Type*} [Fintype Ω]
     (p : Ω → ℝ) (Z : Ω → Finset (Fin n) → Finset (Fin m) → ℝ)
     (v : Finset (Fin n) → Finset (Fin m) → ℝ) (pv : ∀ S T, 0 < v S T)
