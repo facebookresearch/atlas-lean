@@ -27,10 +27,8 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TreewidthBipartiteMemNP
 public import WantedExt.Complexity.NPComplete.TreewidthWanted
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 
 @[expose] public section
 
@@ -58,29 +56,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The definitions are in `CSLibExt.Complexity.NPComplete.TreewidthBipartiteDefs`, and the membership
+theorem `treewidthBipartite_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.TreewidthBipartiteMemNP`. The other half of NP-completeness is a
+polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed TREEWIDTH instance (simple edge list) whose
-graph is bipartite: its vertices split into two independent sets. -/
-def BipartiteWellFormed (i : TreewidthInstance) : Prop :=
-  WellFormed i ∧ (Graph i).IsBipartite
-
-open Classical in
-/-- TREEWIDTH OF BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def treewidthBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TreewidthInstance) x with
-  | some i => decide (BipartiteWellFormed i ∧ TreewidthFeasible i)
-  | none => false
-
-/-- **TREEWIDTH OF BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted treewidthBipartite_mem_NP :
-    treewidthBipartiteDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to TREEWIDTH OF BIPARTITE GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.
