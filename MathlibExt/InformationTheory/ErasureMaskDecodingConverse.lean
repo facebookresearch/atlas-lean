@@ -27,11 +27,11 @@ is $\max\{n-j,0\}$ for a visible count $j$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.4(a–b), (IV.1), p. 460, for $M=2^k$ messages,
-erasure probability $d\in[0,1)$ and conditioning on the number of erasures. The remark in §19.3,
-p. 380 (not read; unverified), that the rate cannot exceed $1-\delta$ even if the encoder knows in
-advance where the erasures occur, is the source for letting the encoding depend on the visible
-set. The bound for each visible set, any positive message count and the endpoint $d=1$ are
-derived here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+erasure probability $d\in[0,1)$ and conditioning on the number of erasures. The parenthetical in
+§19.3, p. 380 (not read; unverified), observing that rates above $1-\delta$ stay out of reach when
+the transmitter is told the erased positions beforehand, is the source for letting the encoding
+depend on the visible set. The bound for each visible set, any positive message count and the
+endpoint $d=1$ are derived here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem erasure_mask_decoding_converse (m n : ℕ) (hm : 0 < m) (d : ℝ)
     (hd : d ∈ Set.Icc 0 1)
     (E : (s : Finset (Fin n)) → Fin m → (s → Bool) → ℝ)
