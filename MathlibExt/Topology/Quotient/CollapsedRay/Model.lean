@@ -96,9 +96,9 @@ whole real boundary to the quotient of the complex plane by the closed nonnegati
 It sends the class of $w$ to the class of $w^2$.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
-which asks whether the ray quotient is a disk with one boundary point added to its interior. -/
+*Elementary Topology: Problem Textbook*, American Mathematical Society, 2008, DOI 10.1090/mbk/054,
+§22, Problem 22.7 (not read; unverified), which asks whether the ray quotient is a disk with one
+boundary point added to its interior. -/
 def square_model : Quotient (identify axis) ≃ₜ Quotient (identify ray) :=
   (Homeomorph.Quotient.congrRight (r' := Setoid.ker point) fun x y => (point_eq x y).symm).trans
     (IsQuotientMap.homeomorph

@@ -42,9 +42,8 @@ bijectively onto the open disk. In particular it is a bijection onto the propose
 although not a homeomorphism.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
-which asks whether the two spaces are homeomorphic. -/
+*Elementary Topology: Problem Textbook*, American Mathematical Society, 2008, DOI 10.1090/mbk/054,
+§22, Problem 22.7 (not read; unverified), which asks whether the two spaces are homeomorphic. -/
 theorem comparison_bijective : Bijective comparison ∧ ∀ q, (comparison q).val = I ↔ q = tip := by
   refine ⟨⟨?_,?_⟩,unique_top⟩
   · intro q r eq; obtain ⟨a,rfl⟩ := point_quotient.surjective q
@@ -70,9 +69,8 @@ Delete the ray class in the quotient. The restriction of the marked comparison t
 subspace gives a homeomorphism onto the ordinary open unit disk.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
-which asks about the full spaces. -/
+*Elementary Topology: Problem Textbook*, American Mathematical Society, 2008, DOI 10.1090/mbk/054,
+§22, Problem 22.7 (not read; unverified), which asks about the full spaces. -/
 def punctured_chart : {q : Q // q ≠ tip} ≃ₜ D where
   toFun q := ⟨(comparison q.val).val,(comparison q.val).property.resolve_right fun h =>
     q.property ((unique_top q.val).mp h)⟩

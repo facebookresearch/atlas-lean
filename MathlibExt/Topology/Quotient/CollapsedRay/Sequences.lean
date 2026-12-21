@@ -46,9 +46,9 @@ model converge to the tip exactly when $y_n\to0$ and the real numbers $|x_n|$ ar
 The horizontal coordinates need not converge. Actual boundary representatives are excluded.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
-which asks about a homeomorphism with the open disk plus one boundary point. -/
+*Elementary Topology: Problem Textbook*, American Mathematical Society, 2008, DOI 10.1090/mbk/054,
+§22, Problem 22.7 (not read; unverified), which asks about a homeomorphism with the open disk plus
+one boundary point. -/
 theorem sequence_iff (p : ℕ → half) (inside : ∀ n, 0 < (p n).val.im) :
     Tendsto (point ∘ p) atTop (𝓝 tip) ↔
       Tendsto (fun n => (p n).val.im) atTop (𝓝 0) ∧ ∃ R : ℝ, ∀ n, |(p n).val.re| ≤ R := by

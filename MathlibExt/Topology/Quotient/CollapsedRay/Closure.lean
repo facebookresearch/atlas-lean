@@ -27,9 +27,9 @@ when there is a sequence of half-plane representatives whose classes lie in the 
 whose representatives converge to a single point of the real boundary.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
-which asks about the homeomorphism type of the quotient. -/
+*Elementary Topology: Problem Textbook*, American Mathematical Society, 2008, DOI 10.1090/mbk/054,
+§22, Problem 22.7 (not read; unverified), which asks about the homeomorphism type of the quotient.
+-/
 theorem closure_tip (S : Set Q) : tip ∈ closure S ↔ ∃ x : ℝ, ∃ p : ℕ → half,
     (∀ n, point (p n) ∈ S) ∧ Tendsto p atTop (𝓝 (foot x)) := by
   have e := point_closed.closure_image_eq_of_continuous point_quotient.continuous (point ⁻¹' S)

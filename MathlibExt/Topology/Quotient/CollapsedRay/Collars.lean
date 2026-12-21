@@ -49,10 +49,9 @@ point exactly when it contains a collar $0\le y<f(x)$ for some strictly positive
 function $f:\mathbb R\to\mathbb R$. No positive uniform lower bound on $f$ is required.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
-which asks whether the plane with a ray collapsed is homeomorphic to the open disk together with one
-boundary point. -/
+*Elementary Topology: Problem Textbook*, American Mathematical Society, 2008, DOI 10.1090/mbk/054,
+§22, Problem 22.7 (not read; unverified), which asks whether the plane with a ray collapsed is
+homeomorphic to the open disk together with one boundary point. -/
 theorem collar_basis : (𝓝 tip).HasBasis (fun f : C(ℝ, ℝ) => ∀ x, 0 < f x) collar := by
   constructor; intro U; constructor
   · intro h; obtain ⟨O,sub,op,ht⟩ := mem_nhds_iff.mp h

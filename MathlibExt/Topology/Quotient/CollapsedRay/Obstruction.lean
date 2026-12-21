@@ -41,9 +41,8 @@ lemma uncountable_character : ¬ (𝓝 tip).IsCountablyGenerated := by
 There is no homeomorphism from the quotient of the complex plane by its nonnegative real ray
 to the open unit disk together with the point $i$, given the Euclidean subspace topology.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
+Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*,
+American Mathematical Society, 2008, DOI 10.1090/mbk/054, §22, Problem 22.7 (not read; unverified),
 asks whether these spaces are homeomorphic. -/
 theorem not_homeomorphic : IsEmpty (Quotient (identify ray) ≃ₜ candidate) := by
   constructor; intro e

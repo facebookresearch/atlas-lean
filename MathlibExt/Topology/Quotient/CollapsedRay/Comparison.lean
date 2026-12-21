@@ -127,9 +127,9 @@ There is a continuous map to the open disk plus $i$ that sends the collapsed ray
 interior half-plane coordinates it is reciprocal height followed by the rotated Cayley chart.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §22, Problem 22.7, printed p. 120,
-which asks whether the ray quotient is homeomorphic to the indicated subspace. -/
+*Elementary Topology: Problem Textbook*, American Mathematical Society, 2008, DOI 10.1090/mbk/054,
+§22, Problem 22.7 (not read; unverified), which asks whether the ray quotient is homeomorphic to the
+indicated subspace. -/
 def comparison : C(Quotient (identify ray), candidate) :=
   IsQuotientMap.lift (f := pointMap) point_quotient rawMap factors
 
