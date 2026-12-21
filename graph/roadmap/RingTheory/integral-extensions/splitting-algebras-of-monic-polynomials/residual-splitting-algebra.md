@@ -13,10 +13,6 @@ Let $A$ be a commutative ring with identity and $f\in A[T]$ a monic polynomial o
 - [The splitting algebra by successive adjunction of roots](successive-adjunction.md)
 - [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
 
-## Expansion
-
-Identify the remaining stages of the root-adjunction tower after the first adjunction of the root indexed by $n$.
-
 ## Sources
 
 - T. Ekedahl and D. Laksov, [*Splitting algebras, symmetric functions and Galois theory*](https://arxiv.org/pdf/math/0211125v1), J. Algebra Appl. 4 (2005), 59–75; arXiv:math/0211125v1, §1.8, p. 5, using the tower in §1.7; here the residual polynomial has positive degree.
