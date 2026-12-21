@@ -7,7 +7,7 @@
 - [One-round MPC lower bound](one-round-mpc-lower-bound.md)
 - [Query hypergraph and fractional vertex covering number](query-hypergraph-and-fractional-vertex-covering-number.md)
 - [Worst-case optimal join algorithms (Generic-Join, NPRR, Leapfrog Triejoin)](worst-case-optimal-join-algorithms.md)
-- [Hypertree decompositions: polynomial evaluation of bounded-width CQs](hypertree-decompositions-polynomial-evaluation-of-bounded-wi.md)
+- [Hypertree decompositions and tractable queries](hypertree-decompositions-and-tractable-queries/README.md)
 - [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
 - [Matching databases](matching-databases.md)
 - [MPC(eps) model](mpc-model.md)
