@@ -6,6 +6,7 @@
 - [Homogeneous localization](homogeneous-localization/README.md)
 - [Avoiding a prime and its contraction](prime-spectrum-not-mem-comap-as-ideal-if.md)
 - [Avoidance for families of radical ideals](avoidance-for-families-of-radical-ideals/README.md)
+- [Prime absorbance and principal opens](prime-absorbance-and-principal-opens/README.md)
 
 ## Local properties on a cover
 
