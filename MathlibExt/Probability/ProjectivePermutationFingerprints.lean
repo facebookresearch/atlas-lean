@@ -48,7 +48,9 @@ point is infinity, not a field value serving as a sentinel.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, counts affine functions. This projective action includes
-non-affine maps and is defined separately. -/
+non-affine maps. Wikipedia, [*Projective linear group*](https://en.wikipedia.org/wiki/Projective_linear_group)
+(December 2026 version), opening paragraph, defines the projective linear group as the action
+the general linear group induces on projective space. -/
 public abbrev group (F : Type*) [Field F] [DecidableEq F] :=
   (MulAction.toPermHom (GL (Fin 2) F) (OnePoint F)).range
 
