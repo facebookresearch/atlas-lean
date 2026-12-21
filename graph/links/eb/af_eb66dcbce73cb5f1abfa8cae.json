@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/block-diagonal/row-projection.md"}], "id": "af_eb66dcbce73cb5f1abfa8cae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.row_projection"}}]}

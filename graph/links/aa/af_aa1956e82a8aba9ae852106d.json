@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/exists-computes-length-queries.md"}], "id": "af_aa1956e82a8aba9ae852106d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.exists_computes_length_queries"}}]}

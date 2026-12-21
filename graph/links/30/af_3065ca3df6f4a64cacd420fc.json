@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/tendsto-erf-at-bot.md"}], "id": "af_3065ca3df6f4a64cacd420fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.tendsto_erf_atBot"}}]}

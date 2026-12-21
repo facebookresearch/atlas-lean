@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/survival.md"}], "id": "af_a5a6ba5d8650a17425f18188", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IntegratedHazardClock.survival"}}]}

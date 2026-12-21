@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/not-tendsto-inf-dist-nash-set.md"}], "id": "af_2871dc6d617cc4694c36312a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.not_tendsto_infDist_nashSet"}}]}

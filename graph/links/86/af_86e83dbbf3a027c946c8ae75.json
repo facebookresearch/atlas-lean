@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/min-stcut-value-eq.md"}], "id": "af_86e83dbbf3a027c946c8ae75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.minSTCutValue_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/selection-migration-and-transmission/fitness-landscapes/moran-generator.md"}], "id": "af_6ca0996b7c091836844f91f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SuccessiveNeutralMutationMoranWanted.moranGenerator"}}]}

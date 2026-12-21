@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/deadlock-potential/usage.md"}], "id": "af_006f193a2eb5f7c7a36b7f9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DeadlockPotential.usage"}}]}

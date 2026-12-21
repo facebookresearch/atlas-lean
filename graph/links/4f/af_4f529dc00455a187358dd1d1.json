@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/backtracking-with-forward-checking-enumerating-a/search-enum.md"}], "id": "af_4f529dc00455a187358dd1d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CSPBacktracking.searchEnum"}}]}

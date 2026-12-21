@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/selective-mapping/map-of-preserves.md"}], "id": "af_490c167ce0ec9881748084c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.AttachCells.mapOfPreserves"}}]}

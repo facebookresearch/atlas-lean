@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/rooted-extensions-in-finite-directed-graphs/realize-site.md"}], "id": "af_36f17d3d31280f3a87b47f49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RootedExtension.realizeSite"}}]}

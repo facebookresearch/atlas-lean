@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/deligne-cubical-models/split-face-lines.md"}], "id": "af_18402e21277475bbf82d4b1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneCubicalModels.splitFaceLines"}}]}

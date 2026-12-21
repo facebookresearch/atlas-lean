@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/woman-optimal-le.md"}], "id": "af_5c2a9f62c73bbd0cf2ae2376", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingDistribLattice.womanOptimal_le"}}]}

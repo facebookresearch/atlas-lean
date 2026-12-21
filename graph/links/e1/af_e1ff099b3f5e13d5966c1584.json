@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/two-set-quasi-iso/small-chain-inclusion-two-set-quasi-iso.md"}], "id": "af_e1ff099b3f5e13d5966c1584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.smallChainInclusion_twoSet_quasiIsoULift"}}]}

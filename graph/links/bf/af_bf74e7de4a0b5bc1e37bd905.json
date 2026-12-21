@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/closure-properties-of-negligible-functions/negligible-mul-of-poly-bound.md"}], "id": "af_bf74e7de4a0b5bc1e37bd905", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.negligible_mul_of_poly_bound"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/latching-evaluation/relative-latching-map-evaluation-iso-hom-3.md"}], "id": "af_9f4bbeae7ee80502c61fdeef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.relativeLatchingMapEvaluationIso_hom_left_inr"}}]}

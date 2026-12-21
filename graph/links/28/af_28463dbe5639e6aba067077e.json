@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/latent-homophily-and-contagion-with-an-observed/ego-behavior.md"}], "id": "af_28463dbe5639e6aba067077e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.egoBehavior"}}]}

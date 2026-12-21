@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/reserve-pay-of-winner-eq.md"}], "id": "af_4144980e71df5e6fa2fc4bab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemReserveBridge.reservePay_of_winner_eq"}}]}

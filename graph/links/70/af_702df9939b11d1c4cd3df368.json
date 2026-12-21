@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/is-symmetric-set-function-iff.md"}], "id": "af_702df9939b11d1c4cd3df368", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.isSymmetricSetFunction_iff"}}]}

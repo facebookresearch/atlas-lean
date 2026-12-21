@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/semidefinite-rounding-for-two-variable-csps/max-dicut-semidefinite-relaxation.md"}], "id": "af_1081dc83f966c7cdc9ecdbb0", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.MaxDiCut.vectorObjective"}}]}

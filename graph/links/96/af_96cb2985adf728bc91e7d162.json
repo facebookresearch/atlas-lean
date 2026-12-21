@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/exists-ml-syndrome-decoder.md"}], "id": "af_96cb2985adf728bc91e7d162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.exists_ml_syndrome_decoder"}}]}

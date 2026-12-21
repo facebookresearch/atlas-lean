@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games-in-strategic-form/is-pure-nash-iff-is-nash-of-cost.md"}], "id": "af_ad49a8201a170292cfe47fcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isPureNash_iff_isNash_ofCost"}}]}

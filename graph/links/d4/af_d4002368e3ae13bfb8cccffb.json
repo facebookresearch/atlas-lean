@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-sign-cube/to-real-random-sign-joint-apply.md"}], "id": "af_d4002368e3ae13bfb8cccffb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.toReal_randomSignJoint_apply"}}]}

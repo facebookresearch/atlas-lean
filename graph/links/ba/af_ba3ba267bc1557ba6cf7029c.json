@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/oblique-shock-waves/shock-time-deriv.md"}], "id": "af_ba3ba267bc1557ba6cf7029c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.shockTimeDeriv"}}]}

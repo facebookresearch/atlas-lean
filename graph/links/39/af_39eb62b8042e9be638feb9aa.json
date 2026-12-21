@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/special-integer-classes/hardy-ramanujan-omega/omega-mean-square.md"}], "id": "af_39eb62b8042e9be638feb9aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.omega_mean_square"}}]}

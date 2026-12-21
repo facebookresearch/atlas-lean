@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/constant-terms-of-powers-of-laurent-polynomials/seq-factor-occurs-at-iff.md"}], "id": "af_50ecc4d002bc7ee3f5e4a3e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.seqFactorOccursAt_iff"}}]}

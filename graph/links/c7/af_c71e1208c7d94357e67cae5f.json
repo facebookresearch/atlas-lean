@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/pre-exists-fin.md"}], "id": "af_c71e1208c7d94357e67cae5f", "object": [{"location": {"declaration": "Cslib.CTL.preExistsFin"}}]}

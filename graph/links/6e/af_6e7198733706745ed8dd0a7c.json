@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/glauber-dynamics-for-proper-colorings/glauber-couple.md"}], "id": "af_6e7198733706745ed8dd0a7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "glauberCouple"}}]}

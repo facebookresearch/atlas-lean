@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/quasilinear-demand/is-marshallian-demand-quasilinear-sqrt.md"}], "id": "af_fb27ccbcda2b1dfdcbc1667a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.isMarshallianDemand_quasilinearSqrt"}}]}

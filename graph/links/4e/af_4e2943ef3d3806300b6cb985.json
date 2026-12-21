@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/continuous-adic-ring-modules/derived-underlying.md"}], "id": "af_4e2943ef3d3806300b6cb985", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ContinuousAdicRingModules.derivedUnderlying"}}]}

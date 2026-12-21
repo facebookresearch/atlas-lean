@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/not-exists-injective-list-bool.md"}], "id": "af_ba2f21c9ab4ef16facf3b3b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.not_exists_injective_list_bool"}}]}

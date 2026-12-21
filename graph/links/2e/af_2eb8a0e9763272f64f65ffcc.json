@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-04/edge-bits-length-le.md"}], "id": "af_2eb8a0e9763272f64f65ffcc", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitHam.edgeBits_length_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-var-unbiased-const.md"}], "id": "af_707d002b0dadb83bb9359d5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.StatisticalTreatment.sampleVarUnbiased_const"}}]}

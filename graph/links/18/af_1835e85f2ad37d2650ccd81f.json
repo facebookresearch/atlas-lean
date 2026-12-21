@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/min-weight-base/sum-le-of-forall-exchange.md"}], "id": "af_1835e85f2ad37d2650ccd81f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.IsBase.sum_le_of_forall_exchange"}}]}

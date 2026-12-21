@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/supercongruences-of-binomial-sums/oeis-a357506/apery-cube-product.md"}], "id": "af_0d308b47eae55afc996b5aab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA357506Wanted.aperyCubeProduct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/leonardo-numbers/gen-leonardo-add-eq-mul-fib.md"}], "id": "af_e1157e95151287feded772af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.genLeonardo_add_eq_mul_fib"}}]}

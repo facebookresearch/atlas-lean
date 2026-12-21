@@ -17,6 +17,8 @@ Local intersections, normal-torus residues and saddle expansions for multivariat
 - [Unit relations for circuits of analytic divisors](unit-relations-for-circuits-of-analytic-divisors.md)
 - [Transverse fraction reduction at an arrangement point](transverse-fraction-reduction-at-an-arrangement-point.md)
 - [Inverse roots in a common projection](inverse-roots-in-a-common-projection.md)
+- [Exterior circle estimate for a torus integral](exterior-circle-estimate-for-a-torus-integral.md)
+- [Contour shift on the off-patch set](contour-shift-on-the-off-patch-set.md)
 - [One-coordinate coefficient localisation at a multiple point](one-coordinate-surgery-at-a-multiple-point.md)
 - [Simplex integral for complex divided differences](simplex-integral-for-complex-divided-differences.md)
 - [Stationary parameters for the simplex phase](stationary-parameters-for-the-simplex-phase.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/support-and-augmentations-of-mapped-cochain-cone/is-zero-outside-of-finite-support.md"}], "id": "af_c584af0995a81c8f997f18c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.mappingCone.isZero_outside_of_finiteSupport"}}]}

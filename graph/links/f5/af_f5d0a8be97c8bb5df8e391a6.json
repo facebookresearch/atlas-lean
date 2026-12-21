@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/de-bruijn-sequences/is-de-bruijn.md"}], "id": "af_f5d0a8be97c8bb5df8e391a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.DeBruijnExtension.IsDeBruijn"}}]}

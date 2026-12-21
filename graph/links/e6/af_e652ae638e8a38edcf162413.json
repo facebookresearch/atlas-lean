@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/balanced-prop-remove-min-with-cost.md"}], "id": "af_e652ae638e8a38edcf162413", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.balancedProp_removeMinWithCost"}}]}

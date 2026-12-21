@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/polynomial-approximation-and-interpolation/hermite-cubic/hermite-end-slopes.md"}], "id": "af_98a2e4987ee8d08f48cb70b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HermiteCubic.hermite_end_slopes"}}]}

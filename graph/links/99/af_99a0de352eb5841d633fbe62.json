@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/count-seq-reach.md"}], "id": "af_99a0de352eb5841d633fbe62", "object": [{"location": {"declaration": "Cslib.Automata.NA.GenBuchi.countSeq_reach"}}]}

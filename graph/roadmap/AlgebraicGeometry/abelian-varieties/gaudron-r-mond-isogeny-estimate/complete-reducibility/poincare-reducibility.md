@@ -2,7 +2,7 @@
 
 Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
 perfect field $k$. An abelian variety is simple if it is nonzero and has no
-[abelian subvariety](../../quotient-by-an-abelian-subvariety.md) other than $0$ and itself. Then there
+[abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) other than $0$ and itself. Then there
 are simple abelian subvarieties $A_1, \dots, A_n$ of $A$ ($n = 0$ when $A = 0$) such that the addition
 map
 
@@ -39,7 +39,7 @@ estimate, over number fields and their extensions, for instance
 
 - [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 - [Isogeny of abelian schemes](../is-isogeny.md), for isogenies
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md)
@@ -52,7 +52,7 @@ estimate, over number fields and their extensions, for instance
   for the grouping of isogenous factors
 - [Identity and composites of isogenies](identity-and-composites-of-isogenies.md), for composites of
   isogenies
-- [Abelian varieties are projective](../../abelian-varieties-are-projective.md), for an ample invertible
+- [Abelian varieties are projective](../../rigidity-line-bundles-and-duality/abelian-varieties-are-projective.md), for an ample invertible
   sheaf $L$ on $A$
 
 ## Sources

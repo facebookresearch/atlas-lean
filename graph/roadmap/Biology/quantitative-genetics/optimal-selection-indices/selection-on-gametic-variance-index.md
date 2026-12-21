@@ -32,7 +32,7 @@ Ranking candidates by $I_5$ instead of $\hat A$ therefore favours parents that p
 ## Proof depends on
 
 - [Standard normal CDF](../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
-- [Standard Gaussian density function](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-pdfreal.md)
+- [Standard Gaussian density function](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/std-gaussian-pdfreal.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/module/is-mod-hom-iff-day-structure-map.md"}], "id": "af_024b943d5fa950cad4d2c5c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.isModHom_iff_dayStructureMap"}}]}
