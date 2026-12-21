@@ -40,8 +40,6 @@ def tails : Nat → List (List Bool)
 /-- **A partial vote word forces its side exactly when it already contains the majority quota.**
 For an odd target total, consider all completions, including the all-opposition tail.
 This last completion is enough to show necessity; adding votes never decreases a count.
-In particular a prefix ending in the winning bit clinches there if the preceding prefix
-had exactly one fewer matching vote.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.4.1, Theorem 7.10, p. 122, <https://theory.cs.princeton.edu/complexity/book.pdf>.
