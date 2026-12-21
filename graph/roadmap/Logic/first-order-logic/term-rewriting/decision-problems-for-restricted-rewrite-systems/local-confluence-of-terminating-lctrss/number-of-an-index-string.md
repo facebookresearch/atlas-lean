@@ -12,14 +12,6 @@ A natural number $n$ *represents* the string $w$ when $n = [w]$.
 
 The source gives this numbering of the candidate strings in the proof of its Theorem 1, with a worked example for $N = 3$ in which $102$ encodes the string $3313$ and the string $112$ is sent to $22$ (p. 301).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Schöpf, F. Mitterwallner and A. Middeldorp, "Confluence of Logically Constrained Rewrite Systems Revisited", in *Automated Reasoning (IJCAR 2024), Part II*, Lecture Notes in Computer Science 14740, Springer, 2024, pp. 298–316, [doi:10.1007/978-3-031-63501-4_16](https://doi.org/10.1007/978-3-031-63501-4_16); read in the publisher's open-access PDF, whose page numbers are used: Section 3, proof of Theorem 1, p. 301.
