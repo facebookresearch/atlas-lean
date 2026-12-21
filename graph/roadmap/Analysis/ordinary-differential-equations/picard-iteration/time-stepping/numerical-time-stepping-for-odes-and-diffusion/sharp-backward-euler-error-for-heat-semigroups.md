@@ -23,6 +23,11 @@ The first upper bound is attained in operator norm by $A=-\Delta$ on $L^2(\mathb
 - [Fourier realization of the negative Laplacian](../../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 
+## Proof depends on
+
+- [Multiplication representation of a self-adjoint operator](../../../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md)
+- [Fourier realization of the negative Laplacian](../../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
+
 ## Expansion
 
 A good expansion links:
