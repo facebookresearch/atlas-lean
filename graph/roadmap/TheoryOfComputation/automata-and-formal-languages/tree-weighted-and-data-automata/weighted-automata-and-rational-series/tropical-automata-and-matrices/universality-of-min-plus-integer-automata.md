@@ -11,7 +11,7 @@ The automata produced by the reduction moreover have all initial weights in $\{0
 ## Depends on
 
 - [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
-- [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](../part-01/semirings-for-weighted-automata.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
