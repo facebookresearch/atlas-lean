@@ -115,21 +115,26 @@ private theorem explosionGreen_nonneg (x : ℝ) (hx : 0 < x) :
   exact div_nonneg (mul_nonneg (by positivity)
     (mul_nonneg (integral_nonneg fun _ => (exp_pos _).le)
       (explosionScale_bounds x hx.le).1)) (by positivity)
+/-- For `0 < x`, upper bounds `T` on the Gaussian tail `∫_x^∞ exp (-y ^ 2) dy` and `S` on
+`explosionScale x` give `explosionGreen 0 x ≤ 4 / √π * (T * S) / (x * exp (-x ^ 2))`. -/
+private theorem explosionGreen_le_of_bounds (x T S : ℝ) (hx : 0 < x)
+    (hT : (∫ y in Ioi x, exp (-y ^ 2)) ≤ T) (hS : explosionScale x ≤ S) :
+    explosionGreen 0 x ≤ 4 / √π * (T * S) / (x * exp (-x ^ 2)) := by
+  rw [explosionGreen, ite_eq_left hx.le]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact mul_le_mul hT hS (explosionScale_bounds x hx.le).1
+    ((integral_nonneg fun _ => (exp_pos _).le).trans hT)
 private theorem explosionGreen_le_near (x : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
     explosionGreen 0 x ≤ 2 * exp 1 := by
   have hs := explosionScale_bounds x hx.le
   have ht : (∫ y in Ioi x, exp (-y ^ 2)) ≤ √π / 2 := by
     rw [gaussian_tail_eq x hx.le]
     linarith
-  have ht0 : 0 ≤ ∫ y in Ioi x, exp (-y ^ 2) :=
-    integral_nonneg fun _ => (exp_pos _).le
   have hp : 0 < √π := sqrt_pos.2 pi_pos
-  rw [explosionGreen, ite_eq_left hx.le]
   calc
-    _ ≤ 4 / √π * ((√π / 2) * x) / (x * exp (-x ^ 2)) := by
-      apply div_le_div_of_nonneg_right _ (by positivity)
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      exact mul_le_mul ht hs.2.1 hs.1 (by positivity)
+    _ ≤ 4 / √π * ((√π / 2) * x) / (x * exp (-x ^ 2)) :=
+      explosionGreen_le_of_bounds x (√π / 2) x hx ht hs.2.1
     _ = 2 * exp (x ^ 2) := by
       rw [exp_neg, ← one_div]
       field_simp
@@ -139,17 +144,22 @@ private theorem explosionGreen_le_near (x : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
       nlinarith
 private theorem explosionGreen_le_far (x : ℝ) (hx : 0 < x) :
     explosionGreen 0 x ≤ 1 / x ^ 2 := by
-  have hs := explosionScale_bounds x hx.le
-  have ht := gaussian_tail_le x hx
   have hp : 0 < √π := sqrt_pos.2 pi_pos
-  rw [explosionGreen, ite_eq_left hx.le]
   calc
     _ ≤ 4 / √π * ((exp (-x ^ 2) / (2 * x)) * (√π / 2)) /
-        (x * exp (-x ^ 2)) := by
-      apply div_le_div_of_nonneg_right _ (by positivity)
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      exact mul_le_mul ht hs.2.2 hs.1 (by positivity)
+        (x * exp (-x ^ 2)) :=
+      explosionGreen_le_of_bounds x (exp (-x ^ 2) / (2 * x)) (√π / 2) hx
+        (gaussian_tail_le x hx) (explosionScale_bounds x hx.le).2.2
     _ = 1 / x ^ 2 := by field_simp; norm_num
+/-- If `explosionGreen 0` is continuous on `Ioi 0`, then on a measurable subset `s` of `Ioi 0`
+it is integrable whenever it is bounded pointwise on `s` by a function `g` integrable on `s`. -/
+private theorem integrableOn_explosionGreen_of_le (hc : ContinuousOn (explosionGreen 0) (Ioi 0))
+    {s : Set ℝ} (hms : MeasurableSet s) (hs : s ⊆ Ioi 0) {g : ℝ → ℝ}
+    (hg : IntegrableOn g s) (hle : ∀ x ∈ s, explosionGreen 0 x ≤ g x) :
+    IntegrableOn (explosionGreen 0) s :=
+  hg.mono_nonneg ((hc.mono hs).aestronglyMeasurable hms)
+    (ae_restrict_of_forall_mem hms fun x hx => explosionGreen_nonneg x (hs hx))
+    (ae_restrict_of_forall_mem hms hle)
 private theorem integrable_explosionGreen : IntegrableOn (explosionGreen 0) (Ioi 0) := by
   have hcS : Continuous explosionScale := by
     exact intervalIntegral.continuous_primitive
@@ -169,37 +179,19 @@ private theorem integrable_explosionGreen : IntegrableOn (explosionGreen 0) (Ioi
     intro x hx
     change 0 < x at hx
     simp only [explosionGreen, ite_eq_left hx.le, gaussian_tail_eq x hx.le]
-  have hnear : IntegrableOn (explosionGreen 0) (Ioc 0 1) := by
-    apply (integrable_const (μ := volume.restrict (Ioc 0 1)) (2 * exp (1 : ℝ))).mono'
-      ((hc.mono Ioc_subset_Ioi_self).aestronglyMeasurable measurableSet_Ioc)
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
-    rw [Real.norm_eq_abs, abs_of_nonneg (explosionGreen_nonneg x hx.1)]
-    exact explosionGreen_le_near x hx.1 hx.2
-  have hfar : IntegrableOn (explosionGreen 0) (Ioi 1) := by
-    have hpow : IntegrableOn (fun x : ℝ => 1 / x ^ 2) (Ioi 1) := by
-      have hi := (integrableOn_Ioi_rpow_iff (s := -2) (t := 1) one_pos).2 (by norm_num)
-      refine hi.congr ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-      have hx0 : 0 ≤ x := (zero_lt_one.trans hx).le
-      norm_num [Real.rpow_neg hx0, one_div]
-    apply hpow.mono'
-      ((hc.mono (Ioi_subset_Ioi zero_le_one)).aestronglyMeasurable measurableSet_Ioi)
+  have hnear : IntegrableOn (explosionGreen 0) (Ioc 0 1) :=
+    integrableOn_explosionGreen_of_le hc measurableSet_Ioc Ioc_subset_Ioi_self
+      (integrable_const (2 * exp (1 : ℝ))) fun x hx => explosionGreen_le_near x hx.1 hx.2
+  have hpow : IntegrableOn (fun x : ℝ => 1 / x ^ 2) (Ioi 1) := by
+    have hi := (integrableOn_Ioi_rpow_iff (s := -2) (t := 1) one_pos).2 (by norm_num)
+    refine hi.congr ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    have hx0 : 0 < x := lt_trans zero_lt_one hx
-    rw [Real.norm_eq_abs, abs_of_nonneg (explosionGreen_nonneg x hx0)]
-    exact explosionGreen_le_far x hx0
-  have hu : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by
-    ext x
-    simp only [mem_union, mem_Ioc, mem_Ioi]
-    constructor
-    · rintro (hx | hx)
-      · exact hx.1
-      · linarith
-    · intro hx
-      by_cases hx1 : x ≤ 1
-      · exact Or.inl ⟨hx, hx1⟩
-      · exact Or.inr (lt_of_not_ge hx1)
-  rw [← hu]
+    have hx0 : 0 ≤ x := (zero_lt_one.trans hx).le
+    norm_num [Real.rpow_neg hx0, one_div]
+  have hfar : IntegrableOn (explosionGreen 0) (Ioi 1) :=
+    integrableOn_explosionGreen_of_le hc measurableSet_Ioi (Ioi_subset_Ioi zero_le_one) hpow
+      fun x hx => explosionGreen_le_far x (zero_lt_one.trans hx)
+  rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]
   exact hnear.union hfar
 private theorem gaussian_scaled_moment (c : ℝ) (hc : 0 < c) :
     (∫ x in Ioi (0 : ℝ), x * exp (-c * x ^ 2)) = 1 / (2 * c) := by

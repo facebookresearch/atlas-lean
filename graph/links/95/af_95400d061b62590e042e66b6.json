@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-dimensions-amount-of-substance-and-cons/boltzmann-dim.md"}], "id": "af_95400d061b62590e042e66b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.QuantityDimensions.boltzmannDim"}}]}

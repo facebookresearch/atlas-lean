@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/prime-divisors-of-values/exists-padic-int-root-avoiding.md"}], "id": "af_e61e5eb0109742d41cb86af0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.exists_padicInt_root_avoiding"}}]}

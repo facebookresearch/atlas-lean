@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/pure-expected-payoff-single.md"}], "id": "af_7ad1989f5898e16f1cdec322", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.pureExpectedPayoff_single"}}]}

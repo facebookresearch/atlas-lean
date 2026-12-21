@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/extractor-sampler-tradeoff/law-spec.md"}], "id": "af_ff1248708db10a5c068cebe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.ExtractorSampler.law_spec"}}]}

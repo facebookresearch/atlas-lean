@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/pram-and-work-stealing/scatter-reads-get.md"}], "id": "af_0d36e192aa47e7de17f98557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Parallel.PRAM.scatterReads_get"}}]}

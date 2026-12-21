@@ -1005,13 +1005,12 @@ theorem gateaux_unique_maximizer {K : Set E} (hK : IsCompact K)
   rw [hD f] at h1f
   linarith
 
-set_option linter.unusedVariables false in
 omit [FiniteDimensional ℝ E] in
-/-- **A unique maximizer of a linear functional is an exposed point.** Let $K$ be a nonempty
+/-- **A unique maximizer of a linear functional is an exposed point.** Let $K$ be a
 compact set in a real normed space $E$, let $\ell$ be a continuous linear functional on $E$, and
 let $h_K$ be the support function of $K$. If $z \in K$ satisfies $\ell(z) = h_K(\ell)$ and every
 $y \in K$ with $\ell(y) = h_K(\ell)$ equals $z$, then $z$ is an exposed point of $K$. -/
-theorem unique_maximizer_exposed {K : Set E} (hK : IsCompact K) (hKne : K.Nonempty)
+theorem unique_maximizer_exposed {K : Set E} (hK : IsCompact K)
     {l : StrongDual ℝ E} {z : E} (hzK : z ∈ K) (hmax : l z = suppFunc K l)
     (huniq : ∀ y ∈ K, l y = suppFunc K l → y = z) :
     z ∈ K.exposedPoints ℝ := by
@@ -1086,7 +1085,7 @@ theorem straszewicz_theorem {A : Set E} (hA_compact : IsCompact A)
   obtain ⟨z', hz'K, hz'max⟩ := suppFunc_attain hA_compact hAne l'
   have huniq : ∀ y ∈ A, l' y = suppFunc A l' → y = z' :=
     fun y hy he => gateaux_unique_maximizer hA_compact hl'G' hy hz'K he hz'max
-  refine ⟨z', unique_maximizer_exposed hA_compact hAne hz'K hz'max huniq, ?_⟩
+  refine ⟨z', unique_maximizer_exposed hA_compact hz'K hz'max huniq, ?_⟩
   by_contra hz'ball
   have hz'B : z' ∈ B := ⟨hz'K, fun h => hz'ball (Metric.mem_ball'.mp h)⟩
   have hfz' : f z' < u := hfu _ (subset_convexHull ℝ B hz'B)

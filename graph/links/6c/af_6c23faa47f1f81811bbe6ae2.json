@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/execution.md"}], "id": "af_6c23faa47f1f81811bbe6ae2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.UnicastRound.execution"}}]}

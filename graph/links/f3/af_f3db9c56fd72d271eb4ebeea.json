@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/clonal-fitness-inference-from-mutation-trees/fitness-estimate.md"}], "id": "af_f3db9c56fd72d271eb4ebeea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CloneFitnessWanted.fitnessEstimate"}}]}

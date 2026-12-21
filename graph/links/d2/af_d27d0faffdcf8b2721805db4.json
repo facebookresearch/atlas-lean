@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/consistent-subgraphs-of-directed-acyclic-graphs/reverse.md"}], "id": "af_d27d0faffdcf8b2721805db4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.reverse"}}]}

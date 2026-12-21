@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/holm-bonferroni-method/multiple-testing-of-treatment-effects/ate-nulls.md"}], "id": "af_2afa374d5d024274b04390e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.ateNulls"}}]}

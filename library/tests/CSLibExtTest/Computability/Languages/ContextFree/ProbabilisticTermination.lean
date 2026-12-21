@@ -36,7 +36,7 @@ private theorem test_p_zero :
   refine ⟨law_eventualTermination_of_le le_rfl zero_le_one (by norm_num), ?_, ?_⟩
   · rw [law_terminationByDepth, cgTotal_succ]
     simp [cgTotal, cgTrees]
-  · exact terminationByDepth_subset_eventualTermination 1 (Or.inl rfl)
+  · exact Set.mem_iUnion.mpr ⟨1, Or.inl rfl⟩
 
 /-- Tests (p = 1/3): the fixed-point equation `s = 2/3 + s^2/3` has the roots `1`
 and `2`; only `1` lies in `[0, 1]`, and it is the termination probability, matching the
@@ -140,7 +140,7 @@ private theorem test_p_one :
   have hc := law_compl_eventualTermination_of_gt (p := 1) zero_le_one le_rfl (by norm_num)
   norm_num at h0 hc
   refine ⟨h0, hc, ⟨⟨by norm_num, by norm_num⟩, by norm_num⟩,
-    terminationByDepth_subset_eventualTermination 1 (Or.inl rfl), ?_⟩
+    Set.mem_iUnion.mpr ⟨1, Or.inl rfl⟩, ?_⟩
   intro hmem
   obtain ⟨h, hh⟩ := Set.mem_iUnion.1 hmem
   induction h with
@@ -220,7 +220,7 @@ lies in the depth-2 event); the measurability of the event does not depend on `p
 private theorem test_membership :
     (fun a : List Bool => decide (a.length ≠ 1)) ∈ eventualTermination ∧
       MeasurableSet (eventualTermination ∩ BinaryTreeAddressLaw.branchAt []) := by
-  refine ⟨terminationByDepth_subset_eventualTermination 2 ?_,
+  refine ⟨Set.mem_iUnion.mpr ⟨2, ?_⟩,
     (MeasurableSet.iUnion measurableSet_terminationByDepth).inter
       (BinaryTreeAddressLaw.measurableSet_branchAt [])⟩
   exact Or.inr ⟨⟨rfl, Or.inl rfl⟩, Or.inl rfl⟩

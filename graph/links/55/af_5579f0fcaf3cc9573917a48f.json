@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/fisher-kpp-travelling-waves/not-is-front-of-lt.md"}], "id": "af_5579f0fcaf3cc9573917a48f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.FisherKPP.not_isFront_of_lt"}}]}

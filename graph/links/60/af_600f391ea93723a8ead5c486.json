@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/adelic-closed-cycle-heights/closed-degree.md"}], "id": "af_600f391ea93723a8ead5c486", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AdelicClosedCycleHeights.closedDegree"}}]}

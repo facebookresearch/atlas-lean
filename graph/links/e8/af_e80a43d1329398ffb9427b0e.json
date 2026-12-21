@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/sum-ready-set-eq-of-mem-iff.md"}], "id": "af_e80a43d1329398ffb9427b0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.sum_readySet_eq_of_mem_iff"}}]}

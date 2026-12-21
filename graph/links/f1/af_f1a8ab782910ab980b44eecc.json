@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/prime-reciprocal-bounds/sum-primes-le-sdiff-inv-le-short-interva.md"}], "id": "af_f1a8ab782910ab980b44eecc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_primesLE_sdiff_inv_le_short_interval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/calkin/nontrivial-of-not-finite-dimensional.md"}], "id": "af_52c0516904fb70416b374aea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CalkinAlgebra.nontrivial_of_not_finiteDimensional"}}]}

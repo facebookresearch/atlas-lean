@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/duality-and-weak-topologies/locally-convex-spaces/uniform-space.md"}], "id": "af_2d7f7b2a1d1e50fd3f827661", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.Projective.uniformSpace"}}]}

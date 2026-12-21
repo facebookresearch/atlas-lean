@@ -1,6 +1,6 @@
 # Constant-question synchronous games are RE-complete
 
-For a family $C$ of [nonlocal games](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md) with nonempty finite answer sets and a constant $0<s<1$, the $(1,s)$-gap promise problem asks, given $\mathcal G\in C$, whether $\omega^*(\mathcal G)=1$ or $\omega^*(\mathcal G)<s$, under the promise that one of these conditions holds. Here $\omega^*$ is the [entangled value](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md), and $\mathrm{RE}$ is the class of [recursively enumerable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) languages.
+For a family $C$ of [nonlocal games](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md) with nonempty finite answer sets and a constant $0<s<1$, the $(1,s)$-gap promise problem asks, given $\mathcal G\in C$, whether $\omega^*(\mathcal G)=1$ or $\omega^*(\mathcal G)<s$, under the promise that one of these conditions holds. Here $\omega^*$ is the [entangled value](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md), and $\mathrm{RE}$ is the class of [recursively enumerable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) languages.
 
 A family $C=\{\mathcal G_n\}_n$ is succinctly presented when the question and answer sizes of $\mathcal G_n$ grow polynomially in $n$ and Turing machines running in time polynomial in $n$, on input $n$, sample a question pair according to the distribution of $\mathcal G_n$ and, on input $n$ and a question and answer pair, evaluate the acceptance predicate of $\mathcal G_n$.
 
@@ -10,12 +10,12 @@ For every constant $0<s<1$, there exists a succinctly presented family $C=\{\mat
 
 - [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [Game graph of a synchronous game](game-graph-of-a-synchronous-game.md)
-- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
+- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
-- [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
+- [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
 
 ## Expansion
 

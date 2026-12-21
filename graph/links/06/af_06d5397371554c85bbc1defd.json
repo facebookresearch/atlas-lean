@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/minimal-programs/exists-minimal-code-dom.md"}], "id": "af_06d5397371554c85bbc1defd", "object": [{"location": {"declaration": "Cslib.Decidability.exists_minimalCode_dom"}}]}

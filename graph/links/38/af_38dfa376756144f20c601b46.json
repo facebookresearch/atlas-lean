@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/fragment-seeding-for-long-local-alignments/fragment.md"}], "id": "af_38dfa376756144f20c601b46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.FragmentSeedingSensitivity.fragment"}}]}

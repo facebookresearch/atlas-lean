@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/geometric-distribution/le-of-forall-neg-binomial-trials-pmf-le.md"}], "id": "af_161670f9086efd48af0f3a6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.le_of_forall_negBinomialTrialsPMF_le"}}]}

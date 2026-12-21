@@ -8,12 +8,12 @@ Here $e^{At}$ is the [matrix exponential](../../../Analysis/complex-analysis/dif
 
 $$\sum_{j=1}^m \int_0^t \bigl(e^{A(t-s)} B\bigr)_{ij}\, dw_j(s),$$
 
-a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic integrands against the coordinates $w_1, \dots, w_m$ of $w$. The page assumes that these integrals are taken for a filtration $(\mathcal F_t)_{t \ge 0}$ for which $w$ is an $(\mathcal F_t)$-[Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md): $w$ is adapted, and each increment $w(t) - w(s)$, $0 \le s \le t$, is independent of $\mathcal F_s$.
+a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic integrands against the coordinates $w_1, \dots, w_m$ of $w$. The page assumes that these integrals are taken for a filtration $(\mathcal F_t)_{t \ge 0}$ for which $w$ is an $(\mathcal F_t)$-[Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md): $w$ is adapted, and each increment $w(t) - w(s)$, $0 \le s \le t$, is independent of $\mathcal F_s$.
 
 ## Depends on
 
 - [Solution of a linear stochastic differential equation](solution-of-a-linear-stochastic-differential-equation.md)
-- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Exponential of a complex square matrix](../../../Analysis/complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md)
 - [Itô integral process](../it-integral/ito-integral-2.md)
 

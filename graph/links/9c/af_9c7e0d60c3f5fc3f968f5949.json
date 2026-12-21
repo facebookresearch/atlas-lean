@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/visibility-among-disjoint-segments/is-region.md"}], "id": "af_9c7e0d60c3f5fc3f968f5949", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SegmentVisibilityShared.IsRegion"}}]}

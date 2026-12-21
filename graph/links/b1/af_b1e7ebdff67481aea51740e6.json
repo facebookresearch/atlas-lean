@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/integral-exp-decay-ratio-time.md"}], "id": "af_b1e7ebdff67481aea51740e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.integral_expDecay_ratioTime"}}]}

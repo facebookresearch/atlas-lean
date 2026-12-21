@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/ideal-hom/quotient-hom-equiv-precomp-val.md"}], "id": "af_8b1cb72f4c40cf191e09d96b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.quotientHomEquiv_precomp_val"}}]}

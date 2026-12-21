@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/cauchy-interlacing-theorem/eigenvalue-compression-le-eigenvalue.md"}], "id": "af_cd6fbafb5c7a48c0dc840777", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CauchyInterlacing.eigenvalue_compression_le_eigenvalue"}}]}

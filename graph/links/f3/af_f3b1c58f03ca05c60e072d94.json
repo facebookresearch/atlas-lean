@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/loewner-equation/properties-of-half-plane-capacity/scale.md"}], "id": "af_f3b1c58f03ca05c60e072d94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.HasHalfPlaneCapacity.scale"}}]}

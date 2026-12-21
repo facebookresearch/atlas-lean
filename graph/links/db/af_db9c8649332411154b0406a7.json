@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/halt-list-eq.md"}], "id": "af_db9c8649332411154b0406a7", "object": [{"location": {"declaration": "Cslib.Complexity.Host.haltList_eq"}}]}

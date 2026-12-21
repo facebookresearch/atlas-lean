@@ -436,7 +436,8 @@ theorem isMaximalMatch_nil_iff_suffixArray (R Q : List α) {L : ℕ} (hL : 1 ≤
         omega
       · rw [← hPlen, ← List.prefix_iff_eq_take.mp hpre, hPlen, hP]
         rfl
-    have hmin := lcp_le_min (suffix R i) (suffix Q j)
+    have hmin := Nat.le_min.mpr
+      ⟨lcp_le_left (suffix R i) (suffix Q j), lcp_le_right (suffix R i) (suffix Q j)⟩
     rw [hlcp] at hLle hmin
     simp only [suffix, List.length_drop] at hmin
     have hw : (R.drop i).take len = (Q.drop j).take len := by

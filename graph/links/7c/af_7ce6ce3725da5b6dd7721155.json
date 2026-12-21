@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix-pos-semidef.md"}], "id": "af_7ce6ce3725da5b6dd7721155", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.covMatrix_posSemidef"}}]}

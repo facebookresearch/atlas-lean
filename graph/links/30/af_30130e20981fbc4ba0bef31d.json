@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/real-trees-coded-by-functions/tree-dist.md"}], "id": "af_30130e20981fbc4ba0bef31d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TreeCoding.treeDist"}}]}

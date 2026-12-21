@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-fields/tail-specification/ts-comp-prod-restrict-left.md"}], "id": "af_d8a34de74adc8e62cd9831f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.ts_compProd_restrict_left"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/physisorption-surface-area-and-porosity/kelvin-log-rel-pressure-neg.md"}], "id": "af_24c68ea6443c8bd3d8679746", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Physisorption.ModifiedKelvinEquation.kelvinLogRelPressure_neg"}}]}

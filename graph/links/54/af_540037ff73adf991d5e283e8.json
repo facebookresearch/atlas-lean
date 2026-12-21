@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/pow-dvd-eval-of-has-root-mult.md"}], "id": "af_540037ff73adf991d5e283e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GuruswamiSudan.pow_dvd_eval_of_hasRootMult"}}]}

@@ -111,12 +111,14 @@ private theorem permEGF_zeroCycles {R : Type*} [CommRing R] [Algebra ℚ R]
     simp
 
 -- Working with the orbit rather than the support also accounts for fixed points.
-private noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Equiv.Perm α) (x : α) :
+/-- The cycle of `x` under `p`, including `x` even when it is fixed. -/
+public noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Equiv.Perm α) (x : α) :
     Finset α := by
   classical
   exact Finset.univ.filter (p.SameCycle x)
 
-private theorem mem_orbitFinset {α : Type*} [Fintype α] {p : Equiv.Perm α} {x y : α} :
+/-- An element belongs to the orbit finset exactly when it is in the same cycle. -/
+public theorem mem_orbitFinset {α : Type*} [Fintype α] {p : Equiv.Perm α} {x y : α} :
     y ∈ orbitFinset p x ↔ p.SameCycle x y := by
   classical
   simp [orbitFinset]
@@ -155,7 +157,8 @@ private theorem markedBlock_label {n : ℕ} (p : Equiv.Perm (Fin (n + 1))) :
     simp [blockLabel, mem_orbitFinset, Fin.castSucc_ne_last]
 
 -- Increasing relabeling preserves comparisons, and each block acts trivially on the other.
-private noncomputable def spliceBlocks {N a b : ℕ} (s : Finset (Fin N))
+/-- Combine permutations on a set and its complement by relabelling each in increasing order. -/
+public noncomputable def spliceBlocks {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) : Equiv.Perm (Fin N) :=
   p.viaEmbedding (s.orderEmbOfFin ha).toEmbedding *
@@ -186,7 +189,8 @@ private theorem spliceBlocks_right {N a b : ℕ} (s : Finset (Fin N))
     sᶜ.orderEmbOfFin hb (q x) from he]
   exact Equiv.Perm.viaEmbedding_apply_of_notMem _ _ _ hx
 
-private theorem spliceBlocks_excedances {N a b : ℕ} (s : Finset (Fin N))
+/-- The number of excedances is additive under splicing in increasing order. -/
+public theorem spliceBlocks_excedances {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) :
     excedanceCount N (spliceBlocks s ha hb p q) =
@@ -233,14 +237,18 @@ private theorem spliceBlocks_orbit_left {N a b : ℕ} (s : Finset (Fin N))
       orbitFinset (spliceBlocks s ha hb p q) (s.orderEmbOfFin ha x) :=
   orbitFinset_map _ p _ (fun y => (spliceBlocks_left s ha hb p q y).symm) x
 
-private theorem spliceBlocks_orbit_right {N a b : ℕ} (s : Finset (Fin N))
+/-- The increasing embedding into the complement sends each orbit of the second permutation
+to the corresponding orbit of the splice. -/
+public theorem spliceBlocks_orbit_right {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) (x : Fin b) :
     (orbitFinset q x).map (sᶜ.orderEmbOfFin hb).toEmbedding =
       orbitFinset (spliceBlocks s ha hb p q) (sᶜ.orderEmbOfFin hb x) :=
   orbitFinset_map _ q _ (fun y => (spliceBlocks_right s ha hb p q y).symm) x
 
-private theorem spliceBlocks_orbit_eq_iff {N a b : ℕ} (s : Finset (Fin N))
+/-- The orbit of a point in the first block is that entire block exactly when all points
+of the first permutation lie in one cycle. -/
+public theorem spliceBlocks_orbit_eq_iff {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) {x : Fin N} (hx : x ∈ s) :
     orbitFinset (spliceBlocks s ha hb p q) x = s ↔ ∀ y z, p.SameCycle y z := by
@@ -262,7 +270,8 @@ private theorem spliceBlocks_orbit_eq_iff {N a b : ℕ} (s : Finset (Fin N))
       Finset.eq_univ_of_forall fun y => mem_orbitFinset.mpr (h u y)
     rw [huniv, Finset.map_orderEmbOfFin_univ]
 
-private noncomputable def restrictBlock {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
+/-- Restrict a permutation to an invariant block and relabel it in increasing order. -/
+public noncomputable def restrictBlock {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
     (σ : Equiv.Perm (Fin N)) (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) : Equiv.Perm (Fin a) :=
   (s.orderIsoOfFin ha).symm.toEquiv.permCongr (σ.subtypePerm hσ)
 
@@ -273,7 +282,8 @@ private theorem restrictBlock_apply {N a : ℕ} (s : Finset (Fin N)) (ha : s.car
     ((σ.subtypePerm hσ) ((s.orderIsoOfFin ha) x)))) : Fin N) = _
   simp
 
-private theorem spliceBlocks_injective {N a b : ℕ} (s : Finset (Fin N))
+/-- For fixed blocks, the splice determines both permutations. -/
+public theorem spliceBlocks_injective {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) :
     Function.Injective fun pq : Equiv.Perm (Fin a) × Equiv.Perm (Fin b) =>
       spliceBlocks s ha hb pq.1 pq.2 := by
@@ -289,7 +299,8 @@ private theorem spliceBlocks_injective {N a b : ℕ} (s : Finset (Fin N))
     apply (sᶜ.orderEmbOfFin hb).injective
     rw [← spliceBlocks_right s ha hb p q, ← spliceBlocks_right s ha hb p' q', h]
 
-private theorem spliceBlocks_restrictBlock {N a b : ℕ} (s : Finset (Fin N))
+/-- Splicing the restrictions to an invariant set and its complement recovers the permutation. -/
+public theorem spliceBlocks_restrictBlock {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (σ : Equiv.Perm (Fin N))
     (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) :
     spliceBlocks s ha hb (restrictBlock s ha σ hσ)
@@ -335,7 +346,8 @@ private theorem splice_sameCycle_left {N a b : ℕ} (s : Finset (Fin N))
   · intro h
     exact ⟨v, h, rfl⟩
 
-private theorem splice_sameCycle_right {N a b : ℕ} (s : Finset (Fin N))
+/-- The increasing embedding into the complement preserves and reflects the cycle relation. -/
+public theorem splice_sameCycle_right {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) (u v : Fin b) :
     (spliceBlocks s ha hb p q).SameCycle (sᶜ.orderEmbOfFin hb u)
@@ -497,7 +509,8 @@ private noncomputable def spliceQuotientEquiv {N a b : ℕ} (s : Finset (Fin N))
         congr 1
         exact orderIsoOfFin_symm_orderEmbOfFin sᶜ hb u
 
-private theorem cycleQuotientCount_splice {N a b : ℕ} (s : Finset (Fin N))
+/-- Splicing adds the numbers of cycles, including fixed points. -/
+public theorem cycleQuotientCount_splice {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) :
     cycleQuotientCount (spliceBlocks s ha hb p q) =
@@ -505,7 +518,8 @@ private theorem cycleQuotientCount_splice {N a b : ℕ} (s : Finset (Fin N))
   simp only [cycleQuotientCount]
   rw [Nat.card_congr (spliceQuotientEquiv s ha hb p q), Nat.card_sum]
 
-private theorem cycleQuotientCount_circular {m : ℕ} (p : Equiv.Perm (Fin m))
+/-- A permutation of a nonempty finite ordinal with all points in the same cycle has one cycle. -/
+public theorem cycleQuotientCount_circular {m : ℕ} (p : Equiv.Perm (Fin m))
     (hm : 0 < m) (hp : ∀ x y, p.SameCycle x y) : cycleQuotientCount p = 1 := by
   simp only [cycleQuotientCount, Nat.card_eq_one_iff_unique]
   refine ⟨⟨?_⟩, ⟨Quotient.mk _ ⟨0, hm⟩⟩⟩

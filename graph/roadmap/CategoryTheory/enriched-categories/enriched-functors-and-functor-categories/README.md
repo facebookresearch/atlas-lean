@@ -16,3 +16,5 @@ Enriched functors, their composition laws and opposites, Hom maps at equal endpo
 - [Restriction of enriched diagrams along an enriched functor](restriction/README.md)
 - [Equivalence of enriched diagram categories from inverse restrictions](restriction-inverse-pair/README.md)
 - [Strict associativity of enriched functor composition](strict-composition/README.md)
+- [Hom-objects between functors as ends](hom-objects-between-functors-as-ends/README.md)
+- [The type-valued hom functor between two diagrams](the-type-valued-hom-functor-between-two-diagrams/README.md)

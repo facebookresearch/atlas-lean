@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/valid-empty.md"}], "id": "af_cb51c5d64bd5fb85a0710da0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.valid_empty"}}]}

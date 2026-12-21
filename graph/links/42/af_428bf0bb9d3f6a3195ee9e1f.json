@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/normalization/normalize-of-adjacent-inversion.md"}], "id": "af_428bf0bb9d3f6a3195ee9e1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.PBW.normalize_of_adjacentInversion"}}]}
