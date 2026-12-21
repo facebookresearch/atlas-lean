@@ -41,7 +41,7 @@ namespace MathlibExt.Analysis.ODE.SineBasisTail
 /-- Tail bound for the sine Hilbert basis on `L²([0, 1])`: the
 squared norm of the tail modes `N + 1 .. K` of a finite modal sum
 is at most that of the full sum over modes `1 .. K`. -/
-theorem sineBasis_tail_norm_sq_le (c : ℕ → ℝ) {N K : ℕ} (hNK : N ≤ K) :
+theorem sineBasis_tail_norm_sq_le (c : ℕ → ℝ) {N K : ℕ} :
     ‖∑ k ∈ Finset.Ico N K,
         c k • MathlibExt.Analysis.ODE.GreensOperator.sineHilbertBasis
           ⟨k + 1, Nat.succ_pos k⟩‖ ^ 2 ≤
