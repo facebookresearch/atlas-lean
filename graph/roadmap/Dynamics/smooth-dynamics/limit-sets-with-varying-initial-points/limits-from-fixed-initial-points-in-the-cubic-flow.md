@@ -7,12 +7,12 @@ $$
 \begin{cases}(-1,0),&a<0,\\(0,0),&a=0,\\(1,0),&a>0.\end{cases}
 $$
 
-In particular, for every open ball $B_r(0)$ of positive radius centered at the origin, the union of the individual forward omega-limits is exactly $\{(-1,0),(0,0),(1,0)\}$. Here an individual omega-limit means the omega-limit of a singleton.
+In particular, for every open ball $B_r(0)$ of positive radius centered at the origin, the union of the individual forward omega-limits is exactly $\{(-1,0),(0,0),(1,0)\}$. Here an individual forward omega-limit is the omega-limit of a singleton along $t\to+\infty$.
 
 ## Depends on
 
 - [Decoupled cubic flow in the plane](decoupled-cubic-flow-in-the-plane.md)
-- [Omega-limit of an initial set](omega-limit-of-an-initial-set.md)
+- [Limits along a time filter](../../topological-symbolic-dynamics/actions-orbits-and-limit-sets/omega-limit-sets/limits-along-a-time-filter.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on

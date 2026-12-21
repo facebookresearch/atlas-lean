@@ -1,6 +1,6 @@
 # A segment as the omega-limit of every centered ball
 
-Let $B_r(0)\subset\mathbb R^2$ be an open ball of radius $r>0$ centered at the origin. For the decoupled cubic flow,
+Let $B_r(0)\subset\mathbb R^2$ be an open ball of radius $r>0$ centered at the origin. For the decoupled cubic flow, let $\omega_+$ denote the omega-limit along $t\to+\infty$. Then
 
 $$
 \omega_+(B_r(0))=[-1,1]\times\{0\}.
@@ -11,7 +11,7 @@ This is strictly larger than $\bigcup_{p\in B_r(0)}\omega_+(\{p\})$. Allowing th
 ## Depends on
 
 - [Decoupled cubic flow in the plane](decoupled-cubic-flow-in-the-plane.md)
-- [Omega-limit of an initial set](omega-limit-of-an-initial-set.md)
+- [Limits along a time filter](../../topological-symbolic-dynamics/actions-orbits-and-limit-sets/omega-limit-sets/limits-along-a-time-filter.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
