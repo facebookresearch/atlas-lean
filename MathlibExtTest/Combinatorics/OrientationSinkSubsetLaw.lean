@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Joint sink events under independent edge orientations
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32. Vadhan averages the crossing count of a random vertex cut. This experiment randomizes edge orientations rather than vertex colors, and uses prescribed sink constraints. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32, is related background only: Vadhan averages the crossing count of a random vertex cut. This experiment randomizes edge orientations rather than vertex colors, and uses prescribed sink constraints. The orientation count and the binomial-moment identity are derived here. -/
 
 open MathlibExt.Combinatorics.OrientationSinkSubsetLaw Finset
 namespace OrientationSinkSubsetLawTest

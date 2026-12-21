@@ -18,9 +18,10 @@ import Mathlib.Tactic
 # Joint sink events under independent edge orientations
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32. Vadhan averages the crossing count of a
-random vertex cut. This experiment randomizes edge orientations rather than vertex colors, and
-uses prescribed sink constraints.
+§2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32, is related background only: Vadhan
+averages the crossing count of a random vertex cut. This experiment randomizes edge orientations
+rather than vertex colors, and uses prescribed sink constraints. The orientation count and the
+binomial-moment identity are derived here.
 -/
 
 @[expose] public section
@@ -33,8 +34,9 @@ is its tail. Parallel edges have separate labels and independent choices. Isolat
 always count as sinks. A loop always contributes an outgoing edge at its vertex.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32. Vadhan studies random cuts of graphs. This
-experiment makes a binary choice per edge, not per vertex. -/
+§2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32, is related background only: Vadhan studies
+random cuts of graphs. This experiment makes a binary choice per edge, not per vertex. Defined
+here. -/
 def sinks (a b : E → V) (o : E → Bool) := univ.filter (fun v : V ↦
   ∀ e,(if o e then a e else b e) ≠ v)
 
@@ -46,9 +48,10 @@ both sides by the number of orientations for fair independent edge directions. P
 edges and degree-zero vertices need no modification.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32. The book averages edge contributions under
-independent colors. The joint constraints here are vertex sink events under independent edge
-orientations; they need not be independent themselves. -/
+§2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32, is related background only: the book
+averages edge contributions under independent colors. The count of orientations with a given
+sink set and the binomial-moment identity are derived here. The joint constraints here are vertex
+sink events under independent edge orientations; they need not be independent themselves. -/
 theorem joint [DecidableEq E] (a b : E → V) :
     let ways := fun S : Finset V ↦ if ∃ e,a e ∈ S ∧ b e ∈ S then 0 else
       2^(#{e : E | a e ∉ S ∧ b e ∉ S})
