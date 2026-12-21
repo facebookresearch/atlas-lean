@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.MechanismDesign.ConversionBaseFeedback
+import Domains.Economics.Finance.ConversionBaseFeedback
 import Mathlib.Tactic
 
 open MathlibExt.GameTheory.ConversionBaseFeedback
