@@ -23,8 +23,8 @@ variable {ι : Type*} (X : ι → Type*) [∀ i, TopologicalSpace (X i)] (b : �
 Take all tuples equal to the base tuple except at finitely many coordinates, now with the
 subspace topology of the ordinary product, rather than the final topology of finite subproducts.
 
-Source: The underlying set follows J. P. May, *A Concise Course in Algebraic Topology*,
-author's revised online edition, Ch. 22 §1, p. 176; the topology is specified here
+Source: J. P. May, *A Concise Course in Algebraic Topology*, author's revised online edition,
+Ch. 22 §1, p. 176, defines the weak product as this subspace of the product, topology included
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 @[expose]
 public def ordinary : Set (∀ i, X i) := {z | {i | z i ≠ b i}.Finite}
