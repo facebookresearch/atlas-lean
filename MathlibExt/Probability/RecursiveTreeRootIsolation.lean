@@ -45,14 +45,10 @@ variances. Below the cutoff even removing one vertex at a time costs at most $b$
 The same argument with a size-$j$ reward gives mean-square convergence both on the
 $n/\log n$ scale and for the empirical frequencies among executed cuts.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University
-Press, 2015, DOI 10.1017/CBO9781316339831 (not read; unverified),
-[§20.2, printed p. 453](https://www.math.cmu.edu/~af1p/Book.pdf#page=463), for the tree
-model, and [§20.5, pp. 474, 476](https://www.math.cmu.edu/~af1p/Book.pdf#page=484) for the
-cutting literature and its coalescent connection. The section and page numbers are not
-verified against this edition. The split formulas and estimates below are derived here;
-no coalescent branch lengths or second-order fluctuation law are claimed.
--/
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, DOI 10.1017/CBO9781316339831 (not read; unverified), credited only for the random recursive
+tree model. The split formulas and estimates below are derived here; no coalescent branch lengths or
+second-order fluctuation law are claimed. -/
 
 noncomputable section
 open Finset Function Equiv Filter Topology
@@ -66,24 +62,20 @@ private instance decidableOlder (s : Finset ℕ) (x) : Decidable (older s x) := 
 
 /-- **Available parents.** Only the least label can use itself.
 
-Source: Frieze–Karoński [§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified). -/
+Source: Frieze–Karoński (not read; unverified). -/
 public def allowed (s : Finset ℕ) (x : ℕ) := s.filter (fun y ↦ y < x ∨ (y = x ∧ ¬ older s x))
 
 /-- **Increasing recursive tree on a given label set.** The least label is the root
 and points to itself; every other label chooses one of the smaller labels in the set.
 Sampling uniformly from these histories is uniform recursive attachment.
 
-Source: Frieze–Karoński [§20.2, p. 453](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified). -/
+Source: Frieze–Karoński (not read; unverified). -/
 public abbrev Tree (s : Finset ℕ) := (x : s) → ↥(allowed s x)
 
 /-- **Parent map.** Outside the label set the map fixes its argument. On the tree
 the only loop denotes the root, not an edge available for cutting.
 
-Source: parent encoding of the [§20.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified)
-of Frieze–Karoński. -/
+Source: parent encoding of the model (not read; unverified) of Frieze–Karoński. -/
 public def parent {s} (t : Tree s) (x : ℕ) := if h : x ∈ s then (t ⟨x, h⟩).val else x
 
 private lemma par_mem {s} (t : Tree s) {x} (hx : x ∈ s) : parent t x ∈ s := by
@@ -193,8 +185,7 @@ private lemma card_tree (s : Finset ℕ) : Fintype.card (Tree s) = (s.card - 1).
 discarded branch, child included. The function also accepts the root, whose descendants
 are the whole tree even though it has no parent edge to cut.
 
-Source: derived for the random recursive tree of Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived for the random recursive tree of Frieze–Karoński (not read; unverified). -/
 public def branch {s} (t : Tree s) (a : ℕ) :=
     s.filter (fun x ↦ a ∈ (range (x + 1)).image (fun j ↦ (parent t)^[j] x))
 
@@ -620,9 +611,7 @@ private lemma keep_pos {s} (t : Tree s) (a : vertices s) : 0 < (keep t a.val).ca
 the decrement list over uniform successive cuts in the surviving root component.
 Each cut removes a positive number of labels and only executed cuts enter the list.
 
-Source: the model is Frieze–Karoński [§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified);
-the recursive-tree cutting literature is discussed in §20.5. -/
+Source: the model is Frieze–Karoński (not read; unverified). -/
 public def cutExpectation {s : Finset ℕ} (t : Tree s) (F : List ℕ → ℝ) : ℝ :=
   if s.card ≤ 1 then F [] else avg (fun a : vertices s ↦ cutExpectation (part t (keep t a.val))
       (fun l ↦ F ((branch t a.val).card :: l)))
@@ -632,8 +621,7 @@ decreasing_by exact keep_lt t a
 /-- **Uniform tree and cut law.** Average over all increasing parent histories
 before choosing a uniformly random edge from the current root component at each step.
 
-Source: Frieze–Karoński [§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified) for the tree. -/
+Source: Frieze–Karoński (not read; unverified) for the tree. -/
 public def law (s : Finset ℕ) (F : List ℕ → ℝ) := avg (fun t : Tree s ↦ cutExpectation t F)
 
 private def E (n : ℕ) (F : List ℕ → ℝ) : ℝ := if _h : n ≤ 1 then F [] else ∑ i :
@@ -1459,15 +1447,12 @@ private def fixedSplit {s D : Finset ℕ} :
 /-- **Allowable attachment labels.** The discarded set attaches by its smallest
 label, whose parent was an older vertex in the retained part.
 
-Source: derived from recursive attachment in Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived from recursive attachment in Frieze–Karoński (not read; unverified). -/
 public def attachmentLabels (s D : Finset ℕ) := parentsBelow s D
 
 /-- **Cuttable edges.** Index an edge by its child; only non-root labels have an edge.
 
-Source: derived for the [§20.2 tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified) of
-Frieze–Karoński. -/
+Source: derived for the tree (not read; unverified) of Frieze–Karoński. -/
 public def children (s : Finset ℕ) := vertices s
 
 /-- **Coordinates given the detached label set.** Remember the attachment parent and
@@ -1477,9 +1462,8 @@ there must be a retained label older than its least label. Otherwise both sides 
 bijection are empty, and there is no conditional law. For a possible set the product
 also gives uniform component trees after fixing any eligible parent.
 
-Source: the splitting law is derived here. Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified) supplies the tree model. -/
+Source: the splitting law is derived here. Frieze–Karoński (not read; unverified) supplies the tree
+model. -/
 public def splitCoordinates {s D : Finset ℕ} (sub : D ⊆ s) (ne : D.Nonempty) :
     {z : Tree s × ↥(children s) // branch z.1 z.2.val = D} ≃ ↥(attachmentLabels s D) ×
     (Tree (s \ D) × Tree D) := by
@@ -1526,9 +1510,7 @@ private lemma one_limit : Tendsto (fun n ↦ risk n (L n) 1 (fun _ ↦ 1)) atTop
 with mass $s/((s-1)j(j+1))$, for $1\le j < s$. Conditional on that step the
 continuation is a fresh recursive tree on $s-j$ labels, not an unrestricted iid decrement.
 
-Source: derived here for Frieze–Karoński [§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified);
-§20.5 discusses the cutting literature. -/
+Source: derived here for Frieze–Karoński (not read; unverified). -/
 public theorem cut_recursion (s : Finset ℕ) (sz : 2 ≤ s.card) (F : List ℕ → ℝ) :
     law s F = ∑ i : Fin (s.card - 1),
       let j := i.val + 1
@@ -1545,8 +1527,7 @@ public theorem cut_recursion (s : Finset ℕ) (sz : 2 ≤ s.card) (F : List ℕ 
 /-- **First detached size.** This is the law of an actual uniform edge in a
 uniform recursive tree, before any averaging over a later cut sequence.
 
-Source: derived here for Frieze–Karoński's
-[§20.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived here for Frieze–Karoński's model (not read; unverified). -/
 public theorem first_drop (s : Finset ℕ) {j : ℕ} (lo : 1 ≤ j) (hi : j < s.card) :
     law s (fun l ↦ if l.head? = some j then 1 else 0) =
       (s.card : ℝ) / (((s.card - 1 : ℕ) : ℝ) * (j : ℝ) * (j + 1 : ℝ)) := by
@@ -1562,9 +1543,7 @@ public theorem first_drop (s : Finset ℕ) {j : ℕ} (lo : 1 ≤ j) (hi : j < s.
 number of executed cuts divided by $n/\log n$ tends to one in mean square. The
 root loop is never cut and skipped edges in discarded components are not counted.
 
-Source: derived here for the
-[§20.2 recursive tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified)
-of Frieze–Karoński; see the cutting discussion in §20.5. -/
+Source: derived here for the recursive tree (not read; unverified) of Frieze–Karoński. -/
 public theorem isolation_mean_square :
     Tendsto (fun n : ℕ ↦ law (range n) (fun l ↦ (Real.log n * l.length / n - 1) ^ 2)) atTop
     (𝓝 0) := by
@@ -1573,8 +1552,7 @@ public theorem isolation_mean_square :
 /-- **Fixed positive decrement counts in mean square.** For fixed `j ≥ 1`, executed cuts that
 remove $j$ vertices give the proportion $1/(j(j+1))$ on the same $n/\log n$ scale.
 
-Source: derived here for Frieze–Karoński's
-[§20.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived here for Frieze–Karoński's model (not read; unverified). -/
 public theorem size_mean_square {j : ℕ} (j1 : 1 ≤ j) :
     Tendsto (fun n : ℕ ↦ law (range n) (fun l ↦
       (Real.log n * l.count j / n - 1 / ((j : ℝ) * (j + 1))) ^ 2)) atTop (𝓝 0) := by
@@ -1616,8 +1594,7 @@ private lemma fraction_sq (n j : ℕ) :
 removing $j$ vertices converges to $1/(j(j+1))$ in mean square (hence in probability).
 The conclusion does not identify the finite decrements as iid.
 
-Source: derived here for Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived here for Frieze–Karoński (not read; unverified). -/
 public theorem empirical_mean_square {j : ℕ} (j1 : 1 ≤ j) :
     Tendsto (fun n : ℕ ↦ law (range n) (fun l ↦
       ((l.count j : ℝ) / l.length - 1 / ((j : ℝ) * (j + 1))) ^ 2)) atTop (𝓝 0) := by
@@ -1635,9 +1612,7 @@ public theorem empirical_mean_square {j : ℕ} (j1 : 1 ≤ j) :
 the new labels, otherwise use their root. On the retained and detached components
 of an actual cut, only the cut edge changes its parent.
 
-Source: derived here from the
-[§20.2 recursive tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified)
-of Frieze–Karoński. -/
+Source: derived here from the recursive tree (not read; unverified) of Frieze–Karoński. -/
 public def restrictTree {s} (t : Tree s) (b : Finset ℕ) : Tree b := part t b
 
 private lemma transportParts {s : Finset ℕ} (t : Tree s) {A B : Finset ℕ} (e : A = B) :
@@ -1651,8 +1626,7 @@ parent of the cut child, and the two trees are restrictions of the sampled tree.
 Thus the product law concerns the sampled components, not two abstract trees of
 the right sizes.
 
-Source: derived for Frieze–Karoński [§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified). -/
+Source: derived for Frieze–Karoński (not read; unverified). -/
 public theorem split_values {s D : Finset ℕ} (sub : D ⊆ s) (ne : D.Nonempty)
     (z : {z : Tree s × ↥(children s) // branch z.1 z.2.val = D}) :
     (splitCoordinates sub ne z).1.val = parent z.1.1 z.1.2.val ∧ (splitCoordinates sub ne z).2 =
@@ -1663,9 +1637,7 @@ public theorem split_values {s D : Finset ℕ} (sub : D ⊆ s) (ne : D.Nonempty)
 chosen label's outgoing arc and forget orientation. At the root, or at an absent label,
 no edge of the simple graph is removed.
 
-Source: this cut graph is derived for the
-[§20.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified)
-of Frieze–Karoński. -/
+Source: this cut graph is derived for the model (not read; unverified) of Frieze–Karoński. -/
 @[expose] public def cutGraph {s} (t : Tree s) (a : ℕ) :=
     SimpleGraph.fromRel (fun x y : s ↦ x.val ≠ a ∧ parent t x = y.val)
 
@@ -1684,8 +1656,7 @@ private lemma reach_root {s} (t : Tree s) (x : ℕ) (hx : x ∈ s) : ∃ i :
 parents from it never reaches the chosen child. The other side reaches the child
 in the cut graph, so no other retained edges can join the two sides.
 
-Source: derived here for Frieze–Karoński's
-[§20.2 tree](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived here for Frieze–Karoński's tree (not read; unverified). -/
 public theorem cut_components {s : Finset ℕ} (t : Tree s) (a : children s) (x : s) :
     ∃ r c : s, r.val = s.min' ⟨x.val, x.2⟩ ∧ c.val = a.val ∧
       ((cutGraph t a.val).Reachable x r ↔ x.val ∉ branch t a.val) ∧
@@ -1733,8 +1704,7 @@ public theorem cut_components {s : Finset ℕ} (t : Tree s) (a : children s) (x 
 probability that the fraction of size-$j$ cuts differs from $1/(j(j+1))$ by at
 least that tolerance tends to zero.
 
-Source: derived here for Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived here for Frieze–Karoński (not read; unverified). -/
 public theorem empirical_probability {j : ℕ} (j1 : 1 ≤ j) {ε : ℝ} (ep : 0 < ε) :
     Tendsto (fun n : ℕ ↦ law (range n) (fun l ↦
       if ε ≤ |(l.count j : ℝ) / l.length - 1 / ((j : ℝ) * (j + 1))| then (1 : ℝ) else 0))
@@ -1758,23 +1728,20 @@ public theorem empirical_probability {j : ℕ} (j1 : 1 ≤ j) {ε : ℝ} (ep : 0
 
 /-- **Terminal law.** A singleton root or empty label set makes no further cuts.
 
-Source: derived from the cutting process for Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived from the cutting process for Frieze–Karoński (not read; unverified). -/
 public theorem stopped {s : Finset ℕ} (h : s.card ≤ 1) (F : List ℕ → ℝ) : law s F = F [] := by
   rw [fresh_law, E_small h]
 
 /-- **Isolation count generating polynomial.** The exponent is the number of
 executed cuts, not the number of original edges exposed in a priority ordering.
 
-Source: derived for Frieze–Karoński's
-[§20.2 tree model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived for Frieze–Karoński's tree model (not read; unverified). -/
 public def countPGF (n : ℕ) (z : ℝ) := law (range n) (fun l ↦ z ^ l.length)
 
 /-- **Finite isolation-count recursion.** One factor of $z$ pays for the first cut;
 its decrement selects the fresh continuation. This determines the whole finite law.
 
-Source: derived here for Frieze–Karoński
-[§20.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived here for Frieze–Karoński (not read; unverified). -/
 public theorem pgf_succ (n : ℕ) (z : ℝ) :
     countPGF (n + 2) z = ∑ j ∈ range (n + 1),
       (n + 2 : ℝ) / ((n + 1 : ℝ) * (j + 1 : ℝ) * (j + 2 : ℝ)) * z * countPGF (n + 1 - j) z := by
@@ -1793,8 +1760,7 @@ public theorem pgf_succ (n : ℕ) (z : ℝ) :
 
 /-- **Terminal generating polynomial.** A solitary root needs zero cuts.
 
-Source: derived from the [§20.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified). -/
+Source: derived from the Frieze–Karoński model (not read; unverified). -/
 public theorem pgf_one (z : ℝ) : countPGF 1 z = 1 := by
   unfold countPGF
   rw [stopped (by simp)]
@@ -1832,9 +1798,7 @@ private lemma lift_par {s d : Finset ℕ} (e : s ≃o d) (t : Tree s) (v : s) :
 histories bijectively. Applied to either component of a cut, it identifies the tree
 on those labels with a uniform recursive tree on the standard ordered labels.
 
-Source: derived here from the Frieze–Karoński
-[§20.2 attachment model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463)
-(not read; unverified). -/
+Source: derived here from the Frieze–Karoński attachment model (not read; unverified). -/
 public def relabel {s d : Finset ℕ} (e : s ≃o d) : Tree s ≃ Tree d where
   toFun := liftTree e
   invFun := liftTree e.symm
@@ -1860,8 +1824,7 @@ public def relabel {s d : Finset ℕ} (e : s ≃o d) : Tree s ≃ Tree d where
 /-- **One-step drift.** With $s$ labels remaining the mean detached size is
 $s(H_s-1)/(s-1)$. This expectation is logarithmic rather than constant.
 
-Source: derived here for the Frieze–Karoński
-[§20.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=463) (not read; unverified). -/
+Source: derived here for the Frieze–Karoński model (not read; unverified). -/
 public theorem mean_first_size {s : Finset ℕ} (sz : 2 ≤ s.card) :
     law s (fun l ↦ (l.headD 0 : ℝ)) =
       (s.card : ℝ) / (s.card - 1 : ℝ) * ((harmonic s.card : ℝ) - 1) := by
