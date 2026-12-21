@@ -70,10 +70,13 @@ private lemma exponent (p r : ℕ) [prime : Fact p.Prime] (odd : p ≠ 2) (hr : 
   · intro h; exact h.trans (dvd_mul_left ..)
 
 /-- **The exact precision of the second-supplement Frobenius congruence.**
-Let $\zeta$ be a primitive eighth root of unity and $\tau=\zeta+\zeta^{-1}$, so $\tau^2=2$. For an
-odd prime $p$ and $r\ge1$, put $\tau_r=\zeta^{p^r}+\zeta^{-p^r}=\sigma^r(\tau)$, where $\sigma$ is
-the automorphism $\zeta\mapsto\zeta^p$. Then $\tau^{p^r}\equiv\tau_r\pmod{p^k}$ exactly when
-$p^k\mid2^{p-1}-1$. At 1093 and 3511 the precision is exactly two.
+Let $K$ be an eighth cyclotomic field over $\mathbb Q$, and let $\zeta$ be the distinguished
+primitive eighth root of unity chosen for $K$ (`zeta 8 ℚ K`), viewed in the ring of integers of $K$.
+Put $\tau=\zeta+\zeta^7$. For an odd prime $p$ and $r\ge1$, put $\tau_r=\zeta^{p^r}+\zeta^{7p^r}$.
+Some automorphism $\sigma$ of $K$ sends $\zeta$ to $\zeta^p$ and satisfies $\sigma^r(\tau)=\tau_r$,
+and $\tau^2=\tau_r^2=2$. For every natural $k$, $\tau^{p^r}\equiv\tau_r\pmod{p^k}$ in the ring of
+integers exactly when $p^k\mid2^{p-1}-1$. At $p=1093$ and $p=3511$ the congruence holds exactly for
+$k\le2$.
 
 Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 4, §§6–7,
 pp. 63–65, equation (23) (not read; unverified).
