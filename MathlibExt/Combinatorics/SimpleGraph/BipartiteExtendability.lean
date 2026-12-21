@@ -27,7 +27,9 @@ variable {L R : Type*}
 /-- **Graph with a specified bipartition.** The two copies of the label types are distinct;
 each true comparison is exactly one undirected edge between its left and right endpoints.
 
-Source: He, [*The maximum number of edges in minimal k-extendable bipartite graphs*, Thm. 2.3, p. 4](https://arxiv.org/pdf/2611.29504v1#page=4), bipartition notation. -/
+Source: Xiaoling He, *The maximum number of edges in minimal k-extendable bipartite graphs*,
+arXiv:2611.29504v1 (2026), [Thm. 2.3, p. 4](https://arxiv.org/pdf/2611.29504v1#page=4), bipartition
+notation. -/
 @[expose] public def graph (r : L → R → Prop) : SimpleGraph (L ⊕ R) where
   Adj
     | .inl x, .inr y => r x y
@@ -39,13 +41,14 @@ Source: He, [*The maximum number of edges in minimal k-extendable bipartite grap
 /-- **Perfect matching of the two parts.** A bijection pairing every left vertex with a
 right neighbor uses every vertex exactly once.
 
-Source: He, [p. 2](https://arxiv.org/pdf/2611.29504v1#page=2), definition of a perfect matching. -/
+Source: He (2026), [p. 2](https://arxiv.org/pdf/2611.29504v1#page=2), definition of a perfect
+matching. -/
 @[expose] public def Perfect (r : L → R → Prop) (p : L ≃ R) := ∀ x, r x (p x)
 
 /-- **Extending a specified matching.** The map is injective on the prescribed left
 vertices; an extension is a perfect matching taking exactly the same values there.
 
-Source: He, [p. 2](https://arxiv.org/pdf/2611.29504v1#page=2), matching extension. -/
+Source: He (2026), [p. 2](https://arxiv.org/pdf/2611.29504v1#page=2), matching extension. -/
 @[expose] public def Extends (r : L → R → Prop) (S : Finset L) (f : ↥S ↪ R) := ∃ p :
     L ≃ R, Perfect r p ∧ ∀ x : S, p x = f x
 
@@ -53,7 +56,8 @@ Source: He, [p. 2](https://arxiv.org/pdf/2611.29504v1#page=2), matching extensio
 exist, and every choice of `k` independent edges must extend without changing any of them.
 Connectedness and the size restriction are separate hypotheses of the characterization.
 
-Source: He, [definition, p. 2 and Thm. 2.3, p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
+Source: He (2026), [definition, p. 2 and Thm. 2.3, p. 4](https://arxiv.org/pdf/2611.29504v1#page=4).
+-/
 @[expose] public def Extendible (r : L → R → Prop) (k : ℕ) : Prop :=
     (∃ (S : Finset L) (f : ↥S ↪ R), S.card = k ∧ ∀ x : S, r x (f x)) ∧
     ∀ (S : Finset L) (f : ↥S ↪ R), S.card = k → (∀ x : S, r x (f x)) → Extends r S f
@@ -62,7 +66,8 @@ variable [Fintype L] [Fintype R] [DecidableEq L] [DecidableEq R]
 /-- **Neighborhood of a set in the opposite part.** Count a right label only once even if
 several chosen left vertices have it as a neighbor.
 
-Source: Huang and Shi, [*Short proofs on k-extendible graphs*, Thm. 2, pp. 3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+Source: Shenwei Huang and Yongtang Shi, *Short proofs on k-extendible graphs*, arXiv:2110.03483v1
+(2021), [Thm. 2, pp. 3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 @[expose] public def neighbors (r : L → R → Prop) [DecidableRel r] (S : Finset L) : Finset R :=
     univ.filter (fun y => ∃ x ∈ S, r x y)
 
@@ -82,7 +87,7 @@ private lemma monoN {r : L → R → Prop} [DecidableRel r] {S T : Finset L} (su
 vertices must have at least `k` more right neighbors than its own cardinality.
 
 Source: R. A. Brualdi and H. Perfect, *Extension of partial diagonals of matrices I*, Monatsh. Math.
-75 (1971) (not read; unverified); Huang–Shi, [Thm. 2, pp.
+75 (1971) (not read; unverified); Huang–Shi (2021), [Thm. 2, pp.
 3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 @[expose] public def Surplus (r : L → R → Prop) [DecidableRel r] (k : ℕ) := ∀ S :
     Finset L, S.Nonempty → S.card + k ≤ Fintype.card L → S.card + k ≤ (neighbors r S).card
@@ -91,7 +96,7 @@ Source: R. A. Brualdi and H. Perfect, *Extension of partial diagonals of matrice
 requiring edges between the deleted vertices. The surviving parts have a perfect matching
 using the original graph relation.
 
-Source: He, [Thm. 2.3(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
+Source: He (2026), [Thm. 2.3(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
 @[expose] public def Robust (r : L → R → Prop) (k : ℕ) := ∀ (D : Finset L) (T :
     Finset R), D.card = k → T.card = k → ∃ e : ↥(Dᶜ) ≃ ↥(Tᶜ), ∀ x : ↥(Dᶜ), r x.val (e x).val
 
@@ -186,7 +191,8 @@ equally many vertices on each side. The remainder has a perfect matching exactly
 avoiding the deletion still has enough neighbors after the right deletion. A violating
 set is therefore a concrete certificate of failure for that deletion.
 
-Source: Huang–Shi, [sufficiency proof of Thm. 2, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4), residual Hall argument. -/
+Source: Huang–Shi (2021), [sufficiency proof of Thm. 2, p.
+4](https://arxiv.org/pdf/2110.03483v1#page=4), residual Hall argument. -/
 public theorem residual_iff_hall {r : L → R → Prop} [DecidableRel r] (size :
     Fintype.card L = Fintype.card R) (D : Finset L) (T : Finset R) (sz : D.card = T.card) :
     (∃ e : ↥(Dᶜ) ≃ ↥(Tᶜ), ∀ x : ↥(Dᶜ), r x.val (e x).val) ↔ ∀ S : Finset L, Disjoint S D →
@@ -335,7 +341,8 @@ omit [DecidableEq L] [DecidableEq R] in
 the expansion test gives a perfect matching and hence a matching of size `k`. Every legal
 size-`k` preassignment then extends by Hall's theorem. This also covers `k = 0`.
 
-Source: Huang and Shi, [Thm. 2, sufficiency proof, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+Source: Huang and Shi (2021), [Thm. 2, sufficiency proof, p.
+4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 public theorem extendible_of_surplus {r : L → R → Prop} [DecidableRel r]
     (size : Fintype.card L = Fintype.card R) {k : ℕ} (hk' : k < Fintype.card L)
     (s : Surplus r k) : Extendible r k := by
@@ -353,8 +360,8 @@ extension condition alone is vacuous when no size-`k` matching exists.
 
 Source: R. A. Brualdi and H. Perfect, *Extension of partial diagonals of matrices I*, Monatsh. Math.
 75 (1971) (not read; unverified); M. D. Plummer, *Matching extension in bipartite graphs*, Congr.
-Numer. 54 (1986), 245–258 (not read; unverified); He, [Thm. 2.3(i)–(ii), p.
-4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi, [Thm. 2, pp.
+Numer. 54 (1986), 245–258 (not read; unverified); He (2026), [Thm. 2.3(i)–(ii), p.
+4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi (2021), [Thm. 2, pp.
 3–5](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 public theorem extendible_iff_surplus {r : L → R → Prop} [DecidableRel r] (conn :
     (graph r).Connected) (size : Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k)
@@ -367,8 +374,9 @@ from each side. The criterion and the deletion test are equivalent even without 
 connectedness hypothesis. At `k=0` this is ordinary Hall matching.
 
 Source: M. D. Plummer, *Matching extension in bipartite graphs*, Congr. Numer. 54 (1986), 245–258
-(not read; unverified); He, [Thm. 2.3(ii)–(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4);
-Huang–Shi, [Hall argument, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+(not read; unverified); He (2026), [Thm. 2.3(ii)–(iii), p.
+4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi (2021), [Hall argument, p.
+4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 public theorem surplus_iff_robust {r : L → R → Prop} [DecidableRel r] (size :
     Fintype.card L = Fintype.card R) {k : ℕ} (bound : k ≤ Fintype.card L) : Surplus r k ↔
       Robust r k := by
@@ -394,7 +402,8 @@ to perfect matchability after arbitrary deletions of `k` vertices per part. The 
 vertices need not themselves induce a matching.
 
 Source: M. D. Plummer, *Matching extension in bipartite graphs*, Congr. Numer. 54 (1986), 245–258
-(not read; unverified); He, [Thm. 2.3(i)–(iii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
+(not read; unverified); He (2026), [Thm. 2.3(i)–(iii), p.
+4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
 public theorem extendible_iff_robust {r : L → R → Prop} (conn : (graph r).Connected) (size :
     Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k)
       (hk' : k < Fintype.card L) : Extendible r k ↔ Robust r k := by
@@ -406,7 +415,7 @@ omit [DecidableEq L] [DecidableEq R] in
 entire opposite part or has at least `k` more neighbors than vertices. For large sets the
 first alternative is forced by expansion of a smaller subset.
 
-Source: He, [Thm. 2.3(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
+Source: He (2026), [Thm. 2.3(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
 public theorem surplus_iff_full_or_expand {r : L → R → Prop} [DecidableRel r] (size :
     Fintype.card L = Fintype.card R) {k : ℕ} (hk : k < Fintype.card L) : Surplus r k ↔
       ∀ S : Finset L, S.Nonempty → neighbors r S = univ ∨ S.card + k ≤ (neighbors r S).card := by
@@ -425,7 +434,8 @@ omit [DecidableEq L] [DecidableEq R] in
 matchings of exactly `k` edges, but every smaller specified matching extends. This includes
 zero prescribed edges, which asks for a perfect matching of the whole graph.
 
-Source: Huang–Shi, [Prop. 1, p. 2](https://arxiv.org/pdf/2110.03483v1#page=2); bipartite deduction from the neighborhood criterion. -/
+Source: Huang–Shi (2021), [Prop. 1, p. 2](https://arxiv.org/pdf/2110.03483v1#page=2); bipartite
+deduction from the neighborhood criterion. -/
 public theorem extends_smaller {r : L → R → Prop} (conn : (graph r).Connected) (size :
     Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k) (hk' : k < Fintype.card L)
       (h : Extendible r k) (S : Finset L) (f : ↥S ↪ R) (card : S.card ≤
@@ -442,7 +452,8 @@ omit [DecidableEq L] [DecidableEq R] in
 has at least `k+1` distinct neighbors. This is the singleton case of the sharp expansion
 inequality, not merely the existence of one available partner.
 
-Source: He, [following Thm. 2.1 and Thm. 2.3, p. 4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
+Source: He (2026), [following Thm. 2.1 and Thm. 2.3, p.
+4](https://arxiv.org/pdf/2611.29504v1#page=4). -/
 public theorem degree_bound {r : L → R → Prop} [DecidableRel r] (conn : (graph r).Connected)
     (size : Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k) (hk' : k < Fintype.card L)
       (h : Extendible r k) (x : L) : k + 1 ≤ (univ.filter (r x)).card := by
@@ -570,8 +581,9 @@ and every such subgraph extends to a perfect matching if and only if the surplus
 Containment uses the actual edges, not just their endpoints.
 
 Source: M. D. Plummer, *Matching extension in bipartite graphs*, Congr. Numer. 54 (1986), 245–258
-(not read; unverified); He, [Thm. 2.3(i)–(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4);
-Huang–Shi, [Thm. 2, pp. 3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
+(not read; unverified); He (2026), [Thm. 2.3(i)–(ii), p.
+4](https://arxiv.org/pdf/2611.29504v1#page=4); Huang–Shi (2021), [Thm. 2, pp.
+3–4](https://arxiv.org/pdf/2110.03483v1#page=4). -/
 public theorem subgraph_extension_iff {r : L → R → Prop} [DecidableRel r] (conn :
     (graph r).Connected) (size : Fintype.card L = Fintype.card R) {k : ℕ} (hk : 0 < k)
       (hk' : k < Fintype.card L) :
@@ -592,7 +604,8 @@ public theorem subgraph_extension_iff {r : L → R → Prop} [DecidableRel r] (c
 the theorem's size range that fail its expansion test. This finite enumeration is an
 exhaustive check, not a polynomial-time recognition algorithm.
 
-Source: He, [Thm. 2.3(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4); certificate enumeration derived here. -/
+Source: He (2026), [Thm. 2.3(ii), p. 4](https://arxiv.org/pdf/2611.29504v1#page=4); certificate
+enumeration derived here. -/
 @[expose] public def badSets (r : L → R → Prop) [DecidableRel r] (k : ℕ) : Finset (Finset L) :=
     univ.powerset.filter (fun S => S.Nonempty ∧ S.card + k ≤ Fintype.card L ∧
       (neighbors r S).card < S.card + k)
@@ -602,7 +615,8 @@ omit [DecidableEq L] [DecidableEq R] in
 surplus condition holds. Under the connectedness and order hypotheses this decides actual
 size-`k` matching extension, not only whether some perfect matching exists.
 
-Source: He, [Thm. 2.3, p. 4](https://arxiv.org/pdf/2611.29504v1#page=4); reflection of the expansion predicate. -/
+Source: He (2026), [Thm. 2.3, p. 4](https://arxiv.org/pdf/2611.29504v1#page=4); reflection of the
+expansion predicate. -/
 public theorem badSets_empty_iff {r : L → R → Prop} [DecidableRel r] (k : ℕ) :
     badSets r k = ∅ ↔ Surplus r k := by
   classical
@@ -613,7 +627,8 @@ public theorem badSets_empty_iff {r : L → R → Prop} [DecidableRel r] (k : �
 the prescribed domain, compare its size with its remaining right neighborhood. This tests
 only the residual Hall inequalities, not the validity of the pins or equality of part sizes.
 
-Source: Huang–Shi, [proof of Thm. 2, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4); executable residual certificate. -/
+Source: Huang–Shi (2021), [proof of Thm. 2, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4);
+executable residual certificate. -/
 @[expose] public def pinFailures (r : L → R → Prop) [DecidableRel r] (D : Finset L) (f :
     ↥D ↪ R) : Finset (Finset L) := Dᶜ.powerset.filter (fun S =>
       (neighbors r S \ univ.map f).card < S.card)
@@ -623,7 +638,9 @@ large parts, a legal preassignment extends exactly when its residual obstruction
 empty. Without balance, passing the left Hall test need not cover every right vertex.
 No connectivity or surplus hypothesis is needed.
 
-Source: Huang–Shi, [residual matching argument, p. 4](https://arxiv.org/pdf/2110.03483v1#page=4); He, [definition of extension, p. 2](https://arxiv.org/pdf/2611.29504v1#page=2). -/
+Source: Huang–Shi (2021), [residual matching argument, p.
+4](https://arxiv.org/pdf/2110.03483v1#page=4); He (2026), [definition of extension, p.
+2](https://arxiv.org/pdf/2611.29504v1#page=2). -/
 public theorem extends_iff_no_pinFailures {r : L → R → Prop} [DecidableRel r] (size :
     Fintype.card L = Fintype.card R) (D : Finset L) (f : ↥D ↪ R) (legal : ∀ x : D, r x
       (f x)) : Extends r D f ↔ pinFailures r D f = ∅ := by
