@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/parsing-expression-languages/terminal-choice.md"}], "id": "af_bbeff5743cd2d10f33110645", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PEG.Expr.terminalChoice"}}]}

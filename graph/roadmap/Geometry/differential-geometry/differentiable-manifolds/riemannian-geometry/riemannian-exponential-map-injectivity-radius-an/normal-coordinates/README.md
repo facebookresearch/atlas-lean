@@ -8,7 +8,7 @@ To recover coordinates for a nearby point, ask which initial velocity reaches it
 
 ## Statements
 
-- [The differential at zero and a normal chart](differential-at-zero.md)
+- [The differential at zero and normal neighbourhoods](differential-at-zero.md)
 - [The exponential on its time-one domain](time-one-domain.md) — constructs the map before it is differentiated.
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/admixture-graphs/sum-route-prob-root.md"}], "id": "af_7adec948250511f5d0833d2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.AdmixtureGraph.sum_routeProb_root"}}]}

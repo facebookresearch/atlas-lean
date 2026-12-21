@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/generalized-markov-triples/gen-cohn-step-false.md"}], "id": "af_b42843037eba5025cf97bf91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.genCohnStep_false"}}]}

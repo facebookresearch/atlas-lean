@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/chaos-game-representation/bit-real.md"}], "id": "af_55b1ed6140aad4ff4d8bf854", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.ChaosGameRepresentation.bitReal"}}]}

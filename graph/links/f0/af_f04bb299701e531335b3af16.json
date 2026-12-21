@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/exists-feasible-trace-attains-opt-cost.md"}], "id": "af_f04bb299701e531335b3af16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.exists_feasible_trace_attains_optCost"}}]}

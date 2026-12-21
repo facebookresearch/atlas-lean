@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/congestion-game-exists-is-pure-nash.md"}], "id": "af_12fb7620a930a5607417c82c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.exists_isPureNash"}}]}

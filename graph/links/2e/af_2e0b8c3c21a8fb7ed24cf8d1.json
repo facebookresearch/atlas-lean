@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-model-group-laws/is-mon-hom-generic-iso-grp-obj.md"}], "id": "af_2e0b8c3c21a8fb7ed24cf8d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.isMonHom_genericIso_grpObj"}}]}

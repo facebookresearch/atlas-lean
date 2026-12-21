@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/signed-integral-equiv-symm-apply.md"}], "id": "af_30e1bbfc10d448db2088a8a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.signedIntegralEquiv_symm_apply"}}]}

@@ -12,7 +12,7 @@ $$
 - [Full cycle type of a permutation of a finite set, fixed points included](../../../GroupTheory/permutation-groups/symmetric-groups/permutation-cycle-type.md)
 - [Young's lattice](../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md)
 - [Character of a representation](../../finite-group-representations/characters-of-representations/representation-character.md)
-- [Specht Representation](../../../AlgebraicGeometry/algebraic-curves/moduli-of-curves/hurwitz-and-topological-recursion/jucys-murphy-elements-and-specht-modules/specht-representation.md)
+- [Specht Representation](../../../AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/moduli-of-curves/hurwitz-and-topological-recursion/jucys-murphy-elements-and-specht-modules/specht-representation.md)
 - [The Schur polynomial as a quotient of alternants](schur-polynomial.md)
 
 ## Expansion
@@ -21,4 +21,4 @@ Attach the coefficient formula for the character of a Specht module (§5.15, The
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, Proposition 5.21.1 and its proof, p. 131; for the coefficient form of the Frobenius formula, §5.15, Theorem 5.15.1, p. 118. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, Proposition 5.21.1 and its proof, p. 131; for the coefficient form of the Frobenius formula, §5.15, Theorem 5.15.1, p. 118.

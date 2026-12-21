@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/primes-in-progressions/discrepancy-of-sequences-in-residue-classes/dyadic-von-mangoldt-apply.md"}], "id": "af_9679206ec0c581c9b5c9ce84", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeDistribution.dyadicVonMangoldt_apply"}}]}

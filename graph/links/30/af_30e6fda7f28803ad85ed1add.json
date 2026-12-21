@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/duality-gap-omwu-of-equalizing.md"}], "id": "af_30e6fda7f28803ad85ed1add", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OptimisticHedge.dualityGap_omwu_of_equalizing"}}]}

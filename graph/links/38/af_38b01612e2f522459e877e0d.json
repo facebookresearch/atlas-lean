@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/pending-stack-merge-dispatch/merge-at-success-eq.md"}], "id": "af_38b01612e2f522459e877e0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeAtSuccess_eq"}}]}

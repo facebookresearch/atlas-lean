@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks/mathematical-programming-bounds-for-the-cme/stationary-avg.md"}], "id": "af_9e4bf1bae04d16fea5826fa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.stationaryAvg"}}]}

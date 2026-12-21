@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-resolution-source-coherence/source-target-compatibility-inv-app.md"}], "id": "af_24085b8274efda3cc53904bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.FiniteResolution.sourceTargetCompatibility_inv_app"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/markov-chain-sampling-of-rna-plane-trees/average.md"}], "id": "af_e23a279c38fa33530bea94df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RnaGibbsRelaxationWanted.average"}}]}

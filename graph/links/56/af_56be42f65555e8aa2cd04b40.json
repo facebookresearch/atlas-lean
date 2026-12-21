@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-representations/whole-representation-free-object/free-at.md"}], "id": "af_56be42f65555e8aa2cd04b40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.WholeRepresentation.FreeEvaluation.freeAt"}}]}

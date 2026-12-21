@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/ideal-quotient/quotient-ker-equiv-of-surjective-mk-q.md"}], "id": "af_f308b8589aa4ae3097104b35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.quotientKerEquivOfSurjective_mkQ"}}]}

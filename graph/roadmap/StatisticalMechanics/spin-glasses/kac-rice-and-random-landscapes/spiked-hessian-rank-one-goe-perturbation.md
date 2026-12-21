@@ -46,7 +46,7 @@ $$
 
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): projection $P_\sigma (u u^\top) P_\sigma = (1 - m^2) e_1 e_1^\top$ and Euler shift $-p x I_{N-1}$
 - [Conditional shifted-GOE Hessian law of the pure spherical p-spin model](conditional-hessian-law-of-pure-spherical-p-spin.md): independence of noise gradient from noise value and ambient Hessian
-- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): rank-one deformed GOE eigenvalue density via the Harish-Chandra–Itzykson–Zuber spherical integral
+- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): rank-one deformed GOE eigenvalue density via the Harish-Chandra–Itzykson–Zuber spherical integral
 
 ## Sources
 

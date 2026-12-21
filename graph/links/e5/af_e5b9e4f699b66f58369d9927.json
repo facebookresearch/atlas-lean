@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-derivatives-on-the-torus/periodize.md"}], "id": "af_e5b9e4f699b66f58369d9927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircleMulti.periodize"}}]}

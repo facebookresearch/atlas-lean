@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/is-greatest-trace.md"}], "id": "af_38620a5b11687a116f15ca10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.isGreatest_trace"}}]}

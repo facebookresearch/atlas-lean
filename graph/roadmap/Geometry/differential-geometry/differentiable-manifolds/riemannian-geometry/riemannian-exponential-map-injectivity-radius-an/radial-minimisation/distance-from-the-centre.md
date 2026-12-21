@@ -10,7 +10,7 @@ Every piecewise smooth path $\omega$ from $p$ to $q$ in $M$ has $L(\gamma)\le L(
 
 ## Proof depends on
 
-- [The differential at zero and a normal chart](../normal-coordinates/differential-at-zero.md)
+- [The differential at zero and normal neighbourhoods](../normal-coordinates/differential-at-zero.md)
 - [Gauss’s lemma on the domain of the exponential](radial-gauss-lemma.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 

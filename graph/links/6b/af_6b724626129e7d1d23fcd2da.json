@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/nonholonomic-integrator-eq-sum.md"}], "id": "af_6b724626129e7d1d23fcd2da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.nonholonomicIntegrator_eq_sum"}}]}

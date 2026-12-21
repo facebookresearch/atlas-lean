@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/holds-in-iff-exists-row.md"}], "id": "af_65e3b6c3d4074f8de15ca655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.IND.holdsIn_iff_exists_row"}}]}

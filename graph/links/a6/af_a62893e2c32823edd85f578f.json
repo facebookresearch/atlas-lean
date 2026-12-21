@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/correctness-of-cpython-s-reverse-mode-pattern/reverse-mode-correct.md"}], "id": "af_a62893e2c32823edd85f578f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.reverseMode_correct"}}]}

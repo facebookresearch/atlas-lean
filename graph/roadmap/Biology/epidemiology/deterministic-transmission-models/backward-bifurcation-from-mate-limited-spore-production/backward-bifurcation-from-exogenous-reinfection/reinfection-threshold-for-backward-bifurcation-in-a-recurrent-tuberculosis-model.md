@@ -23,7 +23,7 @@ $$\theta > \theta_c = \frac{(\mu + r)(\mu + k) + \mu \mu_d (1 - q)}{r\,(k + \mu\
 
 and a forward bifurcation if $\theta < \theta_c$. In the backward case two positive endemic equilibria exist for $\mathcal R_0$ in an interval $(\mathcal R_c, 1)$, where $\mathcal R_c$ is defined by vanishing discriminant $b_1^2 - 4 b_2 b_0 = 0$, and TB can persist when $\mathcal R_0 < 1$.
 
-**Reinfection of latents ($p > 0$).** With all pathways present, equilibria are given by positive roots of a cubic in $\lambda$; there is a critical exogenous-reinfection level $p_c$ (decreasing as recurrent-TB reinfection $\theta$ grows) above which the bifurcation at $\mathcal R_0 = 1$ is backward. Even with a forward bifurcation, the cubic can produce a hysteresis loop of endemic states to the left of $\mathcal R_0 = 1$.
+**Reinfection of latents ($p > 0$).** With all pathways present, equilibria are given by positive roots of a cubic in $\lambda$; for $q < 1$ there is a critical exogenous-reinfection level $p_c$ (decreasing as recurrent-TB reinfection $\theta$ grows) above which the bifurcation at $\mathcal R_0 = 1$ is backward. Even with a forward bifurcation, the cubic can produce a hysteresis loop of endemic states to the left of $\mathcal R_0 = 1$.
 
 ## Depends on
 

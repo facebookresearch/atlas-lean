@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/add-pow-succ-of-mul-self-eq-zero.md"}], "id": "af_79f8cfbeecdb0a15939cc578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.add_pow_succ_of_mul_self_eq_zero"}}]}

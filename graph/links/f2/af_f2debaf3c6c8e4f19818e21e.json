@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/finiteness-of-h0-for-a-two-chart-cech-complex/cech-diff.md"}], "id": "af_f2debaf3c6c8e4f19818e21e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TwoChartCech.Sections.cechDiff"}}]}

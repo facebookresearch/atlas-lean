@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/tournaments-and-score-sequences/enumeration-by-circular-triads/atom-count.md"}], "id": "af_2b8a2925e872f528c90e836d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.TournamentScoreSequenceWanted.atomCount"}}]}

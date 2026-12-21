@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/functoriality-of-finite-matrix-projection-classe/map-comp.md"}], "id": "af_724e5bc09d453b32151667bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.map_comp"}}]}

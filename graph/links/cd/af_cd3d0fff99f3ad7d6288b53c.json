@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/dialogue-antitone.md"}], "id": "af_cd3d0fff99f3ad7d6288b53c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.InteractiveEpistemology.dialogue_antitone"}}]}

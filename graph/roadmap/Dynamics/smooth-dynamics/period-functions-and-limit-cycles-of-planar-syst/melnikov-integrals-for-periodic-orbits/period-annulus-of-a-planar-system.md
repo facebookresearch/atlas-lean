@@ -5,7 +5,7 @@ For an autonomous equation $\dot x=f(x)$ on an open part of the plane, a *period
 ## Depends on
 
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
 ## Sources

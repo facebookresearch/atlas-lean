@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/quotients-and-finite-algebras-of-dvrs/charpoly-mul-left-single-slope-of-is-adi.md"}], "id": "af_b1ce98dcc351ce0be461aa7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.charpoly_mulLeft_single_slope_of_isAdicComplete"}}]}

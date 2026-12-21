@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/functor-categories-and-multivariable-functors/finite-folds-of-a-bifunctor-action/map-append.md"}], "id": "af_ef6df36ee92ad77b4dc2f159", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.BifunctorFold.map_append"}}]}

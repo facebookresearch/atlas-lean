@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/holomorphic-dynamics-on-projective-space/fatou-cone.md"}], "id": "af_b63edce99e9b06b4890df3cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted.fatouCone"}}]}

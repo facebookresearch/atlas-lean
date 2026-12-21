@@ -16,4 +16,4 @@ The Hom space consists of the $k$-linear maps intertwining the given action on $
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §7.2, Example 7.2.2(8), p. 184. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §7.2, Example 7.2.2(8), p. 184.

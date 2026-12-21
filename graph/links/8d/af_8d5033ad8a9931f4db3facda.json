@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-module-homology/module-cat-cohomology-class-of-iso-eq-ze.md"}], "id": "af_8d5033ad8a9931f4db3facda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.moduleCatCohomologyClassOfIso_eq_zero_iff_exists"}}]}

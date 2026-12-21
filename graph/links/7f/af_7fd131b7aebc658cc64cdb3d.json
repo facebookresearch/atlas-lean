@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/diagonal/diagonal-const-iso-naturality.md"}], "id": "af_7fd131b7aebc658cc64cdb3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.diagonalConstIso_naturality"}}]}

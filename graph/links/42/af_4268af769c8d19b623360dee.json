@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/coaugmented-functors-and-replacements/coaugmentation-hom-equivalence/lift-hom.md"}], "id": "af_4268af769c8d19b623360dee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentationHomTests.liftHom"}}]}

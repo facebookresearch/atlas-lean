@@ -4,7 +4,7 @@ Fix a width $w \ge 1$. Translate a quantifier-free bit-vector formula with opera
 
 ## Proof depends on
 
-- [Equisatisfiability of the Tseitin transformation](../../../Logic/propositional-logic/tseitin-transformation/cnf-sat-tseitin-bot-iff.md)
+- [Equisatisfiability of the Tseitin transformation](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/cnf-sat-tseitin-bot-iff.md)
 
 ## Sources
 

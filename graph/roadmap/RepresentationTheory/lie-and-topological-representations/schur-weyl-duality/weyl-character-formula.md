@@ -26,4 +26,4 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, Theorem 5.22.1 and its preceding trace comparison, p. 132. For the character table over the stated field, see §4.2, Theorem 4.2.1, p. 63. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.22, Theorem 5.22.1 and its preceding trace comparison, p. 132. For the character table over the stated field, see §4.2, Theorem 4.2.1, p. 63.

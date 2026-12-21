@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-06/pick-all.md"}], "id": "af_f2e05f0fc07087593ebaa2c1", "object": [{"location": {"declaration": "Cslib.Complexity.SSVerifierSum.pick_all"}}]}

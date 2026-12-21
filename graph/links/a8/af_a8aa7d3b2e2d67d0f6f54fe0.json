@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/conservation-genetics/estimating-squared-linkage-disequilibrium/squared-ldestimator.md"}], "id": "af_a8aa7d3b2e2d67d0f6f54fe0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.UnphasedLD.squaredLDEstimator"}}]}

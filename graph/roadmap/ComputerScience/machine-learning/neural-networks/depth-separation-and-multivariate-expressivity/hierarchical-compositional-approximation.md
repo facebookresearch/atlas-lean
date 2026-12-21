@@ -14,20 +14,24 @@ $$
 
 ## Depends on
 
+
 - [Universal approximation theorem](../../../../Analysis/approximation-theory/universal-approximation.md)
+- [Smoothness unit ball on a cube](cube-smoothness-unit-ball.md)
+- [Shallow ridge-network class with a fixed number of units](shallow-ridge-network-class.md)
+- [Equal-width binary-tree networks](equal-width-binary-tree-networks.md)
 
 ## Proof depends on
 
+
 - [Universal approximation theorem](../../../../Analysis/approximation-theory/universal-approximation.md)
-- [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/yarotsky-sobolev-relu-approximation.md)
+- [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/fixed-architecture-relu-bound-for-sobolev-functions.md)
+- [Hidden-unit count of an equal-width binary-tree network](equal-width-binary-tree-unit-count.md)
 
 ## Expansion
 
-A complete expansion formalizes three components:
-
-1. **Bivariate smooth-network approximation (Mhaskar 1996).** Show that any $h \in W^2_m$ is approximated to uniform error $\delta$ by a single-hidden-layer network with smooth non-polynomial activation and $O(\delta^{-2/m})$ units.
-2. **Lipschitz error propagation through a fixed binary tree.** For fixed $n = 2^k$ and bounded node Lipschitz constants, bound the cumulative uniform output error when each of the $n - 1$ bivariate nodes is approximated to accuracy $\delta$.
-3. **Unit count.** Choose $\delta$ proportional to $\varepsilon$ (absorbing the tree propagation factor for fixed $n, m$) and sum the $O(\delta^{-2/m})$ units across all $n - 1$ nodes.
+1. **Bivariate smooth-network approximation.** Prove the Mhaskar rate: for each $h\in W_m^2$ and $0<\delta<1$, a single-hidden-layer network with the fixed smooth nonpolynomial activation achieves uniform error at most $\delta$ on $[-1,1]^2$ using $O(\delta^{-2/m})$ units.
+2. **Lipschitz error propagation.** Bound the uniform error at the root in terms of the common local error tolerance $\delta$ and the Lipschitz constants of the constituent maps. Justify that the inputs at which local error bounds are applied lie in their domains of validity.
+3. **Accuracy and total unit count.** Choose $\delta$ proportional to $\varepsilon$ using the propagation factor for the fixed tree. Use the resulting per-node width bound to choose a common width $M$, then apply the exact count $N=(n-1)M$ to obtain the claimed total complexity.
 
 ## Sources
 

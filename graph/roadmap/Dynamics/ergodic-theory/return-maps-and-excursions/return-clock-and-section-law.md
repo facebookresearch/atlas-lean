@@ -22,7 +22,7 @@ Let $T$ be a measurable map on a measurable space $X$ preserving a measure $\mu$
 
 - [σ-finiteness on the swept part, to apply the induction theorem](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 - [Independence of a cylinder from later coordinates in a product shift](../mixing/measure-cylinder-inter-preimage-iterate.md)
-- [Birkhoff’s pointwise theorem in the ergodic probability case](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Birkhoff’s pointwise theorem in the ergodic probability case](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 
 ## Sources
 

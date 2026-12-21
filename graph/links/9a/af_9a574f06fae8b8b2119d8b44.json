@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/jacobi-s-formula/jacobi-det-derivative.md"}], "id": "af_9a574f06fae8b8b2119d8b44", "object": [{"location": {"declaration": "Matrix.deriv_det_eq_trace_adjugate_mul"}}]}

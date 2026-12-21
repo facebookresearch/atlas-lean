@@ -24,14 +24,14 @@ $$H^0(s(N_\bullet)) = \{n \in N \mid 1 \otimes n = \varphi(n \otimes 1) \text{ i
 ## Depends on
 
 - [Exactness of the extended Amitsur complex for faithfully flat ring maps](amitsur-complex-exactness-faithfully-flat.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
-- [Faithfully flat descent for algebras](../../../RingTheory/modules/bijective-tensor-product-equalizer-of-fa.md)
+- [Cocycle condition for descent data](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/descent-coface-maps/cocycle.md)
+- [Faithfully flat descent for algebras](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/bijective-tensor-product-equalizer-of-fa.md)
 
 ## Proof depends on
 
 - [Exactness of the extended Amitsur complex for faithfully flat ring maps](amitsur-complex-exactness-faithfully-flat.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
-- [Faithfully flat descent for algebras](../../../RingTheory/modules/bijective-tensor-product-equalizer-of-fa.md)
+- [Cocycle condition for descent data](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/descent-coface-maps/cocycle.md)
+- [Faithfully flat descent for algebras](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/bijective-tensor-product-equalizer-of-fa.md)
 
 ## Sources
 
