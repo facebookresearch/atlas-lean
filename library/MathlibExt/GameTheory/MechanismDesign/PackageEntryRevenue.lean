@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionVCG
 import Mathlib.Tactic
 
 /-! # Pivot revenue when a second unit bidder enters -/
@@ -24,8 +25,96 @@ three charges subtracts twice the original welfare from the three deletion welfa
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 16.2.8, p. 292, gives a unit-value
-example with two licenses. The arbitrary-value deletion formula is defined here. -/
+example with two licenses. The arbitrary-value deletion formula is defined here; for nonnegative
+values `revenue_eq_vcgPayment` proves that it is the total VCG payment on `profile a b c`. -/
 def revenue (a b c : ℝ) := b + c + max a c + max a b - 2 * max a (b + c)
+
+open MechanismDesign.CombinatorialAuction Finset in
+/-- **The two-license bid profile.** Three bidders and two items: bidder 0 values the pair at
+$a$ and every smaller bundle at zero; bidders 1 and 2 value every nonempty bundle at $b$ and
+$c$ respectively, and the empty bundle at zero.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Example 16.2.8, p. 292, with arbitrary values in place of
+the example's. -/
+noncomputable def profile (a b c : ℝ) : Fin 3 → Finset (Fin 2) → ℝ := fun i S =>
+  if i = 0 then (if S = univ then a else 0)
+  else if i = 1 then (if S.Nonempty then b else 0) else (if S.Nonempty then c else 0)
+
+open MechanismDesign.CombinatorialAuction Finset in
+private lemma ofOwner_bundle (f : Fin 2 → Option (Fin 3)) (i : Fin 3) :
+    (Allocation.ofOwner f).bundle i = univ.filter fun m => f m = some i := by
+  ext m; simp [Allocation.mem_ofOwner]
+
+open MechanismDesign.CombinatorialAuction Finset in
+private lemma maxWelfare_profile (a b c : ℝ) (hb : 0 ≤ b) (hc : 0 ≤ c) :
+    maxWelfare (profile a b c) = max a (b + c) := by
+  have val (A : Allocation (Fin 3) (Fin 2)) : ∑ i, profile a b c i (A.bundle i) =
+      (if A.bundle 0 = univ then a else 0) + (if (A.bundle 1).Nonempty then b else 0) +
+        (if (A.bundle 2).Nonempty then c else 0) := by
+    simp [Fin.sum_univ_three, profile]
+  apply le_antisymm
+  · refine sup'_le _ _ fun A _ => ?_
+    rw [val]
+    by_cases h0 : A.bundle 0 = univ
+    · have e (j : Fin 3) (hj : (0 : Fin 3) ≠ j) : A.bundle j = ∅ :=
+        eq_empty_of_forall_notMem fun x hx =>
+          disjoint_left.mp (A.disjoint_bundle hj) (h0 ▸ mem_univ x) hx
+      simp only [h0, e 1 (by decide), e 2 (by decide), ↓reduceIte]
+      simp
+    · have h1 : (if (A.bundle 1).Nonempty then b else 0) ≤ b := by split_ifs <;> linarith
+      have h2 : (if (A.bundle 2).Nonempty then c else 0) ≤ c := by split_ifs <;> linarith
+      simp only [h0, ↓reduceIte]
+      linarith [le_max_right a (b + c)]
+  · apply max_le
+    · let A : Allocation (Fin 3) (Fin 2) := Allocation.ofOwner fun _ => some 0
+      have e0 : A.bundle 0 = univ := by rw [ofOwner_bundle]; decide
+      have e1 : A.bundle 1 = ∅ := by rw [ofOwner_bundle]; decide
+      have e2 : A.bundle 2 = ∅ := by rw [ofOwner_bundle]; decide
+      have w := welfare_le_maxWelfare (profile a b c) A
+      rw [val, e0, e1, e2] at w
+      simpa using w
+    · let A : Allocation (Fin 3) (Fin 2) :=
+        Allocation.ofOwner fun m => some (if m = 0 then 1 else 2)
+      have e0 : A.bundle 0 = ∅ := by rw [ofOwner_bundle]; decide
+      have e1 : A.bundle 1 = {0} := by rw [ofOwner_bundle]; decide
+      have e2 : A.bundle 2 = {1} := by rw [ofOwner_bundle]; decide
+      have ne : (∅ : Finset (Fin 2)) ≠ univ := by decide
+      have w := welfare_le_maxWelfare (profile a b c) A
+      rw [val, e0, e1, e2] at w
+      simp only [ne, ↓reduceIte] at w
+      simpa using w
+
+open MechanismDesign.CombinatorialAuction Finset in
+/-- **`revenue` is the total VCG payment.** For real $a$ and nonnegative $b,c$, the three VCG
+(Clarke pivot) payments of the combinatorial-auction mechanism `vcgPayment` on the bid profile
+`profile a b c` sum to `revenue a b c`.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Definition 16.2.3 and (16.1), p. 290, define the pivot
+payments; the closed form is derived here. -/
+theorem revenue_eq_vcgPayment (a b c : ℝ) (hb : 0 ≤ b) (hc : 0 ≤ c) :
+    ∑ i, vcgPayment (profile a b c) i = revenue a b c := by
+  have pay (i : Fin 3) : vcgPayment (profile a b c) i =
+      maxWelfare (Function.update (profile a b c) i 0) -
+        ∑ j ∈ univ.erase i, profile a b c j ((allocate (profile a b c)).bundle j) := by
+    rw [vcgPayment_eq, ← clarkePivot_eq_maxWelfare_others,
+      clarkePivot_eq_maxWelfare_update_zero]
+  have u0 : Function.update (profile a b c) 0 0 = profile 0 b c := by
+    funext i S; fin_cases i <;> simp [profile]
+  have u1 : Function.update (profile a b c) 1 0 = profile a 0 c := by
+    funext i S; fin_cases i <;> simp [profile]
+  have u2 : Function.update (profile a b c) 2 0 = profile a b 0 := by
+    funext i S; fin_cases i <;> simp [profile]
+  have W := welfare_allocate (profile a b c)
+  rw [maxWelfare_profile a b c hb hc] at W
+  simp only [Fin.sum_univ_three, pay, u0, u1, u2, sum_erase_eq_sub (mem_univ _)]
+  rw [maxWelfare_profile 0 b c hb hc, maxWelfare_profile a 0 c le_rfl hc,
+    maxWelfare_profile a b 0 hb le_rfl]
+  rw [Fin.sum_univ_three] at W
+  unfold revenue
+  rw [max_eq_right (add_nonneg hb hc), zero_add, add_zero]
+  linarith
 
 /-- **Entry and the revenue peak.** For nonnegative bids, while the package weakly wins, pivot
 revenue equals the sum of both unit bids. When $a\le b+c$, pivot revenue is
