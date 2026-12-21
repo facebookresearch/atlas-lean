@@ -1,6 +1,8 @@
 # Reproduction-number bounds for the day–night commuting metapopulation SIR model
 
-Consider $K$ cities with populations $n_i$ and a row-stochastic commuting matrix $P = (p_{ij})$, where $p_{ij}$ is the fraction of residents of city $i$ who spend the day in city $j$. Let $\alpha(t) \in \{0,1\}$ be a daily periodic switch ($1$ at night, $0$ in the day). With effective daytime populations $P_j^{\mathrm{eff}} = \sum_k p_{kj} n_k$ and effective daytime prevalences $I_j^{\mathrm{eff}} = \frac{1}{P_j^{\mathrm{eff}}}\sum_k p_{kj} I_k n_k$, the model is
+Consider $K \ge 1$ cities with populations $n_i > 0$ and a row-stochastic commuting matrix $P = (p_{ij})$, where $p_{ij}$ is the fraction of residents of city $i$ who spend the day in city $j$. The infection rates $\beta_i$, recovery rate $\gamma$ and common birth and death rate $\mu$ are nonnegative, with $\gamma + \mu > 0$. Write $S_i,I_i,R_i$ for the susceptible, infectious and recovered fractions of the residents of city $i$.
+
+Let $\alpha(t) \in \{0,1\}$ be a daily periodic switch ($1$ at night, $0$ in the day). With effective daytime populations $P_j^{\mathrm{eff}} = \sum_k p_{kj} n_k$ and effective daytime prevalences $I_j^{\mathrm{eff}} = \frac{1}{P_j^{\mathrm{eff}}}\sum_k p_{kj} I_k n_k$ (taking division by zero to give zero throughout), the model is
 
 $$
 \begin{aligned}
@@ -10,9 +12,19 @@ R_i' &= \gamma I_i - \mu R_i,
 \end{aligned}
 $$
 
-and the simplex $\{S_i + I_i + R_i = 1\}$ is positively invariant. Treat $\alpha \in [0,1]$ as the fraction of time spent at home (the time-averaged system). Let $\mathcal{R}_0^i = \beta_i/(\gamma + \mu)$ be the reproduction number of city $i$ in isolation and $\mathcal{R}_0$ the next-generation spectral radius of the whole system.
+and the simplex given in each city by $S_i,I_i,R_i \ge 0$ and $S_i + I_i + R_i = 1$ is positively invariant. More generally, let $t_0 \le t_1 \le \cdots$ be switching times. On each $[t_k,t_{k+1}]$, require the equations with a constant switch value $a_k \in [0,1]$ and derivatives taken within that interval. Every such solution starting in the simplex at $t_0$ stays in it on every interval.
 
-**Theorem.**
+For any real switch value, the disease-free state $S_i = 1$, $I_i = R_i = 0$ is an equilibrium. In the equation for $I_i'$, the two terms involving infection rates give the new infections and $(\gamma + \mu) I_i$ is the outward transfer. In the time-averaged system, take a constant $\alpha \in [0,1]$ as the fraction of time spent at home. The Jacobians of new infections and outward transfers with respect to the infectious fractions at the disease-free state are respectively
+
+$$
+F = \alpha\,\mathrm{diag}(\beta) + (1-\alpha) P\,\mathrm{diag}\!\left(\frac{\beta_j}{P_j^{\mathrm{eff}}}\right) P^\top \mathrm{diag}(n), \qquad V = (\gamma+\mu) I_K,
+$$
+
+where $I_K$ is the identity matrix. Here $F$ is entrywise nonnegative and $V$ is a nonsingular M-matrix. The next-generation matrix $N = FV^{-1} = F/(\gamma+\mu)$ has only real eigenvalues and is positively symmetrizable: there are weights $w_i > 0$ with $w_i N_{ij} = w_j N_{ji}$ for all $i,j$.
+
+Let $\mathcal{R}_0^i = \beta_i/(\gamma + \mu)$ be the reproduction number of city $i$ in isolation and $\mathcal{R}_0 = \rho(N)$ the spectral radius of the next-generation matrix.
+
+**Theorem.** The bracketed expression for city $i$ is the sum of row $i$ of $N$, and
 
 $$
 \min_{1 \le i \le K} \Big[ \alpha\mathcal{R}_0^i + (1 - \alpha)\sum_{k=1}^K p_{ik}\mathcal{R}_0^k \Big] \ \le\ \mathcal{R}_0 \ \le\ \max_{1 \le i \le K} \Big[ \alpha\mathcal{R}_0^i + (1 - \alpha)\sum_{k=1}^K p_{ik}\mathcal{R}_0^k \Big].
@@ -26,13 +38,11 @@ $$
 \frac{\xi}{\gamma + \mu} \le \mathcal{R}_0 \le \frac{1}{\gamma + \mu}\Big( \xi + (1 - \alpha)\frac{\beta_1}{P_1^{\mathrm{eff}}}\sum_{i=1}^K n_i p_{i1}^2 \Big), \qquad \xi = \max_{i} \big[ \alpha\beta_i + (1 - \alpha) p_{ii}\beta_i (1 - \delta_{i1}) \big].
 $$
 
-## Depends on
+Here $\delta_{i1}$ is the Kronecker delta. Let $d_i$ denote the bracketed expression in the definition of $\xi$. In this case the new-infection matrix satisfies
 
-- [Basic reproduction number from the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Expansion
-
-At the disease-free equilibrium $S_i = 1$, so $V = (\gamma+\mu)I$, and $FV^{-1} = \frac{1}{\gamma+\mu}\big(\alpha\,\mathrm{diag}(\beta) + (1-\alpha) P\, \mathrm{diag}(\beta)\, \mathrm{diag}(P^{\mathrm{eff}})^{-1} P^\top \mathrm{diag}(n)\big)$. This matrix is similar to a symmetric matrix, so its eigenvalues are real. Its row sums are the bracketed expressions in the first theorem, and the spectral radius of a nonnegative matrix lies between its minimum and maximum row sums. The metropolitan bound comes from splitting $FV^{-1}$ into a diagonal part, which gives $\xi$, and the rank-one contribution of commuting into the capital.
+$$
+F = \mathrm{diag}(d) + (1-\alpha)\frac{\beta_1}{P_1^{\mathrm{eff}}} u v^\top, \qquad u_i = p_{i1}, \quad v_i = n_i p_{i1}.
+$$
 
 ## Sources
 
