@@ -29,14 +29,14 @@ In particular, the squared operator norm of height evaluation $f\mapsto f(a)$ in
 
 ## Related topics
 
-- [The natural cubic spline minimizes curvature](../../numerical-analysis/polynomial-and-spline-interpolation/minimal-curvature-of-the-natural-cubic-spline.md): concerns interpolation of values under natural end conditions, rather than clamped ends and a prescribed interior derivative.
+- [The natural cubic spline minimizes curvature](../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/minimal-curvature-of-the-natural-cubic-spline.md): concerns interpolation of values under natural end conditions, rather than clamped ends and a prescribed interior derivative.
 
 ## Expansion
 
 A good expansion links:
 
 - a page defining the space of clamped profiles on $[0,L]$ with absolutely continuous derivative and square-integrable second derivative, with the inner product $\int_0^L f''g''\,dx$ (clamped end conditions as in Ivrii, §4.2, Example 4.2.8, (4.2.35)–(4.2.36));
-- [Hermite cubic](../../not-yet-classified/hermite-cubic/hermite.md), for the pieces $H$ and $J$ matching value and slope at both ends of an interval;
+- [Hermite cubic](../../approximation-theory/polynomial-approximation-and-interpolation/hermite-cubic/hermite.md), for the pieces $H$ and $J$ matching value and slope at both ends of an interval;
 - [Lipschitz functions are the absolutely continuous functions with bounded derivative](../../../MeasureTheory/real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md), for the derivative of the two-piece profile;
 - a page stating that the product of two absolutely continuous functions on an interval is absolutely continuous, with the product rule almost everywhere (integration by parts);
 - a page stating that a piecewise cubic profile whose second derivative is affine on each piece is orthogonal to every profile vanishing with its derivative at the break point.
