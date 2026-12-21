@@ -38,8 +38,8 @@ example : ({r | centralTrinomial 1 1 r + 2 * centralTrinomial 1 1 (r + 1) +
     rw [hT]
     decide
   simpa [Finset.sum_range_succ, Nat.cast_add, Nat.cast_one] using
-    symmetricConstantTerm_zero_density_one 1 1 (by decide) (fun i => (i : ℤ) + 1)
-      2 7 (by decide) (by decide) hzero
+    symmetricConstantTerm_zero_density_one 1 1 (fun i => (i : ℤ) + 1)
+      2 7 (by decide) hzero
 
 example : ({r | centralTrinomial 1 2 r - centralTrinomial 1 2 (r + 1) ≡
     0 [ZMOD 3]} : Set ℕ).HasDensity 1 := by
@@ -52,8 +52,8 @@ example : ({r | centralTrinomial 1 2 r - centralTrinomial 1 2 (r + 1) ≡
     rw [hT]
     decide
   simpa [Finset.sum_range_succ, sub_eq_add_neg] using
-    symmetricConstantTerm_zero_density_one 1 2 (by decide) (fun i => (-1 : ℤ) ^ i)
-      1 3 Nat.prime_three (by decide) hzero
+    symmetricConstantTerm_zero_density_one 1 2 (fun i => (-1 : ℤ) ^ i)
+      1 3 Nat.prime_three hzero
 
 example : ({r | centralTrinomial 1 0 r + centralTrinomial 1 0 (r + 1) ≡
     0 [ZMOD 2]} : Set ℕ).HasDensity 1 := by
@@ -61,8 +61,8 @@ example : ({r | centralTrinomial 1 0 r + centralTrinomial 1 0 (r + 1) ≡
     refine ⟨1, ?_⟩
     rw [centralTrinomial_one]
   simpa [Finset.sum_range_succ] using
-    symmetricConstantTerm_zero_density_one 1 0 (by decide) (fun _ => 1)
-      1 2 Nat.prime_two (by decide) hzero
+    symmetricConstantTerm_zero_density_one 1 0 (fun _ => 1)
+      1 2 Nat.prime_two hzero
 
 end GeneralizedMotzkinModPSymmetricConstantTermZeroDensityOne
 
