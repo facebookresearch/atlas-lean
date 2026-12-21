@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # First accepted labels on a common stream
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §1.3, finite probability; §2.3.3, Algorithm 2.35, pp. 29–30. Vadhan uses a finite proposal population and a membership test for approximate counting. The coupled first-accept experiment is different; its joint law is proved here. -/
+The real tables and identities are defined and proved here; no probabilistic coupling is
+formalized. -/
 
 open MathlibExt.Probability.SharedProposalFirstAccepts
 namespace SharedProposalFirstAcceptsTest

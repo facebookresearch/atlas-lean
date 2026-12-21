@@ -15,10 +15,12 @@ import Mathlib.Tactic
 /-!
 # First accepted labels on a common stream
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§1.3, finite probability; §2.3.3, Algorithm 2.35, pp. 29–30. Vadhan uses a finite proposal
-population and a membership test for approximate counting. The coupled first-accept experiment is
-different; its joint law is proved here.
+Related reading, not a source for these results: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), §2.3.3, Algorithm 2.35, pp. 29–30, uses a finite proposal population
+and a membership test for approximate counting. The real tables and identities below are defined
+and proved here; no probabilistic coupling is formalized.
 -/
 
 @[expose] public section
@@ -26,32 +28,29 @@ namespace MathlibExt.Probability.SharedProposalFirstAccepts
 open Finset
 variable {A B : Type*} [Fintype A] [Fintype B]
 
-/-- **Joint mass of two first-accepted labels.** For one proposal, $k_{ij}$ is the
-both-accept mass, $l_i$ and $v_j$ are the two one-sided masses and $r$ is the double
-rejection mass. The remaining selector on a one-sided acceptance continues with its own
-normalized first-accept law. Both selectors see the same iid proposal sequence.
+/-- **Explicit table from one-step masses.** For real tables $k_{ij}$, $l_i$, $v_j$, a real
+number $r$ and real weights $a_i$, $b_j$, the value at $(i,j)$ is
+$(k_{ij}+l_i b_j+a_i v_j)/(1-r)$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§1.3, finite probability; §2.3.3, Algorithm 2.35, pp. 29–30. Vadhan samples proposal points and
-tests membership in a target. Here two selectors stop at different times; the joint label formula
-is proved here. -/
+Read probabilistically, with $k$, $l$, $v$ and $r$ the one-proposal masses of joint acceptance,
+the two one-sided acceptances and double rejection, and $a$, $b$ the two separate first-accept
+laws, this is the intended joint law of the two first accepted labels on a common iid proposal
+stream; that coupling is not formalized here.
+
+Source: defined here. -/
 noncomputable def pair (k : A → B → ℝ) (l : A → ℝ) (v : B → ℝ) (r : ℝ)
     (a : A → ℝ) (b : B → ℝ) (i : A) (j : B) := (k i j+l i*b j+a i*v j)/(1-r)
 
-/-- **Shared-stream renewal, marginals and uniqueness.** On finite label sets
-assume the four types of one-proposal outcomes form a nonnegative probability law and
-each selector accepts with positive mass. The identities also hold for a signed double-rejection
-entry if the three acceptance tables stay nonnegative and the total remains one.
-Their first accepted pair is the unique table
-satisfying the one-step renewal equation displayed here. Its marginals equal the separate
-normalized acceptance laws. The mass of simultaneous identical returns is only part of
-the agreement probability when labels are subsequently compared; the formula applies
-to arbitrary label relations and quantifies both asynchronous contributions.
+/-- **Renewal equation, marginals and uniqueness for the explicit table.** On finite label sets
+let the tables $k$, $l$, $v$ be nonnegative, and let $r$ plus their total masses equal one; $r$
+itself may be negative. Put $X_i=l_i+\sum_j k_{ij}$ and $Y_j=v_j+\sum_i k_{ij}$, suppose both
+totals are positive, and let $a$ and $b$ be $X$ and $Y$ divided by their totals. Then the table
+$J$ = `pair k l v r a b` is nonnegative, its row sums are $a$ and its column sums are $b$. It is
+the unique table $T$ with $T_{ij}=k_{ij}+l_i b_j+a_i v_j+r\,T_{ij}$ for all $i,j$. For every
+relation $E$, the $J$-mass of $E$ is
+$(\sum_E k_{ij}+\sum_E l_i b_j+\sum_E a_i v_j)/(1-r)$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§1.3, finite probability; §2.3.3, Algorithm 2.35, pp. 29–30. Vadhan's approximate counting
-algorithm uses a proposal population and membership tests. The shared-stream stopping and
-comparison identities are proved here. -/
+Source: proved here. -/
 theorem resolve (k : A → B → ℝ) (l : A → ℝ) (v : B → ℝ) (r : ℝ)
     (kn : ∀ i j, 0 ≤ k i j) (ln : ∀ i, 0 ≤ l i) (vn : ∀ j, 0 ≤ v j)
     (norm : r + (∑ i, l i) + (∑ j, v j) + (∑ i, ∑ j, k i j) = 1) :
