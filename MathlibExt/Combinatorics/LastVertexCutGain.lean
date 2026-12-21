@@ -18,8 +18,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. Vadhan analyzes a uniformly random cut.
-Optimizing one final incident cut and classifying when the gain reaches its lower bound are
-derived here, rather than a deterministic boundary elimination.
+Classifying when the gain reaches its lower bound is derived here. The side choice for the vertex
+placed last is that of §3.4.2, Algorithm 3.17, p. 61.
 -/
 
 @[expose] public section
@@ -52,8 +52,8 @@ best center choice over both possible sides of the remaining neighbor of weight 
 Subtracting the independent-center benchmark gives the gain at signed load $u-v$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. The random-cut model motivates the comparison;
-this exact conditional maximization is derived here. -/
+§2.3.4, Definition 2.37 and Algorithm 2.39, p. 31; the side choice compared here is that of
+§3.4.2, Algorithm 3.17, p. 61. The averaged identity is derived here. -/
 theorem conditional (u v a : ℝ) :
     (max (u+a) v+max u (v+a))/2-(u+v+a)/2=gain a (u-v) := by
   dsimp [gain]; simp only [abs,max_def]; split_ifs <;> linarith
