@@ -8,9 +8,13 @@ Stability under three policies:
 
 - **No affirmative action:** [pairwise stability](../../stable-matching-mechanisms-and-incentives/is-stable.md) of the assignment, for the schools' priorities and with every student acceptable to every school.
 - **Majority quotas $q^M$:** a matching is feasible if $|\mu(c) \cap S^M| \le q^M_c$ for every $c$; it is stable if it is feasible, individually rational, and for every student $s$ and school $c$ with $c \succ_s \mu(s)$ either (i) $|\mu(c)| = q_c$ and $s' \succ_c s$ for all $s' \in \mu(c)$, or (ii) $s \in S^M$, $s' \succ_c s$ for all $s' \in \mu(c) \cap S^M$, and $|\mu(c) \cap S^M| = q^M_c$.
-- **Minority reserves $r^m$:** a matching is stable if it is individually rational and for every student $s$ and school $c$ with $c \succ_s \mu(s)$ we have $|\mu(c)| = q_c$ and either (i) $s \in S^m$, $s' \succ_c s$ for all $s' \in \mu(c)$, and $|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$; or (ii) $s \in S^M$, $|\mu(c) \cap S^m| > r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c)$; or (iii) $s \in S^M$, $|\mu(c) \cap S^m| \le r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c) \cap S^M$.
+- **Minority reserves $r^m$:** a matching is stable if it is individually rational and for every student $s$ and school $c$ with $c \succ_s \mu(s)$ we have $|\mu(c)| = q_c$ and either (i) $s \in S^m$ and $s' \succ_c s$ for all $s' \in \mu(c)$; or (ii) $s \in S^M$, $|\mu(c) \cap S^m| > r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c)$; or (iii) $s \in S^M$, $|\mu(c) \cap S^m| \le r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c) \cap S^M$.
 
 Under minority reserves a majority student cannot claim a seat held by a lower-priority minority student while that school has at most its reserve of minority students.
+
+## Remarks
+
+The formal development's `Problem.IsStableReserves` (module `MathlibExt.GameTheory.Matching.MinorityReserves`) adds to condition (i) above the clause "$|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$".
 
 ## Depends on
 

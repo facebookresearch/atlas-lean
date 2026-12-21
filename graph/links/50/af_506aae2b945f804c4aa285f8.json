@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/closed-graph-transform/closed-graph-second-transform.md"}], "id": "af_506aae2b945f804c4aa285f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearPMap.closedGraphSecondTransform"}}]}

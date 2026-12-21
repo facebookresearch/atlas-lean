@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shear-reduction/single-mode-profile-cont-diff.md"}], "id": "af_beaf320901e3583e35023cec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ShearReduction.singleModeProfile_contDiff"}}]}

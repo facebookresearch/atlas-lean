@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/finite-boundaries/latching-comparison-injective.md"}], "id": "af_9e43b562f99f92d89bc779e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.latchingComparison_injective"}}]}

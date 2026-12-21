@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/consensus-and-agreement/emulated.md"}], "id": "af_a244f9d1d1f57732b9918869", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.SuspectForwarding.emulated"}}]}

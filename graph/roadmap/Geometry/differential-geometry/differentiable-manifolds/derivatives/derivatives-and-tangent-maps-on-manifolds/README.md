@@ -1,5 +1,7 @@
 # Derivatives and tangent maps on manifolds
 
+- [Derivative of a map between manifolds](derivative-of-a-map-between-manifolds/README.md)
+- [Chain rule on manifolds](chain-rule-on-manifolds/README.md)
 - [Every tangent vector is the velocity of a curve](exists-cont-mdiff-curve-mfderiv-eq.md)
 - [Fermat's theorem](mfderiv-eq-zero.md)
 - [Fermat's theorem](mfderiv-eq-zero-2.md)
@@ -7,11 +9,6 @@
 - [Lagrange multipliers](exists-multipliers-of-cont-mdiff-at.md)
 - [Lagrange multipliers](exists-eq-sum-smul-mfderiv-of-linear-ind.md)
 - [Lagrange multipliers](exists-eq-smul-mfderiv.md)
-- [Eventually apply eq of eventually mfderiv eq zero](eventually-apply-eq-of-eventually-mfderi.md)
-- [Is Locally Constant of mfderiv eq zero](is-locally-constant-of-mfderiv-eq-zero.md)
-- [Is const of mfderiv eq zero](is-const-of-mfderiv-eq-zero.md)
-- [Is const of mfderiv eq zero](is-const-of-mfderiv-eq-zero-2.md)
-- [Mfderiv eq zero](mfderiv-eq-zero-4.md)
 - [The rank is at most the dimension of the source](finrank-range-mfderiv-le-finrank-source.md)
 - [The rank is at most the dimension of the target](finrank-range-mfderiv-le-finrank-target.md)
 - [The rank is at most the smaller dimension](finrank-range-mfderiv-le-min.md)

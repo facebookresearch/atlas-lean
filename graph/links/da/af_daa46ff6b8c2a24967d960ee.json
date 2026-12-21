@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-trial-accept-discrepancy-iff.md"}], "id": "af_daa46ff6b8c2a24967d960ee", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsTrial_accept_discrepancy_iff"}}]}

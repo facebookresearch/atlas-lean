@@ -1,11 +1,12 @@
-# The integral of the logarithm of the normalized theta function is at most `0`
+# The integral of the logarithm of the normalized theta function is at most $0$
 
 Let
-`τ ∈ 𝔖_g` and `ℓ(p, q) = log |F_τ(τ p + q)|`, with values in `[-∞, +∞)` (`ENNReal.log`,
-`log 0 = -∞`). Then `ℓ` is bounded above on `ℝ^g × ℝ^g`; its positive part has finite integral
-over the cube `[0, 1)^g × [0, 1)^g`, which represents the torus `(ℝ^g / ℤ^g)²` with its Lebesgue
-probability measure, so that `∫ ℓ = ∫ ℓ⁺ - ∫ ℓ⁻` is defined in `[-∞, +∞)`; and `∫ ℓ⁺ ≤ ∫ ℓ⁻`,
-that is `∫ ℓ ≤ 0`.
+$\tau \in \mathfrak S_g$ and $\ell(p, q) = \log |F_\tau(\tau p + q)|$, with values in
+$[-\infty, +\infty)$ (`ENNReal.log`, $\log 0 = -\infty$). Then $\ell$ is bounded above on
+$\mathbb R^g \times \mathbb R^g$; its positive part has finite integral over the cube
+$[0, 1)^g \times [0, 1)^g$, which represents the torus $(\mathbb R^g / \mathbb Z^g)^2$ with its
+Lebesgue probability measure, so that $\int \ell = \int \ell^+ - \int \ell^-$ is defined in
+$[-\infty, +\infty)$; and $\int \ell^+ \le \int \ell^-$, that is $\int \ell \le 0$.
 
 ## Sources
 

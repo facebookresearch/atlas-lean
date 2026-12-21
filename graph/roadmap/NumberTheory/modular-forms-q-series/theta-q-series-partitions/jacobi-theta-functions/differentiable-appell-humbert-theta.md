@@ -1,6 +1,6 @@
-# `ϑ_τ` is holomorphic
+# $\vartheta_\tau$ is holomorphic
 
-**`ϑ_τ` is holomorphic** on `ℂ^g`, for `τ ∈ 𝔖_g`.
+**$\vartheta_\tau$ is holomorphic** on $\mathbb C^g$, for $\tau \in \mathfrak S_g$.
 
 ## Sources
 

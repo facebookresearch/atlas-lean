@@ -11,7 +11,7 @@ Trivially $\mathsf{CLP}\subseteq\mathsf{CL}\cap\mathsf{P}$ and $\mathsf{CLP}\sub
 ## Depends on
 
 - [Deterministic logarithmic space](../../time-and-space-complexity-classes/log-space.md)
-- [Polynomial time on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 - [ZPP](../../time-and-space-complexity-classes/zpp.md)
 
 ## Sources

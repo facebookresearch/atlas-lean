@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/is-feasible-flow-real-flow.md"}], "id": "af_f53cd078056a44bfe6f526a1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Graph.MaxFlowMinCut.isFeasibleFlow_realFlow"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/has-deriv-at-gallager-e0-zero.md"}], "id": "af_2c03be096cdcc6051e2347c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GallagerExponent.hasDerivAt_gallagerE0_zero"}}]}

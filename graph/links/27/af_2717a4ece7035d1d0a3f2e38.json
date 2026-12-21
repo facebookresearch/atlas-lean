@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift-projection/normalized-homology-projector-cochain-sh.md"}], "id": "af_2717a4ece7035d1d0a3f2e38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.normalizedHomologyProjector_cochainShift"}}]}

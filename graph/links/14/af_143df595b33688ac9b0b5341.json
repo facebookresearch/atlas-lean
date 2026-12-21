@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/internal-algebra-in-sheaves/internal-to-module-sheaf.md"}], "id": "af_143df595b33688ac9b0b5341", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObj.internalToModuleSheaf"}}]}

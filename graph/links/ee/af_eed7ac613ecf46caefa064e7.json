@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/central-binomial-harmonic-sums/central-binom-self-convolution.md"}], "id": "af_eed7ac613ecf46caefa064e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.centralBinom_self_convolution"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/generalized-hofstadter-functions/image-succ.md"}], "id": "af_cd51f7a34c8d91a0d68454b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hofCount_one_succ_le.image_succ"}}]}

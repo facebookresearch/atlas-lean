@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits-for-matrix-multiplication/rectangular-circuit-exponent-le-iff.md"}], "id": "af_f4024937960a59fbf86ad5f9", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.rectangularCircuitExponent_le_iff"}}]}

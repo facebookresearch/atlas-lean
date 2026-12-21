@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/nonempty-alg-equiv-of-card-eq.md"}], "id": "af_1aba969e4d616c0259b8ed83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FiniteField.nonempty_algEquiv_of_card_eq"}}]}

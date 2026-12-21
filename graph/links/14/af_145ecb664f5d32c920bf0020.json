@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/offline-policy-evaluation-and-learning/is-compliant.md"}], "id": "af_145ecb664f5d32c920bf0020", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.CountableEpisodicMDP.IsCompliant"}}]}

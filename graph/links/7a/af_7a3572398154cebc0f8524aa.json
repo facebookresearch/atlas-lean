@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/superexponential-tightness-and-product-ldps/exists-is-open-eventually-measure-le.md"}], "id": "af_7a3572398154cebc0f8524aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LDPProduct.exists_isOpen_eventually_measure_le"}}]}

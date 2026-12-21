@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/mem-nontrivial-space-of-eigenvector.md"}], "id": "af_fcd9d13dd2c112df0224916e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.mem_nontrivialSpace_of_eigenvector"}}]}

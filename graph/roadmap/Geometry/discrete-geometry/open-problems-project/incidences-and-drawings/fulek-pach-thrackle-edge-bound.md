@@ -14,7 +14,7 @@ This is a bound for drawings by arcs, not just straight segments. It is weaker t
 
 ## Proof depends on
 
-- [The edge bound for triangle-free thrackles](triangle-free-thrackle-edge-bound.md): this gives the estimate directly if there is no triangle, and the estimate after edge deletion otherwise.
+- [The edge bound for triangle-free thrackles](triangle-free-thrackle-proof/edge-bound.md): this gives the estimate directly if there is no triangle, and the estimate after edge deletion otherwise.
 - [Deleting a triangle edge from a thrackle](deleting-a-triangle-edge-from-a-thrackle.md): the deletion step uses the at-most-one-triangle lemma and retains all $n$ vertices.
 
 ## Proof outline

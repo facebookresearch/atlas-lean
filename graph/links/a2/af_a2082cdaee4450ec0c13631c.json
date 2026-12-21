@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/eq-zero-or-eq-or-eq.md"}], "id": "af_a2082cdaee4450ec0c13631c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.eq_zero_or_eq_or_eq"}}]}

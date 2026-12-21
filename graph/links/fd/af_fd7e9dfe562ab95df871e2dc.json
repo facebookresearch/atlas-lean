@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/substrate-conservation.md"}], "id": "af_fd7e9dfe562ab95df871e2dc", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.IsSolution.substrate_conservation"}}]}

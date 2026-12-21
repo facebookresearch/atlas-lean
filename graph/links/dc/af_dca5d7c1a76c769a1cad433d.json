@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/determinant-zero-units/nonzero-degrees.md"}], "id": "af_dca5d7c1a76c769a1cad433d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeterminantZeroUnits.nonzeroDegrees"}}]}

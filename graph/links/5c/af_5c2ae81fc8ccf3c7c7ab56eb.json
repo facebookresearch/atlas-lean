@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/plonkish-polynomial-iops/bool-vec.md"}], "id": "af_5c2ae81fc8ccf3c7c7ab56eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ComputerScience.EqualityPoly.boolVec"}}]}

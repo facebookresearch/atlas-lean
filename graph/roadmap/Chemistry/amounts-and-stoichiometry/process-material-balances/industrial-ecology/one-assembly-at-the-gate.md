@@ -8,10 +8,6 @@ $$
 
 This is a cradle-to-gate model only if the chosen supplier and assembly accounts together cover all included activities from extraction to the gate. Here those activities are partitioned between two nonoverlapping process groups. The only intergroup product is the component; no component is purchased outside the system, exported, lost in transfer or accumulated. There are no co-products. The supplier makes no final assemblies, and the line makes no components. The downstream function is unspecified. The unit of analysis here is one intermediate assembly meeting the specification, delivered at the gate: a reference flow, not a claim about downstream service. Use and disposal are outside this inventory.
 
-## Derive the scale before adding the exchanges
-
-Write $a$ and $b$ for supplier and assembly batches. Delivering one assembly gives $yb=1$. Net component delivery is zero, so $qa-kb=0$. Thus $b=1/y$, $a=k/(qy)$ and the [direct inventory](direct-process-inventory.md) is $au+bv$. In the component row the positive output $qa$ cancels the input $-kb$; the supplier's withdrawals and emissions do **not** cancel. Fractional batches describe an average in this proportional model, not a schedule for a discrete factory. At $k=0$ there is no supplier contribution; at $y=0$ no activity can meet the demand.
-
 ## An illustrative ledger
 
 The entries below are invented for the exercise, not measurements or emission factors. The water row is withdrawal, not net consumption. Each environmental entry belongs to one group only.

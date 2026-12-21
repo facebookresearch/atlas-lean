@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/two-sided-bar-simplicial-assembly/bar-face-app-of-val-zero.md"}], "id": "af_1580b447bab4e547353d89d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.barFaceApp_of_val_zero"}}]}

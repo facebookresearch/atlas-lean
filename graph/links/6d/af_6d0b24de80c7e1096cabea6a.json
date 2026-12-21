@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/perfectoid-spaces-and-diamonds/affine-perfectoid-vsite/structure-sheaf.md"}], "id": "af_6d0b24de80c7e1096cabea6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffinePerfectoidVSite.structureSheaf"}}]}

@@ -20,6 +20,6 @@ State the fresh-environment path comparison with its boundary conditioning and s
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectionalWalk.lean#L85-L89)
+- [Claimed statement: `DirectionalWalk.lean`, lines 85–89](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectionalWalk.lean#L85-L89)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/220.md)
 - [Accompanying manuscript: A directional zero–one law under strict ellipticity](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-directional-zero-one-law-under-strict-ellipticity-September-23-2026/paper.pdf)

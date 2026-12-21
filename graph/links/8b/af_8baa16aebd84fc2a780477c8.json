@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/is-self-adjoint-symmetrized-meat.md"}], "id": "af_8baa16aebd84fc2a780477c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.isSelfAdjoint_symmetrizedMeat"}}]}

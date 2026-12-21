@@ -34,4 +34,4 @@ the Catalan recursion $M(n+1) = \sum_{j<n} M(j)\,M(n-1-j)$.
 - [Noncrossing partitions and the refinement order](../noncrossing-partitions-and-the-refinement-order/README.md)
 - [Catalan numbers](../../../catalan-numbers-lattice-paths/catalan-numbers/catalan-numbers/README.md)
 - [Dyck paths and lattice walks](../../../catalan-numbers-lattice-paths/dyck-paths-lattice-walks/README.md)
-- [Wigner's semicircle law](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/README.md)
+- [Wigner's semicircle law](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/differentiation-of-measures/vitali-interval-sharpness/two-interval-vitali-dilation-iff.md"}], "id": "af_72fafdfb3cda1d5a1e331c8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.two_interval_vitali_dilation_iff"}}]}

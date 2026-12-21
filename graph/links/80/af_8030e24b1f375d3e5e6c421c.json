@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-ext/regular-ext-zero-iso-left-multiplication.md"}], "id": "af_8030e24b1f375d3e5e6c421c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.regularExtZeroIso_leftMultiplication"}}]}

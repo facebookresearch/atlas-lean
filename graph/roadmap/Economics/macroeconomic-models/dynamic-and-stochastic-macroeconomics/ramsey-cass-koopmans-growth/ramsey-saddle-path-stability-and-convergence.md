@@ -25,7 +25,7 @@ This global convergence theorem combines monotonicity of the optimal capital pol
 - [Saddle-point eigenvalues of the linearized Ramsey system](ramsey-linearized-saddle-point-spectrum.md)
 - [Euler equation and transversality condition for concave dynamic programs](../recursive-dynamic-programming/euler-equation-and-transversality.md)
 - [Golden-rule condition on the marginal product](../../golden-rule-of-capital-accumulation/golden-rule-condition.md)
-- [Exponential stability of linear difference equations](../../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md)
+- [Exponential stability of linear difference equations](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md)
 
 ## Expansion
 

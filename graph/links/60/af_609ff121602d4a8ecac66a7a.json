@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/meromorphic-coefficient-completion/punctured-map.md"}], "id": "af_609ff121602d4a8ecac66a7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicCoefficientCompletion.puncturedMap"}}]}

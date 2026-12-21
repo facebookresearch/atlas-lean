@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/digital-to-analog-converters-level-errors-and-se/dac-level.md"}], "id": "af_37e86bec18267044d4aad232", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Instrumentation.DACLevelError.dacLevel"}}]}

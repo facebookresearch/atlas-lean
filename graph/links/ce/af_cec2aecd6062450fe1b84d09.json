@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/tropical-geometry/lifted-support.md"}], "id": "af_cec2aecd6062450fe1b84d09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TropicalVarietyWanted.liftedSupport"}}]}

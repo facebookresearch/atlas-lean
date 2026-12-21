@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/essential-representation/injective-essential-representation.md"}], "id": "af_a3ecb7c259be9ffd34ee5530", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.injective_essentialRepresentation"}}]}

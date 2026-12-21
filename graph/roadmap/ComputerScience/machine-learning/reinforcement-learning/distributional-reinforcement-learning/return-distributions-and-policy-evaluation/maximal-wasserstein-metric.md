@@ -2,13 +2,13 @@
 
 For $1 \le p < \infty$, the maximal $p$-Wasserstein metric between two return-distribution functions is the largest $p$-Wasserstein distance between their components over all state–action pairs.
 
-Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets, let $1 \le p < \infty$, and let $W_p$ be the [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md) on Borel probability measures on $\mathbb{R}$ with the metric $|s - t|$. For [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md) $\eta, \mu \in \mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ define
+Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets, let $1 \le p < \infty$, and let $W_p$ be the [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md) on Borel probability measures on $\mathbb{R}$ with the metric $|s - t|$. Write $\mathscr{P}(\mathbb{R})$ for the set of Borel probability measures on $\mathbb{R}$ and $\mathscr{P}_p(\mathbb{R})$ for the set of those $\nu$ with finite $p$-th absolute moment, $\int |s|^p \, \nu(ds) < \infty$. For [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md) $\eta, \mu \in \mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ define
 
 $$\bar d_p(\eta, \mu) = \max_{(x,a) \in \mathcal{X} \times \mathcal{A}} W_p\bigl(\eta^{(x,a)}, \mu^{(x,a)}\bigr) \in [0, \infty],$$
 
 a maximum because $\mathcal{X} \times \mathcal{A}$ is finite and nonempty. On $\mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, $\bar d_p$ is a metric with finite values; on all of $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ it is an extended metric.
 
-Only finite exponents are covered. Bellemare, Dabney and Munos also allow $p = \infty$, with $d_\infty$ the essential supremum of $|U - V|$ minimized over couplings; that case is on the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md) page. Bellemare, Dabney and Munos also state, without proof, that $W_p$ on $\mathbb{R}$ is attained by the quantile coupling $(F^{-1}(U), G^{-1}(U))$ with $U$ uniform on $[0,1]$ (see the [quantile function](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)).
+Only finite exponents are covered; the case $p = \infty$ is on the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md) page.
 
 ## Depends on
 
@@ -24,10 +24,6 @@ Only finite exponents are covered. Bellemare, Dabney and Munos also allow $p = \
 - [Symmetry of the Wasserstein distance](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-comm.md)
 - [The Wasserstein distance separates probability measures](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/eq-of-wasserstein-eq-zero.md)
 - [Triangle inequality for the Wasserstein distance](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-triangle.md)
-
-## Expansion
-
-Each axiom holds componentwise for $1 \le p$ on $\mathbb{R}$ and passes to the maximum over the finite index set: finiteness on measures with finite $p$-th moments (take the base point $0$), $W_p(\nu, \nu) = 0$, symmetry, $W_p(\nu, \mu) = 0 \Rightarrow \nu = \mu$, and the triangle inequality $\max_i (a_i + b_i) \le \max_i a_i + \max_i b_i$. The real line is a Polish metric space with its Borel sets, which meets every hypothesis of the linked results. Villani's Chapter 6 states these properties of $W_p$ on any Polish metric space, the real line included: it satisfies the axioms of a distance though it may take the value $+\infty$, and it is finite on measures with finite $p$-th moments. Bellemare, Dabney and Munos's proof of their Lemma 2 checks only the triangle inequality and calls the rest immediate; Rowland and coauthors define $\bar d_p$ on $\mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, where it is finite.
 
 ## Sources
 

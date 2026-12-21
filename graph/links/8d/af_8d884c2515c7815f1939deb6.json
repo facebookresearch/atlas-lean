@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/obligation.md"}], "id": "af_8d884c2515c7815f1939deb6", "object": [{"location": {"declaration": "Cslib.LTL.Tableau.obligation"}}]}

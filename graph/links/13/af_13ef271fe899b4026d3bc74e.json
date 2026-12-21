@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/sylvester-s-criterion/pos-def-iff-leading-principal-minors-pos.md"}], "id": "af_13ef271fe899b4026d3bc74e", "object": [{"location": {"declaration": "Matrix.posDef_iff_leadingPrincipalMinors_pos"}}]}

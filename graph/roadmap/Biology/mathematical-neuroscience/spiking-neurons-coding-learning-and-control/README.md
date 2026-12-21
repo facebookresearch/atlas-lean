@@ -24,6 +24,7 @@ Spiking and threshold neurons and the statistics of spike trains: coincidence de
 - [Spiking network dynamics](spiking-network-dynamics/README.md)
 - [Single-neuron dynamics and excitability](single-neuron-dynamics-and-excitability/README.md)
 - [Channel-noise-induced excitability in Morris–Lecar](channel-noise-induced-excitability-in-morris-lecar/README.md)
+- [Computational universality of feedback in neural circuits](computational-universality-of-feedback-in-neural-circuits/README.md)
 
 ## Further mathematical reading
 

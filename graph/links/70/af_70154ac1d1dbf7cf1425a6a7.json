@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/external-memory-bwt-and-lcp-construction/left-chars.md"}], "id": "af_70154ac1d1dbf7cf1425a6a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.MaximalRepeats.leftChars"}}]}

@@ -18,13 +18,13 @@ In particular, finite locally free sheaves and invertible sheaves form full subs
 ## Depends on
 
 - [Fpqc descent for quasi-coherent sheaves](fpqc-descent-for-quasi-coherent-sheaves.md)
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
 
 ## Proof depends on
 
 - [Fpqc descent for quasi-coherent sheaves](fpqc-descent-for-quasi-coherent-sheaves.md)
 - [Faithfully flat descent for modules](faithfully-flat-descent-for-modules.md)
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
 
 ## Sources
 

@@ -5,7 +5,7 @@ Fix a window length $w \ge 1$, a set $E \subseteq \Sigma^w$ of trigger strings, 
 1. $d$ is a substring of $\# T \dashv^{w}$;
 2. exactly one proper prefix of $d$ is in $E'$;
 3. exactly one proper suffix of $d$ is in $E'$;
-4. no other substring of $d$ is in $E'$.
+4. no other occurrence of an element of $E'$ lies inside $d$.
 
 The **parse** $P$ lists the occurrences of elements of $D$ in $\#T\dashv^{w}$ from left to right, each identified by its lexicographic rank in $D$; consecutive phrases overlap in exactly $w$ characters. $D$ and $P$ are computed in one scan of $T$ (in practice $E$ is chosen implicitly as the windows whose Karp–Rabin fingerprint is $0$ modulo a parameter). Let $S$ be the set of suffixes of length greater than $w$ of elements of $D$.
 
@@ -28,3 +28,4 @@ If $s \in S$ were a proper prefix of $s' \in S$, the last $w$ characters of $s$ 
 ## Sources
 
 - C. Boucher, T. Gagie, A. Kuhnle, B. Langmead, G. Manzini and T. Mun, "Prefix-free parsing for building big BWTs", Algorithms for Molecular Biology 14 (2019), 13, "Theory of prefix free parsing", Lemmas 1–5, <https://doi.org/10.1186/s13015-019-0148-5>, PMCID: PMC6534911.
+- C. Boucher, T. Gagie, A. Kuhnle, B. Langmead, G. Manzini and T. Mun, "Prefix-free parsing for building big BWTs", arXiv:1803.11245, <https://arxiv.org/abs/1803.11245>, Section 3, "Theory of Prefix Free Parsing": the four conditions defining $D$, the construction of $D$ and $P$, and the proof of Lemma 1.
