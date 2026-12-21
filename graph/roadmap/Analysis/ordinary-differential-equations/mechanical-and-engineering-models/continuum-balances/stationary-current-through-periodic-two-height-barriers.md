@@ -41,7 +41,8 @@ Recovery is of the overlap function, not of a labeled arrangement: translations 
 A good expansion links pages for:
 
 - The circular overlap function in the stationary resistance formula.
-- The equal-length extremum at fixed island count and the information about overlaps encoded by the current curve.
+- The equal-length optimum with a fixed number of islands.
+- Recovery of the circular overlap function from the current as a function of tilt.
 
 ## Sources
 
