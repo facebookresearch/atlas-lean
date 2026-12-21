@@ -61,19 +61,20 @@ theorem bounds {I : Type*} [Fintype I] (A : I → I → ℝ)
 
 /-- **Constructing every admissible rectangle mass.** Let total transport mass be $N$, of
 which $r$ belongs to the selected row group and $c$ to the selected column group, with both
-in $[0,N]$. In each of the two row and column groups specify arbitrary nonnegative internal
-weights summing to one. Every $z$ from $\max(0,r+c-N)$ through $\min(r,c)$ is realized by a
+in $[0,N]$. The two row groups and the two column groups may have any finite sizes, not
+necessarily equal. In each of them specify arbitrary nonnegative internal weights summing to
+one. Every $z$ from $\max(0,r+c-N)$ through $\min(r,c)$ is realized by a
 nonnegative table with row and column masses distributed according to these weights and with
 selected-block mass $z$. Thus the interval is sharp even with the individual marginals fixed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 3.3, p. 71, concerns a binary matching
 obstruction. The normalized four-block construction realizing the full interval is proved here. -/
-theorem realize {I J : Type*} [Fintype I] [Fintype J] (N r c z : ℝ)
+theorem realize {I J : Bool → Type*} [∀ a, Fintype (I a)] [∀ b, Fintype (J b)] (N r c z : ℝ)
     (hz : z ∈ Set.Icc (max 0 (r + c - N)) (min r c))
-    (p : Bool → I → ℝ) (q : Bool → J → ℝ) (hp : ∀ a i, 0 ≤ p a i) (hq : ∀ b j, 0 ≤ q b j)
-    (P : ∀ a, (∑ i, p a i) = 1) (Q : ∀ b, (∑ j, q b j) = 1) :
-    ∃ A : Bool → I → Bool → J → ℝ, (∀ a i b j, 0 ≤ A a i b j) ∧
+    (p : (a : Bool) → I a → ℝ) (q : (b : Bool) → J b → ℝ) (hp : ∀ a i, 0 ≤ p a i)
+    (hq : ∀ b j, 0 ≤ q b j) (P : ∀ a, (∑ i, p a i) = 1) (Q : ∀ b, (∑ j, q b j) = 1) :
+    ∃ A : (a : Bool) → I a → (b : Bool) → J b → ℝ, (∀ a i b j, 0 ≤ A a i b j) ∧
       (∀ a i, (∑ j, A a i true j) + (∑ j, A a i false j)=(if a then r else N - r) * p a i) ∧
       (∀ b j, (∑ i, A true i b j) + (∑ i, A false i b j)=(if b then c else N - c) * q b j) ∧
       (∑ i,∑ j, A true i true j)=z := by
