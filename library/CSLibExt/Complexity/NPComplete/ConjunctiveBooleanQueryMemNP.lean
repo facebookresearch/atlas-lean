@@ -23,7 +23,6 @@ public import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -511,11 +510,6 @@ theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
       List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
 /-- **The certificate is short.** The certificate of an assignment that keeps the variables of a
 well-formed instance in `D` is at most `9 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
@@ -538,9 +532,9 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
     obtain ⟨hp₂, a, ha, hu⟩ := mem_certificateOf hp
     have hv := ((hw.2 a ha).2.2 _ hu).1 rfl
     exact ⟨Nat.size_le_size hv.le, hp₂ ▸ Nat.size_le_size (hσ _ hv).le⟩
-  have hl := length_encode_pairs_le _ _ _ hsize
-  have hsl := size_decodeNat_le Lp
-  have hsn := size_decodeNat_le Np
+  have hl := length_encode_nat_pairs_le _ _ _ hsize
+  have hsl := decodeNat_size_le Lp
+  have hsn := decodeNat_size_le Np
   rw [el] at hsl
   rw [en] at hsn
   have h₁ : (certificateOf atoms σ).length * (4 * l.size + 2 * n.size + 3) ≤
