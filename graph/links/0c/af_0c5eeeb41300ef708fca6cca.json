@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/intrinsic-and-extrinsic-gene-expression-noise/total-noise-sq.md"}], "id": "af_0c5eeeb41300ef708fca6cca", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ExpressionNoise.totalNoiseSq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/canonical-polarization-data/mumford-bundle.md"}], "id": "af_b691addce90c948afbed6d9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QMCanonicalPol.mumfordBundle"}}]}

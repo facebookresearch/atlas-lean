@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/linear-limit-ae-eq-of-one.md"}], "id": "af_103a588418c68d7b7b921548", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.linearLimit_ae_eq_of_one"}}]}

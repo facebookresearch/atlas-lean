@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choice-laws-for-matching-with-contracts/reject.md"}], "id": "af_d4780432a68abd4b5a43c849", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.ChoiceFn.reject"}}]}

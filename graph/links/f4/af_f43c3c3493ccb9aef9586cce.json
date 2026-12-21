@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-localization/mapped-unit.md"}], "id": "af_f43c3c3493ccb9aef9586cce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedLocalization.mappedUnit"}}]}

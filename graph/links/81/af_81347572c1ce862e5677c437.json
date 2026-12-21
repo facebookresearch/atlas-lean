@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/lower-set-colimits/is-initial-obj-bot.md"}], "id": "af_81347572c1ce862e5677c437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.LowerSetColimitData.isInitialObjBot"}}]}

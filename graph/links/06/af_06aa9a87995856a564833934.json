@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/order-polynomials/strict-order-polynomial-value.md"}], "id": "af_06aa9a87995856a564833934", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.OrderPolynomial.strictOrderPolynomialValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/facility-location-without-money/strategyproof-facility-location-on-the-line/cost.md"}], "id": "af_6e98ac374eb4ca7e1555d58b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FacilityLocation.cost"}}]}

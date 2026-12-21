@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/total-weight-pos.md"}], "id": "af_9a58df6f23de83ffbf15453b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.VASSMarkov.Model.totalWeight_pos"}}]}

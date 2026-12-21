@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/pending-stack-depth-bound/current-depth-le-sixty.md"}], "id": "af_36f00920d63e2930f2ee2fcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ReadyToPush.current_depth_le_sixty"}}]}

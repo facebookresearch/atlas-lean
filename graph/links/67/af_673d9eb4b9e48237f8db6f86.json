@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-insert-disjoint-represents.md"}], "id": "af_673d9eb4b9e48237f8db6f86", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listInsert_disjoint_represents"}}]}

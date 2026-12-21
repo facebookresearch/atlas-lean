@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/propositional-calculi-with-modus-ponens-and-subs/derives.md"}], "id": "af_e3f92acf60b1698b835fcd55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PropositionalCalculus.Derives"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/oeis-conjectures/restricted-repeat-count-gen-fun.md"}], "id": "af_c420a43496aed832f55bb8ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisConjecturesWanted.restrictedRepeatCount_genFun"}}]}

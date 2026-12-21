@@ -15,8 +15,8 @@ When $(H, \chi)$ corresponds to $L \in \operatorname{Pic}(A)$, it is the **Appel
 $L$, and its first component $H = H_L$ is the **Riemann form** of $L$. It depends only on the image
 of $L$ in the Néron–Severi group $\operatorname{NS}(A)$.
 
-A [polarization](../../polarization.md) $\lambda \colon A \to A^\vee$, with $A^\vee$ the
-[dual abelian variety](../../dual-abelian-variety.md), induces a Riemann form $H_\lambda$ on $T_A$, a
+A [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $\lambda \colon A \to A^\vee$, with $A^\vee$ the
+[dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), induces a Riemann form $H_\lambda$ on $T_A$, a
 hermitian form with $\operatorname{Im} H_\lambda(\gamma, \delta) \in \mathbb{Z}$ for all $\gamma,
 \delta \in \Gamma_A$: the Riemann form of an ample invertible sheaf defining $\lambda$.
 
@@ -28,8 +28,8 @@ abelian varieties*, p. 32, neither of which was read.
 
 - [The exponential and the lattice of periods of a complex abelian variety](exponential-and-lattice-of-periods.md),
   for $T_A$ and $\Gamma_A$
-- [Polarization](../../polarization.md), for polarizations
-- [Dual abelian variety](../../dual-abelian-variety.md), for $A^\vee$
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for polarizations
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $A^\vee$
 
 ## Sources
 

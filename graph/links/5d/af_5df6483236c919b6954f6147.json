@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/ons-iter.md"}], "id": "af_5df6483236c919b6954f6147", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.OnlineNewtonToBatch.onsIter"}}]}

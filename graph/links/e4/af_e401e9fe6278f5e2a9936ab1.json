@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/is-power-law-model.md"}], "id": "af_e401e9fe6278f5e2a9936ab1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SupercriticalPowerLawMutants.Landscape.IsPowerLawModel"}}]}

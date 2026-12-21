@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-hom-classes/weakly-unitary-equivalent-trans.md"}], "id": "af_257e992e8b8540cc9508a7f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.weakly_unitary_equivalent_trans"}}]}

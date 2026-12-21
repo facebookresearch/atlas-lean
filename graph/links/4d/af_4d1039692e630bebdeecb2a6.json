@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/upstream-regulator-inference-on-causal-graphs/contingency-table.md"}], "id": "af_4d1039692e630bebdeecb2a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.QuaternaryScoreWanted.contingencyTable"}}]}

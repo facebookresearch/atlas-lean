@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister/crc-bits-lt-of-lt.md"}], "id": "af_7e458e7c20c045daa40a0e14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.crcBits_lt_of_lt"}}]}

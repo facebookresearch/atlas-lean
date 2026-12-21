@@ -1,7 +1,7 @@
 # The Heegner point of an elliptic curve over an imaginary quadratic field
 
 Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$ and fix a
-[modular parametrization](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md)
+[modular parametrization](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md)
 $\varphi \colon X_0(N) \to E$, defined over $\mathbb{Q}$, that maps the cusp $\infty$ to the origin. Let
 $K \subset \mathbb{C}$ be an imaginary quadratic field of discriminant $D_K \ne -3, -4$, so that its ring of integers
 $\mathcal{O}$ has unit group $\{\pm 1\}$, in which every prime factor of $N$ splits. Choose an ideal $\mathcal{N}$ of
@@ -35,7 +35,7 @@ either parity. The construction uses the
 - [An ideal of index $N$ under the Heegner hypothesis](../heegner-point-construction/exists-ideal-is-add-cyclic-quotient-of-h.md), for $\mathcal{N}$
 - [The Heegner isogeny is cyclic of degree $N$](../heegner-point-construction/heegner-isogeny-is-add-cyclic-ker.md), for the cyclic $N$-isogeny $\mathbb{C}/\mathcal{O} \to \mathbb{C}/\mathcal{N}^{-1}$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](complex-points-of-x0-n-as-cyclic-isogenies.md), for the point $x_1$
-- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$ and $X_0(N)$
+- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$ and $X_0(N)$
 - [Hilbert class field of a number field](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/is-hilbert-class-field.md), for $K_1$
 - [Unit groups of imaginary quadratic fields](../../algebraic-number-theory/quadratic-fields/schatunowsky-type-theorems/imag-quadratic-units-is-cyclic-card.md), for the unit group $\{\pm 1\}$ of $\mathcal{O}$ when $D_K \ne -3, -4$, which the statement asserts
 

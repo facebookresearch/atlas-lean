@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/deriv-within-fixed-traction-displacement.md"}], "id": "af_93f3bdc8f6f3aee619682a74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.derivWithin_fixedTractionDisplacement"}}]}

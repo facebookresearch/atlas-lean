@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action/monoid-module-interval-single-apply.md"}], "id": "af_b670ae06ed81fbe01d70e980", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.monoidModuleInterval_single_apply"}}]}

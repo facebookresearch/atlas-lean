@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/edge-colorings/edge-coloring/k-nig-s-edge-coloring-theorem-for-bounde.md"}], "id": "af_9814380ee764a1d6ec77bf63", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.multigraph_bounded_color"}}]}

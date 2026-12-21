@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/riesz-bases/dense-span.md"}], "id": "af_ead571477bb282909d4ea8d4", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.RieszBasis.IsRieszBasis.dense_span"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/filtered-diagrams/initial-functor-comparison-glue/comparison.md"}], "id": "af_a1c27e93fd895e0d4bc7a614", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.InitialFunctorComparisonGlue.comparison"}}]}

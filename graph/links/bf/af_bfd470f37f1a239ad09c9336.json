@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/second-order-sequences/pell-and-pell-lucas-numbers/pell-number-succ-succ.md"}], "id": "af_bfd470f37f1a239ad09c9336", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pellNumber_succ_succ"}}]}

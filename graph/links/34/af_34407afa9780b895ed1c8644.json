@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/cond-eq-with-density-indicator.md"}], "id": "af_34407afa9780b895ed1c8644", "object": [{"location": {"declaration": "MathlibExt.Probability.ThinShell.cond_eq_withDensity_indicator"}}]}

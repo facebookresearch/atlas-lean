@@ -16,7 +16,7 @@ The proof has two independent parts: [GRID INTERSECTION GRAPH RECOGNITION belong
 - [GRID INTERSECTION GRAPH RECOGNITION belongs to NP](grid-intersection-graph-recognition-mem.md)
 - [SAT reduces to GRID INTERSECTION GRAPH RECOGNITION](sat-dec-poly-many-one-red-grid-intersect.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

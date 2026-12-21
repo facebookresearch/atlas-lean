@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/column-buckling/column-buckling-explicit-eigenpairs-and-the-pinn/pinned-mode-energy-eq-zero.md"}], "id": "af_0824cacb2af01a2ce563a3d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.pinnedMode_energy_eq_zero"}}]}

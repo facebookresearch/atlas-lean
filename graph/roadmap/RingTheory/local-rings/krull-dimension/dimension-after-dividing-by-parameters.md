@@ -11,8 +11,8 @@ $$
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Local ring](../local-rings-and-residue-fields/local-ring.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [System of parameters of a Noetherian local ring](../graduate-commutative-algebra/filtrations-and-hilbert-functions/system-of-parameters.md)
 
 ## Proof depends on

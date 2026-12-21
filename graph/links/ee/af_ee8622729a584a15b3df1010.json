@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/combinatorics-in-groups/erdos-problem1098/non-commuting-graph.md"}], "id": "af_ee8622729a584a15b3df1010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.ErdosProblem1098Wanted.nonCommutingGraph"}}]}

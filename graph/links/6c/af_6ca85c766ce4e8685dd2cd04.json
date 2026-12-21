@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/projective-garbling-correctness/row-cipher.md"}], "id": "af_6ca85c766ce4e8685dd2cd04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.ProjectiveGarbling.RowCipher"}}]}

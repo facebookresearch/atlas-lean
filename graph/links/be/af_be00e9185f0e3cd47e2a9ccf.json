@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/hochschild-cochains/mk-eq-mk-iff.md"}], "id": "af_be00e9185f0e3cd47e2a9ccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.hochschildCohomology.mk_eq_mk_iff"}}]}

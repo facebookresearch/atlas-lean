@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/finite-tate-coefficient-towers/signed-reduction.md"}], "id": "af_25a75ed89b82faf129c3f00b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteTateCoefficientTowers.SignedReduction"}}]}

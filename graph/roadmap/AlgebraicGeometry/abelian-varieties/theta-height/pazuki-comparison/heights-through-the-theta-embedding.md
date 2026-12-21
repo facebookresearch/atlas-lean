@@ -55,13 +55,14 @@ formula.
 - [Theta embedding of level r](../theta-embeddings/theta-embedding.md)
 - [ℓ²-height of a point of projective space](../../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md)
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
+- [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md)
 
 ## Proof depends on
 
 - [Heights of integral points with base points](height-formula-with-base-points.md)
 - [Arakelov slope of a Moret-Bailly model](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md)
 - [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md)
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md)
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md)
 - [Theta height](../theta-height.md)
 
 ## Sources

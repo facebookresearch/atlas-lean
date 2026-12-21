@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-situation-tables-of-a-multi-stack-mac/part-06/cnf-sat-append.md"}], "id": "af_c542f1f754e2f34cc88ec66a", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Situation.cnfSat_append"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/word-models-and-satisfaction/realize-empty.md"}], "id": "af_4512b5914f4b1ad79c341b67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MSOOverWordsWanted.realizeEmpty"}}]}

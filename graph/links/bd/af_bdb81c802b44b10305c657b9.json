@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/n.md"}], "id": "af_bdb81c802b44b10305c657b9", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Key.n"}}]}

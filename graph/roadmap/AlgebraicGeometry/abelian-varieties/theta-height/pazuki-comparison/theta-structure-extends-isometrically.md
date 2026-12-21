@@ -2,7 +2,7 @@
 
 Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over
 $\overline{\mathbb{Q}}$, $L$ a [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
-ample line bundle on $A$ defining a principal [polarization](../../polarization.md), and $r > 0$
+ample line bundle on $A$ defining a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md), and $r > 0$
 an even integer. Let $K$ be a number field, $(\pi \colon \mathcal{A} \to \operatorname{Spec}
 \mathcal{O}_K, i, \overline{\mathcal{L}}, \varphi, (\varepsilon_x)_{x \in A_{r^2}})$ a
 [Moret-Bailly model](../moret-bailly-models/moret-bailly-model.md) of $(A, L, A_{r^2})$ over $K$,
@@ -25,7 +25,7 @@ $\Gamma$ of representatives of $A_{r^2} / A_r$, as for the
    orthogonal direct sum of $r^{2g}$ copies of $\pi_* \overline{\mathcal{L}}$.
 
 Pazuki states the construction of the theta embedding over a field of characteristic zero over
-which the points of order dividing $r^2$ are rational; over such a field the $i_x$ may be chosen
+which the points of order dividing $r^2$ are rational (not read; unverified); over such a field the $i_x$ may be chosen
 to form a good choice, as for the
 [existence of good choices](../theta-embeddings/existence-of-good-choices.md).
 
@@ -42,7 +42,7 @@ item 2 as in [the maps φₓ and φ extend isometrically](orthogonal-components-
 - [Good choice of isomorphisms](../theta-embeddings/good-choice-of-isomorphisms.md)
 - [Maps from the sections of L to the sections of $L^{\otimes r^2}$ defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md)
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/randomized-mark-step-tr.md"}], "id": "af_58a350517d0a59b9b292a670", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.RandomizedMarkingPaging.randomizedMarkStep_tr"}}]}

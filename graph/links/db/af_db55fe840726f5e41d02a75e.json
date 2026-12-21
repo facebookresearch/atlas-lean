@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/exponential-sums/norm-sum-monotone-weights.md"}], "id": "af_db55fe840726f5e41d02a75e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "DirichletCharacter.norm_sum_monotone_weights"}}]}

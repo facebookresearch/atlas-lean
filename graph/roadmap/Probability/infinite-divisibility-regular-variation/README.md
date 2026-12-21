@@ -16,3 +16,4 @@ Infinitely divisible and stable distributions, convolution powers, the Lévy–K
 - [Convolution-equivalent distributions](convolution-equivalent-distributions.md)
 - [Normal tail comparisons](normal-tail-comparisons/README.md)
 - [Multivariate regular variation and extremal graphical models](multivariate-regular-variation-extremal-graphs/README.md)
+- [Scale functions of Lévy processes under exponential tilting](scale-function-tilt/README.md)

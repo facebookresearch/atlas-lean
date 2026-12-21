@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/is-continuous-subharmonic-on-2.md"}], "id": "af_b437ea9132b1920cc265d46c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.HarmonicOnNhd.isContinuousSubharmonicOn"}}]}
