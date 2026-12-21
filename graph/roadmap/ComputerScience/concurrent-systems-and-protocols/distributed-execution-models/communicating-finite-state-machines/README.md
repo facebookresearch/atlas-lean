@@ -4,6 +4,8 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 
 - [Synchronizability of communicating machines](synchronizability-of-communicating-machines.md)
 - [Lossy channel systems](lossy-channel-systems.md)
+- [Perfect steps on one FIFO channel](perfect-steps-on-one-fifo-channel.md)
+- [One perfect FIFO channel simulates a Turing machine](one-perfect-fifo-channel-simulates-a-turing-machine.md)
 - [Synchronizability of communicating finite-state machines is undecidable](synchronizability-is-undecidable.md)
 - [Almost-sure reachability in probabilistic lossy channel systems is undecidable](almost-sure-reachability-in-probabilistic-lossy.md)
 - [Boundedness of two identical communicating finite-state machines is undecidable](boundedness-of-two-identical-communicating.md)
