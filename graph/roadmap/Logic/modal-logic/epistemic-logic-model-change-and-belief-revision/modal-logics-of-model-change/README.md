@@ -21,6 +21,7 @@ Modal logics with operators that delete points or change links of a model, such 
 - [Global bridge satisfiability is undecidable](global-bridge-satisfiability-undecidable.md)
 - [Global bridge satisfiability is undecidable: the steps](global-bridge-satisfiability-undecidable-proof/README.md)
 - [Local swap satisfiability is undecidable](local-swap-satisfiability-undecidable.md)
+- [The switch frame for local swap](switch-frame-for-local-swap.md)
 - [Memory satisfiability reduces to local swap satisfiability](memory-to-local-swap.md)
 - [Global swap satisfiability is undecidable](global-swap-satisfiability-undecidable.md)
 - [Public announcements](public-announcements/README.md)
