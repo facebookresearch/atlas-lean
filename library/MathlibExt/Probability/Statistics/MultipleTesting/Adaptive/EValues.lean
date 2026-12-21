@@ -184,7 +184,8 @@ theorem measure_biUnion_le_card_mul {ι : Type*} (s : Finset ι) (A : ι → Set
       rw [Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
         ← ENNReal.ofReal_mul (by positivity)]
 
-/-- The level `α |H0| / m` is at most `α`. -/
+/-- For `α ≥ 0` and a set `H0 : Finset (Fin m)` of indices among `0, …, m - 1`, the level
+`α |H0| / m` is at most `α`; for `m = 0` it is `0`. -/
 theorem mul_card_div_le_alpha {α : ℝ} (hα : 0 ≤ α) (H0 : Finset (Fin m)) :
     α * H0.card / m ≤ α := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
@@ -198,10 +199,11 @@ $\alpha$ rejects those with $m \le \alpha e_i$; for $\alpha > 0$ this reads $e_i
 noncomputable def eBonferroniRejections (α : ℝ) (e : Fin m → ℝ) : Finset (Fin m) :=
   Finset.univ.filter fun i => (m : ℝ) ≤ α * e i
 
-/-- **E-Bonferroni controls the familywise error rate.** An e-value under $P$ is a nonnegative
-measurable statistic $E$ with $\mathbb{E}[E] \le 1$. If every true-null statistic $E_i$,
-$i \in H_0$, is an e-value and $\alpha > 0$, the probability that e-Bonferroni rejects some true
-null is at most $\alpha|H_0|/m$, with no dependence assumption. For $m = 0$ the bound is $0$.
+/-- **E-Bonferroni controls the familywise error rate.** Let $\mu$ be a measure, not necessarily
+a probability measure. An e-value under $\mu$ is a nonnegative measurable statistic $E$ with
+$\int E \, d\mu \le 1$. If every true-null statistic $E_i$, $i \in H_0$, is an e-value and
+$\alpha > 0$, the $\mu$-measure of the event that e-Bonferroni rejects some true null is at most
+$\alpha|H_0|/m$, with no dependence assumption. For $m = 0$ the bound is $0$.
 
 Source: Vovk and Wang (2021), §2, Proposition 2.2, for the single-e-value tail bound. The stated
 familywise bound follows here by the union bound. -/
@@ -349,10 +351,11 @@ theorem isValidPValue_at [IsProbabilityMeasure μ] (hE : IsEProcess μ 𝒢 E) (
 
 end IsEProcess
 
-/-- **FWER over all looks and all endpoints (e-Bonferroni for e-processes).** Endpoint `i` is
-rejected at look `n` when `E i n ≥ m / α`. If every true-null endpoint carries an e-process,
-the probability that some true null is *ever* rejected, at any look `n ∈ ℕ`, is at most
-`α |H0| / m`. The looks need not be pre-planned, and the endpoints may be arbitrarily
+/-- **FWER over all looks and all endpoints (e-Bonferroni for e-processes).** Let `μ` be a
+measure, not necessarily a probability measure, and `α > 0`. Endpoint `i` is rejected at look `n`
+when `E i n ≥ m / α`. If every true-null endpoint carries an e-process for a common filtration
+`𝒢`, the `μ`-measure of the event that some true null is *ever* rejected, at any look `n ∈ ℕ`, is
+at most `α |H0| / m`. The looks need not be pre-planned, and the endpoints may be arbitrarily
 dependent. -/
 theorem measure_exists_mem_exists_eBonferroniRejections_le {α : ℝ} (hα : 0 < α)
     {𝒢 : Filtration ℕ m0} (E : Fin m → ℕ → Ω → ℝ) (H0 : Finset (Fin m))
@@ -373,7 +376,10 @@ theorem measure_exists_mem_exists_eBonferroniRejections_le {α : ℝ} (hα : 0 <
   · congr 1
     ring
 
-/-- **FWER at most `α` over all looks and endpoints.** -/
+/-- **FWER at most `α` over all looks and endpoints.** For a measure `μ`, not necessarily a
+probability measure, and `α > 0`, if every true-null endpoint carries an e-process for a common
+filtration `𝒢`, the `μ`-measure of the event that e-Bonferroni ever rejects some true null, at
+any look, is at most `α`. -/
 theorem measure_exists_mem_exists_eBonferroniRejections_le_alpha {α : ℝ} (hα : 0 < α)
     {𝒢 : Filtration ℕ m0} (E : Fin m → ℕ → Ω → ℝ) (H0 : Finset (Fin m))
     (hnull : ∀ i ∈ H0, IsEProcess μ 𝒢 (E i)) :
@@ -454,8 +460,8 @@ theorem eBHRejections_isEBHSelfConsistent (α : ℝ) (e : Fin m → ℝ) :
     _ ≤ (eBHRejections α e).card * (α * e i) := mul_le_mul_of_nonneg_right hk hae
     _ = α * (eBHRejections α e).card * e i := by ring
 
-/-- **Pointwise FDP bound for self-consistent sets.** If `R` is self-consistent and the
-true-null e-values are nonnegative, `FDP ≤ (α / m) ∑_{i ∈ H0} e i`. -/
+/-- **Pointwise FDP bound for self-consistent sets.** For `α ≥ 0`, if `R` is self-consistent and
+the true-null e-values are nonnegative, `FDP ≤ (α / m) ∑_{i ∈ H0} e i`. -/
 theorem falseDiscoveryProportion_le_of_isEBHSelfConsistent {α : ℝ} (hα : 0 ≤ α)
     {e : Fin m → ℝ} {R : Finset (Fin m)} (hR : IsEBHSelfConsistent α e R)
     (H0 : Finset (Fin m)) (he : ∀ i ∈ H0, 0 ≤ e i) :
@@ -516,12 +522,14 @@ theorem integrable_and_integral_le_of_lintegral_ofReal_le {f : Ω → ℝ} (hf :
   rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hf) hi.aestronglyMeasurable]
   exact ENNReal.toReal_le_of_le_ofReal hb h
 
-/-- **False discovery rate control for self-consistent procedures.** A rejection set $R$ is
-self-consistent for real numbers $e_1, \dots, e_m$ at a real level $\alpha$ if $m \le \alpha|R|e_i$
-for every $i \in R$. If $H_0 \subseteq \{1, \dots, m\}$ is the set of true nulls and every true-null
-statistic is an e-value, $R(\omega)$ is self-consistent for every outcome, $\alpha \ge 0$, and the
-false discovery proportion is almost everywhere measurable, then it is integrable and the false
-discovery rate is at most $\alpha|H_0|/m$, under arbitrary dependence.
+/-- **False discovery rate control for self-consistent procedures.** Let $\mu$ be a measure, not
+necessarily a probability measure. A rejection set $R$ is self-consistent for real numbers
+$e_1, \dots, e_m$ at a real level $\alpha$ if $m \le \alpha|R|e_i$ for every $i \in R$. If
+$H_0 \subseteq \{1, \dots, m\}$ is the set of true nulls and every true-null statistic is an
+e-value under $\mu$, $R(\omega)$ is self-consistent for every outcome, $\alpha \ge 0$, and the
+false discovery proportion is $\mu$-almost everywhere measurable, then it is $\mu$-integrable and
+$\int \mathrm{FDP} \, d\mu \le \alpha|H_0|/m$, under arbitrary dependence. When $\mu$ is a
+probability measure, this integral is the false discovery rate.
 
 Source: R. Wang and A. Ramdas, *False discovery rate control with e-values* (2022), §5, Proposition
 2 and equation (12), stated for self-consistent e-testing procedures (Borel functions of the
@@ -624,9 +632,10 @@ theorem measurable_falseDiscoveryProportion_eBHRejections {α : ℝ} {E : Fin m 
   rw [heq]
   exact (hcount H0).div ((hcount Finset.univ).max measurable_const)
 
-/-- **e-BH controls the FDR under arbitrary dependence.** If `α ≥ 0`, every true-null statistic
-is an e-value and every false-null statistic is measurable, the e-BH FDP is integrable and
-`E[FDP] ≤ α`.
+/-- **e-BH controls the FDR under arbitrary dependence.** For a measure `μ`, not necessarily a
+probability measure: if `α ≥ 0`, every true-null statistic is an e-value and every false-null
+statistic is measurable, the e-BH FDP is integrable and `∫ FDP ∂μ ≤ α`. When `μ` is a
+probability measure, this integral is the FDR.
 
 Source: Wang and Ramdas (2022). -/
 theorem integral_falseDiscoveryProportion_eBHRejections_le {α : ℝ} (hα : 0 ≤ α)
@@ -658,11 +667,12 @@ theorem lintegral_falseDiscoveryProportion_eBHRejections_stoppedValue_le {α : �
   lintegral_falseDiscoveryProportion_eBHRejections_le hα (fun j => stoppedValue (E j) τ) H0
     fun i hi => (hnull i hi).isEValue_stoppedValue hτ hbdd
 
-/-- **e-BH at a stopping time.** If every true-null endpoint carries an e-process for a common
-filtration, `τ` is a bounded stopping time, and the false-null stopped values `E i τ` are
-measurable and `α ≥ 0`, then the e-BH procedure applied to the stopped values has an integrable
-FDP and `E[FDP] ≤ α`: the analyst may choose when to stop, using all data so far, and still
-control the FDR. -/
+/-- **e-BH at a stopping time.** For a measure `μ`, not necessarily a probability measure: if
+every true-null endpoint carries an e-process for a common filtration, `τ` is a bounded stopping
+time, the false-null stopped values `E i τ` are measurable and `α ≥ 0`, then the e-BH procedure
+applied to the stopped values has an integrable FDP and `∫ FDP ∂μ ≤ α`. When `μ` is a
+probability measure, this bounds the FDR: the analyst may choose when to stop, using all data
+so far. -/
 theorem integral_falseDiscoveryProportion_eBHRejections_stoppedValue_le {α : ℝ}
     (hα : 0 ≤ α) {𝒢 : Filtration ℕ m0} (E : Fin m → ℕ → Ω → ℝ) (H0 : Finset (Fin m))
     (hnull : ∀ i ∈ H0, IsEProcess μ 𝒢 (E i)) {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime 𝒢 τ)

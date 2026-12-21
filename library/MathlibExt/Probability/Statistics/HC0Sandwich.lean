@@ -88,7 +88,7 @@ private lemma abs_apply_le_norm_pi {ι : Type*} [Fintype ι] (v : ι → ℝ) (a
   rw [← Real.norm_eq_abs]
   exact norm_le_pi_norm v a
 
-/-- Deterministic entrywise residual bound: replacing oracle errors `u` by
+/-- Deterministic entrywise residual bound: for `n > 0`, replacing oracle errors `u` by
 residuals `u - x ⬝ᵥ δ` moves entry `(a, b)` of the HC0 meat by at most
 `2 * card * ‖δ‖ * (n⁻¹ ∑ ‖x_i‖³ |u_i|) + card² * ‖δ‖² * (n⁻¹ ∑ ‖x_i‖⁴)`. -/
 theorem hc0Meat_entrywise_sub_le {ι : Type*} [Fintype ι]
@@ -373,9 +373,11 @@ theorem hc0Sandwich_tendsto_ae {ι : Type*} [Fintype ι] [DecidableEq ι]
     tendsto_finsetSum Finset.univ (fun c _ => hinner c)
   simpa only [Matrix.mul_apply, Matrix.transpose_apply] using houter
 
-/-- A.s. consistency of the HC0 meat as a matrix: under the hypotheses of
-`hc0Meat_tendsto_ae`, the residual meat converges a.s. in `Matrix ι ι ℝ` (product
-topology) to the matrix `Ω` of entries `E[u² * x_a * x_b]`. -/
+/-- A.s. consistency of the HC0 meat as a matrix: for a nonempty finite index type `ι`, if the
+pairs `(x i, u i)` are independent and identically distributed,
+`‖x 0‖⁴` and `‖x 0‖² (u 0)²` are integrable and `β̂ₙ → β` almost surely, then the meat of the
+residuals `u i - x i ⬝ᵥ (β̂ₙ - β)` converges a.s. in `Matrix ι ι ℝ` (product topology) to the
+matrix `Ω` of entries `E[u₀² * x₀_a * x₀_b]`. -/
 theorem hc0Meat_matrix_tendsto_ae {ι : Type*} [Fintype ι] [Nonempty ι]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {x : ℕ → Ω → (ι → ℝ)} {u : ℕ → Ω → ℝ}
@@ -402,8 +404,8 @@ theorem hc0Meat_matrix_tendsto_ae {ι : Type*} [Fintype ι] [Nonempty ι]
   filter_upwards [h] with ω hω
   exact tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr fun b => hω a b
 
-/-- A.s. consistency of the HC0 sandwich as a matrix: if the bread inverse and the meat
-converge a.s. in `Matrix ι ι ℝ` (product topology), then
+/-- A.s. consistency of the HC0 sandwich as a matrix: for a nonempty finite index type `ι`, if
+the bread inverse and the meat converge a.s. in `Matrix ι ι ℝ` (product topology), then
 `Q̂_n⁻¹ Ω̂_n Q̂_n⁻ᵀ → Q⁻¹ Ωm Q⁻ᵀ` a.s. -/
 theorem hc0Sandwich_matrix_tendsto_ae {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
