@@ -46,9 +46,9 @@ private abbrev b : Triple 6 := ⟨{3, 4, 5}, by decide⟩
 private abbrev z : Triple 6 := ⟨{0, 1, 3}, by decide⟩
 private abbrev kg := MetaMathlibExt.kneserGraph 6 3
 private abbrev jg := johnsonGraph 6 3
-private instance : DecidableRel kg.Adj := fun x y => inferInstanceAs
+private instance instDecidableKgAdj : DecidableRel kg.Adj := fun x y => inferInstanceAs
   (Decidable (x ≠ y ∧ (x.val ∩ y.val).card = 0))
-private instance : DecidableRel jg.Adj := fun x y => inferInstanceAs
+private instance instDecidableJgAdj : DecidableRel jg.Adj := fun x y => inferInstanceAs
   (Decidable ((x.val ∩ y.val).card + 1 = 3))
 private def switch : kg ≃g kg where
   toEquiv := Equiv.swap a b
