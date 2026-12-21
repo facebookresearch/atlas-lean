@@ -51,7 +51,7 @@ lemma rightDerived_app_comp_eq_id_of_comp_eq_id (α : F ⟶ G) (β : G ⟶ F)
     (NatTrans.rightDerived α n).app X ≫ (NatTrans.rightDerived β n).app X =
       𝟙 ((F.rightDerived n).obj X) := by
   change (NatTrans.rightDerived α n ≫ NatTrans.rightDerived β n).app X =
-    (𝟙 (F.rightDerived n)).app X
+    𝟙 ((F.rightDerived n).obj X)
   exact congrArg (fun τ : F.rightDerived n ⟶ F.rightDerived n => τ.app X)
     (rightDerived_comp_eq_id_of_comp_eq_id α β h n)
 
@@ -92,7 +92,7 @@ lemma rightDerived_app_four_comp_eq_id_of_retractions
       𝟙 ((F.rightDerived n).obj X) := by
   change ((NatTrans.rightDerived α n ≫ NatTrans.rightDerived γ n) ≫
       (NatTrans.rightDerived δ n ≫ NatTrans.rightDerived β n)).app X =
-    (𝟙 (F.rightDerived n)).app X
+    𝟙 ((F.rightDerived n).obj X)
   exact congrArg (fun τ : F.rightDerived n ⟶ F.rightDerived n => τ.app X)
     (rightDerived_four_comp_eq_id_of_retractions α β γ δ hFG hGH n)
 
