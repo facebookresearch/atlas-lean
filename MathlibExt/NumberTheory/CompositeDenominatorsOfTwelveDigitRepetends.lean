@@ -16,11 +16,18 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace SteinRepetends
+/-- The base $10^6$ of the six-digit halves. -/
 public def radix : ℕ := 1000000
+/-- The number $10^{12}-1$. -/
 public def repunit := 10^12-1
+/-- `period a d k` holds when $k>0$ and $a(10^k-1)=dc$ for some natural number $c<10^k$, that
+is, $c$ is a repeating block of $k$ decimal digits for $a/d$. -/
 public def period (a d k : ℕ) : Prop := 0<k ∧ ∃ c:ℕ,c<10^k ∧ a*(10^k-1)=d*c
+/-- `least a d` holds when `period a d 12` holds and `period a d k` fails for $0<k<12$. -/
 public def least (a d : ℕ) : Prop := period a d 12 ∧ ∀ k:Fin 12,0<k.val → ¬period a d k.val
+/-- The twelve-digit block $a(10^{12}-1)/d$, with natural-number division. -/
 public def block (a d : ℕ) := a*repunit/d
+/-- `midy a d` says that the two six-digit halves of `block a d` sum to $999999$. -/
 public def midy (a d : ℕ) := block a d/radix+block a d%radix=radix-1
 private lemma periodIff {a d k : ℕ} (hd : a < d) (hk : 0 < k)
     (co : a.Coprime d) : period a d k
@@ -87,6 +94,8 @@ private lemma allDvd (l : List ℕ)
     · obtain ⟨k,rfl⟩:=dx; right
       exact List.mem_map.mpr ⟨k,ih good _ ((Nat.mul_dvd_mul_iff_left pr.pos).mp hd),rfl⟩
     · left; exact ih good _ ((pr.coprime_iff_not_dvd.mpr dx).symm.dvd_of_dvd_mul_left hd)
+/-- The divisors $d>1$ of $10^{12}-1$ that divide neither $10^6-1$ nor $10^4-1$, enumerated
+from the prime factorization of $10^{12}-1$. -/
 public def denoms := (divis factors).toFinset.filter fun d => decide (1<d ∧ ¬d∣10^6-1 ∧ ¬d∣10^4-1)
 private def finiteL := (divis factors).toFinset
 private lemma exactIff (d : ℕ) : exact12 d ↔ d ∈ denoms := by
