@@ -54,7 +54,7 @@ Edge coordinates are indexed by unordered pairs; every vector used here is zero 
 support edges. In a forest both spans are zero.
 
 Source: J. Urschel, V.-E. Brunel, A. Moitra and P. Rigollet, *Learning Determinantal Point
-Processes with Moments and Cycles*, [arXiv:1703.00539v1](https://arxiv.org/pdf/1703.00539v1),
+Processes with Moments and Cycles*, [arXiv:1703.00539v1](https://arxiv.org/pdf/1703.00539v1) (2017),
 §2.2, Definition 1 and Proposition 1, p. 4. The span condition agrees with the numerical
 cutoff criterion for $\ell\ge3$, the range of Proposition 1. Definition 1 assigns sparsity
 $2$ to a forest, while its two zero spaces agree at every cutoff. -/
@@ -515,7 +515,7 @@ space of the off-diagonal support graph of $A$. No positive-semidefiniteness ass
 is needed. The competing minors use the same index sets, not unordered lists of values.
 
 Source: J. Urschel, V.-E. Brunel, A. Moitra and P. Rigollet, *Learning Determinantal Point
-Processes with Moments and Cycles*, [arXiv:1703.00539v1](https://arxiv.org/pdf/1703.00539v1),
+Processes with Moments and Cycles*, [arXiv:1703.00539v1](https://arxiv.org/pdf/1703.00539v1) (2017),
 p. 2 for the support graph; §2.2, Definition 1, equation (1) and Proposition 1, p. 4,
 with proof on pp. 4–5. -/
 theorem recovery_iff_shortCyclesSpan [Fintype V] (A : Matrix V V ℝ) (sym : A.IsSymm)
