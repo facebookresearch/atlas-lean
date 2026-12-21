@@ -84,8 +84,9 @@ Let $w$ be real and integrable for a Borel measure $\mu$ on $\mathbb R$. For eac
 function $y\mapsto w(y)e^{\sin(x+y)}\cos(x+y)$ is integrable. Its integral is the derivative
 at $x$ of $z\mapsto\int w(y)e^{\sin(z+y)}\,d\mu(y)$.
 
-Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.32, p. 69,
-for the Gaussian case; the extension to an arbitrary integrable weight is derived here. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.32, p. 69
+(not read; unverified), for the Gaussian case; the extension to an arbitrary integrable weight
+is derived here. -/
 theorem hasDerivAt_weighted_exp_sin {μ : Measure ℝ} {w : ℝ → ℝ} (hw : Integrable w μ) (x : ℝ) :
     Integrable (fun y ↦ w y * slope (x + y)) μ ∧
       HasDerivAt (fun z ↦ ∫ y, w y * profile (z + y) ∂μ) (∫ y, w y * slope (x + y) ∂μ) x :=
@@ -97,9 +98,9 @@ $F(z)=\int w(y)e^{\sin(z+y)}\,d\mu(y)$. For each $x$, the function
 $y\mapsto w(y)e^{\sin(x+y)}(\cos^2(x+y)-\sin(x+y))$ is integrable, and the derivative function
 $F'$ (Mathlib's `deriv F`) has derivative at $x$ equal to its integral.
 
-Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.32, p. 69,
-poses the first derivative in the Gaussian case; this second-derivative formula and the extension
-to an arbitrary integrable weight are derived here. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.32, p. 69
+(not read; unverified), poses the first derivative in the Gaussian case; this second-derivative
+formula and the extension to an arbitrary integrable weight are derived here. -/
 theorem hasDerivAt_deriv_weighted_exp_sin {μ : Measure ℝ} {w : ℝ → ℝ} (hw : Integrable w μ)
     (x : ℝ) : Integrable (fun y ↦ w y * curvature (x + y)) μ ∧
       HasDerivAt (deriv (fun z ↦ ∫ y, w y * profile (z + y) ∂μ))
@@ -115,7 +116,7 @@ For every real $x$, the function $F(x)=\int_{\mathbb R}\exp(-y^2+\sin(x+y))\,dy$
 derivative $\int_{\mathbb R}\cos(x+y)\exp(-y^2+\sin(x+y))\,dy$, with Lebesgue measure.
 
 Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.32,
-p. 69. -/
+p. 69 (not read; unverified). -/
 theorem hasDerivAt_gaussian_exp_sin (x : ℝ) :
     HasDerivAt (fun z : ℝ ↦ ∫ y : ℝ, exp (-(y ^ 2) + sin (z + y)))
       (∫ y : ℝ, exp (-(y ^ 2) + sin (x + y)) * cos (x + y)) x := by
