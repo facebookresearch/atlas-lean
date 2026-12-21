@@ -15,6 +15,7 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [The condition `v³ = v'²` under the weighted action of a unit](pow-two-mul-cube-eq-pow-three-mul-sq-iff.md)
 - [Lifting idempotents through nil ideals](idempotent-lifts-through-nil-ideals/README.md)
 - [Subrings not required to contain 1](subring.md)
+- [Natural numbers that are units in prime characteristic](natural-number-units-in-prime-characteristic.md)
 - [Equal and mixed characteristic](equal-and-mixed-characteristic/README.md)
 - [Subfield](subfield.md)
 - [Levels and Pythagoras numbers](levels-and-pythagoras-numbers/README.md)

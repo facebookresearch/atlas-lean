@@ -17,7 +17,13 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 - [Finite higher derivations on a polynomial algebra extend indefinitely](polynomial-integrals.md)
 - [Lifting higher derivations through a polynomial presentation](sequences-on-a-quotient.md)
 - [Detecting leaps on a quotient by logarithmic integrability](leaps-on-a-quotient.md)
-- [Extension by one when the length is invertible in the base](invertible-length.md)
+- [Euler logarithmic coefficients of a Hasse–Schmidt sequence](euler-logarithmic-coefficients.md)
+- [Product rule for the degree-weighted series](weighted-product-rule.md)
+- [Euler logarithmic coefficients are ordinary derivations](derivation-coefficients.md)
+- [Order bound for a Hasse–Schmidt component](component-order-bound.md)
+- [Correcting the last component along an ideal](top-degree-correction.md)
+- [Extending a prescribed sequence by one at a unit](extension-at-a-unit.md)
+- [No leap at a length prime to the characteristic](no-leap-away-from-the-characteristic.md)
 - [The first nonpower multiples in the prime-characteristic induction](initial-nonpower-multiples.md)
 
 ## The prime-characteristic obstruction
