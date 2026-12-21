@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.TriangularRepresentationWindow
 import Mathlib.Data.Nat.Cast.Field
 import Mathlib.RingTheory.PowerSeries.Log
 import MathlibExt.Combinatorics.Enumerative.ColoredCompositionPartialBell
+import MathlibExt.Combinatorics.Enumerative.CompositionFirstPart
 import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherDivisorsSeriesDivisorRecurrences
 
 /-!
@@ -156,7 +157,7 @@ private lemma coeff_subst_triangularLog (n : ℕ) (f : ℚ⟦X⟧) :
     | zero =>
       rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_eq,
         constantCoeff_subst_of_constantCoeff_zero h0,
-        coloredCompositionCount_eq_partialBell.sum_zero
+        Composition.sum_univ_zero
           (fun l ↦ coeff l.length f * (l.map triangularLogCoeff).prod)]
       simp
     | succ n =>
@@ -170,7 +171,7 @@ private lemma coeff_subst_triangularLog (n : ℕ) (f : ℚ⟦X⟧) :
         rw [← mul_assoc, ← hb]
         rfl
       rw [he, map_add, coeff_C, ite_eq_right (Nat.succ_ne_zero _), add_zero, coeff_succ_X_mul,
-        coeff_mul, coloredCompositionCount_eq_partialBell.sum_succ n
+        coeff_mul, Composition.sum_univ_succ n
           (fun l ↦ coeff l.length f * (l.map triangularLogCoeff).prod)]
       refine Finset.sum_congr rfl fun p hp ↦ ?_
       have h := Finset.mem_antidiagonal.mp hp
