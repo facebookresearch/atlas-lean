@@ -26,7 +26,7 @@ is zero, so prefix positions include the left boundary of the input.
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.9, second pumping-lemma example, p. 71,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The book discusses
-the equal-count language. Defined here. -/
+the equal-count language. -/
 def height (w : List Bool) : Int := (w.count true:Int)-w.count false
 
 /-- **For a prefix boundary, return the first and last boundaries having that same balance.**
