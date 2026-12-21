@@ -362,8 +362,9 @@ private theorem two_end_profile_bound {ι : Type*} (Z : Finset ι) (m : ι → �
 
 /-- **Two-end bound on an annulus.** Let `μ` be an absolute value on `L` with
 `A = {a | μ a ≤ 1}`, and let `F / L` have principal divisors (every nonzero function has a
-divisor, of degree zero). Let `An`, `An'` be annuli with the same places and the same nonzero
-modulus `π`, whose coordinates multiply to `π`, attached to charts `C` at `x` and `C'` at `x'`,
+divisor, of degree zero). Let `An`, `An'` be annuli with the same places and nonzero modulus
+`π = An.modulus`, whose coordinates multiply to `π` (equality `An'.modulus = An.modulus` is not
+required), attached to charts `C` at `x` and `C'` at `x'`,
 with the coordinate of `An` taking two distinct absolute values on the annulus. Let `h` be
 integral for `C` with nonzero reduction there and without poles on the annulus, and let `c' ∈ A`
 be nonzero with `h / c'` integral for `C'` with nonzero reduction there. Then the orders at `x`
@@ -376,7 +377,7 @@ public theorem Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_
     {Fbar Fbar' : Type*} [Field Fbar] [Algebra (ResidueField A) Fbar]
     [Field Fbar'] [Algebra (ResidueField A) Fbar']
     (μ : AbsoluteValue L ℝ) (hμA : ∀ a : L, a ∈ A ↔ μ a ≤ 1)
-    (An An' : Annulus A F) (hdom : An'.dom = An.dom) (_hmod : An'.modulus = An.modulus)
+    (An An' : Annulus A F) (hdom : An'.dom = An.dom)
     (hmod0 : (An.modulus : L) ≠ 0)
     (htwo : An'.param * An.param = algebraMap L F (An.modulus : L))
     (C : ComponentChart A F Fbar) (x : Place (ResidueField A) Fbar) (hatt : An.IsAttached C x)
@@ -981,7 +982,7 @@ public theorem Annulus.abv_evalAt_le_max_of_isAttached_both_ends
     have e1 : (⟨_, hC'₀⟩ : C'.integers) = ⟨h₁, hc₂g⟩ := Subtype.ext key₁
     have hres'₀ : C'.residue ⟨_, hC'₀⟩ ≠ 0 := by rw [e1]; exact hc₂res
     obtain ⟨-, hb', -⟩ := Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_ends
-      μ hμA An An' hdom hmod hmod0 htwo C x hatt C' x' hatt' hwide h₀ hc₁g hc₁res c'' hc''0 hc''A
+      μ hμA An An' hdom hmod0 htwo C x hatt C' x' hatt' hwide h₀ hc₁g hc₁res c'' hc''0 hc''A
       hC'₀ hres'₀ hpole₀
     obtain ⟨hle1, hstrict⟩ := hb' R hR
     have hg1 : μ (R.evalAt hRrat g) ≤ 1 := by
@@ -1023,7 +1024,7 @@ public theorem Annulus.abv_evalAt_le_max_of_isAttached_both_ends
     have htwo' : An.param * An'.param = algebraMap L F (An'.modulus : L) := by
       rw [mul_comm, htwo, hmod]
     obtain ⟨-, hb', -⟩ := Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_ends
-      μ hμA An' An hdom.symm hmod.symm hmod0' htwo' C' x' hatt' C x hatt hwide' h₁ hc₂g hc₂res d
+      μ hμA An' An hdom.symm hmod0' htwo' C' x' hatt' C x hatt hwide' h₁ hc₂g hc₂res d
       hd0 hdA hC₁ hres₁ hpole₁
     obtain ⟨-, hstrict⟩ := hb' R (hdom ▸ hR)
     have h1 : μ (R.evalAt hRrat h₁) < 1 := hstrict (Or.inl hμd)

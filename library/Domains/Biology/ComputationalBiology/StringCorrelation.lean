@@ -527,14 +527,17 @@ private lemma avoidCount_eq_sum_firstCount (A : List α) (hA : A ≠ []) (n : �
 /-! ### Theorem 1: Guibas–Odlyzko avoidance generating function -/
 
 /-- **The avoidance generating function** (Guibas–Odlyzko, in Odlyzko 1985): for a word `A` of
-length `k ≥ 1` over an alphabet of `q = |α| ≥ 2` letters, the series `G(x) = ∑_n f(n) x^n`
+length `k ≥ 1` over any finite alphabet `α` of `q = |α|` letters, the series `G(x) = ∑_n f(n) x^n`
 satisfies `G(x) · (x^k + (1 - q x) c(x)) = c(x)`, where `c(x) = ∑ x^{k-r}` (`corrSeries A`),
 summed over `r ∈ corrSet A A`: the lengths `1 ≤ r ≤ k` for which the length-`r` suffix of `A`
 equals its length-`r` prefix (`r = k` included); with `x = 1 / z` this is
 `F(z) = z AA_z / (1 + (z - q) AA_z)`.
 
+Odlyzko (1985) and Guibas–Odlyzko (1981) assume an alphabet of size `q ≥ 2`; the statement for
+any finite alphabet `α` is proved here.
+
 Source: Odlyzko (1985), presenting Guibas and Odlyzko (1981). -/
-public theorem avoidSeries_mul_eq (A : List α) (hA : A ≠ []) (_hq : 2 ≤ Fintype.card α) :
+public theorem avoidSeries_mul_eq (A : List α) (hA : A ≠ []) :
     PowerSeries.mk (fun n => (avoidCount A n : ℤ)) *
         (PowerSeries.X ^ A.length + (1 - (Fintype.card α : PowerSeries ℤ) * PowerSeries.X) *
           corrSeries A) = corrSeries A := by

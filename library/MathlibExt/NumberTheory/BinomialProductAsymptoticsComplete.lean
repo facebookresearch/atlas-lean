@@ -36,7 +36,7 @@ Multinomial Coefficients Revisited*, INTEGERS 24 (2024), Article A59:
 * `tendsto_prod_choose_div` (Theorem 6): for `1 ≤ b < a`,
   `(∏ n ∈ Icc 1 m, (a * n).choose (b * n)) / P_{a, b}(m)` tends to
   `(F_a / (F_b * F_{a - b})) * (2π)^(-1/4)` together with the constant bounds.
-* `tendsto_binomialProduct_limit_row` (Theorem 11): for `1 ≤ n` and `0 < x`, the `a → ∞`
+* `tendsto_binomialProduct_limit_row` (Theorem 11): for `n : ℕ` and `0 < x`, the `a → ∞`
   limits of the constant, the rescaled product `a^(-n(n+1)/2) ∏_{ν=1}^n (aν).choose ν`, and
   the rescaled comparison function `a^(-x(x+1)/2) P_{a,1}(x)`.
 -/
@@ -727,17 +727,18 @@ private theorem tendsto_one_add_inv_pow_exp_aux :
   rw [← Real.log_pow, Real.exp_log (pow_pos hpos m)]
 
 /-- **Pascal-row asymptotics as a limit of binomial-product asymptotics.** Let $F_k$ denote the
-factorial product constants and $P_{a,b}$ the binomial comparison functions, and let $n \ge 1$
-be a natural number and $x > 0$ a real number. Then, as $a \to \infty$ through the natural
+factorial product constants and $P_{a,b}$ the binomial comparison functions, and let
+$n \in \mathbb{N}$ and $x > 0$ be real. Then, as $a \to \infty$ through the natural
 numbers, $\frac{F_a}{F_1 F_{a-1}} (2\pi)^{-1/4} \to \left(F_1 (2\pi)^{1/4}\right)^{-1}$,
 $a^{-n(n+1)/2} \prod_{\nu=1}^{n} \binom{a\nu}{\nu} \to \prod_{\nu=1}^{n} \binom{n}{\nu}$, and
 $a^{-x(x+1)/2} P_{a,1}(x) \to e^{x^2/2 + x} / \left((2\pi)^{x/2} x^{x/2 + 1/3}\right)$.
 
-The source does not state the range of $x$; the hypothesis $x > 0$ is added here.
+Kellner (Theorem 11) states $n \ge 1$ and does not state the range of $x$; the statement for
+all $n \in \mathbb{N}$ (including $n = 0$) and $x > 0$ is derived here.
 
 Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients
 Revisited*, INTEGERS 24 (2024), Article A59, Theorem 11. -/
-public theorem tendsto_binomialProduct_limit_row (n : ℕ) (_hn : 1 ≤ n) (x : ℝ)
+public theorem tendsto_binomialProduct_limit_row (n : ℕ) (x : ℝ)
     (hx : 0 < x) :
     Tendsto (fun a : ℕ => factorialProductConstant a /
         (factorialProductConstant 1 * factorialProductConstant (a - 1)) *
