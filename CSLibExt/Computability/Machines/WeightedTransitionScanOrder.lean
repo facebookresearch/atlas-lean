@@ -23,8 +23,7 @@ scan costs its one-based position. Values stored alongside the keys do not enter
 
 Sources:
 - D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
-  Communications of the ACM 28(2) (1985), §2, p. 203: accessing the $i$th item of a list costs $i$,
-  as a successful scan does here.
+  Communications of the ACM 28(2) (1985), §2, p. 203.
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
   §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
   as context: the universal machine scans a stored transition table to find the next move. -/
@@ -37,8 +36,7 @@ own frequency. These costs are totals over a fixed workload, not a probabilistic
 
 Sources:
 - D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
-  Communications of the ACM 28(2) (1985), §2, p. 203: accessing the $i$th item of a list costs $i$;
-  here these costs are weighted by fixed access counts.
+  Communications of the ACM 28(2) (1985), §2, p. 203.
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
   §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
   as context: the universal machine scans a stored transition table to find the next move. -/
@@ -54,7 +52,7 @@ $f(a)$ times `probes a s`.
 
 Sources:
 - D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
-  Communications of the ACM 28(2) (1985), §2, p. 203: accessing the $i$th item of a list costs $i$.
+  Communications of the ACM 28(2) (1985), §2, p. 203.
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
   §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
   as context: the universal machine scans a stored transition table to find the next move.
@@ -76,7 +74,7 @@ theorem cost_eq_sum_mul_probes {A : Type*} [DecidableEq A] (f : A → Nat) (s : 
 
 Sources:
 - D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
-  Communications of the ACM 28(2) (1985), §2, p. 203: accessing the $i$th item of a list costs $i$.
+  Communications of the ACM 28(2) (1985), §2, p. 203.
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
   §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
   as context: the universal machine scans a stored transition table to find the next move.
@@ -117,9 +115,7 @@ permutation $t$ of $s$. The entries of $s$ need not be distinct.
 
 Sources:
 - D. D. Sleator and R. E. Tarjan, *Amortized efficiency of list update and paging rules*,
-  Communications of the ACM 28(2) (1985), §2, p. 203, state, crediting Bentley and
-  McGeoch, that among lists that are never rearranged, nonincreasing order of access frequency
-  gives the least total access cost.
+  Communications of the ACM 28(2) (1985), §2, p. 203.
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007 draft,
   §1.3, proof sketch of Theorem 1.13, p. 24, <https://theory.cs.princeton.edu/complexity/book.pdf>,
   as context: the universal machine scans a stored transition table to find the next move. -/
