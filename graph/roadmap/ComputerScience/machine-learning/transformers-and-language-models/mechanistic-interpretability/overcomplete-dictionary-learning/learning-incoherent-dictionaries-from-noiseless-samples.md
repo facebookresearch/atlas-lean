@@ -2,7 +2,7 @@
 
 Let $n,m,k$ be positive integers tending to infinity, with $m>n$ and $k\le m$. The unknown dictionary $A\in\mathbb R^{n\times m}$ has unit columns $A_i$ and is $\mu$-incoherent in the sense used in the estimates: $|\langle A_i,A_j\rangle|\le\mu/\sqrt n$ for $i\ne j$, with $\mu>0$.
 
-The observations are $Y=AX\in\mathbb R^n$ for independent draws of $X$ from a common law in $\Gamma$ on $\mathbb R^m$. Each code $X$ has exactly $k$ nonzero coordinates, and conditional on its support the nonzero values are independent with mean zero.
+The observations are $Y=AX\in\mathbb R^n$ for independent draws of $X$ from a common law in $\Gamma$ on $\mathbb R^m$. Each code $X$ has exactly $k$ nonzero coordinates, and conditional on its support the nonzero values are independent with mean zero. Every coordinate $i$ satisfies $c_1k/m\le\Pr(X_i\ne 0)\le c_2k/m$ for the constants $0<c_1\le c_2$ of the class $\Gamma$, which do not depend on $i$ or on $n,m,k$.
 
 For a target accuracy $0<\varepsilon<1$, a randomized polynomial-time algorithm returns a dictionary $\widehat A$ columnwise $\varepsilon$-close to $A$ up to signs and permutation with probability at least $1-n^{-\Delta}$ for a sufficiently large constant $\Delta$. The two alternatives below give sufficient sample counts $p_1$ and $p_2$, respectively.
 
