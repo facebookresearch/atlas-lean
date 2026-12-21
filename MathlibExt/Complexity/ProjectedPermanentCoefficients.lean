@@ -19,9 +19,9 @@ namespace PermProjection
 open Polynomial
 
 /-- **Project matrix entries to zero, one or a common indeterminate.**
-A deleted position has value zero. Among surviving positions the marked ones carry $X$
-and the unmarked ones carry one. Coefficients are natural numbers so no cancellation
-between different matching permutations can occur.
+Entry `(i, j)` is `0` when `live i j` is false. Otherwise it is `X` when `mark i j` is true and
+`1` when it is false. So each entry is `0`, `1` or `X`, as in a projection in the sense of the
+cited Definition 14.6 with one variable.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §8.A, Definition 8.29, p. 167 and §14.1, Definition 14.6, p. 258,
@@ -31,11 +31,9 @@ noncomputable def table {I : Type*} (live mark : I → I → Bool) : Matrix I I 
   fun i j => if live i j then X^(mark i j).toNat else 0
 
 /-- **The coefficient counts surviving matchings of the specified marked size.**
-In a finite square table, select one row in each column according to a permutation. Its term
-vanishes if any selected
-position was deleted. Otherwise its exponent is exactly the number of marked positions
-selected, even when the same variable occurred many times. Matchings of equal exponent
-are counted separately in the coefficient, including the empty matching in dimension zero.
+For a finite index type, the coefficient of `X ^ k` in the permanent of `table live mark` equals
+the number of permutations `σ` such that every position `(σ j, j)` is live and exactly `k` of
+these positions are marked.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §8.A, Definition 8.29, p. 167 and §14.1, Definition 14.6, p. 258,
