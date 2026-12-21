@@ -72,16 +72,17 @@ theorem universal (s : I → I → ℝ) :
       rw [skew j i]; ring
     linarith
 
-/-- **All unequal pairs can be accepted, and no fair rule accepts more.** For a finite
-ordered categorical alphabet and a normalized law, consider universally fair ternary scores.
-Their acceptance probability is the expected absolute score. It cannot exceed one minus the
-collision probability, and comparing the two symbols in the fixed order attains this upper
-bound for every law at once. Equal inputs must be rejected, even for laws without full support.
+/-- **All unequal pairs can be accepted, and no antisymmetric rule accepts more.** For a finite
+linearly ordered alphabet and a probability vector `p`, the score `ordered`, equal to `1` when
+`i < j`, `-1` when `j < i` and `0` on ties, is antisymmetric. Its expected absolute value
+`imbalance p (fun i j ↦ |ordered i j|)` equals `1 - ∑ i, p i ^ 2`. Every antisymmetric real
+score `s` with `|s i j| ≤ 1` has expected absolute value at most that. For a ternary score,
+this expected absolute value is the probability of not abstaining.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, iid biased sources and Definition 6.1, pp. 167–168. The source motivates fair-bit
-extraction from unknown iid inputs. This acceptance optimum and the characterization by
-unordered-pair orientation are derived here. -/
+§6.1.1, iid biased sources and Definition 6.1, pp. 167–168. The cited passage contains von
+Neumann's two-bit rule and its rate, which is the binary case of the attainment clause. The
+upper bound and the general finite alphabet are not on the cited pages. -/
 theorem acceptance [LinearOrder I] (p : I → ℝ) (pn : ∀ i, 0 ≤ p i) (ps : ∑ i, p i = 1) :
     let ordered := fun i j : I ↦ if i < j then (1:ℝ) else if j < i then -1 else 0
     (∀ i j,ordered i j= -ordered j i) ∧ imbalance p (fun i j ↦ |ordered i j|)=1-∑ i,(p i)^2 ∧
