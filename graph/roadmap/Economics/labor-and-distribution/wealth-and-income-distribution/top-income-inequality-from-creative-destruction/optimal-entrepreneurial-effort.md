@@ -1,7 +1,7 @@
 
 # Optimal entrepreneurial effort
 
-In the [entrepreneur's problem](entrepreneurs-with-geometric-brownian-productivity.md), let $\kappa = \rho + \delta + \bar\delta$ and suppose
+In the [entrepreneur's problem](../../../not-yet-classified/jones-kim-entrepreneurs/is-hjbsolution.md), let $\Omega = 1 - \tau$ and $\kappa = \rho + \delta + \bar\delta$, and suppose
 
 $$e^* = \Omega - \frac{\beta \kappa}{\varphi} > 0.$$
 
@@ -10,6 +10,7 @@ Suppose that $\log \psi_t$ and $V^w(t)$ are affine functions of $t$, as on a bal
 ## Depends on
 
 - [Entrepreneurs with geometric Brownian productivity](entrepreneurs-with-geometric-brownian-productivity.md)
+- [Hamilton–Jacobi–Bellman equation of an entrepreneur](../../../not-yet-classified/jones-kim-entrepreneurs/is-hjbsolution.md)
 
 ## Proof depends on
 
