@@ -23,14 +23,14 @@ private theorem ordered_abs_three (a b c x : ℝ) :
     |x-a|+|x-b|+|x-c| = hi-lo+|x-m|+2*(max (lo-x) 0+max (x-hi) 0) := by
   intro lo hi m; dsimp only [lo,hi,m]; grind [abs_of_nonneg,abs_of_nonpos]
 
-/-- **Median cumulative probabilities minimize transport loss for three candidate laws.**
-On a finite ordered grid the transport cost along the line is the sum, over consecutive
-cuts, of the cut length times the absolute difference of cumulative masses. For three
-equally weighted candidate distributions the coordinatewise median cumulative profile is
-itself nondecreasing and lies in the unit interval. It uniquely minimizes the sum of the
-three profile distances for positive cut lengths. The minimum is the weighted total of
-the three-profile ranges. The regret is the distance to the median plus twice the distance
-outside the coordinatewise ranges. This statement works directly with the cut profiles.
+/-- **The median of three monotone profiles uniquely minimizes a weighted absolute deviation.**
+Let `I` be a finite preordered index set with positive weights `w`, and let `a`, `b`, `c` be
+monotone profiles with values in `[0, 1]`. Write `R f` for the sum over `i` of `w i` times
+`|f i - a i| + |f i - b i| + |f i - c i|`. The coordinatewise median profile `m` of `a`, `b`, `c`
+is itself monotone with values in the unit interval. It uniquely minimizes `R`, and the minimum
+is the weighted total of the three-profile ranges. For every `f`, `R f` exceeds the minimum by
+the weighted distance from `f` to `m` plus twice the weighted distance of `f` outside the
+coordinatewise ranges.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §28.3, pp. 561–562 (Bayes risk).
