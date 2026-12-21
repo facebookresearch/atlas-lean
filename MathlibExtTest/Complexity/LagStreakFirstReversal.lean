@@ -23,3 +23,15 @@ example :
     let hits := fun (d n : ℕ) => ∏ r∈range d,chain (((List.range n).filter fun i => i%d=r).length)
     let a := fun n => hits 2 n*4; let b := hits 3
     a 2=b 2 ∧ a 3>b 3 ∧ a 5=b 5 ∧ a 6<b 6 := by decide
+
+open MathlibExt.Probability in
+-- At bias 1/3, delay 1 dominates delay 2 at every horizon, since 1 divides 2.
+example : ∀ n, streakProb (1 / 3) 2 n ≤ streakProb (1 / 3) 1 n :=
+  (streakProb_le_iff_dvd (by norm_num) (by norm_num) (by norm_num) one_pos two_pos).2
+    (one_dvd 2)
+
+open MathlibExt.Probability in
+-- At bias 1/3, delay 2 does not dominate delay 3 at every horizon.
+example : ¬ ∀ n, streakProb (1 / 3) 3 n ≤ streakProb (1 / 3) 2 n := by
+  rw [streakProb_le_iff_dvd (by norm_num) (by norm_num) (by norm_num) two_pos three_pos]
+  decide
