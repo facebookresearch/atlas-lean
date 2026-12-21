@@ -29,13 +29,11 @@ private lemma choose_increase {n i j : ℕ} (ij : i < j) (side : i + j < n) :
   · exact small ij h
   · rw [←Nat.choose_symm (show j≤n by omega)]; exact small (by omega) (by omega)
 
-/-- **Best median coverage for a fixed span of sample ranks.**
-With independent observations equally likely on either side of a median and no ties,
-the number below the median has fair binomial weights. A consecutive window of $k>0$
-possible ranks covers it with numerator $W(a)=\sum_{r=a}^{a+k-1}\binom nr$ and denominator
-$2^n$. Among windows in $0,\ldots,n$, the complete set of optimal starts satisfies
-$n\le2a+k\le n+2$. This allows two optimal windows at a tie. The statement also gives
-the exact one-rank exchange and the direction of strict improvement.
+/-- **Optimal windows of $k$ consecutive binomial coefficients.**
+For $0<k\le n+1$ let $W(a)=\sum_{r=a}^{a+k-1}\binom nr$; the full row sums to $2^n$. Among
+starts $a$ with $a+k\le n+1$, $W(a)$ is maximal exactly when $n\le2a+k\le n+2$. This allows
+two optimal windows at a tie. The statement also gives the exact one-rank exchange and the
+direction of strict improvement.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §28.1, p. 559 (confidence intervals).
