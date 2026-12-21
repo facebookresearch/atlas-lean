@@ -34,8 +34,7 @@ open scoped Kronecker
 variable {I J : Type*} [Fintype I] [Fintype J]
 
 /-- **Squared counting norm.** Sum the squares of the coordinates of any real observable on a
-finite set. For the uniform probability norm both sides of a contraction inequality would be
-divided by the same cardinality.
+finite set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33, pp. 107–109, uses Euclidean contraction. Here we write its squared form to
@@ -113,7 +112,7 @@ private abbrev DS (P : Matrix I I ℝ) := P ∈ doublyStochastic ℝ I
 
 /-- **Euclidean bound on centered observables.** A nonnegative $a$ bounds the squared counting
 norm ratio by $a^2$ for every real observable whose coordinates sum to zero. The matrix acts
-on observables by rows averaging future values; using row distributions instead transposes it.
+on column vectors (`P *ᵥ x`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33, pp. 107–109. The bound is singular contraction, not a directed eigenvalue
@@ -293,7 +292,7 @@ independent product equals the larger of the factors of the two kernels.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 and proof, pp. 107–109, give a minimum-gap guarantee. The equality here
-concerns the two optimal parameters, using lifts. -/
+concerns the two factors. -/
 theorem sharp_factor [Nonempty I] [Nonempty J] (P : Matrix I I ℝ) (Q : Matrix J J ℝ)
     (hP : P ∈ doublyStochastic ℝ I) (hQ : Q ∈ doublyStochastic ℝ J) :
     factor (P ⊗ₖ Q) = max (factor P) (factor Q) := by
