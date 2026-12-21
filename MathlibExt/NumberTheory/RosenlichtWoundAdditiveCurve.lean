@@ -53,7 +53,7 @@ Source: Brian Conrad, *Structure of solvable groups over fields*, Math 249B, Exa
 (Rosenlicht), p. 2, and Example 2.4, p. 7,
 <https://math.stanford.edu/~conrad/249BW16Page/handouts/solvgp.pdf#page=2>; for the first
 conjunct, Lemma 1.11 with its proof, pp. 3–4, and Example 2.5, pp. 7–8, of the same handout. The
-explicit inverse formulas are derived here. -/
+explicit formulas are derived here. -/
 public theorem rosenlicht_wound_additive_curve {k : Type*} [Field k] [CharP k p] (a : k)
     (ha : ∀ b : k, b^p ≠ a) :
     (∀ x y : k[X], y^p=x-C a*x^p → ∃ u v : k, x=C u ∧ y=C v) ∧
