@@ -15,6 +15,128 @@ import Mathlib.Tactic
 @[expose] public section
 namespace MathlibExt.Probability
 
+section SafeRun
+open Finset
+
+/-- **Failure patterns without two consecutive failures.** A pattern marks the failed jobs;
+it is admissible when no two consecutive positions both fail. -/
+abbrev LossNoAdjacent {n : ℕ} (s : Fin n → Bool) : Prop :=
+  ∀ i j : Fin n, j.val = i.val + 1 → ¬(s i = true ∧ s j = true)
+
+/-- The sum, over admissible failure patterns $s$, of the product of the values $v_i$ at the
+failed positions. -/
+noncomputable def lossPatternMass {n : ℕ} (v : Fin n → ℝ) : ℝ :=
+  ∑ s : Fin n → Bool, if LossNoAdjacent s then ∏ i, (if s i then v i else 1) else 0
+
+private lemma lossNoAdjacent_snoc {n : ℕ} (s : Fin n → Bool) (b : Bool) :
+    LossNoAdjacent (Fin.snoc s b : Fin (n + 1) → Bool) ↔
+      LossNoAdjacent s ∧ ¬(b = true ∧ ∃ i : Fin n, i.val + 1 = n ∧ s i = true) := by
+  constructor
+  · intro h
+    refine ⟨fun i j hij hs => h i.castSucc j.castSucc (by simpa using hij) (by simpa using hs), ?_⟩
+    rintro ⟨hb, i, hi, hs⟩
+    exact h i.castSucc (Fin.last n) (by simp [hi]) (by simp [hb, hs])
+  · rintro ⟨h1, h2⟩ i j hij hs
+    induction j using Fin.lastCases with
+    | last =>
+      induction i using Fin.lastCases with
+      | last => simp at hij
+      | cast i =>
+        simp only [Fin.snoc_castSucc, Fin.snoc_last] at hs
+        exact h2 ⟨hs.2, i, by simpa using hij.symm, hs.1⟩
+    | cast j =>
+      induction i using Fin.lastCases with
+      | last => simp at hij; omega
+      | cast i =>
+        simp only [Fin.snoc_castSucc] at hs
+        exact h1 i j (by simpa using hij) hs
+
+private lemma prod_snoc {n : ℕ} (s : Fin n → Bool) (b : Bool) (v : Fin n → ℝ) (a : ℝ) :
+    (∏ i : Fin (n + 1), (if (Fin.snoc s b : Fin (n + 1) → Bool) i
+        then (Fin.snoc v a : Fin (n + 1) → ℝ) i else 1)) =
+      (∏ i : Fin n, (if s i then v i else 1)) * (if b then a else 1) := by
+  rw [Fin.prod_univ_castSucc]; simp only [Fin.snoc_castSucc, Fin.snoc_last]
+
+private lemma sum_snoc {n : ℕ} (F : (Fin (n + 1) → Bool) → ℝ) :
+    (∑ s : Fin (n + 1) → Bool, F s) =
+      ∑ s : Fin n → Bool, (F (Fin.snoc s false) + F (Fin.snoc s true)) := by
+  rw [← (Fin.snocEquiv (fun _ => Bool)).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool,
+    ← Finset.sum_add_distrib]
+  apply sum_congr rfl; intro s _; rw [add_comm]; rfl
+
+private lemma exists_last {n : ℕ} (r : Fin n → Bool) (c : Bool) :
+    (∃ i : Fin (n + 1), i.val + 1 = n + 1 ∧ (Fin.snoc r c : Fin (n + 1) → Bool) i = true) ↔
+      c = true := by
+  constructor
+  · rintro ⟨i, hi, hs⟩
+    have : i = Fin.last n := Fin.ext (by simp; omega)
+    subst this; simpa using hs
+  · intro hc; exact ⟨Fin.last n, by simp, by simp [hc]⟩
+
+lemma patternMass_snoc_snoc {n : ℕ} (v : Fin n → ℝ) (a b : ℝ) :
+    lossPatternMass (Fin.snoc (Fin.snoc v a) b : Fin (n + 2) → ℝ) =
+      lossPatternMass (Fin.snoc v a : Fin (n + 1) → ℝ) + b * lossPatternMass v := by
+  unfold lossPatternMass
+  rw [sum_snoc (n := n + 1)]
+  simp only [lossNoAdjacent_snoc, prod_snoc, Bool.false_eq_true, false_and, not_false_eq_true,
+    and_true, true_and, ite_true, ite_false, mul_one]
+  rw [sum_snoc (n := n), sum_snoc (n := n), mul_sum, ← sum_add_distrib]
+  apply sum_congr rfl; intro r _
+  simp only [lossNoAdjacent_snoc, prod_snoc, exists_last, Bool.false_eq_true, false_and,
+    not_false_eq_true, and_true, true_and, ite_true, ite_false, mul_one, not_true_eq_false,
+    and_false]
+  by_cases hp : LossNoAdjacent r <;> by_cases hq : (∃ i : Fin n, i.val + 1 = n ∧ r i = true) <;>
+    simp [hp, hq] <;> ring_nf
+
+lemma patternMass_zero (v : Fin 0 → ℝ) : lossPatternMass v = 1 := by
+  unfold lossPatternMass
+  rw [Fintype.sum_unique]; simp [LossNoAdjacent]
+
+lemma patternMass_init {n : ℕ} (f : Fin (n + 2) → ℝ) :
+    lossPatternMass f =
+      lossPatternMass (Fin.init f) + f (Fin.last _) * lossPatternMass (Fin.init (Fin.init f)) := by
+  conv_lhs => rw [← Fin.snoc_init_self f, ← Fin.snoc_init_self (Fin.init f)]
+  rw [patternMass_snoc_snoc, Fin.snoc_init_self]
+
+lemma patternMass_one (v : Fin 1 → ℝ) : lossPatternMass v = 1 + v 0 := by
+  conv_lhs => rw [← Fin.snoc_init_self v]
+  unfold lossPatternMass; rw [sum_snoc]
+  simp only [lossNoAdjacent_snoc, prod_snoc]
+  simp [LossNoAdjacent]
+
+private theorem foldl_eq (t : ℝ) : ∀ (n : ℕ) (w : Fin (n + 1) → ℝ),
+    (List.ofFn w).foldl (fun v x => (v.2, v.2 + t * x * v.1)) ((1, 1) : ℝ × ℝ) =
+      (lossPatternMass (fun i : Fin n => t * w i.castSucc),
+        lossPatternMass (fun i => t * w i)) := by
+  intro n
+  induction n with
+  | zero =>
+    intro w
+    simp [List.ofFn_succ, patternMass_zero, patternMass_one]
+  | succ n ih =>
+    intro w
+    rw [List.ofFn_succ', List.concat_eq_append, List.foldl_append, ih (fun i => w i.castSucc)]
+    refine Prod.ext rfl ?_
+    rw [patternMass_init (fun i => t * w i)]
+    simp only [List.foldl_cons, List.foldl_nil]; rfl
+
+/-- **Safe mass of a run.** For risk weights $w_1,\dots,w_n$ and load $t$: the sum, over failure
+patterns with no two consecutive failures, of the product of the odds $t w_i$ of the failed jobs. -/
+noncomputable def safeRunMass (t : ℝ) {n : ℕ} (w : Fin n → ℝ) : ℝ :=
+  lossPatternMass (fun i => t * w i)
+
+/-- **The two-term recursion computes the safe mass.** The recursion `W` of
+`adjacent_loss_order_double_switch`, applied to the list of weights $w$, equals
+`safeRunMass t w`. -/
+theorem safeRunMass_eq_recursion (t : ℝ) {n : ℕ} (w : Fin n → ℝ) :
+    ((List.ofFn w).foldl (fun v x => (v.2, v.2 + t * x * v.1)) ((1, 1) : ℝ × ℝ)).2 =
+      safeRunMass t w := by
+  cases n with
+  | zero => simp [safeRunMass, patternMass_zero]
+  | succ n => rw [foldl_eq t n w]; rfl
+
+end SafeRun
+
 /-- **Seven jobs are necessary for two changes in the safer order of independent losses.**
 Independent jobs fail with odds equal to a common positive load times their individual
 positive risk weights. A service run is safe if no consecutive jobs both fail. With at
@@ -22,9 +144,10 @@ most six jobs, two orders tied at two distinct positive loads tie at every load 
 lists with zero-risk jobs). At seven, compare $(a,b,x,y,c,d,e)$ to the order swapping just
 $x,y$ with $0<x<y$. Put $A=ace$, $B=c(e+a)-b(d+e)$ and $C=c-b$. The first is strictly
 safer between two distinct positive tied loads, and strictly worse on either exterior
-interval, exactly when $C>0$, $B<0$ and $B^2>4AC$. The regression realizes the two ties
-and three strict intervals by counting actual loss patterns. The common normalization is
-$\prod_i(1+t w_i)$ for load $t$ and is suppressed in both orders.
+interval, exactly when $C>0$, $B<0$ and $B^2>4AC$. Here `W t l` is the two-term recursion
+along the run; by `safeRunMass_eq_recursion` it equals `safeRunMass`, the sum over failure
+patterns with no two consecutive failures of the product of the odds of the failed jobs. The
+common normalization is $\prod_i(1+t w_i)$ for load $t$ and is suppressed in both orders.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent product experiment. The
