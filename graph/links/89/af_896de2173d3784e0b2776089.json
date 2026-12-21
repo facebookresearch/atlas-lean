@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/comp-point-restriction.md"}], "id": "af_896de2173d3784e0b2776089", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.comp_pointRestriction"}}]}

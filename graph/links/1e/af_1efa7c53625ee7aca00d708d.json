@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/exceptional-generation/fin-tot-shift.md"}], "id": "af_1efa7c53625ee7aca00d708d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pretriangulated.ExceptionalAux.finTot_shift"}}]}

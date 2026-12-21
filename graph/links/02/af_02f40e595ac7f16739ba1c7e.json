@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/the-dilogarithm-power-series/has-sum-li2-power-series.md"}], "id": "af_02f40e595ac7f16739ba1c7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.hasSum_li2PowerSeries"}}]}

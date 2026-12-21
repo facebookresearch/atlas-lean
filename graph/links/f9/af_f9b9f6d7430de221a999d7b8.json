@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/transfinite-source-under/source-under-is-colimit.md"}], "id": "af_f9b9f6d7430de221a999d7b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TransfiniteCompositionOfShape.sourceUnderIsColimit"}}]}

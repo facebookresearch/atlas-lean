@@ -12,7 +12,7 @@ In the [two-strain cross-immunity model](equilibria-and-harmless-delay-in-the-tw
 
 ## Proof depends on
 
-- [Forward invariance of compact sublevel sets and LaSalle's principle for differential equations](../../../../Analysis/ordinary-differential-equations/forward-invariance-of-compact-sublevel-sets-and-lasalle-s-principle.md)
+- [Forward invariance of compact sublevel sets and LaSalle's principle for differential equations](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/forward-invariance-of-compact-sublevel-sets-and-lasalle-s-principle.md)
 
 ## Expansion
 

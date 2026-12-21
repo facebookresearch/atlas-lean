@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/eq-nonsing-inv-of-mul-mul-eq-self.md"}], "id": "af_352b077ac65d946c06a6e7e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.eq_nonsing_inv_of_mul_mul_eq_self"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md"}], "id": "af_c82b942a4b4755eb3891ef25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarCalculus.integrable_and_integral_gaussian"}}]}

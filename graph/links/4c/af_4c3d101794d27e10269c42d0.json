@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/vertex.md"}], "id": "af_4c3d101794d27e10269c42d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.Vertex"}}]}

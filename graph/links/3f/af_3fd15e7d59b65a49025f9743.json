@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/knockoff-filter/knockoff-threshold-ratio-le.md"}], "id": "af_3fd15e7d59b65a49025f9743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.Knockoff.knockoffThreshold_ratio_le"}}]}

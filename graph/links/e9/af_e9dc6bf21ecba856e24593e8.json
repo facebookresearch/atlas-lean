@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/cheb-coeff-t.md"}], "id": "af_e9dc6bf21ecba856e24593e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted.chebCoeff_T"}}]}

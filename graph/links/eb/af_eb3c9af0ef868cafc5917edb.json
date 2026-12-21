@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/neg-path-integral-eq-sum-cost-of-payoff.md"}], "id": "af_eb3c9af0ef868cafc5917edb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnilateralPath.neg_pathIntegral_eq_sum_cost_of_payoff_eq_neg_cost"}}]}

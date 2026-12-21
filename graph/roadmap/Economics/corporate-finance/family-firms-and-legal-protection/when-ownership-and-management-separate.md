@@ -13,12 +13,14 @@ The source's Proposition 1 (p. 18) compares the founder's welfare under family m
 
 ## Depends on
 
-- [Founder's choice between family and professional management](founder-succession-model.md)
-- [Ownership and monitoring after hiring a professional manager](ownership-structure-under-separation.md)
+- [Family Welfare](../family-welfare.md)
+- [Manager Participates](../manager-participates.md)
+- [Professional Welfare](../professional-welfare.md)
 
 ## Proof depends on
 
-No page of this wiki. The source proof compares $V^{NS} = v_F + B$ with the welfare of the optimal arrangement under separation, which is at most $v_M - c$ and decreases in $\bar\phi$ to its minimum $v_M^2/(2k)$ at $\bar\phi = 1$.
+- [Founder's choice between family and professional management](founder-succession-model.md)
+- [Ownership and monitoring after hiring a professional manager](ownership-structure-under-separation.md)
 
 ## Sources
 

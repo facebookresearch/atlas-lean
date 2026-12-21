@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/infinite-b-iff.md"}], "id": "af_d8515e3a6d56020f807fa1c0", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.infiniteB_iff"}}]}

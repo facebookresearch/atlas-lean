@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/is-infinite-solution-iff-forall-prefix.md"}], "id": "af_0b28740482b3b9d20c127a82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Post.isInfiniteSolution_iff_forall_prefix"}}]}
