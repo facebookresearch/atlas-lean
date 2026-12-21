@@ -76,8 +76,8 @@ The homomorphism from the free group on $a,b$ to the integer lattice sends $a$ t
 $b$ to $(0,1)$. Its kernel is exactly the commutator subgroup.
 
 Source: Derived here for the free basis posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.A,
-Exercise 6, printed p. 86. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated 26 October 2022), §1.A, Exercise 6, printed p. 86. -/
 lemma periods_kernel : periods.ker = commutator Word := by
   let f := Group.Abelianization.of (G := Word)
   let g : Z × Z →* Group.Abelianization Word :=
@@ -279,8 +279,8 @@ a^{-p} b^{-q-1}$. Both indices are signed, and no conjugates beyond the displaye
 needed.
 
 Source: The basis computation is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.A,
-Exercise 6, printed p. 86. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated 26 October 2022), §1.A, Exercise 6, printed p. 86. -/
 lemma square_basis :
     ∃ e : FreeGroup Letters ≃* commutator Word,
       ∀ d : Letters,

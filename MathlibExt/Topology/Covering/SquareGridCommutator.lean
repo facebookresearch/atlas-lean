@@ -751,8 +751,8 @@ chord loop indexed by $(p,q)$, $p\ne0$, is the inverse of the image of $b^q a^p 
 b^{-q-1}$ under that identification.
 
 Source: Derived here for the free basis posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.A,
-Exercise 6, printed p. 86. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated 26 October 2022), §1.A, Exercise 6, printed p. 86. -/
 lemma read_loop (p : Letters) :
     projected 0 (FundamentalGroup.fromPath (.mk (chordLoop p))) =
       (roseWords (chord p))⁻¹ := by
@@ -908,9 +908,10 @@ Under the identification of the full deck group with $\mathbb Z^2$, the transfor
 by $(p,q)$ sends every grid point $(x,y)$ to $(x+p,y+q)$.
 
 Source: The grid and its translation action follow A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.46, printed p. 77, restricted to the one-skeleton. The full deck-group identification
-is derived here for the basis posed as an exercise in §1.A, Exercise 6, printed p. 86. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated 26 October 2022), §1.3, Example 1.46, printed p. 77, restricted to the one-skeleton. The
+full deck-group identification is derived here for the basis posed as an exercise in §1.A,
+Exercise 6, printed p. 86. -/
 lemma translate (v : Vertex) (x : Grid) :
     (deckGroup (Multiplicative.ofAdd v) • x).val =
       ((v.1 : ℝ) + x.val.1, (v.2 : ℝ) + x.val.2) := by rfl
@@ -936,9 +937,10 @@ $(p,q)$, traverses one positive vertical edge, and returns on the reversed comb 
 $(p,q+1)$.
 
 Source: The oriented tree-path, edge and return-path basis follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-Proposition 1A.2 and its preceding paragraph, printed pp. 84–85. The choice of comb and signed
-indexing are derived here for the basis posed as an exercise in §1.A, Exercise 6, printed p. 86. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated 26 October 2022), Proposition 1A.2 and its preceding paragraph, printed pp. 84–85. The
+choice of comb and signed indexing are derived here for the basis posed as an exercise in §1.A,
+Exercise 6, printed p. 86. -/
 lemma grid_basis_at :
     ∃ e : FreeGroup Letters ≃* FundamentalGroup Grid (node 0),
       ∀ d : Letters,
@@ -954,9 +956,9 @@ subgroup downstairs. Each point of the grid lies on a positive horizontal or ver
 segment.
 
 Source: The plane grid follows the one-skeleton in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.46, printed p. 77. The marked covering calculation is derived here for the basis posed
-as an exercise in §1.A, Exercise 6, printed p. 86. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated 26 October 2022), §1.3, Example 1.46, printed p. 77. The marked covering calculation is
+derived here for the basis posed as an exercise in §1.A, Exercise 6, printed p. 86. -/
 theorem grid_cover :
     IsQuotientCoveringMap projection (deck projection) ∧
       PathConnectedSpace Grid ∧
@@ -971,8 +973,8 @@ interior point of a horizontal unit edge belongs to this comb. An interior point
 positive vertical edge out of $(p,q)$ lies outside it if and only if $p\ne0$.
 
 Source: Derived here for the free basis posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.A,
-Exercise 6, printed p. 86. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated 26 October 2022), §1.A, Exercise 6, printed p. 86. -/
 lemma branch_complement (p : Vertex) (t : I) (lo : 0 < t) (hi : t < 1) :
     ((leg false p 1 t).val.1 = 0 ∨ ∃ k : ℤ, (leg false p 1 t).val.2 = k) ∧
       (¬((leg true p 1 t).val.1 = 0 ∨ ∃ k : ℤ, (leg true p 1 t).val.2 = k) ↔ p.1 ≠ 0) :=
