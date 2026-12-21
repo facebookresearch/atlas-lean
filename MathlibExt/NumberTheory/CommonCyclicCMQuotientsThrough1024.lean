@@ -934,7 +934,9 @@ are $349,128,136,71,146,92,68,34$. The largest common level is 1021. Altogether 
 are 765 triples of ideals at a common level; the largest contribution is 128, attained
 only at 282 and 1002, with $4,4,8$ ideals respectively.
 
-Source: Benedict H. Gross, *Heegner Points and Representation Theory*,
+Source: B. H. Gross, *Heegner points and representation theory*, in *Heegner Points and Rankin
+L-Series*, ed. H. Darmon and S.-W. Zhang, MSRI Publications 49, Cambridge University Press,
+2004, pp. 37–65, DOI 10.1017/CBO9780511756375.005. In the author's preprint:
 [§1, “Heegner points on X₀(N)”, pp. 3–4](https://people.math.harvard.edu/~gross/preprints/heegner.pdf#page=3). -/
 public theorem common_cyclic_quotients_of_three_imaginary_quadratic_orders_through_1024 :
     (∀ (j:Fin 3) (n:ℕ) [NeZero n],Nonempty (Ideals j n ≃ ↥(solutions j n))) ∧
