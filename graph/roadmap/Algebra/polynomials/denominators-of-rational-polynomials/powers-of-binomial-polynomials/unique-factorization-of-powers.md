@@ -18,6 +18,7 @@ This polynomial takes integer values because the product of $n$ consecutive inte
 
 ## Depends on
 
+- [Integer-valued rational polynomials in a set of variables](../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), with one variable, for $\operatorname{Int}(\mathbb Z)$.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the ambient polynomial ring with coefficient field $\mathbb Q$; it is the values at integers, not the coefficients, that must be integral.
 - The [Binomial polynomial](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/binomial-polynomial.md) with shift zero and degree $n$ is the image of the displayed polynomial under $\mathbb Q[x]\hookrightarrow\mathbb R[x]$.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md) gives the factorization condition in the multiplicative monoid of $\operatorname{Int}(\mathbb Z)$.
