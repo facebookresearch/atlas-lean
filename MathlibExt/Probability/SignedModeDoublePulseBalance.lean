@@ -24,12 +24,16 @@ universal test over strictly positive pulse kernels are added here.
 namespace MathlibExt.Probability.SignedModeDoublePulseBalance
 open Finset
 
-/-- **Return trace of two identical pulses on a supplied family of nonconstant walk modes.**
-The centered orthonormal mode indexed by $i$ has values $f_i(x)$ and decay $r_i$.
-A pulse $K$ acts on states. Its $(i,j)$ matrix element in these coordinates is
-$\sum_x f_i(x)\sum_y K(x,y)f_j(y)$. After two pulses separated by gaps $u,v$,
-sum the closed two-mode contributions. For a full nonconstant eigenbasis and a
-symmetric stochastic pulse this excludes only the stationary contribution one.
+/-- **Two-pulse mode sum over a supplied family of modes.**
+The mode indexed by $i$ has values $f_i(x)$ and rate $r_i$. A kernel $K$ acts on states.
+Its $(i,j)$ coefficient in these coordinates is $B_{ij}=\sum_x f_i(x)\sum_y K(x,y)f_j(y)$.
+For gaps $u,v$ this is the sum $\sum_{i,j}r_i^u r_j^v B_{ij}B_{ji}$ of the closed two-mode
+contributions.
+
+Read as a walk, with $f$ and $r$ the full nonconstant eigensystem of a symmetric walk $W$
+and $K$ a symmetric stochastic pulse, this sum is the return trace $\mathrm{tr}(W^uKW^vK)$
+minus the stationary contribution one. That identity is not proved here; the definition is
+the mode sum itself.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2–2.4.3, pp. 36–40. Vadhan uses a walk's spectrum to measure its action on modes. The trace
@@ -43,11 +47,12 @@ noncomputable def trace {X I : Type*} [Fintype X] [Fintype I] (f : I → X → �
 On a finite nonempty state space take a finite family of real orthonormal modes,
 all of mean zero under uniform weights (orthonormality uses counting measure).
 Specify real decay factors and a nonnegative gap $m$. Among the two gap choices
-$(m,m+2)$ and $(m+1,m+1)$, the latter gives no larger return trace for *every*
-strictly positive symmetric row-stochastic pulse exactly when $m$ is even or
+$(m,m+2)$ and $(m+1,m+1)$, the latter gives no larger value of the mode sum `trace` for
+*every* strictly positive symmetric row-stochastic pulse exactly when $m$ is even or
 no two supplied decay factors have opposite nonzero signs. No separation of repeated
-eigenvalues is assumed. For a walk interpretation the supplied modes and rates
-come from the unpulsed symmetric walk; the algebra needs no bounds on the rates.
+eigenvalues is assumed, and the algebra needs no bounds on the rates. Read as a walk, the
+supplied modes and rates come from the unpulsed symmetric walk and `trace` is its return
+trace minus one; the theorem proves the statement for the mode sum, not that identity.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2–2.4.3, pp. 36–40. Vadhan uses spectral coordinates for graph walks. The universal
