@@ -12,8 +12,8 @@ the classes of $t_1,\ldots,t_\mu$ form a basis as a $B_O$-module. This is freene
 - [A border prebasis with independent coefficients](generic-relations.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

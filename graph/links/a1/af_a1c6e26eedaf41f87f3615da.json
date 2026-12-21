@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/unit-reach.md"}], "id": "af_a1c6e26eedaf41f87f3615da", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.unitReach"}}]}

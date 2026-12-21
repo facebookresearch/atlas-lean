@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/matrix-chain-multiplication/matrix-chain-order-cost-eq.md"}], "id": "af_c2244c1b712c62c441fcef6c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MatrixChain.matrixChainOrder_cost_eq"}}]}

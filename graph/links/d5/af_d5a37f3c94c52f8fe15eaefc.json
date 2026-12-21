@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/total-derived-functors/opposite/is-right-kan-extension-op.md"}], "id": "af_d5a37f3c94c52f8fe15eaefc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isRightKanExtension_op"}}]}

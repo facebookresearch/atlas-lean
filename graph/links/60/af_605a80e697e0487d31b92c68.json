@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/energy-source-removal-steady-slab-heated-cylinde/slab-temperature-zero.md"}], "id": "af_605a80e697e0487d31b92c68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.slabTemperature_zero"}}]}

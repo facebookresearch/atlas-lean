@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/ramification-groups-in-the-lower-numbering/mul-uniformizer-ratio.md"}], "id": "af_dba09d06ab356b35e2db60d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDiscreteValuationRing.mul_uniformizerRatio"}}]}

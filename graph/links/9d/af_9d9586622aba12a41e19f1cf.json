@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/level-1-network-identifiability/lsa-network.md"}], "id": "af_9d9586622aba12a41e19f1cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork.lsaNetwork"}}]}

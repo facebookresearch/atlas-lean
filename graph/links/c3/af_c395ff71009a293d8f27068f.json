@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/partition-refinement-for-strong-bisimilarity/refine-iter-iff-hom-bisimilarity-of-card.md"}], "id": "af_c395ff71009a293d8f27068f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.refineIter_iff_homBisimilarity_of_card_le"}}]}

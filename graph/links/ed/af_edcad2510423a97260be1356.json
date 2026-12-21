@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/selection-migration-and-transmission/spatial-wright-fisher-spde/wf-noise.md"}], "id": "af_edcad2510423a97260be1356", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WrightFisherSPDEWanted.wfNoise"}}]}

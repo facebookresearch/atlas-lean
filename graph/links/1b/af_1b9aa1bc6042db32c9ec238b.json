@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/r-nyi-divergence/renyi-div-of-one-lt.md"}], "id": "af_1b9aa1bc6042db32c9ec238b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RenyiDivergence.renyiDiv_of_one_lt"}}]}

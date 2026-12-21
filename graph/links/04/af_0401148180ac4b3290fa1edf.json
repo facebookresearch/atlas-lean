@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/furthest-in-future-caching/request-mem-of-misses-eq-zero.md"}], "id": "af_0401148180ac4b3290fa1edf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OfflineCaching.request_mem_of_misses_eq_zero"}}]}

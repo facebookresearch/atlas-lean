@@ -17,7 +17,7 @@ Polyanskiy and Wu state the formula for probability measures on a normal topolog
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

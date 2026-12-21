@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/rooted-extensions-in-finite-directed-graphs/i-indep-fun-ite-apply-mem.md"}], "id": "af_85df4d33c3cdbafeab25cba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RootedExtension.iIndepFun_ite_apply_mem"}}]}

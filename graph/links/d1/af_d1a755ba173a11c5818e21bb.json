@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/asymptotic-spectrum-data.md"}], "id": "af_d1a755ba173a11c5818e21bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.AsymptoticSpectrum.AsymptoticSpectrumData"}}]}

@@ -13,12 +13,12 @@ Then:
 ## Depends on
 
 - [Convex set](../../../convex-set.md)
-- [Ellipsoid](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
+- [Ellipsoid](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
 
 ## Proof depends on
 
 - [Convex set](../../../convex-set.md)
-- [Ellipsoid](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
+- [Ellipsoid](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
 
 ## Sources
 

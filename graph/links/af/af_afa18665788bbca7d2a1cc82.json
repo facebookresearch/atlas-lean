@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generative-classifiers/naive-bayes-classifiers/likelihood-2.md"}], "id": "af_afa18665788bbca7d2a1cc82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.NaiveBayes.MultParams.likelihood"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/backward-clm-geometric-vec.md"}], "id": "af_5ccf8070959fb5a9b5a1a1b8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperatorSpectrum.backwardCLM_geometricVec"}}]}

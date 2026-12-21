@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/differentiable-at-log-kernel-smooth.md"}], "id": "af_701d5e3659fb501b407c39ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.differentiableAt_logKernelSmooth"}}]}

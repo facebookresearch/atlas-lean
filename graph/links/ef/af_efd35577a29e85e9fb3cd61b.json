@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binomial-heap/valid-reverse-children.md"}], "id": "af_efd35577a29e85e9fb3cd61b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinomialForest.valid_reverse_children"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-of-integers/uncut-setoid.md"}], "id": "af_a781c2b28fc20cffdf26e015", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.IntervalCuts.uncutSetoid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/derivable-in-iff-forall-eval-bool.md"}], "id": "af_028758b8ce9901c109a99ec1", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.derivableIn_iff_forall_evalBool"}}]}

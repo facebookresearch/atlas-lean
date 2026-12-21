@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/identifiability-of-causal-quantities/frontdoor-criterion.md"}], "id": "af_1cc6d5c7d76f44c83edfc742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.FrontdoorCriterion"}}]}

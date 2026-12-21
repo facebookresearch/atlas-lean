@@ -15,7 +15,7 @@ Let $R$ be a commutative local ring. It is Henselian if and only if each commuta
 - [Sections of étale algebras over Henselian local rings](../henselian-rings-and-hensel-s-lemma/exists-alg-hom-lift-of-etale.md)
 - [Étale neighborhoods splitting quasi-finite algebras](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/exists-etale-is-idempotent-elem-finite-a.md)
 - [Uniqueness of a lift of a simple root over a local ring](uniqueness-of-a-simple-root-lift.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Kaplansky's theorem on projective modules over local rings](../../modules/kaplansky-projective-local-free.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)

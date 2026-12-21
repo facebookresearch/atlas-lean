@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/frobenius-elements/frobenius-elements-on-roots-of-unity-whose-order/apply-of-pow-eq-one.md"}], "id": "af_73da1a9d20c8a8c9d3d1c1b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.IsFrobeniusAt.apply_of_pow_eq_one"}}]}

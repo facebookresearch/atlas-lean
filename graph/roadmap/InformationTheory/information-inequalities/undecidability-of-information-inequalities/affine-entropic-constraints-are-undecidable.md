@@ -15,11 +15,20 @@ The source derives further undecidable problems: whether every $\mathbf{v} \in \
 
 ## Proof depends on
 
+
 - [Conditional mutual information of a finite joint law](../../entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
+- [The three-variable entropy predicate](three-variable-entropy-predicate.md)
+- [An entropy criterion for bipartite supports that are unions of cycles](cycle-support-entropy-criterion.md)
+- [Independent cycle-support pairs form torus grids](independent-cycle-pairs-form-tori.md)
+- [The diagonal map preserves neighbors on a checkerboard torus](checkerboard-torus-neighbor-map.md)
 
 ## Expansion
 
-The proof reduces from the periodic tiling problem, whether a finite set of Wang tiles tiles the plane periodically, which Gurevich and Koryakov proved undecidable. Affine constraints force three variables to be uniform with a common cardinality (via the condition of Zhang and Yeung with vanishing conditional entropies and pairwise mutual informations), encode a torus grid of that size, and constrain the tiles placed on it; the variables then exist exactly when the tile set admits a periodic tiling. Corollaries 6 and 7 reduce from [conditional independence with one uniform bit](conditional-independence-with-a-uniform-bit-undecidable.md), and Corollary 8 follows by negating Theorem 1. The variables the construction builds from a periodic tiling are finitely supported. A good expansion links pages for the undecidability of the periodic tiling problem (Gurevich and Koryakov) and for the torus-grid construction.
+The starting undecidability result is Gurevich and Koryakov's periodic Wang tiling theorem: the input is a finite set of fixed-orientation tiles, and the question is whether they tile the plane with matching edges and a common positive period in both coordinate directions. Li cites this result rather than proving it.
+
+The three-variable predicate records the entropy equalities. The remaining uniformity step is the Zhang–Yeung implication that these equalities force all three variables to be uniform on supports of the same finite size, together with the use of existential auxiliary variables and rational entropy bounds to impose uniformity and prescribed support sizes. The cycle-support criterion, the product of cycle components, and the checkerboard neighbor map give the underlying grid. The rest of the tiling reduction uses auxiliary switches to encode colors, imposes signs and orientations, restricts the tiles on both types of faces, and makes adjacent tiles agree through their shared vertex. These constraints must yield a periodic tiling in one direction and finitely supported witnesses for all the constraints in the other, using two copies with opposite color signs. The passage from inequalities to equations uses auxiliary entropies as nonnegative slack variables.
+
+Corollaries 6 and 7 reduce from [conditional independence with one uniform bit](conditional-independence-with-a-uniform-bit-undecidable.md). Their reductions use the uniformity predicate and combine the conditional mutual informations into one linear form; Corollary 6 complements the resulting existence test, while Corollary 7 imposes the one-bit entropy by equality. Corollary 8 is the negation of the feasibility problem in Theorem 1 with the inequalities written in the less-than-or-equal direction.
 
 ## Sources
 

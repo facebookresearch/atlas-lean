@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/cost-constrained-double-cut-and-join-scenarios/is-dcj.md"}], "id": "af_6e81884262a3d7ea7d894477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.IntermediateGenomes.IsDCJ"}}]}

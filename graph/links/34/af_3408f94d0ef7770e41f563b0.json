@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/hall-type-theorems/subset-of-surplus-pos-of-is-max.md"}], "id": "af_3408f94d0ef7770e41f563b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.subset_of_surplus_pos_of_isMax"}}]}

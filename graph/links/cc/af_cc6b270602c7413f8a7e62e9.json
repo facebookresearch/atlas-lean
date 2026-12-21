@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/lehmer-pierce-realizability/lehmer-pierce-fibonacci-bernoulli-local.md"}], "id": "af_cc6b270602c7413f8a7e62e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lehmerPierce_fibonacci_bernoulli_local_realizability"}}]}

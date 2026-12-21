@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/suspension/terminal-arrow-functor.md"}], "id": "af_b787fc4a9e150d7b5426d44f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.terminalArrowFunctor"}}]}

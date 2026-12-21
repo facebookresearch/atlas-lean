@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/dictionary-specification-records/ordered-set-spec.md"}], "id": "af_0248d7fbaa72d1d18b2aea2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DictionarySpec.OrderedSetSpec"}}]}

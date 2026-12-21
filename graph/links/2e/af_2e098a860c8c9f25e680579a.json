@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy/hom-mk.md"}], "id": "af_2e098a860c8c9f25e680579a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SemiSimplicialObject.homMk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/derives-convert-cells.md"}], "id": "af_6eadbf4a9b1edeadfe8ab9a6", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.derives_convert_cells"}}]}

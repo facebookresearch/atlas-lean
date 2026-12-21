@@ -306,8 +306,6 @@ theorem distance_eq [NeZero n] (P Q : Composition n) :
   rw [distance, conditional_eq_sub, conditional_eq_sub, refinement_comm Q P]
   ring
 
-theorem distance_comm [NeZero n] (P Q : Composition n) : distance P Q = distance Q P := add_comm _ _
-
 /-- Read both segmentation labels at one uniform position among `n > 0` positions. If their
 entropy distance is at most `ε`, then `H(P | Q) ≤ ε` and `H(Q | P) ≤ ε`. -/
 theorem conditional_le_of_distance_le [NeZero n] (P Q : Composition n) {ε : ℝ}

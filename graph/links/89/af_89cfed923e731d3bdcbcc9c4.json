@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/sendov-s-conjecture/bdd-below-admissible-radii.md"}], "id": "af_89cfed923e731d3bdcbcc9c4", "object": [{"location": {"declaration": "MathlibExt.Analysis.SendovRadiusConstantWanted.bddBelow_admissibleRadii"}}]}

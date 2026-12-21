@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/aho-corasick-semantic-specification-of-the-state/is-pattern-prefix.md"}], "id": "af_d258f5e1369a927b128e544e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.AhoCorasick.IsPatternPrefix"}}]}

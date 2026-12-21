@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-tree/suffix-trie-right-language-equivalence.md"}], "id": "af_5eac58a7624e929bb74fa602", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixTrie.suffixTrie_rightLanguageEquiv"}}]}

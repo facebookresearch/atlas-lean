@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fibre-frobenius/fibre-functor.md"}], "id": "af_2f1904fa406ad362ce1255c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius.fibreFunctor"}}]}
