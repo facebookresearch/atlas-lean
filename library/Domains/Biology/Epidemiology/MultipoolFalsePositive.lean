@@ -24,7 +24,8 @@ pool testing followed by COMP decoding.
 
 ## Main results
 
-With `ρ : unitInterval`, a chosen sample `x : Fin N`, a multipool, and `n ∣ N * k`,
+With `ρ : unitInterval`, a chosen sample `x : Fin N`, and a multipool (note `IsMultipool n k pools`
+already determines the pool structure without a separate `n ∣ N * k` premise),
 `WantedExt.Biology.MultipoolFalsePositiveWanted.falsePositiveProbability_le` proves that
 infected samples are always declared positive, computes conditional positivity when
 `ρ < 1`, and computes the posterior when the positive event has nonzero mass.
@@ -232,7 +233,7 @@ testing", Journal of Theoretical Biology 506 (2020), 110450, Definition 1, Eqs. 
 and Theorem 1, https://doi.org/10.1016/j.jtbi.2020.110450. -/
 public theorem falsePositiveProbability_le (N n k M : ℕ)
     (pools : Fin M → Finset (Fin N)) (ρ : unitInterval) (x : Fin N)
-    (hdiv : n ∣ N * k) (hmulti : IsMultipool n k pools) :
+    (hmulti : IsMultipool n k pools) :
     let μ := setBernoulli (Set.univ : Set (Fin N)) ρ
     let positive := declaredPositive pools x
     let uninfected : Set (Set (Fin N)) := {s | x ∉ s}
@@ -249,7 +250,6 @@ public theorem falsePositiveProbability_le (N n k M : ℕ)
       (cond μ positive).real uninfected ≤ ε_fp)
     := by
   classical
-  have _ := hdiv
   dsimp only
   let μ := setBernoulli (Set.univ : Set (Fin N)) ρ
   let positive := declaredPositive pools x

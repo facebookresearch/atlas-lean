@@ -212,7 +212,8 @@ def diseaseFree (s0 : ℝ) : State :=
   ⟨s0, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The quarantine–isolation model with face-mask use has a line of disease-free equilibria
-`(S_u(0), 0, …, 0)`: for every admissible parameter set and `S_u(0) > 0`, all nine rates vanish
+`(S_u(0), 0, …, 0)`: for every parameter set `P : Params` (no admissibility inequalities on `P`
+are needed along the disease-free line) and `S_u(0) > 0`, all nine rates vanish
 there and the constant trajectory satisfies the nine equations. The model is `field` with
 the population partition `population` and the force `forceOfInfection`; `IsSolution` specifies
 the epidemiological domain and the differential equations. Fractions `q`, `r`, `f1`, `f2` lie
@@ -220,14 +221,16 @@ in `[0, 1]`, and `f1 + f2 ≤ 1` makes the complementary progression fraction no
 The positive mixing-domain restriction makes the displayed quotient meaningful; on this line
 it reduces to `S_u(0) > 0`. No uniqueness or stability of equilibria is asserted.
 
+Ngonghala et al. (2020) assume epidemiological admissibility inequalities on the parameters; the
+more general statement for every parameter tuple `P` is derived here.
+
 Source: C. N. Ngonghala, E. Iboi, S. Eikenberry, M. Scotch, C. R. MacIntyre, M. H. Bonds and
 A. B. Gumel, "Mathematical assessment of the impact of non-pharmaceutical interventions on
 curtailing the 2019 novel Coronavirus", Mathematical Biosciences 325 (2020), 108364,
 Section 2, Eq. (2.1) and the force of infection, https://doi.org/10.1016/j.mbs.2020.108364. -/
-public theorem diseaseFree_isSolution (P : Params) (hP : P.Admissible)
+public theorem diseaseFree_isSolution (P : Params)
     (s0 : ℝ) (hs0 : 0 < s0) :
     field P (diseaseFree s0) = diseaseFree 0 ∧ IsSolution P (fun _ => diseaseFree s0) := by
-  have _ := hP
   have hforce : forceOfInfection P (diseaseFree s0) = 0 := by
     simp [forceOfInfection, diseaseFree]
   have hfield : field P (diseaseFree s0) = diseaseFree 0 := by
