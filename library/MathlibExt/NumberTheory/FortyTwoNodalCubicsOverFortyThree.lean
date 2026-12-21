@@ -26,7 +26,7 @@ public abbrev K := ZMod 43
 /-- Indices for the nonzero elements of $\mathbb F_{43}$: `i : Fin 42` stands for $i+1$. -/
 public abbrev R := Fin 42
 /-- The nonzero element $i+1$ of $\mathbb F_{43}$. -/
-public def r (i : R) : K := (i.val+1:ℕ)
+@[expose] public def r (i : R) : K := (i.val+1:ℕ)
 private def onCurve (i : R) (x y : K) := y^2=(x-r i)^2*(x+2*r i)
 private def smooth (i : R) (x y : K) := onCurve i x y ∧ (2*y≠0 ∨ 3*x^2-3*(r i)^2≠0)
 private def coords (i : R) (t : K) : K×K := (t^2-2*r i,t*(t^2-3*r i))
@@ -443,7 +443,7 @@ private lemma law (i : R) (j k : Fin (size i)) : plus i (pt i j) (pt i k)=pt i (
 /-- **The nodal cubics as Weierstrass curves.** For `i : R` and $r=$ `r i`, the Weierstrass curve
 over $\mathbb F_{43}$ with $a_1=a_2=a_3=0$, $a_4=-3r^2$ and $a_6=2r^3$. Its equation is
 $y^2=x^3-3r^2x+2r^3=(x-r)^2(x+2r)$. -/
-public def W (i : R) : WeierstrassCurve.Affine K := ⟨0, 0, 0, -3 * r i ^ 2, 2 * r i ^ 3⟩
+@[expose] public def W (i : R) : WeierstrassCurve.Affine K := ⟨0, 0, 0, -3 * r i ^ 2, 2 * r i ^ 3⟩
 
 private lemma W_equation (i : R) (x y : K) : (W i).Equation x y ↔ onCurve i x y := by
   rw [WeierstrassCurve.Affine.equation_iff]; unfold onCurve W; dsimp only
