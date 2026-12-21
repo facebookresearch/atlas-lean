@@ -614,10 +614,7 @@ exponents, are $2^5+7^2=3^4$, $2^7+17^3=71^2$, $13^2+7^3=2^9$, and $3^5+11^4=122
 There are 366 distinct eligible power values up to the bound before imposing the sum
 condition. Different representations of one value are not identified in the classification.
 
-Source: Andrew Granville, [The latest on Catalan’s conjecture](https://dms.umontreal.ca/~andrew/PDF/catalan.pdf#page=4),
-undated preprint on the author's Université de Montréal page (no date stated), equation (3)
-on p. 3 and the examples at the top of p. 4. The identities occur in the preprint; the
-exhaustive classification at the stated height is derived here. -/
+Source: the exhaustive classification at the stated height is derived here. -/
 public theorem all_hyperbolic_coprime_power_sums_through_one_hundred_thousand :
     let hit : Finset (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) :=
       {(2, 5, 7, 2, 3, 4), (2, 7, 17, 3, 71, 2), (13, 2, 7, 3, 2, 9), (3, 5, 11, 4, 122, 2)}
