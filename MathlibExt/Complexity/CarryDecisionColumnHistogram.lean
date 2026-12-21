@@ -45,8 +45,7 @@ def value : List Bool → Nat
 /-- **Enumerate all pairs of binary words of one fixed width by aligned columns.**
 The four first-column possibilities each admit the same set of remaining blocks. By
 `mem_blocks_iff` and `nodup_blocks` the list contains every pair of width-$n$ words exactly
-once; read probabilistically, its uniform measure is the law of two independent uniform
-operands.
+once.
 
 This enumeration is defined here. -/
 def blocks : Nat → List (List (Bool × Bool))
