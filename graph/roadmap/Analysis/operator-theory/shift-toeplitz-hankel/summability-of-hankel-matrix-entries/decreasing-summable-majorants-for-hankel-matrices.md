@@ -9,6 +9,14 @@ Use indices $i,j,n=0,1,2,\ldots$. Let $k_n$ be complex numbers and suppose $|k_n
 - [Hankel operator with absolutely summable symbol](../hankel-operators/hankel-operator.md)
 - [Matrix entries of the Hankel operator](../hankel-operators/hankel-operator-apply.md)
 
+## Proof depends on
+
+- [Squared Hilbert–Schmidt norm of a matrix](../../compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq.md)
+- [Operator with Hilbert–Schmidt matrix is the operator of its matrix](../../compact-and-fredholm/hilbert-schmidt-operators/eq-hs-operator-of-is-hilbert-schmidt-mat.md)
+- [Anti-diagonal slice of a sequence](../hankel-operators/hankel-slice-fun.md)
+
+The two further steps without separate pages are described under Expansion.
+
 ## Expansion
 
 A good expansion links:
