@@ -20,8 +20,8 @@ namespace HomingLag
 open Finset Cslib.Automata
 
 /-- **One more matching observation advances the possible pairs of distinct terminal states.**
-Both states read the same letter and emit the same symbol. A pair that has merged cannot
-subsequently split, so the successor set omits the diagonal.
+Both states read the same letter and emit the same symbol. The successor set omits the
+diagonal.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Exercise 5, pp. 17–18,
