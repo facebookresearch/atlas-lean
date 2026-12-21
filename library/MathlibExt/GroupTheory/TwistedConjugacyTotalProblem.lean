@@ -8,10 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Computability.RE
-public import Mathlib.GroupTheory.FreeGroup.Basic
-public import MathlibExt.GroupTheory.TwistedConjugacy
+public import MathlibExt.GroupTheory.TwistedConjugacyProblem
 public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
 @[expose] public section
@@ -55,7 +52,7 @@ problem for some extensions of groups", Transactions of the American Mathematica
 362 (2010), no. 4, 2003–2036, Sections 1–2 of arXiv:0712.3104v1.
 https://doi.org/10.1090/S0002-9947-09-04817-X
 -/
-def_wanted twistedConjugacyProblem (G : Type*) [Group G] (n : ℕ) (s : Fin n → G)
+def twistedConjugacyProblem (G : Type*) [Group G] (n : ℕ) (s : Fin n → G)
     (hgen : Subgroup.closure (Set.range s) = ⊤) :
     { problems : Prop × (MulAut G → Prop) //
       (problems.1 ↔
@@ -67,6 +64,11 @@ def_wanted twistedConjugacyProblem (G : Type*) [Group G] (n : ℕ) (s : Fin n �
                 (twistedConjugacySetoid φ).r (wordValue s u) (wordValue s v))) ∧
       ∀ φ : MulAut G, problems.2 φ ↔
         ComputablePred fun uv : Word n × Word n =>
-          (twistedConjugacySetoid φ).r (wordValue s uv.1) (wordValue s uv.2) }
+          (twistedConjugacySetoid φ).r (wordValue s uv.1) (wordValue s uv.2) } := by
+  refine ⟨(_, FixedProblemSolvable (FreeGroup.lift s)), Iff.rfl, ?_⟩
+  intro φ
+  have hsurj : Function.Surjective (FreeGroup.lift s) :=
+    FreeGroup.lift_surjective_iff_closure_range_eq_top.mpr hgen
+  simp only [FixedProblemSolvable, hsurj, true_and, Quotient.eq, wordValue]
 
 end MathlibExt.GroupTheory.TwistedConjugacyProblemWanted
