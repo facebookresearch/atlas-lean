@@ -16,13 +16,16 @@ import Mathlib.Tactic
 @[expose] public section
 namespace MathlibExt.GameTheory.FourRunEndRemoval
 
-/-- **Losing-reply observations for unequal hidden runs.** A move shortens either
-end run of an alternating word without crossing a color change; taking the last
-token wins. Take the four-run outcome table as input. All lengths are indexed by
-length minus one. The hidden middle indices have smaller value $l$ and larger
-value $h$. A diagonal end pair is losing outside the closed interval from $l$ to
-$h$. Inside the gap, losing pairs are the adjacent upward pairs when the smaller
-hidden run is first (`true`), or their transposes in the other order.
+/-- **The given table of marked end pairs.** For indices $l$, $h$, an orientation flag `up` and
+an end pair $(i,j)$, the pair is marked exactly when either $i=j$ lies outside the closed
+interval from $l$ to $h$, or $l\le i<h$ and $j=i+1$ when `up` is true, or $l\le j<h$ and $i=j+1$
+when `up` is false.
+
+Read as a game: in the game where a move shortens either end run of an alternating word of four
+runs without crossing a color change, and taking the last token wins, with lengths indexed by
+length minus one and hidden middle indices $l<h$, this table is intended to be the set of
+losing end pairs; that identification is not proved here, and the theorems below concern the
+table as given.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 1.1.4, p. 14, describes normal-play
@@ -31,15 +34,14 @@ def cold (l h : ℕ) (up : Bool) (i j : ℕ) :=
   (i=j ∧ (i<l ∨ h < i)) ∨ (up=true ∧ l ≤ i ∧ i<h ∧ j=i + 1) ∨
     (up=false ∧ l≤j ∧ j<h ∧ i=j + 1)
 
-/-- **One adaptive probe can replace a survey that must cover every hidden gap.**
-Suppose the two distinct middle indices are at most $N$ and differ by at least
-$d≥1$. All equal-end outcomes are observed. They determine the unordered pair of
-middle indices; probing the smaller index and its successor in that order then
-reveals the orientation. A fixed collection of additional ordered end pairs works
-for every admissible pair if and only if every length-$d$ window of adjacent steps
-inside $[0,N]$ contains a step probed in at least one direction. Probes farther
-from the diagonal are useless for orientation. This includes vacuous survey
-requirements when no pair of the promised separation fits.
+/-- **One adaptive probe can replace a survey that must cover every hidden gap.** Suppose the two
+distinct middle indices are at most $N$ and differ by at least $d≥1$. The diagonal entries of `cold`
+determine the unordered pair of middle indices; the entry at the smaller index and its successor, in
+that order, then determines the orientation. A fixed collection of additional ordered end pairs
+works for every admissible pair if and only if every length-$d$ window of adjacent steps inside
+$[0,N]$ contains a step probed in at least one direction. Probes farther from the diagonal are
+useless for orientation. This includes vacuous survey requirements when no pair of the promised
+separation fits.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 1.1.4, p. 14, gives the outcome
