@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/stable-and-tiny-pointer-hash-tables/info-bound-le.md"}], "id": "af_52ef0e03b5b96639ca9e28f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DictionarySpace.infoBound_le"}}]}
