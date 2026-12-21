@@ -15,9 +15,11 @@ Lazić and Parys). The corresponding question for separators of the even-cycle a
 ## Depends on
 
 - [Separating automata for parity games](separating-automata-for-parity-games.md)
+- [Safety automaton acceptance](accepts-iff.md)
 
 ## Proof depends on
 
+- [Characterization by reachable nonempty closed walks](satisfies-parity-from-iff-all-reachable.md)
 - [Separating automata and universal trees have the same size](separating-automata-and-universal-trees-have-the-same.md)
 - [Quasipolynomial lower bound on universal trees](ordered-and-universal-trees/quasipolynomial-lower-bound-on-universal-trees.md)
 
