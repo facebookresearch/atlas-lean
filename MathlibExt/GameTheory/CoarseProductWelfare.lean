@@ -19,10 +19,9 @@ namespace MathlibExt.GameTheory.CoarseProductWelfare
 
 open Finset
 
-/-- **Payoff under a joint action law.** For finite row and column menus, sum the payoff of
-each outcome times its joint probability. We use unnormalized finite sums in intermediate
-identities; the transfer theorem assumes a nonnegative law with unit mass. Its independent
-comparison law has exactly the same marginals.
+/-- **Payoff under a joint action law.** For finite row and column menus, `pay μ u` sums
+`μ i j * u i j` over all outcomes. No sign or normalization is assumed on `μ`; when `μ` is a
+probability law it is the expected payoff.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 7.2.3 and Remark 7.2.4, pp. 143–144,
