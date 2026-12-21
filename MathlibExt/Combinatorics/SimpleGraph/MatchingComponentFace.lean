@@ -33,7 +33,7 @@ namespace SimpleGraph.MatchingFace
 open Set Function
 open MathlibExt.Combinatorics.MatchingPolytopeWanted
 noncomputable section
-local instance : Invertible (2 : ℝ) := invertibleOfNonzero two_ne_zero
+local instance instInvertibleTwoReal : Invertible (2 : ℝ) := invertibleOfNonzero two_ne_zero
 variable {V E : Type*}
 
 /-- **Edge labels used by a subgraph.** The labels are edges of the ambient graph, so
