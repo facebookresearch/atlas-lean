@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Identifiability after one unlocated bit flip
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.3(1), p. 160; §5.1.1, Definition 5.2, p. 133. Vadhan asks about decoding under a different bit-flip model. The exactly-one-flip operator, diagonalization and identification result are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.3(1), p. 160; §5.1.1, Definition 5.2, p. 133. Vadhan asks about decoding under a different bit-flip model. The diagonalization by characters is the Cayley-graph remark of §8.2, p. 306. The exactly-one-flip operator and the identification result are derived here. -/
 
 open MathlibExt.InformationTheory.SingleFlipChannelIdentification
 namespace SingleFlipChannelIdentificationTest
