@@ -21,5 +21,5 @@ namespace OverlapPanelChangeEstimationTest
 -- position is shared. Two fresh labels have a nonzero mean squared difference.
 private def f (b : Bool) : ℝ := if b then 1 else -1
 example : risk f f (Equiv.refl Bool) [true] 0=0 ∧ risk f f (Equiv.refl Bool) [false] 0=2 := by
-  norm_num [risk,mean,Fintype.sum_bool,f]
+  norm_num [risk,MathlibExt.Probability.Causality.popMean,Fintype.sum_bool,f]
 end OverlapPanelChangeEstimationTest
