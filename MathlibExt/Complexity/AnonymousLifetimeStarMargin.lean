@@ -32,10 +32,11 @@ For two independent jobs, suppose the unordered survival levels at each audit ar
 In each chronological block the lower and upper traces decrease weakly, stay distinct,
 and each earlier lower level lies strictly below the later upper one. Every level after
 a block boundary is no larger than the preceding block's lowest level. Either job may
-start on top. For two audit times, the sum of the products of same-job survival levels
-is observable: subtract the covariance of the two total surviving counts from their
-known later mean. Let $r_b$ attain the widest gap in block $b$, with $p$ and $s$ indexing
-the widest and narrowest of those block peaks, respectively. Their indices are distinct.
+start on top. For two audit times, the reading compared below is the sum of the products of
+same-job survival levels at the two times. Read probabilistically, it is meant as the known
+later mean of the total surviving count minus the covariance of the two counts; that identity
+is not formalized here. Let $r_b$ attain the widest gap in block $b$, with $p$ and $s$ indexing
+the widest and narrowest of those block peaks, respectively. Assume $p\ne s$.
 Every two feasible assignments not related by a global interchange differ by at least
 the product of these two peak gaps at one comparison from $r_p$ to another block peak.
 This separation cannot improve even using every pair of times: two feasible assignments
