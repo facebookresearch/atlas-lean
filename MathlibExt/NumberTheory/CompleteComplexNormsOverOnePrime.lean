@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.FieldTheory.IsAlgClosed.Classification
 public import Mathlib.Analysis.Complex.Cardinality
 public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Topology.Algebra.Module.Cardinality
 import Mathlib.RingTheory.Algebraic.Cardinality
@@ -26,10 +27,6 @@ noncomputable section
 public def completeForComplexNorm (v : AbsoluteValue ℂ ℝ) : Prop :=
   letI := v.toNormedField
   CompleteSpace ℂ
-
-/-- Two absolute values are power-equivalent when one is a fixed positive power of the other. -/
-public def complexNormPowerEquiv (v w : AbsoluteValue ℂ ℝ) : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∀ x, v x = (w x) ^ c
 
 private lemma sizeCp (p : ℕ) [Fact p.Prime] : #(ℂ_[p]) = 𝔠 := by
   have hq : #(ℚ_[p]) = 𝔠 := by
@@ -96,8 +93,9 @@ private lemma transport (p : ℕ) [Fact p.Prime] (f : ℂ ≃+* ℂ_[p]) :
 
 /-- **Maximally many inequivalent complete absolute values on the complex field above one prime.**
 For each fixed prime the family is indexed by all subsets of the reals. All its members have
-exactly the same values on the rationals. Inequivalent means that no positive real exponent
-turns one absolute value into the other on every element. Completeness refers to each absolute
+exactly the same values on the rationals. Inequivalence is Mathlib's `AbsoluteValue.IsEquiv`,
+which for absolute values on a field holds exactly when one is a positive real power of the
+other. Completeness refers to each absolute
 value's own metric. The construction uses classical choice: it chooses an abstract field
 isomorphism from the complex numbers to the completed algebraic closure of the p-adic numbers,
 a transcendence basis, and extensions of the rescalings of that basis to field automorphisms.
@@ -111,7 +109,7 @@ public theorem complete_complex_norms_over_one_prime (p : ℕ) [hp : Fact p.Prim
     ∃ V : Set ℝ → AbsoluteValue ℂ ℝ,
       (∀ s, completeForComplexNorm (V s) ∧ IsNonarchimedean (V s) ∧
         ∀ q : ℚ, V s q = padicNorm p q) ∧
-      (∀ s t, s ≠ t → ¬complexNormPowerEquiv (V s) (V t)) ∧
+      (∀ s t, s ≠ t → ¬(V s).IsEquiv (V t)) ∧
       #(AbsoluteValue ℂ ℝ) = 2 ^ 𝔠 := by
   classical
   obtain ⟨e⟩ := IsAlgClosed.ringEquiv_of_equiv_of_charZero (K := ℂ) (L := ℂ_[p])
@@ -130,8 +128,10 @@ public theorem complete_complex_norms_over_one_prime (p : ℕ) [hp : Fact p.Prim
     change ‖((f ∅).trans e) ((p:ℚ):ℂ)‖ = _ at h
     simpa only [Rat.cast_natCast,map_natCast,padicNorm.padicNorm_p_of_prime,
       Rat.cast_inv] using h
-  have separate (S T : Set ℝ) (diff : S ≠ T) : ¬complexNormPowerEquiv (V S) (V T) := by
-    rintro ⟨r,_,hr⟩
+  have separate (S T : Set ℝ) (diff : S ≠ T) : ¬(V S).IsEquiv (V T) := by
+    intro he
+    obtain ⟨r,_,hr'⟩ := AbsoluteValue.isEquiv_iff_exists_rpow_eq.mp he.symm
+    have hr : ∀ x, V S x = (V T x) ^ r := fun x ↦ (congrFun hr' x).symm
     have pos : 1 < (p:ℝ) := by exact_mod_cast hp.out.one_lt
     have h := hr p
     change ‖((f S).trans e) (p:ℂ)‖ = ‖((f T).trans e) (p:ℂ)‖ ^ r at h
@@ -159,7 +159,7 @@ public theorem complete_complex_norms_over_one_prime (p : ℕ) [hp : Fact p.Prim
            rw [← power_mul,aleph0_mul_continuum]
   · rw [← mk_real,← mk_set]
     exact mk_le_of_injective (f := V) (fun S T h ↦ by
-      by_contra he; exact separate S T he ⟨1,zero_lt_one,fun x ↦ by rw [h,Real.rpow_one]⟩)
+      by_contra he; exact separate S T he (by rw [h]; exact AbsoluteValue.IsEquiv.refl _))
 
 end
 end MetaMathlibExt
