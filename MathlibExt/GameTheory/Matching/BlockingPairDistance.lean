@@ -11,7 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
-/-! # Distance from a matched profile to a blocking pair -/
+/-! # Blocking pairs under utility perturbations -/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.BlockingPairDistance
@@ -59,13 +59,12 @@ private theorem one_side (g x y : ℝ) (need : g ≤ y - x) : (max 0 g) ^ 2 / 2 
   · rw [max_eq_right pos]; nlinarith [sq_nonneg (x + y),
       mul_nonneg (sub_nonneg.mpr need) (show 0 ≤ y - x + g by linarith)]
 
-/-- **Minimum squared utility change for a prescribed pair.** Consider two agents currently
-matched to other partners. Let $g,h$ be their current-partner advantages, and require both
-to favor the new pair by at least margin $e$. With independent adjustments to the four
-involved utility entries, the least sum of squared changes is
-$(\max(0,g+e)^2+\max(0,h+e)^2)/2$. It is attained by splitting each positive deficit evenly
-between lowering the old value and raising the new one. Other entries need not change. For
-$e>0$ the resulting pair is strictly blocking; at zero the result concerns weak improvements.
+/-- **Least squared change meeting two margin constraints.** For reals $g,h,e$, the least
+value of $x^2+y^2+z^2+t^2$ over reals with $g+e\le y-x$ and $h+e\le t-z$ is
+$(\max(0,g+e)^2+\max(0,h+e)^2)/2$, and this least value is attained. Read with $g,h$ the
+current-partner advantages of two agents and $x,y,z,t$ the changes to their four involved
+utility entries, this is the least squared change making both favor the new pair by margin
+$e$; the theorem proves the inequality, not this utility model.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §10.1, p. 180, defines a strict blocking pair.
