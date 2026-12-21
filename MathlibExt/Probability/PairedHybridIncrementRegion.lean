@@ -28,9 +28,10 @@ open Finset
 For every pair of labels, the absolute difference of their values is at most $c$ times the
 distance between their positions, for an arbitrary real $c$. The theorem below assumes $c\ge 0$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.3, telescoping hybrids, p. 226. Vadhan uses adjacent differences of hybrid tests. The
-restriction on variation of the differences is defined here. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§7.3.1, proof of Proposition 7.14,
+p. 226)][vadhan2012pseudorandomness].
+Vadhan uses adjacent differences of hybrid tests. The restriction on variation of the differences
+is defined here. -/
 def smooth {I : Type*} (p f : I → ℝ) (c : ℝ) := ∀ i j, f i-f j ≤ c*|p i-p j|
 
 /-- **Two prescribed increments and the endpoint drift have an exact feasible region.**
@@ -40,9 +41,10 @@ be compatible. The possible sums fill the closed interval between the sums of th
 largest lower cones and smallest upper cones. These are constraints on signed increments;
 no separate bounds on prefix acceptance probabilities are assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.3, telescoping hybrids, p. 226. Vadhan telescopes successive differences of hybrid acceptance.
-The exact two-anchor projection under local variation is derived here. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§7.3.1, proof of Proposition 7.14,
+p. 226)][vadhan2012pseudorandomness].
+Vadhan telescopes successive differences of hybrid acceptance. The exact two-anchor projection
+under local variation is derived here. -/
 theorem region {I : Type*} [Fintype I] (p : I → ℝ) (i j : I) (a b c T : ℝ) (hc : 0 ≤ c) :
     let d := fun k l ↦ c*|p k-p l|
     let lo := fun k ↦ max (a-d k i) (b-d k j)
