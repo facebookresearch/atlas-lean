@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.KingFlatPOPSymmetry
 public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Data.Nat.Choose.Cast
@@ -1454,15 +1455,25 @@ private lemma bond_eq {n} (π : Perm (Fin (n + 1))) (b : Bool) : bonds π b = po
   rw [in_pos]
   cases b <;> simp [bonds, hits, link]
 
+open scoped BigOperators in
 /-- **Uniform permutation average.** The sample space consists of all $(n+1)!$ orders
-of the labels $0,\ldots,n$.
+of the labels $0,\ldots,n$, and the average is Mathlib's `𝔼` over them.
 
 Source: Frieze–Karoński
 [§21.1, printed p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
-public def average (n : ℕ) (F : Perm (Fin (n + 1)) → ℝ) : ℝ := (∑ π, F π) / (n + 1).factorial
+public def average (n : ℕ) (F : Perm (Fin (n + 1)) → ℝ) : ℝ := 𝔼 π, F π
+
+/-- **The uniform average as a normalized sum.** `average n F` is the sum of `F` over all
+permutations divided by $(n+1)!$.
+
+Source: derived here from the definition of `𝔼`. -/
+public theorem average_eq_sum_div (n : ℕ) (F : Perm (Fin (n + 1)) → ℝ) :
+    average n F = (∑ π, F π) / (n + 1).factorial := by
+  rw [average, Finset.expect_eq_sum_div_card, Finset.card_univ, Fintype.card_perm,
+    Fintype.card_fin]
 
 private lemma inverse_avg {n} (F : Word n → ℝ) : average n (fun π ↦ F π.symm) = mean F := by
-  unfold average mean denom
+  rw [average_eq_sum_div]; unfold mean denom
   rw [show (∑ π : Word n, F π.symm) = _ from Equiv.sum_comp (show Word n ≃ Word n from ⟨fun p ↦
     p.symm, fun p ↦ p.symm, fun _ ↦ rfl, fun _ ↦ rfl⟩) F]
 
