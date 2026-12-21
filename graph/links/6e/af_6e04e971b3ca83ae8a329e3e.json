@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/excitable-recurrent-networks/passage-drift.md"}], "id": "af_6e04e971b3ca83ae8a329e3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.ExcitableCTRNN.passage_drift"}}]}

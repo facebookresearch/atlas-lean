@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-01/ind-set-dec.md"}], "id": "af_c1963db043f87dbeeb9e4e85", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.indSetDec"}}]}

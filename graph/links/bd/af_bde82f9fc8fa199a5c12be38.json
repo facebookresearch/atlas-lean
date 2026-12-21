@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/hom-target-weak.md"}], "id": "af_bde82f9fc8fa199a5c12be38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenEnrichedHomLocalization.hom_target_weak"}}]}

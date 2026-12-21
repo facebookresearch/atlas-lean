@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/ramsey-theory/structural-ramsey/exists-strict-mono-homogeneous.md"}], "id": "af_79ce8c9f0eccf0bd370dfa0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.Infinite.exists_strictMono_homogeneous"}}]}

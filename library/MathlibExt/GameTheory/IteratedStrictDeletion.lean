@@ -94,9 +94,6 @@ theorem strictDeletionRound_succ_le (k : ℕ) :
     G.strictDeletionRound (k + 1) ≤ G.strictDeletionRound k :=
   fun _ _ ha ↦ ha.1
 
-theorem antitone_strictDeletionRound : Antitone G.strictDeletionRound :=
-  antitone_nat_of_succ_le G.strictDeletionRound_succ_le
-
 -- A round that deletes something is a legal step of strict deletion by mixtures.
 theorem isStrictDeletionStep_strictDeletionRound {k : ℕ}
     (h : G.strictDeletionRound (k + 1) ≠ G.strictDeletionRound k) :
@@ -236,7 +233,8 @@ def iteratedDeletion :
       Antitone weak} :=
   ⟨(G.strictDeletionRound, G.strictDeletionLimit, G.weakDeletionRound),
     rfl, fun _ _ _ ↦ Iff.rfl, fun _ _ _ ↦ G.mem_strictDeletionRound_succ_iff_not_exists,
-    G.antitone_strictDeletionRound, fun _ ↦ G.strictDeletionRound_eq_strictDeletionLimit,
+    antitone_nat_of_succ_le G.strictDeletionRound_succ_le,
+    fun _ ↦ G.strictDeletionRound_eq_strictDeletionLimit,
     rfl, fun _ _ _ ↦ Iff.rfl, G.antitone_weakDeletionRound⟩
 
 end StrategicGame

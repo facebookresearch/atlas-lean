@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/ones-complement-sum/normalize-eq-iff.md"}], "id": "af_dc4a9f9826301010b07010fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OnesComplement.normalize_eq_iff"}}]}

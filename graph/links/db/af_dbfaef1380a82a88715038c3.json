@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/single-machine-scheduling/total-weighted-completion-time.md"}], "id": "af_dbfaef1380a82a88715038c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.SingleMachine.totalWeightedCompletionTime"}}]}

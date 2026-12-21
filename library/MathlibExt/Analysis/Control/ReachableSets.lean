@@ -49,7 +49,7 @@ locally Lipschitz and generate flows `φᵃ`, these are the usual objects, such 
 
 ## Main results
 
-* `self_mem_forwardOrbit`, `self_mem_reachableSet`, `forwardOrbit_subset_reachableSet`,
+* `self_mem_forwardOrbit`, `forwardOrbit_subset_reachableSet`,
   `reachableSet_subset_of_mem`: a point reaches itself, each field of the family reaches its
   forward orbit, and reachability is transitive;
 * `self_mem_stableSet`, `self_mem_unstableSet`: an equilibrium lies in its stable and unstable
@@ -131,9 +131,6 @@ theorem self_mem_forwardOrbit (g : E → E) (x : E) : x ∈ forwardOrbit g x := 
   obtain rfl : t = 0 := by simpa using ht
   simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (g x)).const_add x |>.hasDerivWithinAt
 
-theorem self_mem_reachableSet (F : ι → E → E) (A : Set ι) (x : E) : x ∈ reachableSet F A x :=
-  Relation.ReflTransGen.refl
-
 theorem forwardOrbit_subset_reachableSet (ha : a ∈ A) (x : E) :
     forwardOrbit (F a) x ⊆ reachableSet F A x :=
   fun _ hy => Relation.ReflTransGen.single ⟨a, ha, hy⟩
@@ -170,7 +167,7 @@ theorem IsPiecewiseConstantTrajectory.mem_reachableSet {α : ℝ → ι} {x : �
   have hswitch : ∀ j, x (τ j) ∈ reachableSet F A (x 0) := by
     intro j
     induction j with
-    | zero => simpa [hτ0] using self_mem_reachableSet F A (x 0)
+    | zero => rw [hτ0]; exact Relation.ReflTransGen.refl
     | succ j ih =>
       refine reachableSet_subset_of_mem ih (forwardOrbit_subset_reachableSet
         (hα _ (hτnonneg j)) _ ?_)

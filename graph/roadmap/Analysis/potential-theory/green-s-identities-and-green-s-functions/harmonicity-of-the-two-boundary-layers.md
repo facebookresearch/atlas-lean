@@ -13,7 +13,7 @@ $$
 ## Depends on
 
 - [Single and double layers of harmonic boundary data](single-and-double-layers-of-harmonic-data.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md)
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md)
 - [Normal Derivative](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)

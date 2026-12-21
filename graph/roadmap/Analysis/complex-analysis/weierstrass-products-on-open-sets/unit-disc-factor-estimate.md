@@ -9,11 +9,11 @@ The factor $z\mapsto E_m(z/a)$, for $a\ne0$, has a simple zero at $a$; increasin
 ## Depends on
 
 - [Elementary factors for products with prescribed zeros](elementary-factor.md)
-- [Multiplicity of a root of $f = w$](../entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Multiplicity of a root of $f = w$](../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating the exponential polynomial gives the derivative of $1-E_m$ as $w^m$ times that exponential.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating the exponential polynomial gives the derivative of $1-E_m$ as $w^m$ times that exponential.
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): on a neighborhood of the closed unit disc the Taylor expansion may be used inside a larger disc centered at zero.
 
 ## Expansion

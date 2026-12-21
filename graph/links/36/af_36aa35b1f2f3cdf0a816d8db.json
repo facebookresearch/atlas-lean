@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/multiple-ergodic-averages-and-recurrence/has-polynomial-growth.md"}], "id": "af_36aa35b1f2f3cdf0a816d8db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.FrantzikinakisProblem25Wanted.HasPolynomialGrowth"}}]}

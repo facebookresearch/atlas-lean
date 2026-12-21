@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/dvrsection-lattices/generic-section-map.md"}], "id": "af_330a4992d2eba3b5d7fc508e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DVRSectionLattices.genericSectionMap"}}]}

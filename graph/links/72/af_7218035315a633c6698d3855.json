@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/horn-basic/exists-extension.md"}], "id": "af_7218035315a633c6698d3855", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoricalSource.HornThickening.exists_extension"}}]}

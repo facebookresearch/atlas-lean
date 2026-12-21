@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/polygonal-numbers/polygonal-number-eq.md"}], "id": "af_898a5adc5c4557cccfd6082c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.polygonalNumber_eq"}}]}

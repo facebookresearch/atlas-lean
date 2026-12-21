@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/elliptical-range/numerical-range-fin-two-eq-ellipse.md"}], "id": "af_b61ff8195055e64d88279a12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.numericalRange_fin_two_eq_ellipse"}}]}

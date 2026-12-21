@@ -16,7 +16,7 @@ For either reflection $F$, these partial sums converge to $F(t)$ at a continuity
 
 - [Piecewise smooth real data on a finite interval](piecewise-smooth-interval-data.md)
 - [Real Fourier coefficients on a symmetric period](real-coefficients-on-a-symmetric-period.md)
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/trunc-getransition-composition/trunc-getransition-comp.md"}], "id": "af_707544ee2c9d6c06766a35f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.truncGETransition_comp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/confounding-bounds/mass.md"}], "id": "af_c018b3a8b8d2061b4fa1a231", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.FiniteRiskModel.mass"}}]}

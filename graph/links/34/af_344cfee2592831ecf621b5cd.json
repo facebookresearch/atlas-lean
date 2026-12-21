@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/ne-of-lookup-ct-eq-none.md"}], "id": "af_344cfee2592831ecf621b5cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.ne_of_lookupCt_eq_none"}}]}

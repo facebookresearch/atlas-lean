@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/growth-rate-and-staged-infection-periods/erlang-growth-conversion.md"}], "id": "af_576b6fd97bfd356d73d44e28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ErlangReproductionNumberWanted.erlangGrowthConversion"}}]}

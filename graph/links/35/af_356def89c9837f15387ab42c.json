@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/to-list-aux-eq.md"}], "id": "af_356def89c9837f15387ab42c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.toListAux_eq"}}]}

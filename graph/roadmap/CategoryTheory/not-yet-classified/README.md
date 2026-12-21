@@ -47,7 +47,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Basic](basic/README.md)
 - [Boundary Omega Index](boundary-omega-index/README.md)
 - [Lexicographic Order](lexicographic-order/README.md)
-- [Limits of coherent retract prefixes](limits-of-coherent-retract-prefixes/README.md)
 - [Adjunction Base Change](adjunction-base-change/README.md)
 - [Binary Fan Descent](binary-fan-descent/README.md)
 - [Comonad Comparison](comonad-comparison/README.md)

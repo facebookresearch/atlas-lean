@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/shtuka-partial-frobenius/rotate-hom.md"}], "id": "af_dd6efa5e65fba4760544ad41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ShtukaPartialFrobenius.Shtuka.rotateHom"}}]}

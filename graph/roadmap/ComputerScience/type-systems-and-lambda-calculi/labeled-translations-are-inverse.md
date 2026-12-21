@@ -6,8 +6,8 @@ Fix an ambient list $\Gamma$ of distinctly labeled declarations and an implicati
 
 - [From labeled implicational derivations to typed terms](labeled-derivation-to-term.md)
 - [From typed terms to labeled implicational derivations](term-to-labeled-derivation.md)
-- [Implicational propositions](curry-howard-correspondence-for-the-simply-typed/is-imp-prop.md)
-- [Simple types as implicational propositions](curry-howard-correspondence-for-the-simply-typed/to-prop.md)
+- [Implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/is-imp-prop.md)
+- [Simple types as implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/to-prop.md)
 
 ## Proof depends on
 

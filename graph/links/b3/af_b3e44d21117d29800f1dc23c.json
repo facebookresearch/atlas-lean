@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-equilibria-under-an-applied-curre/quartic.md"}], "id": "af_b3e44d21117d29800f1dc23c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.quartic"}}]}

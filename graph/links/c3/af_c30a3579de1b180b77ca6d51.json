@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/mission-resource-ledgers-and-burn-costs/net-velocity-change-staged-collinear.md"}], "id": "af_c30a3579de1b180b77ca6d51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MissionLedger.netVelocityChange_staged_collinear"}}]}

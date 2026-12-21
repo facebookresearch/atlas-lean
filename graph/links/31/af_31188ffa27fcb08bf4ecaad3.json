@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/exists-gallager-e0-sub-pos.md"}], "id": "af_31188ffa27fcb08bf4ecaad3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GallagerExponent.exists_gallagerE0_sub_pos"}}]}

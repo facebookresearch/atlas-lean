@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/weighted-topological-overlap/is-weight-matrix.md"}], "id": "af_1688ee2768f427183afda09e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedTopologicalOverlap.IsWeightMatrix"}}]}

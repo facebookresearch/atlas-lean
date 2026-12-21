@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/induced-edges.md"}], "id": "af_e3c2e711ad9e6f2aeafe4405", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.inducedEdges"}}]}

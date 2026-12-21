@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/prim-s-algorithm/prim-parent-edge.md"}], "id": "af_3b4e4103c61a62e415b87ead", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Prim.prim_parent_edge"}}]}

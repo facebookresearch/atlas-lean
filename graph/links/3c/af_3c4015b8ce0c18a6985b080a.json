@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/brauer-s-splitting-field-theorem/coset-rep.md"}], "id": "af_3c4015b8ce0c18a6985b080a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.InducedCharacter.cosetRep"}}]}

@@ -15,15 +15,15 @@ Following Alper's standing conventions (§2), assume all schemes are quasi-separ
 
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Quasi-coherent sheaves on algebraic stacks and lisse-étale equivalence](quasi-coherent-sheaves-on-algebraic-stacks.md)
-- [Is Good](../../not-yet-classified/cartesian-stack-modules/is-good.md)
-- [Direct Image](../../not-yet-classified/cartesian-stack-modules/direct-image.md)
+- [Is Good](../quasi-coherent-sheaves-and-vector-bundles-on-stacks/cartesian-stack-modules/is-good.md)
+- [Direct Image](../quasi-coherent-sheaves-and-vector-bundles-on-stacks/cartesian-stack-modules/direct-image.md)
 
 ## Proof depends on
 
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Quasi-coherent sheaves on algebraic stacks and lisse-étale equivalence](quasi-coherent-sheaves-on-algebraic-stacks.md)
-- [Is Good](../../not-yet-classified/cartesian-stack-modules/is-good.md)
-- [Unit cartesian](../../not-yet-classified/cartesian-stack-modules/unit-cartesian.md)
+- [Is Good](../quasi-coherent-sheaves-and-vector-bundles-on-stacks/cartesian-stack-modules/is-good.md)
+- [Unit cartesian](../quasi-coherent-sheaves-and-vector-bundles-on-stacks/cartesian-stack-modules/unit-cartesian.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/is-iso-singular-homology-map-zero-of-pat.md"}], "id": "af_10c83dcb3098f43702819d27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isIso_singularHomologyMap_zero_of_pathConnected"}}]}

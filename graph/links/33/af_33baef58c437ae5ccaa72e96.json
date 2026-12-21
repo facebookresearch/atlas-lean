@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/mem-reduced-trace-sum-set-add-reduced-tr.md"}], "id": "af_33baef58c437ae5ccaa72e96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.mem_reducedTraceSumSet_add_reducedTraceSumSet_iff"}}]}

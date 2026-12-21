@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/ringed-derived-coefficient-operations/pullback-source-unit.md"}], "id": "af_2cdd0ceb272280fc92fda43e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.RingedDerivedCoefficientOperations.PullbackSourceUnit"}}]}

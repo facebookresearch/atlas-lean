@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/aircraft-performance-drag-polar-power-required-a/parasite-drag-factor.md"}], "id": "af_315dbcdbdcc619b4816a2c7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AircraftPerformance.parasiteDragFactor"}}]}

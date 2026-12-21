@@ -8,7 +8,7 @@ The period here is a period of the continued spatial data. This does not assert 
 
 ## Depends on
 
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the Neumann condition prescribes the spatial derivative at the right end, not the displacement there.
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the Neumann condition prescribes the spatial derivative at the right end, not the displacement there.
 
 ## Proof depends on
 

@@ -18,7 +18,7 @@ The proof has two independent parts: [TOLERANCE GRAPH RECOGNITION belongs to NP]
 - [TOLERANCE GRAPH RECOGNITION belongs to NP](part-03/tolerance-graph-recognition-mem-np.md)
 - [SAT reduces to TOLERANCE GRAPH RECOGNITION](part-03/sat-dec-poly-many-one-red-tolerance-grap.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

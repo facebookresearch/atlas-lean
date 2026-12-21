@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/finite-coordinate-amplification/finite-coordinate-star-alg-hom.md"}], "id": "af_7b758078dab877089973b845", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.finiteCoordinateStarAlgHom"}}]}

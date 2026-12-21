@@ -4,7 +4,7 @@ For a Frey package with $a\equiv3\pmod8$, its rational Frey curve has nontrivial
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
 ## Expansion
 

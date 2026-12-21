@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/count-lt-eq-lower-bound.md"}], "id": "af_1bd9586516c367b499821890", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.countLT_eq_lowerBound"}}]}

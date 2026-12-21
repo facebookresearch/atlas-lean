@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/order-indiscernibles-skolem-hulls-and-ehrenfeuch/realize-comp-iff.md"}], "id": "af_4c85ffaee50e147ed35cd82b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.IsOrderIndiscernible.realize_comp_iff"}}]}

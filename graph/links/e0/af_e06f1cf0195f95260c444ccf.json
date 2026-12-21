@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/exists-clique-free-three-indep-num-le.md"}], "id": "af_e06f1cf0195f95260c444ccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RamseyThreeTWanted.exists_cliqueFree_three_indepNum_le"}}]}

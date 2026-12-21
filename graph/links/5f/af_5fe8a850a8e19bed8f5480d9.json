@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/splittance/hammer-simeone-splittance.md"}], "id": "af_5fe8a850a8e19bed8f5480d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.hammerSimeone_splittance"}}]}

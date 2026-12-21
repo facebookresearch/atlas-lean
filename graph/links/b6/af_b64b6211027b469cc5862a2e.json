@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shear-reduction/single-mode-profile-no-wall-work.md"}], "id": "af_b64b6211027b469cc5862a2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ShearReduction.singleModeProfile_no_wall_work"}}]}

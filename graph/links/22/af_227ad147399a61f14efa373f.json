@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/sanov-s-theorem/satisfies-ldp-sample-empirical-measure.md"}], "id": "af_227ad147399a61f14efa373f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SanovWanted.satisfiesLDP_sampleEmpiricalMeasure"}}]}

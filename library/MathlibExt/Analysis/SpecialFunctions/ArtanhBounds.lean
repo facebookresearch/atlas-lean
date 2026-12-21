@@ -31,6 +31,9 @@ This file collects calculus facts about the hyperbolic tangent `tanh` and its in
 * `Real.artanh_neg_eq_neg_artanh`, `Real.continuousOn_artanh`: `artanh` is odd and continuous on
   `(-1, 1)`.
 * `Real.tanh_half_eq`: `tanh (x / 2) = (1 - exp (-x)) / (1 + exp (-x))`.
+* `Real.tanh_eq_one_sub_two_div`, `Real.strictMono_tanh`, `Real.tendsto_tanh_atTop`,
+  `Real.tendsto_tanh_atBot`: `tanh x = 1 - 2 / (exp (2 x) + 1)`, `tanh` is strictly increasing,
+  and `tanh x → 1` as `x → ∞`, `tanh x → -1` as `x → -∞`.
 * `Real.add_pow_three_div_three_le_artanh`, `Real.artanh_le_div_one_sub_sq`:
   `x + x ^ 3 / 3 ≤ artanh x ≤ x / (1 - x ^ 2)` for `0 ≤ x < 1`, and
   `Real.artanh_lt_div_one_sub_sq`: `artanh x < x / (1 - x ^ 2)` for `0 < x < 1`.
@@ -101,6 +104,52 @@ theorem tanh_half_eq (x : ℝ) : tanh (x / 2) = (1 - exp (-x)) / (1 + exp (-x)) 
   rw [tanh_eq_sinh_div_cosh, sinh_eq, cosh_eq, hx,
     div_eq_div_iff (by positivity) (by positivity)]
   linear_combination exp (-(x / 2)) * hu
+
+private theorem tanh_two_mul_aux (x : ℝ) : exp (2 * x) = exp x * exp x := by
+  rw [two_mul, exp_add]
+
+/-- **The hyperbolic tangent through the exponential.** For every real `x`,
+`tanh x = 1 - 2 / (exp (2 * x) + 1)`.
+
+Source: derived here, from `tanh x = (exp x - exp (-x)) / (exp x + exp (-x))`. -/
+theorem tanh_eq_one_sub_two_div (x : ℝ) : tanh x = 1 - 2 / (exp (2 * x) + 1) := by
+  have h0 : exp x ≠ 0 := (exp_pos x).ne'
+  have h1 : exp x + (exp x)⁻¹ ≠ 0 := by positivity
+  have h2 : exp x * exp x + 1 ≠ 0 := by positivity
+  rw [tanh_eq, exp_neg, tanh_two_mul_aux]
+  field_simp
+  ring
+
+/-- **The hyperbolic tangent is strictly increasing.** `tanh` is strictly monotone on `ℝ`.
+
+Source: NIST Digital Library of Mathematical Functions (DLMF), https://dlmf.nist.gov/,
+Release 1.2.8 (2026-09-15), Eqs. (4.34.3) and (4.35.12): `tanh' = sech² = 1 - tanh² > 0`. -/
+theorem strictMono_tanh : StrictMono tanh :=
+  strictMono_of_deriv_pos fun x => by
+    rw [(hasDerivAt_tanh x).deriv]
+    nlinarith [abs_tanh_lt_one x, abs_nonneg (tanh x), sq_abs (tanh x)]
+
+/-- **The hyperbolic tangent at `+∞`.** `tanh x → 1` as `x → ∞`.
+
+Source: derived here, from `tanh x = 1 - 2 / (exp (2 x) + 1)`. -/
+theorem tendsto_tanh_atTop : Tendsto tanh atTop (𝓝 1) := by
+  have hfun : tanh = fun x : ℝ => 1 - 2 / (exp (2 * x) + 1) := funext tanh_eq_one_sub_two_div
+  have hlin : Tendsto (fun x : ℝ => 2 * x) atTop atTop :=
+    tendsto_id.const_mul_atTop (by norm_num)
+  have hexp : Tendsto (fun x : ℝ => exp (2 * x) + 1) atTop atTop :=
+    tendsto_atTop_add_const_right _ 1
+      (by simpa [Function.comp_def] using tendsto_exp_atTop.comp hlin)
+  have h : Tendsto (fun x : ℝ => 2 / (exp (2 * x) + 1)) atTop (𝓝 0) :=
+    Tendsto.div_atTop tendsto_const_nhds hexp
+  rw [hfun]
+  simpa using tendsto_const_nhds.sub h
+
+/-- **The hyperbolic tangent at `-∞`.** `tanh x → -1` as `x → -∞`.
+
+Source: derived here, from `tendsto_tanh_atTop` and `tanh (-x) = -tanh x`. -/
+theorem tendsto_tanh_atBot : Tendsto tanh atBot (𝓝 (-1)) := by
+  have h := (tendsto_tanh_atTop.comp tendsto_neg_atBot_atTop).neg
+  simpa [Function.comp_def, tanh_neg] using h
 
 private theorem monotone_sub_tanh : Monotone fun y : ℝ => y - tanh y := by
   have hd (y : ℝ) : HasDerivAt (fun y : ℝ => y - tanh y) (1 - (1 - tanh y ^ 2)) y :=

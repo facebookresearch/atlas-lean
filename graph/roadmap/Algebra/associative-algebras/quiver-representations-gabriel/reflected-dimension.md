@@ -7,7 +7,7 @@ Let $V$ be a finite-dimensional representation of a finite quiver $Q$ over a fie
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [Representations](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/representations.md)
 - [Dimension Vector](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/dimension-vector.md)
 - [Reflection attached to a vector and a linear form](../../../LinearAlgebra/linear-maps-and-duality/linear-reflections/reflections/reflection.md)
