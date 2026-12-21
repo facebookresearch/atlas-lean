@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/non-unital-separation-quotient/non-unital-cstar-star-ring.md"}], "id": "af_4d436aa28fa8582180fe6a73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SeparationQuotient.nonUnitalCstarStarRing"}}]}

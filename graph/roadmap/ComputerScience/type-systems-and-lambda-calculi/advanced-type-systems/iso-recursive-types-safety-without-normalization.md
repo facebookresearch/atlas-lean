@@ -13,7 +13,7 @@ under $\mathrm{fold}$ and $\mathrm{unfold}$. Then:
 
 ## Depends on
 
-- [Progress for closed STLC terms](../operational-semantics-of-the-simply-typed-lambda/progress.md)
+- [Progress for closed STLC terms](../simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/progress.md)
 
 ## Proof depends on
 

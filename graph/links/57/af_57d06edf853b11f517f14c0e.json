@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/ld-score-regression-and-summary-statistics/ld-score-regression/sum-fin-mul.md"}], "id": "af_57d06edf853b11f517f14c0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.LDScoreDesignSequence.sum_fin_mul"}}]}

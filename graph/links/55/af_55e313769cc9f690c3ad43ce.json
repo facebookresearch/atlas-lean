@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/edge-weight.md"}], "id": "af_55e313769cc9f690c3ad43ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.VertexSampling.edgeWeight"}}]}

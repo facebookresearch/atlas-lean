@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/maximal-segment-score-of-a-random-sequence/score-prob.md"}], "id": "af_6c40da4ae921ed5114fb0851", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.SingleSequence.scoreProb"}}]}

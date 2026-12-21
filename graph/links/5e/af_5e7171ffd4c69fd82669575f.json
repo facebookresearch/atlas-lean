@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/2-3-tree/to-root.md"}], "id": "af_5e7171ffd4c69fd82669575f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TwoThreeTree.Overflow.toRoot"}}]}

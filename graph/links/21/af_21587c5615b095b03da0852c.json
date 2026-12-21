@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-enriched-spectrum-replacements/spectrum-functor-action.md"}], "id": "af_21587c5615b095b03da0852c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeEnrichedSpectrumReplacements.SpectrumFunctorAction"}}]}

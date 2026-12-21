@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/essential-genes-from-tn-seq-read-counts/null-pmf-zero.md"}], "id": "af_68e472ca20f8fbb6d852d7e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.TnSeqFitnessNull.nullPMF_zero"}}]}

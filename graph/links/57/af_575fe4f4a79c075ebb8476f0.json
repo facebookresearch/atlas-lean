@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/deterministic-core.md"}], "id": "af_575fe4f4a79c075ebb8476f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Trapdoor.Family.DeterministicCore"}}]}

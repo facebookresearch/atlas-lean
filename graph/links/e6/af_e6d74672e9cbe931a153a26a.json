@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl/ctl-state-run-semantics-and-canonical-labeled-ex/state-sat-iff-upstream.md"}], "id": "af_e6d74672e9cbe931a153a26a", "object": [{"location": {"declaration": "Cslib.CTLStar.stateSat_iff_upstream"}}]}

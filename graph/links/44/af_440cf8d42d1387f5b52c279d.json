@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/algebraic-moving-euler-models/leading-inverse.md"}], "id": "af_440cf8d42d1387f5b52c279d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicMovingEulerModels.leadingInverse"}}]}

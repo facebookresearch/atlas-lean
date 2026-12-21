@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/exists-is-compact-empirical-mean-measure.md"}], "id": "af_7592b80abede6f562f2c7e7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.exists_isCompact_empiricalMeanMeasureVec_compl_le"}}]}

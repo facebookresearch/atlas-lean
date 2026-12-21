@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/wieferich-primes/is-wieferich-prime-iff-mod-eq.md"}], "id": "af_590835f58b72bd7e1ec8d3f6", "object": [{"location": {"declaration": "Nat.isWieferichPrime_iff_modEq"}}]}

@@ -11,7 +11,7 @@ where the circle $C[w, R] = \{z : |z - w| = R\}$ is run through once countercloc
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
+- [Closed Disc](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem7040/closed-disc.md)
 - [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
 - [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md)
@@ -23,7 +23,7 @@ where the circle $C[w, R] = \{z : |z - w| = R\}$ is run through once countercloc
 
 ## Expansion
 
-Attach invariance of the integral under homotopy of paths, the integral of $1/(z - w)$ over a circle about $w$, and continuity at a point of complex differentiability (Lebl, Corollary 4.5.7, p. 112; Example 3.1.4, p. 54; §2.1.1, pp. 26–27).
+Attach invariance of the integral under homotopy of closed paths, the integral of $1/z$ over a circle about $0$, translated here to $1/(z - w)$ over a circle about $w$, and continuity at a point of complex differentiability, derived here from the pointwise linear approximation (Lebl, Corollary 4.5.7, p. 112; Example 3.1.4, p. 54; §2.1.1, pp. 26–27).
 
 ## Sources
 

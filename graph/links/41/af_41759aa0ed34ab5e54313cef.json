@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/identification-of-a-mean-with-a-missing-outcome/ipw-mean-congr.md"}], "id": "af_41759aa0ed34ab5e54313cef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.ipwMean_congr"}}]}

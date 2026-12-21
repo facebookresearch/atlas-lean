@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/ac-power-injections-and-network-losses/node-injection.md"}], "id": "af_f07ea09c932e854ccf78758e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ACInjectionLossBalance.nodeInjection"}}]}

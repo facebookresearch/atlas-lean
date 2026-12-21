@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/summability/tauberian-theorems-for-power-series/tauber-tendsto-partial-sums.md"}], "id": "af_d62a12ffe97d5d7d0a3c4de7", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.Tauberian.tauber_tendsto_partial_sums"}}]}

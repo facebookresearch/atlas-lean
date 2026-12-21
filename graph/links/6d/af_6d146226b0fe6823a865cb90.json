@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/le-of-descents.md"}], "id": "af_6d146226b0fe6823a865cb90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsFlattenedWord.le_of_descents"}}]}

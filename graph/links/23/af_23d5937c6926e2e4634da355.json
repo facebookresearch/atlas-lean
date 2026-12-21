@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/unital-resource-algebras/is-unit-iff.md"}], "id": "af_23d5937c6926e2e4634da355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ResourceAlgebra.isUnit_iff"}}]}

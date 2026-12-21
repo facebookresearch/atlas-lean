@@ -16,7 +16,7 @@ $$-2 \log \ell(\alpha, \beta_j, \sigma_g^2, \sigma_e^2) = (y - X\alpha - h_j\bet
 
 ## Remarks
 
-The source's claims beyond the statement above. Mott et al. (2020), "Orthogonal transformations": "Hence, all inferences about the parameters based on the likelihood are unaffected by the transformation. In particular, they yield identical maximum likelihood parameter estimates and *P*-values for likelihood-based tests of significance." Mott et al. (2020), "Generalizations": "analyses that are unaffected by orthogonal transformation include the estimation of parameters by ridge regression, Least Absolute Shrinkage and Selection Operator (LASSO), or by Henderson’s mixed model equations."
+The source's claims beyond the statement above. Mott et al. (2020), "Orthogonal transformations": the transformation therefore leaves every likelihood-based inference on the parameters unchanged; in particular the maximum likelihood estimates of the parameters, and the *P*-values of likelihood-based significance tests, come out the same. Mott et al. (2020), "Generalizations": among the analyses that orthogonal transformation leaves unchanged are parameter estimation by ridge regression, by Least Absolute Shrinkage and Selection Operator (LASSO) or by Henderson's mixed model equations.
 
 ## Proof sketch
 

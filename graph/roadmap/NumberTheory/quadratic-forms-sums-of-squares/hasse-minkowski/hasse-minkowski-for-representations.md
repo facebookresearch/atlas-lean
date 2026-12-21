@@ -13,7 +13,7 @@ The steps of the theorem for zeros are listed on [the folder page](README.md).
 ## Informally uses
 
 - [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md), for $g$ in the source's proof
-- [A nondegenerate form with a nonzero zero represents every element](../../../LinearAlgebra/bilinear-and-quadratic-forms/isotropic-quadratic-forms-over-a-field/exists-apply-eq-of-isotropic.md), for the case $z = 0$ in the source's proof
+- [A nondegenerate form with a nonzero zero represents every element](../../../LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/isotropic-quadratic-forms-over-a-field/exists-apply-eq-of-isotropic.md), for the case $z = 0$ in the source's proof
 
 ## Sources
 

@@ -11,7 +11,7 @@ for $A \in \mathcal A_m$ (Gablenz and Sabatti 2025, Procedure 2, Eqs. 12–13). 
 ## Depends on
 
 - [Self-consistent e-value linear program for non-redundant discoveries](self-consistent-e-value-linear-program-for-non-redundant-discoveries.md)
-- [Knockoff threshold](../../../../Probability/hypothesis-testing/knockoff-filter/knockoff-threshold.md)
+- [Knockoff threshold](../../../../Probability/hypothesis-testing/multiple-testing/knockoff-filter/knockoff-threshold.md)
 
 ## Expansion
 

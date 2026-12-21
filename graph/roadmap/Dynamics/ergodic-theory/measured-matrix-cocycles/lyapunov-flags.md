@@ -15,12 +15,12 @@ Suppose $T$ preserves a probability on $X$, $d\ge1$, and $M:X\to GL_d(\mathbb R)
 ## Depends on
 
 - [Norm growth of measured products](norm-growth.md)
-- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Proof depends on
 
-- [Birkhoff averages over the invariant sigma-algebra](../birkhoff-ergodic-theorem/tendsto-birkhoff-average-cond-exp-ae.md)
-- [An integrable observable at the endpoint is sublinear](../kingman-s-subadditive-ergodic-theorem/tendsto-comp-div-at-top.md)
+- [Birkhoff averages over the invariant sigma-algebra](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-birkhoff-average-cond-exp-ae.md)
+- [An integrable observable at the endpoint is sublinear](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/tendsto-comp-div-at-top.md)
 
 ## Sources
 

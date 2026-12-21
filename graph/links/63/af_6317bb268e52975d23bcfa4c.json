@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/grading/to-continuous-linear-equiv.md"}], "id": "af_6317bb268e52975d23bcfa4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.Equiv.toContinuousLinearEquiv"}}]}

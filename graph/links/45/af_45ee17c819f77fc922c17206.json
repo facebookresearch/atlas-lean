@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/balanced-minimum-evolution/dissim.md"}], "id": "af_45ee17c819f77fc922c17206", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BalancedMinimumEvolution.dissim"}}]}

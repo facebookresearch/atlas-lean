@@ -10,7 +10,7 @@ Proof. $C(c, a)$ is strictly decreasing in $c$, and so are $e^{-(c\mu - \lambda)
 
 ## Proof depends on
 
-- [The Erlang C formula for a real number of servers](erlang-c-for-real-server-numbers.md): the Erlang-C delay probability is strictly decreasing in the number of servers.
+- [The Erlang C formula for real server counts](erlang-c-for-real-server-numbers.md): the Erlang-C delay probability is strictly decreasing in the number of servers.
 
 ## Expansion
 

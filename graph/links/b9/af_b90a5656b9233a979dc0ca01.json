@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/eq-const-of-pq-laplacian-supersolution.md"}], "id": "af_b90a5656b9233a979dc0ca01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanSpace.eq_const_of_pqLaplacian_supersolution"}}]}

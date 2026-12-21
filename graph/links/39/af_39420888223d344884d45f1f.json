@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/diophantine-tuples-egyptian/card-consecutive-reciprocal-intervals.md"}], "id": "af_39420888223d344884d45f1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.card_consecutive_reciprocal_intervals"}}]}

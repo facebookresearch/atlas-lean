@@ -18,8 +18,11 @@
 ## Local rings, quotients and residue fields
 
 - [Characteristic of the residue field of a local ring](char-p-residue-field-of-nat-cast-mem-max.md)
+- [The residue field at a prime ideal](residue-field-at-a-prime-ideal/README.md)
 - [Quotient of a local ring by a proper ideal is local](quotient-of-ne-top.md)
+- [Semilocal module criteria](semilocal-module-criteria/README.md)
 - [Residue field of a local ring](residue-field-local-ring.md)
+- [The pullback subring of two ring homomorphisms](subring-of-compatible-pairs.md)
 - [Local ring](local-ring.md)
 
-For a power series example, see [Maximal ideal of a power series ring over a field](https://github.com/facebookresearch/atlas-lean/blob/1e226caaf4e57868f713c3b315f0be98abde7ceb/graph/roadmap/RingTheory/formal-power-series/units-order-and-completion/the-maximal-ideal.md) (Altman–Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013, Example (3.10), p. 12).
+For a power series example, see [Maximal ideal of a power series ring over a field](../../formal-power-series/units-order-and-completion/the-maximal-ideal.md) (Altman–Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013, Example (3.10), p. 12).

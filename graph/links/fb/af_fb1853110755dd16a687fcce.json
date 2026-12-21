@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/primes-with-a-given-number-of-binary-digits/prime-of-mem-n-bit-primes.md"}], "id": "af_fb1853110755dd16a687fcce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.prime_of_mem_nBitPrimes"}}]}
