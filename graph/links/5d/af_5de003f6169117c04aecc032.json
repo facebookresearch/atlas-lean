@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/comma-terminating-iff-no-cycle.md"}], "id": "af_5de003f6169117c04aecc032", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.commaTerminating_iff_no_cycle"}}]}

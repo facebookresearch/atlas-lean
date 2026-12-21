@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/running-two-single-tape-machines-one-after-the-o/comp-cfg-left.md"}], "id": "af_b1c471e50c221582e5a65224", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.compCfgLeft"}}]}

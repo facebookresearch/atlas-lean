@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/is-decreasing-chain-2.md"}], "id": "af_d35a1684a3b6614cab782e02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.ConstantFreeWordEquations.Independent.isDecreasingChain"}}]}

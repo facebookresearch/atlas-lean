@@ -26,8 +26,10 @@ are computable from the sFSP output, where $\mathcal{B}(\mathcal{E}_n)$ is the s
 
 1. (A) $\bar\pi_n$ exists and is unique;
 2. (B) $\|\pi-\bar\pi_n\|_{\ell_1}\to0$ as $n\to\infty$;
-3. (C) there is $M>0$ with $\|\pi-\bar\pi_n\|_V\le M\gamma^{(n)}_V$ for all $n$;
+3. (C) there is $M>0$ with $\|\pi-\bar\pi_n\|_V\le M\,r^{(n)}_{\mathrm{out}}\big(V(x_\ell)+\max\{V(x+\zeta_k): x\in\mathcal{B}(\mathcal{E}_n),\ \lambda_k(x)>0,\ x+\zeta_k\notin\mathcal{E}_n\}\big)$ for all $n$, and hence $\|\pi-\bar\pi_n\|_V\le M'\gamma^{(n)}_V$ for some $M'>0$ when $V(x+\zeta_k)\le cV(x)$ for all $x$ and $k$ (for instance for a linear $V$ as in (D));
 4. (D) if $V(x)=1+\langle v,x\rangle$ with $v>0$ satisfies both the drift condition $\sum_k\lambda_k(x)\langle v,\zeta_k\rangle\le C_1-C_2(1+\langle v,x\rangle)$ and the diffusivity condition $\sum_k\lambda_k(x)\langle v,\zeta_k\rangle^2\le C_3+C_4(1+\langle v,x\rangle)$, and the truncations grow uniformly ($\min_{\mathcal{B}(\mathcal{E}_n)}V\ge\theta\max_{\mathcal{B}(\mathcal{E}_n)}V$ for some $\theta\in(0,1)$), then also $\|\pi-\bar\pi_n\|_V\ge M'\gamma^{(n)}_V$ for some $M'>0$, and $\gamma^{(n)}_V\to0$.
+
+The source states (C) with $\gamma^{(n)}_V$ for every norm-like $V$; this can fail when $V(x+\zeta_k)/V(x)$ is unbounded, because the error weights the mass outside $\mathcal{E}_n$ by $V$ at the states the leaving reactions reach, not at the boundary states.
 
 So the computable convergence factor is, up to constants, equivalent to the uncomputable error, and can be used as a stopping rule when enlarging $\mathcal{E}_n$; if $V$ is unknown but linear, $\max V$ on the boundary may be replaced by any norm of the boundary states (Remark 3.3).
 

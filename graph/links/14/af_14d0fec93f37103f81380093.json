@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/genus-one-place-gate-and-the-point-class-equival/pic0-to-point.md"}], "id": "af_14d0fec93f37103f81380093", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.pic0ToPoint"}}]}

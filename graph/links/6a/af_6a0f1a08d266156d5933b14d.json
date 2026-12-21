@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/two-dimensional-automata/well-formed.md"}], "id": "af_6a0f1a08d266156d5933b14d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TwoDimensionalAutomataWanted.Automaton.WellFormed"}}]}

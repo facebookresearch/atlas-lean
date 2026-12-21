@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/scalar-extension-of-finite-trivial-square-zero-a/as-unit-extension.md"}], "id": "af_1a235153b44bf9a8ca89c2df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DualNumber.asUnitExtension"}}]}

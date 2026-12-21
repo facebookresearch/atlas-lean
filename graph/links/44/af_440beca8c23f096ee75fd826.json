@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map/map-domain-inv-apply.md"}], "id": "af_440beca8c23f096ee75fd826", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BialgHom.mapDomain_inv_apply"}}]}

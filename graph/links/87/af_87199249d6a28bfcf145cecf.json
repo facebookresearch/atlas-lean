@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/tokens-eq-of-decode-list-eq-some.md"}], "id": "af_87199249d6a28bfcf145cecf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Formula.tokens_eq_of_decodeList_eq_some"}}]}

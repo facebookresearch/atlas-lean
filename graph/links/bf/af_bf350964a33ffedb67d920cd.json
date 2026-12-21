@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/vanishing-ideal/vanishing-ideal.md"}], "id": "af_bf350964a33ffedb67d920cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.vanishingIdeal"}}]}

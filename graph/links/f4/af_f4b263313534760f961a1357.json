@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/enlargement/shifted-cone-map-f-snd.md"}], "id": "af_f4b263313534760f961a1357", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.shiftedConeMap_f_snd"}}]}

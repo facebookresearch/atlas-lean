@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/binomial-chains/exists-has-deriv-at-fixation-prob.md"}], "id": "af_3a2f6dc1e0a91c2304209829", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb"}}]}

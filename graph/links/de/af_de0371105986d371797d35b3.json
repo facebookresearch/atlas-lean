@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/dense-periodic-points-and-sensitivity/open-set-transitivity-of-a-map.md"}], "id": "af_de0371105986d371797d35b3", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "MulAction.IsTopologicallyTransitive", "relation": "variant"}]}}}

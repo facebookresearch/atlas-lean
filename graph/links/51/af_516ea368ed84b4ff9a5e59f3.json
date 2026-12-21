@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/drinfeld-basis-torsion/is-valid-drinfeld-basis-iff-is-drinfeld.md"}], "id": "af_516ea368ed84b4ff9a5e59f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.DrinfeldGlobal.isValidDrinfeldBasis_iff_isDrinfeldBasis"}}]}

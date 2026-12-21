@@ -85,9 +85,9 @@ from the window bound.
 - [Galois cohomology of Tate twists over a p-adic field](galois-cohomology-of-local-fields/cohomology-of-tate-twists-over-p-adic-fields.md), for the duality between $H^2(\mathbb{Z}_\ell(e + 1))$ and $H^0(\mathbb{Q}_\ell/\mathbb{Z}_\ell(-e))$ at the places above $\ell$, in the passage to the coefficients $\mathbb{Q}_\ell/\mathbb{Z}_\ell$
 - [Local Euler characteristic formula](galois-cohomology-of-local-fields/local-euler-characteristic-formula.md)
 - [Unramified classes under local duality](galois-cohomology-of-local-fields/unramified-classes-under-local-duality.md), for the exact annihilation, under local Tate duality, of the unramified classes of a finite module of order prime to the residue characteristic and of those of its dual, used at the places $v \nmid \ell$ for $\mathbb{Z}/\ell^r$-modules on which the inertia group at $v$ acts trivially
-- [Bloch–Kato dimension formula](p-adic-hodge-theory/bloch-kato-dimension-formula.md), for representations with rational coefficients
-- [Bloch–Kato orthogonality](p-adic-hodge-theory/bloch-kato-orthogonality.md), for representations with rational coefficients
-- [p-adic monodromy theorem](p-adic-hodge-theory/p-adic-monodromy-theorem.md), for Berger's theorem that de Rham representations are potentially semistable
+- [Bloch–Kato dimension formula](fontaine-period-rings/p-adic-hodge-theory/bloch-kato-dimension-formula.md), for representations with rational coefficients
+- [Bloch–Kato orthogonality](fontaine-period-rings/p-adic-hodge-theory/bloch-kato-orthogonality.md), for representations with rational coefficients
+- [p-adic monodromy theorem](fontaine-period-rings/p-adic-hodge-theory/p-adic-monodromy-theorem.md), for Berger's theorem that de Rham representations are potentially semistable
 
 ## Sources
 

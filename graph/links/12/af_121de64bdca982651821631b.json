@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/relevant-domains-nonempty.md"}], "id": "af_121de64bdca982651821631b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.EssentiallyUninterpreted.relevantDomains_nonempty"}}]}

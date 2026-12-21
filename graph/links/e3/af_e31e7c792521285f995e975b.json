@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/continuous-adic-coefficients/scalar-extension.md"}], "id": "af_e31e7c792521285f995e975b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ContinuousAdicCoefficients.scalarExtension"}}]}

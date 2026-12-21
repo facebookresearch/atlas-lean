@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md"}], "id": "af_d9d32cbb9bf93415f57bedfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_ge_le"}}]}

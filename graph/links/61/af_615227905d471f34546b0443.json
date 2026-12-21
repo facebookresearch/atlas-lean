@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/sum-transition-weight.md"}], "id": "af_615227905d471f34546b0443", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaussianBlockSphericalPotential.sum_transitionWeight"}}]}

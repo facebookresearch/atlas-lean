@@ -10,12 +10,12 @@ CAP reduces to cactus augmentation (CacAP). First, a black-box reduction in the 
 
 - [Weighted connectivity augmentation problem (WCAP)](connectivity-augmentation.md)
 - [Weighted tree augmentation problem (WTAP)](weighted-tree-augmentation.md)
-- [Approximation algorithms and approximation ratios](../../approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 
 - [Augmenting odd edge-connectivity reduces to tree augmentation](odd-cap-reduces-to-tap.md)
-- [Cactus representations of all minimum cuts](../../../../GraphTheory/paths-cycles-connectivity/cactus-representation-and-sparse-certificates/cactus-representation-of-minimum-cuts.md)
+- [Cactus representations of all minimum cuts](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/cactus-representation-and-sparse-certificates/cactus-representation-of-minimum-cuts.md)
 
 ## Sources
 

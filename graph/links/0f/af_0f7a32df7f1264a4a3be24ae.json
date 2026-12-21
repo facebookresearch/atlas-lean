@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/characteristic-roots-of-delay-equations/char-fun-eq-zero-iff.md"}], "id": "af_0f7a32df7f1264a4a3be24ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShiftedExponentialDelay.charFun_eq_zero_iff"}}]}

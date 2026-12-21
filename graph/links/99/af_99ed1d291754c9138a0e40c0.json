@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/slices-of-presheaf-categories/total-app-apply.md"}], "id": "af_99ed1d291754c9138a0e40c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Elements.totalπ_app_apply"}}]}

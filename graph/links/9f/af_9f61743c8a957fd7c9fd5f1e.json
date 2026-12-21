@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/mission-resource-ledgers-and-burn-costs/net-velocity-change.md"}], "id": "af_9f61743c8a957fd7c9fd5f1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MissionLedger.netVelocityChange"}}]}

@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md).
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): triangle-freeness excludes cycle subgraphs of length three.
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md): triangle-freeness excludes cycle subgraphs of length three.
 
 ## Proof depends on
 

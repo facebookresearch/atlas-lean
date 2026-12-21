@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/not-weak-dominance-step-of-constant.md"}], "id": "af_d8b8d2ba255a31917cd72b92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.not_weakDominanceStep_of_constant"}}]}

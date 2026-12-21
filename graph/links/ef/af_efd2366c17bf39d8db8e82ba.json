@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate-strict-mono.md"}], "id": "af_efd2366c17bf39d8db8e82ba", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.mmRate_strictMono"}}]}

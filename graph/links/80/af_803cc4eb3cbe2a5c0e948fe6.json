@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/do-calculus-rule3.md"}], "id": "af_803cc4eb3cbe2a5c0e948fe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.doCalculus_rule3"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/representations-of-groups/semisimple-representations/charpoly-residue-rep.md"}], "id": "af_97b5adb1a607353b30a8993d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.charpoly_residueRep"}}]}

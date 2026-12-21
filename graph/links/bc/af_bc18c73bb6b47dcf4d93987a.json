@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/key-ordered.md"}], "id": "af_bc18c73bb6b47dcf4d93987a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.KeyOrdered"}}]}

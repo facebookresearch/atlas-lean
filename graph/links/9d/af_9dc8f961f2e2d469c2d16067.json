@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/exists-sat-iff-sat-sol.md"}], "id": "af_9dc8f961f2e2d469c2d16067", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.exists_sat_iff_sat_sol"}}]}

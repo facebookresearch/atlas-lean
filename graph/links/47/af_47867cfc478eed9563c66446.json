@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/unique-solutions-of-square-linear-systems/exists-unique-mul-vec-eq.md"}], "id": "af_47867cfc478eed9563c66446", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_unique_mulVec_eq"}}]}

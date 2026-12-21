@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree/amortized-cost-le-weighted.md"}], "id": "af_3e47584c070efa7b5fd133e1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.amortized_cost_le_weighted"}}]}

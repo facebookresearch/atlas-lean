@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/two-period-consumption-and-the-euler-equation/present-value-budget-iff.md"}], "id": "af_98e6d72f8359bb935629f959", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IntertemporalChoice.presentValue_budget_iff"}}]}

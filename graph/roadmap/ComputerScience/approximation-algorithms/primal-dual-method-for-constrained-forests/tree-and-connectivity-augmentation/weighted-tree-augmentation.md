@@ -10,8 +10,8 @@ equivalently, a minimum-weight $F$ such that the multigraph $(V, E \uplus F)$ is
 
 ## Depends on
 
-- [Edge cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
-- [Approximation algorithms and approximation ratios](../../approximation-algorithms-and-approximation-ratios.md)
+- [Edge cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stedge-cut.md)
+- [Approximation algorithms and approximation ratios](../../approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Sources
 

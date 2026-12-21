@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/nisnevich-residue-field-models/to-spec-apply-as-ideal.md"}], "id": "af_b4fe5e83bc03a20a1f441618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.toSpecΓ_apply_asIdeal"}}]}

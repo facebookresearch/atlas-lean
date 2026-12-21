@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/spherical-trigonometry/sides-and-angles/sin-pos.md"}], "id": "af_24277953b56b4219a0858b9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductGeometry.SphericalTriangle.sin_pos"}}]}

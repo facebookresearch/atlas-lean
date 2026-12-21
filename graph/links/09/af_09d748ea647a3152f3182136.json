@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/exists-perm-pos-of-doubly-stochastic.md"}], "id": "af_09d748ea647a3152f3182136", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RentalHarmony.exists_perm_pos_of_doublyStochastic"}}]}

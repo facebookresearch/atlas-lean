@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-cofree-matching-lifting/cofree-map-reedy-trivial-fibration.md"}], "id": "af_8691c2fa9665cc6fad7c6fa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.CofreeMatching.cofreeMap_reedy_trivialFibration"}}]}

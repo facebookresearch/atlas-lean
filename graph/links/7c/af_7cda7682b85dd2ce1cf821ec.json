@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/schauder-fixed-point.md"}], "id": "af_7cda7682b85dd2ce1cf821ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.GeometricWanted.schauder_fixedPoint"}}]}
