@@ -7,3 +7,5 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 - [Straight coordinates on a rank-one patch](principal-rulings.md)
 - [Bending the plane with one axis kept straight](straight-axis.md)
 - [Complete parallel lines on a proper flat surface](complete-generators.md)
+- [The common orthogonal subspace of a moving plane](moving-plane-common-orthogonal.md)
+- [A transverse velocity completes the moving plane](transverse-velocity-spans-plane.md)
