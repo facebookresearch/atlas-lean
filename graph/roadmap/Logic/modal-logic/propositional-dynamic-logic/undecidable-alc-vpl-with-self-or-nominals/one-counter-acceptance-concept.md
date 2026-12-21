@@ -18,8 +18,8 @@ $$
 
 ## Depends on
 
-- [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
-- [Visibly pushdown automata and visibly pushdown languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/visibly-pushdown-languages/visibly-pushdown-automata.md)
+- [ALC with visibly pushdown path expressions](../alc-with-visibly-pushdown-path-expressions.md)
+- [Visibly pushdown automata and visibly pushdown languages](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/visibly-pushdown-languages/visibly-pushdown-automata.md)
 
 ## Proof depends on
 
