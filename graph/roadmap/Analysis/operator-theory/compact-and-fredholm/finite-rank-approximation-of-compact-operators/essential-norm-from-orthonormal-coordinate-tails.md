@@ -16,19 +16,19 @@ attained by $A=TP_n$. The constraint means that $A$ uses only the first $n$ inpu
 
 ## Depends on
 
-- [Compact Endomorphism Ideal](../../../not-yet-classified/calkin/compact-endomorphism-ideal.md)
+- [Compact Endomorphism Ideal](../calkin/compact-endomorphism-ideal.md)
 - [Closed subspaces as ranges of orthogonal projections](../../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
 - [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
 - [An infinite-dimensional separable Hilbert space is isometrically isomorphic to $\ell^2$](../../../hilbert-spaces/separable-hilbert-spaces/separable-hilbert-iso-l2.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Finite-rank approximation of compact operators](exists-finite-rank-approx.md)
 
 - [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md).
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md), for the norm closedness of the compact operators.
+- [Compact operators as a closed star ideal](../calkin/compact-endomorphism-closed-star-ideal.md), for the norm closedness of the compact operators.
 
 ## Expansion
 
@@ -36,7 +36,7 @@ A good expansion links these prerequisites:
 
 - Coordinate tails of a compact operator vanish: $\|KQ_n\|\to0$ and $\|Q_nK\|\to0$ for compact $K$ (input side: Teschl, proof of Lemma 6.9 (iv) ⇒ (i), printed pp. 162–163).
 - Parseval's identity for an orthonormal basis: $\|Q_nv\|^2=\sum_{j>n}|\langle e_j,v\rangle|^2$.
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md), for the norm closedness of the compact operators.
+- [Compact operators as a closed star ideal](../calkin/compact-endomorphism-closed-star-ideal.md), for the norm closedness of the compact operators.
 - [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md).
 
 ## Sources
