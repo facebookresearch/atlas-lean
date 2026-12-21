@@ -12,9 +12,9 @@ $$\operatorname{lce}(I)=\lambda_{\mathbf 0}(I)=\sup\{\lambda\ge0:1\in I^{[\lambd
 
 ## Depends on
 
-- [Field](../../../../../Algebra/rings-and-fields/field.md) and [Characteristic of a field](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) specify the coefficient field; $K^p$ is the subfield of $p$th powers in $K$.
-- [Monomial ideals in a polynomial ring](../../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md): $I$ is one.
-- The monomials generate an [Ideal of a ring](../../../ideal.md). Its height is the least [Height of a prime ideal](../../../../local-rings/krull-dimension/height-of-prime-ideal.md) among the primes containing it.
+- [Field](../../../../../../Algebra/rings-and-fields/field.md) and [Characteristic of a field](../../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) specify the coefficient field; $K^p$ is the subfield of $p$th powers in $K$.
+- [Monomial ideals in a polynomial ring](../../../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md): $I$ is one.
+- The monomials generate an [Ideal of a ring](../../../ideal.md). Its height is the least [Height of a prime ideal](../../../../../local-rings/krull-dimension/height-of-prime-ideal.md) among the primes containing it.
 - [Sum, intersection and product of two ideals](../../../operations-on-ideals/sum-intersection-product-of-ideals.md) gives the ordinary multiplication used on the digits of $k$, while [Frobenius power of an ideal](../bracket-power.md) describes $J^{[q]}$ at $q=p^e$.
 - [The least ideal defining a Frobenius root](../least-root.md) characterizes $J^{[1/q]}$ by containment of $J$ in a bracket power; this is the root used to pass from $k$ to $k/q$.
 
