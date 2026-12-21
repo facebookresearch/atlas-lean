@@ -12,6 +12,7 @@ public import CSLibExt.Computability.Complexity.Karp.FlowShop.Basic
 public import MathlibExt.Computability.TuringMachine.BitOps
 public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 public import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestValidityTools
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.PairSplit
@@ -64,18 +65,13 @@ private theorem deadline_size {x : List Bool} {jobs : List (List ℕ)} {d : ℕ}
   simp only [List.length_append, length_delimit]
   omega
 
-private theorem nested_encode_length_le (ss : List (List ℕ)) (m : ℕ)
-    (h₃ : ∀ s ∈ ss, s.length = 3) (hs : ∀ s ∈ ss, ∀ t ∈ s, t.size ≤ m) :
+-- Encoding length bound for a list of natural-number lists each of length at most `3`.
+theorem nested_encode_length_le (ss : List (List ℕ)) (m : ℕ)
+    (h₃ : ∀ s ∈ ss, s.length ≤ 3) (hs : ∀ s ∈ ss, ∀ t ∈ s, t.size ≤ m) :
     (bitEncode ss).length ≤ ss.length * (12 * m + 7) := by
-  induction ss with
-  | nil => change 0 ≤ 0 * _; simp
-  | cons s ss ih =>
-    have hs₁ := list_nat_encode_length_le s m (hs s (by simp))
-    rw [h₃ s (by simp)] at hs₁
-    have hs₂ := ih (fun r hr => h₃ r (by simp [hr])) (fun r hr => hs r (by simp [hr]))
-    change (delimit (bitEncode s) ++ bitEncode ss).length ≤ _
-    simp only [List.length_append, List.length_cons, length_delimit, Nat.add_mul]
-    omega
+  have h := Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le (l := ss) fun s hr =>
+    (list_nat_encode_length_le s m (hs s hr)).trans (Nat.mul_le_mul_right (2 * m + 1) (h₃ s hr))
+  rwa [show 2 * (3 * (2 * m + 1)) + 1 = 12 * m + 7 by omega] at h
 
 private theorem certificate_bound {x : List Bool} {i : FlowShopInstance}
     (hd : bitDecode x = some i) (hf : FlowShopFeasible i) :
@@ -97,7 +93,8 @@ private theorem certificate_bound {x : List Bool} {i : FlowShopInstance}
   refine ⟨start, ?_, hlen, hrows, hjob, hmach⟩
   have hdl := deadline_size hd
   have hjl := decoded_fst_list_length_le hd
-  refine (nested_encode_length_le start x.length hrows (fun row hr t ht => ?_)).trans ?_
+  refine (nested_encode_length_le start x.length (fun row hr => le_of_eq (hrows row hr))
+    (fun row hr t ht => ?_)).trans ?_
   · exact (Nat.size_le_size (witness_bounded hlen hrows hjob row hr t ht)).trans hdl
   · exact Nat.mul_le_mul_right _ (hlen ▸ hjl)
 
@@ -285,13 +282,16 @@ private theorem borrow_step (q : Fin 3) (a b c : List Bool) :
   change _ ↔ _ + (_ + _ + q.val + 1 - _) / 2 ≤ _
   omega
 
+-- Stack keys for the three-operand bit-serial comparator.
 inductive K | a | b | c | ar | br | cr
   deriving DecidableEq
 
+-- Control labels for the bit-serial comparator with initial borrow `q : Fin 3`.
 inductive Lab | compare (q : Fin 3) | restoreA (res : Bool)
   | restoreB (res : Bool) | restoreC (res : Bool) | done (res : Bool)
   deriving DecidableEq, Fintype
 
+-- Statement type for the bit-serial comparator.
 abbrev Stmt := TM2.Stmt (fun _ : K => Bool) Lab Bool
 
 private def readBit (k t : K) (f : Bool → Stmt) : Stmt :=
@@ -302,6 +302,7 @@ def stepBits (q : Fin 3) : Stmt :=
   readBit .a .ar fun a => readBit .b .br fun b => readBit .c .cr fun c =>
     .goto fun _ => .compare (borrow q a b c)
 
+-- Bit-serial comparator program checking `a + b + q ≤ c` and restoring all three stacks.
 @[expose] def prog : Lab → Stmt
   | .compare q =>
     .peek .a (fun _ o => o.isNone) <| .branch id
@@ -315,6 +316,12 @@ def stepBits (q : Fin 3) : Stmt :=
   | .restoreC res => moveB .cr .c some id (.restoreC res) (.done res)
   | .done _ => .halt
 
+-- The comparator halts at every `.done` label.
+theorem prog_done (res : Bool) : prog (.done res) = .halt := by
+  unfold prog
+  rfl
+
+-- Stack configuration constructor for the bit-serial comparator.
 @[expose] def st (a b c ar br cr : List Bool) : K → List Bool
   | .a => a
   | .b => b
@@ -424,6 +431,22 @@ private theorem run (a b c : ℕ) (v : Bool) :
       ⟨some (.restoreA (decide (a + b ≤ c))), v₁, st [] [] [] x.reverse y.reverse z.reverse⟩ := by
     simpa [x, y, z, TM2Recursive.bitsVal_encodeNat] using h₁
   obtain ⟨v₂, h₂⟩ := restore_run x y z v₁ (decide (a + b ≤ c))
+  exact ⟨v₂, (h₁'.trans (h₂.le le_rfl)).mono (by omega)⟩
+
+-- Run the bit-serial comparator from arbitrary initial borrow `q : Fin 3` on raw LSB bit lists.
+theorem run_value (q : Fin 3) (x y z : List Bool) (v : Bool) :
+    ∃ v', RunLe prog (2 * (x.length + y.length + z.length) + 4)
+      ⟨some (.compare q), v, st x y z [] [] []⟩
+      ⟨some (.done (decide (TM2Recursive.bitsVal x + TM2Recursive.bitsVal y + q.val ≤
+        TM2Recursive.bitsVal z))), v', st x y z [] [] []⟩ := by
+  obtain ⟨v₁, h₁⟩ := comparison_run q x y z [] [] [] v
+  have h₁' : RunLe prog (x.length + y.length + z.length + 1)
+      ⟨some (.compare q), v, st x y z [] [] []⟩
+      ⟨some (.restoreA (decide (TM2Recursive.bitsVal x + TM2Recursive.bitsVal y + q.val ≤
+        TM2Recursive.bitsVal z))), v₁, st [] [] [] x.reverse y.reverse z.reverse⟩ := by
+    simpa using h₁
+  obtain ⟨v₂, h₂⟩ := restore_run x y z v₁
+    (decide (TM2Recursive.bitsVal x + TM2Recursive.bitsVal y + q.val ≤ TM2Recursive.bitsVal z))
   exact ⟨v₂, (h₁'.trans (h₂.le le_rfl)).mono (by omega)⟩
 
 end Compare
