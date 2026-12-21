@@ -97,7 +97,10 @@ open ball. At a boundary point the original terms have norm $1$ and the differen
 norm $p^{-k}$; at $x=1$ the derivative series sums to $1/(1-p)$.
 
 Source: K. Conrad, [*Infinite series in p-adic fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf),
-Remark 5.7, p. 19. The explicit boundary sum and term norms are derived here. -/
+Remark 5.7, p. 19 (the two discs of convergence); Theorem 5.3, p. 17 (on the disc of
+convergence the derivative is the termwise derivative); §3, p. 10, with Example 3.9, p. 11 (on
+$|x|=R$ the terms have absolute value $|a_n|R^n$, and $|p^k|_p=p^{-k}$); Example 2.7, p. 5
+($\sum_{m\ge0}p^m=1/(1-p)$ in $\mathbb Q_p$). -/
 public theorem a_lacunary_padic_series_whose_formal_derivative_gains_the_boundary (p : ℕ)
     [Fact p.Prime] :
     (∀ x : ℚ_[p], (Summable (fun k : ℕ ↦ x^(p^k)) ↔ ‖x‖<1) ∧
