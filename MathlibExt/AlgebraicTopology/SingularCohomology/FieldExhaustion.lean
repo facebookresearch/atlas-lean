@@ -379,8 +379,7 @@ There is no finite-dimensionality or separation assumption on these spaces.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=321),
 author's online edition, §3.F, Proposition 3F.5, pp. 312–313, states this for a CW exhaustion
-and rational or prime-field coefficients. The compactly cofinal, arbitrary-field form is derived
-here. -/
+and rational or prime-field coefficients. -/
 public def restrictionIso (hc : ∀ L : Set X, IsCompact L → ∃ i, L ⊆ A i) (n : ℕ) :
     (singularCohomologyFunctor (AddCommGrpCat.of K) n).obj (op X) ≅
       limit (restrictionSystem K A hA n) :=
@@ -392,7 +391,7 @@ projection of the degree-$n$ comparison to stage $i$ is pullback by $A_i\hookrig
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=321),
 author's online edition, §3.F, Proposition 3F.5, pp. 312–313, for the restriction map in the
-CW, prime-field and rational cases; the same formula in this generality is derived here. -/
+CW, prime-field and rational cases. -/
 public theorem restrictionIso_π (hc : ∀ L : Set X, IsCompact L → ∃ i, L ⊆ A i) (n i : ℕ) :
     (restrictionIso K A hA hc n).hom ≫ limit.π _ (op i) =
       (singularCohomologyFunctor (AddCommGrpCat.of K) n).map (TopCat.subspaceIncl (A i)).op :=
@@ -404,7 +403,7 @@ of the $H^n(B_i; K)$ is an isomorphism. The subcomplexes need not be finite.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=321),
 author's online edition, §3.F, Proposition 3F.5, pp. 312–313, for $K=\mathbb Q$ or a prime field.
-The extension to arbitrary fields is derived here. -/
+-/
 public def cwRestrictionIso [T2Space X] [CWComplex (Set.univ : Set X)]
     (B : ℕ → RelCWComplex.Subcomplex (Set.univ : Set X))
     (hB : Monotone fun j ↦ (B j : Set X)) (hU : (⋃ j, (B j : Set X)) = Set.univ) (n : ℕ) :
@@ -418,7 +417,7 @@ field-coefficient comparison in any nonnegative degree is the usual singular res
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=321),
 author's online edition, §3.F, Proposition 3F.5, pp. 312–313, for the coordinates of the
-comparison with rational or prime-field coefficients; arbitrary fields are a derived extension. -/
+comparison with rational or prime-field coefficients. -/
 public theorem cwRestrictionIso_π [T2Space X] [CWComplex (Set.univ : Set X)]
     (B : ℕ → RelCWComplex.Subcomplex (Set.univ : Set X))
     (hB : Monotone fun j ↦ (B j : Set X)) (hU : (⋃ j, (B j : Set X)) = Set.univ) (n i : ℕ) :
@@ -435,7 +434,7 @@ the classes, not of chosen cocycles.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=321),
 author's online edition, §3.F, Proposition 3F.5, pp. 312–313, for the inverse-limit formulation
-for CW subcomplexes over the rationals and prime fields. This elementwise extension is derived. -/
+for CW subcomplexes over the rationals and prime fields. -/
 public theorem existsUnique_restrictions (hc : ∀ L : Set X, IsCompact L → ∃ i, L ⊆ A i) (n : ℕ)
     (a : ∀ i, (singularCohomologyFunctor (AddCommGrpCat.of K) n).obj (op (TopCat.of (A i))))
     (ha : ∀ i j (h : i ≤ j), (singularCohomologyFunctor (AddCommGrpCat.of K) n).map
