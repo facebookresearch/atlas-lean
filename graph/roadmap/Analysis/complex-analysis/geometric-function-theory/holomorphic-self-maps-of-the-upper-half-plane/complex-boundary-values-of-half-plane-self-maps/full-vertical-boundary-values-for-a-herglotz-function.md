@@ -8,6 +8,7 @@ Then the vertical limit $\lim_{y\downarrow0}F(x+iy)$ exists in $\mathbb C\cup\{\
 
 ## Depends on
 
+- [Real-line representing data of a Herglotz–Nevanlinna function](../imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md)
 - [Upper Half Plane](../../../../../AlgebraicGeometry/hodge-theory/limiting-hodge-structures/upper-half-plane.md)
 - [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
@@ -19,13 +20,11 @@ Then the vertical limit $\lim_{y\downarrow0}F(x+iy)$ exists in $\mathbb C\cup\{\
 
 ## Proof depends on
 
-- [Two half-plane maps from the principal square root](two-half-plane-maps-from-the-principal-square-root.md): apply the finite imaginary-part limits to $G$ and $iG$ on a common set of full Lebesgue measure. Here each auxiliary map has its own representing measure by Theorem 3.20; only the Lebesgue exceptional sets are combined. They give both components of the limit of $G$ there. Squaring gives the finite limit of $F$, without assuming a principal-value integral for its real part.
-- [Lebesgue decomposition of a measure](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md): the absolutely continuous part inherits the full Lebesgue-measure set. On a carrier of the singular continuous part use $\operatorname{Im}F\to+\infty$. At a point of mass $m>0$, the positive kernel in (3.96) contributes at least $m/y$ to $\operatorname{Im}F(x+iy)$, so $|F(x+iy)|\to\infty$.
-- [Monotonicity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md) and [Integral of a constant on a set](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the Poisson kernel $y/((t-x)^2+y^2)$ dominates $y^{-1}\mathbf1_{\{x\}}(t)$, and the linear term $by$ is nonnegative.
-
-## Expansion
-
-Attach the imaginary-part boundary theorem (Teschl, §3.4, Theorem 3.27, p. 126): finite Lebesgue-almost-everywhere limits for each auxiliary map, and divergence to $+\infty$ on a carrier of the singular continuous part of the original measure.
+- [Two half-plane maps from the principal square root](two-half-plane-maps-from-the-principal-square-root.md): the auxiliary maps $G=\sqrt F$ and $iG$.
+- [Circle measure for functions of nonnegative real part](../boundary-measures-under-the-cayley-map/circle-measure-for-functions-of-nonnegative-real-part.md) and [Circle mass at the Cayley pole and the linear coefficient](../boundary-measures-under-the-cayley-map/circle-mass-at-the-cayley-pole-and-the-linear-coefficient.md): the real-line representations of the two auxiliary maps, each with its own measure.
+- [Vertical limits of the imaginary part of a Herglotz function](vertical-limits-of-the-imaginary-part.md): finite limits for $\operatorname{Im}G$ and $\operatorname{Im}(iG)$ Lebesgue-almost everywhere, and divergence of $\operatorname{Im}F$ to $+\infty$ almost everywhere for the singular continuous part of $\mu$.
+- [Lebesgue decomposition of a measure](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md): the absolutely continuous and singular parts of $\mu$ relative to Lebesgue measure.
+- [Boundary height test for a point mass](../boundary-recovery-of-herglotz-measures/boundary-height-test-for-a-point-mass.md): the limit of $y\operatorname{Im}F(x+iy)$ at each atom of $\mu$.
 
 ## Sources
 
