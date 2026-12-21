@@ -22,11 +22,15 @@ open Set Function Filter Topology
 namespace Topology.ReciprocalScaling
 open scoped Topology.ReciprocalScaling
 
+/-- **Punctured plane.** The points $(x,y)$ whose orbit is not `tip`, that is, the points other
+than the origin. -/
 abbrev FreePlane := {p : ℝ × ℝ // label p.1 p.2 ≠ tip}
 
 lemma free_plane_read (x y : ℝ) : label x y ≠ tip ↔ (x,y) ≠ (0,0) := by
   simp [tip,plane_orbits,Prod.mk.injEq]; tauto
 
+/-- **Projection of the punctured plane.** A point of `FreePlane` goes to its orbit in
+`Punctured`. -/
 @[expose]
 def freeProjection (p : FreePlane) : Punctured := ⟨label p.val.1 p.val.2,p.property⟩
 

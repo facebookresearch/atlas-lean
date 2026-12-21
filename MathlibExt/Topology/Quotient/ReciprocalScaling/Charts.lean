@@ -51,10 +51,13 @@ lemma tip_closed : IsClosed ({tip} : Set Orbit) := by
   rw [← isOpen_compl_iff,← cover]
   exact horizontal_open.isOpen_range.union vertical_open.isOpen_range
 
+/-- **Orbit space without the origin orbit.** The subspace of orbits other than `tip`. -/
 abbrev Punctured := {q : Orbit // q ≠ tip}
 
+/-- **Left sheet.** The horizontal chart `horizontal u` as a point of `Punctured`. -/
 @[expose]
 def left (u : ℝ) : Punctured := ⟨horizontal u,horizontal_tip u⟩
+/-- **Right sheet.** The vertical chart `vertical u` as a point of `Punctured`. -/
 @[expose]
 def right (u : ℝ) : Punctured := ⟨vertical u,vertical_tip u⟩
 
@@ -65,6 +68,8 @@ lemma right_open : IsOpenEmbedding right := by
   have emb := tip_closed.isOpen_compl.isOpenEmbedding_subtypeVal
   exact (emb.of_comp_iff right).mp vertical_open
 
+/-- **Two sheets glued.** The map from two copies of the real line given by `left` on the first
+copy and `right` on the second. -/
 @[expose]
 def glue : ℝ ⊕ ℝ → Punctured := Sum.elim left right
 

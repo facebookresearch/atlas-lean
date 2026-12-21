@@ -20,10 +20,13 @@ open Set Function Topology
 namespace Topology.ReciprocalScaling
 open scoped Topology.ReciprocalScaling
 
+/-- **Horizontal chart.** The orbit $[(1,u)]$. -/
 @[expose]
 def horizontal (u : ℝ) := label 1 u
+/-- **Vertical chart.** The orbit $[(u,1)]$. -/
 @[expose]
 def vertical (u : ℝ) := label u 1
+/-- **Origin orbit.** The orbit $[(0,0)]$ of the fixed origin. -/
 @[expose]
 def tip := label 0 0
 

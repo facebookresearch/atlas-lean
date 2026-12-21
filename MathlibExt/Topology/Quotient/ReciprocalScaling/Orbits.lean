@@ -19,10 +19,13 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.ReciprocalScaling
 
+/-- **Reciprocal scaling.** A nonzero real $t$ sends $(x,y)$ to $(tx,t^{-1}y)$. -/
 scoped instance scaling : SMul ℝˣ (ℝ × ℝ) := ⟨fun t p => (t.val*p.1,(↑t⁻¹ : ℝ)*p.2)⟩
 
 open scoped Topology.ReciprocalScaling
 
+/-- **The reciprocal scaling action.** The action of the nonzero reals on the plane by
+$t\cdot(x,y)=(tx,t^{-1}y)$. -/
 scoped instance reciprocal : MulAction ℝˣ (ℝ × ℝ) where
   one_smul p := by change ((↑(1 : ℝˣ) : ℝ)*p.1,(↑(1 : ℝˣ)⁻¹ : ℝ)*p.2) = p; simp
   mul_smul a b p := by
@@ -31,13 +34,18 @@ scoped instance reciprocal : MulAction ℝˣ (ℝ × ℝ) where
 
 lemma action_read (t : ℝˣ) (x y : ℝ) : t • (x,y) = ((t : ℝ)*x,(↑t⁻¹ : ℝ)*y) := rfl
 
+/-- **Continuity of the reciprocal scaling action.** The map $(t,(x,y))\mapsto(tx,t^{-1}y)$ is
+jointly continuous. -/
 scoped instance continuous_reciprocal : ContinuousSMul ℝˣ (ℝ × ℝ) := by
   constructor; exact ((Units.continuous_val.comp continuous_fst).mul
     (continuous_fst.comp continuous_snd)).prodMk ((Units.continuous_coe_inv.comp continuous_fst).mul
     (continuous_snd.comp continuous_snd))
 
+/-- **Orbit space of the plane.** The quotient of $\mathbb R^2$ by the orbit relation of reciprocal
+scaling, with the quotient topology. -/
 abbrev Orbit := Quotient (MulAction.orbitRel ℝˣ (ℝ × ℝ))
 
+/-- **Orbit of a point.** The class $[(x,y)]$ in the orbit space. -/
 @[expose]
 def label (x y : ℝ) : Orbit := Quotient.mk _ (x,y)
 
@@ -82,6 +90,8 @@ lemma isotropy (x y : ℝ) : MulAction.stabilizer ℝˣ (x,y) =
       · exact Units.ext (mul_right_cancel₀ hx (e.1.trans (one_mul x).symm))
     · rintro rfl; exact one_smul _ _
 
+/-- **Product of coordinates on orbits.** The map $[(x,y)]\mapsto xy$, well defined because the
+product is constant on orbits. -/
 @[expose]
 def product : Orbit → ℝ := Quotient.lift (fun p : ℝ × ℝ => p.1*p.2)
   (fun a b h => ((plane_orbits a.1 a.2 b.1 b.2).mp (Quotient.sound h)).1)

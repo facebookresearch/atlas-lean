@@ -21,6 +21,7 @@ open Set Filter Function Topology
 namespace Topology.ReciprocalScaling
 open scoped Topology.ReciprocalScaling
 
+/-- **Central section.** The orbit `tip` at $u=0$ and `horizontal u` otherwise. -/
 @[expose]
 def center (u : ℝ) : Orbit := if u = 0 then tip else horizontal u
 
@@ -65,6 +66,8 @@ theorem classify_sections (s : ℝ → Orbit) : RightInverse s product ↔
       exact ⟨continuous_center,Or.inr (Or.inr rfl)⟩
   · rintro ⟨_,rfl|rfl|rfl⟩; exacts [horizontal_read,vertical_read,center_read]
 
+/-- **Continuous sections of the product.** Continuous maps $s:\mathbb R\to$ `Orbit` with
+`product` $\circ s=\mathrm{id}$. -/
 abbrev Sections := {s : C(ℝ, Orbit) // RightInverse s product}
 
 private def chooseSection : Fin 3 → Sections :=

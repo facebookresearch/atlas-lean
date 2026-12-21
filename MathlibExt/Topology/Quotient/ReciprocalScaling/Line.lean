@@ -23,6 +23,7 @@ public noncomputable section
 open Set Function Filter Topology
 namespace Topology.ReciprocalScaling
 
+/-- **Orbit space of the line.** The quotient of $\mathbb R$ by multiplication by nonzero reals. -/
 abbrev LineQ := Quotient (MulAction.orbitRel ℝˣ ℝ)
 
 lemma line_test (x y : ℝ) : (Quotient.mk _ x : LineQ) = Quotient.mk _ y ↔ (x = 0 ↔ y = 0) := by
