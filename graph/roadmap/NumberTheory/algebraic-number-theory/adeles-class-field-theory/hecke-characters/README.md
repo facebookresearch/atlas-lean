@@ -20,3 +20,4 @@
 - [Multiplicity of a prime in an ideal](ideal-multiplicity.md)
 - [Hecke characters with a given modulus](admits-modulus.md)
 - [Hecke characters are determined by their values at almost all uniformizers](eq-of-forall-apply-local-unit-uniformize.md)
+- [The ℓ-adic Galois character of an algebraic Hecke character](galois-character-of-an-algebraic-hecke-character.md)
