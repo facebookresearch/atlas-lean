@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Algebra.Homology.HomotopyCofiber.Square.LocalImages
 public import MathlibExt.Algebra.Homology.HomotopyCofiber.Square.Homotopy.CoefficientFunctor
 public import MathlibExt.Algebra.Homology.HomotopyCofiber.Square.Homotopy.Horizontal
 public import MathlibExt.Algebra.Homology.HomotopyCofiber.Square.Homotopy.Kernels

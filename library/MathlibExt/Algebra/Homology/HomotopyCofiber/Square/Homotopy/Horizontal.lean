@@ -64,6 +64,7 @@ lemma hcomp_hom (s : HomotopySquare φ ψ) (t : HomotopySquare χ ω)
       φ.f i ≫ t.homotopy.hom i j + s.homotopy.hom i j ≫ ω.f j := by
   simp only [hcomp, Homotopy.trans, Homotopy.ofEq, Homotopy.compLeft,
     Homotopy.compRight, zero_add, add_zero]
+  rfl
 
 /-- Vanishing original corrections give a commuting composite square with its native zero fill. -/
 lemma hcomp_ofComm (a : A ⟶ A') (b : B ⟶ B') (d : E ⟶ E')
@@ -75,7 +76,7 @@ lemma hcomp_ofComm (a : A ⟶ A') (b : B ⟶ B') (d : E ⟶ E')
   · rfl
   · rfl
   · intro i j
-    simp only [hcomp_hom, ofComm_hom, comp_zero, zero_comp, add_zero]
+    simp only [hcomp_hom, ofComm_hom, Limits.comp_zero, Limits.zero_comp, add_zero]
 
 /-- Equal original source, target and correction data retain the horizontal fill. -/
 lemma hcomp_congr {s s' : HomotopySquare φ ψ} {t t' : HomotopySquare χ ω}

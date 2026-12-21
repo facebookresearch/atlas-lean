@@ -64,6 +64,7 @@ lemma comp_hom (s : HomotopySquare φ₀ φ₁) (t : HomotopySquare φ₁ φ₂)
       s.homotopy.hom i j ≫ t.right.f j + s.left.f i ≫ t.homotopy.hom i j := by
   simp only [comp, Homotopy.trans, Homotopy.ofEq, Homotopy.compRight,
     Homotopy.compLeft, zero_add, add_zero]
+  rfl
 
 /-- Pasting with the original identity square on the source retains the whole filled square. -/
 @[simp]
@@ -73,7 +74,7 @@ lemma id_comp (s : HomotopySquare φ₀ φ₁) : (id φ₀).comp s = s := by
   · simp only [comp_right, id_right, Category.id_comp]
   · intro i j
     simp only [comp_hom, id_hom, id_left, HomologicalComplex.id_f,
-      zero_comp, Category.id_comp, zero_add]
+      Limits.zero_comp, Category.id_comp, zero_add]
 
 /-- Pasting with the original identity square on the target retains the whole filled square. -/
 @[simp]
@@ -83,7 +84,7 @@ lemma comp_id (s : HomotopySquare φ₀ φ₁) : s.comp (id φ₁) = s := by
   · simp only [comp_right, id_right, Category.comp_id]
   · intro i j
     simp only [comp_hom, id_hom, id_right, HomologicalComplex.id_f,
-      comp_zero, Category.comp_id, add_zero]
+      Limits.comp_zero, Category.comp_id, add_zero]
 
 /-- The original transported homotopies make vertical pasting strictly associative. -/
 lemma comp_assoc (s : HomotopySquare φ₀ φ₁) (t : HomotopySquare φ₁ φ₂)
@@ -126,6 +127,6 @@ lemma ofComm_comp (a : A₀ ⟶ A₁) (b : B₀ ⟶ B₁) (h : φ₀ ≫ b = a �
   · rfl
   · rfl
   · intro i j
-    simp only [comp_hom, ofComm_hom, zero_comp, comp_zero, add_zero]
+    simp only [comp_hom, ofComm_hom, Limits.zero_comp, Limits.comp_zero, add_zero]
 
 end HomologicalComplex.CofiberSquare.HomotopySquare

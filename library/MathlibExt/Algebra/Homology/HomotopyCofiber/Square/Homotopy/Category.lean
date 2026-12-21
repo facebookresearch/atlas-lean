@@ -61,7 +61,7 @@ lemma of_target {A B : HomologicalComplex C c} (φ : A ⟶ B) : (of φ).target =
 lemma of_hom {A B : HomologicalComplex C c} (φ : A ⟶ B) : (of φ).hom = φ := rfl
 
 /-- Original homotopy squares and their vertical pasting form the filled-arrow category. -/
-instance : Category (HomotopyArrow C c) where
+instance instCategoryHomotopyArrow : Category (HomotopyArrow C c) where
   Hom X Y := HomotopySquare X.hom Y.hom
   id X := HomotopySquare.id X.hom
   comp f g := f.comp g
