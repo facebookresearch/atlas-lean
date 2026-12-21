@@ -2,7 +2,9 @@
 
 - [The Griffiths–Tavaré sampling recursion](coalescent-sampling-recursion.md)
 - [Preferential sampling and the serial-sampling likelihood](serial-sampling-likelihood-versus-sampling-design.md)
-- [The genealogy-integrated likelihood](genealogy-integrated-likelihood.md)
+- [The ordered sample given a mutation history](ordered-sample-given-history.md)
+- [The genealogy-integrated likelihood and its kernels](coalescent-likelihood-kernel.md)
+- [Direct Monte Carlo estimation of the coalescent likelihood](direct-monte-carlo-likelihood.md)
 - [The density of a complete coalescent genealogy](complete-genealogy-density.md)
 - [The Kingman genealogy prior in mutations per site](mutation-scaled-genealogy-prior.md)
 - [Posterior density of a genealogy at a fixed population parameter](fixed-parameter-genealogy-posterior.md)
@@ -25,6 +27,9 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+
+For countable histories, [importance sampling](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/importance-sampling-of-coalescent-histories-for.md) allows a different proposal law. For data consisting only of the number of segregating sites, the [infinite-sites sampling formula](../measure-real-seg-sites-kingman-mutation.md) gives the marginal probabilities in the marked Kingman model.
+
 - [Joint composite likelihood for more than two populations](joint-sfs-composite-likelihood.md)
 - [Pooling low-count bins in the joint spectrum likelihood](pooled-low-count-sfs-likelihood.md)
 - [Observed IBD block lengths with missed blocks and length errors](observed-ibd-block-lengths-with-missed-blocks-and-length-errors.md)

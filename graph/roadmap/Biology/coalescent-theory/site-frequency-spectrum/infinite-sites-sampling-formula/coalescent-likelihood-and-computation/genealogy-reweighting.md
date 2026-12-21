@@ -12,7 +12,7 @@ $$
 
 - [The Kingman genealogy prior in mutations per site](mutation-scaled-genealogy-prior.md)
 - [Posterior density of a genealogy at a fixed population parameter](fixed-parameter-genealogy-posterior.md)
-- [The genealogy-integrated likelihood](genealogy-integrated-likelihood.md)
+- [The genealogy-integrated likelihood and its kernels](coalescent-likelihood-kernel.md)
 - [Importance-sampling estimate](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/is-estimate.md)
 
 ## Sources

@@ -17,7 +17,7 @@ The integral uses the same sum over histories and integration over times as the 
 
 - [The Kingman genealogy prior in mutations per site](mutation-scaled-genealogy-prior.md)
 - [Site likelihood of a phylogenetic tree](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
-- [The genealogy-integrated likelihood](genealogy-integrated-likelihood.md)
+- [The genealogy-integrated likelihood and its kernels](coalescent-likelihood-kernel.md)
 
 ## Sources
 

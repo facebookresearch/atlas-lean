@@ -21,7 +21,7 @@ Otherwise retain $G$.
 - [Children of a node](../../../ranked-labeled-histories-of-coalescent-trees/children.md)
 - [The Kingman genealogy prior in mutations per site](mutation-scaled-genealogy-prior.md)
 - [Posterior density of a genealogy at a fixed population parameter](fixed-parameter-genealogy-posterior.md)
-- [The genealogy-integrated likelihood](genealogy-integrated-likelihood.md)
+- [The genealogy-integrated likelihood and its kernels](coalescent-likelihood-kernel.md)
 - [Site likelihood of a phylogenetic tree](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
 
 ## Sources

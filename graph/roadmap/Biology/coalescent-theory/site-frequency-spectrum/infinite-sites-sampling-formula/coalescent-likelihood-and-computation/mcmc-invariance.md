@@ -10,7 +10,7 @@ A step selects a node at random and uses the [local rearrangement and acceptance
 - [Posterior density of a genealogy at a fixed population parameter](fixed-parameter-genealogy-posterior.md)
 - [Local Metropolis step for a fixed genealogy neighbourhood](genealogy-neighbourhood-step.md)
 - [Reweighting genealogies from one chain for a likelihood curve](genealogy-reweighting.md)
-- [The genealogy-integrated likelihood](genealogy-integrated-likelihood.md)
+- [The genealogy-integrated likelihood and its kernels](coalescent-likelihood-kernel.md)
 - [The site likelihood by pruning](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood-eq-sum-prune.md)
 
 ## Proof depends on
