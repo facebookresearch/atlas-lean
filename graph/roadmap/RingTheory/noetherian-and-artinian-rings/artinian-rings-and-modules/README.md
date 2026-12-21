@@ -5,6 +5,7 @@ Rings and modules satisfying the descending chain condition: Artinian modules an
 - [Artinian ring](artinian-ring.md)
 - [Artinian module](artinian-module.md)
 - [A finite-dimensional algebra over a field is Artinian](finite-dimensional-algebra-artinian.md)
+- [Units and cancellation over Artinian rings](units-and-cancellation-over-artinian-rings/README.md)
 - [An Artinian integral domain is a field](artinian-domain-field.md)
 - [Strong Lefschetz for two monomial powers](strong-lefschetz-for-two-monomial-powers/README.md)
 - [High iterated images equal the stable image](eventual-image.md)
