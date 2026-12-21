@@ -73,10 +73,10 @@ that label to exist.
 
 The computational labels are $\{0,1\}^N$, with $0$ empty and $1$ occupied.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 abbrev Basis (N : ℕ) := Fin N → ZMod 2
 
 /-- For $N\in\mathbb N$, put $B_N=(\mathbb Z/2\mathbb Z)^N$ and $\mathcal H_N=\mathbb C^{B_N}$. Use
@@ -92,10 +92,10 @@ that label to exist.
 
 The operator space is the algebra $M_{2^N}(\mathbb C)$ on these labels.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 abbrev Operator (N : ℕ) := Matrix (Basis N) (Basis N) ℂ
 
 /-- For $N\in\mathbb N$, put $B_N=(\mathbb Z/2\mathbb Z)^N$ and $\mathcal H_N=\mathbb C^{B_N}$. Use
@@ -111,10 +111,10 @@ that label to exist.
 
 For a site $j$, define $(e_j)_r=1$ when $r=j$ and $0$ otherwise.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 def siteMask {N : ℕ} (j : Fin N) : Basis N := fun k => if k = j then 1 else 0
 
 /-- For $N\in\mathbb N$, put $B_N=(\mathbb Z/2\mathbb Z)^N$ and $\mathcal H_N=\mathbb C^{B_N}$. Use
@@ -130,10 +130,10 @@ that label to exist.
 
 For a site $j$, define $(f_j)_r=1$ when $r<j$ and $0$ otherwise.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 def prefixMask {N : ℕ} (j : Fin N) : Basis N := fun k => if k < j then 1 else 0
 
 /-- For $N\in\mathbb N$, put $B_N=(\mathbb Z/2\mathbb Z)^N$ and $\mathcal H_N=\mathbb C^{B_N}$. Use
@@ -149,10 +149,10 @@ that label to exist.
 
 The site spin-flip operator is $X_j$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def spinX {N : ℕ} (j : Fin N) : Operator N := pauliXZ (siteMask j) 0
 
 /-- For $N\in\mathbb N$, put $B_N=(\mathbb Z/2\mathbb Z)^N$ and $\mathcal H_N=\mathbb C^{B_N}$. Use
@@ -168,10 +168,10 @@ that label to exist.
 
 The site diagonal spin operator is $Z_j$, with eigenvalue $+1$ on an empty bit.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def spinZ {N : ℕ} (j : Fin N) : Operator N := pauliXZ 0 (siteMask j)
 
 /-- For $N\in\mathbb N$, put $B_N=(\mathbb Z/2\mathbb Z)^N$ and $\mathcal H_N=\mathbb C^{B_N}$. Use
@@ -187,9 +187,9 @@ that label to exist.
 
 The first site Majorana is $a_j$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§1, (16), p. 8)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def majoranaX {N : ℕ} (j : Fin N) : Operator N :=
   pauliXZ (siteMask j) (prefixMask j)
 
@@ -206,9 +206,9 @@ that label to exist.
 
 The second site Majorana is $b_j$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§1, (16), p. 8)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def majoranaY {N : ℕ} (j : Fin N) : Operator N :=
   Complex.I • pauliXZ (siteMask j) (prefixMask j + siteMask j)
 
@@ -225,10 +225,10 @@ that label to exist.
 
 The site annihilator is $c_j=(a_j+ib_j)/2$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def annihilation {N : ℕ} (j : Fin N) : Operator N :=
   (1 / 2 : ℂ) • (majoranaX j + Complex.I • majoranaY j)
 
@@ -245,10 +245,10 @@ that label to exist.
 
 The site creator is $c_j^\dagger=(a_j-ib_j)/2$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def creation {N : ℕ} (j : Fin N) : Operator N :=
   (1 / 2 : ℂ) • (majoranaX j - Complex.I • majoranaY j)
 
@@ -265,10 +265,10 @@ that label to exist.
 
 The site occupation is $c_j^\dagger c_j$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def occupation {N : ℕ} (j : Fin N) : Operator N :=
   creation j * annihilation j
 
@@ -285,10 +285,10 @@ that label to exist.
 
 Total parity is $P=\prod_jZ_j$, including $P=I$ for $N=0$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def parity (N : ℕ) : Operator N := pauliXZ 0 (fun _ => 1)
 
 private lemma bit_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
@@ -882,10 +882,10 @@ parity and $q=1$ is odd spin parity.
 
 The open-chain Hamiltonian is $H_{\rm open}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def openSpinHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   -(J : ℂ) • (∑ j : Fin n, spinX j.castSucc * spinX j.succ) -
     (h : ℂ) • (∑ j : Fin (n + 1), spinZ j)
@@ -907,9 +907,9 @@ parity and $q=1$ is odd spin parity.
 
 The periodic spin Hamiltonian is $H$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p. 9)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. -/
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def spinHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   openSpinHamiltonian n J h - (J : ℂ) • (spinX (Fin.last n) * spinX 0)
 
@@ -930,10 +930,10 @@ parity and $q=1$ is odd spin parity.
 
 Define the open Majorana operator $K_{\rm open}=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024), §1, (16)–(20), pp. 8–9; §2, (23)–(33),
-pp. 9–11][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+pp. 9–11][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def bulkHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   Complex.I • ((h : ℂ) • (∑ j : Fin (n + 1), majoranaX j * majoranaY j) +
     (J : ℂ) • (∑ j : Fin n, majoranaY j.castSucc * majoranaX j.succ))
@@ -956,10 +956,10 @@ parity and $q=1$ is odd spin parity.
 Define the fermionic operator $K_{\rm open}-iJPb_{N-1}a_0$, where $K_{\rm
 open}=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§1, (16)–(20), pp. 8–9; §2, (24)–(27),
-p. 10)][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are
-derived here. -/
+p. 10)][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def fermionHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   bulkHamiltonian n J h - (Complex.I * (J : ℂ)) •
     (parity (n + 1) * majoranaY (Fin.last n) * majoranaX 0)
@@ -977,10 +977,10 @@ that label to exist.
 
 The spin-parity projection is $P_q$ for $q\in\{0,1\}$, also on the empty spin space.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (28), p.
-10)][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are derived
-here. -/
+10)][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def parityProjector (N : ℕ) (odd : Bool) : Operator N :=
   (1 / 2 : ℂ) • (1 + (if odd then (-1 : ℂ) else 1) • parity N)
 
@@ -1001,10 +1001,10 @@ parity and $q=1$ is odd spin parity.
 
 The quadratic operator with fixed spin-parity boundary sign is $K_q$.
 
-Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Source: defined here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (31), p.
-11)][mbeng2024quantumIsing]. The finite matrix formulation and the displayed result are derived
-here. -/
+11)][mbeng2024quantumIsing].
+The finite matrix formulation and this definition are introduced here. -/
 noncomputable def sectorHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Operator (n + 1) :=
   bulkHamiltonian n J h +
     (if odd then Complex.I * (J : ℂ) else -(Complex.I * (J : ℂ))) •
