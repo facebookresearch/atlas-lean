@@ -438,7 +438,9 @@ For lengths three through nine the numbers of primitive rotation classes with tu
 the five double turns are $(-1,-1,-1,-1,0,1,0)$, $(-1,-1,-1,0,-1,0,1)$,
 $(-1,-1,-1,0,0,0,0)$, $(-1,-1,-1,1,0,-1,0)$ and $(-1,-1,0,0,-1,0,0)$.
 
-Source: Bjorn Poonen and Fernando Rodriguez-Villegas, [Lattice polygons and the number 12](https://math.mit.edu/~poonen/papers/lattice12.pdf#page=7),
+Source: Bjorn Poonen and Fernando Rodriguez-Villegas, *Lattice polygons and the number 12*,
+The American Mathematical Monthly 107(3) (2000), 238–250; the locators refer to the authors'
+copy, [lattice12.pdf](https://math.mit.edu/~poonen/papers/lattice12.pdf#page=7),
 §8.1, (1)–(2), pp. 6–7 and the winding discussion on p. 7. The counts for this restricted
 alphabet and the five primitive witnesses are derived here. -/
 public theorem primitive_double_turns_of_short_unimodular_continuant_words :
