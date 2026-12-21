@@ -21,6 +21,8 @@ Take a nonempty finite Gaussian mixture with positive weights summing to one and
 component variance. Under a common location shift, Fisher information is the integral of the
 squared density derivative divided by the density. Its deficit from one equals the average
 posterior variance of the center. The deficit vanishes precisely when all centers coincide.
+Writing $f$ for the mixture density and $b(x)$ for the posterior mean of the center given the
+observation $x$, we also have $f'(x)/f(x)=b(x)-x$ for every real $x$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, gives the standard Gaussian density. The exact
