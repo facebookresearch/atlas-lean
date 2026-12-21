@@ -115,7 +115,7 @@ private lemma geometry (a b g L : ℤ) (G0 : 0 < g) (L0 : 0 < L) (size : L = g *
     (fun w H ↦ by obtain ⟨i,j,E⟩ := all w H.1; exact ⟨(i,j),(rule i j).mp (E ▸ H),E⟩)
   rw [← C,Set.ncard_prod]; simp only [s,t,choicesCard]
 
-private lemma grid (a b c d : ℤ) (G L : ℕ) [NeZero G] [NeZero L]
+private lemma grid (a b c d : ℤ) (G L : ℕ)
     (bez : a * c + b * d = 1) (size : (L : ℤ) = G * (a ^ 2 + b ^ 2)) (β : GaussianInt)
     (βr : β.re = G * a) (βi : β.im = G * b) : ∃ e : Q β ≃ (ZMod L × ZMod G),
     ∀ z, e (f β z)=((U a b z:ZMod L),(V c d z:ZMod G)) := by
@@ -154,7 +154,7 @@ private lemma grid (a b c d : ℤ) (G L : ℕ) [NeZero G] [NeZero L]
     · intro x y X; exact (repF x).symm.trans (((ker ..).mpr X).trans (repF y))
     · intro p; obtain ⟨z,rfl⟩ := onto p; exact ⟨_,val z⟩
   exact ⟨Equiv.ofBijective H bi,val⟩
-private lemma freq {S : Type*} {G L : ℕ} (e : S ≃ (ZMod L × ZMod G)) [NeZero L] [NeZero G] :
+private lemma freq {S : Type*} {G L : ℕ} (e : S ≃ (ZMod L × ZMod G)) [NeZero L] :
     {x : S | 2*(e x).1.val=L}.ncard=(if Even L then G else 0) := by
   classical
   have pos := Nat.pos_of_ne_zero (NeZero.ne L)
