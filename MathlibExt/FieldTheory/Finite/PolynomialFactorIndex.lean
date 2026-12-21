@@ -268,7 +268,7 @@ polynomials $g_1,\ldots,g_n$ with $f=\prod_{j=1}^n g_j^j$. An empty multiplicity
 the polynomial one. The product of the $g_j$ without powers is the radical of $f$.
 
 Source: T. C. Anderson and E. M. O'Dorney, *Galois groups of random integer matrices*,
-[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=10), definition of the index
+[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=10) (2025), definition of the index
 preceding Lemma 6.2, p. 10. The authors cite Bhargava [Bha25, Proposition 21] (as attributed,
 not read) for the index definition, which weights the distinct irreducible factors by degree.
 The grouped decomposition and its uniqueness over any field are proved here. -/
@@ -287,7 +287,7 @@ with vectors of natural numbers $(d_1,\ldots,d_n)$ satisfying $\sum_{j=1}^n j d_
 coordinate $d_j$ counts the parts equal to $j$.
 
 Source: T. C. Anderson and E. M. O'Dorney, *Galois groups of random integer matrices*,
-[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=10), p. 10, weights each
+[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=10) (2025), p. 10, weights each
 irreducible by its degree in the index. The multiplicity-degree profile and its bijection with
 integer partitions are proved here. -/
 public theorem exists_partition_equiv_multiplicity_profiles (n : ℕ) :
@@ -301,10 +301,10 @@ of monic degree-$n$ polynomials of index at least $k$ is at most $P(n)q^{n-k}$, 
 the number of integer partitions of $n$ and subtraction in the exponent is truncated at zero.
 
 Source: T. C. Anderson and E. M. O'Dorney, *Galois groups of random integer matrices*,
-[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=10), Lemma 6.3, p. 10. They state
-an $O_n(p^{-k})$ bound for the fraction over a prime field, citing Bhargava [Bha25, Proposition
-21] (as attributed, not independently read). The explicit partition constant and the bound
-over every finite field are derived here. -/
+[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=10) (2025), Lemma 6.3, p. 10. They
+state an $O_n(p^{-k})$ bound for the fraction over a prime field, citing Bhargava [Bha25,
+Proposition 21] (as attributed, not independently read). The explicit partition constant and the
+bound over every finite field are derived here. -/
 public theorem natCard_monic_polynomials_factorIndex_ge_le (K : Type*) [Field K] [Finite K]
     [DecidableEq K] (n k : ℕ) : Nat.card {f : K[X] // f.Monic ∧ f.natDegree = n ∧
       k ≤ n - (radical f).natDegree} ≤ Nat.card (Nat.Partition n) * Nat.card K ^ (n - k) :=
