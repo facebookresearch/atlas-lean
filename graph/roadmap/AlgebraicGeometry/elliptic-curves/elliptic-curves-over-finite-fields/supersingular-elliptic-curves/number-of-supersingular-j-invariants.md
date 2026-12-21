@@ -31,7 +31,7 @@ where $\nu_2(p)$ and $\nu_3(p)$ are the numbers of roots of $x^2+1$ and of $x^2+
 - [Finitely many supersingular `j`-invariants](ss-jset-finite.md)
 - [Supersingularity of the family $y^2=x^3+b$](supersingular-j-zero-family.md)
 - [Supersingularity of the family $y^2=x^3+ax$](supersingular-j-1728-family.md)
-- [Supersingular `j`-invariants in characteristic two](../../../NumberTheory/not-yet-classified/supersingular-jset/ss-jset-two.md)
+- [Supersingular `j`-invariants in characteristic two](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-jset-two.md)
 
 ## Expansion
 
@@ -41,7 +41,7 @@ For the mass route, let $p\ge 5$, let $N$ be the finite number of supersingular 
 
 For the quaternion route, use the right-ideal-class form of the Deuring correspondence and specialize Voight's Theorem 30.1.5 to discriminant $D=p$ and level $M=1$. The specialization to $(p-1)/12+\tfrac14(1-(\tfrac{-4}{p}))+\tfrac13(1-(\tfrac{-3}{p}))$ and the comparison with the level-one root-count formula are not represented by separate results here. For $p\ge5$, the comparison uses $2-\nu_2(p)=1-(\tfrac{-4}{p})$ and $2-\nu_3(p)=1-(\tfrac{-3}{p})$, where the symbols are Legendre symbols and the root counts are over $\mathbb F_p$.
 
-The [characteristic-two result](../../../NumberTheory/not-yet-classified/supersingular-jset/ss-jset-two.md) gives the geometric count at $p=2$; the geometric count at $p=3$ still needs a separate argument. Independently, the level-one expression evaluates to $1$ in both cases: the pairs of distinct-root counts $(\nu_2(p),\nu_3(p))$ are $(1,0)$ at $p=2$ and $(0,1)$ at $p=3$.
+The [characteristic-two result](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-jset-two.md) gives the geometric count at $p=2$; the geometric count at $p=3$ still needs a separate argument. Independently, the level-one expression evaluates to $1$ in both cases: the pairs of distinct-root counts $(\nu_2(p),\nu_3(p))$ are $(1,0)$ at $p=2$ and $(0,1)$ at $p=3$.
 
 ## Sources
 
