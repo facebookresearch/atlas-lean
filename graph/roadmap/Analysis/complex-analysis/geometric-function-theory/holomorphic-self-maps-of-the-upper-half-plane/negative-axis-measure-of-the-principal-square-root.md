@@ -12,11 +12,11 @@ So in the Herglotz form with compensated kernel $(\lambda-z)^{-1}-\lambda/(1+\la
 
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): the density multiplies ordinary Lebesgue measure on the real line.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the compensated kernel, including its weight, is a single complex-valued integrand.
-- [Principal logarithm](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-logarithm.md): on the slit plane the chosen square root is $\exp(\operatorname{Log}(z)/2)$.
+- [Principal logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-logarithm.md): on the slit plane the chosen square root is $\exp(\operatorname{Log}(z)/2)$.
 
 ## Proof depends on
 
-- [Comparison test for improper integrals](../../../real-functions/integration/improper-integrals/improper-integral-comparison-test.md): the endpoint bounds give absolute integrability of the compensated kernel.
+- [Comparison test for improper integrals](../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/improper-integral-comparison-test.md): the endpoint bounds give absolute integrability of the compensated kernel.
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): on a small closed disk in the slit plane the derivative of the integrand has an integrable bound independent of the parameter, so differentiation may pass through the integral.
 - [Arctangent integral](../../cauchy-theory/contour-integrals-over-rectangles/integral-div-add-sq.md): evaluates $\int_0^\infty \sqrt t\,(t+x)^{-2}\,dt$ for $x>0$ after the substitution $t=xs^2$.
 - [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md): agreement of holomorphic derivatives on the positive real axis determines their agreement throughout the slit plane.
