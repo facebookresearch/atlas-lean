@@ -44,12 +44,13 @@ theorem increment {I J : Type*} {A : Matrix I J ℝ} {U : ℕ → J → ℝ} {V 
   · intro tie; constructor <;> linarith
   · rintro ⟨x, y⟩; linarith
 
-/-- **Finite ledger charges only rounds with a change of leader.** Suppose every payoff
+/-- **Gap growth over a finite horizon is bounded by the rounds with a change of action.**
+Suppose every payoff
 entry lies in $[l,h]$. From time zero through $T$, the cumulative security gap grows by the
 sum of the two nonnegative leader advantages on each completed round. Its growth is at most
 $h-l$ times the number of rounds on which either selected action changes. A simultaneous
-switch by both players is counted only once. A tie-driven switch can cost zero, so this is
-an upper bound, not an assertion that all switches incur positive loss.
+switch by both players is counted only once. The bound is only an upper bound; it does not
+assert that every change of action has a positive charge.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 18 Notes, p. 330, describes fictitious
