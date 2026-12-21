@@ -91,9 +91,21 @@ private theorem three (l : List (Option Bool)) :
     | none => simp; omega
     | some v => cases v <;> simp <;> omega
 
+/-- **A fair labelling of a class leaves at least the parity of its size unresolved.** If a list
+of optional bits has as many entries `some false` as `some true`, then its number of entries
+`none` has the parity of its length, and so is at least its length modulo two.
+
+Source: proved here. -/
+theorem fair_count_none_ge (l : List (Option Bool))
+    (fair : l.count (some false) = l.count (some true)) :
+    l.count none % 2 = l.length % 2 ∧ l.length % 2 ≤ l.count none := by
+  have h := three l
+  omega
+
 /-- **The one growing bank attains the typewise fairness and live minima at every deadline.**
 Among all prefixes of a given length with exactly the given number of ones, the bank reports
-equally many zeros and ones and leaves exactly the parity of the class size unresolved. The
+equally many zeros and ones and leaves exactly the parity of the class size unresolved; by
+`fair_count_none_ge`, no fair labelling of the class leaves fewer. The
 bank is shared by all lengths. In a child group, an already resolved entry at a given offset
 in its parent is retained at the corresponding child offset. No separate resampling or choice
 of a new fixed-length allocation is needed.
@@ -123,7 +135,8 @@ theorem coherent (n k : ℕ) :
 /-- **The live-count benchmark sums the unavoidable odd Hamming layers.**
 At the stated clock, each layer of input words having the same number of ones must contain
 identical cumulative counts of the two resolved outputs. The benchmark counts one live input
-for each odd layer. It counts input words, not their probabilities at a particular coin bias.
+for each odd layer; by `fair_count_none_ge`, an odd layer labelled fairly always leaves at least
+one input unresolved. It counts input words, not their probabilities at a particular coin bias.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic machines, p. 116,

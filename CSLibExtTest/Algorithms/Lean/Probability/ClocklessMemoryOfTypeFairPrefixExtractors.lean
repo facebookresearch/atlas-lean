@@ -28,3 +28,6 @@ example : (live twoState 0 0, live twoState 1 0, live twoState 2 0, live twoStat
 
 example : (live twoState 1 1, live twoState 2 1) = (2, 4) := by decide
 
+/-- `fair_count_none_ge` on an odd class: a fair labelling of three entries leaves one open. -/
+example : 1 ≤ ([some false, some true, none] : List (Option Bool)).count none :=
+  (fair_count_none_ge [some false, some true, none] (by decide)).2
