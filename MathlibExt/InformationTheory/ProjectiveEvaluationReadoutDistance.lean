@@ -16,9 +16,10 @@ import Mathlib.Tactic
 # Projective readouts of reduced polynomial pairs
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140. Vadhan evaluates polynomial messages
-and bounds agreements by roots. The projective columns, pole handling and corrupted-report
-criterion are proved here.
+§5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140; §5.1, Proposition 5.5(1), p. 134.
+Vadhan evaluates polynomial messages and bounds agreements by roots; Proposition 5.5(1) and its
+proof give the corrupted-report criterion, that a received word cannot be close to two codewords
+that are far apart. The projective columns and pole handling are proved here.
 -/
 
 @[expose] public section
@@ -45,9 +46,10 @@ both messages are identical. No inverse of an evaluated denominator is used, so 
 are included. The received zero vector must be excluded.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140. Vadhan derives evaluation-code
-distance from the root bound. The reduced projective-pair distance and error certificate are
-proved here. -/
+§5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140; §5.1, Proposition 5.5(1), p. 134.
+Vadhan derives evaluation-code distance from the root bound. The error certificate is the
+argument of Proposition 5.5(1) and its proof. The reduced projective-pair distance is proved
+here. -/
 theorem separate (p q u v : F[X]) (S : Finset F) (a b : ℕ) (qc : q.Monic) (vc : v.Monic)
     (pq : IsCoprime q p) (vu : IsCoprime v u) (pa : p.natDegree ≤ a) (ua : u.natDegree ≤ a)
     (qb : q.natDegree ≤ b) (vb : v.natDegree ≤ b) :

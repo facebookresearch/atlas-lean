@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Projective readouts of reduced polynomial pairs
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140. Vadhan evaluates polynomial messages and bounds agreements by roots. The projective columns, pole handling and corrupted-report criterion are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140; §5.1, Proposition 5.5(1), p. 134.
+Vadhan evaluates polynomial messages and bounds agreements by roots; Proposition 5.5(1) and its
+proof give the corrupted-report criterion. The projective columns and pole handling are proved
+here. -/
 
 open MathlibExt.InformationTheory.ProjectiveEvaluationReadoutDistance
 open Polynomial
