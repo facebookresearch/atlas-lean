@@ -48,7 +48,7 @@ import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 # Weight-two cusp forms congruent to the Eisenstein series of level `Γ₀(p)`
 
 Let `p` be a prime and `f` a weight-two cusp form on `Γ₀(p)` with integral
-`q`-coefficients `a n`. Suppose that for some `m ≥ 2` and all `n ≥ 1`,
+`q`-coefficients `a n`. Suppose that for some `m : ℕ` and all `n ≥ 1`,
 `a n ≡ σ'_p(n) a 1 (mod m)`, where `σ'_p(n)` is the sum of the divisors of `n`
 prime to `p`. Subtracting `24 f` from `a 1` times the weight-two Eisenstein form on
 `Γ₀(p)` gives a modular form whose non-constant coefficients are divisible by `24 m`.
