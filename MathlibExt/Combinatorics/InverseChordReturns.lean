@@ -102,10 +102,9 @@ theorem collisions (x : ZMod p) : (x⁻¹ = x ↔ x = 0 ∨ x = 1 ∨ x = -1) �
   · intro a _; rw [eq]; ring_nf
 
 /-- **Two-step return count at a fixed residue.**
-For a prime $p$ and start $x$, exactly three label pairs immediately retrace their first
-port. Add two for each equality $x^{-1}=x+1$ or $x^{-1}=x-1$, and two more when $2=0$
-in the field. This is the diagonal entry at $x$ of the square of the adjacency matrix of
-`graph p`, which counts port multiplicities.
+For a prime $p$ and a residue $x$, the diagonal entry at $x$ of the square of the adjacency
+matrix of `graph p` (port multiplicities counted) is $3$, plus two for each of the equalities
+$x^{-1}=x+1$ and $x^{-1}=x-1$ that holds, plus two when $2=0$ in the field.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.26, p. 104, defines three moves. The fixed-start coincidence corrections
@@ -202,8 +201,8 @@ $27+6(8/p)+2p\,\mathbf1_{p=3}$, where $(8/p)$ is the Legendre symbol and the adj
 of `graph p` counts port multiplicities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.3.1, Construction 4.26, p. 104, specifies the graph. The three-step moment, cyclic word
-classification, and exceptional terms are computed here. -/
+§4.3.1, Construction 4.26, p. 104, specifies the graph. The three-step trace and its exceptional
+terms are computed here. -/
 theorem third (hp : p ≠ 2) : ((graph p).adjMatrix ^ 3).trace =
     27 + 6 * (legendreSym p 8 : ℝ) + (if p = 3 then 2 * (p : ℝ) else 0) := by
   have h2 : (2 : F p) ≠ 0 := Ring.two_ne_zero (by simpa only [F, ZMod.ringChar_zmod_n] using hp)
@@ -240,7 +239,7 @@ theorem second_by_residue (hp : p ≠ 2) : ((graph p).adjMatrix ^ 2).trace =
   rw [(first_two p hp).2]; rcases cases with h | h | h | h | h <;> rw [h] at lr ⊢ <;>
     norm_num at lr ⊢ <;> rw [lr] <;> norm_num
 
-/-- **Characteristic two has coincident translations everywhere.**
+/-- **Adjacency traces at $p=2$.**
 At $p=2$, the traces of the first three powers of the adjacency matrix of `graph 2` are
 $2,10,26$, respectively.
 
