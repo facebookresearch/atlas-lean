@@ -30,9 +30,7 @@ $y+ux$ over the ordered marks $0≤x≤a$, $x≤y≤b$. Read probabilistically, 
 score of rejected students, the factor two counting both orders of the marks; the theorem
 proves the integral identity, not this model.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, uses comparisons
-between available actions. The admission rules and academic objective are defined here. -/
+Source: the admission rules and the academic objective are defined here. -/
 def lost (u a b : ℝ) := u * b * a ^ 2 + b ^ 2 * a - (2 * u + 1) * a ^ 3 / 3
 
 /-- **The loss is an integral of rejected scores.** For all real $u,a,b$, twice the iterated
@@ -67,9 +65,7 @@ cutoffs satisfy $B=\min(1,(1+u)A)$ and $2AB-A²=d$. The standout route admits a
 positive mass exactly when $(1+u)²d<1+2u$. Beyond that point every admittee must
 meet the lower cutoff in both subjects, up to a set of probability zero.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares a choice
-with its alternatives. The two-cutoff design and capacity threshold are derived here. -/
+Source: the two-cutoff design and the capacity threshold are derived here. -/
 theorem admissions (u d : ℝ) (weight : 0 < u) (mass : d ∈ Set.Ioo 0 1) :
     let B := fun a : ℝ => min 1 ((1 + u) * a)
     let feasible := fun a b : ℝ => 0≤a ∧ a≤b ∧ b≤1 ∧ 2 * a * b - a ^ 2=d
