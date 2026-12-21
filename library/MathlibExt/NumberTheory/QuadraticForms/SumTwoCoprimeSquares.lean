@@ -133,7 +133,7 @@ private lemma pos_of_coprime_sq {A B n : ℕ} (hn : 1 < n) (hc : Nat.Coprime A B
 The two Brahmagupta–Fibonacci combinations are examined over `ℤ`; at least
 one of them is primitive. -/
 private lemma compose_rep {p m u v x y : ℕ}
-    (hu : 0 < u) (_hv : 0 < v) (hx : 0 < x) (hy : 0 < y)
+    (hu : 0 < u) (hx : 0 < x) (hy : 0 < y)
     (huv : Nat.Coprime u v) (hxy : Nat.Coprime x y)
     (hp : u ^ 2 + v ^ 2 = p) (hm : x ^ 2 + y ^ 2 = m) (hpm : 1 < p * m)
     (hpp : p.Prime) (hp1 : p % 4 = 1) :
@@ -289,7 +289,7 @@ private lemma exists_rep : ∀ q : ℕ, 1 < q → (∀ r ∈ q.primeFactors, r %
         exact hq r (Nat.mem_primeFactors.mpr ⟨hrp, dvd_trans hrm hmqdvd, hq0⟩)
       obtain ⟨x, y, hx, hy, hxy, hxy2⟩ := ih (q / p) hmlt hm1 hmem
       obtain ⟨a, b, ha, hb, hab, hab2⟩ :=
-        compose_rep hu hv hx hy huv hxy huv2 hxy2 (by omega) hpp hp1
+        compose_rep hu hx hy huv hxy huv2 hxy2 (by omega) hpp hp1
       refine ⟨a, b, ha, hb, hab, ?_⟩
       rw [hab2]
       exact hpm
