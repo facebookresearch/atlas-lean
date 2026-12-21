@@ -280,12 +280,11 @@ Let $A$ be an endomorphism of a finite-dimensional vector space over a field, an
 positive integer. Then $A$ is a product of exactly $k$ idempotents, each of rank equal to that
 of $A$, if and only if $\operatorname{rank}(I-A)\le k\dim\ker A$.
 
-Source: G. M. S. Gomes and J. M. Howie, *Idempotent endomorphisms of an independence algebra of
-finite rank*, Proc. Edinburgh Math. Soc. 38 (1995), no. 1, 107–116,
-[abstract, p. 107](https://doi.org/10.1017/S0013091500006234), attribute the singular-matrix
-criterion to Ballantine. Their abstract does not specify the field or prescribe the ranks of the
-factors. The construction over any field with all factor ranks equal to the rank of $A$, and
-the formulation including invertible endomorphisms, are proved here. -/
+Source: [G. M. S. Gomes and J. M. Howie, *Idempotent endomorphisms of an independence algebra of
+finite rank* (abstract, p. 107)][gomes1995idempotent]. The abstract attributes the singular-matrix
+criterion to Ballantine. It does not specify the field or prescribe the ranks of the factors. The
+construction over any field with all factor ranks equal to the rank of $A$, and the formulation
+including invertible endomorphisms, are proved here. -/
 public theorem exists_idempotent_product_iff_rank_sub_le (A : End K V) {k : ℕ} (hk : 0 < k) :
     (∃ L : List (End K V), L.length = k ∧ L.prod = A ∧ ∀ P ∈ L,
       P * P = P ∧ finrank K (range P) = finrank K (range A)) ↔
@@ -302,11 +301,10 @@ positive number of idempotents whose product is $A$ equals
 $\lceil\operatorname{rank}(I-A)/\dim\ker A\rceil$. This lower bound holds without prescribing
 the ranks of the factors. There is a minimizing product in which every factor has the rank of $A$.
 
-Source: G. M. S. Gomes and J. M. Howie, *Idempotent endomorphisms of an independence algebra of
-finite rank*, Proc. Edinburgh Math. Soc. 38 (1995), no. 1, 107–116,
-[abstract, p. 107](https://doi.org/10.1017/S0013091500006234), state the singular-matrix
-inequality for idempotent factors of unspecified ranks, attributing it to Ballantine.
-The ceiling minimum with an equal-rank minimizing product over any field is derived here. -/
+Source: [G. M. S. Gomes and J. M. Howie, *Idempotent endomorphisms of an independence algebra of
+finite rank* (abstract, p. 107)][gomes1995idempotent]. The abstract states the singular-matrix
+inequality for idempotent factors of unspecified ranks, attributing it to Ballantine. The ceiling
+minimum with an equal-rank minimizing product over any field is derived here. -/
 public theorem isLeast_idempotent_product_length (A : End K V) (hA : ¬ IsUnit A) :
     let c := finrank K (range (1 - A)) ⌈/⌉ finrank K (ker A)
     IsLeast {k : ℕ | 0 < k ∧ ∃ L : List (End K V), L.length = k ∧ L.prod = A ∧
