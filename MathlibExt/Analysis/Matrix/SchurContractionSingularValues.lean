@@ -173,11 +173,8 @@ Here $\circ$ denotes entrywise multiplication, and $\sigma_1\ge\cdots\ge\sigma_n
 singular values in decreasing order. The $d_i$ are sorted **entries**, not eigenvalues,
 and no ordering of the original coordinates is assumed.
 
-Source: J.-C. Bourin and E.-Y. Lee, *On the Russo–Dye theorem for positive linear maps*,
-Linear Algebra and its Applications 571 (2019), 92–102,
-[DOI](https://doi.org/10.1016/j.laa.2019.02.017), read in
-[arXiv:1911.10573v1](https://arxiv.org/pdf/1911.10573v1#page=7), Corollary 3.2, p. 7,
-from the second inequality of Corollary 3.1, pp. 6–7, via Theorem 2.1, p. 2. -/
+Source: [J.-C. Bourin and E.-Y. Lee, *On the Russo-Dye Theorem for positive linear maps*
+(arXiv:1911.10573v1, Corollary 3.2, p. 7)][bourinlee2019russodye]. -/
 public theorem singularValues_le_sorted_diagonal (S A : Matrix (Fin n) (Fin n) ℂ)
     (hS : S.PosSemidef) (hA : ‖A‖ ≤ 1) (j k : ℕ) (h : j + k < n) :
     let d := fun i ↦ (S i i).re
