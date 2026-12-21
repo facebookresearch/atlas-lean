@@ -2,10 +2,6 @@
 
 Factorization data can be stored without choosing an order for the factors: choose representatives up to units, then count each representative. The resulting vector has finite support even when there are infinitely many possible factors. This separates three kinds of information: the support lists the distinct factors, the entries retain their repetitions, and neither records a unit multiplying the original element.
 
-## What the vector records
-
-- [The exponent vector of a factorization](exponent-vector.md)
-
 ## Calculating and comparing factorizations
 
 - [Multiplication of nonzero elements adds their exponent vectors](product-adds-vectors.md)
