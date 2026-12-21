@@ -34,7 +34,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 distance. The systematic one-way alias channel is introduced here. -/
 def aliasWord (x : I → A) (p : A × A) (i : I) := if x i=p.1 then p.2 else x i
 
-/-- **Positive-distance reports reveal the frequency histogram.** Fix a word on
+/-- **Distance shells of systematic symbol aliasing.** Fix a word on
 finitely many positions over a finite alphabet of size $q$. Among the distinct possible
 reports from one ordered alias, the number at positive Hamming distance $k$ is $q-1$ times
 the number of symbols occurring exactly $k$ times. Thus for $q\ge2$ the observed shell
