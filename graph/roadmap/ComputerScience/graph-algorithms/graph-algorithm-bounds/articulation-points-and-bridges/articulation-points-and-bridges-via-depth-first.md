@@ -35,8 +35,8 @@ expansion also states and links:
   (4th ed.), and §5.3 of Aho, Hopcroft and Ullman, *The Design and Analysis of Computer Algorithms*
   (1974);
 - the bridge test, from a source that states it. Leads, not opened: the same problem of Cormen,
-  Leiserson, Rivest and Stein, and R. E. Tarjan, "A note on finding the bridges of a graph",
-  *Information Processing Letters* 2(6) (1974), 160–161;
+  Leiserson, Rivest and Stein, and R. E. Tarjan, *A note on finding the bridges of a graph*,
+  Information Processing Letters 2(6) (1974), 160–161;
 - the biconnected components, which Tarjan defines as the subgraphs spanned by the classes of edges
   that lie on a common cycle (Lemma 3, p. 150). Lemma 3 needs a settling source for the definition
   of biconnected components. With such a source, his Corollary 6 (p. 151) and the correctness of the
@@ -44,7 +44,7 @@ expansion also states and links:
   with [its linear bound](biconnectivity-algorithm-linear-time.md) they give the components in
   linear time;
 - the linear-time computation of the articulation points and the bridges. For the articulation
-  points the paper says that they "may be determined, all during one search" (p. 151), on the basis
+  points the paper remarks that one search suffices to find them all (p. 151), on the basis
   of Lemma 5 and the recurrence, but states no theorem.
 
 ## Sources
