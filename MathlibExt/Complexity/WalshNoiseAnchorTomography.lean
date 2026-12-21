@@ -23,10 +23,11 @@ real tables give the same observations exactly when every homogeneous part of th
 vanishes at every sampled site. All tables can be identified precisely when the evaluations
 of the characters at those sites have trivial kernel separately at each degree.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 2.47, p. 55, gives the Walsh expansion of a noisy table. The
-exact observability criterion for arbitrary anchor sites at n+1 distinct rates, in terms of
-injectivity of each level evaluation matrix, is proved here. -/
+The source gives the noise expansion for $-1 \le \rho \le 1$. Here we use its
+polynomial extension to all real parameters and derive the recovery criterion.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Def. 2.46 and Prop. 2.47,
+p. 55)][odonnell2021boolean]. -/
 theorem walsh_noise_anchor_tomography {n : ℕ} (r : Fin (n + 1) → ℝ)
     (distinct : Function.Injective r)
     (A : Finset (BoolCube n)) :
