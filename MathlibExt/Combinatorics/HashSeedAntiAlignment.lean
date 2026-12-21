@@ -28,8 +28,7 @@ open Finset Equiv
 variable {I B : Type*} [Fintype I] [DecidableEq I] [Fintype B] [DecidableEq B]
 
 /-- **Collision count after relabeling one key's seeds.** The two finite tables
-record addresses for two distinct keys. Permuting the second table preserves both
-single-key output histograms. Count seed slots on which the two addresses coincide.
+record addresses for two distinct keys. Count seed slots on which the two addresses coincide.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21 and dictionary collisions, pp. 64, 66–67. Vadhan defines a hash
