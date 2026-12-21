@@ -155,7 +155,6 @@ lemma daepf_privateArm_of_uniqueTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ
 
 lemma daepf_privateArm_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ : Site d} (b : Site d → Site d)
-    (hx0y0 : x₀ ≠ y₀)
     (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
     (hbx0 : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
       (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x₀)).Infinite)
