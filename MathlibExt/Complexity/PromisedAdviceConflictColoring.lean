@@ -63,8 +63,7 @@ theorem colors {V X : Type*} (R : V → X → Option Bool) (k : Nat) :
     · exact decide_eq_true ⟨u,rfl,hu⟩
 
 /-- **Every simple graph occurs as the conflicts of a partial Boolean advice table.**
-An input may name an oriented pair of worlds. Only the endpoints of an actual edge
-receive prescribed opposite answers on that input; no spurious pair is separated.
+An input may name an oriented pair of worlds.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §6.1.1, Definition 6.9, machines taking advice, p. 105,
