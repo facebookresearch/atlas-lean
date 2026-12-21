@@ -86,8 +86,9 @@ private lemma tendsto_integral_cos_deficit {μ : Measure ℝ} [IsFiniteMeasure �
 
 /--
 **Kac's Scottish Book Problem 126.** Let $f : \mathbb{R} \to \mathbb{R}$ be a measurable function
-that is integrable on $[0, 1]$ and satisfies $\int_0^1 f(x)\,dx = 0$ and
-$\int_0^1 f(x)^2\,dx = \infty$. Then the complex numbers
+that is integrable on $[0, 1]$ and satisfies $\int_0^1 f(x)^2\,dx = \infty$ (Kac's statement
+assumes $\int_0^1 f(x)\,dx = 0$; dropping the zero-mean hypothesis is derived here).
+Then the complex numbers
 $\left(\int_0^1 \exp\left(i f(x) / \sqrt{n}\right) dx\right)^n$ tend to $0$ as $n \to \infty$
 through the natural numbers.
 
@@ -102,7 +103,6 @@ theorem khintchine_infinite_variance_limit :
     ∀ f : ℝ → ℝ,
       Measurable f →
       MeasureTheory.IntegrableOn f (Set.Icc (0 : ℝ) 1) MeasureTheory.volume →
-      (∫ x in Set.Icc (0 : ℝ) 1, f x ∂MeasureTheory.volume) = 0 →
       (∫⁻ x in Set.Icc (0 : ℝ) 1,
         ENNReal.ofReal ((f x) ^ 2) ∂MeasureTheory.volume) = ⊤ →
       Filter.Tendsto
@@ -111,7 +111,7 @@ theorem khintchine_infinite_variance_limit :
             Complex.exp (Complex.I * (f x : ℂ) / (Real.sqrt (n : ℝ) : ℂ))
               ∂MeasureTheory.volume) ^ n)
         Filter.atTop (nhds (0 : ℂ)) := by
-  intro f hf hint _ hsecond
+  intro f hf hint hsecond
   let μ := volume.restrict (Set.Icc (0 : ℝ) 1)
   let : IsProbabilityMeasure μ := ⟨by simp [μ, Real.volume_Icc]⟩
   let z (n : ℕ) := ∫ x, Complex.exp (↑(f x / √(n : ℝ)) * Complex.I) ∂μ
