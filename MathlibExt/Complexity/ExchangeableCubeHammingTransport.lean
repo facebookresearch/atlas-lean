@@ -43,8 +43,11 @@ The finite-sum identities also allow empty lists, taking their averages as zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), pp. 239–240, compares uniform layer sampling to
-prefixes of random coordinate orderings. The optimal Hamming transport between two finite
-exchangeable layer histograms and the cumulative discrepancy formula are proved here. -/
+prefixes of random coordinate orderings. The cumulative discrepancy formula is the classical
+one-dimensional formula for the 1-Wasserstein distance (a quantile coupling, and the sum of
+the absolute differences of the distribution functions), applied to the two count laws. The
+lift of this coupling to the cube by a shared coordinate order, and its optimality for the
+Hamming distance, are proved here. -/
 theorem exchangeable_cube_hamming_transport (n m : ℕ) (a b : Fin m → Fin (n + 1))
     (ma : Monotone a) (mb : Monotone b) :
     let seg := fun (k : Fin (n+1)) (π : Equiv.Perm (Fin n)) =>
