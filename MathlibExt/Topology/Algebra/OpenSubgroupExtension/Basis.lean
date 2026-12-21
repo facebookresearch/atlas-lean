@@ -39,8 +39,9 @@ Merely sending each basis member to a neighborhood is not the basis condition.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+-/
 theorem basis_iff (i : H →* G) (inj : Injective i) (T : GroupTopology G)
     {ι : Type*} {p : ι → Prop} {U : ι → Set H} (h : (𝓝 1).HasBasis p U) :
     Extends i T ↔ (@nhds G T.1 1).HasBasis p (fun j => i '' U j) := by
@@ -53,8 +54,9 @@ its restriction to that subgroup is continuous. The subgroup need not generate t
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+-/
 theorem restrict_iff {K : Type*} [Monoid K] [TopologicalSpace K] [ContinuousMul K]
     (i : H →* G) (T : GroupTopology G) (e : Extends i T) (f : G →* K) :
     Continuous[T.1,inferInstance] f ↔ Continuous (f.comp i) := by

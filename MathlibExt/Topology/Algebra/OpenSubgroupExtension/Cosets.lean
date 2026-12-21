@@ -81,8 +81,9 @@ preimage along every left translate of the homomorphism is open in the prescribe
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+-/
 theorem forced (i : H →* G) (T : GroupTopology G) (emb : @IsOpenEmbedding H G t T.1 i) :
     T.toTopologicalSpace = cosetTopology i := by
   let _ := T.toTopologicalSpace; have : IsTopologicalGroup G := T.toIsTopologicalGroup

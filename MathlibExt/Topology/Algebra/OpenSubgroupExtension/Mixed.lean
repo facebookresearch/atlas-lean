@@ -61,8 +61,9 @@ topology makes this prescribed plane an open embedded subgroup: the swap is not 
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+-/
 theorem mixed_obstruction : (∀ g, overlap (SemidirectProduct.inl : P →* G) g = ⊤) ∧
     ¬ ∃ T : GroupTopology G, @IsOpenEmbedding P G mixed.toTopologicalSpace T.1
       SemidirectProduct.inl := by

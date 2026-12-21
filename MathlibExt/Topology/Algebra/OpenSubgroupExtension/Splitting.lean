@@ -31,8 +31,9 @@ about spaces, not a splitting of groups, and the subgroup need not be normal.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+-/
 def splitting (H : Subgroup G) (op : IsOpen (H : Set G)) (s : G ⧸ H → G)
     (hs : ∀ q, QuotientGroup.mk (s q) = q) : G ≃ₜ (G ⧸ H) × H := by
   let _ := QuotientGroup.discreteTopology op
@@ -64,8 +65,9 @@ second countable and its set of left cosets is countable. No separation assumpti
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+-/
 theorem second_countable (H : Subgroup G) (op : IsOpen (H : Set G)) : SecondCountableTopology G ↔
     SecondCountableTopology H ∧ Countable (G ⧸ H) := by
   let _ := QuotientGroup.discreteTopology op

@@ -72,8 +72,9 @@ the homomorphism continuous. Continuity alone does not assert that the image is 
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+-/
 theorem coinduced_eq (i : H →* G) (T : GroupTopology G) (e : Extends i T) :
     GroupTopology.coinduced i = T := by
   apply le_antisymm

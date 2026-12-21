@@ -96,8 +96,9 @@ homeomorphism from that domain onto the corresponding inverse overlap. Normality
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28, Problem 28.1x, printed p. 151. The nonabelian criterion is not part of the exercise. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.1x, printed p. 151.
+The nonabelian criterion is not part of the exercise. -/
 theorem overlap_iff (i : H →* G) (inj : Injective i) : (∃! T, Extends i T) ↔ ∀ g,
     IsOpen (overlap i g : Set H) ∧ Continuous (partialConj i inj g) ∧
       Continuous (partialConj i inj g).symm := by
