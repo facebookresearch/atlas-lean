@@ -16,11 +16,11 @@ import Mathlib.Tactic
 /-!
 # Extremal reliability laws for a four-vote threshold
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions and gives a concentration
-bound. The shared latent reliability, its two-moment constraint, and the sharp optimizer are
-local.
--/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.2.3, Theorem 2.21, p. 22. Vadhan
+discusses independent repetitions and gives a concentration bound. The shared latent reliability,
+its two-moment constraint, and the sharp optimizer are local. -/
 
 @[expose] public section
 
@@ -36,9 +36,10 @@ with $0≤a$ and $b≤1$, and a mixing proportion strictly between zero and one,
 first two moments are $m,s$. When $s<2m/3$ both sites sum to $2/3$; otherwise the
 lower site vanishes and the upper one is at least $2/3$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan bounds deviations of independent bounded trials. The support
-transition is proved here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.2.3, Theorem 2.21, p. 22. Vadhan
+bounds deviations of independent bounded trials. The support transition is proved here. -/
 theorem sites {m s : ℝ} (hm : 0 < m) (hm1 : m < 1) (hv : m ^ 2 < s) (hs : s < m) :
     ∃ a b z : ℝ, 0 ≤ a ∧ a < m ∧ m < b ∧ b ≤ 1 ∧ 0 < z ∧ z < 1 ∧
       (1 - z) * a + z * b = m ∧ (1 - z) * a ^ 2 + z * b ^ 2 = s ∧
@@ -108,9 +109,10 @@ with nonnegative weights summing to one and the same first two moments as this p
 the two-site mixture maximizes the threshold probability. Equality holds precisely when
 every positive-weight rate belongs to the pair.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses repetition with independent coins. This constrained
-mixture optimum is proved here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.2.3, Theorem 2.21, p. 22. Vadhan
+discusses repetition with independent coins. This constrained mixture optimum is proved here. -/
 theorem optimum {I : Type*} [Fintype I] (w p : I → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hp : ∀ i, p i ∈ Set.Icc 0 1) (h1 : ∑ i, w i = 1) {a b z : ℝ}
     (ha : 0 ≤ a) (hab : a < b)

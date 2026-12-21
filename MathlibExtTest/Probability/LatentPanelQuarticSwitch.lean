@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Extremal reliability laws for a four-vote threshold
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions and gives a concentration bound. The shared latent reliability, its two-moment constraint, and the sharp optimizer are local. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), §2.2.3, Theorem 2.21, p. 22. Vadhan
+discusses independent repetitions and gives a concentration bound. The shared latent reliability,
+its two-moment constraint, and the sharp optimizer are local. -/
 
 namespace LatentPanelQuarticSwitchTest
 open MathlibExt.Probability.LatentPanelQuarticSwitch
