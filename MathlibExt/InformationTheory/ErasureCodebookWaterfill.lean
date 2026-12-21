@@ -18,12 +18,15 @@ namespace InformationTheory
 open Finset
 
 /-- **Optimal iid two-message codebooks with symbol-dependent detected erasures.**
-The two codewords are independent with common law $q$. Each message is equally likely,
-symbol $i$ survives with probability $s_i>0$, and a detected erasure counts as failure.
-Optimal decoding succeeds with probability $\frac12\sum_i s_i(2q_i-q_i^2)$. If
-$q_i^*=\max(0,1-t/s_i)$ sums to one, it is the unique maximizing law. The gap for any
-other law is half its survival-weighted squared displacement from $q^*$ plus the linear
-penalty $\sum_i q_i\max(0,t-s_i)$.
+Give each symbol $i$ of a finite alphabet a weight $s_i>0$, and let $S(q)$ be half the
+expected total weight of the distinct symbols in two iid draws from a law $q$ on the
+alphabet. Then $S(q)=\frac12\sum_i s_i(2q_i-q_i^2)$. If $t$ is such that
+$q_i^*=\max(0,1-t/s_i)$ sums to one, then $q^*$ is the unique law maximizing $S$, and the gap
+for any other law is half its $s$-weighted squared displacement from $q^*$ plus the linear
+penalty $\sum_i q_i\max(0,t-s_i)$. When also $s_i\le1$ for every symbol, $S(q)$ can be read
+as the expected decoding success for two equiprobable messages with iid codewords of law $q$,
+where symbol $i$ survives with probability $s_i$ and an erasure counts as failure; the
+theorem optimizes the sampling law, not a separately quantified decoder.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §18.2, pp. 353–354 (iid random codebooks).
