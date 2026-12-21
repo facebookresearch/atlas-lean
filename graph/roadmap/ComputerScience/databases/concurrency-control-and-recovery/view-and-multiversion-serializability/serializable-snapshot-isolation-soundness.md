@@ -10,9 +10,10 @@ Consider a multiversion concurrency-control protocol running Snapshot Isolation 
 
 This frontier umbrella node establishes the soundness of Serializable Snapshot Isolation and decomposes into the following atomic prerequisites:
 
-- **Dangerous-structure prerequisite:** expand the existing umbrella [dangerous structures in non-serializable SI histories](../dangerous-structures-characterize-si-non-serializability.md) (Fekete et al., 2005, Theorem 2.1), establishing that every cycle in the serialization graph of a non-1SR SI history contains two consecutive concurrent rw-antidependency edges.
+- **Dangerous-structure prerequisite:** the theorem [Dangerous structures in non-serializable SI histories](../dangerous-structures-in-si-histories.md) (Fekete et al., 2005, Theorem 2.1), establishing that the fixed commit-order dependency serialization graph $\mathrm{DSG}(H)$ of a non-PL-3 SI history contains a cycle and every cycle in $\mathrm{DSG}(H)$ contains two consecutive concurrent rw-antidependency edges.
+- **Item-only bridge from acyclic $\mathrm{DSG}(H)$ to one-copy serializability:** separate from the predicate-inclusive PL-3 result, prove for finite item-only multiversion histories without G1a or G1b and a fixed version order $\ll$ (with $x_0$ least) that every edge of $\mathrm{MVSG}(H, \ll)$ between non-initial committed transactions maps to a nonempty directed path in $\mathrm{DSG}(H)$ (item reads-from edges directly, $x_i \ll_x x_j$ via $\mathrm{i\text{-}ww}$ chains, and $x_j \ll_x x_i$ via the reader's immediate successor in $\ll_x$ followed by a possibly empty $\mathrm{i\text{-}ww}$ chain); hence any topological order of an acyclic $\mathrm{DSG}(H)$ (with $T_0$ placed first if omitted) respects the multiversion constraints of $\mathrm{MVSG}(H, \ll)$ and yields an equivalent one-copy serial history via [Topological orders of an acyclic multiversion serialization graph give one-copy serial equivalents](../acyclic-mvsg-topological-order-gives-one-copy-serial-history.md). Do not infer a predicate-inclusive equivalence for a fixed version order from the existential version order of 1SR.
 - **SIREAD lock retention and flag invariants:** define SIREAD lock acquisition, retention until all concurrent transactions finish, and `inConflict`/`outConflict` flag updates, proving every concurrent rw-antidependency in a committed history sets both flags.
-- **Pivot-abort soundness theorem:** prove that eliminating all pivots with both `inConflict` and `outConflict` set forbids every dangerous structure and hence implies acyclicity of $\mathrm{DSG}(H)$ and 1SR (Cahill–Röhm–Fekete, 2009).
+- **Pivot-abort soundness theorem:** prove that eliminating all pivots with both `inConflict` and `outConflict` set forbids every dangerous structure and hence implies acyclicity of $\mathrm{DSG}(H)$ (Isolation Level PL-3), and for item-only histories yields 1SR via the item-only bridge above (Cahill–Röhm–Fekete, 2009).
 
 ## Depends on
 
@@ -22,9 +23,10 @@ This frontier umbrella node establishes the soundness of Serializable Snapshot I
 
 ## Proof depends on
 
-- [Dangerous structures in non-serializable SI histories](../dangerous-structures-characterize-si-non-serializability.md)
+- [Dangerous structures in non-serializable SI histories](../dangerous-structures-in-si-histories.md)
 - [Snapshot isolation and the write-skew anomaly](../snapshot-isolation-and-the-write-skew-anomaly.md)
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
+- [Topological orders of an acyclic multiversion serialization graph give one-copy serial equivalents](../acyclic-mvsg-topological-order-gives-one-copy-serial-history.md)
 
 ## Sources
 
