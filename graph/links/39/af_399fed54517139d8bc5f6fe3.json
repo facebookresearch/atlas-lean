@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-zero-comparison/boundary-linear-map-tmul.md"}], "id": "af_399fed54517139d8bc5f6fe3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.FaceValues.boundaryLinearMap_tmul"}}]}

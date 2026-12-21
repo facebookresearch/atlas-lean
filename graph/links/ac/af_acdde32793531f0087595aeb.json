@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/vaccination-strategies-and-epidemic-games/free-infected.md"}], "id": "af_acdde32793531f0087595aeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EquityConstrainedDistancing.Model.freeInfected"}}]}

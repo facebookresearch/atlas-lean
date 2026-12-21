@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/binary-session-types-with-labelled-branching/symm-2.md"}], "id": "af_0f7626a6729fbf04a7fae790", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.BranchingType.Branches.PermEquiv.symm"}}]}

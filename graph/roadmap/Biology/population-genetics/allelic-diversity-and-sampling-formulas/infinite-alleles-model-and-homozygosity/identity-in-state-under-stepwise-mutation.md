@@ -19,7 +19,7 @@ $$\mathbb P(X_1 = X_2) = \frac{1}{\pi} \int_0^\pi \frac{d\omega}{1 + \theta (1 -
 
 ## Proof depends on
 
-- [Integral of $1/(a + b\cos\theta)$ over a period](../../../../Analysis/real-functions/integration/integral-one-div-add-mul-cos-eq.md)
+- [Integral of $1/(a + b\cos\theta)$ over a period](../../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/integral-one-div-add-mul-cos-eq.md)
 - [Lintegral exp neg mul erlang](../../../../Probability/branching-processes/feller-branching-diffusion/lintegral-exp-neg-mul-erlang.md)
 
 ## Remarks

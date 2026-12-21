@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/computational-social-choice/greedyav-satisfies-justified-representation.md"}], "id": "af_090c87a2599b25e050225ee7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.IsGreedyAVRun.providesJR"}}]}

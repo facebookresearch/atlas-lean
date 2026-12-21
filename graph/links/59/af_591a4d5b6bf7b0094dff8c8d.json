@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister-correctness/reg-poly-crc-reg-zero.md"}], "id": "af_591a4d5b6bf7b0094dff8c8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.regPoly_crcReg_zero"}}]}

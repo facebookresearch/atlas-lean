@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-generator-attacks-and-transformations/output-recurrence.md"}], "id": "af_1262133a21b7ff1a07fd2265", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.LFSR.output_recurrence"}}]}

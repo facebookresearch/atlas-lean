@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/not-mem-support-iff.md"}], "id": "af_093d159bb0596f03018c2de0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.not_mem_support_iff"}}]}

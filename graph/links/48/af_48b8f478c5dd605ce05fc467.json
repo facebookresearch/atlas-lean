@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/abs-rne-le.md"}], "id": "af_48b8f478c5dd605ce05fc467", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.abs_rne_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/fenwick-tree-operations-take-logarithmic-time.md"}], "id": "af_77c4a36a840109d4bb57ec19", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.prefixUpdate_probeBounds"}}]}

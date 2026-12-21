@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/erd-s-p-sa-property-for-directed-cycles/is-directed-cycle.md"}], "id": "af_aa9bfbfdeb772c9df702a1ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.LongDirectedCyclesErdosPosaOpenGardenProblem52200Wanted.IsDirectedCycle"}}]}

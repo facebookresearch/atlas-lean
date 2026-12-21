@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/hodge-tate-comparison/completed-etale-galois-smul.md"}], "id": "af_f28dafe06155538716d269e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeTateComparison.completedEtaleGalois_smul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/prerequisite-apis-for-the-frozen-cut-elimination/not-all-quest-bang-cons.md"}], "id": "af_e7973f4b5aa2de6c848f3d30", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Sequent.not_allQuest_bang_cons"}}]}

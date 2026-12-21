@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/of-inj-on.md"}], "id": "af_1a013d78d12a2f3cc711f32a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.HasAtMostOrbits.of_injOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-hat-hat.md"}], "id": "af_95a28e97ce7e0ec5670da584", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.energy_hat_hat"}}]}

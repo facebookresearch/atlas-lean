@@ -6,12 +6,12 @@ Take customers $i$ and $j$, where $i$ has higher status, and the contracts $i_\$
 
 $$\Pi^{s^1}:\ i_\$, \emptyset, \qquad \Pi^{s^2}:\ i_\$, i_m, j_m, \emptyset.$$
 
-Then $C_b(\{i_m, j_m\}) = \{i_m\}$, while $C_b(\{i_\$, i_m, j_m\}) = \{i_\$, j_m\}$. With $Y = \{i_m\}$, $z = j_m$ and $z' = i_\$$, this violates unilateral substitutability in the sense of [the conditions on branch choice functions](conditions-on-branch-choice-functions-in-matching-with-contracts.md), although $i(z) = j \notin i(Y)$.
+Then $C_b(\{i_m, j_m\}) = \{i_m\}$, while $C_b(\{i_\$, i_m, j_m\}) = \{i_\$, j_m\}$. With $Y = \{i_m\}$, $z = j_m$ and $z' = i_\$$, this violates [unilateral substitutability](unilateral-substitutability.md), although $i(z) = j \notin i(Y)$.
 
 ## Depends on
 
 - [Matching with slot-specific priorities](matching-with-slot-specific-priorities.md)
-- [Conditions on branch choice functions in matching with contracts](conditions-on-branch-choice-functions-in-matching-with-contracts.md)
+- [Unilateral substitutability of a branch choice function](unilateral-substitutability.md)
 
 ## Proof depends on
 

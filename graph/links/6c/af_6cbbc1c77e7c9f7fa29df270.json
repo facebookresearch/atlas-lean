@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/root-degree.md"}], "id": "af_6cbbc1c77e7c9f7fa29df270", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RNABranchingPolytope.rootDegree"}}]}

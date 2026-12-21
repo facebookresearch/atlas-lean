@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO-PROCESSOR TASKS WITH RELEASE DATES `P2
 - [TWO-PROCESSOR TASKS WITH RELEASE DATES `P2|r_i;size_i|Cmax` belongs to NP](two-processor-task-size-release-dates-me.md)
 - [SAT reduces to TWO-PROCESSOR TASKS WITH RELEASE DATES `P2|r_i;size_i|Cmax`](sat-dec-poly-many-one-red-two-processor-13.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

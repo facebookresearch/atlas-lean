@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-mixed-nash-single-of-is-nash.md"}], "id": "af_b0d04bc30b3b2e229b2d6347", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.isMixedNash_single_of_isNash"}}]}

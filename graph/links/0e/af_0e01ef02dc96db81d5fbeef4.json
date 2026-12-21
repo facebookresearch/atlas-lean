@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/two-phase-commit/reachable.md"}], "id": "af_0e01ef02dc96db81d5fbeef4", "object": [{"location": {"declaration": "Cslib.Distributed.TwoPhaseCommit.Reachable"}}]}

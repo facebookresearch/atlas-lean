@@ -3,6 +3,7 @@
 The unit-speed wave equation on Euclidean space: its spherical means, the sphere and disk formulas for the Cauchy problem, and the support of the wave kernel. The final page treats forcing in three space dimensions.
 
 - [Classical wave Cauchy problem in Euclidean space](classical-wave-cauchy-problem.md)
+- [Planar obstruction to a radial travelling-profile formula](planar-obstruction-to-a-radial-travelling-profile-formula.md)
 - [Spherical mean](spherical-mean.md)
 - [Sine and cosine propagators for the free wave equation](sine-and-cosine-wave-propagators.md)
 - [Euler–Poisson–Darboux equation for spherical means of waves](euler-poisson-darboux-equation.md)
@@ -10,5 +11,6 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 - [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
 - [Poisson’s formula for the two-dimensional wave equation](poisson-formula-by-descent.md)
 - [Spherical mean formulas for wave propagators in odd dimensions](wave-propagators-in-odd-dimensions.md)
+- [A radial derivative takes a wave profile from dimension $n$ to dimension $n+2$](a-radial-derivative-raises-wave-dimension-by-two.md)
 - [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
 - [Retarded potential for the forced three-dimensional wave equation](retarded-potential-for-the-forced-wave.md)

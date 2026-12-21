@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-02/insert-owned.md"}], "id": "af_153c3ec667431ab8e66a5626", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.NonAliases.insert_owned"}}]}

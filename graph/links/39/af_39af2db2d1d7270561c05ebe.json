@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-02/property-b-of-sparse-set-families/pairs-optimum-one-holds.md"}], "id": "af_39af2db2d1d7270561c05ebe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1022Wanted.pairsOptimumOne_holds"}}]}

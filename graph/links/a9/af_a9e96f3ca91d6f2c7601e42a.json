@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/heap-semantics-of-imp/a-heap-language-for-pointer-analysis/site.md"}], "id": "af_a9e96f3ca91d6f2c7601e42a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.PointerAnalysis.HeapLang.Site"}}]}

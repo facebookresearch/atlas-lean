@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/prismatic-base-change-maps/cover-iff.md"}], "id": "af_f3c26da396a30d8eb64e2c95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrismaticBaseChangeMaps.Map.cover_iff"}}]}

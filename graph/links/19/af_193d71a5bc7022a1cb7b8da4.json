@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/isentropic-mass-flux-strict-mono-on.md"}], "id": "af_193d71a5bc7022a1cb7b8da4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.isentropicMassFlux_strictMonoOn"}}]}

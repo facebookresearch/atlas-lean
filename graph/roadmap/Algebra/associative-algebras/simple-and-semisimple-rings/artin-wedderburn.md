@@ -15,7 +15,7 @@ is required.
 
 ## Sources
 
-- Rutgers, [*Mathematics 552, Algebra II*](https://sites.math.rutgers.edu/~tunnell/courses/552/552-sp21/AWnew.pdf), Spring 2021, PDF of February 14, 2021, §1.1, p. 1, and §1.5, pp. 3–4 (nonzero rings, ring isomorphism).
-- Sarah J. Witherspoon, [*Math 662: Brief Course Notes*](https://people.tamu.edu/~sjw/Math662_Notes_21March2025.pdf), PDF of March 21, 2025, Theorem 5.1, p. 11 (ring form).
-- J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03 (August 6, 2020), Chapter IV, Theorems 1.17 and 5.4, pp. 124–125 and 142 (finite-dimensional algebras over a field).
+- Rutgers, [*Mathematics 552, Algebra II*](https://sites.math.rutgers.edu/~tunnell/courses/552/552-sp21/AWnew.pdf), Spring 2021, §1.1, p. 1, and §1.5, pp. 3–4 (nonzero rings, ring isomorphism).
+- Sarah J. Witherspoon, [*Math 662: Brief Course Notes*](https://people.tamu.edu/~sjw/Math662_Notes_21March2025.pdf), version of March 21, 2025, Theorem 5.1, p. 11 (the ring isomorphism for a nonzero unital ring).
+- J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, Chapter IV, standing hypotheses p. 119, Theorems 5.4 (p. 142) and 1.17 (pp. 124–125): for a finite-dimensional semisimple algebra over a field, 5.4 gives a product of simple algebras and 1.17 identifies each factor as a matrix algebra over a division algebra.
 - Pinned formal statement: [IsSemisimpleRing.exists_algEquiv_pi_matrix_divisionRing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/WedderburnArtin.lean#L197 "IsSemisimpleRing.exists_algEquiv_pi_matrix_divisionRing").

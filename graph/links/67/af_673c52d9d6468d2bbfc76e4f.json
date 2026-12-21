@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/totally-bounded-rellich-ball.md"}], "id": "af_673c52d9d6468d2bbfc76e4f", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.totallyBounded_rellichBall"}}]}

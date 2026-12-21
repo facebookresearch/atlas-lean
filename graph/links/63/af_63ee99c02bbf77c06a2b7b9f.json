@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/kron-reduction-and-thevenin-norton-equivalents/kron-port-injection.md"}], "id": "af_63ee99c02bbf77c06a2b7b9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.TheveninNortonPort.kronPortInjection"}}]}

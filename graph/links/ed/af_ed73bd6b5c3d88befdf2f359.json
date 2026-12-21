@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/connected-compl-singleton.md"}], "id": "af_ed73bd6b5c3d88befdf2f359", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.connected_compl_singleton"}}]}

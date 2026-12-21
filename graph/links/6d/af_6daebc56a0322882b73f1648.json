@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/finite-simple-groups/composition-series-and-the-holder-program/is-admissible-iff-smul-mem.md"}], "id": "af_6daebc56a0322882b73f1648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.isAdmissible_iff_smul_mem"}}]}

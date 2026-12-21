@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/extension-of-isometries/exists-unique-eq-on-of-is-open-2.md"}], "id": "af_615369f5ba8f6e024c15a3b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsometryEquiv.existsUnique_eqOn_of_isOpen"}}]}

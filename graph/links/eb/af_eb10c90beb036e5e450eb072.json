@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/low-density-parity-check-codes/card-sub-card-le-finrank.md"}], "id": "af_eb10c90beb036e5e450eb072", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LDPC.card_sub_card_le_finrank"}}]}

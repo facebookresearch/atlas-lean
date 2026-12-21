@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/domination-in-rook-graphs/rook-dominating-count-eq-choose-sub-sum.md"}], "id": "af_8a792b5b556d35cabfa7f086", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.RookDominationPolynomial.rookDominatingCount_eq_choose_sub_sum_rookCoverCount"}}]}

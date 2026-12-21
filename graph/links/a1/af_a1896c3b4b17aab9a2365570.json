@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-ne-zero.md"}], "id": "af_a1896c3b4b17aab9a2365570", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.DirichletSineEigenfunctions.dirichletSine_ne_zero"}}]}

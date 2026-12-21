@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/diffie-hellman-key-exchange/gpow-equiv.md"}], "id": "af_1991391646e7e0c0c2dcdcfa", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.gpowEquiv"}}]}
