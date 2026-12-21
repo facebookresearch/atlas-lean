@@ -30,4 +30,6 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=92), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.3, printed pp. 80–81, for the definitions used here: the form-norm completion and its sequential closability criterion. The same section shows that the point-evaluation form on the unit interval is not closable, and the identification of its completion with the ambient Hilbert space plus one scalar is posed there as an exercise, printed p. 81. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=92), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.3, printed pp. 80–81, for the definitions used here: the form-norm completion and its sequential closability criterion. The same section shows that the point-evaluation form on the unit interval is not closable, and the identification of its completion with the ambient Hilbert space plus one scalar is posed there as an exercise, printed p. 81.
+
+For arbitrary finite positive measures, the direct-sum completion, the kernel of its map to the ambient space, the absolute-continuity criterion and the closed form are established in the accompanying argument. The main result is derived here.
