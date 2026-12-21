@@ -629,8 +629,10 @@ and $X^2-5X+3$. Translation multiplies the sum by a root of unity and dilation p
 the primitive thirteenth roots. The last squared norm therefore has largest conjugate
 $(5+\sqrt{13})/2$.
 
-Source: Frank Calegari, *Persiflage: Math Blog Posts*,
-[§13, “Small cyclotomic integers”, pp. 18–19](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=18). -/
+Source: Frank Calegari, “Small cyclotomic integers”, blog post of 26 January 2013, in
+[*Persiflage: Math Blog Posts*](https://www.math.uchicago.edu/~fcale/papers/blog.pdf), §13,
+p. 19, for the value $(5+\sqrt{13})/2$. The orbit classification, the orbit sizes and the two
+sextic minimal polynomials are derived here. -/
 public theorem three_affine_classes_of_sums_of_three_thirteenth_roots_of_unity :
     (∀ t:T,increasing t ↔ ∃! i,triple i=t) ∧
     (∀ (i:Fin 286) (j:Fin 3),hit (triple i) j ↔ tag i=j) ∧
