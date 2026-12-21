@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/one-exponential-divided-by-a-sum-of-independent/exponential-ratio-cdf.md"}], "id": "af_5d27ca5ba4971ff305ff46e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.exponential_ratio_cdf"}}]}

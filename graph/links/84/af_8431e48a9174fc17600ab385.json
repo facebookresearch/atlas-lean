@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/ordered-of-stable.md"}], "id": "af_8431e48a9174fc17600ab385", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.ordered_of_stable"}}]}

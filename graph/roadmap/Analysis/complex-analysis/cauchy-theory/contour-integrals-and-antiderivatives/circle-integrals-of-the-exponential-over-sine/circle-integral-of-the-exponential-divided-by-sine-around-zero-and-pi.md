@@ -6,24 +6,24 @@ $$
 \oint_C\frac{\exp(z)}{\sin(z)}\,dz=2\pi i(1-e^{\pi}).
 $$
 
-Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter.
+Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter, where $F(z)=\exp(z)/\sin(z)$.
 
 ## Depends on
 
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): its center and radius specify the circle.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integrate the parametrized integrand over one positive turn.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integrate the parametrized integrand over one positive turn.
 
 ## Proof depends on
 
 - [Unit-circle integral of the exponential divided by sine](unit-circle-integral-of-the-exponential-divided-by-sine.md): the first small-circle integral in the decomposition.
 - [Circle integral of the exponential divided by sine around $\pi$](circle-integral-of-the-exponential-divided-by-sine-around-pi.md): the second small-circle integral in the decomposition.
 - [Winding number of a circle around an exterior point](../../winding-numbers-of-closed-piecewise-c1-paths/winding-number-circle-path-of-not-mem-cl.md): Alternative formal proof input: each exterior zero contributes winding number zero.
-- [Cauchy's theorem for a curve minus small circles](../../residue-theorem/curve-integral-eq-sum-circle-integral.md): Alternative formal proof input: the winding numbers of the two inner circles add to that of the outer circle at every sine zero.
-- [Circle integrals of functions with simple poles](../../residue-theorem/circle-integral-eq-sum-residue-of-simple.md): Alternative formal proof input: for the kernel $z\mapsto 1/(z-b)$ with an interior point $b$, the coefficient of its single simple pole is one, so its normalized integral is one.
+- [Cauchy's theorem for a curve minus small circles](../../isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md): Alternative formal proof input: the winding numbers of the two inner circles add to that of the outer circle at every sine zero.
+- [Circle integrals of functions with simple poles](../../isolated-singularities-laurent-series-and-residues/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): Alternative formal proof input: for the kernel $z\mapsto 1/(z-b)$ with an interior point $b$, the coefficient of its single simple pole is one, so its normalized integral is one.
 
 ## Expansion
 
-Attach the zero-set theorem for complex sine, stated by [Complex.sin_eq_zero_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean#L46); the singularities inside this contour are $0$ and $\pi$. The proof of Lebl’s Theorem 5.3.2 gives the general decomposition into small-circle integrals. It does not evaluate either small-circle integral for $\exp(z)/\sin(z)$ or their sum on $|z-2|=3$; an independent source for that evaluation is still needed.
+Attach the zero-set theorem for complex sine, stated by [Complex.sin_eq_zero_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean#L46 "Complex.sin_eq_zero_iff"); the singularities inside this contour are $0$ and $\pi$. The proof of Lebl’s Theorem 5.3.2 gives the general decomposition into small-circle integrals. It does not evaluate either small-circle integral for $\exp(z)/\sin(z)$ or their sum on $|z-2|=3$; a good expansion cites an independent source for that evaluation.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/satisfies-of-cq.md"}], "id": "af_dcaaab6992fa449f84da7f0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.WithConstants.satisfies_ofCQ"}}]}

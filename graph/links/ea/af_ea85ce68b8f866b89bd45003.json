@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing-without-reordering/first-free-probe-index.md"}], "id": "af_ea85ce68b8f866b89bd45003", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.firstFreeProbeIndex"}}]}

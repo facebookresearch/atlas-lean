@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/winding-number-symm.md"}], "id": "af_645f064a83993119eef1d01f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.windingNumber_symm"}}]}

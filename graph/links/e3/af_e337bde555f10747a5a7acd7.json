@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/undecidable-problems-in-quantum-physics/undecidability-of-the-spectral-gap/on-bond.md"}], "id": "af_e337bde555f10747a5a7acd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Physics.LatticeHamiltonian.onBond"}}]}

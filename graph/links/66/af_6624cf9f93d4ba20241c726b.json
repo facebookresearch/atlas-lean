@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/genus-one-place-gate-and-the-point-class-equival/place-of-point.md"}], "id": "af_6624cf9f93d4ba20241c726b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.Affine.placeOfPoint"}}]}

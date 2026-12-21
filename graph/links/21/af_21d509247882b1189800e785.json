@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/card-le-of-nonempty-reachable-nested-eq.md"}], "id": "af_21d509247882b1189800e785", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.card_le_of_nonemptyReachable_nestedEq"}}]}

@@ -1,6 +1,6 @@
 # Stability of the tropical metric relative to the BHV metric
 
-Fix $N \ge 4$ leaves and let $n = \binom{N}{2}$. As in the source, a tree $u$ on leaf set $[N]$ is a rooted binary tree whose root is an unlabelled vertex of degree $2$; it has $N$ external and $N-2$ internal edges, the two edges at the root counting as separate internal edges with their own coordinates, and all edge lengths are nonnegative. Represent $u$ by its tree metric $w^u = (w^u_{ij})_{1 \le i < j \le N}$, where $w^u_{ij}$ is the sum of edge lengths on the path between leaves $i$ and $j$, viewed as a point of the tropical projective torus $\mathbb{R}^n/\mathbb{R}\mathbf{1}$. The tropical metric on $\mathbb{R}^n/\mathbb{R}\mathbf{1}$ is
+Fix $N \ge 4$ leaves and let $n = \binom{N}{2}$. As in the source, a tree $u$ on leaf set $[N]$ is a rooted binary tree whose root is an unlabelled vertex of degree $2$; it has $N$ external and $N-2$ internal edges; the root may be adjacent to a leaf (that edge is the leaf's external edge), and the two edges at the root keep separate coordinates; all edge lengths are nonnegative. Represent $u$ by its tree metric $w^u = (w^u_{ij})_{1 \le i < j \le N}$, where $w^u_{ij}$ is the sum of edge lengths on the path between leaves $i$ and $j$, viewed as a point of the tropical projective torus $\mathbb{R}^n/\mathbb{R}\mathbf{1}$. The tropical metric on $\mathbb{R}^n/\mathbb{R}\mathbf{1}$ is
 
 $$ d_{\mathrm{tr}}([x],[y]) = \max_{1 \le i \le n}(x_i - y_i) - \min_{1 \le i \le n}(x_i - y_i), $$
 

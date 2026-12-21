@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/moment-succ.md"}], "id": "af_3c5e068d727cae31c66806f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SaturatedGammaMixture.moment_succ"}}]}

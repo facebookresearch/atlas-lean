@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/self-organized-criticality-and-emergence/epsilon-machine-prob.md"}], "id": "af_e89b709e9213f680247591c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.ComputationalMechanics.epsilonMachine_prob"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/infinite-tree-automata-model/buchi-tree-automata/is-run.md"}], "id": "af_41d7c5e0b436884198d8705c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TreeAutomata.BuchiTreeAutomaton.IsRun"}}]}

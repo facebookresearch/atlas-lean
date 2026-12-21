@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/nerode-congruence-r-iff.md"}], "id": "af_f668675602b43fd1bffbd12b", "object": [{"location": {"declaration": "Cslib.Automata.DA.FinAcc.nerodeCongruence_r_iff"}}]}

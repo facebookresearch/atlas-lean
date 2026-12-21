@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/bond-pricing/bond-price-eq-coupon-plus-redemption.md"}], "id": "af_0a66f7ddec1008cac82d7bec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.bondPrice_eq_coupon_plus_redemption"}}]}

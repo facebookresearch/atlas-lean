@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/postliminal/is-postliminal-iff-unital-irreducible-cr.md"}], "id": "af_6dd2cd6d58c5c7e10cfdab65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.isPostliminal_iff_unital_irreducible_criterion"}}]}

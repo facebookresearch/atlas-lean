@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/derivatives-of-model-trigonometry/model-cos-div-model-sin-of-neg.md"}], "id": "af_e95627939026e1ed7b2f1176", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelCos_div_modelSin_of_neg"}}]}

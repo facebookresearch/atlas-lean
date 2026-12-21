@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/explicit-and-graph-based-codes/wozencraft-encode-left.md"}], "id": "af_8036db1b6639955b04f9fb8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Justesen.wozencraftEncode_left"}}]}

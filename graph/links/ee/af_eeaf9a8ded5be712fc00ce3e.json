@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics/eigen-q-zero.md"}], "id": "af_eeaf9a8ded5be712fc00ce3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.QuasispeciesLongGenome.eigen_q_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/1-nearest-neighbor-rule/one-nearest-neighbor.md"}], "id": "af_a67c47c30f484428ae6f99bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.oneNearestNeighbor"}}]}

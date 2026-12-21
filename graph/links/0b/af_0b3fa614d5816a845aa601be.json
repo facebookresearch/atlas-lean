@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/module-moore-complex/normalized-submodule.md"}], "id": "af_0b3fa614d5816a845aa601be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.ModuleMooreComplex.normalizedSubmodule"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/inference-and-comparison/order-dependent-tree-dissimilarities/min-rank.md"}], "id": "af_13b6bf5e1dbcfc1a9b56ab31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.OLAMeasureBoundWanted.minRank"}}]}

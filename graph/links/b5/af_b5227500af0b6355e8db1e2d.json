@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/radial-sobolev-embedding/exists-e-lp-norm-le-sobolev-of-radial-of.md"}], "id": "af_b5227500af0b6355e8db1e2d", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBallWanted.exists_eLpNorm_le_sobolev_of_radial_of_tsupport_subset_compl_closedBall"}}]}

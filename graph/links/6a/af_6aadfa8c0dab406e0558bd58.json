@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/forest-root-mem-roots.md"}], "id": "af_6aadfa8c0dab406e0558bd58", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.forestRoot_mem_roots"}}]}
