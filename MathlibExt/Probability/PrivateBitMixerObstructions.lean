@@ -82,8 +82,7 @@ holds at $t=0$ or at $t=1$, and $c_ud_v-c_vd_u\le\varepsilon(d_v-d_u)$ whenever 
 comparisons are cross-multiplied, so zero slopes need no division, and the two tested
 constraints may come from the same pair.
 
-This is one-variable Fourier–Motzkin elimination: a value exists iff every lower bound is at
-most every upper bound.
+This is one-variable Fourier–Motzkin elimination.
 
 Source: Mikhail Lavrov, *Lecture 20: Fourier–Motzkin Elimination*, Math 482: Linear Programming,
 University of Illinois at Urbana-Champaign, March 13, 2020, §2.1 (pp. 1–2),
