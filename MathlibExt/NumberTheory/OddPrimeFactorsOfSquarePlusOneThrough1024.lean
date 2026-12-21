@@ -461,8 +461,9 @@ leaves 677 candidates. Exactly 297 of them have a larger obstructing prime. The 
 three are $36,40,49$, with least obstructions $1297,1601,1201$. The greatest least
 obstruction is 1008017, attained only at $n=1004$.
 
-Source: Frank Calegari, *Persiflage: Math Blog Posts*,
-[§78, “Prime divisors of polynomials”, pp. 161–162, Question 78.1](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=161). -/
+Source: Frank Calegari, *Persiflage: Math Blog Posts*, compilation of July 2024,
+[§78, “Prime divisors of polynomials”, pp. 161–162, Question 78.1](https://www.math.uchicago.edu/~fcale/papers/blog.pdf#page=161),
+the post of 29 May 2016. -/
 public theorem odd_prime_factors_of_one_more_than_a_square_through_1024 :
     (∀ i,fine i ↔ ∀ p,p.Prime → p∣value i → p≠2 → p%8=5) ∧
     (∀ i,coarse i ↔ ∀ p,p.Prime → p∣value i → p%8=1 → 1024<p) ∧
