@@ -26,10 +26,7 @@ $U_i=W_i(u\theta)^iu^{k-i}$, where $u>0$ and $\theta\ge1$. Then $U_i/\sum_jU_j=T
 every $i$. Let $h$ reject when $i>c$ and randomize with probability $\gamma\in[0,1]$ at $i=c$.
 Among all randomized tests $g$ with $\sum_iW_ig_i\le\sum_iW_ih_i$, none has larger
 $\sum_iT_ig_i/\sum_iT_i$ than $h$. Size is compared without the common null normalizer. The
-alternative normalizer $\sum_iT_i$ is assumed positive. Read probabilistically, $U$ is
-proportional to the joint masses of two independent binomial counts with group sizes $n,m$ and
-success odds $u\theta,u$ that total $k$, so the conditional law of the first count given the
-total does not depend on $u$; the theorem proves the identity, not this model.
+alternative normalizer $\sum_iT_i$ is assumed positive.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §14.1, pp. 276–277, formulates testing with one error constrained;
