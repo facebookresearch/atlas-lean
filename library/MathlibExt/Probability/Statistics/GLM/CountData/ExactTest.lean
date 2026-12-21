@@ -406,16 +406,19 @@ theorem isValidPValue_countExact_cond (hs : 0 < s₁ + s₂) (hXm : Measurable X
 measurable, independent counts of one gene in two conditions with library sizes `s₁, s₂`
 (`s₁ + s₂ > 0`) and a common rate `r ≥ 0` (the null hypothesis of equal expression). Then the
 exact p-value `countExactPValue s₁ s₂ X Y` is valid: `P(p ≤ t) ≤ t` for every `t ∈ [0, 1]`,
-whatever `r` (including `r = 0`, a gene that is never expressed).
+whatever `r` (including `r = 0`, a gene that is never expressed). The Poisson law of `X` makes
+the underlying measure a probability measure.
 
 This is a statement about the Poisson null only; no calibration is asserted under
 negative-binomial overdispersion.
 
 Source: Przyborowski–Wileński (1940); Lehmann–Romano (2005), §4.5 and Lemma 3.3.1. -/
-theorem isValidPValue_countExactPValue [IsProbabilityMeasure μ] (hs : 0 < s₁ + s₂)
+theorem isValidPValue_countExactPValue (hs : 0 < s₁ + s₂)
     (hXm : Measurable X) (hYm : Measurable Y) (hX : HasLaw X Po(s₁ * r) μ)
     (hY : HasLaw Y Po(s₂ * r) μ) (hXY : IndepFun X Y μ) :
     MultipleTesting.IsValidPValue μ (countExactPValue s₁ s₂ X Y) := by
+  -- The Poisson law of `X` makes `μ` a probability measure.
+  have : IsProbabilityMeasure μ := hX.isProbabilityMeasure_iff.2 inferInstance
   intro t ht
   set S : ℕ → Set Ω := fun n => {ω | X ω + Y ω = n} with hSdef
   set A : ℕ → Set Ω := fun n => X ⁻¹' {k | upperTail Bin(n, libraryFraction s₁ s₂) k ≤ t}
