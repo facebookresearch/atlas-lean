@@ -21,6 +21,8 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.IrrationalSlope
 
+/-- **Slopes of the same topological type.** The irrational $a$ for which `groupAt a` and
+`groupAt b` are isomorphic as topological additive groups. -/
 @[expose]
 def isomorphs (b : ℝ) : Set ℝ := {a | Irrational a ∧
   Nonempty (ContinuousAddEquiv (groupAt a) (groupAt b))}

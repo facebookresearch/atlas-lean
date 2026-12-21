@@ -21,12 +21,15 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.IrrationalSlope
 
+/-- **Value of integer coordinates at slope $a$.** The additive map $(i,j)\mapsto i+ja$. -/
 @[expose]
 def value (a : ℝ) : ℤ × ℤ →+ ℝ where
   toFun u := u.1 + u.2*a
   map_zero' := by simp
   map_add' u v := by dsimp; push_cast; ring
 
+/-- **The subgroup $\mathbb Z+\mathbb Za$.** The range of `value a` in $\mathbb R$, with the
+subspace topology. -/
 @[expose]
 def groupAt (a : ℝ) := (value a).range
 
@@ -40,6 +43,8 @@ lemma injective_value {a : ℝ} (ha : Irrational a) : Injective (value a) := by
     apply (eq_div_iff (Int.cast_ne_zero.mpr n)).mpr; push_cast; linarith
   subst j; simp at h; simp [h]
 
+/-- **Integer coordinates of $\mathbb Z+\mathbb Za$.** For irrational $a$, the additive
+isomorphism $(i,j)\mapsto i+ja$ from $\mathbb Z^2$ onto `groupAt a`. -/
 @[expose]
 def coordinates {a : ℝ} (ha : Irrational a) : ℤ × ℤ ≃+ groupAt a :=
   AddMonoidHom.ofInjective (injective_value ha)

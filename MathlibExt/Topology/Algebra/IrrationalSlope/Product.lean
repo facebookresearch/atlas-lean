@@ -21,6 +21,15 @@ open Function Set Topology
 open scoped Pointwise
 namespace Topology.IrrationalSlope
 
+/-- **An internal direct product has continuous multiplication.** In a group $G$ with continuous
+multiplication, let $H$ and $K$ be normal subgroups with $HK=G$ and $H\cap K$ trivial. Then
+$(h,k)\mapsto hk$ is a continuous group isomorphism $H\times K\to G$.
+
+Source: Continuity of multiplication for an internal direct product is posed as an exercise in
+O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28, Problem 28.23x, printed p. 154.
+-/
 theorem internal_product {G : Type*} [Group G] [TopologicalSpace G] [ContinuousMul G]
     (H K : Subgroup G) (cover : (H : Set G) * (K : Set G) = univ) (sep : Disjoint H K)
     (hn : H.Normal) (kn : K.Normal) : ∃ e : H × K ≃* G, Continuous e ∧
@@ -32,6 +41,7 @@ theorem internal_product {G : Type*} [Group G] [TopologicalSpace G] [ContinuousM
   rw [eq]; exact (continuous_subtype_val.comp continuous_fst).mul
     (continuous_subtype_val.comp continuous_snd)
 
+/-- **Cyclic leg.** The elements of `groupAt a` that are integer multiples of $t$. -/
 @[expose]
 def leg (a t : ℝ) : AddSubgroup (groupAt a) := (AddSubgroup.zmultiples t).comap (groupAt a).subtype
 

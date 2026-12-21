@@ -46,10 +46,12 @@ theorem generator_test {a : ℝ} (ha : Irrational a) (f : groupAt a →+ ℝ) :
     rw [show (f : groupAt a → ℝ) = _ from funext e]
     exact continuous_const.mul continuous_subtype_val
 
+/-- **First coordinate.** The coefficient $i$ of $i+ja\in$ `groupAt a`, for irrational $a$. -/
 @[expose]
 def first {a : ℝ} (ha : Irrational a) : groupAt a →+ ℤ :=
   (AddMonoidHom.fst ℤ ℤ).comp (coordinates ha).symm.toAddMonoidHom
 
+/-- **Second coordinate.** The coefficient $j$ of $i+ja\in$ `groupAt a`, for irrational $a$. -/
 @[expose]
 def second {a : ℝ} (ha : Irrational a) : groupAt a →+ ℤ :=
   (AddMonoidHom.snd ℤ ℤ).comp (coordinates ha).symm.toAddMonoidHom

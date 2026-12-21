@@ -23,6 +23,8 @@ namespace Topology.IrrationalSlope
 
 local notation "Mat" => Matrix (Fin 2) (Fin 2) ℤ
 
+/-- **Integer matrix acting on $\mathbb Z^2$.** The additive map $v\mapsto Av$ for a $2\times2$
+integer matrix $A$. -/
 @[expose]
 def lattice (A : Mat) : (ℤ × ℤ) →+ (ℤ × ℤ) :=
   let e := (LinearEquiv.finTwoArrow ℤ ℤ).toAddEquiv
@@ -39,6 +41,8 @@ lemma lattice_onto (A : Mat) : Surjective (lattice A) ↔ IsUnit A.det := by
   rw [EquivLike.comp_surjective,EquivLike.surjective_comp,
     Matrix.mulVec_surjective_iff_isUnit,Matrix.isUnit_iff_isUnit_det]
 
+/-- **Additive map given by a matrix.** The additive map from `groupAt a` to `groupAt b` that is
+`lattice A` in the integer coordinates of both groups. -/
 @[expose]
 def send {a b : ℝ} (ha : Irrational a) (hb : Irrational b) (A : Mat) : groupAt a →+ groupAt b :=
   (coordinates hb).toAddMonoidHom.comp ((lattice A).comp (coordinates ha).symm.toAddMonoidHom)
