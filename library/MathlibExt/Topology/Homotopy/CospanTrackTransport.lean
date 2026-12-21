@@ -13,8 +13,9 @@ import Mathlib.Tactic
 
 /-! # Two-leg transport in the compact-open homotopy pullback
 
-The private assembly and point extensionality arguments adapt the coordinate helpers of
-ATLAS #33932, `Topology/Category/TopCat/HomotopyPullback.lean`.
+Families are assembled with `homotopyPullbackLift` and points compared with
+`homotopyPullback_point_ext`, from `Topology/Category/TopCat/HomotopyPullback.lean`; the private
+wrappers below only convert between `TopCat.I` and `unitInterval`.
 -/
 noncomputable section
 open CategoryTheory CategoryTheory.Limits TopCat ContinuousMap Topology PathEndpoints
@@ -32,6 +33,9 @@ private def lower (p : C(TopCat.I.{u}, B)) :=
 private def upper (p : C(unitInterval, B)) := p.comp (ContinuousMap.ofClass TopCat.I.homeomorph.{u})
 
 private lemma lower_upper (p : C(unitInterval, B)) : lower (upper p) = p := by
+  ext t; simp [lower, upper]
+
+private lemma upper_lower (p : C(TopCat.I.{u}, B)) : upper (lower p) = p := by
   ext t; simp [lower, upper]
 
 private lemma lower_zero (p : C(TopCat.I.{u}, B)) : lower p 0 = p 0 := by
@@ -55,45 +59,32 @@ private lemma cstored : Continuous (fun z ↦ (stored f g z).toContinuousMap) :=
   (continuous_precomp _).comp (P f g).hom.continuous
 
 private def pack (a : C(W, X)) (b : C(W, Y)) (p : C(W, C(unitInterval, B)))
-    (h₀ : ∀ w, p w 0 = f (a w)) (h₁ : ∀ w, p w 1 = g (b w)) : W ⟶ homotopyPullback f g := by
-  let q : W ⟶ pathObject B := ofHom ⟨fun w ↦ upper (p w), (continuous_precomp _).comp p.continuous⟩
-  refine pullback.lift (prod.lift (ofHom a) (ofHom b)) q ?_
-  apply prod.hom_ext
-  · simp only [Category.assoc, prod.map_fst, pathEndpoints, prod.lift_fst]
-    rw [← Category.assoc, prod.lift_fst]
-    apply ConcreteCategory.hom_ext; intro w
-    change f (a w) = p w (TopCat.I.homeomorph.{u} 0)
-    rw [TopCat.I.homeomorph_zero]; exact (h₀ w).symm
-  · simp only [Category.assoc, prod.map_snd, pathEndpoints, prod.lift_snd]
-    rw [← Category.assoc, prod.lift_snd]
-    apply ConcreteCategory.hom_ext; intro w
-    change g (b w) = p w (TopCat.I.homeomorph.{u} 1)
-    rw [TopCat.I.homeomorph_one]; exact (h₁ w).symm
+    (h₀ : ∀ w, p w 0 = f (a w)) (h₁ : ∀ w, p w 1 = g (b w)) : W ⟶ homotopyPullback f g :=
+  homotopyPullbackLift f g (ofHom a) (ofHom b)
+    (ofHom ⟨fun w ↦ upper (p w), (continuous_precomp _).comp p.continuous⟩)
+    (fun w ↦ by
+      change p w (TopCat.I.homeomorph.{u} 0) = f (a w)
+      rw [TopCat.I.homeomorph_zero]; exact h₀ w)
+    (fun w ↦ by
+      change p w (TopCat.I.homeomorph.{u} 1) = g (b w)
+      rw [TopCat.I.homeomorph_one]; exact h₁ w)
 variable (a : C(W, X)) (b : C(W, Y)) (p : C(W, C(unitInterval, B)))
     (h₀ : ∀ w, p w 0 = f (a w)) (h₁ : ∀ w, p w 1 = g (b w))
 
-private lemma pack_left (w : W) : L f g (pack f g a b p h₀ h₁ w) = a w := by
-  have h : pack f g a b p h₀ h₁ ≫ L f g = ofHom a := by simp [pack, homotopyPullbackLeft]
-  exact ConcreteCategory.congr_hom h w
+private lemma pack_left (w : W) : L f g (pack f g a b p h₀ h₁ w) = a w :=
+  homotopyPullbackLift_left ..
 
-private lemma pack_right (w : W) : R f g (pack f g a b p h₀ h₁ w) = b w := by
-  have h : pack f g a b p h₀ h₁ ≫ R f g = ofHom b := by simp [pack, homotopyPullbackRight]
-  exact ConcreteCategory.congr_hom h w
+private lemma pack_right (w : W) : R f g (pack f g a b p h₀ h₁ w) = b w :=
+  homotopyPullbackLift_right ..
 
-private lemma pack_path (w : W) : (stored f g (pack f g a b p h₀ h₁ w)).toContinuousMap = p w := by
-  have h : pack f g a b p h₀ h₁ ≫ P f g = ofHom ⟨fun x ↦ upper (p x),
-    (continuous_precomp _).comp p.continuous⟩ := by simp [pack, homotopyPullbackPath]
-  exact (congrArg lower (ConcreteCategory.congr_hom h w)).trans (lower_upper _)
+private lemma pack_path (w : W) : (stored f g (pack f g a b p h₀ h₁ w)).toContinuousMap = p w :=
+  (congrArg lower (homotopyPullbackLift_path ..)).trans (lower_upper _)
 
 private lemma ext_point {v w : homotopyPullback f g} (ha : L f g v = L f g w)
     (hb : R f g v = R f g w)
     (hp : (stored f g v).toContinuousMap = (stored f g w).toContinuousMap) : v = w := by
-  apply (homeoOfIso (pullbackIsoProdSubtype _ _)).injective
-  apply Subtype.ext; apply Prod.ext
-  · apply (homeoOfIso (prodIsoProd X Y)).injective; exact Prod.ext ha hb
-  · apply ContinuousMap.ext; intro t
-    change P f g v t = P f g w t
-    simpa [stored, lower] using DFunLike.congr_fun hp (TopCat.I.homeomorph t)
+  refine homotopyPullback_point_ext f g ha hb ?_
+  rw [← upper_lower (P f g v), ← upper_lower (P f g w)]; exact congrArg upper hp
 variable {f g} {f' : X ⟶ B} {g' : Y ⟶ B} (H : f.hom.Homotopy f'.hom) (K : g.hom.Homotopy g'.hom)
 
 private def tracks {A Z : Type*} [TopologicalSpace A] [TopologicalSpace Z] {l m : C(A, Z)}
