@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.List.Basic
+public import CSLibExt.Computability.Languages.AdjacentSwaps
 import Mathlib.Tactic
 
 /-! # Pair swapping and the parity of a word's length -/
@@ -16,46 +16,30 @@ import Mathlib.Tactic
 @[expose] public section
 namespace SwapRev
 
-/-- **Interchange successive disjoint pairs starting on the left.**
-An unpaired final symbol stays in place. This operation does not compare symbols and
-therefore applies without any decidability assumption on the alphabet.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 10, p. 10, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-This is the exercise's pair swap on general words. -/
-def swap {A : Type*} : List A → List A
-  | a::b::s => b::a::swap s
-  | s => s
-
 private theorem suffix {A : Type*} (u v : List A) (e : u.length % 2 = 0) :
-    swap (u++v)=swap u++swap v := by
-  induction u using swap.induct with
-  | case1 a b s ih => simp only [List.length_cons] at e; simp [swap,ih (by omega)]
-  | case2 s h => cases s with
-    | nil => rfl
-    | cons a t => cases t with
-      | nil => simp at e
-      | cons b t => exact False.elim (h _ _ _ rfl)
+    (u++v).swapPairs=u.swapPairs++v.swapPairs := by
+  induction u using List.swapPairs.induct with
+  | case1 => rfl
+  | case2 a => simp at e
+  | case3 a b s ih =>
+    simp only [List.length_cons] at e; simp [List.swapPairs,ih (by omega)]
 
 private theorem evenRev {A : Type*} (s : List A) (e : s.length % 2 = 0) :
-    swap s.reverse=(swap s).reverse := by
-  induction s using swap.induct with
-  | case1 a b s ih =>
+    s.reverse.swapPairs=s.swapPairs.reverse := by
+  induction s using List.swapPairs.induct with
+  | case1 => rfl
+  | case2 a => simp at e
+  | case3 a b s ih =>
     have even : s.length % 2 = 0 := by simp at e; omega
     have form : (a::b::s).reverse=s.reverse++[b,a] := by simp [List.append_assoc]
-    rw [form,suffix _ _ (by simpa using even),ih even]; simp [swap,List.append_assoc]
-  | case2 s h => cases s with
-    | nil => rfl
-    | cons a t => cases t with
-      | nil => rfl
-      | cons b t => exact False.elim (h _ _ _ rfl)
+    rw [form,suffix _ _ (by simpa using even),ih even]; simp [List.swapPairs,List.append_assoc]
 
 private theorem shifted {A : Type*} (a : A) (s : List A) :
-    swap (a::s)=a::swap s ↔ ∀ x ∈ s, x=a := by
+    (a::s).swapPairs=a::s.swapPairs ↔ ∀ x ∈ s, x=a := by
   induction s generalizing a with
-  | nil => simp [swap]
+  | nil => simp [List.swapPairs]
   | cons b s ih =>
-    change b::a::swap s = a::swap (b::s) ↔ _
+    change b::a::s.swapPairs = a::(b::s).swapPairs ↔ _
     rw [List.cons.injEq,List.forall_mem_cons]; constructor
     · rintro ⟨rfl,e⟩; exact ⟨rfl,(ih _).mp e.symm⟩
     · rintro ⟨rfl,h⟩; exact ⟨rfl,((ih _).mpr h).symm⟩
@@ -70,7 +54,7 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 Exercise 10, p. 10, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for the even identity. The converse description at odd length is proved
 here. -/
-theorem classify {A : Type*} (w : List A) : swap w.reverse=(swap w).reverse ↔
+theorem classify {A : Type*} (w : List A) : w.reverse.swapPairs=w.swapPairs.reverse ↔
     w.length % 2 = 0 ∨ ∃ a, ∀ x ∈ w, x=a := by
   by_cases e : w.length % 2 = 0
   · exact iff_of_true (evenRev w e) (Or.inl e)
@@ -78,8 +62,8 @@ theorem classify {A : Type*} (w : List A) : swap w.reverse=(swap w).reverse ↔
   | nil => simp at e
   | cons a s =>
     have even : s.length % 2 = 0 := by simp at e; omega
-    have eq : swap (a::s).reverse = (a::swap s).reverse := by
-      rw [List.reverse_cons,suffix _ _ (by simpa using even),evenRev s even]; simp [swap]
+    have eq : (a::s).reverse.swapPairs = (a::s.swapPairs).reverse := by
+      rw [List.reverse_cons,suffix _ _ (by simpa using even),evenRev s even]; simp [List.swapPairs]
     rw [eq,List.reverse_inj,eq_comm,shifted]; simp only [e,false_or,List.forall_mem_cons]
     constructor
     · intro h; exact ⟨a,rfl,h⟩
