@@ -23,10 +23,12 @@ where $Z=\sum_j w_j>0$. Write $A=s+1$, $B=f+1$ and $T=A+B$. The mean of $j$ unde
 $m=rA/T$. With $V=rAB(T+r)/(T^2(T+1))$, every $d$ has $E[(j-d)^2]=V+(d-m)^2$, so $V$ is the
 least value of $E[(j-d)^2]$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.50, p. 186 (sampling without replacement).
-Proved here: the flat-total posterior mean and quadratic risk.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: K. P. Murphy, *Probabilistic Machine Learning: An Introduction*, MIT Press, 2022,
+author's online version of 18 April 2025, §4.6.2, the beta-binomial model, with $N_1=s$
+successes and $N_0=f$ failures: the posterior is in §4.6.2.4, eqs. (4.112)–(4.114), p. 131
+(the binomial likelihood in §4.6.2.9, p. 134), its mean in §4.6.2.7, eqs. (4.123)–(4.124),
+p. 133, and its variance in §4.6.2.8, eq. (4.126), p. 133. Proved here: these identities for
+the explicit weights $w_j$ and the decomposition of the squared risk. -/
 public theorem flat_urn_posterior_risk (s f r : ℕ) :
     let w := fun j : ℕ => (((s+j).choose j:ℝ)*((f+(r-j)).choose (r-j):ℝ))
     let Z := ∑ j ∈ range (r+1),w j
