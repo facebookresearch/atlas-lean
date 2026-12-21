@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/tree-width/exists-bag-superset.md"}], "id": "af_2ece39799b5bcbd9424941d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.TreeDecomposition.exists_bag_superset"}}]}

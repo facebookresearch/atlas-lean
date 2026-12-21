@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/quantified-propositional-formulas/rename-or.md"}], "id": "af_351bd1e98ae9ddec8a19715b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.QuantifiedPL.Formula.rename_or"}}]}

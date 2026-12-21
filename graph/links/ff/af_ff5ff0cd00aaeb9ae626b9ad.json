@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-06/fg-weight-pair.md"}], "id": "af_ff5ff0cd00aaeb9ae626b9ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGrayScoreCLT.fgWeight_pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/tensor-bifunctor-uncurry-map.md"}], "id": "af_8c71ffcd032f261349bb3ec1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.tensorBifunctor_uncurry_map"}}]}

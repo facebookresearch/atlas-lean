@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/binom-tail-mono-trials.md"}], "id": "af_6a96083c0b8539beb422094d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.binomTail_mono_trials"}}]}

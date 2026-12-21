@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/geometric-distribution/neg-binomial-trials-pmf-succ-succ.md"}], "id": "af_f8e37947b147caa240fef208", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.negBinomialTrialsPMF_succ_succ"}}]}

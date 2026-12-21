@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/opens-coe-himp.md"}], "id": "af_189f3963b57d5d79a205c416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.opens_coe_himp"}}]}

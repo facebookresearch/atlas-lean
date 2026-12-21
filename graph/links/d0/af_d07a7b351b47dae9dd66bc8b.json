@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-class-group-proof/mk-mul-mk-neg.md"}], "id": "af_d07a7b351b47dae9dd66bc8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.FormClass.mk_mul_mk_neg"}}]}

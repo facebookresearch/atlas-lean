@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/elementary-chains-and-their-unions/build-is-continuous.md"}], "id": "af_d26cbd1721cc29e0fe9147df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.ElementaryChain.TransfiniteSpec.build_isContinuous"}}]}

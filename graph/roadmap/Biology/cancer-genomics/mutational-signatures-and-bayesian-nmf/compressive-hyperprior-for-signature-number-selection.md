@@ -15,7 +15,7 @@ The conditional mean is a convex combination of the prior value $\varepsilon$ an
 ## Depends on
 
 - [Power posterior for Poisson NMF](power-posterior-for-poisson-nmf.md)
-- [Dirichlet distribution](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof sketch
 

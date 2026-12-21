@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/capacity-two-chordal-loewner-trace-and-hausdorff/is-capacity-two-witness.md"}], "id": "af_e11f472a7147c8a2e8908ac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.IsCapacityTwoWitness"}}]}

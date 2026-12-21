@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/not-is-aperiodic-of-periodic.md"}], "id": "af_e6523c25340bcda1ce715a02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.WangTile.not_isAperiodic_of_periodic"}}]}

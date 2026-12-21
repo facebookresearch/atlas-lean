@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/incident-minima-of-spanning-trees/min-incident-weight.md"}], "id": "af_fa7d850630f8c4afdfc54d5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.minIncidentWeight"}}]}

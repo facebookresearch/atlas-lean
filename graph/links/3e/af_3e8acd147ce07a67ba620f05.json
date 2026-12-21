@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/lookup-eq-some-iff.md"}], "id": "af_3e8acd147ce07a67ba620f05", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.lookup_eq_some_iff"}}]}

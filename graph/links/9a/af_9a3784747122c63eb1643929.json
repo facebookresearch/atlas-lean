@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/closed-form-determinants-of-small-integer-matric/det-fin-four-int-eq.md"}], "id": "af_9a3784747122c63eb1643929", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.detFinFourInt_eq"}}]}

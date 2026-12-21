@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/document-spanners/finite-output.md"}], "id": "af_2666ccb9b80a9ada70d1b031", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.DocumentSpanner.finite_output"}}]}

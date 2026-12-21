@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/computable-pred-halts-on-2.md"}], "id": "af_cfc318dd32e30ad17734cf90", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.IsLBA.computablePred_haltsOn"}}]}

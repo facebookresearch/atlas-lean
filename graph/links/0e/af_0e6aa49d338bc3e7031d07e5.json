@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/nilpotent-augmentations-of-dual-numbers/ker-augmentation-along-pow-succ.md"}], "id": "af_0e6aa49d338bc3e7031d07e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DualNumber.ker_augmentationAlong_pow_succ"}}]}
