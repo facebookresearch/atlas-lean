@@ -81,8 +81,10 @@ $[200,260]$ the multiples of $42$ are $210$ and $252$, and those of $52$ are $20
 
 Source: Andrew Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 8, Theorem 8.5,
 pp. 5–6, <https://math.mit.edu/classes/18.783/2017/LectureNotes8.pdf#page=5>. The strict bound
-is due to Mestre; the two models, bases and exceptional multiples are derived here. The Hasse bound
-is taken as known. -/
+is due to Mestre. The example at $p=229$ is in R. Schoof, *Counting points on elliptic curves over
+finite fields*, J. Théor. Nombres Bordeaux 7 (1995), 219–254, Theorem 3.2 and its proof (not read;
+unverified), for the curves $y^2=x^3-1$ and $y^2=x^3-8$, which $(x,y)\mapsto(-x,iy)$ with $i^2=-1$
+maps to the two models here. The Hasse bound is taken as known. -/
 public theorem mestre_boundary_229_twist_pair :
     ¬ IsSquare (2 : ZMod 229) ∧
     (∃ e : (ZMod 6 × ZMod 42) ≃+ (mestre229Model 1).toAffine.Point,
