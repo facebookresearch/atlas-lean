@@ -11,12 +11,15 @@ A point is outside the support of a distribution if the distribution vanishes on
 ## Depends on
 
 - [Convolution of a distribution with a compactly supported test function](convolution-of-a-distribution-with-a-test-function.md)
+- [The closed set outside which tests vanish](../support-of-a-distribution/the-closed-set-outside-which-tests-vanish.md): the distributional support of $T$.
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
-## Expansion
+## Proof depends on
 
-Attach the disjoint-support pairing from Dyatlov’s Proposition 4.2, pp. 45–46: outside the closed sum the test $k(x-\cdot)$ has support disjoint from $\operatorname{supp}T$, so the convolution vanishes on that open complement. Closedness and this compact-kernel argument are posed as an exercise in Exercise 6.1(a,c).
+- [Support of an affine test-function pullback](../test-function-pullbacks/tsupport-affine-precomp-clm.md): the support of $y\mapsto k(x-y)$.
+- [A distribution vanishes on tests with disjoint support](disjoint-support-pairing.md)
+- [The sum of a closed set and a compact set is closed](closed-plus-compact.md)
 
 ## Sources
 
