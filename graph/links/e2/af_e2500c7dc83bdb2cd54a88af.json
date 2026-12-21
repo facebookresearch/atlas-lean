@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/convex-distance.md"}], "id": "af_e2500c7dc83bdb2cd54a88af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistance.convexDistance"}}]}

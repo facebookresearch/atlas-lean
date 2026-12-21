@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/lucas-polytopic-numbers/lucas-bracket-zero-one.md"}], "id": "af_b16871f72b12b37c668f6457", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasBracket_zero_one"}}]}

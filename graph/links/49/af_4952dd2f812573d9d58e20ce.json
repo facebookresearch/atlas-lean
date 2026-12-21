@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-shift-degree/cochain-shift-pointwise-homology-project.md"}], "id": "af_4952dd2f812573d9d58e20ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.cochainShift_pointwiseHomologyProjectionInclusion"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/level-bounds.md"}], "id": "af_dfa0cb8565e96090b67e2071", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.RandomTranspositionFiltration.level_bounds"}}]}

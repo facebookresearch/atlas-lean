@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/is-bounded-box.md"}], "id": "af_1f9aefde2f792bf0a0fd0016", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.isBounded_box"}}]}

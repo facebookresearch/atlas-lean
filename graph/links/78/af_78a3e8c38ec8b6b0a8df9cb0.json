@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/moon-moser/moon-moser-number.md"}], "id": "af_78a3e8c38ec8b6b0a8df9cb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.moonMoserNumber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/post-selection-inference-for-changepoints/segment-end.md"}], "id": "af_76ae88775f92d26c11497b60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.BinarySegmentation.segmentEnd"}}]}

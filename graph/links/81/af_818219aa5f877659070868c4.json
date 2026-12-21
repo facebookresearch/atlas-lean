@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/empty-sentence-mem-zermelo-theory.md"}], "id": "af_818219aa5f877659070868c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.emptySentence_mem_zermeloTheory"}}]}

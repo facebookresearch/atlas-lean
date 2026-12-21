@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/r-nyi-divergence/renyi-div-self.md"}], "id": "af_7413b80995d8096a2f0fe232", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RenyiDivergence.renyiDiv_self"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-models/prod.md"}], "id": "af_cd5d8dd2bc678ac01a33237d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.prod"}}]}

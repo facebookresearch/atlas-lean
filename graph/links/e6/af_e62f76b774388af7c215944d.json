@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/is-metric.md"}], "id": "af_e62f76b774388af7c215944d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SpatialDistanceLogic.DistanceSpace.IsMetric"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/cox-proportional-hazards-model/cox-gradient.md"}], "id": "af_e93846baf9a49f63caf9d717", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CoxPartialLikelihood.coxGradient"}}]}

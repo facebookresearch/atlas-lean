@@ -20,7 +20,7 @@ it is decidable does not depend on the finite generating set: if $\mathcal{B}$ l
 and tileability for tile sets on $\mathcal{A}$ is decidable, then so is tileability for tile sets on $\mathcal{B}$. In
 particular a finitely generated subgroup of a group with decidable domino problem has a decidable domino problem.
 
-This is the [domino problem of a finitely generated group](../../../../GroupTheory/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md) $\mathrm{DP}(G)$ in its Wang-tile form: Wang tilings are subshifts of finite type (Section 1.4 of the source). Taking the generating set $S = \mathcal{A}$, a tile set $\tau$ gives the instance on the alphabet $\tau$ that forbids, for each $g \in \mathcal{A}$, the pattern codings $\{(\varepsilon, t), (g, t')\}$ with $t(g, +) \neq t'(g, -)$; its subshift is the set of valid tilings by $\tau$, so $\tau$ tiles $G$ exactly when this instance is not in $\mathrm{DP}(G)$. Conversely, the source notes that tile sets given by finitely many allowed patterns convert to equivalent Wang tile sets, so the two problems have the same decidability. $\mathrm{DP}(G)$ is the set of instances with empty subshift, so hardness statements about tileability, such as those for nonemptiness, refer to its complement. Symbolic dynamics states the same notion for subshifts of finite type ([Domino problem of a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/domino-problem-of-a-group.md)).
+This is the [domino problem of a finitely generated group](../../../../Geometry/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md) $\mathrm{DP}(G)$ in its Wang-tile form: Wang tilings are subshifts of finite type (Section 1.4 of the source). Taking the generating set $S = \mathcal{A}$, a tile set $\tau$ gives the instance on the alphabet $\tau$ that forbids, for each $g \in \mathcal{A}$, the pattern codings $\{(\varepsilon, t), (g, t')\}$ with $t(g, +) \neq t'(g, -)$; its subshift is the set of valid tilings by $\tau$, so $\tau$ tiles $G$ exactly when this instance is not in $\mathrm{DP}(G)$. Conversely, the source notes that tile sets given by finitely many allowed patterns convert to equivalent Wang tile sets, so the two problems have the same decidability. $\mathrm{DP}(G)$ is the set of instances with empty subshift, so hardness statements about tileability, such as those for nonemptiness, refer to its complement. Symbolic dynamics states the same notion for subshifts of finite type ([Domino problem of a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/domino-problem-of-a-group.md)).
 
 For $G = \mathbb{Z}^2 = \langle a, b \mid ab = ba \rangle$ and $\mathcal{A} = \{a, b\}$ these are the classical
 [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md), and the domino problem is the
@@ -30,7 +30,7 @@ and a finitely presented group with undecidable word problem has an undecidable 
 ## Depends on
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
-- [Domino problem of a finitely generated group](../../../../GroupTheory/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md)
+- [Domino problem of a finitely generated group](../../../../Geometry/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

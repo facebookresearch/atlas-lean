@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/generation-of-the-special-linear-group-by-elemen/diagonal-pair-mem-closure.md"}], "id": "af_bd8e70d0684ba662d4ada57e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.diagonal_pair_mem_closure"}}]}

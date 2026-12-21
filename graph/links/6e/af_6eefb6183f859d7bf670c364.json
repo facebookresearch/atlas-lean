@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/tensor-sketching-of-sequences/expected-squared-distance-of-lt.md"}], "id": "af_6eefb6183f859d7bf670c364", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Sketching.TensorEmbedding.expectedSquaredDistance_of_lt"}}]}

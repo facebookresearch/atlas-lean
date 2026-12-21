@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/two-locus-coalescent/omega-hits.md"}], "id": "af_7f7cf8d55dd0fe8943a50dae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.DetectableIBD.omega_hits"}}]}

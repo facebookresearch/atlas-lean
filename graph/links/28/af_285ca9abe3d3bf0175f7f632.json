@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/criterion/is-kinjective-of-small-bounded-above-acy.md"}], "id": "af_285ca9abe3d3bf0175f7f632", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.isKInjective_of_small_boundedAbove_acyclic"}}]}

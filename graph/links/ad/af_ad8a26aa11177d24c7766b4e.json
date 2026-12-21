@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/erase-with-cost.md"}], "id": "af_ad8a26aa11177d24c7766b4e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.IndexedIntervalTree.eraseWithCost"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/valid-erase.md"}], "id": "af_ac6c2fe6571732ed1d01bf9c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.valid_erase"}}]}

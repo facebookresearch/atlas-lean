@@ -5,8 +5,8 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md)
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
-- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md)
+- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected.md), with $k=2$
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
@@ -15,11 +15,11 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 ## Proof depends on
 
 - [Faces of a parity embedding have even size](even-faces.md).
-- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md).
+- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 
 ## Expansion
 
-Record the count of outgoing transfers by face size. For size $8$, distinguish the case of five edges incident to a $6$-face from the case of fewer such edges. Derived here, not stated by the cited sources: for a longer facial walk, justify the combined first- and second-step loss bound by counting edge incidences, allowing a repeated edge and more than one edge to the same neighbor.
+Record the count of outgoing transfers by face size. For size $8$, distinguish the case of five edges incident to a $6$-face from the case of fewer such edges.
 
 ## Sources
 

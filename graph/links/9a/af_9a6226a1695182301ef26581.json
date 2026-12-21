@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/load-observation-eq-of-supported-eq.md"}], "id": "af_9a6226a1695182301ef26581", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.loadObservation_eq_of_supported_eq"}}]}

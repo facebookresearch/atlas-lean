@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/zermelo/powerset-sentence-mem-zermelo-theory.md"}], "id": "af_650722d26b08c0f156fc3947", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.powersetSentence_mem_zermeloTheory"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/two-factor-naturality-iso-hom-heq-of-fac.md"}], "id": "af_24a7ec33756d2f5b72ee3d1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.twoFactorNaturalityIso_hom_heq_of_factor_eqs"}}]}

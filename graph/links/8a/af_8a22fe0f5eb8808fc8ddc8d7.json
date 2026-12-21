@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/finite-minimal-scale-ord-ne-zero.md"}], "id": "af_8a22fe0f5eb8808fc8ddc8d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.finite_minimalScaleOrd_ne_zero"}}]}

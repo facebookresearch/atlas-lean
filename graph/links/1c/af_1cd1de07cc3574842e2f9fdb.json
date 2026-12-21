@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgone-sided/dg-hom-equiv-twist-self.md"}], "id": "af_1cd1de07cc3574842e2f9fdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.IsOneSided.dgHomEquiv_twist_self"}}]}

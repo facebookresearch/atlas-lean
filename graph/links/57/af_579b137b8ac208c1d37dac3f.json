@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/extensions-of-ltl-with-counting-and-data/unfold-term-var.md"}], "id": "af_579b137b8ac208c1d37dac3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.TSL.Computation.unfoldTerm_var"}}]}

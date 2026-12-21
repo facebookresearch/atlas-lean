@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/two-model-section-rees/rees-algebra.md"}], "id": "af_5a0fefb1f107dea2532712bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TwoModelSectionRees.SpecialCoordinates.reesAlgebra"}}]}

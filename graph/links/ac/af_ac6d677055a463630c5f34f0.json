@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/support-lemmas-for-top-level-listsort-assembly/minrun-next-n-succ.md"}], "id": "af_ac6d677055a463630c5f34f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunNextN_succ"}}]}

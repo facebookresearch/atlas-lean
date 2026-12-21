@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-halting-cleanup-and-packaging-of-the/drain-run.md"}], "id": "af_b754c70af02c99b961dcf423", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Package.drain_run"}}]}

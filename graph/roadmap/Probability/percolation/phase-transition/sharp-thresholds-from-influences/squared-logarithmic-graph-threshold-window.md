@@ -20,10 +20,10 @@ Bridge the probability and derivative to the existing Bernoulli influence API. I
 
 ## Related results
 
-The [damped $p$-biased KKL inequality](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/a-damped-kkl-inequality-under-p-biased-measures/fpe-damped-var-log-gain.md) is a related Fourier estimate. The transfer from this estimate to a bound uniform in the graph density uses the derivative and symmetry argument; the two inequalities are not equivalent statements.
+The [damped $p$-biased KKL inequality](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/a-damped-kkl-inequality-under-p-biased-measures/fpe-damped-var-log-gain.md) is a related Fourier estimate. The transfer from this estimate to a bound uniform in the graph density uses the derivative and symmetry argument; the two inequalities are not equivalent statements.
 
 ## Sources
 
-- [Comparator statement: `OAI.Problem313.sharp_threshold_width`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SharpThreshold.lean#L51-L58)
+- [Claimed statement: `OAI.Problem313.sharp_threshold_width`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SharpThreshold.lean#L51-L58)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/186.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SharpThreshold/Main.lean)

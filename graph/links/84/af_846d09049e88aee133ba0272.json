@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/integrable-t.md"}], "id": "af_846d09049e88aee133ba0272", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanTimes.integrable_T"}}]}

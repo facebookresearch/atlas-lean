@@ -25,7 +25,9 @@ Separate variables and integrate $dt = ds / (\varepsilon\, g(s)^2)$; at $s = 1$ 
 ## Depends on
 
 - [Spectral gap of the adiabatic Grover Hamiltonian](adiabatic-unstructured-search-and-local-schedule-speedup.md)
-- [Quantum adiabatic evolution and instantaneous spectral gap](quantum-adiabatic-evolution-and-instantaneous-spectral-gap.md)
+- [Linear interpolation of Hamiltonians](../../not-yet-classified/part-01/adiabatic-evolution/linear-interpolation.md)
+- [Instantaneous spectral gap](../../not-yet-classified/part-01/adiabatic-evolution/spectral-gap.md)
+- [Minimum spectral gap](../../not-yet-classified/part-01/adiabatic-evolution/min-spectral-gap.md)
 
 ## Proof depends on
 

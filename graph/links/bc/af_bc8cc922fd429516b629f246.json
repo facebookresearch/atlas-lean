@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/inscribed-polygons/regular.md"}], "id": "af_bc8cc922fd429516b629f246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.regular"}}]}

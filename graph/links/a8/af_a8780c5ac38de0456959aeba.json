@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/satisfiable-iff-exists-bound.md"}], "id": "af_a8780c5ac38de0456959aeba", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.WordEq.satisfiable_iff_exists_bound"}}]}

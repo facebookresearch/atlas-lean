@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-winds/wwc2-unit-cell-origin-reaches-enclosed-w.md"}], "id": "af_8adb7e785a5c683bcf124ea7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwc2_unitCell_originReachesEnclosed_witness"}}]}

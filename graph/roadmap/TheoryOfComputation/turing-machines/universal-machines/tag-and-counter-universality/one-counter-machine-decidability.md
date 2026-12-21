@@ -21,7 +21,7 @@ Because there are only $m$ distinct states at $c = 0$, the machine either halts 
 ## Proof depends on
 
 - [One step of a counter machine](../../../equivalence-of-models/counter-machines/counter-step.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

@@ -15,7 +15,7 @@ A discrete group $\Gamma$ is amenable if and only if $H^1_b(\Gamma, E') = 0$ for
 
 - [Normed and dual group modules](normed-and-dual-group-modules.md)
 - [Bounded cohomology of a discrete group](bounded-cohomology-of-a-group.md)
-- [Left-invariant mean on a group](../../../geometric-group-theory/amenable-groups/left-invariant-mean.md)
+- [Left-invariant mean on a group](../../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md)
 
 ## Proof depends on
 

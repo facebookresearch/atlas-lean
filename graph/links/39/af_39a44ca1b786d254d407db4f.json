@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/eq-b-iff.md"}], "id": "af_39a44ca1b786d254d407db4f", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.eqB_iff"}}]}

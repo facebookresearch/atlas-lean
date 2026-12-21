@@ -10,6 +10,7 @@ These proofs use the law of excluded middle.
 
 ## Depends on
 
+- [The call-by-value λ-calculus with constants](call-by-value-lambda-calculus-with-constants.md)
 - [Coinductive divergence](coinductive-divergence.md)
 
 ## Proof depends on
