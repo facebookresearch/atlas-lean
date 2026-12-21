@@ -78,8 +78,8 @@ theorem universal (s : I → I → ℝ) :
 linearly ordered alphabet and a probability vector `p`, the score `ordered`, equal to `1` when
 `i < j`, `-1` when `j < i` and `0` on ties, is antisymmetric. Its expected absolute value
 `imbalance p (fun i j ↦ |ordered i j|)` equals `1 - ∑ i, p i ^ 2`. Every antisymmetric real
-score `s` with `|s i j| ≤ 1` has expected absolute value at most that. For a ternary score,
-this expected absolute value is the probability of not abstaining.
+score `s` with `|s i j| ≤ 1` has expected absolute value at most that. For a score with values
+in `{-1, 0, 1}`, this expected absolute value is the probability of not abstaining.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, iid biased sources and Definition 6.1, pp. 167–168. The cited passage contains von
