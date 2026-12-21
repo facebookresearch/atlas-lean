@@ -21,6 +21,10 @@ $$
 
 - [Average linkage between clusters](../splits-compatibility-ultrametrics-and-upgma/avg-dist.md)
 
+## Proof depends on
+
+- Ruth Davidson and Seth Sullivant, *Polyhedral combinatorics of UPGMA cones*, arXiv:1206.1621 (2012); Advances in Applied Mathematics 50(2) (2013), 327–338; Proposition 3.8 and Lemma 3.10 of the arXiv version (not read; unverified): the cone for the first merge projects onto the cone of the remaining chain through a coordinate substitution, which gives the extreme rays (Theorem 3.6) by induction along the chain.
+
 ## Expansion
 
 Each step of UPGMA compares averages of the original dissimilarities, so the condition that a given pair is merged at step $i$ is linear in $d$, and the set of inputs returning a chain is a polyhedral cone. The extreme-ray description is proved by induction along the chain, projecting the cone for the first merge onto the cone of the remaining chain through a coordinate substitution (Proposition 3.8, Lemma 3.10). Since a tree topology is the union of the cones of all its rankings, two inputs returning the same topology under different rankings can have a convex combination returning a different topology, which gives non-convexity The failure of the fan property is shown by an explicit pair of maximal chains in $\Pi_4$ whose cones meet in a set that is not a common face. The paper also estimates by Monte Carlo the spherical volumes of the regions for $n \le 7$, finding that highly unbalanced trees have small UPGMA regions.
