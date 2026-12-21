@@ -31,4 +31,9 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=276), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §10.3, setup and final parenthetical note of Problem 10.4, printed p. 264, for orthogonal polynomials with a measure in place of a weight density. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=276), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §10.3, setup and final parenthetical note of Problem 10.4, printed p. 264, for orthogonal polynomials with a measure in place of a weight density.
+
+- B. Simon, *The Christoffel–Darboux kernel*, arXiv:0806.1528v1, Theorem 9.2 for the variational minimum and minimizing polynomial; Theorem 6.5 and (6.17)–(6.22) for prescribed-node quadrature and its weights; Theorem 7.2, Remark 2, (7.5), and (7.6), (9.21) for the atom bound and its limit.
+- NIST Digital Library of Mathematical Functions, version 1.2.9 (15 December 2026), §§18.2(i), (vi), (viii): the interval-measure hypotheses, simplicity and interior location of the zeros, and uniqueness up to scale of an orthogonality measure on a bounded interval. The last assertion concerns the full orthogonal-polynomial system, not uniqueness from finitely many moments alone.
+
+For the finite-data problem, uniqueness of the maximizer follows from equality in the endpoint bound and the moment constraints on its resulting finite support. The explicit endpoint construction and this deduction are the part proved in the accompanying argument. The main result is derived here.
