@@ -839,9 +839,10 @@ two, or four lines, with respective multiplicities 4320, 3780, and 945. A line i
 when all its doubled coordinates are even. Increasing indices distinguish each unordered
 frame once; the fixed line has index zero.
 
-Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=8),
-§3, (3.1) and the minimal squared length on pp. 8–9. The coordinate realization and all
-frame counts are derived here. -/
+Source: Henry Cohn, *A conceptual breakthrough in sphere packing*,
+[arXiv:1611.01685v1](https://arxiv.org/pdf/1611.01685v1#page=8) (2016), §3, (3.1) and the
+minimal squared length on pp. 8–9. The coordinate realization and all frame counts are derived
+here. -/
 public theorem intersections_of_e8_root_frames_through_one_root_line :
     let pairAB : Fin 28 → Fin 8 × Fin 8 :=
       ![(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 2), (1, 3), (1, 4),
