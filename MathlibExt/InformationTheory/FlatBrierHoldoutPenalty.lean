@@ -15,14 +15,18 @@ namespace InformationTheory
 open Set
 
 /-- **A flat Brier learning curve can conceal a sharp positive holdout penalty.**
-A Bernoulli mean $0<p<1$ is estimated from the success count in $n$ independent draws by adding
-prior mass $k>0$ at $m$ in the closed unit interval. Score against a fresh outcome, except that
-with probability $h$ the scored outcome is a uniformly chosen training draw. Expected scores
-agree at sizes one, two and three exactly when $h=1/2$ and $k(m-p)^2=p(1-p)$; then every
-positive size has the same measured score. At any prescribed positive integer size $n$, let
-$r=(\sqrt{n^2+8n}-n)/4$. The greatest fresh-minus-measured loss among all such flat experiments
-is $r/((1+r)^2(n+r))$. It is attained with an endpoint prior center, and any maximizer must have
-the smaller of the two event odds equal to $r$.
+For $0<p<1$, $k>0$, $m\in[0,1]$ and $h\in[0,1]$ put $V=p(1-p)$ and define the score
+$L(t)=V+(tV+k^2(m-p)^2)/(t+k)^2-2hV/(t+k)$. The values $L(1)$, $L(2)$, $L(3)$ agree exactly when
+$h=1/2$ and $k(m-p)^2=V$, and then $L(j)=V$ for every positive integer $j$. At a positive integer
+$n$, let $r=(\sqrt{n^2+8n}-n)/4$. Under that flatness condition, the difference between $L(n)$
+at $h=0$ and at the given $h$ is at most $r/((1+r)^2(n+r))$; this value is attained with $m=0$ or
+$m=1$, and equality forces the smaller of $p/(1-p)$ and $(1-p)/p$ to equal $r$.
+
+Read as an experiment: if a Bernoulli mean $p$ is estimated from the success count in $t$
+independent draws by adding prior mass $k$ at $m$, and the estimate is scored against a fresh
+outcome except that with probability $h$ the scored outcome is a uniformly chosen training draw,
+then $L(t)$ is the expected Brier score; that identification is not proved here, and the theorem
+concerns the formula $L$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.54, p. 187, contrasts training and fresh-sample loss.
