@@ -42,4 +42,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=225), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §8.3, (8.37)–(8.43), printed p. 213, for the definition of the normalized Hermite functions through the creation operator. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=225), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §8.3, (8.37)–(8.43), printed p. 213, for the definition of the normalized Hermite functions through the creation operator.
+
+- G. B. Folland and A. Sitaram, *The uncertainty principle: a mathematical survey*, J. Fourier Anal. Appl. 3 (1997), §3, pp. 215–216. Their identity (3.9), attributed to de Bruijn, yields the moment identity after the Fourier normalization is changed: on a Fourier eigenspace the two squared moments agree. The centred Heisenberg inequality gives the $j=0$ minimum, and the odd-function inequality and its equality case give the $j=1$ minimum and minimizers.
+
+The minima for $j=2,3$, the stability inequality, its sharp constant $4$ and its equality set are derived here.
