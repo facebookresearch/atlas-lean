@@ -8,7 +8,7 @@ If some point $s<\lambda$ is in the spectrum of $A$ but is not an eigenvalue of 
 
 ## Remarks
 
-The count can therefore be infinite even when $A$ has no eigenvalues below $\lambda$; Ivrii's Remark 13.2.1 contrasts (13.2.2) with the eigenvalue count (13.2.1) in this way. In Ivrii's own setting, a Laplacian on a bounded domain with smooth boundary, the spectrum is discrete and the two counts agree.
+The source's claims beyond the statement above. Ivrii’s Remark 13.2.1 (p. 364) distinguishes the eigenvalue count from the variational count, which can be infinite when the lower half-line meets continuous spectrum. For the bounded smooth-domain Laplacians in Theorem 13.1.4(i) (pp. 360–361), the spectrum is discrete, so the two counts agree (Remark 13.2.1, p. 364).
 
 ## Depends on
 
