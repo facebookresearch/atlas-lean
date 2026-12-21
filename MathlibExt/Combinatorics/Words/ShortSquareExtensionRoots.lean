@@ -28,7 +28,7 @@ split-position criterion for the square language in the exercise. -/
 def Fits {A : Type*} (w : List A) (k : Nat) := k≤w.length ∧ w.drop k <+: w.take k
 
 /-- **List candidate half lengths in increasing order and append the missing root suffix.**
-The scan starts at the full length, which always fits. Every fitting candidate can only
+The scan starts at the full length. Every fitting candidate can only
 reduce the best length. The output is the extension alone, not the completed square.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
@@ -42,8 +42,7 @@ def finish {A : Type*} [DecidableEq A] (w : List A) :=
 
 /-- **The least compatible root length gives the unique shortest appended block.**
 For any appended block of length at most the input length, the square condition forces a
-unique half length and fixes the block as the unused suffix of that root. A longer append
-cannot beat the completion obtained by taking two copies of the original input. Thus the
+half length and fixes the block as the unused suffix of that root. The
 minimum is global, including among completions longer than the input.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
