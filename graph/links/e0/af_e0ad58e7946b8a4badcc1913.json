@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/covered-interest-parity/domestic-deposit-payoff.md"}], "id": "af_e0ad58e7946b8a4badcc1913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.CoveredInterestParity.domesticDepositPayoff"}}]}

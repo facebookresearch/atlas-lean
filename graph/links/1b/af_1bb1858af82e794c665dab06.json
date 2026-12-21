@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/strategic-game/is-nash.md"}], "id": "af_1bb1858af82e794c665dab06", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["MathlibExt.GameTheory.DominantStrategy.IsNash"]}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsNash"}}]}

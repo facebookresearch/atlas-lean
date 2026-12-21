@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/linear-independent-of-inner-cross-ne-zer.md"}], "id": "af_c9799ff6eca0000e07e6b93f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanSpace.linearIndependent_of_inner_cross_ne_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/confluent-of-step-invariant.md"}], "id": "af_ae488dcef5a9d853f3a79285", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.Rewriting.Normalizer.confluent_of_step_invariant"}}]}

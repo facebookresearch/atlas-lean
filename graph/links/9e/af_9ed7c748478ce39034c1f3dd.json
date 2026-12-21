@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-sets/mem-fiber-const-obj-iff.md"}], "id": "af_9ed7c748478ce39034c1f3dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.mem_fiber_const_obj_iff"}}]}

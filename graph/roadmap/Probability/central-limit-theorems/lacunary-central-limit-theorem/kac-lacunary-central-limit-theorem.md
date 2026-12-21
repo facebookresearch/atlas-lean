@@ -59,7 +59,7 @@ $\varphi_n(t) \to e^{-t^2/4}$.
 ## Informally uses
 
 - [Lévy's continuity theorem](../../characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md): the proof above reduces the limit law to convergence of the characteristic functions $\varphi_n(t) \to e^{-t^2/4}$.
-- [Bounded convergence theorem](../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md): the proof above uses it for $\int_0^1 R_n (g_n - e^{-t^2/4}) \to 0$.
+- [Bounded convergence theorem](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md): the proof above uses it for $\int_0^1 R_n (g_n - e^{-t^2/4}) \to 0$.
 
 ## Sources
 

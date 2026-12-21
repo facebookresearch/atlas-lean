@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/tensor-hom-ext.md"}], "id": "af_4acd216f053d64aec9ef124c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensor_hom_ext"}}]}

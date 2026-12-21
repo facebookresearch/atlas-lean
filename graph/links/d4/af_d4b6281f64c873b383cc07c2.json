@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/gauss-bonnet/gauss-bonnet-local-global.md"}], "id": "af_d4b6281f64c873b383cc07c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.gaussBonnet_local_global"}}]}

@@ -2,5 +2,21 @@
 
 - [Task demands of the Leontief multi-resource allocation model](leontief-multi-resource-allocation-model.md)
 - [Dominant resource fairness mechanism](dominant-resource-fairness-mechanism.md)
-- [Dominant resource fairness is Pareto optimal, envy-free and strategyproof](dominant-resource-fairness-is-pareto-optimal-envy-free-and-strategyproof.md)
+- [Each user needs a resource saturated by DRF](drf-saturated-resource.md)
+- [Pareto optimality of DRF](drf-pareto-optimality.md)
+- [Sharing incentive and bottleneck fairness of DRF](drf-sharing-incentive.md)
+- [Envy-freeness of DRF](drf-envy-freeness.md)
+- [Group strategyproofness of DRF](drf-group-strategyproofness.md)
+- [Population monotonicity of DRF for positive demands](drf-population-monotonicity.md)
 - [Sharing incentive and Pareto efficiency preclude resource monotonicity](sharing-incentive-and-pareto-efficiency-preclude-resource-monotonicity.md)
+
+## Scope of the guarantees
+
+For divisible tasks and resources, unweighted dominant resource fairness (DRF) combines Pareto optimality, the sharing incentive, envy-freeness and group strategyproofness even when some demands vanish. Pareto optimality concerns the users' Leontief utilities, not the total amount allocated. The common dominant share on the mechanism page and the population monotonicity guarantee assume strictly positive demands. Increasing the supply of a resource, unlike removing a user under that assumption, can lower an existing user's allocation: see [Sharing incentive and Pareto efficiency preclude resource monotonicity](sharing-incentive-and-pareto-efficiency-preclude-resource-monotonicity.md).
+
+If only whole tasks count, even with divisible resources, no allocation rule can guarantee Pareto optimality, the sharing incentive and individual strategyproofness together.
+
+## Sources
+
+- D. C. Parkes, A. D. Procaccia and N. Shah, "Beyond dominant resource fairness: extensions, limitations, and indivisibilities", *ACM Transactions on Economics and Computation* 3(1), Article 3 (March 2015), doi:[10.1145/2739040](https://doi.org/10.1145/2739040), [journal version](https://www.cs.toronto.edu/~nisarg/papers/beyondDRF.teac.pdf), Sections 2.2 and 2.3 (pp. 3:5 to 3:6), Section 3, Theorem 3.1 and Lemma 3.2 (pp. 3:7 to 3:11), and Section 5.1, Theorem 5.1 (p. 3:16).
+- A. Ghodsi, M. Zaharia, B. Hindman, A. Konwinski, S. Shenker and I. Stoica, "Dominant resource fairness: fair allocation of multiple resource types", *8th USENIX Symposium on Networked Systems Design and Implementation (NSDI 11)*, Boston, MA, 2011, <https://www.usenix.org/legacy/event/nsdi11/tech/full_papers/Ghodsi.pdf>, Section 6.1.3, Theorem 6 (p. 8) and Appendix A.2, Theorems 9 to 14 (pp. 13 to 14).

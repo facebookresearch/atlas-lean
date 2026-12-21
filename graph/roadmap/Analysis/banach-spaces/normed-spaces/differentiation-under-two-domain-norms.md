@@ -11,7 +11,7 @@ Only the domain norm changes; the differentiation rule, its domain as a set, and
 ## Depends on
 
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): use continuously differentiable functions up to the ends, with one-sided derivatives at zero and one.
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): boundedness asks for a single bound on the output norm in terms of the chosen input norm.
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): boundedness asks for a single bound on the output norm in terms of the chosen input norm.
 - [Domination by a stronger norm](two-norms-on-continuous-functions/comparison-by-a-stronger-norm.md): the norm recording both the function and its derivative dominates the uniform norm.
 
 ## Proof depends on

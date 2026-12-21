@@ -16,12 +16,10 @@ The remainder multiplied by $|z|$ tends to zero within the chosen sector.
 
 ## Proof depends on
 
+
 - [Removing the compensator for a finite representing measure](finite-measure-form-and-real-constant.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-
-## Expansion
-
-Attach the estimate $|\lambda/(\lambda-z)|\le |z|/|\operatorname{Im}z|$ that supplies a uniform dominator on a fixed sector in the proof of (3.100), §3.4, p. 123.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Pointwise bound for the sectorial remainder kernel](sectorial-remainder-kernel-bound.md)
 
 ## Sources
 

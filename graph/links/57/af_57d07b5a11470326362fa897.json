@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/not-is-core-allocation-of-balanced-gap.md"}], "id": "af_57d07b5a11470326362fa897", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ApproximateCore.not_isCoreAllocation_of_balancedGap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/eq-point-or-eq-tensor-unit-simplex.md"}], "id": "af_5cef5e979ae8921970c6b688", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.eq_point_or_eq_tensorUnitSimplex"}}]}

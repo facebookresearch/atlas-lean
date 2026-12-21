@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/equal-share-exchange/utility.md"}], "id": "af_33d66767ac042568add2a0b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Exchange.EqualShare.utility"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/compact-operators/is-compact-operator-map-lcompletion-rank.md"}], "id": "af_83ac3f2356d1f4dbc55c15c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.isCompactOperator_mapLCompletion_rankOne"}}]}

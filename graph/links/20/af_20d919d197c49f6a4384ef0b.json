@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/baumslag-solitar-presentation-api/conj-pow.md"}], "id": "af_20d919d197c49f6a4384ef0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BaumslagSolitar.conj_pow"}}]}

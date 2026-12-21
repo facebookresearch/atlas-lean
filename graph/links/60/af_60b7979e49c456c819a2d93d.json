@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/orbit-conjugacy/exists-unique-conjugating-lift.md"}], "id": "af_60b7979e49c456c819a2d93d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Homeomorph.existsUnique_conjugatingLift"}}]}

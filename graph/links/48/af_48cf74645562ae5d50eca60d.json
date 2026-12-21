@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-07/init-list-tm.md"}], "id": "af_48cf74645562ae5d50eca60d", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Machine.initList_tm"}}]}
