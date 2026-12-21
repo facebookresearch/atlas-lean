@@ -26,10 +26,10 @@ open Cslib.Language
 True marks a binary rule (one net push) and false a terminal rule (one net pop). This
 preorder list has one event for each production occurrence.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the stack
-skeleton of a nonempty leftmost derivation in normal form. -/
+This is the stack skeleton of a nonempty leftmost derivation in normal form.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§3.7, proof of Theorem 3.7.1, pp. 120–122)][maheshwari2024toc]. -/
 def events : CGTree → List Bool
   | .leaf => [false] | .node l r => true::(events l++events r)
 
@@ -40,10 +40,10 @@ zero (natural subtraction). It also returns the final height. For example
 `scan 0 [false] = ([0], 0)`. A pending subtree contributes one slot, for its root, to each such
 height.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This measures
-occupation of the source simulator's pending-variable stack. -/
+This measures occupation of the source simulator's pending-variable stack.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§3.7, proof of Theorem 3.7.1, pp. 120–122)][maheshwari2024toc]. -/
 def scan (k : Nat) : List Bool → List Nat × Nat
   | [] => ([],k) | b::w => let (sizes,stop) := scan (if b then k+1 else k-1) w; (k::sizes,stop)
 
@@ -53,20 +53,20 @@ def scan (k : Nat) : List Bool → List Nat × Nat
 pending; at a right turn it has no pending sibling from that parent. The offset `k`
 accommodates enclosing left turns.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is a shape
-statistic for leftmost evaluation, not all possible derivation orders. -/
+This is a shape statistic for leftmost evaluation, not all possible derivation orders.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§3.7, proof of Theorem 3.7.1, pp. 120–122)][maheshwari2024toc]. -/
 def turns : CGTree → Nat → List Nat
   | .leaf,k => [k] | .node l r,k => k::(turns l (k+1)++turns r k)
 
 /-- **Sum the sizes of the left subtrees over all binary rule occurrences.**
 Every node in such a subtree contributes one extra occupied cell for that right sibling.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This aggregate is
-derived from the pending-symbol simulation. -/
+This aggregate is derived from the pending-symbol simulation.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§3.7, proof of Theorem 3.7.1, pp. 120–122)][maheshwari2024toc]. -/
 def extra : CGTree → Nat
   | .leaf => 0 | .node l r => (events l).length+extra l+extra r
 
@@ -76,11 +76,11 @@ at completion. Summing all inspected heights charges the base $k+1$ at every occ
 plus one unit per node in every left subtree. This measures total stack occupancy over
 time rather than just the peak number of cells.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§3.7, Theorem 3.7.1, CFG simulation by a pushdown automaton, pp. 120–122,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source tracks
-pending variables while deriving leftmost. The per-node and summed area identities are proved
-here for a fixed shape. -/
+The source tracks pending variables while deriving leftmost. The per-node and summed area identities
+are proved here for a fixed shape.
+
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation*
+(§3.7, proof of Theorem 3.7.1, pp. 120–122)][maheshwari2024toc]. -/
 theorem area (t : CGTree) (k : Nat) :
     scan (k+1) (events t)=(turns t (k+1),k) ∧
     (scan (k+1) (events t)).1.sum=(k+1)*(events t).length+extra t := by
