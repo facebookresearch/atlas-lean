@@ -22,8 +22,8 @@ open Finset
 
 /-- **Margin of a positional score rule.** Let $m+1$ be the number of actual ranks (starting
 at zero). For each rank $i$ let $h_i$ be the weighted count of the first candidate there minus
-the count of the second. The score margin is $\sum_i a_i h_i$. Inputs may be real; rank counts
-from complete ballots in particular sum to zero across ranks.
+the count of the second. The score margin is $\sum_i a_i h_i$. Inputs may be real; for complete
+ballots the count differences $h_i$ sum to zero across ranks.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.6, p. 222, defines positional voting by a
@@ -78,15 +78,16 @@ theorem representation (n : ℕ) (h : ℕ → ℝ) :
     refine ⟨a, by simp [a], bot, fun j _ => d j, ?_⟩
     rw [telescope, bot, zero_mul, zero_add]; simp_rw [d]
 
-/-- **Sharp score envelope and prefix dominance.** In an election with $n+1$ ranks, $n>0$,
-fix the real histogram differences of two candidates. The least and greatest margins over
-normalized nonincreasing rules are the least and greatest nontrivial prefix sums. Every
-intermediate margin is attained by mixing just two cutoff rules. Thus a weak lead under all
-such rules is equivalent to a weak lead at every rank cutoff, ties included.
+/-- **Sharp score envelope.** In an election with $n+1$ ranks, fix the real histogram
+differences of two candidates, and let indices $l,u<n$ be supplied at which the proper prefix
+sums $\mathrm{pref}_j$, $0\le j<n$, are least and greatest. Then the margins over normalized
+nonincreasing rules form exactly the interval $[\mathrm{pref}_l,\mathrm{pref}_u]$, and every
+intermediate margin is attained by mixing the two cutoff rules at $l$ and $u$. Only proper
+prefixes occur: the full prefix through rank $n$ need not be a margin.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.6, p. 222, describes positional methods. The
-extremal rules, full interval and robust weak-ranking test are proved here. -/
+extremal rules and the full interval are proved here. -/
 theorem attainable (n : ℕ) (h : ℕ → ℝ) (l u : ℕ) (hl : l < n) (hu : u < n)
     (extrema : ∀ j < n, pref h l ≤ pref h j ∧ pref h j ≤ pref h u) :
     let P := {z : ℝ | ∃ a, a 0=1 ∧ a n=0 ∧ (∀ j < n, a (j + 1) ≤ a j) ∧ margin n h a=z}
