@@ -49,7 +49,8 @@ private lemma digits {p : ℕ} [Fact p.Prime] (r n : ℕ) (a : ℤ_[p]) (e : a ^
 The last three form a cycle under multiplication by the cube root of unity above 25.
 
 Source: K. Conrad, [*Hensel’s lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf),
-Example 2.5, p. 3. The final extra digit in each branch and the cycle are derived here. -/
+Example 2.5, p. 3. The final extra digit in each branch, the fact that the five-adic cube root is
+the only one, and the cycle are derived here. -/
 public theorem one_five_adic_and_three_thirty_one_adic_cube_roots_of_two :
     letI : Fact (Nat.Prime 5) := ⟨by decide⟩
     letI : Fact (Nat.Prime 31) := ⟨by decide⟩
