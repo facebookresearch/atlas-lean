@@ -15,7 +15,9 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 ## Operations on roots
 
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
-- [A product bound for Frobenius roots](products.md)
+- [Frobenius powers preserve ideal products](bracket-power-of-product.md)
+- [Product containment after Frobenius roots and powers](product-contained-in-powers-of-roots.md)
+- [Frobenius root bound for an ideal product](root-of-product-bound.md)
 - [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Comparison with two successive Frobenius roots](successive-roots.md)
 - [Powers of elements of a left ideal](powers-of-elements.md)
