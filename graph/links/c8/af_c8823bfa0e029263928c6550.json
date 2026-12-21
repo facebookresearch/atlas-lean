@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/analysis-le-of-transfer-le.md"}], "id": "af_c8823bfa0e029263928c6550", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Abstract.ValueDomain.analysis_le_of_transfer_le"}}]}

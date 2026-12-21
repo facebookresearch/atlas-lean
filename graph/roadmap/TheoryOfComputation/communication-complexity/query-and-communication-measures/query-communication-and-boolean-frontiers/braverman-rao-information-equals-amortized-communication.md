@@ -23,11 +23,11 @@ Decompose the Braverman–Rao characterization into four components:
 
 ## Depends on
 
-- [Distributional communication complexity](../../randomized-communication-protocols/dist-complexity.md)
+- [Distributional communication complexity](../../randomized-and-distributional-communication/randomized-communication-protocols/dist-complexity.md)
 
 ## Proof depends on
 
-- [Distributional communication complexity](../../randomized-communication-protocols/dist-complexity.md)
+- [Distributional communication complexity](../../randomized-and-distributional-communication/randomized-communication-protocols/dist-complexity.md)
 
 ## Background
 

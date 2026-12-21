@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/writes-to-le-reg-bound.md"}], "id": "af_6761b90ea6523d9f7ca7bb6e", "object": [{"location": {"declaration": "Cslib.URM.writesTo_le_regBound"}}]}

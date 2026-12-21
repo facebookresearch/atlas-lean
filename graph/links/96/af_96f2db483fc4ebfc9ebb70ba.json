@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/cobar-coface-codegeneracy-of-gt.md"}], "id": "af_96f2db483fc4ebfc9ebb70ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.cobarCoface_codegeneracy_of_gt"}}]}

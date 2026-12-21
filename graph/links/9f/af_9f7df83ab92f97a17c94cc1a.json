@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/stationary-vector.md"}], "id": "af_9f7df83ab92f97a17c94cc1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TemporalProgressionDistance.TumorCohort.stationaryVector"}}]}

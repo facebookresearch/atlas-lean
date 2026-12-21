@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/retract/split-composite-left-retract.md"}], "id": "af_3f85b2112f6b57c81e2fb6d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.splitCompositeLeftRetract"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/snoc-comp-swap-cast-succ.md"}], "id": "af_ed12e0742ac9870b871f0c94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.snoc_comp_swap_castSucc"}}]}

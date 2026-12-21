@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/radius-spatial-state-pos.md"}], "id": "af_087d82a5acb94947f3e5f2c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrbitalPorts.IsPlanarKeplerArc.radius_spatialState_pos"}}]}

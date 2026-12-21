@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/volume-le-of-dist-le.md"}], "id": "af_723b6304270e3f56ce4a0efd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.EuclideanSpace.volume_le_of_dist_le"}}]}

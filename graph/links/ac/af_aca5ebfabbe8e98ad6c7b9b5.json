@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/implicit-computational-complexity/bellantoni-cook-clauses.md"}], "id": "af_aca5ebfabbe8e98ad6c7b9b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BellantoniCookWanted.BellantoniCookClauses"}}]}

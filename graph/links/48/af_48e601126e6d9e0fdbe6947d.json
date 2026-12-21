@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-spectrum-of-path-graphs/dot-product-lap-matrix-path-graph-mul-ve.md"}], "id": "af_48e601126e6d9e0fdbe6947d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.dotProduct_lapMatrix_pathGraph_mulVec"}}]}

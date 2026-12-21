@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycles-with-chords/conjecture.md"}], "id": "af_4a15353d65aba5ae8ec43a81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.OddCycleTwoDiagonalsWanted.conjecture"}}]}

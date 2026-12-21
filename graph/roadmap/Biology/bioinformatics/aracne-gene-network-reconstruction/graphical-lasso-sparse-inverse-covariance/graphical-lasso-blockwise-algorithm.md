@@ -1,6 +1,6 @@
 # Blockwise lasso reduction and the graphical lasso algorithm
 
-In the setting of the [graphical lasso](graphical-lasso-objective-and-optimality.md), permute so the target variable is last and partition
+For the [graphical lasso](graphical-lasso-objective-and-optimality.md), take a constant penalty $\rho \ge 0$ and an empirical covariance matrix $S$. Write $\Theta$ for a maximizer when one exists and $W = \Theta^{-1}$. Permute so the target variable is last and partition
 
 $$W = \begin{pmatrix} W_{11} & w_{12} \\ w_{12}^\top & w_{22} \end{pmatrix}, \quad S = \begin{pmatrix} S_{11} & s_{12} \\ s_{12}^\top & s_{22} \end{pmatrix}, \quad \Theta = \begin{pmatrix} \Theta_{11} & \theta_{12} \\ \theta_{12}^\top & \theta_{22} \end{pmatrix}.$$
 
@@ -22,7 +22,8 @@ The subgradient equation of the lasso problem is $W_{11}\beta - s_{12} + \rho\nu
 
 ## Depends on
 
-- [Graphical lasso objective and optimality conditions](graphical-lasso-objective-and-optimality.md)
+- [Graphical lasso estimate](graphical-lasso-objective-and-optimality.md)
+- [Optimality conditions for the constant-penalty graphical lasso](../is-graphical-lasso-estimate-const-iff.md)
 
 ## Sources
 

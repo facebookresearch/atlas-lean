@@ -17,11 +17,14 @@ Then $u$ is smooth on $V$ and $\partial u/\partial\bar z=g$ there. No smoothness
 ## Proof depends on
 
 - [Locally Integrable cauchy Green Kernel](../../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/locally-integrable-cauchy-green-kernel.md)
-- [Green's theorem](../../../../real-functions/multivariable-calculus/greens-theorem.md)
+- [Green's theorem](../../../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md)
 
 ## Expansion
 
 Attach the logarithmic boundary and volume identity, conjugated Cauchy–Pompeiu step, and interior smoothness induction in Lemma 4.4.6, pp. 141–142.
+
+- Prove that for $z\in V$, with $\psi(z)=\frac1{2\pi i}\int_V\frac{g(\zeta)}{\zeta-z}\,d\zeta\wedge d\bar\zeta$, one has $\psi(z)=\frac1{2\pi i}\int_{\partial V}g(\zeta)\log|\zeta-z|^2\,d\bar\zeta-\frac1{2\pi i}\int_V\frac{\partial g}{\partial\zeta}(\zeta)\log|\zeta-z|^2\,d\zeta\wedge d\bar\zeta$ (Lebl, 2026, §4.4, proof of Lemma 4.4.6, pp. 141–142).
+- Prove that $\psi$ is $C^1$ on $V$ with $\frac{\partial\psi}{\partial z}(z)=\frac{-1}{2\pi i}\int_{\partial V}\frac{g(\zeta)}{\zeta-z}\,d\bar\zeta+\frac1{2\pi i}\int_V\frac{\partial g/\partial\zeta(\zeta)}{\zeta-z}\,d\zeta\wedge d\bar\zeta$ (stated without proof in Lebl, 2026, §4.4, proof of Lemma 4.4.6, p. 142).
 
 ## Related topics
 

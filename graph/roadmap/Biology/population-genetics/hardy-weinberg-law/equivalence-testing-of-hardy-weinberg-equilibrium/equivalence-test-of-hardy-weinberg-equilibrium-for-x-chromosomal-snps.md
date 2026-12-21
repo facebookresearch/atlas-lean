@@ -1,11 +1,11 @@
 # Equivalence test of Hardy-Weinberg equilibrium for X-chromosomal SNPs
 
-**Setting.** At a diallelic X-chromosomal locus with alleles $A$ and $a$, females carry genotypes $AA, Aa, aa$ with probabilities $(\pi_1,\pi_2,\pi_3)$ and males carry allele $A$ with probability $p_Y$. Hardy-Weinberg equilibrium (HWE) on the X chromosome requires both $\pi_2^2=4\pi_1\pi_3$ in females and equal allele frequencies in the sexes, $p_1:=\pi_1+\pi_2/2=p_Y$. Define the signed disequilibrium components
+**Setting.** At a diallelic X-chromosomal locus with alleles $A$ and $a$, females carry genotypes $AA, Aa, aa$ with probabilities $(\pi_1,\pi_2,\pi_3)$, all positive, and males carry allele $A$ with probability $p_Y$, where $0<p_Y<1$. Hardy-Weinberg equilibrium (HWE) on the X chromosome requires both $\pi_2^2=4\pi_1\pi_3$ in females and equal allele frequencies in the sexes, $p_1:=\pi_1+\pi_2/2=p_Y$. Define the signed disequilibrium components
 
 $$\Delta_f^{\pm}=\log\pi_2-\tfrac12(\log\pi_1+\log\pi_3)-\log 2,\qquad
 \Delta_m^{\pm}=\operatorname{logit}(p_1)-\operatorname{logit}(p_Y),$$
 
-the log relative excess heterozygosity in females and the log odds ratio of $A$ between the sexes, and the aggregate distance $\Delta=\big((\Delta_f^{\pm})^2+(\Delta_m^{\pm})^2\big)^{1/2}$. The goodness-of-fit problem is the equivalence problem
+the log relative excess heterozygosity in females and the log odds ratio of $A$ between the sexes, and the aggregate distance $\Delta=\big((\Delta_f^{\pm})^2+(\Delta_m^{\pm})^2\big)^{1/2}$. For a margin $\varepsilon>0$, the goodness-of-fit problem is the equivalence problem
 
 $$H_0:\ \Delta\ge\varepsilon\qquad\text{versus}\qquad H_1:\ \Delta<\varepsilon,$$
 
@@ -20,12 +20,16 @@ $$\sigma_f^2=\frac1\lambda\Big(\frac{1-\pi_2}{4\pi_1\pi_3}+\frac1{\pi_2}\Big),\q
 
 $$\tau^2=\frac{(\Delta_f^{\pm})^2\sigma_f^2+(\Delta_m^{\pm})^2\sigma_m^2}{(\Delta_f^{\pm})^2+(\Delta_m^{\pm})^2}.$$
 
-Consequently the test rejecting $H_0$ when $\hat\Delta+z_{1-\alpha}\hat\tau/\sqrt N<\varepsilon$ has asymptotic level $\alpha$, and its power at a fixed $\Delta<\varepsilon$ is approximately $\Phi\big(\sqrt N(\varepsilon-\Delta)/\tau-z_{1-\alpha}\big)$.
+Consequently the test rejecting $H_0$ when $\hat\Delta+z_{1-\alpha}\hat\tau/\sqrt N<\varepsilon$ has asymptotic level $\alpha$.
+
+## Remarks
+
+The source's claims beyond the statement above. For sample-size planning at a fixed alternative with $0<\Delta<\varepsilon$, Wellek and Ziegler use the normal approximation $\Phi\big((\sqrt N(\varepsilon-\Delta)-z_{1-\alpha}\tilde\tau)/\tau\big)$, where $\Phi$ is the standard normal distribution function. Here $\tau$ is evaluated at the alternative and $\tilde\tau$ at a parameter on the boundary $\Delta=\varepsilon$. They solve for $N$ at a target power (Materials and methods, "Planning a study under a non-null alternative", Eqs. (21) and (22)).
 
 ## Depends on
 
 - [Deviation from Hardy-Weinberg proportions](../hw-deviation.md)
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 ## Proof depends on
 

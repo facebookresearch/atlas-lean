@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/log-concave-poisson-count-correction/has-sum-marginal.md"}], "id": "af_01558f638e440616978a8ab8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PoissonLogConcave.hasSum_marginal"}}]}

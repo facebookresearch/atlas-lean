@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/physisorption-surface-area-and-porosity/gurvich-pore-volume-ratio.md"}], "id": "af_5c83fd374c36ecda9b6ad16b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Physisorption.GurvichRule.gurvichPoreVolume_ratio"}}]}

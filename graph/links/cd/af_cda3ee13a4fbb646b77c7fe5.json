@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/exists-cherry-contraction.md"}], "id": "af_cda3ee13a4fbb646b77c7fe5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanWeightTree.exists_cherry_contraction"}}]}
