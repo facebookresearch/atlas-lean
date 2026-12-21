@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/red-ok-delete-bal.md"}], "id": "af_317831e99d27926351e2a4c3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.DeleteBalanced.redOk_deleteBal"}}]}

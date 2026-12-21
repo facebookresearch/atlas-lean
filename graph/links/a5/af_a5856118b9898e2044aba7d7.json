@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/monomorphisms/mono-underlying.md"}], "id": "af_a5856118b9898e2044aba7d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.Hom.mono_underlying"}}]}

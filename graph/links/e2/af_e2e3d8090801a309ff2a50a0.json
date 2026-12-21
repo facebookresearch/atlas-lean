@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/of-retract-2.md"}], "id": "af_e2e3d8090801a309ff2a50a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.OplaxMonoidal.ofRetract_η"}}]}

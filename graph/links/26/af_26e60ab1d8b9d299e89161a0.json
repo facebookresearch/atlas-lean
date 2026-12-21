@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/coinvariants/inverse-right-left-colimit-map.md"}], "id": "af_26e60ab1d8b9d299e89161a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ActionCategory.inverseRightLeftColimitMap"}}]}

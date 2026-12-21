@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/chord-crossings-in-random-matchings/chord.md"}], "id": "af_366172ace99b30d35395ab38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RandomChordCrossings.Chord"}}]}

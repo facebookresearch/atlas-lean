@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/mul-tensor-add-left.md"}], "id": "af_ae34e5cc0ba71491472c326f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WithConv.mulTensor_add_left"}}]}

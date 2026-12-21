@@ -3,6 +3,7 @@
 PDE existence, regularity and qualitative results: Cauchy–Kovalevskaya, heat and Airy equations, weak solutions and elliptic regularity, Euler singularity formation, σ₂ Hessian estimates, radial symmetry, viscosity solutions, reaction–diffusion systems and Turing instability, Dirichlet and Neumann spectra of the Laplacian.
 
 - [Airy equation and Kato smoothing](airy-equation-and-kato-smoothing/README.md)
+- [Amplitude equations near onset](amplitude-equations-near-onset/README.md)
 - [Bifurcation of Turing pattern branches](bifurcation-of-turing-pattern-branches/README.md)
 - [Cauchy–Kovalevskaya theorem](cauchy-kovalevskaya-theorem/README.md)
 - [Heat and parabolic equations](parabolic-equations/README.md)

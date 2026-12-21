@@ -12,7 +12,7 @@ Let $D$ be a simply connected open subset of the complex plane and let $f$ be me
 
 ## Proof depends on
 
-- [Path integral construction of a square root away from zeros and poles](path-integral-construction-of-a-meromorphic-square-root.md): construct a holomorphic square root on the complement of the zeros and poles.
+- [The half-integral defines a holomorphic square root away from zeros and poles](holomorphic-square-root-from-the-half-integral.md): construct a holomorphic square root on the complement of the zeros and poles.
 - [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../isolated-singularities/riemann-removable-singularity.md): near an isolated zero extend the bounded root, and near a pole extend its bounded reciprocal before inverting.
 
 ## Sources

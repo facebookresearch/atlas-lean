@@ -16,7 +16,7 @@ Here the principal value removes a symmetric interval about $x$. At positive hei
 
 ## Depends on
 
-- [Stieltjes transform of a probability measure](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): use the convention with denominator $t-z$. The lower value is defined by integrating the same real measure, hence is the conjugate of the upper value at the reflected argument.
+- [Stieltjes transform of a probability measure](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): use the convention with denominator $t-z$. The lower value is defined by integrating the same real measure, hence is the conjugate of the upper value at the reflected argument.
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/primes-of-the-form-6k-1/sum-chi-log.md"}], "id": "af_8e8ff5f1ee6ae210a5996f90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.CharModThree.sum_chi_log"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fundamental-group/range-of-fundamental-group.md"}], "id": "af_8fe8491ca1ad5bcbe6a28627", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ActionFundamentalGroup.range_ofFundamentalGroup"}}]}

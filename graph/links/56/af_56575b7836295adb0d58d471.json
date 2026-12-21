@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/janson-s-inequalities/janson-inequality.md"}], "id": "af_56575b7836295adb0d58d471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.JansonInequalityWanted.janson_inequality"}}]}

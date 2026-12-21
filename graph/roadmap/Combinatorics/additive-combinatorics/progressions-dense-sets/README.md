@@ -5,7 +5,7 @@ Density versions: Szemerédi's and Roth's theorems and Roth-number bounds, Gower
 The eight pages below from "The signed square-difference functional" to "Power decay of the signed square-difference functional" state, as claims, the definitions and intermediate estimates of an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026; unrefereed (not read; unverified)); "A fixed power bound for square-difference-free sets" states Bloom and Maynard's open question, for which that preprint claims a proof.
 
 - [Arithmetic progressions and progression-free sets](arithmetic-progressions-and-progression-free-set/README.md)
-- [Bounds for Roth numbers](bounds-for-roth-numbers/README.md)
+- [Roth numbers and three-term progressions](roth-numbers-and-three-term-progressions/README.md)
 - [Furstenberg–Sárközy theorem](furstenberg-s-rk-zy-theorem/README.md)
 - [Gowers uniformity norms](gowers-uniformity-norms/README.md)
 - [Green-Tao theorem](green-tao-theorem/README.md)
@@ -13,12 +13,9 @@ The eight pages below from "The signed square-difference functional" to "Power d
 - [Polynomial triangle removal in vector spaces](polynomial-triangle-removal-in-vector-spaces/README.md)
 - [Progression-free sets meeting every infinite progression](progression-free-sets-meeting-every-infinite-pro/README.md)
 - [Progressions with differences from a difference set](progressions-with-differences-from-a-difference/README.md)
-- [Small values of cap set sizes and Roth numbers](small-values-of-cap-set-sizes-and-roth-numbers/README.md)
 - [Squares in dense subsets of the grid](squares-in-dense-subsets-of-the-grid/README.md)
 - [Szemerédi's theorem](szemer-di-s-theorem/README.md)
-- [Three-term progressions in unit-step walks](three-term-progressions-in-unit-step-walks/README.md)
 - [Unions of progression-free sets](unions-of-progression-free-sets/README.md)
-- [Bohr sets and Bourgain's quantitative Roth bound](bohr-sets-and-quantitative-roth/README.md)
 - [Szemerédi's theorem](szemeredi.md)
 - [The signed square-difference functional](signed-square-difference-functional.md)
 - [An estimate for the square kernel on ordered supports](ordered-square-kernel-estimate.md)
@@ -33,3 +30,4 @@ The eight pages below from "The signed square-difference functional" to "Power d
 - [Density increments from large Fourier coefficients](flat-phase-density-increment/README.md)
 - [A Fourier threshold for a nonconstant arithmetic progression](progression-of-fourier-threshold.md)
 - [Szekeres' greedy sequence without three-term progressions](szekeres-greedy-ternary/README.md)
+- [Reflection Closed Arithmetic Progression](reflection-closed-iff-eq-empty-or-arithm.md)

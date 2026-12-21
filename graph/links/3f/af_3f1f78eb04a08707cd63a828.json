@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/generalized-trace/generalized-trace-scaled-weight.md"}], "id": "af_3f1f78eb04a08707cd63a828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.Matrix.generalizedTrace_scaled_weight"}}]}

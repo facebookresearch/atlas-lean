@@ -110,9 +110,13 @@ with or without hits ([search contract](reference/search.md#search-contract)).
 
 `autoform move blueprint OLD NEW` renames an article, or a folder article with
 its folder, and rewrites each link and annotation the graph reads that names
-its path; its `article_id` stays. A refusal or another worker's live claim
-exits 2 changing nothing, and warnings name what it leaves to check. `--dry-run`
-prints the plan (`--json`: `autoform-move-plan/v1`).
+its path; its `article_id` stays. A refusal exits 2 changing nothing, as does a
+claim on what it changes: a node or article ID that `claims-public.json.gz`
+lists (`--claims DIR_OR_URL`, by default the branch `public-claims`), unless
+`--allow-claimed`, for the claim's holder or a maintainer. A file it cannot
+read is skipped, and one over an hour old is still used, with a warning;
+warnings also name what it leaves to check. `--dry-run` prints the plan
+(`--json`: `autoform-move-plan/v1`).
 
 ### render
 

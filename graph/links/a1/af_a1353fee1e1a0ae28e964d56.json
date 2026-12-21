@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/group-zero-cotangent-models/group-augmentation.md"}], "id": "af_a1353fee1e1a0ae28e964d56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupZeroCotangentModels.groupAugmentation"}}]}

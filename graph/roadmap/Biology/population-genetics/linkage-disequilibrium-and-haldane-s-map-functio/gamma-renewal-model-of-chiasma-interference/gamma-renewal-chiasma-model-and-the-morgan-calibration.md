@@ -17,8 +17,8 @@ The source's claims beyond the statement above. Wong et al. also simulate an obl
 
 ## Depends on
 
-- [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
-- [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
+- [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
+- [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
 - [Poisson process](../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 - [Thinning](../../../../Probability/point-processes/poisson-processes/thinning-2.md)
 - [Haldane's map function](../haldane.md)

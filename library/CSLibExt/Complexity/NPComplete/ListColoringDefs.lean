@@ -13,9 +13,6 @@ public import MathlibExt.Computability.Complexity
 /-!
 # LIST COLORING: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.ListColoringWanted` use,
-moved here so that their proofs can import them.
-
 An undirected graph with an explicit finite color list for every vertex. The question is
 whether there is a proper coloring choosing each vertex's color from its own list.
 

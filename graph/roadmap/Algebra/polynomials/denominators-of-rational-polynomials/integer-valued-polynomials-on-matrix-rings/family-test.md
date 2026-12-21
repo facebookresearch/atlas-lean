@@ -6,7 +6,7 @@ Let $D$ be an integral domain with fraction field $K$, let $n\ge1$, and let $\ma
 
 - [Scalar polynomials taking integral matrix values](matrix-values.md)
 - [Matrices with prescribed characteristic polynomial](prescribed-polynomial.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

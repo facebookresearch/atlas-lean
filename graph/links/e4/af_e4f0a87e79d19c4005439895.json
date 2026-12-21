@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/successor/successor-transition-colimit-eq-inv.md"}], "id": "af_e4f0a87e79d19c4005439895", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Successor.successorTransition_colimit_eq_inv"}}]}

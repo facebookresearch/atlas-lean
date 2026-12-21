@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/map-hom-whisker/map-e-hom-whisker-left-forget.md"}], "id": "af_ba33fd35693395a32d19c8b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.map_eHomWhiskerLeft_forget"}}]}

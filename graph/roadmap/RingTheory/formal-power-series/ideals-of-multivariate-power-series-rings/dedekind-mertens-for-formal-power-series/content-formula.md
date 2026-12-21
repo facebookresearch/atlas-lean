@@ -11,11 +11,11 @@ The powers are ideal powers in $R$; the zeroth power is $R$. The exponent is gov
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [The coefficient content of a formal power series](coefficient-content.md)
 - [The local generator count for series content](local-generator-bound.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
-- [An ideal is the intersection of its contracted localizations at maximal ideals](../../../ideals-and-constructions/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md)
+- [An ideal is the intersection of its contracted localizations at maximal ideals](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md)
 - [Content estimates for the sum and product of two series](sum-and-product-estimates.md)
 - [Multiplication by a series of unit content preserves content](unit-content-factor.md)
 - [Finite expansions with shifted unit series](finite-unit-series-expansions.md)

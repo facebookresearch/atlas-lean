@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/cut-free-proofs-cut-admissibility-and-cut-elimin/eq-zero-of-zero-eq-add.md"}], "id": "af_0139d1a86962cf742d4f17ae", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Sequent.eq_zero_of_zero_eq_add"}}]}

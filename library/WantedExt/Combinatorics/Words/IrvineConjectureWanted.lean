@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.InfiniteWord.GutkovskiyFloor
 public import MathlibExt.Combinatorics.InfiniteWord.GutkovskiyModTwo
 public import MathlibExt.Combinatorics.InfiniteWord.IrvineConjecture
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
+public import MathlibExt.Combinatorics.Words.IrvineConjectureLimsupLiminfWordFactorComplexityKimberlingWord
 public import MathlibExt.Combinatorics.Words.KimberlingRightSpecialFactors
 public import WantedExt.Combinatorics.Words.MetaAutomaticSequencesWanted
 
@@ -24,7 +25,8 @@ Statements from Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Gu
 INTEGERS 24 (2024), Article A51. Letters `0, 1` of Kimberling's word are `false, true`, and
 the word `k = k₁k₂⋯` is indexed from `0` (`kimberlingWord i = k_{i+1}`, the paper's `k'_i`);
 the paper's convention `k₀ = 0` only shifts indices. The numbers `K_n = |K_n|` are the lengths
-`(kimberlingBlock n).length`.
+`(kimberlingBlock n).length`. Corollary 1 is proved in
+`MathlibExt.Combinatorics.Words.IrvineConjectureLimsupLiminfWordFactorComplexityKimberlingWord`.
 -/
 
 namespace MetaMathlibExt
@@ -65,33 +67,6 @@ Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*,
 (2024), Article A51, Section 2. -/
 public theorem kimberlingWord_hundred : kimberlingWord 100 = false := by
   decide
-
-/-- **Factor complexity of Kimberling's word.** Let $\rho(n)$ be the factor complexity of
-Kimberling's word $k$, the number of distinct factors of $k$ of length $n$. Then, as $n \to \infty$
-over the natural numbers, $\limsup \rho(n)/n = (30 + \sqrt{3})/23$ and
-$\liminf \rho(n)/n = (3 + \sqrt{3})/4$.
-
-Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*, INTEGERS 24
-(2024), Article A51, Corollary 1 (`integers-2024-A51-cor-1`). -/
-public theorem_wanted limsup_liminf_wordFactorComplexity_kimberlingWord :
-    limsup (fun n : ℕ ↦ (wordFactorComplexity kimberlingWord n : ℝ) / n) atTop =
-        (30 + √3) / 23 ∧
-      liminf (fun n : ℕ ↦ (wordFactorComplexity kimberlingWord n : ℝ) / n) atTop =
-        (3 + √3) / 4
-
-/-- **Critical exponent of Kimberling's word.** Let $k = k_1 k_2 k_3 \cdots$ be Kimberling's
-word. The supremum of the ratios $m/p$, over all integers $m \ge 1$ and $p \ge 1$ for which some
-factor $k_{i+1} k_{i+2} \cdots k_{i+m}$ of $k$ ($i \ge 0$) has period $p$, that is,
-$k_{i+1+j} = k_{i+1+j+p}$ for every $j \ge 0$ with $j + p < m$, is $(2\sqrt{3} + 12)/3$.
-
-Allowing every period, not only the shortest one, does not change the supremum.
-
-Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*, INTEGERS 24
-(2024), Article A51, Theorem 7 (`integers-2024-A51-thm-7`). -/
-public theorem_wanted sSup_exponent_kimberlingWord :
-    sSup {e : ℝ | ∃ i m p : ℕ, 0 < m ∧ 0 < p ∧
-      (∀ j, j + p < m → kimberlingWord (i + j) = kimberlingWord (i + j + p)) ∧
-        e = m / p} = (2 * √3 + 12) / 3
 
 end
 

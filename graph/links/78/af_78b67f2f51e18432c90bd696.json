@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/grounded-kron-bridge/stamp-quadratic-eq-block-quadratic.md"}], "id": "af_78b67f2f51e18432c90bd696", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.GroundedKronBridge.stampQuadratic_eq_blockQuadratic"}}]}

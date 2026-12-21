@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/mem-vars-of-imp-edge.md"}], "id": "af_59e8557dc75477f492cc1317", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.mem_vars_of_impEdge"}}]}

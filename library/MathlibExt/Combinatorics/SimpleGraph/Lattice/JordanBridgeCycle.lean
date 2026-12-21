@@ -48,19 +48,15 @@ namespace StatMech
 
 namespace Lattice
 
-theorem jbc_rot90Inv_rot90Fun (a : Site 2) : rot90Inv (rot90Fun a) = a := by
-  have := rot90Equiv.left_inv a; simpa [rot90Equiv] using this
-
-theorem jbc_rot90Fun_rot90Inv (a : Site 2) : rot90Fun (rot90Inv a) = a := by
-  have := rot90Equiv.right_inv a; simpa [rot90Equiv] using this
-
 theorem jbc_crossEdge_symm_pair (f g : Site 2) :
     crossEdge.symm s(f, g) = s(rot90Inv f, rot90Inv g) := by
   simp [crossEdge, sym2Congr]
 
 theorem jbc_crossEdge_symm_rot (a b : Site 2) :
     crossEdge.symm s(rot90Fun a, rot90Fun b) = s(a, b) := by
-  rw [jbc_crossEdge_symm_pair, jbc_rot90Inv_rot90Fun a, jbc_rot90Inv_rot90Fun b]
+  have ha : rot90Inv (rot90Fun a) = a := rot90Equiv.left_inv a
+  have hb : rot90Inv (rot90Fun b) = b := rot90Equiv.left_inv b
+  rw [jbc_crossEdge_symm_pair, ha, hb]
 
 /-- The square lattice with the edges of `H` deleted. -/
 noncomputable def jbc_latticeMinusEdges (H : SimpleGraph (Site 2)) : SimpleGraph (Site 2) :=
@@ -93,7 +89,8 @@ theorem jbc_regionGraph_reachable_iff (H : SimpleGraph (Site 2)) (a b : Site 2) 
   constructor
   · intro h
     have := h.map (jbc_rotIso H).symm.toHom
-    simpa [jbc_rotIso, jbc_rot90Inv_rot90Fun] using this
+    have hinv : ∀ x, rot90Inv (rot90Fun x) = x := rot90Equiv.left_inv
+    simpa [jbc_rotIso, hinv] using this
   · intro h
     have := h.map (jbc_rotIso H).toHom
     simpa [jbc_rotIso] using this

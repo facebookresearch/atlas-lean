@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/boyer-moore-string-search-algorithm/boyer-moore-matches-time-replicate.md"}], "id": "af_12d6e1fda1014f3cfacbb7ac", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.boyerMooreMatches_time_replicate"}}]}

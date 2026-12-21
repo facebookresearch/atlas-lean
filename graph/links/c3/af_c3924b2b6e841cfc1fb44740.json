@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/max-rook-numbers-of-partitions/max-rook-partition-count-three-initial.md"}], "id": "af_c3924b2b6e841cfc1fb44740", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.maxRookPartitionCount_three_initial"}}]}

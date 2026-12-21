@@ -51,6 +51,21 @@ private lemma split_add_pow (x y : ℚ) (n : ℕ) :
   rw [add_pow, sum_split]
   simp
 
+/-- Row shift of a binomial quotient: `C(n, j) / (j + 1) = C(n + 1, j + 1) / (n + 1)` in `ℚ`. -/
+private lemma choose_div_eq_choose_succ_div (n j : ℕ) :
+    (n.choose j : ℚ) / (j + 1) = ((n + 1).choose (j + 1) : ℚ) / (n + 1) := by
+  rw [div_eq_div_iff (by positivity) (by positivity), mul_comm (n.choose j : ℚ)]
+  exact_mod_cast Nat.add_one_mul_choose_eq n j
+
+/-- Odd-index row shift: for `1 ≤ k`, `C(n, 2k - 1) / k = 2 * C(n + 1, 2k) / (n + 1)` in `ℚ`. -/
+private lemma choose_odd_div_eq_choose_succ_div (n k : ℕ) (hk : 1 ≤ k) :
+    (n.choose (2 * k - 1) : ℚ) / k = 2 * ((n + 1).choose (2 * k) : ℚ) / (n + 1) := by
+  have h := choose_div_eq_choose_succ_div n (2 * k - 1)
+  rw [← Nat.cast_add_one, show 2 * k - 1 + 1 = 2 * k by omega] at h
+  push_cast at h
+  rw [mul_div_assoc, ← h]
+  field_simp
+
 end sum_choose_even_two_pow_sub_div
 
 open sum_choose_even_two_pow_sub_div
@@ -71,9 +86,6 @@ public theorem sum_choose_even_two_pow_sub_div (n : ℕ) :
   have swap := split_add_pow 2 1 n
   have sign (k : ℕ) : (-1 : ℚ) ^ (2 * k) = 1 := (even_two.mul_right k).neg_one_pow
   norm_num [pow_succ (-1 : ℚ), sign, sum_neg_distrib] at plus minus swap
-  have shift (j : ℕ) : ((n : ℚ) + 1) * n.choose j =
-      ((n + 1).choose (j + 1) : ℚ) * (j + 1) := by
-    exact_mod_cast Nat.add_one_mul_choose_eq n j
   apply (mul_right_inj' (show (n : ℚ) + 1 ≠ 0 by positivity)).mp
   rw [mul_sum, mul_sum]
   have evenTerm (k : ℕ) (hk : k ∈ range (n / 2 + 1)) :
@@ -84,8 +96,9 @@ public theorem sum_choose_even_two_pow_sub_div (n : ℕ) :
     have hle : 2 * k ≤ n := by
       have := mem_range.mp hk
       omega
-    rw [mul_div_assoc', ← mul_assoc, shift, Nat.cast_mul, Nat.cast_ofNat]
-    rw [pow_succ (2 : ℚ) n, pow_sub₀ _ two_ne_zero hle]
+    have hq := choose_div_eq_choose_succ_div n (2 * k)
+    push_cast at hq
+    rw [mul_div_right_comm, hq, pow_succ (2 : ℚ) n, pow_sub₀ _ two_ne_zero hle]
     field_simp
   have oddTerm (k : ℕ) (hk : k ∈ Icc 1 ((n + 1) / 2)) :
       ((n : ℚ) + 1) * ((n.choose (2 * k - 1) : ℚ) * 2 ^ (2 * k - 1) / k) =
@@ -93,8 +106,7 @@ public theorem sum_choose_even_two_pow_sub_div (n : ℕ) :
     have hk' := (mem_Icc.mp hk).1
     have he : 2 * k - 1 + 1 = 2 * k := by omega
     have hp : (2 : ℚ) ^ (2 * k) = 2 ^ (2 * k - 1) * 2 := he ▸ pow_succ _ _
-    rw [mul_div_assoc', ← mul_assoc, shift, he, ← Nat.cast_add_one, he, Nat.cast_mul,
-      Nat.cast_ofNat, hp]
+    rw [mul_div_right_comm, choose_odd_div_eq_choose_succ_div n k hk', hp]
     field_simp
   rw [sum_congr rfl evenTerm, sum_congr rfl oddTerm, sum_sub_distrib, ← mul_sum]
   linarith only [plus, minus, swap]
@@ -119,33 +131,19 @@ public theorem sum_choose_even_div_eq_sum_choose_odd_div (n : ℕ) (hn : n ≠ 0
     linarith only [plus, minus]
   have evenRow : ∑ k ∈ Icc 1 ((n + 1) / 2), ((n + 1).choose (2 * k) : ℚ) = 2 ^ n - 1 := by
     linarith only [minus, oddRow]
-  have shift (j : ℕ) : ((n : ℚ) + 1) * n.choose j =
-      ((n + 1).choose (j + 1) : ℚ) * (j + 1) := by
-    exact_mod_cast Nat.add_one_mul_choose_eq n j
   have hn' : (n : ℚ) + 1 ≠ 0 := by positivity
   have hL : ∑ k ∈ range (n / 2 + 1), (n.choose (2 * k) : ℚ) / (2 * k + 1) =
       (2 : ℚ) ^ n / ((n : ℚ) + 1) := by
-    rw [← oddRow]
-    conv_rhs => rw [div_eq_mul_inv, Finset.sum_mul]
+    rw [← oddRow, div_eq_mul_inv, sum_mul]
     refine sum_congr rfl fun k _ ↦ ?_
     rw [← div_eq_mul_inv]
-    exact (div_eq_div_iff (by positivity) hn').2 (by
-      simpa only [Nat.cast_mul, Nat.cast_ofNat, mul_comm] using shift (2 * k))
+    exact_mod_cast choose_div_eq_choose_succ_div n (2 * k)
   have hR : ∑ k ∈ Icc 1 ((n + 1) / 2), (n.choose (2 * k - 1) : ℚ) / k =
       2 * ((2 : ℚ) ^ n - 1) / ((n : ℚ) + 1) := by
-    rw [← evenRow, Finset.mul_sum]
-    conv_rhs => rw [div_eq_mul_inv, Finset.sum_mul]
+    rw [← evenRow, mul_sum, div_eq_mul_inv, sum_mul]
     refine sum_congr rfl fun k hk ↦ ?_
     rw [← div_eq_mul_inv]
-    have hk' := (mem_Icc.mp hk).1
-    have he : 2 * k - 1 + 1 = 2 * k := by omega
-    have he' : ((2 * k - 1 : ℕ) : ℚ) + 1 = 2 * (k : ℚ) := by
-      rw [← Nat.cast_add_one, he, Nat.cast_mul, Nat.cast_ofNat]
-    apply (div_eq_div_iff (by positivity) hn').2
-    calc
-      _ = ((n : ℚ) + 1) * n.choose (2 * k - 1) := mul_comm _ _
-      _ = ((n + 1).choose (2 * k) : ℚ) * (2 * (k : ℚ)) := by rw [shift, he, he']
-      _ = _ := by ring
+    exact choose_odd_div_eq_choose_succ_div n k (mem_Icc.mp hk).1
   have hden : (2 : ℚ) ^ n - 1 ≠ 0 :=
     sub_ne_zero.mpr (ne_of_gt (one_lt_pow₀ (by norm_num : (1 : ℚ) < 2) hn))
   have hp : (2 : ℚ) ^ (n - 1) * 2 = 2 ^ n := by

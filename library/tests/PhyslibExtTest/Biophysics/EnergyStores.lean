@@ -47,7 +47,7 @@ example : ((2:ℝ) * 2 + 3 * 0) - (2 * 0 + 3 * 0) =
     ∫ _s in (0:ℝ)..2, ((5:ℝ) - 3) := by
   have h := energy_budget (rhoF := 2) (rhoL := 3) (F := fun s => s) (L := fun _ => (0:ℝ))
     (qF := fun _ => (2:ℝ)) (qL := fun _ => (0:ℝ)) (intake := fun _ => (5:ℝ))
-    (expenditure := fun _ => (3:ℝ)) (t := 2) (by norm_num) (by norm_num) (by norm_num)
+    (expenditure := fun _ => (3:ℝ)) (t := 2) (by norm_num)
     (fun s _ => by
       have hid : HasDerivAt (fun u : ℝ => u) 1 s := hasDerivAt_id s
       have h1 := hid.const_mul (2 : ℝ)

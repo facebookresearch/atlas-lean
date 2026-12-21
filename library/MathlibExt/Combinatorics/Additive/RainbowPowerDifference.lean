@@ -48,7 +48,7 @@ use the hypothesis that `p` is odd, which the statement keeps.
 * `MetaMathlibExt.exists_small_gap_of_limsup_count` gives a recurring positive gap below `n₀`
   when the count of a set in `[1, n]` exceeds `n / n₀` by arbitrarily large amounts.
 * `MetaMathlibExt.rainbowFree_powDiff_lift_of_zmod` lifts a rainbow-free coloring of
-  `ZMod n` to the positive integers by reduction modulo `n`.
+  `ZMod n` to the natural numbers by reduction modulo `n`.
 * `MetaMathlibExt.color_dominant_powStrings_of_rainbowFree_zmod`: in an exact rainbow-free
   3-coloring of `ℤ/pℤ` for `x - y = z ^ k`, every bichromatic `aᵏ`-string with `a ≠ 0` contains
   the color `c a`.
@@ -408,13 +408,12 @@ theorem nondominant_string_length_bounded (k : ℕ) (c : ℕ → Fin 3)
   rw [hy, hcz, ← hd]
   exact ⟨hnd.symm, he.symm, hed.symm⟩
 
-set_option linter.unusedVariables false in
-/-- **Rainbow-free colorings of $\mathbb{Z}/n\mathbb{Z}$ lift to the positive integers.** Let $n$
+/-- **Rainbow-free colorings of $\mathbb{Z}/n\mathbb{Z}$ lift to the natural numbers.** Let $n$
 and $k$ be natural numbers and let $c$ be a coloring of $\mathbb{Z}/n\mathbb{Z}$ with three colors
 that is rainbow-free for $x - y = z^k$: there are no $x, y, z \in \mathbb{Z}/n\mathbb{Z}$ with
 $x - y = z^k$ whose colors $c(x)$, $c(y)$, $c(z)$ are pairwise distinct. Then the coloring
-$i \mapsto c(i \bmod n)$ of the positive integers is rainbow-free for $x - y = z^k$: for all
-positive integers $x, y, z$ with $x = y + z^k$, the colors $c(x \bmod n)$, $c(y \bmod n)$ and
+$i \mapsto c(i \bmod n)$ of the natural numbers is rainbow-free for $x - y = z^k$: for all
+natural numbers $x, y, z$ with $x = y + z^k$, the colors $c(x \bmod n)$, $c(y \bmod n)$ and
 $c(z \bmod n)$ are not pairwise distinct. (For $n = 0$, $\mathbb{Z}/0\mathbb{Z}$ is $\mathbb{Z}$
 and $i \bmod 0 = i$.)
 
@@ -424,16 +423,14 @@ Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Le
 theorem rainbowFree_powDiff_lift_of_zmod
     (n k : ℕ) (c : ZMod n → Fin 3)
     (hrf : ∀ x y z : ZMod n, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
-    (x y z : ℕ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (h : x = y + z ^ k) :
+    (x y z : ℕ) (h : x = y + z ^ k) :
     ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z) := by
   apply hrf
   simp [h]
 
-/- The statement retains the exactness hypothesis of the source, which the proof does not use. -/
-set_option linter.unusedVariables false in
 /-- **Components avoiding the color of zero are monochromatic.** Let $n$ and $t$ be natural
 numbers, let $f$ be a map from $\mathbb{Z}/n\mathbb{Z}$ to itself, and let $c$ be a coloring of
-$\mathbb{Z}/n\mathbb{Z}$ with $t$ colors that uses every color and is rainbow-free for
+$\mathbb{Z}/n\mathbb{Z}$ with $t$ colors that is rainbow-free for
 $x - y = f(z)$: no $x, y, z \in \mathbb{Z}/n\mathbb{Z}$ with $x - y = f(z)$ have $c(x), c(y), c(z)$
 pairwise distinct. For $v \in \mathbb{Z}/n\mathbb{Z}$, call the set of $a$ with
 $f^m(a) = f^{m'}(v)$ for some natural numbers $m, m'$ the component of $v$, where $f^m$ is the
@@ -447,7 +444,7 @@ Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rain
 Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Lemma 11
 (`integers-2024-A105-lem-11`). -/
 theorem component_monochromatic_of_rainbowFree (n t : ℕ) (f : ZMod n → ZMod n)
-    (c : ZMod n → Fin t) (hc : Function.Surjective c)
+    (c : ZMod n → Fin t)
     (hrf : ∀ x y z : ZMod n, x - y = f z → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
     (v : ZMod n)
     (h0 : ∀ a : ZMod n, (∃ m m' : ℕ, f^[m] a = f^[m'] v) → c a ≠ c 0)

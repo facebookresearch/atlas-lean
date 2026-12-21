@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-gauss-elimination-op-list.md"}], "id": "af_cb4ecc22478574d59b4d0764", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.GaussPivotWanted.exists_gauss_elimination_opList"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/yao-s-xor-lemma/xor-fold.md"}], "id": "af_3cca42552c8e567698055bff", "extensions": {"org.atlas-wiki": {"duplicates": ["Cslib.Crypto.SymmetricKey.PilingUp.xorAll"]}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.YaoXOR.xorFold"}}]}

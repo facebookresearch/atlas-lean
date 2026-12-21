@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/newton-polygon/add-mem-support-of-extreme.md"}], "id": "af_b1d2c493a9ea6cc5ffb15dcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.NewtonPolygonMul.add_mem_support_of_extreme"}}]}

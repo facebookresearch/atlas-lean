@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/truncated-lifetime-centroid-split.md"}], "id": "af_c17e4cccb6784464441db387", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.truncated_lifetime_centroid_split"}}]}

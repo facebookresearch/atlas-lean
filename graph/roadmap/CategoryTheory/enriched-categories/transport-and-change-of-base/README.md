@@ -12,3 +12,5 @@ Transport of enriched structure along isomorphisms of Hom objects and functions 
 - [Restriction of an enriched category along a function on objects](of-object-function/README.md)
 - [Transport of unit points along equalities of Hom objects](point-function-transport/README.md)
 - [Enriched functors under monoidal change of base](transport-functor/README.md)
+- [Self-enrichment by internal homs](self-enrichment-by-internal-homs/README.md)
+- [The enriched covariant representable](the-enriched-covariant-representable/README.md)

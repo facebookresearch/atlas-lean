@@ -152,10 +152,6 @@ each affine open `U`, the elements `φ (s|_U)` for all `φ : M|_U ⟶ 𝒪_U`. -
 public abbrev zeroScheme (s : 𝟙_ X.Modules ⟶ M) : Scheme.{u} :=
   (zeroSchemeIdeal s).subscheme
 
-public lemma zeroSchemeIdeal_le {s : 𝟙_ X.Modules ⟶ M} {J : X.IdealSheafData}
-    (h : ∀ U : X.affineOpens, coeffIdeal s U.1 ≤ J.ideal U) : zeroSchemeIdeal s ≤ J :=
-  sInf_le h
-
 public lemma le_zeroSchemeIdeal {s : 𝟙_ X.Modules ⟶ M} {K : X.IdealSheafData}
     (h : ∀ J : X.IdealSheafData, (∀ U : X.affineOpens, coeffIdeal s U.1 ≤ J.ideal U) → K ≤ J) :
     K ≤ zeroSchemeIdeal s :=
@@ -1030,8 +1026,7 @@ public theorem zeroSchemeIdeal_comp_le
     Scheme.Modules.zeroSchemeIdeal (s ≫ f) ≤ Scheme.Modules.zeroSchemeIdeal s := by
   apply Scheme.Modules.le_zeroSchemeIdeal
   intro J hJ
-  exact Scheme.Modules.zeroSchemeIdeal_le fun U => (ZeroSchemeComp.coeffIdeal_comp_le s f
-      U.1).trans (hJ U)
+  exact sInf_le fun U => (ZeroSchemeComp.coeffIdeal_comp_le s f U.1).trans (hJ U)
 public theorem zeroSchemeIdeal_comp_eq_of_isIso
     {X : Scheme.{u}} {M M' : X.Modules} (s : 𝟙_ X.Modules ⟶ M) (f : M ⟶ M') [IsIso f] :
     zeroSchemeIdeal (s ≫ f) = zeroSchemeIdeal s := by

@@ -381,7 +381,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 -- The binary size of a decoded natural exceeds its payload by at most one bit. The membership
 -- proof of CONJUNCTIVE BOOLEAN QUERY carries the same private glue.
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p

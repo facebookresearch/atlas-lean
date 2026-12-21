@@ -8,8 +8,8 @@ Couple two copies by using the same coordinate and the same bit; once coordinate
 
 ## Depends on
 
-- [Being $1/4$-mixed at a given time](../../../Probability/markov-chains/mixing-times-of-markov-chains/is-mixed-at.md)
-- [Total variation distance of functions on a finite set](../../../Probability/markov-chains/mixing-times-of-markov-chains/tv-dist.md)
+- [Being $1/4$-mixed at a given time](../../../Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/is-mixed-at.md)
+- [Total variation distance of functions on a finite set](../../../Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/tv-dist.md)
 
 ## Sources
 

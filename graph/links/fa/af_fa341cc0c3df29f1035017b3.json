@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/convex-and-good-cover-neural-codes/exists-open-realization.md"}], "id": "af_fa341cc0c3df29f1035017b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.NeuralCode.exists_open_realization"}}]}
