@@ -174,8 +174,7 @@ For a complex matrix $A$ with $N$ columns, $\operatorname{tr}\sqrt{A^*A}$ equals
 the first $N$ singular values of its Euclidean linear map, with multiplicity (including zeros).
 This identifies the existing matrix trace norm with Mathlib's linear-map singular values.
 
-Derived here from the spectral theorem for $A^*A$. The convention for singular values is that of
-K. Chen and L.-A. Wu, *A matrix realignment method for recognizing entanglement*,
+Source: K. Chen and L.-A. Wu, *A matrix realignment method for recognizing entanglement*,
 Quantum Information and Computation 3 (2003), no. 3, 193–202
 ([DOI](https://doi.org/10.26421/QIC3.3-1)), read in
 [arXiv:quant-ph/0205017v5, §2, Eq. (3), p. 3](https://arxiv.org/pdf/quant-ph/0205017v5#page=3). -/
