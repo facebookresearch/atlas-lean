@@ -23,9 +23,7 @@ $e$. After a positive report the two remaining chances are $y,b-y$; after a nega
 report they are $z,b-z$. The total budget must hold on each path. Nothing about
 the second trial is revealed before the third chance is chosen.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies the random
-choice setting. The three trials and their feedback are defined here. -/
+Source: The three trials and their feedback are defined here. -/
 def win (q e x y z : ℝ) :=
   let b := 3 * q - x; let p := y * (b - y); let n := z * (b - z)
   x * ((1 - e) * (b - p) + e * (b - n)) + (1 - x) * (e * p + (1 - e) * n)
@@ -39,9 +37,7 @@ still earns at most the open-loop optimum, while an explicit larger opening and
 signal-contingent continuation beat it strictly. The comparison is against every
 legal allocation, not just against the equal split after both reports.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes randomized
-choices. The information and investment comparison is established here. -/
+Source: The information and investment comparison is established here. -/
 theorem feedback (q : ℝ) (pos : 0 < q) (small : q ≤ 1 / 6) :
     let b := fun x : ℝ => 3 * q - x
     let ok := fun x y z : ℝ => x ∈ Set.Icc 0 (3 * q) ∧ y ∈ Set.Icc 0 (b x) ∧ z ∈ Set.Icc 0 (b x)
