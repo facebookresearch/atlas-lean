@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/skew.md"}], "id": "af_213bb2e9c520e39d4dee5e0d", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.ImpEdge.skew"}}]}

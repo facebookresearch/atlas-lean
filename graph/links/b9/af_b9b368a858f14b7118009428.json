@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap/tendsto-in-distribution-boot-mean-vec.md"}], "id": "af_b9b368a858f14b7118009428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Bootstrap.tendstoInDistribution_bootMeanVec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/sylvester-and-lyapunov-matrix-equations/aeval-mul-eq-mul-aeval.md"}], "id": "af_599b11bfd2201fc52c0e6b5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.aeval_mul_eq_mul_aeval"}}]}

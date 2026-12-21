@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/lex-min-orientation/lmo-face-col-right.md"}], "id": "af_d8e174a23eb6afbc5c8a9cc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lmo_face_col_right"}}]}

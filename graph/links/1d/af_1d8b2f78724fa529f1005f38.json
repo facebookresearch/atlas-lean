@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/approx-vec.md"}], "id": "af_1d8b2f78724fa529f1005f38", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.approxVec"}}]}

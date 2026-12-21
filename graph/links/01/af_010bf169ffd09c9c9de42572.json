@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/digits-of-multiples-powers-and-concatenations/oeis-a087571/of-digits-msf.md"}], "id": "af_010bf169ffd09c9c9de42572", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA087571Wanted.ofDigitsMsf"}}]}

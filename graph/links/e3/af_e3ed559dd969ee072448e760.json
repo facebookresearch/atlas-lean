@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/javanpeykar-s-bound-for-belyi-curves/weierstrass-points-and-wronskians/tendsto-det-div-prod-sub.md"}], "id": "af_e3ed559dd969ee072448e760", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.tendsto_det_div_prod_sub"}}]}

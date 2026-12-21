@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/mon/tensor-hom-whisker-one-comp-mul.md"}], "id": "af_7bd569de1ee8325a97715406", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonObj.tensorHom_whisker_one_comp_mul"}}]}

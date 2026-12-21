@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/finite-tensor-folds-with-independently-sized-coe/iso-at-succ.md"}], "id": "af_f4d1127ea60e85e6b903c5ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorFold.isoAt_succ"}}]}

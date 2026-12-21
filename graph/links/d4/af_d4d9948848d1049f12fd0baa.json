@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/subgroup-embedding/subnormal-subgroups/is-good-subnormal.md"}], "id": "af_d4d9948848d1049f12fd0baa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.GoodSubnormalIntersectionKourovka8Problem74Wanted.IsGoodSubnormal"}}]}

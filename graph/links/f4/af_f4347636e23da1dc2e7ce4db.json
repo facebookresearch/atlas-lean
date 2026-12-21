@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/degree.md"}], "id": "af_f4347636e23da1dc2e7ce4db", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.degree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/invariant-fraction-field/conj-transport.md"}], "id": "af_072e5367dbf5eb846fc093aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.Mumford.conjTransport"}}]}

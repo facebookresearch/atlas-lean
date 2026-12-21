@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/finite-alphabet-rate-distortion-theory/finite-rate-distortion.md"}], "id": "af_760507906707b0dc4fcc1335", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.finiteRateDistortion"}}]}

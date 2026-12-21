@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/relabel-vars.md"}], "id": "af_59cc13fc54b48cb4254aff87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.ParamFormula.relabelVars"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/knuth-morris-pratt-algorithm/kmp-search-eq-some-iff.md"}], "id": "af_4ed3ea53b7758256a87aff6c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.kmpSearch_eq_some_iff"}}]}

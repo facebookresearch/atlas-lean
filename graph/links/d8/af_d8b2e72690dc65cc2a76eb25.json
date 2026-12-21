@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/pointed-motivic-spaces-and-thom-classes/motivic-bundle-models/zero.md"}], "id": "af_d8b2e72690dc65cc2a76eb25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicBundleModels.BundleGeometry.zero"}}]}
