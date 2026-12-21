@@ -24,6 +24,8 @@ namespace Topology.IrrationalTorus
 local notation "Strip" c:arg => Ioo (c : ℝ) ((c : ℝ) + 1)
 local notation "Arc" c:arg => ({turn c}ᶜ : Set UnitAddCircle)
 
+/-- **The open interval $(c, c+1)$ wrapped onto the circle minus the class of `c`**, as a
+homeomorphism induced by the quotient map. -/
 def wrap (c : ℝ) : Strip c ≃ₜ Arc c :=
   (AddCircle.openPartialHomeomorphCoe (1:ℝ) c).toHomeomorphSourceTarget
 
@@ -31,8 +33,10 @@ lemma wrap_apply (c : ℝ) (s : Strip c) : (wrap c s).val = turn s.val := by rfl
 lemma wrap_back (c : ℝ) (x : Arc c) : turn ((wrap c).symm x).val = x.val :=
   (wrap_apply ..).symm.trans (congrArg Subtype.val ((wrap c).apply_symm_apply x))
 
+/-- **The points of `leaf a` whose first coordinate is not the class of `c`.** -/
 abbrev Box (a c : ℝ) := {p : leaf a // p.val.1 ∈ Arc c}
 
+/-- **The first coordinate of a point of `Box a c`, read in $(c, c+1)$ through `wrap c`.** -/
 def clock (a c : ℝ) (p : Box a c) : Strip c := (wrap c).symm ⟨p.val.val.1,p.property⟩
 lemma clock_read (a c : ℝ) (p : Box a c) : turn (clock a c p).val = p.val.val.1 := wrap_back ..
 lemma clock_cont (a c : ℝ) : Continuous (clock a c) := (wrap c).symm.continuous.comp

@@ -22,8 +22,11 @@ namespace Topology.IrrationalTorus
 
 local notation "T" => UnitAddCircle × UnitAddCircle
 
+/-- **The flow of slope `a` on the torus**: `t : ℝ` acts by $z \mapsto$ `winding a t` $+ z$. -/
 abbrev flow (a : ℝ) : AddAction ℝ T := AddAction.compHom T (winding a)
+/-- **The orbit of `z` under `flow a`.** -/
 abbrev orbit (a : ℝ) (z : T) := @AddAction.orbit ℝ T (flow a).toAddSemigroupAction.toVAdd z
+/-- **The stabilizer of `z` under `flow a`**, a subgroup of `ℝ`. -/
 abbrev stab (a : ℝ) (z : T) := @AddAction.stabilizer ℝ T _ (flow a) z
 
 lemma action_cont (a : ℝ) : @ContinuousVAdd ℝ T (flow a).toAddSemigroupAction.toVAdd _ _ := by
@@ -45,6 +48,7 @@ lemma stab_bot {a : ℝ} (ha : Irrational a) (z : T) : stab a z = ⊥ := by
   ext t; change winding a t + z = z ↔ t = 0; rw [add_eq_right,← (winding a).map_zero]
   exact (winding_inj ha).eq_iff
 
+/-- **The homeomorphism from `leaf a` to `orbit a z` given by adding `z`.** -/
 def translate (a : ℝ) (z : T) : leaf a ≃ₜ orbit a z :=
   (Homeomorph.addRight z).subtype (fun x => by
     change x ∈ leaf a ↔ x+z ∈ orbit a z; rw [orbit_test,add_sub_cancel_right])

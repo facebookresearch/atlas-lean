@@ -23,6 +23,8 @@ namespace Topology.IrrationalTorus
 
 local notation "T" => UnitAddCircle × UnitAddCircle
 
+/-- **The natural bijection from `ℝ ⧸ stab a z` to `orbit a z`**: the class of `t` goes to `t`
+acting on `z` (the inverse of Mathlib's `AddAction.orbitEquivQuotientStabilizer`). -/
 def naturalMap (a : ℝ) (z : T) : (ℝ ⧸ stab a z) ≃ orbit a z :=
   (@AddAction.orbitEquivQuotientStabilizer ℝ T _ (flow a) z).symm
 
@@ -47,6 +49,8 @@ theorem orbit_bijection {a : ℝ} (ha : Irrational a) (z : T) : Continuous (natu
   refine ⟨natural_cont a z,fun h => (no_homeomorphism ha z).2.2.2.false ?_⟩
   exact {naturalMap a z with continuous_toFun := natural_cont a z,continuous_invFun := h}
 
+/-- **Parametrizing an irrational orbit by time**: for irrational `a`, the bijection from `ℝ` to
+`orbit a z` sending `t` to `winding a t + z`. -/
 def parameter {a : ℝ} (ha : Irrational a) (z : T) : ℝ ≃ orbit a z :=
   (AddMonoidHom.ofInjective (winding_inj ha)).toEquiv.trans (translate a z).toEquiv
 
