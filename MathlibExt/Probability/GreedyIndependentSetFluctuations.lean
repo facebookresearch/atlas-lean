@@ -43,11 +43,14 @@ undoing the transform. For $np_n\to c>0$, put $d_n=-\log q_n$ and $u_n=1+na_n$. 
 The last statement uses the **finite** center, not just its first-order equivalent.
 No normal limit, optimal independent-set size or whole-coloring result is asserted.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) for the binomial graph and
-[§7.4, Algorithm GREEDY and Theorem 7.9](https://www.math.cmu.edu/~af1p/Book.pdf#page=151), p. 141,
-for the first color class and its known dense first-order behavior. Here the least available
-label is chosen. The labeled probabilities and sparse second-order formulas are derived here.
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [DOI](https://doi.org/10.1017/CBO9781316339831),
+[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not read; unverified) for the binomial
+graph and [§7.4, Algorithm GREEDY and Theorem
+7.9](https://www.math.cmu.edu/~af1p/Book.pdf#page=151), p. 141 (not read; unverified), for the first
+color class and its known dense first-order behavior; the sections and page are not verified against
+this edition. Here the least available label is chosen. The labeled probabilities and sparse
+second-order formulas are derived here.
 -/
 
 noncomputable section
@@ -59,8 +62,9 @@ namespace MathlibExt.Probability.GreedyIndependentSetFluctuations
 /-- **Greedy scan in label order.** At step $t$ accept vertex $t$ precisely when it
 has no neighbor already present. Scanning past the end changes nothing.
 
-Source: Frieze–Karoński [§7.4, Algorithm GREEDY](https://www.math.cmu.edu/~af1p/Book.pdf#page=151),
-first color class, choosing the least available label. -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015, [§7.4,
+Algorithm GREEDY](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not read; unverified), first
+color class, choosing the least available label. -/
 @[expose] public def scan {n} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : ℕ → Finset (Fin n)
   | 0 =>
     ∅
@@ -150,8 +154,9 @@ private lemma dominated {n} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t) {
 /-- **The output is maximal.** Every rejected vertex has an earlier accepted neighbor.
 Maximality refers to inclusion; the greedy set need not have maximum cardinality.
 
-Source: first independent class in Frieze–Karoński
-[§7.4, proof of Theorem 7.9](https://www.math.cmu.edu/~af1p/Book.pdf#page=152). -/
+Source: first independent class in Frieze–Karoński, *Introduction to Random Graphs*, Cambridge
+University Press, 2015, [§7.4, proof of Theorem
+7.9](https://www.math.cmu.edu/~af1p/Book.pdf#page=152) (not read; unverified). -/
 public theorem maximal {n} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     Maximal G.IsIndepSet ↑(scan G n) := by
   rw [SimpleGraph.isMaximalIndepSet_iff]
@@ -170,7 +175,8 @@ private abbrev graphDec {n} (w : W n) : DecidableRel (pairGraph w).Adj := fun a 
 /-- **Accepted vertices in the binomial graph.** The randomness comes from the
 independent undirected edge indicators; the order of the labels stays fixed.
 
-Source: Frieze–Karoński [§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) for the model. -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015,
+[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not read; unverified) for the model. -/
 public def accepted {n} (w : Pair n → Bool) (t : ℕ) := @scan n (pairGraph w) (graphDec w) t
 
 private def ok {n} (w : W n) (S : Finset (Fin n)) (v : Fin n) := ∀ u ∈ S, ¬(pairGraph w).Adj u v
@@ -1066,14 +1072,16 @@ private lemma density_split (n : ℕ) (p : I) (z : ℝ) :
 /-- **Binomial graph event probability.** The probability is under the base product Bernoulli law
 on the two-element subsets of the ordered labels; no random priorities are drawn.
 
-Source: Frieze–Karoński [§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19). -/
+Source: Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press, 2015,
+[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not read; unverified). -/
 public def probability {n} (p : I) (P : (Pair n → Bool) → Prop) :=
     (randomSubsetLaw (fun _ : Pair n ↦ p)).real {w | P w}
 
 /-- **Expectation over graphs.** Integrate a real statistic against the same graph law.
 
-Source: binomial graph model in Frieze–Karoński
-[§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19). -/
+Source: binomial graph model in Frieze–Karoński, *Introduction to Random Graphs*, Cambridge
+University Press, 2015, [§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not read;
+unverified). -/
 public def expectation {n} (p : I) (F : (Pair n → Bool) → ℝ) :=
     ∫ w, F w ∂randomSubsetLaw (fun _ : Pair n ↦ p)
 
@@ -1085,8 +1093,9 @@ private lemma exp_eq {n} (p : I) (F : W n → ℝ) : expectation p F = E p F := 
 /-- **Executable scan agrees with the graph observable.** The result is independent
 of the chosen decision procedure for adjacency.
 
-Source: first class of the
-[§7.4 greedy algorithm](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: first class of Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [§7.4 greedy algorithm](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not read;
+unverified). -/
 public theorem accepted_eq_scan {n} (w : Pair n → Bool) (t) [dec : DecidableRel (pairGraph w).Adj] :
     accepted w t = scan (pairGraph w) t := by
   change @scan _ _ (graphDec w) t = @scan _ _ dec t
@@ -1096,8 +1105,9 @@ public theorem accepted_eq_scan {n} (w : Pair n → Bool) (t) [dec : DecidableRe
 label must link to an earlier accepted label. Its factor depends on how many such
 labels precede it, not just on the final size. The formula includes $p=0,1$.
 
-Source: derived here for the first class of Frieze–Karoński
-[§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: derived here for the first class of Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not
+read; unverified). -/
 public theorem labeled_set {n} (p : I) (S : Finset (Fin n)) :
     probability p (fun w ↦ accepted w n = S) = (1 - (p : ℝ)) ^ (S.card.choose 2) * ∏ i ∈ univ \ S,
     (1 - (1 - (p : ℝ)) ^ (S.filter (fun x ↦ x < i)).card) := by
@@ -1108,8 +1118,9 @@ public theorem labeled_set {n} (p : I) (S : Finset (Fin n)) :
 /-- **Revealed prefix graph.** Prescribe every edge whose two endpoints have
 already been scanned. All edges with a later endpoint remain unobserved.
 
-Source: exposure by independent edge rows in Frieze–Karoński
-[§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: exposure by independent edge rows in Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not
+read; unverified). -/
 public def prefixEvent {n} (b : Pair n → Bool) (t : ℕ) (w : Pair n → Bool) :=
   ∀ e : Pair n, (∀ x ∈ e.val, x.val < t) → w e = b e
 
@@ -1126,8 +1137,8 @@ private lemma inpast {n t} (e : Pair n) : e ∈ past n t ↔ ∀ x ∈ e.val, x.
 identity, valid even for zero-mass prefix histories. On positive histories it gives
 the conditional acceptance probability $(1-p)^{K_t}$.
 
-Source: derived for the Frieze–Karoński
-[§1.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=19). -/
+Source: derived for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [§1.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not read; unverified). -/
 public theorem prefix_transition {n t} (p : I) (l : t < n) (b : Pair n → Bool) :
     probability p (fun w ↦ prefixEvent b t w ∧ (⟨t, l⟩ : Fin n) ∈ accepted w (t + 1)) =
     probability p (prefixEvent b t) * (1 - (p : ℝ)) ^ (accepted b t).card := by
@@ -1150,15 +1161,17 @@ public theorem prefix_transition {n t} (p : I) (l : t < n) (b : Pair n → Bool)
 /-- **Odds of an edge.** For $p < 1$ the multiplicative counter has base $1+a$,
 where $a=p/(1-p)$. The asymptotic statements use this only in the interior.
 
-Source: exponential transform derived here for the
-[§1.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=19). -/
+Source: exponential transform derived here for Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§1.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not
+read; unverified). -/
 @[expose] public def odds (p : I) := (1 - (p : ℝ))⁻¹ - 1
 
 /-- **Mean and variance of the transformed count.** With $Y_t=(1-p)^{-K_t}$ the
 conditional drift is constant, even though individual acceptances are dependent.
 
-Source: derived from the finite greedy scan in Frieze–Karoński
-[§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: derived from the finite greedy scan in Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not
+read; unverified). -/
 public theorem counter_moments {n t} (p : I) (h : (p : ℝ) < 1) (lt : t ≤ n) :
     expectation p (fun w : Pair n → Bool ↦ ((1 - (p : ℝ))⁻¹) ^ (accepted w t).card) =
       1 + odds p * t ∧
@@ -1171,23 +1184,26 @@ public theorem counter_moments {n t} (p : I) (h : (p : ℝ) < 1) (lt : t ≤ n) 
 /-- **Mean greedy cardinality.** The set size, not the transformed counter or
 number of independent sets, is the observable.
 
-Source: the first class of the Frieze–Karoński
-[§7.4 algorithm](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: the first class of Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§7.4 algorithm](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not read;
+unverified). -/
 public def meanSize (n : ℕ) (p : I) :=
     expectation p (fun w : Pair n → Bool ↦ ((accepted w n).card : ℝ))
 
 /-- **Variance of the greedy cardinality.** Center at the true finite mean.
 
-Source: defined here for the first Frieze–Karoński
-[§7.4 class](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: defined here for the first class of Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§7.4 class](https://www.math.cmu.edu/~af1p/Book.pdf#page=151)
+(not read; unverified). -/
 public def variance (n : ℕ) (p : I) :=
     expectation p (fun w : Pair n → Bool ↦ (((accepted w n).card : ℝ) - meanSize n p) ^ 2)
 
 /-- **Finite logarithmic centering.** Take the logarithm of the exact counter mean,
 then undo the change of scale. This is not the mean of the original count.
 
-Source: derived here for the Frieze–Karoński
-[§1.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=19). -/
+Source: derived here for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University
+Press, 2015, [§1.1 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not read; unverified).
+-/
 public def centering (n : ℕ) (p : I) := Real.log (1 + odds p * n) / (-Real.log (1 - (p : ℝ)))
 
 private lemma mean_eq (n) (p : I) : meanSize n p = mK n p := exp_eq ..
@@ -1201,8 +1217,9 @@ private lemma var_eq (n) (p : I) : variance n p = varK n p := by
 $np_n\to c>0$, the bias about the finite logarithmic centering has a nonzero negative
 limit. The variance of the original count grows linearly with the stated coefficient.
 
-Source: derived for Frieze–Karoński [§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19)
-and its [§7.4 greedy rule](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: derived for Frieze–Karoński, *Introduction to Random Graphs*, Cambridge University Press,
+2015, [§1.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=19) (not read; unverified) and its [§7.4
+greedy rule](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not read; unverified). -/
 public theorem sparse_fluctuations (p : ℕ → I) {c : ℝ} (hc : 0 < c)
     (H : Tendsto (fun n : ℕ ↦ (n : ℝ) * (p n : ℝ)) atTop (𝓝 c)) :
     Tendsto (fun n ↦ meanSize n (p n) - centering n (p n)) atTop
@@ -1225,8 +1242,9 @@ public theorem sparse_fluctuations (p : ℕ → I) {c : ℝ} (hc : 0 < c)
 /-- **Sparse density in mean square.** The cardinality divided by $n$ converges in
 mean square to $\log(1+c)/c$. This is not a maximum independent-set result or a CLT.
 
-Source: derived for the greedy first class of Frieze–Karoński
-[§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151). -/
+Source: derived for the greedy first class of Frieze–Karoński, *Introduction to Random Graphs*,
+Cambridge University Press, 2015, [§7.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=151) (not
+read; unverified). -/
 public theorem sparse_density (p : ℕ → I) {c : ℝ} (hc : 0 < c)
     (H : Tendsto (fun n : ℕ ↦ (n : ℝ) * (p n : ℝ)) atTop (𝓝 c)) :
     Tendsto (fun n : ℕ ↦ expectation (p n) (fun w : Pair n → Bool ↦
