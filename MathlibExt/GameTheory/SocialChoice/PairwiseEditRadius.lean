@@ -31,11 +31,11 @@ authors' 13 December 2016 edition, §13.5(3), p. 220, defines a Condorcet winner
 pairwise victories. This weighted margin convention is defined here. -/
 def margin (w : I → ℝ) (S : Finset I) := 2 * (∑ i ∈ S, w i) - (∑ i, w i)
 
-/-- **Worst replacements in a fixed set of ballots.** Fix the ballots $E$ open to editing;
-outside $E$ the comparison must stay unchanged. For a finite electorate, the least resulting
-margin against a given
-opponent is the original margin minus twice the weight of original supporters in $E$. The value
-is attained by some supporter set that agrees with $S$ outside $E$.
+/-- **Worst replacements in a fixed set of ballots.** Fix the ballots $E$ open to editing; outside
+$E$ the comparison must stay unchanged. For a finite electorate with nonnegative voter weights, the
+least resulting margin against a given opponent is the original margin minus twice the weight of
+original supporters in $E$. The value is attained by some supporter set that agrees with $S$ outside
+$E$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5(3), p. 220, gives the pairwise winner
@@ -54,14 +54,13 @@ theorem worst (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (S E : Finset I) :
   · rintro _ ⟨Q, same, rfl⟩; have inc : S \ E ⊆ Q := same ▸ sdiff_subset
     have le := sum_le_sum_of_subset_of_nonneg inc (fun i _ _ => hw i); unfold margin; linarith
 
-/-- **Certificate for every opponent and every permitted edit set.** For each opponent record
-its original set of voters supporting the candidate over it. For a finite electorate, if editable
-ballots must belong
-to one of a given family of sets, the following are equivalent: for every allowed $E$ and every
-family of supporter sets that agrees with the original ones outside $E$ (one set per opponent,
-chosen independently), every margin stays positive; and every original pairwise margin exceeds
-twice the editable supporting weight in $E$ for that opponent. The test permits different edit
-costs through the choice of allowed sets.
+/-- **Certificate for every opponent and every permitted edit set.** For each opponent record its
+original set of voters supporting the candidate over it. For a finite electorate with nonnegative
+voter weights, if editable ballots must belong to one of a given family of sets, the following are
+equivalent: for every allowed $E$ and every family of supporter sets that agrees with the original
+ones outside $E$ (one set per opponent, chosen independently), every margin stays positive; and
+every original pairwise margin exceeds twice the editable supporting weight in $E$ for that
+opponent. The test permits different edit costs through the choice of allowed sets.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.5(3), p. 220, and Exercise 13.7, p. 231,
