@@ -234,8 +234,9 @@ $19,41,43,47$.
 
 Source: Victor V. Batyrev,
 [Cohomology, periods and the Hodge structure of toric hypersurfaces](https://swc-math.github.io/aws/2004/04BatyrevNotes.pdf#page=4),
-§2, Theorem 2.5, printed p. 4. The logarithmic critical equations are the
-input. The eliminant, Hessians and prime-field collisions are derived here. -/
+lecture notes, Arizona Winter School 2004, §2, Theorem 2.5, printed p. 4. The logarithmic
+critical equations are the input. The eliminant, Hessians and prime-field collisions are derived
+here. -/
 public theorem critical_value_collisions_in_a_weighted_hexagonal_torus_pencil :
     let p (i : Fin 13) : ℕ :=
       (![4, 6, 10, 12, 16, 18, 22, 28, 30, 36, 40, 42, 46] : Fin 13 → ℕ) i + 1
