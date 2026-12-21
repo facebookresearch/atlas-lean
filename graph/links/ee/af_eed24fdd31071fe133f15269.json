@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/signed-integer-regrading-and-homology-coordinate/signed-regrading-short-complex-iso-natur.md"}], "id": "af_eed24fdd31071fe133f15269", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.signedRegradingShortComplexIso_naturality"}}]}

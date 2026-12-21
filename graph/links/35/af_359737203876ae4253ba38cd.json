@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/cross-population-haplotype-homozygosity/measure-le-ratio.md"}], "id": "af_359737203876ae4253ba38cd", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.SelectionScan.IsExchangeablePair.measure_le_ratio"}}]}

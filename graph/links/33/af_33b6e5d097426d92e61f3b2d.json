@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-error-budgets-for-a-bar-and-lumpe/zero-load-inverse-ne.md"}], "id": "af_33b6e5d097426d92e61f3b2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalErrorBudgets.zero_load_inverse_ne"}}]}

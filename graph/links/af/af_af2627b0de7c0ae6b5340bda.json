@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/np-completeness-of-deterministic-communication-c/well-formed.md"}], "id": "af_af2627b0de7c0ae6b5340bda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity.WellFormed"}}]}

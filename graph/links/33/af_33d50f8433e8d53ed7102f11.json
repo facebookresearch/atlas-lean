@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/inv-le-spectral-gap-iff-poincare.md"}], "id": "af_33d50f8433e8d53ed7102f11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.inv_le_spectralGap_iff_poincare"}}]}

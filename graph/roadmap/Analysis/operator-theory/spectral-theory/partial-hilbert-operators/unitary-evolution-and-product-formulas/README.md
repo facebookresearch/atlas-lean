@@ -5,6 +5,7 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md)
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md)
 - [A small-time operator-norm dichotomy for unitary evolution](small-time-norm-dichotomy-for-unitary-evolution.md)
+- [Conserved expectation of a strongly commuting observable](conserved-expectation-of-a-strongly-commuting-observable.md)
 - [Uniqueness for the abstract Schrödinger initial value problem](unique-solution-of-the-abstract-schrodinger-equation.md)
 - [Invariant dense subspaces are cores for a unitary group generator](invariant-dense-subspace-is-a-generator-core.md)
 - [Sum of two partial semilinear maps](operator-sum-on-the-common-domain.md)
@@ -13,3 +14,4 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [Trotter product formula for unitary groups](trotter-product-for-unitary-groups.md)
 - [Trotter product formula for lower-semibounded operators](trotter-product-for-lower-semibounded-operators.md)
 - [The trace-norm defect of a time-averaged state is its continuous spectral mass](trace-defect-of-time-averaged-states.md)
+- [Detecting resolvent commutation by unitary evolution](detecting-resolvent-commutation-by-unitary-evolution.md)

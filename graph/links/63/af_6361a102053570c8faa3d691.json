@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/reset-probability.md"}], "id": "af_6361a102053570c8faa3d691", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.MarkovMultiplicativeProcessWithResetWanted.resetProbability"}}]}

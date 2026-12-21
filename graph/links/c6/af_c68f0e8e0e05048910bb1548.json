@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/stochastic-register/dyadic-interval.md"}], "id": "af_c68f0e8e0e05048910bb1548", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.LocalRandom.dyadic_interval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/off-walk-exterior-escape/oc-vert-up-escape.md"}], "id": "af_fa5a574373a5a9af2dc57206", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.oc_vertUpEscape"}}]}

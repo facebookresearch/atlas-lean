@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/negative-triangle-reductions/layered-weight.md"}], "id": "af_eb4d017892e65df76c7e885c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.layeredWeight"}}]}

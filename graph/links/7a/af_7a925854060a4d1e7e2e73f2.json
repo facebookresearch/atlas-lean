@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/dense-reflective-presentation/generator-leg.md"}], "id": "af_7a925854060a4d1e7e2e73f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DenseReflectivePresentation.generatorLeg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-hodge-models/coefficient-projection.md"}], "id": "af_d44b03fd5bccd12e4f22e169", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicHodgeModels.coefficientProjection"}}]}

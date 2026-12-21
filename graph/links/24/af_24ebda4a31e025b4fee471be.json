@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/internal-hom/whisker-left-internal-hom-smul-comp-uncu.md"}], "id": "af_24ebda4a31e025b4fee471be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.whiskerLeft_internalHomFromSource_smul_comp_uncurry_ihomι"}}]}

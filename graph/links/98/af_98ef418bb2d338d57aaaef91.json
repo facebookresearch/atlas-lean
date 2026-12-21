@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/basic/cost-union-le.md"}], "id": "af_98ef418bb2d338d57aaaef91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KahnKalai.cost_union_le"}}]}

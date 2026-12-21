@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/positive-stupid-trunc-inclusion/mono-positive-stupid-trunc-inclusion.md"}], "id": "af_89beb2e06bdb4fc228e7bb30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.mono_positiveStupidTruncInclusion"}}]}

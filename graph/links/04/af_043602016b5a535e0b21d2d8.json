@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/rational-certificates-for-explicit-euler-cooling/numerator.md"}], "id": "af_043602016b5a535e0b21d2d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ThermalTraceCertificate.TraceToken.numerator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/braun-tree-arrays/sum-size-filter-ne-leaf.md"}], "id": "af_2b00ff9ac2dce40ce7c3fc41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.sum_size_filter_ne_leaf"}}]}

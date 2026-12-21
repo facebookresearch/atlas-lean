@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lucky-cars-in-parking-functions/is-lucky-car-iff-park-spots-eq.md"}], "id": "af_f61cd234c27d26da466ba1da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted.isLuckyCar_iff_parkSpots_eq"}}]}

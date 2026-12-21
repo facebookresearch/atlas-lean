@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/iterated-products/chosen-pi-pi-hom-naturality.md"}], "id": "af_51fcb290e760916d034d9252", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.chosenPiPiHom_naturality"}}]}

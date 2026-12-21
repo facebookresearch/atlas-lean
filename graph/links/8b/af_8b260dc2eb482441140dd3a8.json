@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgtwisted-homotopy-shift/shift-functor-eq-map-dghomotopy-category.md"}], "id": "af_8b260dc2eb482441140dd3a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.shiftFunctor_eq_mapDGHomotopyCategory"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/discrete-frechet-distance.md"}], "id": "af_f4a6ae670d9427a08b1ce1f4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.discreteFrechet"}}]}

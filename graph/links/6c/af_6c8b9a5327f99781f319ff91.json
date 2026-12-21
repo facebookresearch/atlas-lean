@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/threshold-for-triangles/triple.md"}], "id": "af_6c8b9a5327f99781f319ff91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RandomGraphTriangleThreshold.Triple"}}]}

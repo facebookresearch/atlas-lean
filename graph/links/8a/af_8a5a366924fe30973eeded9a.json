@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/completely-positive-maps-and-kraus-families/approximation/has-finite-rank-cpcapproximation.md"}], "id": "af_8a5a366924fe30973eeded9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CompletelyPositiveMap.HasFiniteRankCPCApproximation"}}]}

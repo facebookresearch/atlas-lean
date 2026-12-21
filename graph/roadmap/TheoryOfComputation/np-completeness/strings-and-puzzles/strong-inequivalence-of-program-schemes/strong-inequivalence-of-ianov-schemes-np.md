@@ -17,8 +17,8 @@ The proof has two independent parts: [STRONG INEQUIVALENCE OF IANOV SCHEMES belo
 
 - [STRONG INEQUIVALENCE OF IANOV SCHEMES belongs to NP](strong-inequivalence-of-ianov-schemes-me.md)
 - [3SAT reduces to STRONG INEQUIVALENCE OF IANOV SCHEMES](sat3-dec-poly-many-one-red-strong-inequi.md)
-- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

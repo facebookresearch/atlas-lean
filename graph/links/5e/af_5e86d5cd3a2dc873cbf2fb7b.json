@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/conservation-iff-rankine-hugoniot.md"}], "id": "af_5e86d5cd3a2dc873cbf2fb7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.conservation_iff_rankineHugoniot"}}]}

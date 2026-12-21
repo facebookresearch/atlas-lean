@@ -13,7 +13,7 @@ and $\mathcal L$ is symmetric with respect to $\Pi$ (equation (20), with the Dir
 ## Depends on
 
 - [Uniqueness of the Dirichlet stationary law under parent-independent mutation](../wright-fisher-diffusion-with-mutation/dirichlet-stationary-law-under-parent-independent-mutation.md)
-- [Transition density of the multi-allelic Wright–Fisher diffusion with selection](../transition-densities-of-wright-fisher-diffusions/multi-allelic-transition-density-with-selection.md)
+- [Transition density of the multi-allelic Wright–Fisher diffusion with selection](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/multi-allelic-transition-density-with-selection.md)
 - [Partition function of the selection–mutation stationary density](selection-mutation-partition.md)
 
 ## Expansion
