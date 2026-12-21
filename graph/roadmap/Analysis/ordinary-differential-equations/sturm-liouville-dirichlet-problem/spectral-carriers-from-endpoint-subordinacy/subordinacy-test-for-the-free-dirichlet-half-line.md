@@ -4,6 +4,7 @@ For the equation $-u^{\prime\prime}=Eu$ on $(0,\infty)$ the real energies admitt
 
 ## Depends on
 
+- [Truncated norms and sequential subordinacy](../../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/subordinacy-and-weyl-boundary-values/truncated-norms-and-sequential-subordinacy.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
