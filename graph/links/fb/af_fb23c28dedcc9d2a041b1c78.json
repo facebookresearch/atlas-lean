@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/bic-rule-of-rows-iff.md"}], "id": "af_fb23c28dedcc9d2a041b1c78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.bic_ruleOfRows_iff"}}]}

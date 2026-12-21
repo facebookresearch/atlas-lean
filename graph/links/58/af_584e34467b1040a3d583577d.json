@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/product-adjunction/marked-product-pushout.md"}], "id": "af_584e34467b1040a3d583577d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.markedProductPushout"}}]}

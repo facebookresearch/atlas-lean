@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/corner-balance-unprobed-site/bpc-orbit-footprint.md"}], "id": "af_fbf4ae1ea799eb2ac505bde6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.bpc_orbitFootprint"}}]}

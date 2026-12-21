@@ -19,3 +19,6 @@ Relational database design and querying (keys, prime attributes, normal forms, c
 - [Storage, registers and deadlock](storage-registers-and-deadlock/README.md)
 
 - [Keys of a relation instance](keys-of-a-relation-instance/README.md)
+- [Conjunctive query containment is NP-complete](conjunctive-query-containment/README.md)
+- [Multiversion serializability of database histories](multiversion-serializability/README.md)
+- [View serializability is NP-complete](view-serializability/README.md)

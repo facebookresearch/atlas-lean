@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/excess-synonymous-constraint/is-detailed-balance-mg94-rate.md"}], "id": "af_2d8938e909a52d412e9f2e16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SynonymousConstraint.isDetailedBalance_mg94Rate"}}]}

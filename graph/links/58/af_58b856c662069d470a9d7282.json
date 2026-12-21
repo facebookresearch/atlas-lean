@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/degree-power-bounds/de-caen-sum-degree-sq-le.md"}], "id": "af_58b856c662069d470a9d7282", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.deCaen_sum_degree_sq_le"}}]}

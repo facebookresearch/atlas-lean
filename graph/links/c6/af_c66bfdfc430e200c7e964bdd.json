@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/real-sequences-and-subsequences/convergent-squares/exists-tendsto-sq-and-not-convergent.md"}], "id": "af_c66bfdfc430e200c7e964bdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.exists_tendsto_sq_and_not_convergent"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-sign-cube/sum-bit-flip-mass-mul.md"}], "id": "af_056c07cdf107392cb1de5fa6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.sum_bitFlipMass_mul"}}]}

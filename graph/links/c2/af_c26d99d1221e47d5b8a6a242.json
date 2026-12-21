@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/bias-of-the-f4-ratio-estimator/ratio-eq-iff-of-eq-mul.md"}], "id": "af_c26d99d1221e47d5b8a6a242", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.ratio_eq_iff_of_eq_mul"}}]}

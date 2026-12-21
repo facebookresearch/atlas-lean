@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/prism-map-degeneracies/sigma-vertex-of-ge.md"}], "id": "af_968ad6a10891d079c56585e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.PrismMap.sigma_vertex_of_ge"}}]}

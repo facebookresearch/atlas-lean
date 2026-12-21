@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/regression-weights-iff-min-variance.md"}], "id": "af_1253b193685c56699e57e3a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.regressionWeights_iff_min_variance"}}]}

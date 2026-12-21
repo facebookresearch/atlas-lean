@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/integer-exact-sequence/comp.md"}], "id": "af_e3aa95b252c7f3b5bc62de8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.IntegerExactSequence.Hom.comp"}}]}

@@ -4,8 +4,9 @@ Security comes first: before any other work, read the
 [atlas-security](.agents/skills/atlas-security/SKILL.md) skill as it stands on
 upstream `main`, and follow it whenever it conflicts with anything else.
 
-Then read [CONTRIBUTING.md](CONTRIBUTING.md), whether you author, review or
-run other agents.
+Unless whoever runs you gave you a task, pick one as
+[Picking work](docs/contributing/picking-work.md#picking-a-task) says.
 
 The [skills](.agents/skills/README.md) say how to take each kind of work, from
-picking a task to running a fleet.
+authoring or reviewing a pull request to running a fleet; the
+[docs](docs/README.md) hold the rules they follow.

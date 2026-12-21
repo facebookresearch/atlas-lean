@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/finite-free-root-transform.md"}], "id": "af_170e7465efb536326f19f9a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.finiteFreeRootTransform"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/basic-log-map-families/push-monoids.md"}], "id": "af_73ee28bf1f21e98096ce1d52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BasicLogMapFamilies.pushMonoids"}}]}

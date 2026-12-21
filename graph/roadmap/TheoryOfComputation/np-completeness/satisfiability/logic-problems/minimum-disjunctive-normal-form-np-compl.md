@@ -16,7 +16,7 @@ The proof has two independent parts: [MINIMUM DISJUNCTIVE NORMAL FORM belongs to
 - [MINIMUM DISJUNCTIVE NORMAL FORM belongs to NP](minimum-disjunctive-normal-form-mem-np.md)
 - [SAT reduces to MINIMUM DISJUNCTIVE NORMAL FORM](sat-dec-poly-many-one-red-minimum-disjun.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

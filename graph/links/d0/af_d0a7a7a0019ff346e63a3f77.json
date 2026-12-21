@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/lookahead-scoring-for-pssm-matching/reduced-pssm.md"}], "id": "af_d0a7a7a0019ff346e63a3f77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.Lookahead.reducedPSSM"}}]}

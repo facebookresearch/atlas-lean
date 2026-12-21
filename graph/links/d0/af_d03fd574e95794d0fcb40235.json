@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/fixed-derived-obstruction-maps/map.md"}], "id": "af_d03fd574e95794d0fcb40235", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FixedDerivedObstructionMaps.FixedObstructionData.map"}}]}

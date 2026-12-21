@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/games-of-repeating-values/code-formula.md"}], "id": "af_039b7c192a1e7336c483c5f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.RepeatingValuesWanted.codeFormula"}}]}

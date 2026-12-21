@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/meromorphic-coefficient-completion/completed-map.md"}], "id": "af_130d92a14ef8143ef14ecc43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicCoefficientCompletion.completedMap"}}]}

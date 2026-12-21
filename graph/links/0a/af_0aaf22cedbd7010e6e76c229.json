@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/exists-seven-coloring.md"}], "id": "af_0aaf22cedbd7010e6e76c229", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "EuclideanGeometry.exists_seven_coloring"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/eventually-le.md"}], "id": "af_9fa46f713c4f5edde40a2e8a", "object": [{"location": {"declaration": "Cslib.ωSequence.IsMaxInfOcc.eventually_le"}}]}

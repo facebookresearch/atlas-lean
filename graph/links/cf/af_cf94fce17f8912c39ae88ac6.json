@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/horn-satisfiability/close.md"}], "id": "af_cf94fce17f8912c39ae88ac6", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Horn.close"}}]}

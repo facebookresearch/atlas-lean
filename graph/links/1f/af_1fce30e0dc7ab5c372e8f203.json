@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/beb-selected-prob-mem-icc.md"}], "id": "af_1fce30e0dc7ab5c372e8f203", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.EmpiricalBayesSites.bebSelectedProb_mem_Icc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/type-substitution-algebra-for-impredicative-syst/lift-sub-var.md"}], "id": "af_86a0e59751512f9ef40200ea", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Ty.liftSub_var"}}]}
