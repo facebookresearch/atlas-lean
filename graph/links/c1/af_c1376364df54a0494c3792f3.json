@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/haploid-selection-and-multiplicative-fitnesses/select-haplotypes.md"}], "id": "af_c1376364df54a0494c3792f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.HaploidTwoLocusSelection.selectHaplotypes"}}]}

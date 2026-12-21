@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-damg-rd-padding/pad-length-dvd.md"}], "id": "af_45796b81d8bd04c175d5da40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgardPadding.pad_length_dvd"}}]}

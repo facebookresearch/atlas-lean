@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/sdh-game-eq-pure-true.md"}], "id": "af_ff9d19639f45a6316d14eda5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.sdhGame_eq_pure_true"}}]}

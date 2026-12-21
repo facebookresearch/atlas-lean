@@ -72,10 +72,9 @@ theorem convCurve_zero (β₁ β₂ : ℝ≥0 → ℝ≥0) (h₁ : β₁ 0 = 0) 
   rw [h] at hc
   exact WithTop.coe_eq_coe.mp hc
 
-/-- Monotonicity of the concatenated curve when both factors are monotone
-and vanish at `0`. -/
+/-- Monotonicity of the concatenated curve when both factors are monotone. -/
 theorem convCurve_mono (β₁ β₂ : ℝ≥0 → ℝ≥0) (h₁ : Monotone β₁)
-    (h₁₀ : β₁ 0 = 0) (h₂ : Monotone β₂) (h₂₀ : β₂ 0 = 0) :
+    (h₂ : Monotone β₂) :
     Monotone (convCurve β₁ β₂) := by
   intro a b hab
   apply ENNReal.coe_le_coe.mp
@@ -188,14 +187,14 @@ theorem convCurve_comm (β₁ β₂ : ℝ≥0 → ℝ≥0) :
       = ((β₁ (t - s.val) + β₂ s.val : ℝ≥0) : ℝ≥0∞)
     rw [tsub_tsub_cancel_of_le s.property, add_comm]
 
-/-- Concatenation of service curves (Theorem 1.4.6): if a flow traverses two
-systems in sequence offering `β₁` and `β₂`, the tandem offers `β₁ ⊗ β₂`. -/
+/-- Concatenation of service curves (Theorem 1.4.6): if `(R, R₁)` satisfies service curve `β₁`
+and `(R₁, R')` satisfies service curve `β₂` (with no cumulative-flow assumptions on `R`, `R₁`,
+or `R'`), then `(R, R')` satisfies service curve `β₁ ⊗ β₂`. -/
 theorem serviceCurve_concat {R R₁ R' β₁ β₂ : ℝ≥0 → ℝ≥0}
-    (hR : IsCumulativeFlow R) (hR₁ : IsCumulativeFlow R₁)
-    (hR' : IsCumulativeFlow R') (h₁ : IsServiceCurve R R₁ β₁)
+    (h₁ : IsServiceCurve R R₁ β₁)
     (h₂ : IsServiceCurve R₁ R' β₂) :
     IsServiceCurve R R' (convCurve β₁ β₂) := by
-  refine ⟨convCurve_mono β₁ β₂ h₁.1 h₁.2.1 h₂.1 h₂.2.1,
+  refine ⟨convCurve_mono β₁ β₂ h₁.1 h₂.1,
     convCurve_zero β₁ β₂ h₁.2.1 h₂.2.1, ?_⟩
   intro t
   rw [← minPlusConv_assoc R β₁ β₂ t]
@@ -357,12 +356,14 @@ private theorem cc_delay_zero_of_flow_zero {R R' : ℝ≥0 → ℝ≥0}
           iInf_le _ (⟨0, h0⟩ : { τ : ℝ≥0 // R t ≤ R' (t + τ) })
     _ = 0 := ENNReal.coe_zero
 
-/-- End-to-end delay bound through two rate-latency nodes, paying bursts
-only once: a `γ_{r,b}`-constrained flow with `r ≤ min R₁ R₂` has virtual
-delay at most `T₁ + T₂ + b / min R₁ R₂` at every time. -/
+/-- End-to-end delay bound through two rate-latency nodes, paying bursts only once:
+for cumulative input `R` and cumulative output `R'` linked via an arbitrary intermediate function
+`Rmid` satisfying the two rate-latency service inequalities `β_{R₁,T₁}` and `β_{R₂,T₂}`, if
+`R` is `γ_{r,b}`-constrained with `r ≤ min R₁ R₂` and `0 < min R₁ R₂`, then the virtual delay is
+at most `T₁ + T₂ + b / min R₁ R₂` at every time. -/
 theorem delay_concat_rateLatency {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : ℝ≥0}
     {R₁ R₂ T₁ T₂ : ℝ≥0} (hR : IsCumulativeFlow R)
-    (hRmid : IsCumulativeFlow Rmid) (hR' : IsCumulativeFlow R')
+    (hR' : IsCumulativeFlow R')
     (hα : IsArrivalCurve R (tokenBucket r b))
     (hβ₁ : IsServiceCurve R Rmid (rateLatency R₁ T₁))
     (hβ₂ : IsServiceCurve Rmid R' (rateLatency R₂ T₂))
@@ -371,7 +372,7 @@ theorem delay_concat_rateLatency {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : ℝ≥
     delay R R' t ≤ ((T₁ + T₂ + b / min R₁ R₂ : ℝ≥0) : ℝ≥0∞) := by
   by_cases hpos : 0 < r ∨ 0 < b
   · have hβ : IsServiceCurve R R' (convCurve (rateLatency R₁ T₁) (rateLatency R₂ T₂)) :=
-      serviceCurve_concat hR hRmid hR' hβ₁ hβ₂
+      serviceCurve_concat hβ₁ hβ₂
     rw [convCurve_rateLatency] at hβ
     have h := delay_le_hdev hR hR' hα hβ t
     rw [hdev_tokenBucket_rateLatency hr hRpos hpos] at h
@@ -386,11 +387,12 @@ theorem delay_concat_rateLatency {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : ℝ≥
     rw [cc_delay_zero_of_flow_zero hR0 t]
     exact zero_le
 
-/-- Order independence: the same end-to-end bound holds with the two
-rate-latency nodes swapped. -/
+/-- Order independence: the same end-to-end bound holds for cumulative input `R` and cumulative
+output `R'` (with an arbitrary intermediate function `Rmid`) when the two rate-latency nodes are
+swapped, with `r ≤ min R₁ R₂` and `0 < min R₁ R₂`. -/
 theorem delay_concat_rateLatency_swap {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : ℝ≥0}
     {R₁ R₂ T₁ T₂ : ℝ≥0} (hR : IsCumulativeFlow R)
-    (hRmid : IsCumulativeFlow Rmid) (hR' : IsCumulativeFlow R')
+    (hR' : IsCumulativeFlow R')
     (hα : IsArrivalCurve R (tokenBucket r b))
     (hβ₁ : IsServiceCurve R Rmid (rateLatency R₂ T₂))
     (hβ₂ : IsServiceCurve Rmid R' (rateLatency R₁ T₁))
@@ -398,7 +400,7 @@ theorem delay_concat_rateLatency_swap {R Rmid R' : ℝ≥0 → ℝ≥0} {r b : �
     (t : ℝ≥0) :
     delay R R' t ≤ ((T₁ + T₂ + b / min R₁ R₂ : ℝ≥0) : ℝ≥0∞) := by
   have h := delay_concat_rateLatency (R₁ := R₂) (R₂ := R₁) (T₁ := T₂) (T₂ := T₁)
-    hR hRmid hR' hα hβ₁ hβ₂ (min_comm R₁ R₂ ▸ hr) (min_comm R₁ R₂ ▸ hRpos) t
+    hR hR' hα hβ₁ hβ₂ (min_comm R₁ R₂ ▸ hr) (min_comm R₁ R₂ ▸ hRpos) t
   rw [min_comm R₂ R₁, add_comm T₂ T₁] at h
   exact h
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/stock-flow-identity/example-stock.md"}], "id": "af_17afba100341f266bb69e766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.StockFlow.exampleStock"}}]}

@@ -30,6 +30,8 @@ B`, an exploration list covering all edges). No lattice embedding is required, u
 
 - `hcov_openCross_mass`: covariance lower bound for the open-crossing event.
 - `activeBC_openCross_differential_inequality`: the OSSS differential inequality on finite graphs.
+- `sum_cov_coord_le_deriv_activeBCMean`: Russo bound `Σ_e Cov(f, ω_e) ≤ dθ/dβ` for monotone `f`
+  and unit couplings.
 
 ## iii. Table of contents
 
@@ -607,5 +609,73 @@ lemma activeBC_openCross_differential_inequality
     _ ≤ deriv (fun b => FK.activeBCProbOf G C (FK.betaParams J b) q
         (openCrossEvent endU endV o (shell n))) beta := by
       simpa [mu, f, cov_activeBC_eq] using hRusso
+
+open Classical in
+/-- **Russo bound with unit couplings.** Let $V$ be a finite vertex set with decidable equality,
+let $G$ and $C$ be graphs on $V$ with decidable adjacency, let $q \ge 1$ and $\beta > 0$, and let
+$\varphi_\beta$ be the random-cluster measure on the edges of $G$ with wiring $C$, cluster weight
+$q$ and edge parameter $1 - e^{-\beta}$ on every edge. Then every nondecreasing function $f$ of the
+edge configuration satisfies
+$$\sum_{e \in E(G)} \operatorname{Cov}_{\varphi_\beta}(f, \omega_e) \le
+  \frac{d}{d\beta}\,\varphi_\beta[f],$$
+where $\omega_e \in \{0, 1\}$ is the state of the edge $e$, $\varphi_\beta[f]$ is the
+$\varphi_\beta$-expectation of $f$, and the right side is the derivative of $b \mapsto \varphi_b[f]$
+at $\beta$.
+
+Source: derived here from Russo's formula for $\varphi_\beta$ and the FKG inequality. -/
+theorem sum_cov_coord_le_deriv_activeBCMean
+    (G : SimpleGraph V) [DecidableRel G.Adj] (C : SimpleGraph V) [DecidableRel C.Adj]
+    {q beta : Real} (hq : 1 ≤ q) (hbeta : 0 < beta)
+    {f : ConfigSpace G.edgeSet → Real} (hf : Monotone f) :
+    ∑ e : G.edgeSet,
+        Lindeberg.cov (FK.activeBCProb G C (FK.betaParams (fun _ => 1) beta) q) f
+          (Lindeberg.coord e) ≤
+      deriv (fun b => FK.activeBCMean G C (FK.betaParams (fun _ => 1) b) q f) beta := by
+  let J : Sym2 V → Real := fun _ => 1
+  let mu := FK.activeBCProb G C (FK.betaParams J beta) q
+  have hJ : ∀ e, 0 < J e := fun _ => by simp [J]
+  have hq0 : 0 < q := zero_lt_one.trans_le hq
+  have hpos : ∀ omega, 0 < mu omega :=
+    FK.activeBCProb_pos G C (FK.betaParams_pos hJ hbeta)
+      (FK.betaParams_lt_one J beta) hq0
+  have hmu1 : ∑ omega, mu omega = 1 :=
+    FK.activeBCProb_sum_eq_one G C (FK.betaParams_pos hJ hbeta)
+      (FK.betaParams_lt_one J beta) hq0
+  have hFKG : FKGLatticeCondition mu :=
+    FK.activeBCProb_FKGLatticeCondition G C (FK.betaParams_pos hJ hbeta)
+      (FK.betaParams_lt_one J beta) hq
+  have hcov0 : ∀ e : G.edgeSet,
+      0 ≤ FK.activeBCCov G C (FK.betaParams J beta) q f
+        (Lindeberg.coord e) := by
+    intro e
+    rw [← ActiveBoundaryDifferential.cov_activeBC_eq]
+    exact LindebergTree.cov_coord_nonneg hpos hmu1 hFKG hf e
+  have hderiv := FK.hasDerivAt_activeBCMean_beta_sum G C hJ hbeta hq0 f
+  have hderivEq :
+      deriv (fun b => FK.activeBCMean G C (FK.betaParams J b) q f) beta =
+        ∑ e : G.edgeSet, (J e.1 / (1 - Real.exp (-(beta * J e.1)))) *
+          FK.activeBCCov G C (FK.betaParams J beta) q f
+            (Lindeberg.coord e) := by
+    rw [hderiv.deriv]
+    simp only [FK.betaParams]
+  have hpref : ∀ e : G.edgeSet,
+      (1 : Real) ≤ J e.1 / (1 - Real.exp (-(beta * J e.1))) := by
+    intro e
+    have hden : 0 < 1 - Real.exp (-beta) := by
+      have := Real.exp_lt_one_iff.mpr (by linarith : -beta < 0)
+      linarith
+    simp only [J, mul_one]
+    rw [le_div_iff₀ hden]
+    linarith [Real.exp_pos (-beta)]
+  have hRusso :
+      ∑ e : G.edgeSet, FK.activeBCCov G C (FK.betaParams J beta) q f
+          (Lindeberg.coord e) ≤
+        deriv (fun b => FK.activeBCMean G C (FK.betaParams J b) q f) beta := by
+    rw [hderivEq]
+    simpa using RussoPrefactor.rp_prefactor_extraction
+      (fun e : G.edgeSet => J e.1 / (1 - Real.exp (-(beta * J e.1))))
+      (fun e => FK.activeBCCov G C (FK.betaParams J beta) q f
+        (Lindeberg.coord e)) 1 hpref hcov0
+  simpa [ActiveBoundaryDifferential.cov_activeBC_eq, mu] using hRusso
 
 end StatMech.OSSS.FiniteGraphBoundaryDifferential

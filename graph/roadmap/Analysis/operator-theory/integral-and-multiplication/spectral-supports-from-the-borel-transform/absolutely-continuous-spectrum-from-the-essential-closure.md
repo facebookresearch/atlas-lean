@@ -13,7 +13,7 @@ The test requires positive length in every interval, not merely a point of $M_{\
 ## Depends on
 
 - [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): the Borel measure has finite mass.
-- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the transform is formed from the entire measure, not just its absolutely continuous part.
+- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the transform is formed from the entire measure, not just its absolutely continuous part.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): essential closure is relative to ordinary length on the real line.
 - [Lebesgue decomposition of a measure](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md): take the absolutely continuous summand in the decomposition with respect to length.
 - [Essential range](../multiplication-operators-on-l/essential-range.md): for the identity coordinate and the measure $\mu_{\rm ac}$, an essential-range neighborhood is exactly an interval of positive $\mu_{\rm ac}$-mass. Teschl identifies this closed support with the spectrum of maximal coordinate multiplication on the absolutely continuous summand, (3.64)–(3.65) and (3.76)–(3.77).

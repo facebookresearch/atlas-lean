@@ -652,6 +652,53 @@ theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
     simp only [List.append_nil]
     exact hdistS
 
+-- In a list of named entries with pairwise distinct names, searching for the name of an entry
+-- returns that entry.
+private theorem find?_fst_eq_some_of_mem :
+    ∀ (α : Type) (l : List (MName × α)) (m : MName) (md : α),
+    (l.map Prod.fst).Nodup → (m, md) ∈ l →
+    (l.find? fun p => p.1 == m) = some (m, md) := by
+  intro α l
+  induction l with
+  | nil =>
+    intro m md _ hmem
+    exact absurd hmem List.not_mem_nil
+  | cons hd tl ih =>
+    intro m md hnodup hmem
+    simp only [List.map_cons, List.nodup_cons] at hnodup
+    have hne : hd.1 ∉ tl.map Prod.fst := hnodup.1
+    have htl : (tl.map Prod.fst).Nodup := hnodup.2
+    have hmem2 := List.mem_cons.mp hmem
+    cases hmem2 with
+    | inl heq =>
+      subst heq
+      have h1 : List.find? (fun p : MName × α => p.1 == m)
+          ((m, md) :: tl) = match m == m with
+          | true => some (m, md)
+          | false => List.find? (fun p : MName × α => p.1 == m) tl :=
+        List.find?_cons
+      rw [h1, beq_self_eq_true]
+    | inr hmem3 =>
+      have hmtail : m ∈ tl.map Prod.fst :=
+        List.mem_map_of_mem (f := Prod.fst) hmem3
+      have hne2 : hd.1 ≠ m := by
+        intro hcon
+        rw [← hcon] at hmtail
+        exact hne hmtail
+      have hcond : (hd.1 == m) = false := by
+        cases h2 : hd.1 == m
+        case true =>
+          exact absurd (beq_iff_eq.mp h2) hne2
+        case false =>
+          rfl
+      have h1 : List.find? (fun p : MName × α => p.1 == m) (hd :: tl) =
+          match hd.1 == m with
+          | true => some hd
+          | false => List.find? (fun p : MName × α => p.1 == m) tl :=
+        List.find?_cons
+      rw [h1, hcond]
+      exact ih m md htl hmem3
+
 /-- In a well-formed class table, method type finds a locally defined method of a declared class
 (MT-CLASS). -/
 theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
@@ -659,49 +706,6 @@ theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
     mtype ct m C = some (md.params.map Prod.fst, md.ret) := by
   intro hlk hmem0
-  have hK : ∀ (α : Type) (l : List (MName × α)) (m : MName) (md : α),
-      (l.map Prod.fst).Nodup → (m, md) ∈ l →
-      (l.find? fun p => p.1 == m) = some (m, md) := by
-    intro α l
-    induction l with
-    | nil =>
-      intro m md _ hmem
-      exact absurd hmem List.not_mem_nil
-    | cons hd tl ih =>
-      intro m md hnodup hmem
-      simp only [List.map_cons, List.nodup_cons] at hnodup
-      have hne : hd.1 ∉ tl.map Prod.fst := hnodup.1
-      have htl : (tl.map Prod.fst).Nodup := hnodup.2
-      have hmem2 := List.mem_cons.mp hmem
-      cases hmem2 with
-      | inl heq =>
-        subst heq
-        have h1 : List.find? (fun p : MName × α => p.1 == m)
-            ((m, md) :: tl) = match m == m with
-            | true => some (m, md)
-            | false => List.find? (fun p : MName × α => p.1 == m) tl :=
-          List.find?_cons
-        rw [h1, beq_self_eq_true]
-      | inr hmem3 =>
-        have hmtail : m ∈ tl.map Prod.fst :=
-          List.mem_map_of_mem (f := Prod.fst) hmem3
-        have hne2 : hd.1 ≠ m := by
-          intro hcon
-          rw [← hcon] at hmtail
-          exact hne hmtail
-        have hcond : (hd.1 == m) = false := by
-          cases h2 : hd.1 == m
-          case true =>
-            exact absurd (beq_iff_eq.mp h2) hne2
-          case false =>
-            rfl
-        have h1 : List.find? (fun p : MName × α => p.1 == m) (hd :: tl) =
-            match hd.1 == m with
-            | true => some hd
-            | false => List.find? (fun p : MName × α => p.1 == m) tl :=
-          List.find?_cons
-        rw [h1, hcond]
-        exact ih m md htl hmem3
   have hmem : cd ∈ ct := List.mem_of_find?_eq_some hlk
   have hpred : (cd.name == C) = true :=
     List.find?_some (p := fun (cd : ClassDecl) => cd.name == C) hlk
@@ -716,7 +720,7 @@ theorem mtype_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
   have hnodup : (cd.methods.map Prod.fst).Nodup :=
     h.methodNamesNodup cd hmem
   have hfind : (cd.methods.find? fun p => p.1 == m) = some (m, md) :=
-    hK MethodDecl cd.methods m md hnodup hmem0
+    find?_fst_eq_some_of_mem MethodDecl cd.methods m md hnodup hmem0
   have hhead : (if C = Object then (none : Option MethodDecl) else
       (lookupClass ct C).bind fun cd =>
         (cd.methods.find? fun p => p.1 == m).map Prod.snd) = some md := by
@@ -763,49 +767,6 @@ theorem mbody_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
     lookupClass ct C = some cd → (m, md) ∈ cd.methods →
     mbody ct m C = some (md.params.map Prod.snd, md.body) := by
   intro hlk hmem0
-  have hK : ∀ (α : Type) (l : List (MName × α)) (m : MName) (md : α),
-      (l.map Prod.fst).Nodup → (m, md) ∈ l →
-      (l.find? fun p => p.1 == m) = some (m, md) := by
-    intro α l
-    induction l with
-    | nil =>
-      intro m md _ hmem
-      exact absurd hmem List.not_mem_nil
-    | cons hd tl ih =>
-      intro m md hnodup hmem
-      simp only [List.map_cons, List.nodup_cons] at hnodup
-      have hne : hd.1 ∉ tl.map Prod.fst := hnodup.1
-      have htl : (tl.map Prod.fst).Nodup := hnodup.2
-      have hmem2 := List.mem_cons.mp hmem
-      cases hmem2 with
-      | inl heq =>
-        subst heq
-        have h1 : List.find? (fun p : MName × α => p.1 == m)
-            ((m, md) :: tl) = match m == m with
-            | true => some (m, md)
-            | false => List.find? (fun p : MName × α => p.1 == m) tl :=
-          List.find?_cons
-        rw [h1, beq_self_eq_true]
-      | inr hmem3 =>
-        have hmtail : m ∈ tl.map Prod.fst :=
-          List.mem_map_of_mem (f := Prod.fst) hmem3
-        have hne2 : hd.1 ≠ m := by
-          intro hcon
-          rw [← hcon] at hmtail
-          exact hne hmtail
-        have hcond : (hd.1 == m) = false := by
-          cases h2 : hd.1 == m
-          case true =>
-            exact absurd (beq_iff_eq.mp h2) hne2
-          case false =>
-            rfl
-        have h1 : List.find? (fun p : MName × α => p.1 == m) (hd :: tl) =
-            match hd.1 == m with
-            | true => some hd
-            | false => List.find? (fun p : MName × α => p.1 == m) tl :=
-          List.find?_cons
-        rw [h1, hcond]
-        exact ih m md htl hmem3
   have hmem : cd ∈ ct := List.mem_of_find?_eq_some hlk
   have hpred : (cd.name == C) = true :=
     List.find?_some (p := fun (cd : ClassDecl) => cd.name == C) hlk
@@ -820,7 +781,7 @@ theorem mbody_step_some {ct : ClassTable} (h : WellFormed ct) {C : CName}
   have hnodup : (cd.methods.map Prod.fst).Nodup :=
     h.methodNamesNodup cd hmem
   have hfind : (cd.methods.find? fun p => p.1 == m) = some (m, md) :=
-    hK MethodDecl cd.methods m md hnodup hmem0
+    find?_fst_eq_some_of_mem MethodDecl cd.methods m md hnodup hmem0
   have hhead : (if C = Object then (none : Option MethodDecl) else
       (lookupClass ct C).bind fun cd =>
         (cd.methods.find? fun p => p.1 == m).map Prod.snd) = some md := by

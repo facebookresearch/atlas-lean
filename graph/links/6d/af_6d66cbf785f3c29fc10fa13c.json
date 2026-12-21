@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/shift-comp-backward-apply.md"}], "id": "af_6d66cbf785f3c29fc10fa13c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpShiftOperator.shift_comp_backward_apply"}}]}

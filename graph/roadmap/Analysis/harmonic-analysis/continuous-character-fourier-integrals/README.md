@@ -4,6 +4,7 @@
 - [Fourier integral at an inverse continuous character](fourier-integral.md)
 - [Conjugate-character scalar formula of the Fourier integral](fourier-integral-apply.md)
 - [Fourier integral of the unit right triangle](fourier-integral-of-the-unit-right-triangle.md)
+- [Symmetric Fourier inversion at a jump on the line](symmetric-fourier-inversion-at-a-jump-on-the-line.md)
 - [Almost-everywhere equality preserves the Fourier integral](fourier-integral-congr-ae.md)
 - [Complex scalar homogeneity of the totalized Fourier integral](fourier-integral-const-smul.md)
 - [L¹ integral upper bound of a character Fourier value](norm-fourier-integral-le-integral-norm.md)

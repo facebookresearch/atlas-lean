@@ -2,6 +2,7 @@
 
 Banach algebras and C*- and von Neumann algebras: exponentials and product formulas in Banach algebras, GNS, Gelfand–Naimark, bicommutant, Kaplansky density, Russo–Dye, Stinespring, Kadison–Singer and the Marcus–Spielman–Srivastava theorem.
 
+- [Closed formula for the real quaternion exponential](closed-formula-for-the-real-quaternion-exponenti/README.md)
 - [Banach algebras and functional calculus](banach-algebras-and-functional-calculus/README.md)
 - [Projections, unitaries and K-theory](projections-and-k-theory/README.md)
 - [Representations, states and the GNS construction](representations-and-states/README.md)

@@ -4,7 +4,7 @@ A size-$s$ $\mathbb P_c$ proof of $F=G$, for circuits of syntactic degree at mos
 
 For a circuit $F$ of syntactic degree $d$, let $[F]$ denote the balanced circuit obtained by the Valiant-Skyum-Berkowitz-Rackoff construction, of size $\mathrm{poly}(s,d)$ and depth $O(\log^2d+\log s\log d)$, computing $\widehat F$.
 
-**Theorem (balancing).** Let $F,G$ be circuits of syntactic degree at most $d$ such that $F=G$ has a [$\mathbb P_c$](arithmetic-proof-systems.md) proof of size $s$. Then:
+**Theorem (balancing).** Let $F,G$ be circuits of syntactic degree at most $d$ such that $F=G$ has a [$\mathbb P_c$](circuit-proofs.md) proof of size $s$. Then:
 
 1. $[F]=[G]$ has a $\mathbb P_c$ proof of size $\mathrm{poly}(s,d)$ and depth $O(\log s\cdot\log d+\log^2d)$;
 2. if $F,G$ have depth at most $k$, then $F=G$ has a $\mathbb P_c$ proof of size $\mathrm{poly}(s,d)$ and depth $O(k+\log s\cdot\log d+\log^2d)$.
@@ -19,7 +19,8 @@ The proof mirrors [Valiant-Skyum-Berkowitz-Rackoff depth reduction](../../../../
 
 ## Depends on
 
-- [Arithmetic proof systems for polynomial identities](arithmetic-proof-systems.md)
+- [Arithmetic circuit proofs in $\mathbb P_c$](circuit-proofs.md)
+- [Arithmetic formula proofs in $\mathbb P_f$](formula-proofs.md)
 - [Valiant–Skyum–Berkowitz–Rackoff depth reduction](../../../../../TheoryOfComputation/algebraic-complexity/depth-reduction-and-chasms/vsbr-depth-reduction.md)
 
 ## Proof depends on

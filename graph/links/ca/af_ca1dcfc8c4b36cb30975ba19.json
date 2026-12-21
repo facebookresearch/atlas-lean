@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/adic-completion/ring-krull-dim-adic-completion-maximal-i.md"}], "id": "af_ca1dcfc8c4b36cb30975ba19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.ringKrullDim_adicCompletion_maximalIdeal_eq"}}]}

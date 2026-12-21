@@ -292,8 +292,8 @@ private theorem scaled_sum (n : ℕ) (lam : ℂ) (hlam : lam ≠ 0) (hlam1 : lam
 
 end modifiedDegenerateBernoulli_three_term
 
-set_option linter.unusedVariables false in
-/-- **Three-term identity for modified degenerate Bernoulli polynomials.** Let $n \ge 1$, let
+/-- **Three-term identity for modified degenerate Bernoulli polynomials.** Let $n \in \mathbb{N}$,
+let
 $\lambda$ be a complex number with $\lambda \ne 0$ and $\lambda \ne -1$, write
 $\mathfrak{B}_{k,\lambda}(x)$ for the modified degenerate Bernoulli polynomials, and for complex
 numbers $s, t, x, y$ put
@@ -307,7 +307,7 @@ t\, \mathfrak{D}_{r,s,\lambda}(z, x) = 0$.
 Source: Qi-Peng Su and Hao Pan, *Symmetric Identities on Modified Degenerate Bernoulli
 Polynomials*, Journal of Integer Sequences 27 (2024), Article 24.5.4, Corollary 2, equation
 (sunpanD) (`jis-2024-24.5.4-cor-2`). -/
-public theorem modifiedDegenerateBernoulli_three_term (n : ℕ) (hn : 1 ≤ n) (lam : ℂ)
+public theorem modifiedDegenerateBernoulli_three_term (n : ℕ) (lam : ℂ)
     (hlam : lam ≠ 0) (hlam1 : lam ≠ -1) (r s t x y z : ℂ) (hrst : r + s + t = n)
     (hxyz : x + y + z = 1) :
     let D : ℂ → ℂ → ℂ → ℂ → ℂ := fun s t x y =>

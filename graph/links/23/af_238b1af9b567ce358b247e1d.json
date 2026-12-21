@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/ordinary-integrals-of-progressive-processes/adapted-time-integral.md"}], "id": "af_238b1af9b567ce358b247e1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsProgressive.adapted_timeIntegral"}}]}

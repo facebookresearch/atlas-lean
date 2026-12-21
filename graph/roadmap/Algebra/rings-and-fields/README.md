@@ -17,6 +17,7 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Subrings not required to contain 1](subring.md)
 - [Equal and mixed characteristic](equal-and-mixed-characteristic/README.md)
 - [Subfield](subfield.md)
+- [Levels and Pythagoras numbers](levels-and-pythagoras-numbers/README.md)
 - [Mapping sums of squares](map.md)
 - [Sums of squares and orderable fields](sums-of-squares-and-orderable-fields/README.md)
 - [Amalgams of finite rings](amalgams-of-finite-rings/README.md)
@@ -24,3 +25,4 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [When additive subgroups of a ring are ideals](when-additive-subgroups-are-ideals.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](domain.md)
 - [Integral domains and fields of fractions](integral-domains-and-fields-of-fractions/README.md)
+- [The field predicate for a semiring](the-field-predicate-for-a-semiring/README.md)

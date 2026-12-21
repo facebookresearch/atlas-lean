@@ -18,7 +18,7 @@ For $k\tau=1$, one tank converts $1/2$ and two equal tanks convert $5/9$. At fix
 
 - [First-order conversion in an ideal stirred tank and in plug flow](../plug-flow-reactor/first-order-conversion-of-plug-flow-versus-stirred-tank.md), for one stage.
 - [Age law of equal tanks in series](tanks-in-series-residence-time-distribution-is-gamma.md) and [conversion from an exit-age distribution](conversion-from-exit-age.md), for the second derivation.
-- [Gamma integrals](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-pow-mul-exp-neg-mul-gamma-measu.md), at moment order zero.
+- [Gamma integrals](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-pow-mul-exp-neg-mul-gamma-measu.md), at moment order zero.
 - [Compound-interest limit for the exponential](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md), in the real numbers with exponent $n$ and fixed $k\tau$, for the plug-flow limit.
 
 ## Sources

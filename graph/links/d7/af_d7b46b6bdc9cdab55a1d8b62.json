@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/soluble-finite-groups/derived-series-and-solvability/a-group-is-solvable-exactly-when-it-has-a-subnormal-series-with-abelian-factors.md"}], "id": "af_d7b46b6bdc9cdab55a1d8b62", "object": [{"location": {"declaration": "MathlibExt.GroupTheory.isSolvable_iff_exists_abelianSubnormalSeries"}}]}

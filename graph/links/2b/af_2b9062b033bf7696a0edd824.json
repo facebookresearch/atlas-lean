@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/is-coprime-and-wronskian-ne-zero-comp-of.md"}], "id": "af_2b9062b033bf7696a0edd824", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.isCoprime_and_wronskian_ne_zero_comp_of_wronskian_ne_zero"}}]}

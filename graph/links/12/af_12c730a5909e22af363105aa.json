@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/cap-discrepancy-of-fekete-points/pair-distance-product.md"}], "id": "af_12c730a5909e22af363105aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.FeketePointsCapDiscrepancyErdosProblem991Wanted.pairDistanceProduct"}}]}

@@ -186,9 +186,6 @@ theorem lcp_le_right (x y : List α) : lcp x y ≤ y.length := by
       | cons b bs =>
           by_cases h : a = b <;> simp [lcp, h, Nat.succ_le_succ (ih (y := bs))]
 
-theorem lcp_le_min (x y : List α) : lcp x y ≤ min x.length y.length :=
-  Nat.le_min.mpr ⟨lcp_le_left x y, lcp_le_right x y⟩
-
 theorem lcp_comm (x y : List α) : lcp x y = lcp y x := by
   induction x generalizing y with
   | nil => simp
@@ -263,7 +260,8 @@ $x$ and $y$ and the first $q$ elements of $x$ and of $y$ agree.
 In particular $\mathrm{lcp}(x, y)$ is the largest such $q$. -/
 theorem le_lcp_iff {x y : List α} {q : Nat} :
     q ≤ lcp x y ↔ q ≤ min x.length y.length ∧ x.take q = y.take q :=
-  ⟨fun h => ⟨le_trans h (lcp_le_min x y), take_eq_of_le_lcp h⟩,
+  ⟨fun h => ⟨le_trans h (Nat.le_min.mpr ⟨lcp_le_left x y, lcp_le_right x y⟩),
+      take_eq_of_le_lcp h⟩,
     fun h => le_lcp_of_take_eq h.1 h.2⟩
 
 -- Two lists that start with `u`, one continuing with `b` and the other not, have longest common

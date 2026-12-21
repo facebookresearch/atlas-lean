@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/descartes-rule-of-signs/even-roots-count-p-pos-iff.md"}], "id": "af_c51143e3b60e2f5e48ae2102", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.even_roots_countP_pos_iff"}}]}

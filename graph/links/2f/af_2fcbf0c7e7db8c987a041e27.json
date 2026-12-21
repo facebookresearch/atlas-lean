@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/binary-session-types-with-labelled-branching/to-protocol-eq-of-perm-equiv.md"}], "id": "af_2fcbf0c7e7db8c987a041e27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SessionTypes.BranchingType.toProtocol?_eq_of_permEquiv"}}]}

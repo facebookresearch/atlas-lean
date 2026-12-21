@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cobb-douglas-cost-function/is-least-cobb-douglas-cost.md"}], "id": "af_8e3b02aa9146249f34bf9c0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.isLeast_cobbDouglasCost"}}]}

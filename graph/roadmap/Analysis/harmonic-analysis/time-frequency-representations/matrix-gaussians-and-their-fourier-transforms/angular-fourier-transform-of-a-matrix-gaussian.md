@@ -31,4 +31,4 @@ Here $A^{-1}$ is the inverse matrix and the square root of the determinant is po
 ## Related topics
 
 - [Fourier transform of a Gaussian on a real inner product space](../gaussian-fourier-transform.md): the input has a scalar quadratic coefficient and the transform uses cycles per unit length.
-- [Char Fun eq of is Gaussian](../../../../Probability/distributions/continuous/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md): for a centered Gaussian probability law the exponent instead uses its covariance matrix.
+- [Char Fun eq of is Gaussian](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md): for a centered Gaussian probability law the exponent instead uses its covariance matrix.
