@@ -1,3 +1,3 @@
 # Run
 
-Read rows in order with their exact labels; retain every stopped time and state.
+Statement withdrawn pending an independent re-statement from the literature.
