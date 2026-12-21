@@ -712,7 +712,7 @@ private theorem tendsto_integral_occRate {Y : ℝ≥0 → ℝ} (hY : Continuous 
 /-! ### Consequences of the martingale problem -/
 
 /-- The generator of a `C²` function is continuous. -/
-private theorem continuous_generator (σ : ℝ) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
+theorem continuous_generator (σ : ℝ) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     Continuous (generator σ f) := by
   have h1 : ContDiff ℝ 1 (deriv f) := (contDiff_succ_iff_deriv (n := 1)).1 hf |>.2.2
   have hd : Continuous (deriv f) := h1.continuous
