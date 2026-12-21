@@ -161,8 +161,8 @@ interval partition. W. Stromquist, *Envy-free cake divisions cannot be found by 
 protocols*, Electron. J. Combin. 15 (2008), #R11, §1 (not read; unverified), states existence of
 an envy-free division into single intervals for arbitrary nonatomic probability measures on
 $[0,1]$, crediting Stromquist (1980) and Su (1999). W. Stromquist, *How to cut a cake fairly*,
-Amer. Math. Monthly 87 (1980), 640–644, Theorem, p. 642, assumes that no player prefers an empty
-piece, so every piece it assigns is nonempty and the cuts are strictly increasing. -/
+Amer. Math. Monthly 87 (1980), 640–644, Theorem, p. 642; under its hypothesis every piece it
+assigns is nonempty, so the cuts are strictly increasing. -/
 theorem exists_envyFree_interval_partition (n : ℕ) (V : Fin (n + 1) → RWValuation) :
     ∃ (c : Fin (n + 2) → ℝ) (σ : Equiv.Perm (Fin (n + 1))),
       c 0 = 0 ∧ c (Fin.last (n + 1)) = 1 ∧ StrictMono c ∧ ∀ i j : Fin (n + 1),
