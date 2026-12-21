@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/outcome-unique.md"}], "id": "af_08c80435873d53c8da2cf80d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.Arena.outcome_unique"}}]}

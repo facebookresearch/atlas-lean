@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/float-interval/eval-f-well-defined.md"}], "id": "af_18fd0023688b2d6aefbcb1b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatInterval.evalF_wellDefined"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/action-law-of-a-bandit-policy-on-a-fixed-reward-table.md"}], "id": "af_dc2042b0e9f7d18d7cdb3855", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.Adversarial.actionLaw_eq_prod"}}]}

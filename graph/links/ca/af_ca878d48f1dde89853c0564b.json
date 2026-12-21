@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/eq-tsum-of-ae-tendsto.md"}], "id": "af_ca878d48f1dde89853c0564b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNRegeneration.eq_tsum_of_ae_tendsto"}}]}

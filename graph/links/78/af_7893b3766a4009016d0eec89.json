@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/zero-at-infty/zero-at-infty-eval-precomp.md"}], "id": "af_7893b3766a4009016d0eec89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.zeroAtInftyEval_precomp"}}]}

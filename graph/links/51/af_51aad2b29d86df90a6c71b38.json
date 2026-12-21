@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/cbv-steps.md"}], "id": "af_51aad2b29d86df90a6c71b38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PCF.Tm.CbvSteps"}}]}

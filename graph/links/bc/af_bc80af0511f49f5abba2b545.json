@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/number-fields-embeddings/gaussian-unit-circle-infinite-powers.md"}], "id": "af_bc80af0511f49f5abba2b545", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Complex.gaussian_unit_circle_infinite_powers"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/analytic-tests/reiter-condition-for-amenability.md"}], "id": "af_999878dd9d1e181ccc9cf15a", "object": [{"location": {"declaration": "MathlibExt.GroupTheory.ReiterConditionWanted.nonempty_leftInvariantMean_iff_reiterCondition"}}]}

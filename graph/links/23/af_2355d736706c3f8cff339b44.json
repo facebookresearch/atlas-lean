@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/modular-exponentiation/modular-exponentiation-correct.md"}], "id": "af_2355d736706c3f8cff339b44", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ModularExponentiation.modularExponentiation_correct"}}]}

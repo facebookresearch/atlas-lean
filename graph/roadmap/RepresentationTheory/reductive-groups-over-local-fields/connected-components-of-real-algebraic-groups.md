@@ -3,7 +3,7 @@
 This node is still to be broken down. It covers the topological finiteness that the real case of linear
 algebraic groups uses. Real points carry the topology induced by that of $\mathbb{R}$.
 
-- **Real algebraic varieties** (Whitney). For an algebraic [variety](../../AlgebraicGeometry/schemes-and-morphisms/varieties-over-a-field/is-variety.md) $X$ over $\mathbb{R}$, the
+- **Real algebraic varieties** (Whitney). For an algebraic [variety](../../AlgebraicGeometry/schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md) $X$ over $\mathbb{R}$, the
   space $X(\mathbb{R})$ has finitely many path components and topological dimension at most $\dim X$. If $X$ is
   nonsingular, $X(\mathbb{R})$ is a real analytic manifold whose dimension at each point $x$ is the local dimension
   $\dim_x X$; it is $\dim X$ everywhere when $X$ has pure dimension, but not in general, as the line $\mathbb{A}^1_{\mathbb{R}}$
@@ -22,7 +22,7 @@ exact homotopy sequence.
 
 ## Depends on
 
-- [Geometrically reduced variety over a field](../../AlgebraicGeometry/schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $\mathbb{R}$
+- [Geometrically reduced variety over a field](../../AlgebraicGeometry/schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md), for varieties over $\mathbb{R}$
 
 ## Proof depends on
 

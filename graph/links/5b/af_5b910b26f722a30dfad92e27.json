@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/perfectoid-spaces-and-diamonds/affine-untilting-geometry/untilt-sheaves.md"}], "id": "af_5b910b26f722a30dfad92e27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineUntiltingGeometry.untiltSheaves"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/enzyme-cost-and-proteome-allocation/metabolite-polytope.md"}], "id": "af_cf8957ed8934ab2fd6a5f123", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MetabolitePolytopeEnzymeCostWanted.metabolitePolytope"}}]}

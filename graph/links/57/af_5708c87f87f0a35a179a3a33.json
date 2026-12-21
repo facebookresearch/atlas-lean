@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/external-memory-algorithms/trans.md"}], "id": "af_5708c87f87f0a35a179a3a33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExternalMemory.Run.trans"}}]}

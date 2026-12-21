@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/tuple-coordinates-and-nerve-comparison-of-the-cl/pow-tuple-gen-succ-snd.md"}], "id": "af_57c84cd338efac9aefac3b9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.powTupleGen_succ_snd"}}]}

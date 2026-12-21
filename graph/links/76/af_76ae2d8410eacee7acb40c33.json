@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-and-logical-relations/bisim-cond.md"}], "id": "af_76ae2d8410eacee7acb40c33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Untyped.ApplicativeSimilarity.BisimCond"}}]}

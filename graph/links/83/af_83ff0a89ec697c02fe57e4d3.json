@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/bin-packing/vector-bin-packing/item.md"}], "id": "af_83ff0a89ec697c02fe57e4d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.VectorBinPacking.Item"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/colimit-hom-family-functions/inverse-legs.md"}], "id": "af_7379457f107e58ae4ff81aa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.ColimitHomFamily.inverseLegs"}}]}

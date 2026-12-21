@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/mul-of-nonneg.md"}], "id": "af_f1aab232a3fc15d1dd37a0e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SetFunction.AntitoneOn.mul_of_nonneg"}}]}

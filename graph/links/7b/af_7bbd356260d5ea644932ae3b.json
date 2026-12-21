@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/mem-symbols-of-step.md"}], "id": "af_7bbd356260d5ea644932ae3b", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.mem_symbols_of_step"}}]}

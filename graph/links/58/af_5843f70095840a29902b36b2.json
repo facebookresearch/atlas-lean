@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/barzilai-borwein-step-size/bb-step-mem-icc.md"}], "id": "af_5843f70095840a29902b36b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.BarzilaiBorwein.bbStep_mem_Icc"}}]}

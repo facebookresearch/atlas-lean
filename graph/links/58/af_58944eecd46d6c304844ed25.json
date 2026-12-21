@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/shapley-formula-eq-sum-mobius-coeff-div.md"}], "id": "af_58944eecd46d6c304844ed25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_sum_mobiusCoeff_div"}}]}

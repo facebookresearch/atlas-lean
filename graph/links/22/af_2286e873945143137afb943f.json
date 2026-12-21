@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/control-flow-integrity/normal-step.md"}], "id": "af_2286e873945143137afb943f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ControlFlowIntegrity.normalStep"}}]}

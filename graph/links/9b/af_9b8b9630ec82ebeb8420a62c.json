@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/poisson-limit-theorem/tendsto-binomial-poisson-approx.md"}], "id": "af_9b8b9630ec82ebeb8420a62c", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonWeakConvergence.tendsto_binomialPoissonApprox"}}]}

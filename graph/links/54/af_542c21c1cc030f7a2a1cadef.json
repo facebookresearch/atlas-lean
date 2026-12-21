@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/epidemics-on-random-graphs/coreness-centrality-of-epidemic-spreaders/h-index-iteration-converges-to-coreness.md"}], "id": "af_542c21c1cc030f7a2a1cadef", "object": [{"location": {"declaration": "SimpleGraph.iteratedHIndex_antitone_eventually_eq_coreness"}}]}

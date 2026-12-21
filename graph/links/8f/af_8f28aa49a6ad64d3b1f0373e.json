@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/functoriality/eval-bialg-equiv.md"}], "id": "af_8f28aa49a6ad64d3b1f0373e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ConvolutionDual.evalBialgEquiv"}}]}

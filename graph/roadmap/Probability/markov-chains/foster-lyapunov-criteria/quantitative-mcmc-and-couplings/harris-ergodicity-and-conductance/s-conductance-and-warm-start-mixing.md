@@ -21,12 +21,12 @@ An initial probability measure $\mu_0$ on $(\mathcal{X}, \mathcal{B})$ is **$M$-
 ## Depends on
 
 - [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Conductance of a set for a Markov kernel](../../../canonical-paths-and-multicommodity-flow/cheeger-s-inequality-the-easy-direction/conductance.md)
+- [Conductance of a set for a Markov kernel](../../../mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/cheeger-s-inequality-the-easy-direction/conductance.md)
 
 ## Proof depends on
 
 - [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Conductance of a set for a Markov kernel](../../../canonical-paths-and-multicommodity-flow/cheeger-s-inequality-the-easy-direction/conductance.md)
+- [Conductance of a set for a Markov kernel](../../../mixing-times-and-card-shuffling/canonical-paths-and-multicommodity-flow/cheeger-s-inequality-the-easy-direction/conductance.md)
 
 ## Sources
 

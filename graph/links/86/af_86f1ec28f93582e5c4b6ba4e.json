@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/depth-quot-smul-top.md"}], "id": "af_86f1ec28f93582e5c4b6ba4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.depth_quotSMulTop"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/frobenius-monads/multiplication-split-epi-app.md"}], "id": "af_6c7203b256b438dd6dbf222e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FrobeniusMonad.multiplicationSplitEpiApp"}}]}
