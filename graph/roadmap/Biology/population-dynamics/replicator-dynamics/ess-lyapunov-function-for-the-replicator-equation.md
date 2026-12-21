@@ -5,22 +5,19 @@ This node covers the following result. For the replicator equation $\dot x_i = x
 ## Depends on
 
 - [Solution of the replicator equation](is-solution.md)
+- [Lyapunov product for a simplex state](evolutionarily-stable-strategies/lyapunov-product-for-a-simplex-state.md)
 
 ## Proof depends on
 
 - [Invariance of the simplex](mem-simplex.md)
 - [LaSalle's invariance principle](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
+- [Unique maximum of the Lyapunov product](evolutionarily-stable-strategies/unique-maximum-of-the-lyapunov-product.md)
+- [Derivative of the Lyapunov product along replicator solutions](evolutionarily-stable-strategies/derivative-of-the-lyapunov-product.md)
 
 ## Expansion
 
-A good expansion replaces this node by planned pages beside it, each citing the source below:
 
-1. Definition pages for evolutionarily stable strategies of a symmetric matrix game and for the function $V$, with the conventions of the source.
-2. Prerequisites: [solutions of the replicator equation](is-solution.md) and [invariance of the simplex](mem-simplex.md) under it, so that $V$ is evaluated along solutions that stay in $S_n$; and Lyapunov's direct method, that a continuous function with a strict local maximum at a rest point that increases strictly along solutions near it makes the rest point asymptotically stable (a related tool is [LaSalle's invariance principle](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)).
-3. The equivalence between evolutionary stability and the strict local Lyapunov property, with every hypothesis explicit.
-4. The corollary as two pages: asymptotic stability of an interior evolutionarily stable strategy, and of one on the boundary of $S_n$.
-
-Nothing beyond the statement above is claimed here.
+The Lyapunov product, its unique maximum, and its derivative along replicator solutions isolate the function and the calculation used in D4. To complete the characterization, give the ESS payoff criterion in D1 and its equivalent local payoff inequality in D3, then use the derivative identity to compare D3 with positivity of the derivative throughout a punctured neighborhood of the reference state in the simplex. The stability conclusions are covered by [An interior evolutionarily stable state is asymptotically stable](../stability-of-evolutionarily-stable-states/asymptotically-stable.md) and [Every ESS is asymptotically stable](../stability-of-boundary-evolutionarily-stable-stra/is-asymptotically-stable-2.md).
 
 ## Sources
 
