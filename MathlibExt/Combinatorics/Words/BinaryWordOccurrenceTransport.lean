@@ -36,8 +36,7 @@ or passing another one. The move preserves the length and weight.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercises 10–11, adjacent exchange and sorting, p. 10,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The text defines
-adjacent exchanges on binary words. Defined here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Defined here. -/
 def Move {n m : Nat} (x y : Word n m) :=
   ∃ i, (x.val i+1=y.val i ∨ y.val i+1=x.val i) ∧ ∀ j,j≠i → x.val j=y.val j
 
@@ -55,8 +54,7 @@ inductive Path {n m : Nat} : Nat → Word n m → Word n m → Prop where
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercises 10–11, adjacent exchange and sorting, p. 10,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source gives
-the positional model of binary words. Defined here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Defined here. -/
 def distance {n m : Nat} (x y : Word n m) := ∑ i,Nat.dist (x.val i) (y.val i)
 
 /-- **The least adjacent-exchange count is the total displacement of equally ranked ones.**
