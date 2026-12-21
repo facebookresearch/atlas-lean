@@ -76,7 +76,8 @@ private lemma scaleCusp {L : Type*} [Field L] [CharZero L] (π : L) (eq : π ^ 3
   field_simp; linear_combination -(π ^ 3 + 5) * eq
 
 /--
-**At five a cusp lifts, while two models with the same node have different lifting behaviour.**
+**At five the cusp of $y^2=x^3+25$ lifts, while two models with the same node have different
+lifting behaviour.**
 Over $\mathbb Q_5$ let $E_1:y^2=x^3+25$, $E_2:y^2=x^3-3x+27$ and $E_3:y^2=x^3-3x+7$; their
 discriminants have $5$-adic valuations $4$, $2$ and $1$, each minimal among integral models. $E_1$
 reduces to a cusp at $(0,0)$ and acquires good reduction after adjoining a cube root of $5$; $E_2$
