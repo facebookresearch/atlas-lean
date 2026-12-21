@@ -209,8 +209,9 @@ private lemma ceiling_power (N : ℕ) (hn : 0 < N) : 2 ^ Nat.clog 2 N ≤ 2 * N 
 
 /-- **Depth and polynomial call budget at inverse input length.**
 Let $n>0$ be the input length and let $B>0$ bound the initial variance divided by the
-squared voting margin. A fixed contraction block of $h$ steps followed for
-$\lceil\log_2(Bn)\rceil$ blocks suffices: the squared decay times $B$ is at most $1/n$.
+squared voting margin. Let $0\le λ<1$ and put $h=\lceil1/(1-λ)\rceil$ and
+$k=h\lceil\log_2(Bn)\rceil$: $h$ steps contract by at most $1/2$, and after $k$ steps
+$λ^{2k}B\le1/n$. For every $D$, $D^k\le(2Bn)^{h\lceil\log_2 D\rceil}$.
 For fixed degree $D$ and $h$, the corresponding number of calls is polynomial in $Bn$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
