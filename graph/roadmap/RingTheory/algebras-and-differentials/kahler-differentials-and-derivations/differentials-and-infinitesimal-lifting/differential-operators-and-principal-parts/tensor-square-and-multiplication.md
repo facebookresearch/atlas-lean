@@ -15,14 +15,14 @@ It identifies the base change of the diagonal with the diagonal of the new algeb
 
 ## Depends on
 
-- [Commutative rings with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Commutative rings with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Proof depends on
 
 - A pair of algebra maps into a commutative algebra over the same base determines a unique algebra map from their tensor product.
-- [Reassociating a tensor product](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md)
-- [Interchanging tensor factors](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
+- [Reassociating a tensor product](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md)
+- [Interchanging tensor factors](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
 
 ## Sources
 

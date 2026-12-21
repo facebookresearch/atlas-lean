@@ -15,12 +15,12 @@ Brackets denote classes modulo the respective $(n+1)$st powers. Both algebras of
 
 ## Depends on
 
-- [Commutative rings with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Commutative rings with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
-- [Ideals](../../../commutative-rings/ideal.md)
-- [Products of ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Quotient rings](../../../commutative-rings/quotient-ring.md)
+- [Ideals](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Products of ideals](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Quotient rings](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

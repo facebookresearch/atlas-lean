@@ -15,9 +15,9 @@ The result concerns the algebra itself and requires no flatness of $A'$ over $A$
 
 ## Depends on
 
-- [Commutative rings with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Modules](../../../../Algebra/modules/module.md)
-- [Universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Commutative rings with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Modules](../../../../../Algebra/modules/module.md)
+- [Universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [The map on principal parts from a commutative square of rings](principal-parts-ring-square.md)
 
@@ -26,13 +26,13 @@ The result concerns the algebra itself and requires no flatness of $A'$ over $A$
 - For a $B$-algebra $E$, transitivity of scalar extension identifies $E\otimes_B (B\otimes_A A')$ with $E\otimes_A A'$.
 - [Base change of the tensor square and its multiplication map](tensor-square-and-multiplication.md)
 - [The diagonal ideal after extension of scalars](extended-diagonal-ideal.md)
-- [Interchanging tensor factors](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md) via `Algebra.TensorProduct.comm`, to put $A'$ on the left.
+- [Interchanging tensor factors](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md) via `Algebra.TensorProduct.comm`, to put $A'$ on the left.
 - [Tensoring with a quotient and affine infinitesimal neighbourhoods](affine-infinitesimal-neighbourhood.md) via `Algebra.TensorProduct.tensorQuotientEquiv` with $D=B\otimes_A B$, $J=\ker(D\to B)$ and quotient ideal $J^{n+1}$ in $D$. The pure-tensor formula uses `Algebra.TensorProduct.tensorQuotientEquiv_apply_tmul`.
-- [Extension of an ideal power](../../../commutative-rings/prime-ideals-and-radicals/extension-of-ideal-powers.md) via `Ideal.map_pow`, for $J^{n+1}D'=(JD')^{n+1}$ in $D'=B'\otimes_{A'}B'$.
+- [Extension of an ideal power](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-of-ideal-powers.md) via `Ideal.map_pow`, for $J^{n+1}D'=(JD')^{n+1}$ in $D'=B'\otimes_{A'}B'$.
 
 ## Related results
 
-- [Linear maps out of an extension of scalars](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
+- [Linear maps out of an extension of scalars](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
 
 ## Sources
 

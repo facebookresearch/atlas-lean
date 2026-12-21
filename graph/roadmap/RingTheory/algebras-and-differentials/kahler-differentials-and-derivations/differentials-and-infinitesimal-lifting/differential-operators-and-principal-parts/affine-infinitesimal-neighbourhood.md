@@ -24,7 +24,7 @@ $$
 
 Here the order $n$ neighbourhood uses the ordinary $(n+1)$st power of the defining ideal. Neither algebra is assumed flat over $A$.
 
-This is the finite-order application of the quotient isomorphism with $R=A$, $S=U=A'$, $T=C$ and $L=I^{n+1}$, in the opposite tensor order. The ingredients are [Interchanging tensor factors](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md) and [Extension of an ideal power](../../../commutative-rings/prime-ideals-and-radicals/extension-of-ideal-powers.md).
+This is the finite-order application of the quotient isomorphism with $R=A$, $S=U=A'$, $T=C$ and $L=I^{n+1}$, in the opposite tensor order. The ingredients are [Interchanging tensor factors](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md) and [Extension of an ideal power](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-of-ideal-powers.md).
 
 ## Sources
 
