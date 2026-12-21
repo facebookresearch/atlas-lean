@@ -91,12 +91,8 @@ Sources:
 - D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed.,
   [Lemma 1.16, pp. 12–13](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=28): for an
   irreducible transition matrix, a function harmonic at every state is constant.
-  Lemma 12.1(ii) and Lemma 12.2(i), p. 161, and display (12.7), p. 163: for an irreducible
-  transition matrix the eigenfunctions with eigenvalue $1$ are the constants; a reversible
-  transition matrix has an orthonormal basis of real eigenfunctions, with eigenvalues labeled
-  $1=\lambda_1>\lambda_2\ge\cdots\ge\lambda_{|\mathcal X|}\ge-1$. Exercise 1.2, p. 17: random walk
-  on a graph is irreducible if and only if the graph is connected; Remark 1.11, p. 9, allows
-  loops and multiple edges. The rotation-map formulation is proved here.
+  Lemma 12.1(ii) and Lemma 12.2(i), p. 161, and display (12.7), p. 163; Exercise 1.2, p. 17;
+  Remark 1.11, p. 9. The rotation-map formulation is proved here.
 - S. Hoory, N. Linial and A. Wigderson, *Expander Graphs and Their Applications*, §2.3, p. 453
   and §3.1, p. 459 (not read; unverified). -/
 theorem normalizedWalk_fixed_iff_const_and_one_simple (G : RotationMap V L)
