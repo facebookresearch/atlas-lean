@@ -29,11 +29,14 @@ def gain (k v b : ℝ) := b * (v - b) + (1 - b) * k * b
 An outside value is publicly either $1/2-u$ or $1/2+u$, equally often, with
 $0≤u≤1/2$. Quotes are optimized separately before the incumbent draw. For a fee
 fraction between zero and one use the coordinate $s=k/(1+k)$, between zero and
-one half. The unique best quote for each value $v$ is $(v+(1-v)s)/2$. Expected
-surplus lost to inefficient matching, relative to assigning to the higher user,
-is minimized by the largest fee precisely when $12u²≤1$. Beyond this threshold
+one half. The unique best quote for each value $v$ is $(v+(1-v)s)/2$. The loss
+polynomial $\bigl((1/2-u-b_s(1/2-u))^2+(1/2+u-b_s(1/2+u))^2\bigr)/4$, where $b_s$ is
+that best quote, is minimized by the largest fee precisely when $12u²≤1$. Beyond this threshold
 the unique optimal coordinate is $(1-4u²)/(1+4u²)$; at maximal dispersion the
 best fee is zero. All quotes and both optimization domains include their endpoints.
+Read probabilistically, the loss is the expected surplus lost to inefficient matching relative
+to assigning to the higher user; the theorem treats it as the stated polynomial and does not
+derive this reading.
 
 Source: derived here. -/
 theorem efficient (u : ℝ) (hu : u ∈ Set.Icc 0 (1 / 2)) :
