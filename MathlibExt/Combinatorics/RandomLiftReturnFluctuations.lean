@@ -54,19 +54,20 @@ private theorem ortho (u v : Finset E) :
     exact prod_eq_zero (mem_univ e) (by by_cases l : e ∈ u <;> by_cases r : e ∈ v <;>
       simp_all [h])
 
-/-- **Mean and variance of weighted closed lifts.** For each closed base walk supply
-its odd-edge support and a real weight. Starting in either sheet returns to the same sheet
-exactly if the product sign is positive, so its number of closed lifts is one plus that
-sign. With uniformly sampled edge signs the empty supports always lift twice. Each nonempty
-support instead contributes its weight once to the mean. The variance sums the squares
-of the total weights in the nonempty support classes. It vanishes iff all such class totals
-vanish: with signed weights this allows cancellation between different walks. The moments
-below are multiplied by the number of sign assignments to avoid a division.
+/-- **Mean and variance of weighted closed lifts.** For a finite family of closed base walks
+over a finite set of edge labels, supply for each walk its odd-edge support and a real weight.
+Starting in either sheet returns to the same sheet exactly if the product sign is positive, so its
+number of closed lifts is one plus that sign. With uniformly sampled edge signs the empty supports
+always lift twice. Each nonempty support instead contributes its weight once to the mean. The
+variance sums the squares of the total weights in the nonempty support classes. It vanishes iff all
+such class totals vanish: with signed weights this allows cancellation between different walks. The
+moments below are multiplied by the number of sign assignments to avoid a division.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walks on graphs, pp. 35–36; §3.5.1, parity labels, pp. 62–63. The source uses parity
-labels and finite walks. Here shared edge signs correlate return events and the variance depends
-on parity-support multiplicities, not just walk lengths. -/
+labels and finite walks. Here the variance groups walks by identical nonempty support: after
+centring, the cross term of two walks survives only when their supports are equal and nonempty.
+-/
 theorem trace (odd : W → Finset E) (w : W → ℝ) :
     let H : ℝ := Fintype.card (E → Bool)
     let G := fun T : Finset E ↦ ∑ j,if odd j=T then w j else 0
