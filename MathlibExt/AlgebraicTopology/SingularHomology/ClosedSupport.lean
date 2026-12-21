@@ -164,8 +164,7 @@ proof of Lemma 3.27, step (1), p. 237. The connecting map has the form of the on
 Exercise 38, p. 159, for the long exact sequences of the triples
 $(X,X\setminus(A\cap B),X\setminus B)$ and $(X,X\setminus A,X\setminus(A\cup B))$, whose terms
 $H_i(X\setminus A,X\setminus(A\cup B))$ and $H_i(X\setminus(A\cap B),X\setminus B)$ are
-identified by excision; Exercise 39 derives relative Mayer–Vietoris sequences this way for CW
-pairs whose two pieces coincide. -/
+identified by excision. -/
 def boundary (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
     group G q (A ∩ B) ⟶ group G (q - 1) (A ∪ B) :=
   δ G q (S A B) ≫ back A B G hA hB (q - 1) ≫ α G (q - 1) (T A B)
