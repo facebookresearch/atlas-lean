@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/exists-buchi.md"}], "id": "af_0126f845714acf00a263bcf7", "object": [{"location": {"declaration": "Cslib.LTL.exists_buchi"}}]}

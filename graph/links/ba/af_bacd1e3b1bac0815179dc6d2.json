@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/hierarchical-pi-calculus-terms/proc.md"}], "id": "af_bacd1e3b1bac0815179dc6d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PiCalculus.Annotated.Proc"}}]}

@@ -19,13 +19,13 @@ Moreover, $X$ depends continuously on $\xi$ in $L^p(\Omega; C([0, T], H))$ and s
 ## Depends on
 
 - [Stochastic convolution and Da Prato–Kwapień–Zabczyk factorization method](stochastic-convolution-and-factorization-method.md)
-- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
+- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-contraction-generation.md)
 - [Strong solutions of SDEs with Lipschitz coefficients](../../../stochastic-calculus/sde-lipschitz-exists-unique.md)
 
 ## Proof depends on
 
 - [Stochastic convolution and Da Prato–Kwapień–Zabczyk factorization method](stochastic-convolution-and-factorization-method.md)
-- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
+- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-contraction-generation.md)
 - [Strong solutions of SDEs with Lipschitz coefficients](../../../stochastic-calculus/sde-lipschitz-exists-unique.md)
 
 ## Sources

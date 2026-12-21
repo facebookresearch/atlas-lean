@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/unit-demand-item-pricing/copies-virtual-surplus-le-of-cutoff.md"}], "id": "af_13d0825d274e4bbcddbad0e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing.copiesVirtualSurplus_le_of_cutoff"}}]}

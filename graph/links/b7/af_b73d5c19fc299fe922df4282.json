@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/reliability-and-monitoring/integral-at-wait.md"}], "id": "af_b73d5c19fc299fe922df4282", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IntegratedHazardClock.integral_at_wait"}}]}

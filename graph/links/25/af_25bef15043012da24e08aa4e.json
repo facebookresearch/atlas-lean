@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/mem-subshift-iff.md"}], "id": "af_25bef15043012da24e08aa4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.WangTile.mem_subshift_iff"}}]}

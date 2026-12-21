@@ -23,10 +23,13 @@ To formalize Liouville's theorem following Rosenlicht (1968) and Bronstein (2005
 
 ## Depends on
 
+- [The algebraic logarithmic derivative](../../../FieldTheory/transcendental-extensions/differential-fields-and-logarithmic-derivatives/logarithmic-derivative.md)
 - [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
 
 ## Proof depends on
 
+- [A derivation extends uniquely to a finite extension in characteristic zero](../../../FieldTheory/transcendental-extensions/differential-fields-and-logarithmic-derivatives/finite-extension.md): extend the derivation in the trace-reduction step.
+- [Logarithmic derivatives turn products into sums](../../../FieldTheory/transcendental-extensions/differential-fields-and-logarithmic-derivatives/products.md): express the logarithmic derivative of a norm product as a sum.
 - [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
 
 ## Sources

@@ -14,7 +14,7 @@ where the infimum ranges over all decompositions $\rho = \sum_k p_k |\Psi_k\rang
 
 ## Remarks
 
-The source's claims beyond the statement above. Tóth and Petz conjecture that the quantum Fisher information "is 4 times the convex roof of the variance for density matrices of any rank and any observable $A$" (Section I, Conjecture 1).
+The source's claims beyond the statement above. Tóth and Petz conjecture that, for density matrices of every rank and every observable $A$, the quantum Fisher information equals four times the variance's convex roof (Section I, Conjecture 1).
 
 ## Proof sketch
 

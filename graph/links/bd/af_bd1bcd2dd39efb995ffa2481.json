@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/list-decoding-mds/is-list-decoding-mdsup-to.md"}], "id": "af_bd1bcd2dd39efb995ffa2481", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.IsListDecodingMDSUpTo"}}]}

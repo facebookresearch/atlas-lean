@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/trace-reconstruction/trace-experiment-apply.md"}], "id": "af_22f158d4b879ffc79845adf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.TraceReconstruction.traceExperiment_apply"}}]}

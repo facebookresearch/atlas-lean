@@ -38,7 +38,7 @@ Without densities, the same recursion holds for regular conditional distribution
 
 ## Background
 
-- [Conditioning of Gaussian vectors](../distributions/continuous/gaussian-conditioning/README.md)
+- [Conditioning of Gaussian vectors](../distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/README.md)
 - [Ensemble Kalman inversion](ensemble-kalman-inversion/README.md)
 
 ## Sources

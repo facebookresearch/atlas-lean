@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/graph-clutching-models/mapped-family-reindex.md"}], "id": "af_4367af06a5932cee446f47d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GraphClutchingModels.mappedFamilyReindex"}}]}

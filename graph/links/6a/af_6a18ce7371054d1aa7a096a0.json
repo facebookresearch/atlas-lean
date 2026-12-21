@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/laurent-series/the-two-circle-integrals-that-separate-the-parts-of-a-laurent-series.md"}], "id": "af_6a18ce7371054d1aa7a096a0", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "hasSum_cauchyPowerSeries_integral", "relation": "variant"}]}}}

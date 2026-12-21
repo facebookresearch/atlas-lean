@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/read-depth-mixtures/count-law-real-singleton.md"}], "id": "af_cc58f1fe790cd6b4ddcca781", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ReadDepthMixture.Profile.countLaw_real_singleton"}}]}

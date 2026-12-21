@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-coefficient-functor/reduced-singular-homology-coefficient-ke.md"}], "id": "af_8be6cad639a45edfd984e21e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.reducedSingularHomologyCoefficientKernelFunctor"}}]}

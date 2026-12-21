@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/em-q-le-em-step-2.md"}], "id": "af_7bd4c0ddab0c2a643da3f943", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixture.emQ_le_emStep"}}]}

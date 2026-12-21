@@ -17,4 +17,4 @@ $2 \pi^2 e^2 \le 3 g^2$, and $g \log(11 \log g!) / (2 \log g!) \le 3.6$.
 
 ## Sources
 
-- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, the definitions of $c_1(g)$ and $c_2(g)$ and the end of the proof of Proposition 3.6, p. 10 ("on vérifie que $c_2(g) \le 11 c_1(g)$ pour tout $g \ge 1$").
+- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, the definitions of $c_1(g)$ and $c_2(g)$ and the end of the proof of Proposition 3.6, p. 10.

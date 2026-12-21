@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/diophantine-tuples-egyptian/short-egyptian-fractions/expansion-lengths.md"}], "id": "af_f2e1ce6fc1a0292b2d076c0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EgyptianFraction.expansionLengths"}}]}

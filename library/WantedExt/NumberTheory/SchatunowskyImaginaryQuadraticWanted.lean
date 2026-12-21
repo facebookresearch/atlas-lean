@@ -1,0 +1,129 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+public import Mathlib.RingTheory.Norm.Basic
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import Mathlib.Data.Nat.Nth
+public import MathlibExt.NumberTheory.Schatunowsky
+public import MathlibExt.NumberTheory.SchatunowskyGaussian
+public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadratic
+public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadraticExistsQuadPrimeNormPowLtQuadPrimorialNorm
+
+/-!
+# Bertrand postulates and Schatunowsky-type theorems in ℕ and Gaussian and Eisenstein integers
+
+Statement-only targets from Hirofumi Nakai, Ken Sasaki and Konoka Yoshida,
+*Schatunowsky-type Theorems for Imaginary Quadratic Integer Rings of Class Number One*,
+INTEGERS 26 (2026), Article A110. The Eisenstein integers are the ring of integers of
+`CyclotomicField 3 ℚ`, with the field norm `Algebra.norm ℚ`. The theorem
+`exists_quadPrimeNorm_pow_lt_quadPrimorialNorm` is proved in
+`MathlibExt.NumberTheory.SchatunowskyImaginaryQuadraticExistsQuadPrimeNormPowLtQuadPrimorialNorm`.
+
+For the paper's Sections 3-5 an imaginary quadratic field is a number field `K` with
+`Module.finrank ℚ K = 2` and `IsTotallyComplex K`; "`m` is one of the integers of Proposition 1"
+is `NumberField.classNumber K = 1`, and the Gaussian (`m = -1`) and Eisenstein (`m = -3`) cases
+are the fields with `NumberField.discr K = -4` and `-3`. The norm `N(α)` is
+`Ideal.absNorm (Ideal.span {α})`, `Ω(β)` is the number of prime ideal factors of `(β)` with
+multiplicity, and `gcd(α, β) = 1` is `IsCoprime α β`. The paper's norm-ordered primes `π_n`
+(Definition 1: one prime from each conjugate pair) and primorials `π_n#` (Definition 2) enter
+only through `N(π_n)` and `N(π_n#)` and through divisibility by `π_n#`; since the prime ideals
+of norm at most `N(π_n)` are exactly those lying over the first `n` rational primes in this
+order, `(π_n#)` is their product, `N(π_n#)` is the product of their norms, and `π_n# ∣ α`
+says that `α` lies in each of them.
+-/
+
+open NumberField
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Bertrand's postulate for Eisenstein integers.** Let $\mathcal{O}$ be the ring of integers of
+the cyclotomic field $\mathbb{Q}(\zeta_3)$, and let $N$ be the field norm from $\mathbb{Q}(\zeta_3)$
+to $\mathbb{Q}$. For every prime element $\pi$ of $\mathcal{O}$ there is a prime element $\rho$ of
+$\mathcal{O}$ with $N(\pi) < N(\rho) \le 2N(\pi)$.
+
+Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
+Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Lemma 3
+(`integers-2026-A110-lem-3`). -/
+public theorem_wanted eisenstein_exists_prime_norm_between
+    {π : 𝓞 (CyclotomicField 3 ℚ)} (hπ : Prime π) :
+    ∃ ρ : 𝓞 (CyclotomicField 3 ℚ), Prime ρ ∧
+      Algebra.norm ℚ (π : CyclotomicField 3 ℚ) < Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ∧
+      Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ≤ 2 * Algebra.norm ℚ (π : CyclotomicField 3 ℚ)
+
+/-- **The first three Schatunowsky sets of the Gaussian integers.** Let $K$ be a number field
+of discriminant $-4$ (so $K \cong \mathbb{Q}(i)$). For $\alpha \in \mathcal{O}_K$ let $N(\alpha)$
+be the absolute norm of the ideal $(\alpha)$, and let $Q_\ell$ be the set of
+$\alpha \in \mathcal{O}_K$ with $N(\alpha) > 1$ such that every $\beta \in \mathcal{O}_K$ coprime
+to $\alpha$ with $1 < N(\beta) < N(\alpha)$ has at most $\ell$ prime ideal factors, counted with
+multiplicity. Below, $\gamma$ ranges over $\mathcal{O}_K$ and $\pi$ over the elements of norm $2$.
+Then $Q_1$ consists of the $\alpha$ with $1 < N(\alpha) \le 4$, the products $\gamma\pi$ with
+$3 \le N(\gamma) \le 12$, and the associates of $5\pi$. The set $Q_2$ consists of the $\alpha$
+with $1 < N(\alpha) \le 8$, the $\gamma\pi$ with $5 \le N(\gamma) \le 62$, the $5\gamma\pi$ with
+$3 \le N(\gamma) \le 14$, and the $15\gamma\pi$ with $2 \le N(\gamma) \le 4$. The set $Q_3$
+consists of the $\alpha$ with $1 < N(\alpha) \le 16$, the $\gamma\pi$ with
+$9 \le N(\gamma) \le 312$, the $5\gamma\pi$ with $13 \le N(\gamma) \le 131$, the $15\gamma\pi$
+with $15 \le N(\gamma) \le 63$, and the associates of $195\pi$. Moreover, the elements of largest
+norm are unique up to units: for $(c, \ell) = (5, 1), (30, 2), (195, 3)$ there is a $\pi$ of
+norm $2$ with $c\pi \in Q_\ell$ such that every $\alpha \in Q_\ell$ has $N(\alpha) \le N(c\pi)$,
+with $\alpha$ an associate of $c\pi$ in case of equality.
+
+Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
+Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Corollary 1
+(`integers-2026-A110-cor-1`). -/
+public theorem_wanted gaussian_quadSchatunowskySet_eq {K : Type*} [Field K] [NumberField K]
+    (hK : discr K = -4) :
+    quadSchatunowskySet K 1 =
+        {α | (1 < Ideal.absNorm (Ideal.span {α}) ∧ Ideal.absNorm (Ideal.span {α}) ≤ 4) ∨
+          (∃ γ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ 3 ≤ Ideal.absNorm (Ideal.span {γ}) ∧
+              Ideal.absNorm (Ideal.span {γ}) ≤ 12 ∧ α = γ * π) ∨
+          (∃ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ Associated α (5 * π))} ∧
+      quadSchatunowskySet K 2 =
+        {α | (1 < Ideal.absNorm (Ideal.span {α}) ∧ Ideal.absNorm (Ideal.span {α}) ≤ 8) ∨
+          (∃ γ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ 5 ≤ Ideal.absNorm (Ideal.span {γ}) ∧
+              Ideal.absNorm (Ideal.span {γ}) ≤ 62 ∧ α = γ * π) ∨
+          (∃ γ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ 3 ≤ Ideal.absNorm (Ideal.span {γ}) ∧
+              Ideal.absNorm (Ideal.span {γ}) ≤ 14 ∧ α = γ * (5 * π)) ∨
+          (∃ γ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ 2 ≤ Ideal.absNorm (Ideal.span {γ}) ∧
+              Ideal.absNorm (Ideal.span {γ}) ≤ 4 ∧ α = γ * (15 * π))} ∧
+      quadSchatunowskySet K 3 =
+        {α | (1 < Ideal.absNorm (Ideal.span {α}) ∧ Ideal.absNorm (Ideal.span {α}) ≤ 16) ∨
+          (∃ γ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ 9 ≤ Ideal.absNorm (Ideal.span {γ}) ∧
+              Ideal.absNorm (Ideal.span {γ}) ≤ 312 ∧ α = γ * π) ∨
+          (∃ γ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ 13 ≤ Ideal.absNorm (Ideal.span {γ}) ∧
+              Ideal.absNorm (Ideal.span {γ}) ≤ 131 ∧ α = γ * (5 * π)) ∨
+          (∃ γ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ 15 ≤ Ideal.absNorm (Ideal.span {γ}) ∧
+              Ideal.absNorm (Ideal.span {γ}) ≤ 63 ∧ α = γ * (15 * π)) ∨
+          (∃ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ Associated α (195 * π))} ∧
+      (∃ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ (5 * π) ∈ quadSchatunowskySet K 1 ∧
+          ∀ α ∈ quadSchatunowskySet K 1,
+              Ideal.absNorm (Ideal.span {α}) ≤ Ideal.absNorm (Ideal.span {(5 * π)}) ∧
+            (Ideal.absNorm (Ideal.span {α}) = Ideal.absNorm (Ideal.span {(5 * π)}) →
+                Associated α (5 * π))) ∧
+      (∃ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ (30 * π) ∈ quadSchatunowskySet K 2 ∧
+          ∀ α ∈ quadSchatunowskySet K 2,
+              Ideal.absNorm (Ideal.span {α}) ≤ Ideal.absNorm (Ideal.span {(30 * π)}) ∧
+            (Ideal.absNorm (Ideal.span {α}) = Ideal.absNorm (Ideal.span {(30 * π)}) →
+                Associated α (30 * π))) ∧
+      (∃ π : 𝓞 K, Ideal.absNorm (Ideal.span {π}) = 2 ∧ (195 * π) ∈ quadSchatunowskySet K 3 ∧
+          ∀ α ∈ quadSchatunowskySet K 3,
+              Ideal.absNorm (Ideal.span {α}) ≤ Ideal.absNorm (Ideal.span {(195 * π)}) ∧
+            (Ideal.absNorm (Ideal.span {α}) = Ideal.absNorm (Ideal.span {(195 * π)}) →
+                Associated α (195 * π)))
+
+end
+
+end MetaMathlibExt

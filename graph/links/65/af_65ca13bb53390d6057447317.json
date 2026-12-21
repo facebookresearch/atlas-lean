@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/module-lattice-encryption/centered-binomial-distribution.md"}], "id": "af_65ca13bb53390d6057447317", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Lattice.centeredBinomial"}}]}

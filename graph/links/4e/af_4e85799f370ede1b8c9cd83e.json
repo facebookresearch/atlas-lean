@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stvertex-cut.md"}], "id": "af_4e85799f370ede1b8c9cd83e", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MengerVertexWanted.IsSTVertexCut"}}]}
