@@ -1487,8 +1487,8 @@ with 1 in all eight weights. At weight one they are $(1,3,7,9,13,3,7,9,1)$; at w
 fifteen they are $(1,11,9,3,5,3,9,11,1)$. Only these finite characteristic polynomials
 are considered.
 
-Source: Kevin Buzzard, *A case of Lloyd’s theorem, and related computations*,
-[§1, pp. 2–4](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/cases_of_kilfords_thesis.pdf#page=2). -/
+Source: Kevin Buzzard, *A case of Lloyd’s theorem, and related computations*, copy dated
+February 9, 2012, [§1, pp. 2–4](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/cases_of_kilfords_thesis.pdf#page=2). -/
 public theorem odd_parts_of_eight_dyadic_characteristic_coefficients_at_level_four :
     (∀ s:I,∀ r:J,(A s).charpoly.coeff (8-r.val)=(c s r:ℚ)) ∧
     (∀ s:I,∀ r:J,let v:=r.val*(r.val-1); (2:ℤ)^v∣c s r ∧ ¬(2:ℤ)^(v+1)∣c s r ∧
