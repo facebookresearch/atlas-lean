@@ -182,8 +182,9 @@ take $(-1,0)$. These are all equality cases. Exactly 84 of the 250 quartics allo
 energy decrease, including 72 outside the subclass. No bound on $u,v$ is assumed.
 
 Source: Andrew Granville, [Computation at the Heart of Mathematics: Celebrating the Work of David Boyd](https://dms.umontreal.ca/~andrew/PDF/boyd.pdf#page=3),
-p. 3, the paragraph on the coefficient norm of a polynomial factor. The two sharp constants
-and the equality cases in this family are derived here. -/
+preprint, to appear in the PIMS Magazine, Vol 9.1, Summer 2005, p. 3, the paragraph on the
+coefficient norm of a polynomial factor. The two sharp constants and the equality cases in this
+family are derived here. -/
 public theorem sharp_coefficient_energy_loss_for_quartics_with_quadratic_cofactors :
     let box : Finset (ℤ × ℤ × ℤ × ℤ) :=
       ({-1, 1} : Finset ℤ) ×ˢ (Icc (-2 : ℤ) 2 ×ˢ (Icc (-2 : ℤ) 2 ×ˢ Icc (-2 : ℤ) 2))
