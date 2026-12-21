@@ -325,9 +325,12 @@ private lemma expInterp (a : Z) : (pow3 9 a:K)=NormedSpace.exp ((a:K)*NormedSpac
   change 3*((a:K)*(l:K))=_; rw [show (l:K)=_ from evalLog]; ring
 
 /-- **The two square roots of seven give reciprocal ternary binomial solutions.**
-For the root $c\equiv1\pmod3$, the unique $x$ in $3\mathbb Z_3$ with $(1+x)^c=10$
-has valuation two. For exponent $-c$ the corresponding principal unit is the inverse.
-The two offsets are $60975$ and $393516$, respectively, modulo $3^{12}$.
+For $a\in\mathbb Z_3$ and $z\in3\mathbb Z_3$, define $(1+z)^a$ by the convergent binomial series
+$\sum_n\binom{a}{n}z^n$. There is a $c\in\mathbb Z_3$ with $c^2=7$ and $c\equiv1\pmod3$ such that
+the equations $(1+x)^c=10$ and $(1+y)^{-c}=10$ have unique solutions $x$ and $y$ in $3\mathbb Z_3$,
+respectively, with $v_3(x)=v_3(y)=2$. These solutions satisfy $(1+x)(1+y)=1$ and, in
+$\mathbb Q_3$, $1+x=\exp(\log(10)/c)$. Moreover $x\equiv1926\pmod{3^8}$, and the two offsets are
+$60975$ and $393516$, respectively, modulo $3^{12}$.
 
 Source: K. Conrad, [*Hensel's lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf),
 Example 8.6, pp. 17–18, for the positive exponent and residue 1926 modulo $3^8$.
