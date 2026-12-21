@@ -18,9 +18,9 @@ public import Mathlib.CategoryTheory.Monoidal.Multifunctor
 /-!
 # Monoidal structure on the homotopy category
 
-Let `C` be a monoidal model category with tensor criteria and functorial cofibrant replacement
-`Q`. Its canonical weak-equivalence localization has tensor induced by `QX ⊗ QY` and unit
-`π(𝟙_ C)`. The replacement counits define its associator and unitors.
+Let `C` be a model category with a monoidal structure and `TensorCriteria C`. Fix a functorial
+cofibrant replacement `Q`. The localization of `C` at its weak equivalences has tensor induced
+by `QX ⊗ QY` and unit `π(𝟙_ C)`. The replacement counits define its associator and unitors.
 
 Their computations on cofibrant objects reduce the pentagon and triangle to the corresponding
 identities in `C`. Localization and extension from cofibrant objects give both coherence

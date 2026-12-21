@@ -1,4 +1,4 @@
 # Left Unit Raw Iso
 
-The projections of the original weak left-unit composites form a natural isomorphism in
-`Ho`, for the supplied data and transported Q-unit witness.
+Under `TensorCriteria C`, localizing the left unit maps for the cofibrant replacement
+`d` gives a natural isomorphism `(raw d).obj (𝟙_ C) ≅ π`.
