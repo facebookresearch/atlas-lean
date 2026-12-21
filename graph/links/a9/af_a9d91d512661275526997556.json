@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/relative-injectivity-of-coextended-modules/is-relative-injective-obj.md"}], "id": "af_a9d91d512661275526997556", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.CoextendScalars.isRelativeInjective_obj"}}]}

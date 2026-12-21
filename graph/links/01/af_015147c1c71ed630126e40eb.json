@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/data-law-shift-of-confounded.md"}], "id": "af_015147c1c71ed630126e40eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.Pseudobulk.dataLaw_shift_of_confounded"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/mean-leftover-count.md"}], "id": "af_1b9baf96ab20c4e66a8cf7d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.mean_leftoverCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/neutral-drift-of-population-genetic-values/additive-variance.md"}], "id": "af_68681aa5a6c16d368b2c4fe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GeneticValueDrift.additiveVariance"}}]}

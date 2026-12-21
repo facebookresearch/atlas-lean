@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/coherent-and-compact-retracts/prefix-glue/whole-diagram.md"}], "id": "af_7c282337426de7c4d873989e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CoherentRetracts.PrefixSplitGlue.wholeDiagram"}}]}

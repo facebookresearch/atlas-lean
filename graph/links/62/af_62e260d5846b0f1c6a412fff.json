@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/exothermic-stirred-tank-reactor/locally-lipschitz-cstr-field-floored-rat.md"}], "id": "af_62e260d5846b0f1c6a412fff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.ReactingTransportPorts.locallyLipschitz_cstrField_flooredRateConstant"}}]}

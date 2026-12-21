@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/epidemic-inference-and-surveillance/host-density.md"}], "id": "af_9a0f305044258ff2cb765275", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.WithinHostCoalescentDensity.hostDensity"}}]}

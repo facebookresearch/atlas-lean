@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/mathieu23-inverse-galois/mathieu23-polynomial-construction-holds.md"}], "id": "af_29fc686512b8c5a1f20e0eb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Mathieu23InverseGaloisWanted.Mathieu23PolynomialConstruction_holds"}}]}

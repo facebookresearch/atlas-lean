@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/derived-module-scalar-operations/extension-counit.md"}], "id": "af_22f6ad6f3175e0b33b798799", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DerivedModuleScalarOperations.extensionCounit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/machine-learning-attacks-on-lwe/distinguisher-based-secret-recovery.md"}], "id": "af_96a9615819a287c8c6d57b4e", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.distinguisherBasedSecretRecovery"}}]}

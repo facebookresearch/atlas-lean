@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/nonempty-ring-equiv-zmod-and-is-unit.md"}], "id": "af_2659667c5fa950957f0332ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.orderOfConductor.nonempty_ringEquiv_zmod_and_isUnit"}}]}

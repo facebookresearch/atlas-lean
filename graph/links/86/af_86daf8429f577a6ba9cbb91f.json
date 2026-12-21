@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/add-harmonic-on-nhd.md"}], "id": "af_86daf8429f577a6ba9cbb91f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.add_harmonicOnNhd"}}]}

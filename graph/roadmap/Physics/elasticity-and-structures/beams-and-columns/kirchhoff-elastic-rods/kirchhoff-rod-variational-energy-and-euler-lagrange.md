@@ -19,14 +19,14 @@ with $\mathbf{m} = B_1(\kappa_1 - \hat\kappa_1)\mathbf{d}_1 + B_2(\kappa_2 - \ha
 ## Depends on
 
 - [Kirchhoff rod static equilibrium equations](kirchhoff-rod-equilibrium-equations.md)
-- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
+- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 
 ## Proof depends on
 
 - [Kirchhoff rod static equilibrium equations](kirchhoff-rod-equilibrium-equations.md)
-- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
+- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 - [Cosserat director frame and Darboux strain vector of an inextensible rod](cosserat-rod-director-frame-and-darboux-vector.md)
-- [Variational extremum](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/is-variational-extremum.md)
+- [Variational extremum](../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/is-variational-extremum.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/random-response-of-a-first-order-mechanical-syst/stiffness-div-damping.md"}], "id": "af_1e0923013103fadd3ffe7d23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.LinearRandomResponse.stiffness_div_damping"}}]}

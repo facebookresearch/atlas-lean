@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/baum-welch-algorithm/pair-marg-eq.md"}], "id": "af_444a85a998550aa98f14d238", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.HiddenMarkov.pairMarg_eq"}}]}

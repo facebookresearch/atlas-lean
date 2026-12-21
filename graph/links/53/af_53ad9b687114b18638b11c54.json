@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/is-communication-weight.md"}], "id": "af_53ad9b687114b18638b11c54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.CuckerSmaleFlockingModel.IsCommunicationWeight"}}]}

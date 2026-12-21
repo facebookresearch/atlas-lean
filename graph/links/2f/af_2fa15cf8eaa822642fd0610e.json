@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/k-generalized-fibonacci-numbers/comp-prod-sum-fib-step-triple.md"}], "id": "af_2fa15cf8eaa822642fd0610e", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted.compProdSum_fibStep_triple"}}]}

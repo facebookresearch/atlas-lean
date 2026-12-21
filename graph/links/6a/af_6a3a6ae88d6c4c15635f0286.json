@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/nonlinear-turing-instability/acts-by-modal-ode.md"}], "id": "af_6a3a6ae88d6c4c15635f0286", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringInstability.ActsByModalODE"}}]}

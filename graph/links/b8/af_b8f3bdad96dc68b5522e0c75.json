@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-the-full-data-mean-is-not/const-outcome-law.md"}], "id": "af_b8f3bdad96dc68b5522e0c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.constOutcomeLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/complex-analytic-spaces-and-gaga/general-analytic-geometry/morphism.md"}], "id": "af_231d8a600ae6581411be5db3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeneralAnalyticGeometry.AnalyticSpace.Morphism"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-integration/residual.md"}], "id": "af_9e50f2e74ac69bd4e4eb4969", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.HeatIntegration.HeatCascade.residual"}}]}

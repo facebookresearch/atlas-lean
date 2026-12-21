@@ -18,13 +18,13 @@ $$
 \end{cases}
 $$
 
-Arbitrary suprema and infima exist in $\overline{\mathbb{Z}}$, making $\mathcal{I}(\mathbb{Z})$ a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md) of infinite ascending and descending height. The concretization and abstraction maps between $(\mathcal{P}(\mathbb{Z}), \subseteq)$ and $\mathcal{I}(\mathbb{Z})$ are $\gamma_{\mathcal{I}}(\bot) = \emptyset$, $\gamma_{\mathcal{I}}([a, b]) = \{z \in \mathbb{Z} \mid a \le z \le b\}$, $\alpha_{\mathcal{I}}(\emptyset) = \bot$, and $\alpha_{\mathcal{I}}(S) = [\inf S, \sup S]$ for $S \neq \emptyset$, forming a [Galois insertion](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md) ($\alpha_{\mathcal{I}} \circ \gamma_{\mathcal{I}} = \mathrm{id}$).
+Arbitrary suprema and infima exist in $\overline{\mathbb{Z}}$, making $\mathcal{I}(\mathbb{Z})$ a [complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md) of infinite ascending and descending height. The concretization and abstraction maps between $(\mathcal{P}(\mathbb{Z}), \subseteq)$ and $\mathcal{I}(\mathbb{Z})$ are $\gamma_{\mathcal{I}}(\bot) = \emptyset$, $\gamma_{\mathcal{I}}([a, b]) = \{z \in \mathbb{Z} \mid a \le z \le b\}$, $\alpha_{\mathcal{I}}(\emptyset) = \bot$, and $\alpha_{\mathcal{I}}(S) = [\inf S, \sup S]$ for $S \neq \emptyset$, forming a [Galois insertion](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md) ($\alpha_{\mathcal{I}} \circ \gamma_{\mathcal{I}} = \mathrm{id}$).
 
 For a finite set of program variables $V$, the *non-relational box domain* $\mathcal{I}(\mathbb{Z})^V$ consists of $\bot_V$ together with all total maps $\rho : V \to \mathcal{I}(\mathbb{Z}) \setminus \{\bot\}$, with concretization $\gamma_V(\bot_V) = \emptyset$ and $\gamma_V(\rho) = \{\sigma : V \to \mathbb{Z} \mid \forall v \in V,\; \sigma(v) \in \gamma_{\mathcal{I}}(\rho(v))\}$. The real interval domain $\mathcal{I}(\mathbb{R})$ with endpoints in $\mathbb{R} \cup \{\pm\infty\}$ likewise forms a complete lattice and Galois insertion with $(\mathcal{P}(\mathbb{R}), \subseteq)$; by contrast, closed rational intervals $\mathcal{I}(\mathbb{Q})$ with endpoints in $\mathbb{Q} \cup \{\pm\infty\}$ do not form a complete lattice (for instance, $\{q \in \mathbb{Q} \mid q^2 < 2\}$ has no least enclosing rational interval) and use concretization-only soundness.
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Sound, optimal and complete abstractions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/bool-fourier-coeff-coord-derivative.md"}], "id": "af_6d56af8f6c0f4f3343a9dd11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.boolFourierCoeff_coordDerivative"}}]}

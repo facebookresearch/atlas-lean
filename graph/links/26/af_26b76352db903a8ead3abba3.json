@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/bit-serial-crc-and-framing/serial-crc-check-detects-short-bursts.md"}], "id": "af_26b76352db903a8ead3abba3", "object": [{"location": {"declaration": "CSLibExt.Coding.SerialCRCBurstDetection.serialCRC_accepts_codeword_and_rejects_burst"}}]}

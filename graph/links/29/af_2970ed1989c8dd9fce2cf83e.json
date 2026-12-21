@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/functor-family/conjugate-nat-iso-hom-app.md"}], "id": "af_2970ed1989c8dd9fce2cf83e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Equivalence.conjugateNatIso_hom_app"}}]}

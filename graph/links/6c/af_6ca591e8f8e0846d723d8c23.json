@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/jordan-curve-separation.md"}], "id": "af_6ca591e8f8e0846d723d8c23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Geometric.JordanSchoenfliesWanted.jordan_curve_separation"}}]}

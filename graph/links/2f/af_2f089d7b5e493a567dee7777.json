@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-enhanced-dmodule-expressions/solution-evaluation.md"}], "id": "af_2f089d7b5e493a567dee7777", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeEnhancedDModuleExpressions.solutionEvaluation"}}]}

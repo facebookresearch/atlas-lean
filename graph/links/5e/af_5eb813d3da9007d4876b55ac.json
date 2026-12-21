@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/trail-properties.md"}], "id": "af_5eb813d3da9007d4876b55ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.UnitResolutionSATStatesWanted.TrailProperties"}}]}

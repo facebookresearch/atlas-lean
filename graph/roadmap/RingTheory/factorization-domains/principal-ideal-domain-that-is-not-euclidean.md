@@ -8,9 +8,12 @@ Let $R = \mathbb{Z}[\omega]$ be the quadratic algebra over $\mathbb{Z}$ with $\o
 
 ## Proof depends on
 
+- [The norm is the product of the two conjugates](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/norm-as-a-product.md)
+- [The norm form of a quadratic algebra](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/norm-in-coordinates.md)
+- [The norm detects units in a quadratic algebra](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/units-and-the-norm.md)
 - [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
 - [A Euclidean domain in the classical sense that is not a field has a universal side divisor](euclidean-domain-has-universal-side-divisor.md)
-- [Quotient ring of a commutative ring by an ideal](../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Sources
 

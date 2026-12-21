@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/dvrsection-lattices/scalar-linear-map.md"}], "id": "af_b800f3d3f5afbc3062879d63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DVRSectionLattices.scalarLinearMap"}}]}

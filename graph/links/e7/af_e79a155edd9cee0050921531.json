@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/reporting-fraction-bias-in-reproduction-number-estimation/reported-exposure.md"}], "id": "af_e79a155edd9cee0050921531", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ThinnedPoissonRenewalWanted.reportedExposure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/symmetric-sequence/is-initial-unit-obj.md"}], "id": "af_3a6bc3fe890f769b3bd63cb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSequence.isInitialUnitObj"}}]}

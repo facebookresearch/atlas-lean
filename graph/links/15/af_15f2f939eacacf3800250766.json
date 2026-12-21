@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/joint-count.md"}], "id": "af_15f2f939eacacf3800250766", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.AffineHash.jointCount"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/international-economics/stolper-samuelson-theorem/has-fderiv-at.md"}], "id": "af_76bd0a384cee8d7aa5bb88ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.StolperSamuelson.IsCostMinimizingAt.hasFDerivAt"}}]}

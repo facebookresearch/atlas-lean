@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/constant-terms-of-powers-of-laurent-polynomials/exists-pos-shift-eq.md"}], "id": "af_bdcf201e6084febcfd8dc9d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsRecurrentSeq.exists_pos_shift_eq"}}]}

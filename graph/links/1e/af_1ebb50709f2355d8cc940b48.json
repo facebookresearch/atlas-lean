@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/day-convolution-and-tensor-powers/monoidal-tensor-word-models/contract-head.md"}], "id": "af_1ebb50709f2355d8cc940b48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.MonoidalTensorWordModels.contractHead"}}]}

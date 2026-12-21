@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counting-regular-languages/is-counting-regular-congr-counts.md"}], "id": "af_48605d71b0b24886ad19426a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.isCountingRegular_congr_counts"}}]}

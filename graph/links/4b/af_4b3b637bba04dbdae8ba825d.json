@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/elements-empty.md"}], "id": "af_4b3b637bba04dbdae8ba825d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.elements_empty"}}]}

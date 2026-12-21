@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/median-of-means-amplification/sample-median.md"}], "id": "af_777862810d6a8d5ccd7699c6", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["ProbabilityTheory.medianOf"]}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MedianOfMeans.sampleMedian"}}]}

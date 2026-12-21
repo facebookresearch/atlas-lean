@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/normal-cones-gysin-maps-and-segre-classes/affine-excess-geometry/zero-section.md"}], "id": "af_22b921d9ada67d16c6b8dc2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineExcessGeometry.zeroSection"}}]}

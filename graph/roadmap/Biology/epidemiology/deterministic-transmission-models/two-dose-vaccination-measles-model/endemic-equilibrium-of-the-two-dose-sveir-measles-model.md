@@ -39,7 +39,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Kuddus, Mohiuddin and Rahman (2021), Results, after Eq. (15): "if $\mathrm{R}_0>1$ then the endemic equilibrium $\mathrm{X}^*$ ... $\in \mathrm{D}$", with $\mathrm{D}$ of their Eq. (14) defined by $S + V_1 + V_2 + E + I = N$; Lemma 2: "*The endemic equilibrium* $\mathrm{X}^*$ *is locally asymptotically stable if* $\mathrm{R}_0>1$."; proof of Lemma 2: "$\mathrm{a}_3>0, \, \mathrm{a}_2>0, \, \mathrm{a}_1>0$ and $\mathrm{a}_0>0$ if $\mathrm{I}^*>0$ ... Hence, by the Routh–Hurwitz stability criterion, the endemic equilibrium point $\mathrm{X}^*$ is locally asymptotically stable for $\mathrm{R}_0>1$."
+The source's claims beyond the statement above. Kuddus, Mohiuddin and Rahman (2021), Results, after Eq. (15): for $\mathrm{R}_0>1$ the endemic equilibrium $\mathrm{X}^*$ lies in $\mathrm{D}$, with $\mathrm{D}$ of their Eq. (14) defined by $S + V_1 + V_2 + E + I = N$; Lemma 2: for $\mathrm{R}_0>1$ the endemic equilibrium $\mathrm{X}^*$ is locally asymptotically stable; proof of Lemma 2: $\mathrm{a}_3$, $\mathrm{a}_2$, $\mathrm{a}_1$ and $\mathrm{a}_0$ are positive when $\mathrm{I}^*>0$, so the Routh–Hurwitz criterion makes $\mathrm{X}^*$ locally asymptotically stable for $\mathrm{R}_0>1$.
 
 ## Expansion
 

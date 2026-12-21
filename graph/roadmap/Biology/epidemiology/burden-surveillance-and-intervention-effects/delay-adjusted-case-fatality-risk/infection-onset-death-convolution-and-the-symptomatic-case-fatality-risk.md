@@ -1,26 +1,14 @@
 # Infection–onset–death convolution and the symptomatic case fatality risk
 
-Let $A_{\mathrm{inf}}(t) \ge 0$ be the incidence of infection, $P_{\mathrm{sym}} \in (0, 1]$ the probability that an infection becomes symptomatic, $f_{\mathrm{inc}}$ the probability density of the incubation period, and $f_{\mathrm{od}}$ the probability density of the time from symptom onset to death, both supported on $[0, \infty)$. The symptomatic case fatality risk $\mathrm{sCFR} \in [0, 1]$ is the probability of dying given symptomatic infection. Onset and death incidences are
+Let $A_{\mathrm{inf}}(t) \ge 0$, an almost-everywhere measurable function of $t \in \mathbb{R}$, be the incidence of infection, $P_{\mathrm{sym}} \in (0, 1]$ the probability that an infection becomes symptomatic, $f_{\mathrm{inc}}$ the probability density of the incubation period, and $f_{\mathrm{od}}$ the probability density of the time from symptom onset to death: both nonnegative, with integral $1$, and $0$ on $(-\infty, 0)$. The symptomatic case fatality risk $\mathrm{sCFR} \in [0, 1]$ is the probability of dying given symptomatic infection. Onset and death incidences are
 
 $$A_{\mathrm{on}}(t) = P_{\mathrm{sym}} \int_{0}^{\infty} A_{\mathrm{inf}}(t - u)\, f_{\mathrm{inc}}(u)\, du, \qquad A_{\mathrm{d}}(t) = \mathrm{sCFR} \int_{0}^{\infty} A_{\mathrm{on}}(t - u)\, f_{\mathrm{od}}(u)\, du,$$
 
-with cumulative cases $\Omega(t) = \int_{-\infty}^{t} A_{\mathrm{on}}$ and deaths $D(t) = \int_{-\infty}^{t} A_{\mathrm{d}}$.
+with cumulative cases $\Omega(t) = \int_{-\infty}^{t} A_{\mathrm{on}}$ and deaths $D(t) = \int_{-\infty}^{t} A_{\mathrm{d}}$, and $M_{\mathrm{od}}(s) = \int_0^\infty e^{su} f_{\mathrm{od}}(u)\, du$. An integral whose integrand is not integrable is read as $0$, and a ratio with denominator $0$ as $0$. The conditions $\int_{\mathbb{R}} A_{\mathrm{on}} < \infty$ and $\int_0^\infty e^{-ru} f_{\mathrm{od}}(u)\, du < \infty$ below are on integrals of nonnegative functions, with values in $[0, \infty]$.
 
-1. **Completed epidemic.** If $\Omega(\infty) < \infty$, then $D(\infty) = \mathrm{sCFR}\cdot \Omega(\infty)$: the final ratio of deaths to symptomatic cases is the sCFR.
-2. **Exponential growth.** If $A_{\mathrm{on}}(t) = c\, e^{rt}$ for all $t$ with $c > 0$ and $\int_0^\infty e^{-ru} f_{\mathrm{od}}(u)\, du < \infty$, then
-
-$$\frac{A_{\mathrm{d}}(t)}{A_{\mathrm{on}}(t)} = \frac{D(t)}{\Omega(t)} = \mathrm{sCFR}\cdot M_{\mathrm{od}}(-r), \qquad M_{\mathrm{od}}(-r) = \int_0^\infty e^{-ru} f_{\mathrm{od}}(u)\, du,$$
-
-(for $r > 0$ in the cumulative form). For $r > 0$, $M_{\mathrm{od}}(-r) < 1$, so the crude ratio underestimates the sCFR; for a gamma onset-to-death delay with shape $k$ and rate $b$, $M_{\mathrm{od}}(-r) = (1 + r/b)^{-k}$.
-3. **Ascertainment.** If only a fraction $\varepsilon \in (0, 1]$ of symptomatic cases is confirmed while all deaths are counted, confirmed-case ratios are inflated by $1/\varepsilon$; under exponential growth the crude ratio of deaths to confirmed cases is $\mathrm{sCFR}\cdot M_{\mathrm{od}}(-r)/\varepsilon$, so delay and under-ascertainment bias it in opposite directions.
-
-## Proof depends on
-
-- [Moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
-
-## Proof sketch
-
-Item 1 is Fubini's theorem: $\int_{\mathbb{R}} A_{\mathrm{d}} = \mathrm{sCFR} \int_0^\infty f_{\mathrm{od}}(u) \int_{\mathbb{R}} A_{\mathrm{on}}(t - u)\, dt\, du = \mathrm{sCFR}\, \Omega(\infty)$. Item 2 follows by substituting $A_{\mathrm{on}}(t - u) = c\, e^{rt} e^{-ru}$, which factors the convolution, and integrating $e^{rs}$ over $(-\infty, t]$ for the cumulative form; $M_{\mathrm{od}}(-r) < 1$ for $r > 0$ because $e^{-ru} < 1$ on $u > 0$ and $f_{\mathrm{od}}$ is a density. The gamma case is the gamma moment-generating function. In the Wuhan analysis these convolutions sit on top of an age-structured, age-of-infection SIR model with relative susceptibilities, and the sCFR is fitted jointly with the ascertainment rate (confirmed cases modelled as Poisson with mean $\varepsilon$ times true onsets), exported traveller cases and charter-flight prevalence, yielding an overall sCFR of about $1.4\%$ under $P_{\mathrm{sym}} = 0.5$.
+1. **Completed epidemic.** If $\int_{\mathbb{R}} A_{\mathrm{on}} < \infty$, then $A_{\mathrm{on}}$ and $A_{\mathrm{d}}$ are integrable and, as $t \to \infty$, $\Omega(t) \to \Omega(\infty) = \int_{\mathbb{R}} A_{\mathrm{on}}$ and $D(t) \to \mathrm{sCFR}\cdot \Omega(\infty)$. If also $\Omega(\infty) > 0$, then $D(t)/\Omega(t) \to \mathrm{sCFR}$: the final ratio of deaths to symptomatic cases is the sCFR.
+2. **Exponential growth.** Let $A_{\mathrm{on}}(t) = c\, e^{rt}$ for all $t$, with $c > 0$, and $\int_0^\infty e^{-ru} f_{\mathrm{od}}(u)\, du < \infty$. Then $A_{\mathrm{d}}(t)/A_{\mathrm{on}}(t) = \mathrm{sCFR}\cdot M_{\mathrm{od}}(-r)$ for all $t$. If moreover $r > 0$, then $D(t)/\Omega(t) = \mathrm{sCFR}\cdot M_{\mathrm{od}}(-r)$ for all $t$, $M_{\mathrm{od}}(-r) < 1$ and $\mathrm{sCFR}\cdot M_{\mathrm{od}}(-r) \le \mathrm{sCFR}$, strictly when $\mathrm{sCFR} > 0$: the crude ratio underestimates the sCFR. If $f_{\mathrm{od}}$ is the gamma density with shape $k > 0$ and rate $b > 0$, equal to $b^k u^{k-1} e^{-bu}/\Gamma(k)$ for $u \ge 0$ and to $0$ for $u < 0$, then $M_{\mathrm{od}}(-r) = (1 + r/b)^{-k}$, the [moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md).
+3. **Ascertainment.** Let $\varepsilon \in (0, 1]$, and let $\varepsilon A_{\mathrm{on}}$ and $\varepsilon\Omega$ be the confirmed onsets and cases, while all deaths are counted. Then $1/\varepsilon \ge 1$, and for all $t$ the ratios $A_{\mathrm{d}}(t)/(\varepsilon A_{\mathrm{on}}(t))$ and $D(t)/(\varepsilon\Omega(t))$ are $1/\varepsilon$ times $A_{\mathrm{d}}(t)/A_{\mathrm{on}}(t)$ and $D(t)/\Omega(t)$. Under the hypotheses of item 2, $A_{\mathrm{d}}(t)/(\varepsilon A_{\mathrm{on}}(t)) = \mathrm{sCFR}\cdot M_{\mathrm{od}}(-r)/\varepsilon$ for all $t$, and, if $r > 0$, so is $D(t)/(\varepsilon\Omega(t))$, with $M_{\mathrm{od}}(-r) < 1$: delay and under-ascertainment bias the crude ratio in opposite directions.
 
 ## Sources
 

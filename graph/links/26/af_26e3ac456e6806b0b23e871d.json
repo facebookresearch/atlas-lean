@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/it-integral/mul-nat-cast-div-le-self.md"}], "id": "af_26e3ac456e6806b0b23e871d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ElementaryIntegrand.mul_natCast_div_le_self"}}]}

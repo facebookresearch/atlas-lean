@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/clamped-slopes-change-solution.md"}], "id": "af_bff4545e7b8edf2e23ff8bf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.clampedSlopes_change_solution"}}]}

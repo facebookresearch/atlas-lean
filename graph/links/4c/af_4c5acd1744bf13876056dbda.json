@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-macs/xpoly-hash-eq-pow-add-sum.md"}], "id": "af_4c5acd1744bf13876056dbda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.xpolyHash_eq_pow_add_sum"}}]}

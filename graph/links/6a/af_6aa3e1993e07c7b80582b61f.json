@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/simple-assembly-line-balancing/well-formed.md"}], "id": "af_6aa3e1993e07c7b80582b61f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SimpleAssemblyLineBalancing.WellFormed"}}]}

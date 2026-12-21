@@ -87,7 +87,7 @@
 
 ## Related topics
 
-- [Benjamini–Hochberg procedure](../benjamini-hochberg-procedure/README.md): the frequentist false discovery rate control whose Bayesian reading is the tail-area false discovery rate $\operatorname{Fdr}$ (Efron 2008, Section 2).
-- [Knockoff filter](../knockoff-filter/README.md): Barber and Candès's false discovery rate control for variable selection in regression.
-- [Valid p-values and false discovery proportion](../valid-p-values-and-false-discovery-proportion/README.md): the false discovery proportion whose expectation is the false discovery rate.
+- [Benjamini–Hochberg procedure](../multiple-testing/benjamini-hochberg-procedure/README.md): the frequentist false discovery rate control whose Bayesian reading is the tail-area false discovery rate $\operatorname{Fdr}$ (Efron 2008, Section 2).
+- [Knockoff filter](../multiple-testing/knockoff-filter/README.md): Barber and Candès's false discovery rate control for variable selection in regression.
+- [Valid p-values and false discovery proportion](../multiple-testing/valid-p-values-and-false-discovery-proportion/README.md): the false discovery proportion whose expectation is the false discovery rate.
 - [Empirical Bayes and Tweedie's formula](../../bayesian-statistics/empirical-bayes-and-tweedie-s-formula/README.md): empirical Bayes estimation in the same normal-means setting, where the marginal density of the z-values again carries the Bayes rule.
