@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -28,6 +27,8 @@ abbrev Field (d : ℕ) := Space d → ℝ → ℝ
 noncomputable def spatialDivergence (d : ℕ) (v : Space d → Space d) (x : Space d) : ℝ :=
   LinearMap.trace ℝ (Space d) (fderiv ℝ v x).toLinearMap
 
+-- The admissibility proofs constrain the model inputs but do not enter the solution predicate.
+set_option linter.unusedVariables false in
 /-- The nondimensional Anderson–Chaplain chemotaxis–haptotaxis model of angiogenesis.
 The missing data is the solution predicate specified by the displayed equivalence, rather
 than a claim that solutions exist. The fields `n`, `c`, and `f` are endothelial tip-cell
@@ -70,7 +71,7 @@ models of tumor-induced angiogenesis", Bulletin of Mathematical Biology 60 (1998
 https://doi.org/10.1006/bulm.1998.0042; J. A. Flegg, S. N. Menon, H. M. Byrne et al.,
 "A current perspective on wound healing and tumour-induced angiogenesis", Bulletin of
 Mathematical Biology (2020), §3, https://doi.org/10.1007/s11538-020-00696-0. -/
-def_wanted andersonChaplainModel
+noncomputable def andersonChaplainModel
     (d : ℕ) (hd : d = 1 ∨ d = 2)
     (Ω : Set (Space d)) (hΩopen : IsOpen Ω) (hΩbounded : Bornology.IsBounded Ω)
     (hΩnonempty : Ω.Nonempty)
@@ -119,6 +120,7 @@ def_wanted andersonChaplainModel
           (∀ t : ℝ, 0 < t → ∀ x ∈ frontier Ω, inner ℝ (ν x) (cellFlux t x) = 0) ∧
           Set.EqOn (fun x => n x 0) n₀ (closure Ω) ∧
           Set.EqOn (fun x => c x 0) c₀ (closure Ω) ∧
-          Set.EqOn (fun x => f x 0) f₀ (closure Ω) }
+          Set.EqOn (fun x => f x 0) f₀ (closure Ω) } :=
+  ⟨_, fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.AndersonChaplainWanted
