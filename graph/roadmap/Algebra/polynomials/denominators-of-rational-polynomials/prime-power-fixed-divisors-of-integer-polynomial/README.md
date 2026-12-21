@@ -35,7 +35,8 @@ A rational polynomial can take integer values even when it has a nontrivial coef
 - [Ordinary ideal powers always give a lower bound](ordinary-power-containments.md)
 - [The divisibility of a spaced falling product on multiples of p](spaced-products.md)
 - [Divisibility of the coefficients from successive linear divisions](successive-linear-division.md)
-- [Ordinary powers suffice when the exponent is at most p](small-exponents.md)
+- [Ordinary powers suffice when the exponent is at most p](small-exponents.md), for each primary component.
+- [The fixed-divisor ideal as an ordinary power for small exponents](small-exponents-global.md)
 - [Extra generators when the exponent exceeds p](larger-exponents.md)
 - [Bounds for the factorial valuation cutoff](factorial-cutoff-bounds.md)
 - [Remainders modulo spaced products preserve divisibility on a residue class](spaced-product-remainder.md)
