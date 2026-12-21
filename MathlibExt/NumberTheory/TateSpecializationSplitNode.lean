@@ -151,7 +151,7 @@ private lemma unitC4Minimal (W : WeierstrassCurve ℤ_[p]) (h : IsUnit W.c₄) (
 For $q\in\mathbb Q_p$ with $0<|q|<1$, the discriminant has the same valuation
 as the parameter.
 
-Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), Chapter III, pp. 102–103, equations (23)–(25). The all-prime minimality and valuation certificates are derived here, the integrality of the Tate model being taken as known.
+Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), Chapter III, pp. 102–103, equations (23)–(25), and Chapter II, p. 62 (hint to Aside 3.5).
 -/
 public theorem tate_specialization_split_node_and_minimal_discriminant (p : ℕ)
     [Fact p.Prime] (q : ℤ_[p]) (hne : q ≠ 0) (hq : ‖q‖ < 1) :
