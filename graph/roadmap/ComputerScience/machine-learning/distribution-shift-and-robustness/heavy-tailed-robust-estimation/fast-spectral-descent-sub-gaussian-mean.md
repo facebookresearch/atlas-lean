@@ -15,16 +15,20 @@ $$
 
 ## Proof depends on
 
+
 - [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
 - [Hopkins' degree-2 centrality SDP and certifiable centrality](hopkins-sos-sdp-robust-mean-relaxation.md)
+- [SDP distance estimation away from the mean](sdp-distance-away-from-mean.md)
+- [Alignment of the signed spectral SDP direction](sdp-spectral-direction-alignment.md)
+- [One-step contraction at step size 1/20](sdp-descent-one-step-contraction.md)
 
 ## Expansion
 
-A complete expansion develops three steps from Cherapanamjeri, Flammarion, and Bartlett (2019):
+1. **High-probability centrality of the block means.** Establish Assumption 2 for the $k$ equal-sized block means: with probability at least $1-\delta$, the centrality SDP centered at $\mu$ has optimum at most $k/20$ at every threshold $r\ge 300(\sqrt{\operatorname{Tr}(\Sigma)/n}+\sqrt{k\|\Sigma\|_{\mathrm{op}}/n})$. This requires the concentration argument in Lemma 11 and Appendix B; the selector overlap result assumes centrality rather than proving its probability.
 
-1. **Deterministic centrality event on block means.** Isolate the high-probability centrality condition on the $k$ block means $Z_1, \dots, Z_k$ around $\mu$.
-2. **Distance and direction estimation via interior-point SDP.** Show that solving two polynomial-size semidefinite programs (Algorithms 4 and 5, reducible to dimension $k$ via the span of the $k$ block means) estimates both $\|x_t - \mu\|_2$ up to a constant factor and a unit descent direction $g_t$ with $\langle g_t, \mu - x_t \rangle \ge c \|x_t - \mu\|_2$ whenever $\|x_t - \mu\|_2$ exceeds the sub-Gaussian radius.
-3. **Geometric contraction.** Prove linear decay of $\|x_t - \mu\|_2$ at step size $\gamma = 1/20$, terminating in $O(\log(\|\mu\|_2 / \varepsilon))$ iterations (or $O(\log d)$ from the median-of-means estimate).
+2. **Interior-point implementation of distance and direction estimation.** The far-point guarantees for Algorithms 4 and 5 are stated for exact SDP solutions. Account for the reduction to the span of the $k$ block means, the monotone threshold search in Algorithm 4, and the solve accuracy and interior-point costs needed for the runtime in Section 4.2.
+
+3. **Stopping and return guarantee.** The one-step contraction controls iterates outside the central ball. Iterate it to obtain the $O(\log(\|\mu\|_2/\varepsilon))$ bound from zero, and justify the $O(\log d)$ bound from the median-of-means initialization. If an iterate enters the central ball, establish the near-mean score bound of Lemma 8 and use the minimum-score return rule to control the error of the selected iterate, which need not itself lie in the ball.
 
 - Define the block means $Z_1, \dots, Z_k$ as the means of the $k = 3200 \log(1/\delta)$ consecutive bins of $n/k$ sample points, and Algorithm 1 as the iteration $x_{t+1} = x_t + \gamma d_t g_t$ from $x_0 = 0$, with $d_t$ and $g_t$ the outputs of the distance and gradient estimation steps at $x_t$, returning the iterate with the smallest $d_t$ (Cherapanamjeri, Flammarion, and Bartlett, 2019, Algorithm 1, p. 5).
 - Define the relaxation $MT(x, r, Z)$ as the semidefinite program over a positive semidefinite matrix $X$ indexed by $1, b_1, \dots, b_k, v_1, \dots, v_d$ that maximizes $\sum_i X_{1, b_i}$ subject to $X_{1, b_i} = X_{b_i, b_i}$, $X_{1,1} = 1$, $\sum_j X_{v_j, v_j} = 1$ and $\langle v_{b_i}, Z_i - x \rangle \ge X_{b_i, b_i} r$ for each $i$, where $v_{b_i} = (X_{b_i, v_1}, \dots, X_{b_i, v_d})$ (Cherapanamjeri, Flammarion, and Bartlett, 2019, §4.1, p. 9).
