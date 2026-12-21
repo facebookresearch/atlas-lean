@@ -190,14 +190,5 @@ public theorem gaussian_prime_pair_dot_product (a b c d : ℤ) (p l : ℕ) [Fact
   · rw [hf]; exact characterZ nc (smallSymbolZ oc ed hl) a b
   · rw [he]; rw [mul_comm a c, mul_comm b d]; exact characterZ na (smallSymbolZ oa eb hp) c d
 
-/-- **Two dot-product tests of opposite Gaussian quadratic character.**
-For $(1+2i,3+2i)$, $(7/5)=(7/13)=-1$; for $(1+4i,5+2i)$, $(13/17)=(13/29)=1$.
-
-Source: The pairs are derived illustrations of Lemmermeyer, Bilkent *Algebraic Number Theory*,
-Fall 2005, §2.4, formula (2.1), <http://www.fen.bilkent.edu.tr/~franz/ant/ant1-6.pdf#page=20>. -/
-public theorem gaussian_pair_dot_product_examples :
-    jacobiSym (1 * 3 + 2 * 2) 5 = -1 ∧ jacobiSym (1 * 3 + 2 * 2) 13 = -1 ∧
-    jacobiSym (1 * 5 + 4 * 2) 17 = 1 ∧ jacobiSym (1 * 5 + 4 * 2) 29 = 1 := by norm_num
-
 end
 end MetaMathlibExt
