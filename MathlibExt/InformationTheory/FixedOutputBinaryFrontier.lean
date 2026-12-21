@@ -35,8 +35,9 @@ KL divergence to this fitted table plus $(u-t)$ times the fitted table's log odd
 The formula covers competitors with empty cells, and independence when the budget permits it.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise V.11, p. 547 (a bound on average reconstruction weight).
-Proved here: the fixed-output-margin optimizer and excess-information identity.
+of August 16, 2024, Exercise V.11, p. 547 (a bound on average reconstruction weight). The
+excess-information identity is the decomposition in the proof of Theorem 15.10, p. 303, of the
+same book, specialized to a 2×2 table. Proved here: the fixed-output-margin optimizer.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fixed_output_binary_frontier (p q d : ℝ) (hp : p ∈ Set.Ioo 0 1)
     (hq : q ∈ Set.Ioo 0 1) (hd : |p - q| < d) :
