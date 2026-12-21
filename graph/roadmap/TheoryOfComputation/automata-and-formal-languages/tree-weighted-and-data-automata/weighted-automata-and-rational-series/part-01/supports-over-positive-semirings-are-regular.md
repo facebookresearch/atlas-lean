@@ -1,13 +1,14 @@
 # Supports of recognizable series over positive semirings are regular
 
-Let $S$ be a [semiring](semirings-and-formal-power-series.md) that is zero-sum free and zero-divisor free: $x + y = 0$ or $x \cdot y = 0$ implies
+Let $S$ be a [semiring](semirings-for-weighted-automata.md) that is zero-sum free and zero-divisor free: $x + y = 0$ or $x \cdot y = 0$ implies
 $x = 0$ or $y = 0$. Then the support of every [recognizable series](weighted-automata-over-a-semiring.md) over $S$ is a regular language; deleting
 the transitions of weight $0$ and forgetting the other weights gives a finite automaton for it. This applies to $(\mathbb{N}, +, \cdot, 0, 1)$ and to
 the max-plus semiring, but not to the ring $\mathbb{Z}$, over which supports of recognizable series need not be regular.
 
 ## Depends on
 
-- [Semirings and formal power series on a free monoid](semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](semirings-for-weighted-automata.md)
+- [Support of a formal series](support-of-a-formal-series.md)
 - [Weighted automata over a semiring](weighted-automata-over-a-semiring.md)
 
 ## Sources

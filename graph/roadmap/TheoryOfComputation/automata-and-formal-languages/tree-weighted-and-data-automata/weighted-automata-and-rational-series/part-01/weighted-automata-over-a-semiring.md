@@ -1,6 +1,6 @@
 # Weighted automata over a semiring
 
-Let $S$ be a [semiring](semirings-and-formal-power-series.md) and $\Sigma$ a finite alphabet. A *weighted automaton* over $S$ and $\Sigma$ is a
+Let $S$ be a [semiring](semirings-for-weighted-automata.md) and $\Sigma$ a finite alphabet. A *weighted automaton* over $S$ and $\Sigma$ is a
 quadruple $\mathcal{A} = (Q, \mathrm{in}, \mathrm{wt}, \mathrm{out})$ of a finite set $Q$ of states, weight functions $\mathrm{in}, \mathrm{out} : Q \to S$
 for entering and leaving a state, and a transition weight function $\mathrm{wt} : Q \times \Sigma \times Q \to S$. A path
 $P = q_0 a_1 q_1 \cdots a_n q_n$ has label $a_1 \cdots a_n$ and weight
@@ -11,7 +11,9 @@ language.
 
 ## Depends on
 
-- [Semirings and formal power series on a free monoid](semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](semirings-for-weighted-automata.md)
+- [Formal power series on a free monoid](semirings-and-formal-power-series.md)
+- [Support of a formal series](support-of-a-formal-series.md)
 
 ## Sources
 

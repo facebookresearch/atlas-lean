@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-02/proper-formal-series.md"}], "id": "af_a9ae918770b3390629a23387", "object": [{"location": {"declaration": "Cslib.Automata.FormalSeries.IsProper"}}]}
