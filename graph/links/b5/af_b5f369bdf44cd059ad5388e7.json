@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/golden-rule-of-capital-accumulation/golden-rule-example.md"}], "id": "af_b5f369bdf44cd059ad5388e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGoldenRule.goldenRule_example"}}]}

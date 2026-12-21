@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/snapshot-consistent.md"}], "id": "af_27a36e6d6ae2f261203d875d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.ChandyLamport.snapshot_consistent"}}]}

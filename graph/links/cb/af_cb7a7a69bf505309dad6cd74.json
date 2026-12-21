@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/constructions/restrict-generator.md"}], "id": "af_cb7a7a69bf505309dad6cd74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.restrictGenerator"}}]}

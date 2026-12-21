@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/fresh-query-at.md"}], "id": "af_655af4ede8fafd317c88bf68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.freshQueryAt"}}]}

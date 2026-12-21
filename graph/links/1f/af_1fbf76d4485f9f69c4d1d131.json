@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/col-vec.md"}], "id": "af_1fbf76d4485f9f69c4d1d131", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.colVec"}}]}

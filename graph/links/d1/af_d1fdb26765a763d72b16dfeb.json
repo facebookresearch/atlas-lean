@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/moves-between-minimum-decycling-sets/rf-move.md"}], "id": "af_d1fdb26765a763d72b16dfeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.DecyclingSetFMoves.rfMove"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/unit-cells-and-bravais-types/abs-det-eq-of-lattice-eq.md"}], "id": "af_0b0aeacfb66cced01ee01b91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.abs_det_eq_of_lattice_eq"}}]}

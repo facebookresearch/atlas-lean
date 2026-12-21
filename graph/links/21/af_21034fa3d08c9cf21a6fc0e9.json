@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/dimension-size.md"}], "id": "af_21034fa3d08c9cf21a6fc0e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.BabyStepGiantStepLinearMap.dimensionSize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/routing-and-shortest-paths/two-layer-routing/is-leaf.md"}], "id": "af_0d37d3efc8a8cc3e1299261b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoLayerChannelRouting.IsLeaf"}}]}

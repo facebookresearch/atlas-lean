@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/lie-bracket-nonholonomic-fields.md"}], "id": "af_f22f71a1ed91e98d10009416", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.lieBracket_nonholonomicFields"}}]}

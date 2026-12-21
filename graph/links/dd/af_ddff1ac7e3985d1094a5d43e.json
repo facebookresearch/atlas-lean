@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/emptiness-of-realtime-alternating-automata/is-empty.md"}], "id": "af_ddff1ac7e3985d1094a5d43e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BlindAlternatingFiniteAutomataWanted.IsEmpty"}}]}

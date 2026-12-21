@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/genealogy-based-inference-of-selection/freq-path.md"}], "id": "af_6ec0285a2e803fdae11a721a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.LocalTreeSelectionHMM.freqPath"}}]}

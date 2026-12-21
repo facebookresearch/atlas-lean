@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/canonical-polarization-data/geom-fibre-h0-finrank.md"}], "id": "af_13bed939a27781913e7e69ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.QMCanonicalPol.geomFibreH0Finrank"}}]}

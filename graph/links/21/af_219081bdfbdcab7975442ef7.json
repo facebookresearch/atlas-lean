@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-character/kummer-root-pow.md"}], "id": "af_219081bdfbdcab7975442ef7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.LevelArith.kummerRoot_pow"}}]}

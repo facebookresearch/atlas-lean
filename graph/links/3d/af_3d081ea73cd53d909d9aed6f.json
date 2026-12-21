@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/satisfies-mixture-continuity.md"}], "id": "af_3d081ea73cd53d909d9aed6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExpectedUtility.SatisfiesMixtureContinuity"}}]}

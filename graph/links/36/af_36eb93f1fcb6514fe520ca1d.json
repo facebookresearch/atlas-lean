@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-height-eq-one-iff.md"}], "id": "af_36eb93f1fcb6514fe520ca1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneHeight_eq_one_iff"}}]}

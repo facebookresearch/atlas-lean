@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-marginal-pos.md"}], "id": "af_953369df35531ecd443451aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.dirichletMarginal_pos"}}]}

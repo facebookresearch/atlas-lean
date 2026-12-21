@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/dining-philosophers-problem/atomic-mutex.md"}], "id": "af_e5acabba8492cd154a54d355", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.DiningPhilosophers.atomic_mutex"}}]}

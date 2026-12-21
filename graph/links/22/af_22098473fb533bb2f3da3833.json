@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/multiple-zeta-values/multiple-zeta-and-multiple-zeta-star-series/ext-to-fun.md"}], "id": "af_22098473fb533bb2f3da3833", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.MultipleZeta.StrictDecreasingTuple.ext_toFun"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/floyd-warshall-algorithm/has-negative-diagonal-eq-true-iff.md"}], "id": "af_bdcb326e74ac2812edd8bd99", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloydWarshall.hasNegativeDiagonal_eq_true_iff"}}]}

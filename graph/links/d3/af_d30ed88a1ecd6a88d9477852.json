@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fick-continuity-imply-diffusion.md"}], "id": "af_d30ed88a1ecd6a88d9477852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.fick_continuity_imply_diffusion"}}]}

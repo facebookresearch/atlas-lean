@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/is-semisimple-module-as-module-of-map.md"}], "id": "af_bfc0e7b0918e242b2b7779ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.isSemisimpleModule_asModule_of_map"}}]}

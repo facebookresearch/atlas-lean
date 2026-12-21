@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/primal-dual-method-for-constrained-forests/cut-edges.md"}], "id": "af_04d04c7749bf4dae5558a3e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.ConstrainedForest.cutEdges"}}]}

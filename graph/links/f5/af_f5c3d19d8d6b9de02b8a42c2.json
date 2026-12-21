@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-time-expected-one.md"}], "id": "af_f5c3d19d8d6b9de02b8a42c2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_time_expected_one"}}]}

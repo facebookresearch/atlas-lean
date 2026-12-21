@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/has-deriv-at-zero-order-sol.md"}], "id": "af_204353b3589b0fb232321798", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.hasDerivAt_zeroOrderSol"}}]}

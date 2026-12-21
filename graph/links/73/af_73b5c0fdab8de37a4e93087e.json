@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-kparametrized-source/native-kquotient-reverse-homotopy.md"}], "id": "af_73b5c0fdab8de37a4e93087e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeKParametrizedSource.nativeKQuotientReverseHomotopy"}}]}

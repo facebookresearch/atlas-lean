@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/dfs-all-parent-edge.md"}], "id": "af_2f46816d23d86ac76abe1cdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedLowlink.dfsAll_parent_edge"}}]}

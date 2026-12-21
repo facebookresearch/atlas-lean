@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/resource-constrained-project-scheduling/in-process.md"}], "id": "af_b9ecdd84193f7e4e38a43d9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RcpspTimeWindowsFeasibility.inProcess"}}]}

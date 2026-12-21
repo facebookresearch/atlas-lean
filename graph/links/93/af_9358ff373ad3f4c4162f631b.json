@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-01/sat-verifier-verifier-in-declared-poly-t.md"}], "id": "af_9358ff373ad3f4c4162f631b", "object": [{"location": {"declaration": "Cslib.CookLevin.satVerifier_verifierInDeclaredPolyTime"}}]}

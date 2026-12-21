@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/normal-cones-gysin-maps-and-segre-classes/affine-excess-geometry/excess-map.md"}], "id": "af_73cf520d4c9bcd4ce5dc4ba8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineExcessGeometry.excessMap"}}]}

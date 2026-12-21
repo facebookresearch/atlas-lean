@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/is-path.md"}], "id": "af_79938d0c48e8741c9012b8d6", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.IsPath"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/support-lemmas-for-top-level-listsort-assembly/push-pending-run-frame.md"}], "id": "af_9eb5b42e953c2ab9853c552b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.pushPendingRun_frame"}}]}

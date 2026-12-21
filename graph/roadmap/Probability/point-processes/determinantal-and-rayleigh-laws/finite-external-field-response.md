@@ -1,21 +1,19 @@
 # Covariance derivative of a finite exponential tilt
 
-Let $F$ be finite and nonempty, and let $X$ have a probability law $\mu$ on $\{0,1\}^F$. For $h\in\mathbb R^F$ put
+Let $F$ be finite and nonempty, and let $X$ have a probability law $\mu$ on $\{0,1\}^F$. Represent configurations by $x:F\to\mathrm{Fin}\,2$, interpret their coordinates as real numbers, and represent $\mu$ by nonnegative real masses satisfying $\sum_x\mu(x)=1$. For $h\in\mathbb R^F$ put
 
 $$
 Z(h)=\sum_{x\in\{0,1\}^F}\mu(x)e^{\sum_{k\in F}h_k x_k},\qquad
 \mu_h(x)=\frac{\mu(x)e^{\sum_{k\in F}h_k x_k}}{Z(h)}.
 $$
 
-Write $m_i(h)=\mathbb E_h[X_i]$ and $C_{ij}(h)=\operatorname{Cov}_h(X_i,X_j)$. For every $i,j\in F$,
+Write $m_i(h)=\mathbb E_h[X_i]$ and $C_{ij}(h)=\operatorname{Cov}_h(X_i,X_j)$. Here expectations are finite weighted sums, and covariance means
+$C_{ij}(h)=\sum_x\mu_h(x)x_i x_j-m_i(h)m_j(h)$.
+Equip $F$ with decidable equality and write $h^{j\leftarrow t}$ for $h$ with coordinate $j$ replaced by $t$. For every $h\in\mathbb R^F$ and every $i,j\in F$, the function $t\mapsto m_i(h^{j\leftarrow t})$ is differentiable at $t=h_j$, with
 
 $$
 \frac{\partial m_i}{\partial h_j}(h)=C_{ij}(h).
 $$
-
-## Proof
-
-The denominator is strictly positive because the original masses sum to one and every exponential weight is positive. All the sums are finite, so the numerator and denominator are smooth. Differentiating the numerator of $m_i$ with respect to $h_j$, then dividing by $Z$, gives $\mathbb E_h[X_iX_j]$. The quotient rule subtracts $m_i(h)(\partial_{h_j}Z)/Z=m_i(h)m_j(h)$, yielding the covariance. This argument does not require any dependence assumption.
 
 ## Sources
 

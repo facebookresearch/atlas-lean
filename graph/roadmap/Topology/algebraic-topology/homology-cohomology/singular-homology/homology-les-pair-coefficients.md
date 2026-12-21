@@ -23,7 +23,7 @@ A good expansion of this node links each result it uses: Relative singular homol
 
 ## Proof depends on
 
-- [Exactness of the six-term segments of the long exact homology sequence](../../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
+- [Exactness of the six-term segments of the long exact homology sequence](../../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/long-exact-homology-sequence.md)
 
 ## Sources
 

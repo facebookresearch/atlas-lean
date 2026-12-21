@@ -15,8 +15,8 @@ The proof has two independent parts: [CARPENTER'S RULER FOLDING belongs to NP](c
 
 - [CARPENTER'S RULER FOLDING belongs to NP](carpenters-ruler-folding-mem-np.md)
 - [PARTITION reduces to CARPENTER'S RULER FOLDING](partition-dec-poly-many-one-red-carpente.md)
-- [PARTITION is NP-complete](../partition-problem/partition-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [PARTITION is NP-complete](../partition-subset-sum-and-knapsack-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

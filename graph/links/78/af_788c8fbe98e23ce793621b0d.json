@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/lehmer-polynomial.md"}], "id": "af_788c8fbe98e23ce793621b0d", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LehmerConstant.lehmerPolynomial"}}]}

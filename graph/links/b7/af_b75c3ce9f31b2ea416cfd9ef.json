@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/binary-offspring-instance-of-galton-watson-theor/binary-offspring.md"}], "id": "af_b75c3ce9f31b2ea416cfd9ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.binaryOffspring"}}]}

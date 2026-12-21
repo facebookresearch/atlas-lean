@@ -11,12 +11,14 @@ that is $\operatorname{Gamma}$ with shape $v \ge 1$ and scale $1/(2v)$, so $\mat
 2. The shape $v$ is an interference parameter: the inter-chiasma coefficient of variation is $v^{-1/2}$, so $v = 1$ is the exponential (interference-free) case and $v > 1$ spaces chiasmata more regularly than a Poisson process.
 3. At $v = 1$ the chiasma process is Poisson of rate $2$ per Morgan and its $1/2$-thinning is Poisson of rate $1$. Hence the number of crossovers separating two loci $d$ Morgans apart on one chromatid is $\operatorname{Poisson}(d)$, and the recombination fraction is Haldane's map function $\bigl(1 - e^{-2d}\bigr)/2$.
 
-**Obligate chiasma variant.** To force at least one chiasma per bivalent, place the first chiasma uniformly on the chromosome and run the gamma renewal process outward in both directions from it. Conditioning this way distorts the marginal spacing, so the shape and scale can no longer be read off the target mean; they are calibrated by simulation, for instance by accepting parameters whose simulated mean $u$ and standard deviation $\delta$ of the chiasma count on a bivalent of $100$ cM make the discrepancy $D' = (2 - u)^2/(0.05^2 + \delta^2)$ small, under the pseudo-likelihood $L = e^{-D'}$ targeting two chiasmata per Morgan.
+## Remarks
+
+The source's claims beyond the statement above. Wong et al. also simulate an obligate-chiasma variant (Methods, "Simulating meiosis and recombination"): the first chiasma is placed uniformly at random on the chromosome, and the further chiasmata are laid out from it towards both ends at gamma-distributed distances. Because the first chiasma is forced, they do not take the gamma shape and scale from the formulas of the model above, but fit them by approximate Bayesian computation, aiming at two chiasmata on a bivalent of 100 cM.
 
 ## Depends on
 
-- [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
-- [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
+- [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
+- [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
 - [Poisson process](../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 - [Thinning](../../../../Probability/point-processes/poisson-processes/thinning-2.md)
 - [Haldane's map function](../haldane.md)

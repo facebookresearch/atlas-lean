@@ -1,5 +1,3 @@
-# Lower orthants form a π-system
+# Product boxes of π-systems form a π-system
 
-For $a \in \mathbb{R}^d$ let
-$L_a = \prod_{i=1}^d (-\infty, a_i]$. If two such boxes $L_a$ and $L_b$ intersect, then their
-intersection is $L_c$ for some $c \in \mathbb{R}^d$.
+Let $(\alpha_i)_{i \in \iota}$ be an indexed family of types and let $(C_i)_{i \in \iota}$ be a family of collections of subsets $C_i \subseteq \mathcal{P}(\alpha_i)$ such that each $C_i$ is a $\pi$-system. Then the collection of all Cartesian product boxes $\prod_{i \in \iota} s_i$ with $s_i \in C_i$ for every $i \in \iota$ is a $\pi$-system on $\prod_{i \in \iota} \alpha_i$. Here a $\pi$-system is a possibly empty family of sets that contains the intersection of any two of its members whenever that intersection is nonempty.
