@@ -125,7 +125,7 @@ theorem sharp (k : Nat) :
       | zero => rfl
       | succ k => simpa [zig,check] using path none true k
 
-/-- **The cubic graph on a cycle of length $2m$ with its $m$ diametrical chords.**
+/-- **The graph on a cycle of length $2m$ with its $m$ diametrical chords.**
 The vertices are $0,\dots,2m-1$. The edges are $\{i,i+1\}$ for $i+1<2m$, the closing edge
 $\{2m-1,0\}$ and the chords $\{i,i+m\}$ for $i<m$.
 
