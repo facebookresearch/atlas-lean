@@ -41,6 +41,8 @@ and 3, the character-sum bound of Proposition 5, the `m = 1` exact sums of Propo
 defines `fqNorm`, `monicDivisorCount` and `bFreeDivisorSum`.
 `sum_moebius_kappaPow_divisorCount_isBigO` (Proposition 1) is proved in
 `MathlibExt.NumberTheory.FunctionField.DivisorEuler`.
+Proposition 3 is proved in
+`MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTSumMoebiusNatDegreeKappaPowIsBigO`.
 
 Throughout, `F` is a finite field with `q = Fintype.card F` elements, `M` is the set of monic
 polynomials, `|f| = q ^ deg f`, `μ` is `UniqueFactorizationMonoid.moebius`, and the primes `P`
@@ -134,44 +136,6 @@ public theorem_wanted sum_moebius_kappaPow_moebius_natDegree_isBigO {F : Type*} 
               (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
           ∑' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
             (κ P : ℝ) * (P : F[X]).natDegree /
-              (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P)) =O[atTop]
-      fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε - 1) * (N + 1))
-
-/-- **Euler-product asymptotic for a Möbius sum weighted by $\deg r^\kappa$.** Let $F$ be a finite
-field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\mu$ be the
-Möbius function of $F[T]$. Let $\kappa$ assign a natural number to each polynomial in $F[T]$, with
-$\kappa(P) \ge 2$ for every monic irreducible $P$. For monic $r = \prod_P P^{\nu_P}$ write
-$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$, and let $\kappa_{\min}$ be the minimum of $\kappa(P)$
-over the monic irreducible $P$. Let $m \in F[T]$ be monic. Then for every $\varepsilon > 0$, as
-$N \to \infty$,
-
-$$\sum_{\substack{r \text{ monic},\ \deg r^\kappa \le N \\ \gcd(r, m) = 1}}
-\frac{\mu(r) \deg r^\kappa}{|r^\kappa|} \sum_{f \mid r^\kappa} \sum_{g \mid f} \frac{\mu(g)}{|g|}
-= -\prod_{P \nmid m} \left(1 - \frac{\kappa(P) + 1}{|P|^{\kappa(P)}} +
-\frac{\kappa(P)}{|P|^{\kappa(P) + 1}}\right)
-\sum_{P \nmid m} \frac{\kappa(P) \deg P \, (|P| (\kappa(P) + 1) - \kappa(P))}
-{|P|^{\kappa(P) + 1} - |P| (\kappa(P) + 1) + \kappa(P)} +
-O\left(q^{(1/\kappa_{\min} + \varepsilon - 1)(N + 1)}\right),$$
-
-where $f$ runs over the monic divisors of $r^\kappa$, $g$ over the monic divisors of $f$, and $P$
-in the product and in the sum over the monic irreducible polynomials not dividing $m$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 3
-(`integers-2026-A80-prop-3`). -/
-public theorem_wanted sum_moebius_natDegree_kappaPow_isBigO {F : Type*} [Field F] [Fintype F]
-    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {m : F[X]}
-    (hm : m.Monic) {ε : ℝ} (hε : 0 < ε) :
-    (fun N : ℕ =>
-      (∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N ∧ IsCoprime r m},
-          (moebius r : ℝ) * (kappaPow κ r).natDegree / fqNorm (kappaPow κ r) *
-            ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r},
-              ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f}, (moebius g : ℝ) / fqNorm g) +
-        (∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
-            (1 - (κ P + 1 : ℝ) / fqNorm (P : F[X]) ^ κ P +
-              (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
-          ∑' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
-            (κ P : ℝ) * (P : F[X]).natDegree * (fqNorm (P : F[X]) * (κ P + 1) - κ P) /
               (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P)) =O[atTop]
       fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε - 1) * (N + 1))
 

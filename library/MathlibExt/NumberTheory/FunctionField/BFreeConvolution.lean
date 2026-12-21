@@ -325,8 +325,10 @@ private theorem normalizedFactors_finset_prod {F : Type*} [Field F] (s : Finset 
     (Multiset.map_congr rfl (fun p hp => (hs p hp).1.normalize_eq_self) :
       s.val.map normalize = s.val.map id)
 
--- Expand the degree sum by marking one element of each subset.
-private theorem sum_powerset_mul_prod {ι : Type*} [DecidableEq ι] (s : Finset ι) (d w : ι → ℝ) :
+/-- **Marked subset identity.** In the sum over $t\subseteq s$ of
+$(\sum_{p\in t}d(p))\prod_{p\in t}w(p)$, the contribution from marking $p$ is
+$d(p)w(p)\prod_{a\in s\setminus\{p\}}(1+w(a))$. -/
+public theorem sum_powerset_mul_prod {ι : Type*} [DecidableEq ι] (s : Finset ι) (d w : ι → ℝ) :
     ∑ t ∈ s.powerset, (∑ p ∈ t, d p) * ∏ p ∈ t, w p =
       ∑ p ∈ s, d p * w p * ∏ a ∈ s.erase p, (1 + w a) := by
   simp only [Finset.sum_mul]
