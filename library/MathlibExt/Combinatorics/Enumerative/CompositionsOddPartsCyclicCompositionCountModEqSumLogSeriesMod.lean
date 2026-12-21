@@ -486,7 +486,9 @@ private theorem sum_residues_eq (μ : ℕ → ℕ) {m q : ℕ} (hm : 0 < m) (k N
 `d(ℕ_[μ], m, q; n)` equals the sum over divisors `k` of `n` and residues `0 ≤ s < m` with
 `k s ≡ q (mod m)` of `(φ(k)/k)` times the coefficient of `x^{n/k}` in `L_{m,s}(j^μ(x))`.
 
-Derived here as a step toward `cyclicCompositionCountMod_eq_sum_logSeriesMod`. -/
+Source: Bowman, *Compositions with an Odd Number of Parts, and Other
+Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
+Theorem 3, p. 9, and Section 5, first paragraph, p. 26 (`jis-2024-24.3.6-thm-3`). -/
 public theorem cyclicCompositionCountMod_eq_sum_logSeriesMod_mult (μ : ℕ → ℕ) {m q : ℕ}
     (hq : q < m) (n : ℕ) :
     (cyclicCompositionCountMod μ m q n : ℚ)
