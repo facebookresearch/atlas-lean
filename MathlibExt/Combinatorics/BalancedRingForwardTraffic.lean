@@ -25,38 +25,36 @@ forwarded item crossing a bucket boundary.
 namespace MathlibExt.Combinatorics.BalancedRingForwardTraffic
 open Finset
 
-/-- **Cumulative net load before a boundary.** Number a circular table starting at
-one chosen boundary. At each bucket the signed drift is arrivals minus final occupancy.
-The empty prefix contributes zero; balance requires zero drift after one whole lap.
+/-- **Cumulative net load before a boundary.** Number a circular table starting at one chosen
+boundary. At each bucket the signed drift is arrivals minus final occupancy. The empty prefix
+contributes zero; balance requires zero drift after one whole lap. Hashing into finite tables
+motivates the model; this additive account concerns aggregate transfers needed to reach prescribed
+bucket occupancies.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, finite hash tables, pp. 66–67. Vadhan motivates finite hashing tables. This additive
-account concerns aggregate transfers needed to reach prescribed bucket occupancies. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.3, pp. 66–67)][vadhan2012pseudorandomness]. -/
 def netSum (d : ℕ → ℤ) (i : ℕ) := ∑ j ∈ range i,d j
 
-/-- **Conserved clockwise boundary traffic.** The value at zero is the flow entering
-the first bucket and the value at $n$ returns to that same boundary. Each unit increment
-through a bucket is its signed excess. Only the counts through the first $n$ distinct
-boundaries are charged; there is no negative flow or terminal stash.
+/-- **Conserved clockwise boundary traffic.** The value at zero is the flow entering the first
+bucket and the value at $n$ returns to that same boundary. Each unit increment through a bucket is
+its signed excess. Only the counts through the first $n$ distinct boundaries are charged; there is
+no negative flow or terminal stash. Finite hash addresses motivate the model; the circular
+forwarding flow and its traversal cost are modelling assumptions made here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, finite hash tables, pp. 66–67. The book uses finite addresses. A circular forwarding flow
-and its traversal cost are separate modeling assumptions. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.3, pp. 66–67)][vadhan2012pseudorandomness]. -/
 def feasible (d : ℕ → ℤ) (n : ℕ) (F : ℕ → ℤ) :=
   F n=F 0 ∧ (∀ i,i<n → 0 ≤ F i) ∧ ∀ i,i<n → F (i+1)=F i+d i
 
-/-- **Unique minimum traffic on a balanced ring.** For a positive number of buckets
-and balanced integral drift, subtract the smallest prefix sum from every prefix sum to obtain the
-least nonnegative conserved boundary flow. Every feasible flow is that profile plus a
-constant nonnegative whole-lap circulation on the active boundaries. Consequently its
-cost exceeds the optimum by the number of buckets times that constant. A flow is optimal
-iff some boundary has zero traffic; equality determines all active entries but not values
-outside the finite table. No assignment or per-key search order is assumed.
+/-- **Unique minimum traffic on a balanced ring.** For a positive number of buckets and balanced
+integral drift, subtract the smallest prefix sum from every prefix sum to obtain the least
+nonnegative conserved boundary flow. Every feasible flow is that profile plus a constant nonnegative
+whole-lap circulation on the active boundaries. Consequently its cost exceeds the optimum by the
+number of buckets times that constant. A flow is optimal iff some boundary has zero traffic;
+equality determines all active entries but not values outside the finite table. No assignment or
+per-key search order is assumed. Static hash placement motivates the model; the exact circulation
+gap and zero-boundary witness, for forward aggregate movement with a fixed target occupancy, are
+derived here.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, finite hash tables, pp. 66–67. Vadhan considers static hash placement. Here the exact
-circulation gap and zero-boundary witness are for forward aggregate movement with a fixed target
-occupancy. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.3, pp. 66–67)][vadhan2012pseudorandomness]. -/
 theorem minimum (n : ℕ) (hn : 0 < n) (d : ℕ → ℤ) (balanced : netSum d n = 0) :
     let vals := (range n).image (netSum d)
     let m := vals.min' (by have h : 0 ∈ range n := mem_range.mpr hn; exact ⟨_,mem_image_of_mem _ h⟩)
