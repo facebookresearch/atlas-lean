@@ -22,7 +22,7 @@ For related notions, see [Barron norm](../../barron-norm.md) and [Wasserstein di
 
 ## Sources
 
-- S. Mei, A. Montanari and P.-M. Nguyen, *A Mean Field View of the Landscape of Two-Layer Neural Networks*, [arXiv:1804.06561v2](https://arxiv.org/pdf/1804.06561v2) (2018): the finite network, the neuron example with bias set to zero, and the risk and potentials (not read; unverified). [Published version](https://doi.org/10.1073/pnas.1806579115), *PNAS* 115(33) (2018), E7665–E7671, §2 (not read; unverified).
+- S. Mei, A. Montanari and P.-M. Nguyen, *A Mean Field View of the Landscape of Two-Layer Neural Networks*, arXiv:1804.06561v2 (2018): the finite network, the neuron example with bias set to zero, and the risk and potentials (not read; unverified). [Published version](https://doi.org/10.1073/pnas.1806579115), *PNAS* 115(33) (2018), E7665–E7671, §2 (not read; unverified).
 - L. Chizat and F. Bach, [*On the Global Convergence of Gradient Descent for Over-parameterized Models using Optimal Transport*](https://proceedings.neurips.cc/paper_files/paper/2018/file/a1afc58c6ca9540d057299ec3016d726-Paper.pdf), *NeurIPS* 31 (2018), §§2.1 and 2.2, pp. 3–4, equations (3) and (4): the feature integral and its equal-weight particle form.
 
 The general measurable spaces and the zero value outside the integrable case are conventions of this definition. The linked risk uses half the squared loss of Mei, Montanari and Nguyen (not read; unverified).
