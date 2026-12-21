@@ -58,12 +58,12 @@ private lemma chain (l : Haz) (ok : valid l) (p q : ℝ) (hp : 0 < p) (hq : 0 < 
       scale _ _ ha.1 hb.1,scale _ _ (sub_pos.mpr ha.2) (sub_pos.mpr hb.2)]; ring
 
 /-- **KL information lost by stopping a first-event clock early.**
-Two models assign different conditional event probabilities at each inspection. The observed
-outcomes are the first event time and one final no-event symbol. Cutting the horizon leaves
-an exact KL deficit: the first model's survival probability up to the cut times the sum of
-the remaining binary divergences weighted by their conditional survival probabilities.
-For hazards strictly between zero and one, the cut loses no information exactly when the
-two models agree at every removed inspection. The empty prefix and empty suffix are allowed.
+Two models assign conditional event probabilities strictly between zero and one at each
+inspection. The observed outcomes are the first event time and one final no-event symbol.
+Cutting the horizon leaves an exact KL deficit: the first model's survival probability up to
+the cut times the sum of the remaining binary divergences weighted by their conditional
+survival probabilities. The cut loses no information exactly when the two models agree at
+every removed inspection. The empty prefix and empty suffix are allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §2.5, pp. 31–33 (chain rule for divergence).
