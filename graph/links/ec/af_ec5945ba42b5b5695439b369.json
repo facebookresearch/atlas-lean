@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/syndrome-add-of-mem.md"}], "id": "af_ec5945ba42b5b5695439b369", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.syndrome_add_of_mem"}}]}

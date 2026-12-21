@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/folner-sequences/eventually-boundary-ratio-lt.md"}], "id": "af_39bedd0b0ef3088650e06db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RightFolner.IsRightFolnerSequence.eventually_boundaryRatio_lt"}}]}

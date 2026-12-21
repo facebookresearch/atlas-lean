@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/minimum-cycle-mean/is-min-walk-weight.md"}], "id": "af_2ca0bf47b67050261a93c22c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.IsMinWalkWeight"}}]}

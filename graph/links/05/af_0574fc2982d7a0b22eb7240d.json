@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/continuum-of-alleles-model-of-mutation-and-stabi/mut-var.md"}], "id": "af_0574fc2982d7a0b22eb7240d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.QuantMutationSelection.Params.mutVar"}}]}

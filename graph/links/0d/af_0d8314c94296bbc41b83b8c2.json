@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/gale-stewart-games/not-i-wins-and-ii-wins.md"}], "id": "af_0d8314c94296bbc41b83b8c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.Determinacy.not_iWins_and_iiWins"}}]}

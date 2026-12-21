@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/dual-games-and-group-proportionality/is-additive-value.md"}], "id": "af_ae159e313739479a79bb3375", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.IsAdditiveValue"}}]}

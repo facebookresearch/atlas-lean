@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/functoriality-of-the-augmented-adjunction-bar/free-bar-augmented-functor.md"}], "id": "af_d7111c53481d6000e10b74c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.freeBarAugmentedFunctor"}}]}

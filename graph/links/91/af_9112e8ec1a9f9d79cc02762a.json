@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/checked-replay-of-the-interleaved-powersort-poli/replay-merge-plan-exact.md"}], "id": "af_9112e8ec1a9f9d79cc02762a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.replayMergePlan_exact"}}]}

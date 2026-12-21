@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/feasible-and-individually-rational-payoffs/classic-minmax-payoff.md"}], "id": "af_69bebe3cb39d65cd69840449", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RepeatedPrisonersDilemma.Payoffs.classic_minmaxPayoff"}}]}

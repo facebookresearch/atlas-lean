@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/yields-of-mem-matches.md"}], "id": "af_eee7fb6860ca26d224b15897", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.yields_of_mem_matches"}}]}

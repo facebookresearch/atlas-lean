@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/functoriality/completed-left-operator-smul.md"}], "id": "af_3812dc75ed691c3b42d8e998", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedLeftOperator_smul"}}]}

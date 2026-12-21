@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/government-debt-dynamics/government-budget-identity.md"}], "id": "af_39f6b50f68604c5558b50b09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.GovernmentDebtBudgetIdentity.governmentBudgetIdentity"}}]}

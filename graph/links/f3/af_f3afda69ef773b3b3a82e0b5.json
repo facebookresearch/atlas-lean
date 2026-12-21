@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/passive-pipe-networks-on-an-arc-incidence-matrix/parallel-ideal-split-exists.md"}], "id": "af_f3afda69ef773b3b3a82e0b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PipeNetwork.parallel_ideal_split_exists"}}]}

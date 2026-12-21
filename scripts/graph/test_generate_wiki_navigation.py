@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import contextlib
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from scripts.graph import fragments
 from scripts.graph import generate_wiki as wiki
 from scripts.graph import sync_wiki
 
@@ -64,7 +66,7 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(
             rendered,
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
-            "# The Graph of all Maths\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
+            "# The Graph of Mathematics\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
             "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
             "## Lean libraries\n\nThe same pages, by the Lean library that holds their declarations.\n\n"
             "- [Domains](../coverage/README.md#domains): application-specific models.\n"
@@ -164,7 +166,7 @@ class NavigationTests(unittest.TestCase):
         modules = ["Hull/Planar/A", "Hull/Planar/A", "Hull/Planar/B", "Hull/Planar/B", "Hull/Planar", "Hull/Graham", "Hull/Graham"]
         targets = [_target(index, module=f"CSLibExt/Geometry/{module}") for index, module in enumerate(modules)]
         with tempfile.TemporaryDirectory() as root:
-            umbrella = Path(root, "CSLibExt/Geometry/Hull/Planar.lean")
+            umbrella = Path(root, "library/CSLibExt/Geometry/Hull/Planar.lean")
             umbrella.parent.mkdir(parents=True)
             umbrella.write_text("module\n\n/-!\n# Planar convex hulls\n-/\n")
             with patch.object(wiki, "ROOT", Path(root)):
@@ -410,6 +412,49 @@ This section studies the distances determined by finite point configurations.
         wiki.assign_paths(page, directory, kept)
         self.assertEqual([target.path.name for target in (first, second, moved, renamed, twin)],
                          ["hasse-bound-3.md", "hasse-bound.md", "hasse-bound-2.md", "kraft.md", "hasse-bound-4.md"])
+
+    def test_a_folder_keeps_its_name_when_its_heading_changes(self):
+        # A module's pages are in old-heading/, one of them in a part of it; its heading now gives the slug new-heading.
+        first, second, fresh = _target(0), _target(1), _target(2)
+        directory = wiki.ROADMAP / "Geometry"
+        kept = {first.lean: directory / "old-heading/result-0.md", second.lean: directory / "old-heading/part-01/result-1.md"}
+        module = wiki.Container("New heading", "new-heading", [first, second, fresh], navigation="module")
+        other = wiki.Container("Other", "other", [_target(3)])
+        root = wiki.Container("Geometry", "geometry", [module, other])
+        wiki.assign_paths(root, directory, kept)
+        # The folder, and so every page in it, stays where it is; a page new to it goes there too.
+        self.assertEqual((module.path, first.path, fresh.path), (directory / "old-heading/README.md",
+                         directory / "old-heading/result-0.md", directory / "old-heading/result-2.md"))
+        self.assertEqual(other.path, directory / "other/README.md")
+        # Without pages yet, or with pages in two folders, a folder takes its title's slug.
+        split = {first.lean: directory / "a/result-0.md", second.lean: directory / "b/result-1.md"}
+        for pages in ({}, split):
+            module.slug = "new-heading"
+            wiki.assign_paths(wiki.Container("Geometry", "geometry", [module]), directory, pages)
+            self.assertEqual(module.path, directory / "new-heading/README.md")
+
+    def test_a_folder_keeps_its_old_name_only_when_no_sibling_takes_it(self):
+        # The old folder's name is now another folder's own slug: that folder has it, and the renamed one its new slug.
+        first = _target(0)
+        directory = wiki.ROADMAP / "Geometry"
+        kept = {first.lean: directory / "old-heading/result-0.md"}
+        module = wiki.Container("New heading", "new-heading", [first], navigation="module")
+        sibling = wiki.Container("Old heading", "old-heading", [_target(1)], navigation="module")
+        part = wiki.Container("Part 1 of 2", "part-01", [_target(2)], navigation="transparent")
+        wiki.assign_paths(wiki.Container("Geometry", "geometry", [module, sibling, part]), directory, kept)
+        self.assertEqual((module.path, sibling.path), (directory / "new-heading/README.md", directory / "old-heading/README.md"))
+        # A pagination part never takes another name: its number follows the layout.
+        self.assertEqual(part.path, directory / "part-01/README.md")
+
+    def test_two_folders_whose_pages_share_one_old_folder_both_take_their_slugs(self):
+        # Both folders' pages are in old-heading/ (one was split out of the other): neither can tell it was that folder.
+        first, second = _target(0), _target(1)
+        directory = wiki.ROADMAP / "Geometry"
+        kept = {first.lean: directory / "old-heading/result-0.md", second.lean: directory / "old-heading/result-1.md"}
+        one = wiki.Container("One", "one", [first], navigation="module")
+        two = wiki.Container("Two", "two", [second], navigation="module")
+        wiki.assign_paths(wiki.Container("Geometry", "geometry", [one, two]), directory, kept)
+        self.assertEqual((one.path, two.path), (directory / "one/README.md", directory / "two/README.md"))
 
     def test_a_placement_may_name_its_topic_s_folder(self):
         title = "Inaccessible entropy and universal one-way hashing"
@@ -696,4 +741,36 @@ class FastPathTests(unittest.TestCase):
             [((), False), ((), False), (("A", "B"), False), (("A", "B"), False), (("A", "B"), True),
              (("A", "B"), True), (("A", "B"), False), (("A", "B"), False), ((), False), ((), False)],
         )
+
+
+class TaxonomyFilesTests(unittest.TestCase):
+    """The taxonomy is read as one dict whichever layout holds it (scripts/graph/fragments.py): its core,
+    graph/taxonomy.json, and a file a placement, graph/taxonomy/<module>.json, or, before the cutover,
+    scripts/taxonomy.json whole."""
+
+    def test_the_taxonomy_reads_alike_in_either_layout(self) -> None:
+        core = {key: value for key, value in TAXONOMY.items() if key != "placements"}
+        core["mathlib_exclusions"] = []
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "graph").mkdir()
+            (root / "graph" / "taxonomy.json").write_text(json.dumps(core) + "\n")
+            for module, placement in TAXONOMY["placements"].items():
+                fragments.write_placement(module, placement, root)
+            with patch.object(wiki, "TAXONOMY", root / "graph" / "taxonomy.json"):
+                split = wiki.load_taxonomy()
+                # The placements come after the subjects, by module.
+                self.assertEqual(list(split), ["schema", "regions", "subjects", "placements", "mathlib_exclusions"])
+                self.assertEqual(split["placements"], dict(sorted(TAXONOMY["placements"].items())))
+                (root / "scripts").mkdir()
+                (root / "scripts" / "taxonomy.json").write_text(json.dumps({**TAXONOMY, "mathlib_exclusions": []}))
+                # Both layouts at once are no taxonomy.
+                with self.assertRaises(fragments.LayoutError):
+                    wiki.load_taxonomy()
+                (root / "graph" / "taxonomy.json").unlink()
+                shutil.rmtree(root / "graph" / "taxonomy")
+                self.assertEqual(wiki.load_taxonomy(), split)
+                # No taxonomy at all has no schema.
+                (root / "scripts" / "taxonomy.json").unlink()
+                self.assertEqual(wiki.read_taxonomy(), {})
 

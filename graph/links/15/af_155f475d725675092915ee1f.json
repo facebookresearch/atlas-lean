@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/elliptical-range/numerical-range-to-euclidean-clm-fin-two.md"}], "id": "af_155f475d725675092915ee1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.numericalRange_toEuclideanCLM_fin_two_eq_ellipse"}}]}

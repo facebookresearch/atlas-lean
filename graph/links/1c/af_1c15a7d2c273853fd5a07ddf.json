@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/intrinsic-and-extrinsic-gene-expression-noise/integral-sub-sq-div-two-eq.md"}], "id": "af_1c15a7d2c273853fd5a07ddf", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ExpressionNoise.IsIdenticalReporterPair.integral_sub_sq_div_two_eq"}}]}

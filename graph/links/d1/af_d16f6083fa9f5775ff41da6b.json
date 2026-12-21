@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/adaptive-control/tendsto-zero-of-has-deriv-at-of-lipschit.md"}], "id": "af_d16f6083fa9f5775ff41da6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith"}}]}

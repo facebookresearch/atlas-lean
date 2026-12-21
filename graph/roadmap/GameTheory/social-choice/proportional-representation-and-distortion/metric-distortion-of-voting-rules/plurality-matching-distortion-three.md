@@ -8,7 +8,7 @@ Existence of such a candidate is the ranking-matching lemma, and the distortion 
 
 ## Depends on
 
-- [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
+- [Metric distortion of a deterministic voting rule](metric-election-and-distortion.md)
 - [Domination graph of a candidate](domination-graph-of-a-candidate.md)
 
 ## Proof depends on

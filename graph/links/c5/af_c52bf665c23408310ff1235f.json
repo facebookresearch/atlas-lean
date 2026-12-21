@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/apply-gen-inv-of-mem-range.md"}], "id": "af_c52bf665c23408310ff1235f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.apply_genInv_of_mem_range"}}]}
