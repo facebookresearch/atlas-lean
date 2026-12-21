@@ -16,13 +16,17 @@ namespace InformationTheory
 open Finset
 
 /-- **Minimax shrinkage of inverse response weights for a bounded total.**
-Independent responses have known observation probabilities $e_i$, bounded means
-$|\theta_i|\le B_i$, and conditional variances $s_i$. Multiply each observed value
-by $c_i/e_i$ with $0\le c_i\le1$. The quadratic risk for estimating the sum of the
-means is maximized at $\theta=B$. Write $v_i=(s_i+(1-e_i)B_i^2)/e_i>0$. A minimax rule
-has $c_i=\min(1,tB_i/v_i)$ where $t=\sum_i B_i(1-c_i)$. Such a level exists, the rule
-is unique, and its worst-risk excess for any other weights dominates their weighted
-squared distance from the optimum.
+Let $0<e_i\le1$, $B_i\ge0$ and $s_i>0$, and for weights $c\in[0,1]^I$ and means $\theta$ put
+$R(c,\theta)=\bigl(\sum_i(1-c_i)\theta_i\bigr)^2+\sum_i c_i^2\bigl(s_i+(1-e_i)\theta_i^2\bigr)/e_i$.
+Over $|\theta_i|\le B_i$, $R(c,\cdot)$ is maximized at $\theta=B$. Write
+$v_i=(s_i+(1-e_i)B_i^2)/e_i>0$. Among weights in $[0,1]^I$, the rule $c_i=\min(1,tB_i/v_i)$ with
+$t=\sum_i B_i(1-c_i)$ minimizes the worst case $R(c,B)$: such a level exists, the minimizer is
+unique, and the excess of any other weights dominates their $v$-weighted squared distance from it.
+
+Motivation, not derived here: for independent responses observed with probabilities $e_i$, with
+means $\theta_i$ and conditional variances $s_i$, multiplying each observed value by $c_i/e_i$
+gives an estimator of $\sum_i\theta_i$ whose quadratic risk has this form under suitable
+independence assumptions; the declaration states $R$ directly and does not derive it.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §28.3, pp. 561–564 (minimax risk).
