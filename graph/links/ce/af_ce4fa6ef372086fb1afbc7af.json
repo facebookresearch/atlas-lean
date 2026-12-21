@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/essential-components/good-tuple-exists.md"}], "id": "af_ce4fa6ef372086fb1afbc7af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem38.good_tuple_exists"}}]}

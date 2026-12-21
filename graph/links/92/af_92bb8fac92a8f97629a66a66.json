@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/lazy-sampling-and-the-prp-prf-switching-lemma/run-state-stateless-map-fst.md"}], "id": "af_92bb8fac92a8f97629a66a66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.runState_stateless_map_fst"}}]}

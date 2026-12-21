@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/cwexpressible.md"}], "id": "af_be6d15876dfbdf17e105516e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.CWExpressible"}}]}

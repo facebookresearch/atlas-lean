@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/split-last.md"}], "id": "af_71895c9f2b9d6135dd04a46b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.splitLast"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/leaky-integrate-and-fire-neuron/lif-period.md"}], "id": "af_2646637731072ad6a94044ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.IntegrateAndFire.Frequency.lifPeriod"}}]}

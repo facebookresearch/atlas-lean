@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/contextual-bandits-and-bellman-complexity-measures/eluder-dimension.md"}], "id": "af_2b98708c037c4d4c66dda3e3", "object": [{"location": {"declaration": "Cslib.MachineLearning.EluderDimension.eluderDimension"}}]}

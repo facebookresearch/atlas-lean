@@ -5,7 +5,7 @@ The *consensus number* of an object type $X$ is the largest $n$ such that object
 ## Depends on
 
 - [Progress conditions for concurrent implementations](progress-conditions-for-concurrent.md)
-- [FLP impossibility of asynchronous consensus with agreement, validity and termination](../flp-impossibility/flp-impossibility.md)
+- [FLP impossibility of asynchronous consensus with agreement, validity and termination](../consensus-agreement-and-leader-election/flp-impossibility/flp-impossibility.md)
 
 ## Sources
 

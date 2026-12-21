@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/the-joints-problem/line-restrict.md"}], "id": "af_98679fb4b7e59101c63cbc12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lineRestrict"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/tree-diet-treewidth-reduction/with-bags.md"}], "id": "af_31b9c3adc14358fa19860c77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.withBags"}}]}

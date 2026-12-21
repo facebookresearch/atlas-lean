@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/monadic-adversaries-sampling-as-an-operation/oracle-bounded-of-coins.md"}], "id": "af_92f23ce0f4236ba5ece96ebd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.MCPAAdversary.oracleBounded_ofCoins"}}]}

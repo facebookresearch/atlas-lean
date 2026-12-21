@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-08/mem-diamond-edges-pos.md"}], "id": "af_0562736ee907379cc0f32c42", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.mem_diamondEdges_pos"}}]}

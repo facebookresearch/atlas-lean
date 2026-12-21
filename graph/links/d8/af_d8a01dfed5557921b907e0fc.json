@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/exists-is-matching-of-is-perfect.md"}], "id": "af_d8a01dfed5557921b907e0fc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MatchingLowerBound.exists_isMatching_of_isPerfect"}}]}

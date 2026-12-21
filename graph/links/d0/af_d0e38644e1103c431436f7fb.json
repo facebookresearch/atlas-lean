@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/harris-fkg-bk/continuous-fkgadapter/restrict-coords.md"}], "id": "af_d0e38644e1103c431436f7fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Probability.restrictCoords"}}]}

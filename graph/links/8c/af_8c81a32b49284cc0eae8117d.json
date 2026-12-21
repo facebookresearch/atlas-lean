@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/total-secondary-space-le-total-keys-sq.md"}], "id": "af_8c81a32b49284cc0eae8117d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.totalSecondarySpace_le_totalKeys_sq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/phenotypic-cov-eq-add.md"}], "id": "af_84fd0a8302e0ecf53cf4dc45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.phenotypicCov_eq_add"}}]}
