@@ -19,8 +19,9 @@ open Real Set
 Fix half the pair disagreement at $h\in(0,1/4)$ for iid bits conditional on a beta
 bias. This leaves concentrations $t\ge4h/(1-4h)$ and allows the beta mean to vary.
 After dividing four-trial balance by $6h$, the reading has one interior maximum.
-At each admissible $t$, the displayed reciprocal-linear partner is the only other
-candidate concentration; it fits precisely when still in the admissible range.
+For admissible $t,u$, the readings agree exactly when $u=t$ or
+$u=((6h-1)t+6h+1)/((1-4h)t-(6h-1))$, a fractional-linear partner of $t$. These alternatives
+coincide at the maximum.
 
 Exercise 8.31(a) of the source asks about bits drawn independently given a uniformly chosen
 common bias; it motivates the uniform-bias case. The beta-family classification along a fixed
