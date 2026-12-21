@@ -17,12 +17,12 @@ The triple $(X, J, g)$ is a **Kähler manifold** if $d\omega = 0$. Equivalently,
 ## Depends on
 
 - [Almost Complex Structure](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/almost-complex-structures-on-vector-spaces/almost-complex-structure.md)
-- [Kahler Structure](../../not-yet-classified/kahler-class-geometry/kahler-structure.md)
+- [Kahler Structure](../k3-surfaces-hyperkahler-manifolds-and-kahler-cones/kahler-class-geometry/kahler-structure.md)
 
 ## Proof depends on
 
 - [Almost Complex Structure](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/almost-complex-structures-on-vector-spaces/almost-complex-structure.md)
-- [Kahler Structure](../../not-yet-classified/kahler-class-geometry/kahler-structure.md)
+- [Kahler Structure](../k3-surfaces-hyperkahler-manifolds-and-kahler-cones/kahler-class-geometry/kahler-structure.md)
 
 ## Sources
 

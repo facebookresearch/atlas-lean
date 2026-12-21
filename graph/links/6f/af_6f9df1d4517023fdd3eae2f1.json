@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/stochastic-shortest-path-problems/transition-matrix.md"}], "id": "af_6f9df1d4517023fdd3eae2f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.transitionMatrix"}}]}

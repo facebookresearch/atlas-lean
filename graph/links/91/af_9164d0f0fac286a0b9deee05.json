@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/three-state-tree-broadcast/poisson-offspring.md"}], "id": "af_9164d0f0fac286a0b9deee05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ThreeStateBroadcast.poissonOffspring"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/card-elements-insert.md"}], "id": "af_a323779edb88f5666eeb8318", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciHeap.card_elements_insert"}}]}

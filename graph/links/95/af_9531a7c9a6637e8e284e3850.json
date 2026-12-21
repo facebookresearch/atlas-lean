@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/natural-transformation-coproduct-iso/coproduct-arrow-iso.md"}], "id": "af_9531a7c9a6637e8e284e3850", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.coproductArrowIso"}}]}

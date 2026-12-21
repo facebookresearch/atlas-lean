@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search-applications-on-the-word-ram/kosaraju-scc-correctness.md"}], "id": "af_0d918b107e58cec927495209", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StronglyConnectedComponents.kosarajuSCCs_correct"}}]}

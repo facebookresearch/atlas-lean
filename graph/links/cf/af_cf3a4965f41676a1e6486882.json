@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/plonkish-polynomial-iops/eq-table-step-counted.md"}], "id": "af_cf3a4965f41676a1e6486882", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ComputerScience.EqualityPoly.eqTableStepCounted"}}]}

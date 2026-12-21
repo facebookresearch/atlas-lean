@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/isomorphism-words-and-functor-transport/of-maps.md"}], "id": "af_1fc473c390f990e3b3559a20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.BifunctorTransport.ofMaps"}}]}

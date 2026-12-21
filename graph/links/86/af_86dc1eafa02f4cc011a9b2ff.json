@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/uniform-interval-gluing/dist-lt-add-across-overlapping-intervals.md"}], "id": "af_86dc1eafa02f4cc011a9b2ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.dist_lt_add_across_overlapping_intervals"}}]}

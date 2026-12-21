@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/perfect-code-block-error/block-error.md"}], "id": "af_00c285ff48ab2cbe9febbfce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PerfectCodeBlockError.blockError"}}]}

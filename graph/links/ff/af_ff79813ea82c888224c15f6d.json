@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/to-bytes-be-eq-reverse-to-bytes-le.md"}], "id": "af_ff79813ea82c888224c15f6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.toBytesBE_eq_reverse_toBytesLE"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/quickselect/quickselect-correct.md"}], "id": "af_fa9eaed48c587f106bc1d574", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.quickselect_correct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/local-distributed-algorithms/self-stabilizing-iff-eventually-always.md"}], "id": "af_52d08bb630ddad4a10426f44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.selfStabilizing_iff_eventually_always"}}]}

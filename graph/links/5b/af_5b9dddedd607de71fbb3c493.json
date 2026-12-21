@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/single-peaked-skew-saddles/exists-saddle-iff.md"}], "id": "af_5b9dddedd607de71fbb3c493", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SkewPureSaddles.exists_saddle_iff"}}]}
