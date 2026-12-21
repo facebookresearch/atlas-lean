@@ -43,4 +43,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=147), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2, Example 4.2.8, (4.2.35)–(4.2.36), printed p. 137, for the clamped end conditions: vanishing displacement and slope at both ends. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=147), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.2, Example 4.2.8, (4.2.35)–(4.2.36), printed pp. 137–138: the equations are on p. 137 and the identification of both ends as clamped is on p. 138. The end data here prescribe both value and slope.
+
+The minimizer with prescribed interior height and slope, its energy, the sharp height-evaluation constant and the equality cases are the conclusions established for these data. The main result is derived here.
