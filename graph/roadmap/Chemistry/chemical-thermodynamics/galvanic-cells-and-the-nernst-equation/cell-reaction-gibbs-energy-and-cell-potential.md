@@ -27,7 +27,7 @@ junction with $E_j=\phi^\beta-\phi^\alpha$, and the electrode reactions balance 
 $\sum_{i\in\mathrm L}\nu_iz_i=z$ and $\sum_{j\in\mathrm R}\nu_jz_j=-z$, then $\Delta_rG_{\mathrm{cell}}=\Delta_rG-zFE_j$ and
 $E_{\mathrm{cell,eq}}=-\Delta_rG/(zF)+E_j$.
 
-The cell has thermal, mechanical and transfer equilibrium when the electric current is zero and the cell potential is the zero-current cell potential $E_{\mathrm{cell,eq}}$; it has reaction equilibrium only if $\Delta_rG=0$. By the two relations above, reaction equilibrium therefore requires $E_{\mathrm{cell,eq}}=0$ for a cell without liquid junction and $E_{\mathrm{cell,eq}}=E_j$ for a cell with one. These are the conditions of an exhausted cell, which can no longer do electrical work.
+When no current flows and the cell potential has its zero-current value $E_{\mathrm{cell,eq}}$, the cell is in thermal, mechanical and transfer equilibrium; it is in reaction equilibrium as well only if $\Delta_rG=0$. By the two relations above, reaction equilibrium therefore requires $E_{\mathrm{cell,eq}}=0$ for a cell without liquid junction and $E_{\mathrm{cell,eq}}=E_j$ for a cell with one. A cell in reaction equilibrium is exhausted: it can do no more electrical work.
 
 ## Context
 
