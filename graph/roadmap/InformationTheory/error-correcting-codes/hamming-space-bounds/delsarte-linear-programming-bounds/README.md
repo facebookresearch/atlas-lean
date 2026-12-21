@@ -4,7 +4,7 @@
 - [Binary Krawtchouk polynomials](binary-krawtchouk-polynomials.md)
 - [Delsarte inequalities for distance distributions](delsarte-inequalities.md)
 - [Orthogonality of the binary Krawtchouk polynomials](orthogonality-of-krawtchouk-polynomials.md)
-- [Christoffel-Darboux formula for Krawtchouk polynomials](christoffel-darboux-formula-for-krawtchouk-polynomials.md)
+- [Christoffel–Darboux formula for binary Krawtchouk polynomials](christoffel-darboux-formula-for-krawtchouk-polynomials.md)
 - [Delsarte's linear programming bound](delsarte-linear-programming-bound.md)
 - [Asymptotics of the smallest root of Krawtchouk polynomials](asymptotics-of-the-smallest-krawtchouk-root.md)
 - [Coregliano-Jeronimo-Jones: a complete LP hierarchy for linear codes](complete-linear-programming-hierarchy-for-linear-codes.md)

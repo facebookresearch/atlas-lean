@@ -19,7 +19,7 @@ Apply the dual LP bound to $f(x) = \frac{1}{a - x}\big(K_{t+1}(x)K_t(a) - K_t(x)
 ## Proof depends on
 
 - [Delsarte's linear programming bound](delsarte-linear-programming-bound.md)
-- [Christoffel-Darboux formula for Krawtchouk polynomials](christoffel-darboux-formula-for-krawtchouk-polynomials.md)
+- [Christoffel–Darboux formula for binary Krawtchouk polynomials](christoffel-darboux-formula-for-krawtchouk-polynomials.md)
 - [Asymptotics of the smallest root of Krawtchouk polynomials](asymptotics-of-the-smallest-krawtchouk-root.md)
 - [Volume of a Hamming ball, entropy upper bound](../bounds-on-code-size/sum-choose-mul-pow-le-exp.md)
 
