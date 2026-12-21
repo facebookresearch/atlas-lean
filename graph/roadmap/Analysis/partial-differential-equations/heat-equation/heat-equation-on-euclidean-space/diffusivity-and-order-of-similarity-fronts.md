@@ -35,6 +35,13 @@ More precisely, among $C^1$ snapshots $F:\mathbb R\to(0,1)$ with $F'>0$ and limi
 - [Arzelà–Ascoli in C([0,1])](../../../../Probability/convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-compact-closure-of-bounded-equicontin.md)
 - [Convex order, measure order and convergence through potential functions](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/convex-order-through-potential-functions.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- Existence and comparison for the singular quantile boundary-value problem.
+- Reconstruction from one observed front and the integral inequalities for convex order.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=28), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4.2, Example 1.4.4, (1.4.8), printed p. 18, for the source-free flux balance; §3.B, Example 3.B.1, Condition 3.B.1 and (3.B.5), printed p. 116, for the constant-coefficient heat profile with different fixed endstates. The concentration-dependent model is specified here. The main result is derived here.
