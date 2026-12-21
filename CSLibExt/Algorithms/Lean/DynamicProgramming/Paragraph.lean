@@ -19,9 +19,10 @@ break graph has its original offset order as a topological order, negative charg
 no difficulty. This solver delegates relaxation and predecessor extraction to the existing
 integer DAG implementation rather than introducing a second shortest-path routine.
 
-Historical reference: Donald E. Knuth and Michael F. Plass,
-*Breaking Paragraphs into Lines* (not read; unverified). The model and proofs here are independent;
-no assertion about that work's formulas or implementation is needed.
+Historical reference: D. E. Knuth and M. F. Plass, *Breaking paragraphs into lines*, Software:
+Practice and Experience 11 (no. 11), November 1981, pp. 1119–1184, DOI 10.1002/spe.4380111102
+(not read; unverified). The model and proofs here are independent; no assertion about that work's
+formulas or implementation is needed.
 -/
 
 public section
