@@ -9,7 +9,7 @@
 - [The radical of an ideal is the intersection of the prime ideals containing it](radical-intersection-primes.md)
 - [Frobenius powers and roots of ideals](frobenius-powers-and-roots-of-ideals/README.md)
 - [Fiber cones and analytic spread of ideals](fiber-cones-and-analytic-spread/README.md)
-- [Finite indices of ideal products and powers](finite-indices-of-ideal-products-and-powers/README.md)
+- [Bounding the number of residue classes modulo an ideal power](finite-indices-of-ideal-products-and-powers/README.md)
 - [Divided powers on ideals](divided-powers-on-ideals/README.md)
 - [Saturated powers of sums in tensor products](saturated-powers-of-sums-in-tensor-products/README.md)
 - [Two-absorbing ideals](two-absorbing-ideals/README.md)
