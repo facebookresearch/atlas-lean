@@ -43,7 +43,7 @@ def pinned {A : Type*} {n : Nat} (w : Fin n → Option A) (p : Nat) :=
 For a positive period at most the word length, each unpinned residue independently chooses
 one alphabet letter. A completely empty alphabet contributes zero to any positive number
 of free choices, with the usual zeroth-power convention. The period need not divide the
-length. Whole copies of the block occur when it does divide the length.
+length.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 7, repeated words, p. 9,
