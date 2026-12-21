@@ -25,20 +25,14 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetBipartiteWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartite
 
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet (FeedbackVertexSetInstance Graph)
-
 /-!
-# FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS is NP-complete
+# SAT reduces to FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS
 
 INSTANCE: a perfect elimination bipartite graph `G = (V, E)` and an integer `K`
 (ISGCI: "an integer k"; the parent allows `K = 0`).
@@ -54,7 +48,8 @@ if `B[V ∖ S_k]` has no edges, and each edge `e_i` is bisimplicial in `B[V ∖ 
 perfect elimination bipartite if it admits a perfect edge elimination ordering." ISGCI lists
 FEEDBACK VERTEX SET on this class as NP-complete, citing Liu.
 
-Definitions, for a graph `G` on a vertex type `V`:
+Definitions, for a graph `G` on a vertex type `V` (stated in
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteDefs`):
 * `endpoints es`: the set of endpoints of the edges in the list `es`, so `S_i` is
   `endpoints (es.take i)`;
 * `IsBisimplicialIn G W u v`: `u v` is an edge of the induced subgraph `G[W]` (both ends in `W`)
@@ -76,51 +71,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP is proved in
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteMemNP`. The remaining
+target is a polynomial-time many-one reduction from SAT.
 -/
-
-/-- The set of endpoints of the edges in a list. -/
-def endpoints {V : Type*} (es : List (V × V)) : Set V :=
-  {v | ∃ e ∈ es, v = e.1 ∨ v = e.2}
-
-/-- `u v` is a bisimplicial edge of the induced subgraph `G[W]`: an edge with both ends in `W`
-such that every neighbour of `u` in `W` is adjacent to every neighbour of `v` in `W`. -/
-def IsBisimplicialIn {V : Type*} (G : SimpleGraph V) (W : Set V) (u v : V) : Prop :=
-  u ∈ W ∧ v ∈ W ∧ G.Adj u v ∧ ∀ x ∈ W, ∀ y ∈ W, G.Adj u x → G.Adj v y → G.Adj x y
-
-/-- `es` is a perfect edge elimination ordering of `G`: every `es[i]` is bisimplicial in the
-subgraph induced by the vertices that are not endpoints of `es[0], …, es[i - 1]`, and no edge of
-`G` avoids all endpoints of `es`. -/
-def IsPerfectEdgeEliminationOrdering {V : Type*} (G : SimpleGraph V) (es : List (V × V)) :
-    Prop :=
-  (∀ (i : ℕ) (h : i < es.length),
-      IsBisimplicialIn G (endpoints (es.take i))ᶜ es[i].1 es[i].2) ∧
-    ∀ x y, x ∉ endpoints es → y ∉ endpoints es → ¬ G.Adj x y
-
-/-- `G` is perfect elimination bipartite: bipartite, with a perfect edge elimination ordering. -/
-def IsPerfectEliminationBipartite {V : Type*} (G : SimpleGraph V) : Prop :=
-  G.IsBipartite ∧ ∃ es : List (V × V), IsPerfectEdgeEliminationOrdering G es
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance on a bipartite
-graph (`FeedbackVertexSetBipartite.WellFormed`) whose graph is perfect elimination bipartite. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSetBipartite.WellFormed i ∧ IsPerfectEliminationBipartite (Graph i)
-
-open Classical in
-/-- FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetPerfectEliminationBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSet.FeedbackVertexSetFeasible i)
-  | none => false
-
-/-- **FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted feedbackVertexSetPerfectEliminationBipartite_mem_NP :
-    feedbackVertexSetPerfectEliminationBipartiteDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS.** The reduction
 is polynomial-time and preserves the decision on every bit string.
