@@ -34,9 +34,11 @@ second as zero. Discard carry above the supplied width. The exactness proof belo
 equal-width inputs and proves separately that the particular square result fits.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, Exercise 2(f), p. 16,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the bounded
-register operation used for the exercise's output. -/
+2018, Lecture 6, §6.5.2 "Binary Addition", pp. 8–9,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, gives a Turing
+machine that adds two binary numbers of the same length bit by bit with a carry. Unlike that
+machine, `add` keeps only as many output bits as its first argument has and drops the final
+carry. -/
 def add : List Bool → List Bool → Bool → List Bool
   | [],_,_ => []
   | b::x,y,c =>
