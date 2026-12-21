@@ -27,6 +27,10 @@
 - [Initial state of two-phase commit with crashes](crash-initial.md)
 - [Reachable states of two-phase commit with crashes](crash-reachable.md)
 - [Atomic commitment and blocking of two-phase commit](atomic-commitment-and-blocking-of-two-phase.md)
+- [Sites and failures in atomic commitment](commitment-sites-and-failures.md)
+- [Atomic commitment specification](atomic-commitment-specification.md)
+- [A blocked process in atomic commitment](blocked-process.md)
+- [Independent recovery in atomic commitment](independent-recovery.md)
 - [Blocking of atomic commitment protocols](blocking-of-atomic-commitment-protocols.md)
 - [Atomic Commitment and Termination Detection](atomic-commitment-and-termination-detection/README.md)
 
