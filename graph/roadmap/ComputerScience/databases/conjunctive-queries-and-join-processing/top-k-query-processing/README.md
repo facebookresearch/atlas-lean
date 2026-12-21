@@ -12,6 +12,7 @@
 - [Correctness of the threshold algorithm for top-k aggregation](correctness-of-the-threshold-algorithm-for-top-k-aggregation.md)
 - [Index construction and postings compression](index-construction-and-postings-compression.md)
 - [Positional index](positional-index.md)
+- [Sum lengths positional index](sum-lengths-positional-index.md)
 - [Document matching a phrase query](phrase-query-match.md)
 - [Document matching a proximity query](proximity-query-match.md)
 - [Positional intersection answers phrase queries](positional-intersection-answers-phrase-queries.md)
