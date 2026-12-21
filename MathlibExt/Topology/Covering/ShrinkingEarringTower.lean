@@ -607,8 +607,9 @@ has no continuous map over the base. The earring is locally path-connected, is n
 simply connected, and has no simply connected ordinary cover.
 
 Source: The noncovering composite over this shrinking wedge is posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-online edition, §1.3, Exercise 6, printed p. 79; the exercise also notes unique path lifting.
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, §1.3, Exercise 6,
+printed p. 79; the exercise also notes unique path lifting.
 The plane circles and their retractions follow Example 1.25, p. 49. The finite-fibre comparison
 and the varying-double obstruction are derived here following the existing ATLAS treatment. -/
 lemma circuit_changes_sheets :
