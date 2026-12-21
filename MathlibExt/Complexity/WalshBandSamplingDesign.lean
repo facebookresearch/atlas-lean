@@ -18,16 +18,18 @@ open Finset
 open scoped BigOperators symmDiff
 
 /-- **Optimal lower sampling on a Walsh band is equivalent to exact band inner products.**
-For a probability law and a nonempty band, a uniform lower squared-norm factor cannot
-exceed one. It equals one precisely when the law has zero parity mean at every symmetric
-difference of two distinct labels in the band. In that case every band energy is preserved;
-two-character scores witness the full $1-|m|$ upper bound from each individual bias $m$.
+Let $B$ (the band) be a nonempty finite family of subsets of $\{0,\dots,n-1\}$, $p$ a
+probability law on the cube, and $m(U)=\sum_x p(x)\chi_U(x)$. If
+$t\sum_{S\in B}v_S^2\le\sum_x p(x)\bigl(\sum_{S\in B}v_S\chi_S(x)\bigr)^2$ for every $v$, then
+$t\le1$ and $t\le1-|m(S\mathbin{\triangle}T)|$ for all distinct $S,T\in B$. The factor $t=1$ is
+admissible precisely when $m(S\mathbin{\triangle}T)=0$ for all distinct $S,T\in B$; in that case
+every band energy is preserved.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.41(a), p. 90, asks about reusing one batch to estimate
 Fourier coefficients. The optimal population lower sampling bound over probability designs for a
-Walsh band, the exact signed bias witnesses, and the criterion on symmetric differences of
-distinct labels are proved here; this is not a sample-complexity bound from the exercise. -/
+Walsh band, the bound $1-|m(S\mathbin{\triangle}T)|$, and the criterion on symmetric differences
+of distinct labels are proved here; this is not a sample-complexity bound from the exercise. -/
 theorem walsh_band_sampling_design {n : ℕ} (B : Finset (Finset (Fin n))) (ne : B.Nonempty)
     (p : BoolCube n → ℝ) (mass : (∑ x, p x) = 1) (hp : ∀ x, 0 ≤ p x) :
     let m := fun S => ∑ x,p x*cubeChi n S x
