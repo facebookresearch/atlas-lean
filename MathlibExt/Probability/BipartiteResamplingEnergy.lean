@@ -39,8 +39,7 @@ noncomputable def mean (w : I → J → ℝ) (g : I → ℝ) (j : J) :=
 
 /-- **One sweep, acting on row scores.** Given the old row, draw a column conditionally
 and then draw a row from that column. This expected score is defined even at zero-mass
-rows using the zero-denominator convention. Positive total mass can be normalized to one
-without changing either transition.
+rows using the zero-denominator convention.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite transition rows, pp. 35–37; §4.1.2, spectral expansion, pp. 84–85. The source
