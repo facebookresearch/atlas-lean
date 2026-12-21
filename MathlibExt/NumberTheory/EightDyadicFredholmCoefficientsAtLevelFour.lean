@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.RingTheory.Binomial
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Tactic
 
@@ -20,10 +21,30 @@ namespace BuzzardDyadic
 open Polynomial Matrix
 public abbrev I := Fin 8
 public abbrev J := Fin 9
-public def binom (a b : ℤ) : ℤ := if b<0 then 0 else
-  if a<0 then (-1)^b.toNat*(Nat.choose (b-a-1).toNat b.toNat:ℤ) else Nat.choose a.toNat b.toNat
-public def entry (s : I) (i j : I) : ℤ := 4^i.val*binom (2*(s.val:ℤ)+1-2*j.val) (2*(i.val:ℤ)-j.val)
+public def entry (s : I) (i j : I) : ℤ :=
+  if 2*(i.val:ℤ)-j.val<0 then 0 else
+    4^i.val*Ring.choose (2*(s.val:ℤ)+1-2*j.val) (2*(i.val:ℤ)-j.val).toNat
 public def A (s : I) : Matrix I I ℚ := fun i j => entry s i j
+-- A computable form of the generalized binomial coefficient, used by the kernel checks.
+private def binom (a b : ℤ) : ℤ := if b<0 then 0 else
+  if a<0 then (-1)^b.toNat*(Nat.choose (b-a-1).toNat b.toNat:ℤ) else Nat.choose a.toNat b.toNat
+private def entryC (s : I) (i j : I) : ℤ :=
+  4^i.val*binom (2*(s.val:ℤ)+1-2*j.val) (2*(i.val:ℤ)-j.val)
+private lemma ringChoose (a : ℤ) (n : ℕ) :
+    Ring.choose a n = if a<0 then (-1)^n*(Nat.choose ((n:ℤ)-a-1).toNat n:ℤ)
+      else Nat.choose a.toNat n := by
+  split_ifs with h
+  · have e : ((-a)+n-1:ℤ) = ((((n:ℤ)-a-1).toNat : ℕ) : ℤ) := by omega
+    rw [show a = -(-a) by ring, Ring.choose_neg, e, Ring.choose_natCast, Units.smul_def,
+      Int.coe_negOnePow_natCast, smul_eq_mul, neg_neg]
+  · rw [show a = ((a.toNat : ℕ) : ℤ) by omega, Ring.choose_natCast, Int.toNat_natCast]
+private lemma binom_eq (a b : ℤ) (hb : 0 ≤ b) : Ring.choose a b.toNat = binom a b := by
+  simp only [ringChoose, binom, not_lt.mpr hb, Int.toNat_of_nonneg hb, ite_false]
+private lemma entry_eq (s : I) (i j : I) : entry s i j = entryC s i j := by
+  unfold entry entryC
+  split_ifs with h
+  · simp [binom, h]
+  · rw [binom_eq _ _ (not_lt.mp h)]
 private def lo0 : Matrix I I ℚ := ![
   ![1,0,0,0,0,0,0,0],
   ![0,1,0,0,0,0,0,0],
@@ -1416,30 +1437,30 @@ public def oddParts : I → J → ℤ := ![
   ![1,11,9,3,5,3,9,11,1]]
 private def atX (x : J) : ℚ := 100+x.val
 private def B (s : I) (x : J) : Matrix I I ℚ := (Matrix.scalar I) (atX x)-A s
-private lemma scalar_eq (s : I) (x : J) (i j : I) : B s x i j=(if i=j then atX x else 0)-A s i j :=
-    by
-  simp [B,Matrix.scalar_apply,Matrix.diagonal_apply]
+private lemma scalar_eq (s : I) (x : J) (i j : I) :
+    B s x i j=(if i=j then atX x else 0)-(entryC s i j:ℚ) := by
+  simp [B,Matrix.scalar_apply,Matrix.diagonal_apply,A,entry_eq]
 set_option maxHeartbeats 2200000 in
 -- At nine scalars, each of eight weights requires an eight-dimensional matrix product.
 private lemma factor (s : I) (x : J) : B s x=lo s x*up s x := by
   apply Matrix.ext; intro i j; rw [scalar_eq]; simp only [Matrix.mul_apply]
   fin_cases s
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 0 i j=∑ t:I,lo 0 x i t*up 0 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 0 i j:ℚ)=∑ t:I,lo 0 x i t*up 0 x t j) x i j
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 1 i j=∑ t:I,lo 1 x i t*up 1 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 1 i j:ℚ)=∑ t:I,lo 1 x i t*up 1 x t j) x i j
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 2 i j=∑ t:I,lo 2 x i t*up 2 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 2 i j:ℚ)=∑ t:I,lo 2 x i t*up 2 x t j) x i j
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 3 i j=∑ t:I,lo 3 x i t*up 3 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 3 i j:ℚ)=∑ t:I,lo 3 x i t*up 3 x t j) x i j
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 4 i j=∑ t:I,lo 4 x i t*up 4 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 4 i j:ℚ)=∑ t:I,lo 4 x i t*up 4 x t j) x i j
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 5 i j=∑ t:I,lo 5 x i t*up 5 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 5 i j:ℚ)=∑ t:I,lo 5 x i t*up 5 x t j) x i j
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 6 i j=∑ t:I,lo 6 x i t*up 6 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 6 i j:ℚ)=∑ t:I,lo 6 x i t*up 6 x t j) x i j
   · exact (by decide +kernel : ∀ (x:J) (i j:I),
-      (if i=j then atX x else 0)-A 7 i j=∑ t:I,lo 7 x i t*up 7 x t j) x i j
+      (if i=j then atX x else 0)-(entryC 7 i j:ℚ)=∑ t:I,lo 7 x i t*up 7 x t j) x i j
 private lemma loTri (s : I) (x : J) : (lo s x).IsLowerTriangular := by
   intro i j h
   have e:=(by decide +kernel : ∀ (s:I) (x:J) (i j:I),(if i.val < j.val then lo s x i j else
