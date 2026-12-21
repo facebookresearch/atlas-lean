@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # The agreement-loss face for three incompatible marginals
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan compares finite output laws. The possible allocations of
 unavoidable mismatch in a joint sampler are studied here.
 -/
@@ -30,6 +31,7 @@ of agreement in coordinates one and two, two and three, and three and one. The t
 diagonal contributes to each of the three terms.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan compares the output laws of finite sources. This score
 concerns actual agreements in a single shared sampler, not three separately chosen couplings. -/
 noncomputable def score {I : Type*} [Fintype I] (w : I → I → I → ℝ) :=
@@ -60,6 +62,7 @@ plus $d$ as its agreement mass. Such allocations exist. Every one gives total pa
 agreement $1+2\sum d$, which no coupling of these marginals can exceed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical distance on a finite alphabet. Here a
 conflict between separately optimal pairwise agreements is resolved in one joint table. -/
 theorem face {I : Type*} [Fintype I] (p q r : I → ℝ)
