@@ -41,8 +41,7 @@ alphabet, fix a nonempty proper set $S$ of size $k$ and complement size $b$. On 
 variation shell at positive distance $e$ from uniform, consider laws whose above-uniform
 set is $S$. Such laws exist exactly when $e\le bu$, with $u$ the uniform atom mass. In
 that case the minimum collision probability is $u+e^2(1/k+1/b)$. The unique minimizer
-is the two-level law. Consequently the global problem is a finite minimization over the
-feasible cardinalities, not over arbitrary real probability vectors.
+is the two-level law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §6.1.2, Definition 6.7, p. 171. Vadhan gives the
