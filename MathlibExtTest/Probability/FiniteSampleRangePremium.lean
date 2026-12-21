@@ -11,7 +11,7 @@ module
 import MathlibExt.Probability.FiniteSampleRangePremium
 import Mathlib.Tactic
 
-/-! # Span gain from sampling distinct observations
+/-! # Comparison of two weighted gap sums
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan samples independent uniform oracle inputs. The comparison of the two explicit gap sums is proved here; reading them as expected spans under two sampling schemes is not formalized. -/
 
