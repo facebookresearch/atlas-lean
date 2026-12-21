@@ -41,8 +41,8 @@ Source: T. Warnow,
 [*Computational Phylogenetics*](https://tandy.cs.illinois.edu/warnow-textbook-chapter1.pdf),
 Chapter 1, §1.3.2, pp. 15–18: under the Cavender–Farris–Neyman model the distances
 $-\frac12\ln(1-2p(i,j))$ are additive along tree paths, the Four Point Method selects the split
-with the strictly smallest pairwise sum, and exact distances determine the branch lengths. Here
-the correlations $1-2p(i,j)$ are written as products of the edge means. R. O'Donnell,
+with the strictly smallest pairwise sum, and exact distances determine the branch lengths.
+R. O'Donnell,
 [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
 Definition 1.2, p. 23, expresses parity observables by sign multiplication. -/
 theorem four_leaf_sign_tree_identification (a : Fin 5 → ℝ) (pos : ∀ i, 0 < a i)
