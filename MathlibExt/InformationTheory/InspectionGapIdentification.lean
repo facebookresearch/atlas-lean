@@ -19,13 +19,17 @@ import Mathlib.Tactic.FieldSimp
 namespace InformationTheory
 open Finset
 
-/-- **Sharp identification between two inspection times with bounded atom masses.**
-Suppose a discrete event time has $l,r>0$ possible dates on the two sides of a target date
-inside an inspection gap. Endpoint inspection probabilities determine the total mass $s$
-in the gap but not which side contains it. If each date carries mass in $[a,b]$, the
-possible mass to the left is exactly $[\max(la,s-rb),\min(lb,s-ra)]$. Every point is
-attained. Given only these observations, the midpoint minimizes the worst absolute error,
-which is half the interval length. A known CDF value before the gap can simply be added.
+/-- **Sharp identification between two inspection times with bounded atom weights.**
+Take two blocks of real weights, $l>0$ on the left of a target date inside an inspection gap
+and $r>0$ on its right, each weight in $[a,b]$ with $a≤b$, and with total $s$, where
+$(l+r)a≤s≤(l+r)b$. The possible sum of the left block is exactly
+$[\max(la,s-rb),\min(lb,s-ra)]$, and every point of it is attained. Given only these data,
+the midpoint minimizes the worst absolute error, which is half the interval length.
+Read probabilistically, the weights are the masses of the possible dates of a discrete event
+time; this reading needs $0≤a$ and endpoint CDF values that differ by $s$. The left sum is
+then the increment of the CDF from the start of the gap to the target date, not the CDF
+itself; adding the CDF value before the gap gives the CDF at the target date. The theorem
+proves the statement about real weights, not this model.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.17, p. 668, studies estimation under random current-status
