@@ -27,9 +27,9 @@ edge negates both differences, hence has the same error. The predicate places no
 on the weights or the level; `minimax_error` assumes $w_i>0$, where $w_i$ reads as an allowed
 error weight and $e$ as a normalized error.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, equation (4.9), p. 87, requires exact equality
-of unilateral differences. The weighted error criterion for a square is defined here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (equation (4.9), p. 87)][karlin2016alive].
+The source requires exact equality of unilateral differences. The weighted error criterion for a
+square is defined here. -/
 def Fits (g w φ : Fin 4 → ℝ) (e : ℝ) := ∀ i, |g i - (φ (i + 1) - φ i)| ≤ e * w i
 
 private theorem cancel (φ : Fin 4 → ℝ) : ∑ i, (φ (i + 1) - φ i) = 0 := by
@@ -42,9 +42,9 @@ and $W$ the sum of the weights. The least feasible error level is $|C|/W$. Some 
 potential has signed residual $Cw_i/W$ on every edge. In particular an exact potential exists
 if and only if the circulation vanishes.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, equation (4.9), p. 87, defines exact potential
-games. The weighted minimax formula and an attaining potential are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (equation (4.9), p. 87)][karlin2016alive].
+The source defines exact potential games. The weighted minimax formula and an attaining potential
+are proved here. -/
 theorem minimax_error (g w : Fin 4 → ℝ) (hw : ∀ i, 0 < w i) :
     let C := ∑ i, g i; let W := ∑ i, w i
     IsLeast {e : ℝ | ∃ φ, Fits g w φ e} (|C|/W) ∧
@@ -79,9 +79,9 @@ potential, the forward deviation from that vertex gains at most its edge allowan
 backward deviation gains at most the preceding edge's allowance. For unit weights the optimal
 uniform bound furnished by a fitted potential is one quarter the absolute circulation.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Claim 4.4.3, p. 87, shows that maximizing an exact
-potential produces a pure equilibrium. The edgewise approximate guarantee is proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Claim 4.4.3, p. 87)][karlin2016alive]. The
+source shows that maximizing an exact potential produces a pure equilibrium. The edgewise
+approximate guarantee is proved here. -/
 theorem at_maximum (g w φ : Fin 4 → ℝ) (e : ℝ) (fit : Fits g w φ e) (i : Fin 4)
     (top : ∀ j, φ j ≤ φ i) : g i ≤ e * w i ∧ -g (i - 1) ≤ e * w (i - 1) := by
   have a := (abs_le.mp (fit i)).2; have b := (abs_le.mp (fit (i - 1))).1
