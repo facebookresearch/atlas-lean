@@ -18,4 +18,4 @@ marking, not the bound $i$.
 
 ## Sources
 
-- Rodney R. Howell, Louis E. Rosier and Hsu-Chun Yen, ["A taxonomy of fairness and temporal logic problems for Petri nets"](https://scholars.lib.ntu.edu.tw/bitstreams/52f7e6b0-eafe-4b8e-8c09-f236bd7f4457/download), *Theoretical Computer Science* 82(2):341–372, 1991, National Taiwan University copy, §2, pp. 344–345, and §4, Theorem 4.16, p. 365.
+- Rodney R. Howell, Louis E. Rosier and Hsu-Chun Yen, "A taxonomy of fairness and temporal logic problems for Petri nets", *Theoretical Computer Science* 82(2):341–372, 1991, National Taiwan University copy, §2, pp. 344–345, and §4, Theorem 4.16, p. 365 (not read; unverified).
