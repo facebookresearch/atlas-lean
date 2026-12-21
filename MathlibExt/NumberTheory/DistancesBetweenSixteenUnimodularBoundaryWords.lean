@@ -278,7 +278,9 @@ The only pair at distance six consists of the initial triangle and $(1,2,2,1,2,2
 Exactly ten shortest paths join them. Distances refer to elementary moves, not to Euclidean
 distances between vertices of a polygon.
 
-Source: Bjorn Poonen and Fernando Rodriguez-Villegas, [Lattice polygons and the number 12](https://math.mit.edu/~poonen/papers/lattice12.pdf#page=3),
+Source: Bjorn Poonen and Fernando Rodriguez-Villegas, *Lattice polygons and the number 12*,
+Amer. Math. Monthly 107 (2000), no. 3, 238–250; locators in the
+[authors' copy](https://math.mit.edu/~poonen/papers/lattice12.pdf#page=3):
 §6 pp. 3–4 and §8.1 pp. 5–7. The authors describe the neighbor operation and the boundary
 recurrence. The distance distribution and shortest-path count are derived here. -/
 public theorem distances_between_sixteen_unimodular_boundary_words :
