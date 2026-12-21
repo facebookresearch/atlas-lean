@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fixed-point-eq-stroboscopic.md"}], "id": "af_89966efa46a7653a65cb9eac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ImpulsiveLinear.fixedPoint_eq_stroboscopic"}}]}

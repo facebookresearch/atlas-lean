@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-translation-of-modal-logic/global-translation.md"}], "id": "af_b1b2b5ee916bc3a807df6974", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.ElementaryFrames.globalTranslation"}}]}

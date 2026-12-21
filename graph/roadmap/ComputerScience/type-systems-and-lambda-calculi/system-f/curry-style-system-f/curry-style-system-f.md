@@ -18,7 +18,7 @@ type abstractions and type applications. For example $\lambda x.\, x\, x$ has ty
 
 ## Depends on
 
-- [Named, de Bruijn and locally nameless lambda terms](../../syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
+- [Named, de Bruijn and locally nameless lambda terms](../../normalization-by-evaluation-and-binders/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
 - [Extrinsic typing of pure System F terms](../the-five-typing-rules-of-pure-system-f/typing.md)
 - [Type erasure of System F terms to untyped terms](../system-f-erasure-and-closing-environments/erase.md)
 

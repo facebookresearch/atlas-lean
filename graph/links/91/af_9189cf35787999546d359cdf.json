@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/parallel-valid.md"}], "id": "af_9189cf35787999546d359cdf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OwickiGries.ParallelValid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/mul-signs-eq-singleton.md"}], "id": "af_a5144ac68fe8c6ec094eb4fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbstractInterpretation.mulSigns_eq_singleton"}}]}

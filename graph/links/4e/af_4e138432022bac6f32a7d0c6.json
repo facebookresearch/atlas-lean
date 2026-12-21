@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/limits/is-pushout-of-components.md"}], "id": "af_4e138432022bac6f32a7d0c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pi.isPushout_of_components"}}]}

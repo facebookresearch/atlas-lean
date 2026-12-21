@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/planted-clique/planted-clique-model-conditional-law-app.md"}], "id": "af_47a5deeb66e5df87d2bc139c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.plantedCliqueModel_conditionalLaw_apply"}}]}

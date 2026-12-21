@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/multiplier-bound-derivation.md"}], "id": "af_3e36487fc006189b8a26f428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SumsOfSquaresProofSystemWanted.MultiplierBoundDerivation"}}]}

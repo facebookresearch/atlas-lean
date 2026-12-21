@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/fast-swap-regret-and-correlated-equilibria/tree-swap-block-size.md"}], "id": "af_f0144fd7543933c456d8e913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.treeSwapBlockSize"}}]}

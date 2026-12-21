@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/quotient-grading.md"}], "id": "af_eb8d36f37afd3c50a0399df8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.quotientGrading"}}]}

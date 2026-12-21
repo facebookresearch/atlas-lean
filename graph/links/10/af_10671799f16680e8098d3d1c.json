@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/lookup-eq-some-iff-mem-entries.md"}], "id": "af_10671799f16680e8098d3d1c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.lookup_eq_some_iff_mem_entries"}}]}

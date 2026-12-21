@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/commutators-and-engel-conditions/perfect-normal-closure/is-perfect-normal-closure.md"}], "id": "af_abc17fff368edbb8dd6e0dea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.isPerfect_normalClosure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/hamming-dist-eq-hamming-norm-sub.md"}], "id": "af_2f3159b3bc1349e422e9347d", "object": [{"location": {"declaration": "Cslib.CodingTheory.hammingDist_eq_hammingNorm_sub"}}]}

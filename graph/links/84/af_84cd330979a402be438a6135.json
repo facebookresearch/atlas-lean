@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/remove-tree.md"}], "id": "af_84cd330979a402be438a6135", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.removeTree"}}]}

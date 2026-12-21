@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/elliptic-billiards-and-poncelet-orbits/on-caustic.md"}], "id": "af_4e5280ff6408bde41e46f894", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.EllipticBilliardPonceletShared.OnCaustic"}}]}

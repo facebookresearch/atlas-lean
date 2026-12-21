@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/mod-limits/limit-cone-is-limit.md"}], "id": "af_f052dc7291c8cfdb20530da4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.ModLimits.limitConeIsLimit"}}]}

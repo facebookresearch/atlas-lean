@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/co-buchi-iff.md"}], "id": "af_ef1c42872a92aa6a8fffc19d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.ParikhOmega.coBuchi_iff"}}]}

@@ -30,7 +30,7 @@ $$
 
 - [Worked Cl(3, 0) capstone: unit rotor action and explicit 2-to-1 double cover Spin(3) -> SO(3)](worked-cl30-rotor-double-cover-so3.md)
 - [Characterization of $\mathrm{SU}(2)$](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/mem-special-unitary-group-fin-two-iff.md)
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
+- [Unit quaternions to SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
 
 ## Sources
 

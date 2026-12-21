@@ -17,12 +17,12 @@ Lewitzka's system $S3_{\equiv}^{\forall}$ adds Lewis S3 modality and quantificat
 
 - [SCI formulas and denotations](sci-denotations.md)
 - [Modal formulas and the box connective](../../modal-logic/kripke-semantics/formula.md)
-- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 
 ## Proof depends on
 
 - [SCI formulas and denotations](sci-denotations.md)
-- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation-variant/djfx-exit-face-up-edge-endpoint.md"}], "id": "af_1a708614020aced2e36dd489", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.djfx_exitFaceUp_edge_endpoint"}}]}

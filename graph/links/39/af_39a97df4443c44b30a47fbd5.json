@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/norm-sub-lp-trunc-sq-eq.md"}], "id": "af_39a97df4443c44b30a47fbd5", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.norm_sub_lpTrunc_sq_eq"}}]}

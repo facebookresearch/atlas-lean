@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/size-bounds-for-the-canonical-framed-codecs/decoded-middle-list-length-le.md"}], "id": "af_6df6a01674ddd270d6b2720d", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.decoded_middle_list_length_le"}}]}
