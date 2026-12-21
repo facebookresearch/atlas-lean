@@ -40,7 +40,7 @@ Read with a geometric count $\Pr[X=n]=(1-q)q^n$ reported as $X\bmod m$ or satura
 for `M` and `S`, not this identification.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.4, p. 175 (geometric law), and §24.1 (scalar quantization).
+of August 16, 2024, §24.1 (scalar quantization).
 Proved here: the least values of these sums, optimal reconstructions and strict comparison.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem geometric_counter_readout (q : ℝ) (hq : 0 < q) (hq' : q < 1) (k : ℕ) :
