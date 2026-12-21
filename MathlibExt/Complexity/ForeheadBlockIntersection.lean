@@ -64,7 +64,8 @@ decoder, the same for every matrix, applied to the sum of the messages, returns 
 of all-one columns.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644)
+(not read; unverified).
 The statement and proof here are this formalization’s own. -/
 theorem forehead_block_intersection (k n : ℕ) (short : 2 * n < 2 ^ k) :
     ∃ (M : Fin k → (Fin k → Fin n → Bool) → ℤ) (decode : ℤ → ℕ),
