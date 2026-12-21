@@ -12,3 +12,6 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
 - [Irrelevance of a constraint for the chase is undecidable](irrelevance-of-a-constraint-for-the-chase-undecidable.md)
 - [Some-branch termination of the standard chase on all instances is Π⁰₂-complete](standard-chase-some-branch-termination-core.md)
+- [Core chase termination on a given database is recursively enumerable](core-chase-instance-termination-is-re.md)
+- [Existential and universal core chase termination agree on a database](core-chase-termination-quantifiers-agree.md)
+- [Core chase termination on all null-free databases belongs to Π⁰₂](core-chase-all-instances-pi2-upper-bound.md)
