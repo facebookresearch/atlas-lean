@@ -20,16 +20,16 @@ At the optimum every minimizing function is a scalar multiple of one strictly po
 
 ## Depends on
 
-- [Rayleigh quotient](../p-lya-s-conjecture-on-laplacian-eigenvalues/rayleigh-quotient.md): here the numerator also has a boundary term and all nonzero $H^1$ tests are allowed; their boundary values are not required to vanish.
-- [Sobolev class `W^{k,p}(U)`](../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): use real square-integrable functions on the ball with square-integrable weak first derivatives.
-- [Sobolev trace theorem on bounded C¹ domains](../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): in the boundary integral $\int_S\beta|u|^2\,dS$, $u$ stands for the trace of $u$ on $S$.
-- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): $dS$ is surface measure on $S$ and $|S|$ is the total surface area.
+- [Rayleigh quotient](../../p-lya-s-conjecture-on-laplacian-eigenvalues/rayleigh-quotient.md): here the numerator also has a boundary term and all nonzero $H^1$ tests are allowed; their boundary values are not required to vanish.
+- [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): use real square-integrable functions on the ball with square-integrable weak first derivatives.
+- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): in the boundary integral $\int_S\beta|u|^2\,dS$, $u$ stands for the trace of $u$ on $S$.
+- [Surface measure on the boundary](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): $dS$ is surface measure on $S$ and $|S|$ is the total surface area.
 
 ## Proof depends on
 
-- [Green's first identity](../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
-- [Continuous derivatives up to the boundary](../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md)
-- [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
+- [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
+- [Continuous derivatives up to the boundary](../../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md)
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 
 ## Expansion
 
