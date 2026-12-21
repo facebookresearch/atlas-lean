@@ -17,6 +17,7 @@ For TBoxes of the description logic ALCF, whose concept inclusions are those of 
 - [TBoxes that admit trivial models](tboxes-admitting-trivial-models.md)
 - [Σ-extensional TBoxes](sigma-extensional-tboxes.md)
 - [Abstractions and enriched abstractions of TBoxes](enriched-abstractions.md)
+- [Visible facts and common materializations for enriched ALCF abstractions](visible-facts-and-materializations-for-alcf-abstractions.md)
 - [Properties of enriched abstractions](properties-of-enriched-abstractions.md)
 - [The finite rectangle tiling problem](finite-rectangle-tiling-problem.md)
 - [The grid TBox of a finite rectangle tiling problem](grid-tbox-of-a-tiling-problem.md)
