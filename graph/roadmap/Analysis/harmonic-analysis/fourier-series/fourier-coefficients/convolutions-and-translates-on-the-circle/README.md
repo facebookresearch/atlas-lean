@@ -10,3 +10,4 @@
 - [Second derivative of a circle Fourier character](second-derivative-of-a-circle-fourier-character.md)
 - [Heat kernel on the circle](heat-kernel-on-the-circle.md)
 - [Fourier series of periodic heat convolution](fourier-series-of-periodic-heat-convolution.md)
+- [Stabilization time for extrema of circle heat flow](stabilization-time-for-extrema-of-circle-heat-flow.md)

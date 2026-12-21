@@ -21,8 +21,8 @@ then the profile has settled by $t$ and stays settled. Replacing all unknown $|a
 
 ## Proof depends on
 
-- [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md)
-- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
+- [Fourier transform of a Gaussian on a real inner product space](../../../time-frequency-representations/gaussian-fourier-transform.md)
+- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
 
 ## Expansion
 
