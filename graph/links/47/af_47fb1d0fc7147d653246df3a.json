@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/perfectoid-spaces-and-diamonds/affine-perfectoid-vsite/is-vcover.md"}], "id": "af_47fb1d0fc7147d653246df3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffinePerfectoidVSite.IsVCover"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/lt-at-t.md"}], "id": "af_449a184734e7676b4b5e0ea2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.SerialRead.ltAtT"}}]}

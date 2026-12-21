@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/endofunctor-cone/cone-functor.md"}], "id": "af_eaf244d24af6ea6ec62e2bad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.OriginalScalarCone.coneFunctor"}}]}

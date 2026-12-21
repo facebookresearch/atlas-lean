@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/restriction-nil-observation-congruent.md"}], "id": "af_464bb16508dbd2dde408c93a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.restriction_nil_observationCongruent"}}]}

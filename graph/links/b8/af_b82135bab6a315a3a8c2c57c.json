@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/rays-and-ends-of-infinite-graphs/devours.md"}], "id": "af_b82135bab6a315a3a8c2c57c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.EndDevouringRaysOpenGardenProblem735Wanted.Devours"}}]}

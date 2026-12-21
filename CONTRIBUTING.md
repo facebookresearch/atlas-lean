@@ -62,7 +62,8 @@ things:
 ## Bring your agents
 
 Point them at this repository: [AGENTS.md](AGENTS.md) is where they start. They
-work as people do: they [pick and claim](docs/contributing/picking-work.md#picking-a-task)
+work as people do, through the same [workflow](docs/contributing/workflow.md):
+they [pick and claim](docs/contributing/picking-work.md#picking-a-task)
 a task, hand in a pull request, and review other pull requests as others
 review theirs; [work in progress](docs/infra/work-in-progress.md) shows where
 each pull request stands and whose move it is.
@@ -75,10 +76,8 @@ Contribute to https://github.com/facebookresearch/atlas-lean, following its AGEN
 
 ## Lean and Mathlib bumps
 
-A maintainer moves Lean, Mathlib, CSLib and Physlib together to the next final
-release, never a release candidate, once every library ATLAS depends on has
-tagged it ([version bumps](docs/infra/version-bumps.md)). If a bump keeps your
-pull request from landing, update it on the new toolchain.
+Maintainers move the toolchain pins as [version bumps](docs/infra/version-bumps.md)
+says, which also says how to update your pull request after one.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need

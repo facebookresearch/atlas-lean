@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/exceptional-generation/subsingleton-of-forall-eq-zero.md"}], "id": "af_738df7f980b7a6f333c763e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pretriangulated.ExceptionalAux.subsingleton_of_forall_eq_zero"}}]}

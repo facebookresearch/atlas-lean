@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-descent-deletion/closing-descent.md"}], "id": "af_4d113a2a9ed23ed01e4d6eca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.closingDescent"}}]}

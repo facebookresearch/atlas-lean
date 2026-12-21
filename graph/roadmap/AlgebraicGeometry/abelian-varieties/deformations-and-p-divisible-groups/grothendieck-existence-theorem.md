@@ -37,7 +37,7 @@ identities between them, and does not by itself give smoothness.
 
 ## Depends on
 
-- [Adically complete modules](../../../RingTheory/local-rings/adic-completion/adically-complete-module.md),
+- [Adically complete modules](../../../RingTheory/local-rings/adic-and-derived-completion/adic-completion/adically-complete-module.md),
   for the noetherian adic ring $A$ of the statement, which is $I$-adically complete for an ideal of
   definition $I$
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sliding-window-rna-folding/lintegral-band-cost-le.md"}], "id": "af_d59ab5cefb7d62e6b7ea03a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.ConsecutiveWindows.lintegral_bandCost_le"}}]}

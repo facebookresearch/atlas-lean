@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/encode-cnf-ne-nil.md"}], "id": "af_1e1eba23b2af74afe2c32ad9", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.encodeCNF_ne_nil"}}]}

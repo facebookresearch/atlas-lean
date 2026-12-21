@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-simple-closed.md"}], "id": "af_441a7e2e3e395d5f74cd0682", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnilateralPath.IsSimpleClosed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/is-feasible-flow-aggregate.md"}], "id": "af_bc1580ab711cc389e3ce7f0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.isFeasibleFlow_aggregate"}}]}

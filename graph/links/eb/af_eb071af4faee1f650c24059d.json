@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/equalizers-kernels-and-images/cokernel-adjunction/coker-unit.md"}], "id": "af_eb071af4faee1f650c24059d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.cokerUnit"}}]}

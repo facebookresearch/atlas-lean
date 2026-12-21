@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/szekeres-greedy-ternary/ternary-zero-one.md"}], "id": "af_5c555a837f39981cfaab3f13", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.TernaryZeroOne"}}]}

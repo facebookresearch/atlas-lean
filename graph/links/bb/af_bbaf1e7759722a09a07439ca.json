@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/zero-one-law-for-first-order-logic/nonempty-structure.md"}], "id": "af_bbaf1e7759722a09a07439ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.nonempty_structure"}}]}

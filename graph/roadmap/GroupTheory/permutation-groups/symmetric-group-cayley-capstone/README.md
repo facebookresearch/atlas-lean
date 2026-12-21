@@ -12,7 +12,7 @@ Contrasting the adjacent-transposition (Coxeter) metric and the all-transpositio
 - [Permutation sorting diameters](../permutation-sorting-diameters/README.md): pancake, burnt pancake, LRX cycle-plus-transposition, and Rubik's cube Cayley diameters.
 - [Symmetric and alternating groups](../symmetric-groups/README.md): cycle types, conjugacy classes, alternating groups, and simplicity of $A_n$.
 - [Generating sets of symmetric and alternating groups](../symmetric-groups/generating-sets/README.md): generation by transpositions, adjacent transpositions and 3-cycles.
-- [Random walks on finite groups](../../../Probability/random-walks/random-walks-on-finite-groups/README.md): Fourier transform of the random-transposition measure and Diaconis–Shahshahani cutoff.
+- [Random walks on finite groups](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/README.md): Fourier transform of the random-transposition measure and Diaconis–Shahshahani cutoff.
 
 ## In Mathlib
 

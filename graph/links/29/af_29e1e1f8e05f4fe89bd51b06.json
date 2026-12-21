@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/eq-or-eq-of-mul-eq.md"}], "id": "af_29e1e1f8e05f4fe89bd51b06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.eq_or_eq_of_mul_eq"}}]}

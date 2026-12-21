@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/complex-measures/conjugate-complex-measure-apply.md"}], "id": "af_0780774c943ac445f1de5001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.VectorMeasure.conjugateComplexMeasure_apply"}}]}

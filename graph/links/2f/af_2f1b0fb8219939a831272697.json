@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/church-s-theorem/code-formula.md"}], "id": "af_2f1b0fb8219939a831272697", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ChurchWanted.codeFormula"}}]}

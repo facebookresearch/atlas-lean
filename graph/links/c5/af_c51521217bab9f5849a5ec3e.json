@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/logistic-branching-processes/gillespie-wright-fisher-generator.md"}], "id": "af_c51521217bab9f5849a5ec3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogisticBranching.gillespieWrightFisherGenerator"}}]}

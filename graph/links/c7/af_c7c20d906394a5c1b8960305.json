@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-insert-well-formed.md"}], "id": "af_c7c20d906394a5c1b8960305", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableInsert_wellFormed"}}]}

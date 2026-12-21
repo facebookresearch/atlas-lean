@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/gram-pseudodeterminant/pseudo-determinant.md"}], "id": "af_58822b6ece4609db7ccc3116", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.pseudoDeterminant"}}]}

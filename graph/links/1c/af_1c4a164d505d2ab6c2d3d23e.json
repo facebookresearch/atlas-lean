@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/clause-sat-iff-exists-sign.md"}], "id": "af_1c4a164d505d2ab6c2d3d23e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.clauseSat_iff_exists_sign"}}]}

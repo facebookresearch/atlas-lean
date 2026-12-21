@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/actual-unit-square-constraints-and-their-horizon/unit-naturality-iso-hom.md"}], "id": "af_2d3b63c212540c8a457d1b19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.unitNaturalityIso_hom"}}]}

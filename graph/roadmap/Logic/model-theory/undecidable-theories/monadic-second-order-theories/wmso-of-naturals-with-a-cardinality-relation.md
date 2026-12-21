@@ -15,10 +15,13 @@ Here $\mathcal{F}$ is the set of finite subsets of $\mathbb{N}$, and set quantif
 ## Proof depends on
 
 - [Tarski's undefinability theorem](../../../proof-theory/g-del-s-incompleteness-theorems/tarski-s-undefinability-theorem.md)
+- [A non-definable cardinality relation defines a non-definable unary one](non-definable-cardinality-relations-define-a-non-definable-unary-one.md)
+- [A non-definable unary cardinality relation defines equicardinality](non-definable-unary-cardinality-relations-define-equicardinality.md)
+- [Equicardinality defines addition and multiplication in WMSO of the naturals](equicardinality-defines-addition-and-multiplication-in-wmso-of-the-naturals.md)
 
-## Expansion
+## Remarks
 
-For $\mathrm{EqCard}$: $z = x + y$ iff $x \leq z$ and $|(x,z]| = |[0,y)|$, and for $x, y, z \geq 1$, $z = xy$ iff some finite $A \subseteq [0,z]$ contains $0$ and $z$, has $|A| = |[0,x]|$, and consecutive elements $a_1 < a_2$ of $A$ satisfy $|[a_1,a_2)| = |[0,y)|$. Hence first-order arithmetic $\mathrm{FO}(\mathbb{N},+,\times)$ interprets into the theory, and its undecidability transfers. For a unary non-definable $R$, the formula $\forall Z\,(Z \cap (X \cup Y) = \emptyset \to (R(X \cup Z) \leftrightarrow R(Y \cup Z)))$ defines $\mathrm{EqCard}$. For general $n$, an analogue of the Michaux–Villemaire theorem (Theorem 3.4) yields a unary cardinality relation definable in $(\mathbb{N},<,R)$ but not in $(\mathbb{N},<)$. Earlier, Klaedtke and Ruess had proved undecidability for their linear-inequality predicates.
+Earlier, Klaedtke and Ruess had proved undecidability for their linear-inequality predicates.
 
 ## Sources
 
