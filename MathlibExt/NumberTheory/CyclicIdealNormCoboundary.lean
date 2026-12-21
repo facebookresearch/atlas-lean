@@ -153,9 +153,12 @@ private lemma cob (σ : G K L) (hg : ∀ τ, τ ∈ Subgroup.zpowers σ) (I : (F
       (fun τ ↦ τ • J) (fun _ ↦ rfl)
     rw [show (∏ τ : G K L, (τ*σ) • J)=_ from H,div_self']
 
-/-- **A cyclic fractional ideal has relative norm one precisely when it is a coboundary.**
-In a numerator-denominator presentation the relative norm is one just when the two integral
-relative norms agree. No generator of the ideal as a principal fractional ideal is assumed.
+/-- **In a cyclic extension, an ideal of relative norm one is a Galois coboundary.**
+Let $L/K$ be a Galois extension of number fields whose Galois group is cyclic, and fix a
+generator $\sigma$ of $\mathrm{Gal}(L/K)$. A nonzero fractional ideal $I$ of $\mathcal O_L$ has
+relative norm one, in the sense that there are integral ideals $a,b$ with $b\ne0$, $Ib=a$ and
+$N(a)=N(b)$, if and only if $I=\sigma(J)/J$ for some nonzero fractional ideal $J$ of
+$\mathcal O_L$. The ideal $I$ is not assumed to be principal.
 
 Source: Andrew V. Sutherland, MIT 18.785 *Number Theory I*, Fall 2021, bonus lecture 24,
 Lemma 24.9, p. 5, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes24.pdf>. -/
