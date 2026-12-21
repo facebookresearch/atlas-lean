@@ -49,8 +49,8 @@ $c$-component mass to this one-component mass is a falling factorial in $n-2$ di
 by $4^{c-1}c!(c-1)!$. The first two binomial moments instead describe the typical
 regime: the component density tends to $1/4$ in mean square.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§22.4, printed p. 508, Theorem 22.18](https://www.math.cmu.edu/~af1p/Book.pdf#page=518),
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, authors' PDF dated
+14 December 2026, [§22.4, printed p. 510, Theorem 22.18](https://www.math.cmu.edu/~af1p/Book.pdf),
 for the symmetric random-link model and the qualitative connectivity limit for one
 nearest neighbor. The labeled matching identity, exact probabilities, moments and
 asymptotic equivalents are derived here. No claim is made for two or more choices.
@@ -831,7 +831,8 @@ private lemma chosen {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x : Fin n) : �
 /-- **Nearest-neighbor map.** Every label chooses the other endpoint of its
 cheapest incident edge. Both endpoints see the same costs.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public def neighbor {n : ℕ} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x : Fin n) := (chosen hn o x).choose
 
 private lemma pick {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x : Fin n) :
@@ -841,7 +842,8 @@ private lemma pick {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x : Fin n) :
 /-- **Undirected nearest-neighbor graph.** Join each label to its chosen neighbor;
 a mutual pair contributes a single undirected edge.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 @[expose] public def graph {n : ℕ} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) :=
     SimpleGraph.fromRel (fun x y ↦ neighbor hn o x = y)
 
@@ -1623,15 +1625,15 @@ private lemma forest_proof {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) : (graph h
 last $n-2$ are dummy labels. For $n<2$ the formal pool is empty. Each outcome partitions
 its pool into unordered pairs.
 
-Source: comparison constructed here for the model of Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: comparison constructed here for the model of Frieze–Karoński (authors' PDF dated
+14 December 2026) [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public def auxiliary (n : ℕ) : Finset (Finset (Finset ℕ)) := B n
 
 /-- **Perfect matching criterion.** All edges have two endpoints, are pairwise
 disjoint, and cover the full auxiliary pool. No orientation or pair ordering is sampled.
 
-Source: derived here for the [§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=518)
-of Frieze–Karoński. -/
+Source: derived here for the [§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf) of
+Frieze–Karoński (authors' PDF dated 14 December 2026). -/
 public theorem mem_auxiliary (n : ℕ) (m : Finset (Finset ℕ)) :
     m ∈ auxiliary n ↔ (∀ e ∈ m, e ⊆ range (2 * (n - 1)) ∧ e.card = 2) ∧
     (m : Set (Finset ℕ)).PairwiseDisjoint id ∧ m.biUnion id = range (2 * (n - 1)) := by
@@ -1646,8 +1648,8 @@ public theorem mem_auxiliary (n : ℕ) (m : Finset (Finset ℕ)) :
 /-- **Reciprocal edges test.** Both endpoints of a reciprocal edge choose it first;
 conversely this condition on an edge is enough for membership.
 
-Source: derived for the Frieze–Karoński
-[§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived for the Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem reciprocal_iff {n} (o : ↥(edgeOrders n)) (e : Finset ℕ) :
     e ∈ reciprocal o.val ↔ e ∈ o.val ∧ ∀ x ∈ e, firstEdge o.val x = some e :=
     rec_iff o.val e (valid o).1
@@ -1656,8 +1658,8 @@ public theorem reciprocal_iff {n} (o : ↥(edgeOrders n)) (e : Finset ℕ) :
 by reciprocal pairs, not by their endpoints. Iterating the chosen neighbor from any label
 reaches a two-cycle; the whole forest is not itself an auxiliary matching.
 
-Source: derived here for Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem component_structure {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) :
     (graph hn o).IsAcyclic ∧ Nat.card (graph hn o).ConnectedComponent = (reciprocal o.val).card ∧
       ∀ x : Fin n, ∃ j : ℕ,
@@ -1694,8 +1696,9 @@ private lemma prob_eq {n} {P Q : ↥(edgeOrders n) → Prop} (e : ∀ x, P x ↔
 the same probability as the identical test on the real–real edges of the auxiliary
 uniform perfect matching. The comparison concerns pairs, not the rest of the forest.
 
-Source: the matching identity is derived here for Frieze–Karoński's
-[§22.4 random-link model](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: the matching identity is derived here for the
+[§22.4 random-link model](https://www.math.cmu.edu/~af1p/Book.pdf) of Frieze–Karoński (authors'
+PDF dated 14 December 2026). -/
 public theorem matching_law {n} (hn : 2 ≤ n) (Q : Finset (Finset ℕ) → Prop) :
     probability (fun o : ↥(edgeOrders n) ↦ Q (reciprocal o.val)) = (Nat.card {p : ↥(auxiliary n) //
     Q (p.val.filter (· ⊆ range n))} : ℝ) / (auxiliary n).card := by
@@ -1717,7 +1720,8 @@ private lemma odd_product (k : ℕ) : (oddProd k : ℝ) = ∏ i ∈ range k, (2 
 pairs is the ratio of two odd products, i.e. the reciprocal of
 $(2n-3)(2n-5)\cdots(2n-2h-1)$. This includes the empty specification.
 
-Source: derived for Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem prescribed_pairs {n} (hn : 2 ≤ n) (m : Finset (Finset ℕ))
     (valid : ∀ e ∈ m, e ⊆ range n ∧ e.card = 2)
     (dis : (m : Set (Finset ℕ)).PairwiseDisjoint id) :
@@ -1732,8 +1736,8 @@ public theorem prescribed_pairs {n} (hn : 2 ≤ n) (m : Finset (Finset ℕ))
 label to a different dummy label, and pair the remaining $2k-2$ dummies. This counts
 all matchings giving the atom without an independence assumption on the vertices.
 
-Source: derived here for Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem component_mass {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
     probability (fun o : ↥(edgeOrders n) ↦ Nat.card (graph hn o).ConnectedComponent = k) =
     ((n.choose (2 * k) : ℝ) * (∏ i ∈ range k, (2 * i + 1 : ℝ)) * (n - 2).descFactorial (n - 2 * k) *
@@ -1746,8 +1750,8 @@ public theorem component_mass {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
 /-- **Mean number of components.** A particular edge is cheapest at both endpoints
 with probability $1/(2n-3)$.
 
-Source: derived for the Frieze–Karoński
-[§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived for the Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem component_mean {n : ℕ} (hn : 2 ≤ n) :
     expectation (fun o : ↥(edgeOrders n) ↦ (Nat.card (graph hn o).ConnectedComponent : ℝ)) =
     (n : ℝ) * (n - 1) / (2 * (2 * n - 3)) := by
@@ -1757,7 +1761,7 @@ public theorem component_mean {n : ℕ} (hn : 2 ≤ n) :
 /-- **Variance of the component count.** Disjoint prescribed pairs have a joint
 inclusion probability different from the product of the individual probabilities.
 
-Source: derived for the [§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived for the [§22.4 model](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem component_variance {n : ℕ} (hn : 4 ≤ n) :
     expectation (fun o : ↥(edgeOrders n) ↦
       ((Nat.card (graph (by omega : 2 ≤ n) o).ConnectedComponent : ℝ) -
@@ -1769,8 +1773,8 @@ public theorem component_variance {n : ℕ} (hn : 4 ≤ n) :
 /-- **Component density in mean square.** The number of weak components divided by
 the number of labels converges to one quarter in mean square.
 
-Source: derived here for Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem component_density :
     Tendsto (fun n : ℕ ↦ expectation (fun o : ↥(edgeOrders (n + 2)) ↦
       ((Nat.card (graph (by omega : 2 ≤ n + 2) o).ConnectedComponent : ℝ) / (n + 2 : ℝ) -
@@ -1791,8 +1795,9 @@ private lemma conn_mass {n} (hn : 2 ≤ n) :
 have one real–real edge; the denominator is $(2n-3)!!$. In particular this refines
 the qualitative nonconnectivity with high probability for one nearest neighbor.
 
-Source: Frieze–Karoński [Theorem 22.18](https://www.math.cmu.edu/~af1p/Book.pdf#page=518)
-for the qualitative conclusion; the exact probability and rate are derived here. -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[Theorem 22.18](https://www.math.cmu.edu/~af1p/Book.pdf) for the qualitative conclusion; the exact
+probability and rate are derived here. -/
 public theorem connectivity {n} (hn : 2 ≤ n) :
     probability (fun o ↦ (graph hn o).Connected) =
       (n.factorial : ℝ) / (2 * (2 * n - 3).doubleFactorial) := by
@@ -1808,8 +1813,8 @@ public theorem connectivity {n} (hn : 2 ≤ n) :
 /-- **Connectivity equivalent.** The probability of one connected component is
 asymptotic to $\sqrt\pi\,n^{3/2}2^{-n}$, with no claim here for two or more choices per label.
 
-Source: the equivalent is derived for the Frieze–Karoński
-[Theorem 22.18 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: the equivalent is derived for the Frieze–Karoński (authors' PDF dated 14 December 2026)
+[Theorem 22.18 model](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem connectivity_limit :
     Tendsto (fun n : ℕ ↦ probability (fun o ↦ (graph (by omega : 2 ≤ n + 2) o).Connected) *
       2 ^ (n + 2) / ((n + 2 : ℝ) * Real.sqrt (n + 2 : ℝ))) atTop (𝓝 (Real.sqrt Real.pi)) := by
@@ -1823,9 +1828,8 @@ public theorem connectivity_limit :
 fixed-count regime from the typical linear number of components. The leading constants
 for different fixed counts need the extra falling-factorial ratio, not just an exponential rate.
 
-Source: derived here from the
-[§22.4 random-link model](https://www.math.cmu.edu/~af1p/Book.pdf#page=518)
-of Frieze–Karoński. -/
+Source: derived here from the [§22.4 random-link model](https://www.math.cmu.edu/~af1p/Book.pdf) of
+Frieze–Karoński (authors' PDF dated 14 December 2026). -/
 public theorem fixed_count_limit {c} (hc : 1 ≤ c) :
     Tendsto (fun n : ℕ ↦ probability (fun o : ↥(edgeOrders (n + 2)) ↦
         Nat.card (graph (by omega : 2 ≤ n + 2) o).ConnectedComponent = c) * 2 ^ (n + 2) /
@@ -1841,16 +1845,16 @@ public theorem fixed_count_limit {c} (hc : 1 ≤ c) :
 /-- **Recognizing a valid order.** It lists all two-element subsets of the label set
 once, permitting direct enumeration without evaluating an abstract probability.
 
-Source: finite edge-order model of Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: finite edge-order model of Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem mem_edgeOrders {n} (l : List (Finset ℕ)) :
     l ∈ edgeOrders n ↔ l.Nodup ∧ l.toFinset = (range n).powersetCard 2 := mem_order
 
 /-- **Chosen endpoint realizes the lowest incident cost.** Its label differs from
 the source; a mutual pair is exactly a double application returning to the source.
 
-Source: derived here for Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem neighbor_spec {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x : Fin n) :
     x ≠ neighbor hn o x ∧ firstEdge o.val x.val = some {x.val, (neighbor hn o x).val} ∧ (({x.val,
     (neighbor hn o x).val} : Finset ℕ) ∈ reciprocal o.val ↔ neighbor hn o (neighbor hn o x) = x) :=
@@ -1860,8 +1864,8 @@ public theorem neighbor_spec {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x : Fin
 when their forward paths reach endpoints of the same mutual edge. Equality here is
 of unordered pairs, so the two endpoints do not describe different components.
 
-Source: derived here for Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem reachable_iff {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x y : Fin n) :
     (graph hn o).Reachable x y ↔ ∃ (e : Finset ℕ), e ∈ reciprocal o.val ∧ ∃ i j : ℕ,
     let u := (neighbor hn o)^[i] x
@@ -1880,8 +1884,8 @@ public theorem reachable_iff {n} (hn : 2 ≤ n) (o : ↥(edgeOrders n)) (x y : F
 /-- **Overlapping specifications.** A request for two touching
 distinct mutual edges has probability zero because a vertex has only one first choice.
 
-Source: derived here for Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem overlapping_pairs {n} (e f : Finset ℕ) (ne : e ≠ f) (meet : ¬ Disjoint e f) :
     probability (fun o : ↥(edgeOrders n) ↦ e ∈ reciprocal o.val ∧ f ∈ reciprocal o.val) = 0 := by
   classical
@@ -1897,8 +1901,8 @@ public theorem overlapping_pairs {n} (e f : Finset ℕ) (ne : e ≠ f) (meet : �
 changes both the power and the constant in the rare tail. Only feasible counts enter
 this ratio.
 
-Source: derived here for Frieze–Karoński
-[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: derived here for Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 public theorem mass_relative_to_connected {n c} (lo : 1 ≤ c) (fit : 2 * c ≤ n) :
     probability (fun o : ↥(edgeOrders n) ↦
       Nat.card (graph (by omega : 2 ≤ n) o).ConnectedComponent = c) =

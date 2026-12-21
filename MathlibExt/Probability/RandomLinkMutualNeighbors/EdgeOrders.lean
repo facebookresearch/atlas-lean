@@ -23,8 +23,8 @@ namespace MathlibExt.Probability.RandomLinkMutualNeighbors
 /-- **Mutual choices in increasing edge order.** The cheapest edge is mutual; the
 remaining mutual edges are precisely those from the tail disjoint from its endpoints.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518)
-for the symmetric random-link model. -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf) for the symmetric random-link model. -/
 @[expose] public def reciprocal : List (Finset ℕ) → Finset (Finset ℕ)
   | [] =>
     ∅
@@ -34,15 +34,17 @@ for the symmetric random-link model. -/
 /-- **Strict orders on complete-graph edges.** Each two-label edge occurs once;
 the model draws an element of this finite set uniformly.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518), replacing
-iid continuous costs by their induced strict order. -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf), replacing iid continuous costs by their induced
+strict order. -/
 @[expose] public def edgeOrders (n : ℕ) : Finset (List (Finset ℕ)) :=
   ((range n).powersetCard 2).toList.permutations.toFinset
 
 /-- **Cheapest incident edge.** Read the list from least to greatest, returning
 none only when the vertex has no incident edge in the list.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 @[expose] public def firstEdge : List (Finset ℕ) → ℕ → Option (Finset ℕ)
   | [], _ =>
     none
@@ -52,13 +54,15 @@ Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page
 /-- **Uniform probability of an order event.** The denominator counts all strict
 orders on the undirected edges, not independent orders at the vertices.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 @[expose] public def probability {n} (P : ↥(edgeOrders n) → Prop) :=
     (Nat.card {o // P o} : ℝ) / (edgeOrders n).card
 
 /-- **Uniform expectation.** Average a statistic of the full random edge order.
 
-Source: Frieze–Karoński [§22.4](https://www.math.cmu.edu/~af1p/Book.pdf#page=518). -/
+Source: Frieze–Karoński (authors' PDF dated 14 December 2026)
+[§22.4](https://www.math.cmu.edu/~af1p/Book.pdf). -/
 @[expose] public def expectation {n} (f : ↥(edgeOrders n) → ℝ) :=
   (∑ o, f o) / ((edgeOrders n).card : ℝ)
 
