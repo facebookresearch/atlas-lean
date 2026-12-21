@@ -24,9 +24,13 @@ theorem are proved here.
 @[expose] public section
 namespace MathlibExt.Combinatorics.FairBucketSplitWeightInversion
 
-/-- **Distribution of one child bucket's load.** Independently keep or drop each
-resident key with equal probabilities. Starting from the empty bucket, assign probability
-mass to each possible nonnegative integer total. Key weights need not be distinct.
+/-- **Split-load weights of a list of key weights.** For the empty list, `atom [] s` is $1$ at
+$s=0$ and $0$ elsewhere. For a list $a::L$, `atom (a::L) s` is the average of `atom L s` and,
+when $a\le s$, `atom L (s-a)` (otherwise $0$). Key weights need not be distinct.
+
+Read as the law of the total weight kept when each key is kept or dropped independently with
+equal probabilities; the module proves the recursion-defined statements below, not that `atom`
+is a probability distribution.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and dictionary hashing, pp. 66–67. Vadhan studies hashing
@@ -58,9 +62,9 @@ private theorem headPositive (a : ℕ) (L : List ℕ) : 0<atom (a::L) a := by
 /-- **Unique positive weight inventory from the split-load law.** On a finite
 list of nonnegative integer key weights, inserting a zero leaves the law unchanged.
 Adding the same positive weight to two lists is cancellable at the level of whole load
-laws. Consequently two nondecreasing lists of positive weights have the same split-load
-probabilities at every total if and only if the lists coincide, multiplicities included.
-The statement uses the exact distribution, not finitely many noisy observations.
+laws. Consequently two nondecreasing lists of positive weights have the same values of `atom`
+at every total if and only if the lists coincide, multiplicities included.
+The statement uses all exact values, not finitely many noisy observations.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and dictionary hashing, pp. 66–67. Vadhan discusses hash
