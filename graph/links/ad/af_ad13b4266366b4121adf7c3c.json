@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/query-kind-bounded-pure.md"}], "id": "af_ad13b4266366b4121adf7c3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.queryKindBounded_pure"}}]}

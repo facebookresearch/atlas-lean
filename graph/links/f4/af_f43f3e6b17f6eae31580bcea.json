@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/extend-to-canonical-is-canonical-dual-fe.md"}], "id": "af_f43f3e6b17f6eae31580bcea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.extendToCanonical_isCanonicalDualFeasible_iff"}}]}

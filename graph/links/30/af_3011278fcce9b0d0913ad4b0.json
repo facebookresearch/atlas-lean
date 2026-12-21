@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/evaluation-and-reindexing-of-functor-valued-simp/eval-hom.md"}], "id": "af_3011278fcce9b0d0913ad4b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.evalHom"}}]}

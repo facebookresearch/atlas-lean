@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-argument-principle-for-a-parallelogram/parallelogram-boundary-integral-swap.md"}], "id": "af_78911c033144ef1cc52261d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "parallelogramBoundaryIntegral_swap"}}]}

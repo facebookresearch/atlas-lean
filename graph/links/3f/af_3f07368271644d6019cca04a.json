@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-02/cell-interior-subset-carrier.md"}], "id": "af_3f07368271644d6019cca04a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.cellInterior_subset_carrier"}}]}

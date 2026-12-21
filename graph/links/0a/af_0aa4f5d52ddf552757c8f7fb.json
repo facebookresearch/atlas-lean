@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/finite-support-ideal-eq-bot-of-is-empty.md"}], "id": "af_0aa4f5d52ddf552757c8f7fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.finite_supportIdeal_eq_bot_of_isEmpty"}}]}

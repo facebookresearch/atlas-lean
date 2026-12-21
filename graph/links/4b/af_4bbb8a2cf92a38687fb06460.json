@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/selection-sort/selection-sort-correct.md"}], "id": "af_4bbb8a2cf92a38687fb06460", "extensions": {"org.atlas-wiki": {"duplicates": ["CSLibExt.Specs.Sorting.sorting_selectionSort"]}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.selectionSort_correct"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/system-f-erasure-and-closing-environments/erase-with-shift.md"}], "id": "af_2eb872119ff36e1fcbc0d0d5", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Tm.eraseWith_shift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/of-bytes-le-append.md"}], "id": "af_164559d7c58fc2bc0e4c0bba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ofBytesLE_append"}}]}

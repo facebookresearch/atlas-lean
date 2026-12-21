@@ -2,15 +2,9 @@
 
 Identification and estimation of causal effects and of means with missing outcomes: randomized experiments, standardization and inverse probability weighting under conditional exchangeability, instrumental variables, exposure mappings under interference, selection bias and Gaussian sample selection, missing-at-random and missing-not-at-random mechanisms with shadow variables and likelihood ignorability, and augmented inverse probability weighting with double robustness, Neyman orthogonality, cross-fitting and variance estimation.
 
-- [AIPW score and identifying assumptions](aipw-score-and-identifying-assumptions/README.md)
-- [Augmented inverse probability weighting with missing outcomes](augmented-inverse-probability-weighting-with-mis/README.md)
-- [Cross-fitted AIPW: double robustness and asymptotic normality](cross-fitted-aipw-double-robustness-and-asymptot/README.md)
-- [Double machine learning: rate conditions for cross-fitted AIPW](double-machine-learning-rate-conditions-for-cros/README.md)
-- [Double robustness of the augmented inverse probability weighted (AIPW) score](double-robustness-of-the-augmented-inverse-proba/README.md)
+- [Augmented inverse probability weighting](augmented-inverse-probability-weighting/README.md)
 - [Exposure mappings and the Horvitz-Thompson exposure-total estimator](exposure-mappings-and-the-horvitz-thompson-expos/README.md)
-- [Finite-covariate Neyman orthogonality and sample-split AIPW identities](finite-covariate-neyman-orthogonality-and-sample/README.md)
 - [Gaussian sample selection: the inverse Mills ratio correction](gaussian-sample-selection-the-inverse-mills-rati/README.md)
-- [Hahn variance](hahn-variance/README.md)
 - [Heavy-tailed and max-linear causal discovery](heavy-tailed-and-max-linear-causal-discovery/README.md)
 - [Identification of a mean with a missing outcome](identification-of-a-mean-with-a-missing-outcome/README.md)
 - [Ignorability of the missingness mechanism for likelihood inference](ignorability-of-the-missingness-mechanism-for-li/README.md)
@@ -24,5 +18,7 @@ Identification and estimation of causal effects and of means with missing outcom
 - [Random assignment identifies the average treatment effect](random-assignment-identifies-the-average-treatme/README.md)
 - [Selection bias](selection-bias/README.md)
 - [Sequential and adaptive clinical trials](sequential-and-adaptive-clinical-trials/README.md)
-- [Standardization: identification under conditional exchangeability](standardization-identification-under-conditional/README.md)
-- [Variance estimation and Wald intervals for AIPW](variance-estimation-and-wald-intervals-for-aipw/README.md)
+- [Confounding bounds and sensitivity analysis](confounding-bounds-and-sensitivity-analysis/README.md)
+- [Response to truncation selection on a Gaussian score](gaussian-selection/README.md)
+- [Odds ratios of two-by-two tables under scaling and selection](odds-ratio/README.md)
+- [Mean shifts under selection on a standardized score](standardized-selection/README.md)

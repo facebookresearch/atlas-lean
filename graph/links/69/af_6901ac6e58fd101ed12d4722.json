@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/effect-handling-lambda-calculus/free-model-handlers-exceptions-state-run-laws-ex/run-get-get.md"}], "id": "af_6901ac6e58fd101ed12d4722", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.FreeM.FreeState.run_get_get"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/nonempty-add-equiv-pi-zmod-of-prod-add-m.md"}], "id": "af_d1d52d19838ca1d9444784fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddEquiv.nonempty_addEquiv_pi_zmod_of_prod_addMonoidHom_zmod"}}]}

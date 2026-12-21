@@ -6,7 +6,7 @@ The page assumes that ontologies are built from countably infinite sets of conce
 
 ## Remarks
 
-The source states: "Corollary 10. For $*$-$\mathcal{ALE}$ ontologies, strongly witnessed consistency and consistency w.r.t. finite models are undecidable if conjunction is interpreted using a t-norm that $q$-starts with $\Pi$ for a rational number $q \in (0, 1]$." (p. 15).
+Corollary 10 of the source (p. 15): with conjunction read by a t-norm that $q$-starts with $\Pi$, for some rational $q \in (0, 1]$, neither strongly witnessed consistency nor consistency over finite models can be decided for $*$-$\mathcal{ALE}$ ontologies.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ The source states: "Corollary 10. For $*$-$\mathcal{ALE}$ ontologies, strongly w
 - [The branch ontology of a Post correspondence instance has a strongly witnessed model if and only if it has a finite model](branch-ontology-finite-models.md)
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 - [An injective word homomorphism preserves and reflects PCP solvability](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-map-iff.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

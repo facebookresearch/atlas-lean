@@ -1,16 +1,17 @@
 # Scalar clocks are incomplete and vector clocks need n dimensions
 
-Lamport scalar clocks are strictly monotone along happens-before, and breaking ties by process identifier yields a strict total order extending happens-before; but for at least two processes some execution's causal order embeds into no linear order in a way characterizing causality. More strongly, for $n \ge 2$ processes there is a finite unicast execution (a crown) such that any characterization of happens-before by coordinatewise comparison of timestamps in $\alpha^d$, for any linear order $\alpha$, requires $d \ge n$; so Mattern–Fidge vector clocks of dimension $n$ are optimal.
+An execution of $n$ processes is a finite list of events, each of a process, and [happened-before](../../lamport-clocks/happens-before.md) is a relation on its positions. A timestamp assignment *characterizes* happened-before on an execution if, for all positions $a$ and $b$, $a$ happened before $b$ if and only if the timestamp of $a$ is smaller than that of $b$. Timestamps in $\alpha^d$, for a linear order $\alpha$, are compared in the strict product order: smaller means at most in every coordinate and different.
 
-## Proof sketch
+For every $n \ge 2$ there is a [well-formed](../../lamport-clocks/well-formed.md) finite execution of $n$ processes in which each send is received at most once ([single delivery](../single-delivery.md)), such that
 
-Construct $n$ events $a_p$ and $b_p$ with $a_p$ concurrent to $b_{p+1}$ but $a_p$ before $b_q$ for all other $q$ (a crown of order dimension $n$); a $d$-dimensional coordinatewise embedding would realize this crown, which requires $d \ge n$.
+1. its [vector timestamps](../../vector-clocks/timestamps.md), with one natural-number coordinate per process, characterize happened-before on it, and
+2. every assignment of timestamps in $\alpha^d$ that characterizes happened-before on it, for any $d \in \mathbb{N}$ and any linear order $\alpha$, has $d \ge n$.
 
-## Depends on
+For $d = 1$, clause 2 says that no scalar timestamps in a linear order characterize happened-before on this execution, even when concurrent events may receive equal timestamps.
 
-- [Vector clocks characterize happened-before](../../vector-clocks/happens-before-iff-lt.md)
-- [Lamport timestamps](../../lamport-clocks/timestamps.md)
-- [Happened-before](../../lamport-clocks/happens-before.md)
+## Remarks
+
+The source's claims beyond the statement above. Lamport's scalar timestamps increase strictly along happened-before ([the clock condition](../../lamport-clocks/clock-condition.md)), and breaking their ties by process yields a total order that extends happened-before ([Lamport's total order extends happened-before](../../lamport-clocks/total-before-of-happens-before.md), [Lamport's order is total](../../lamport-clocks/total-before-total.md)). The vector timestamps of Mattern and Fidge characterize happened-before in every execution ([vector clocks characterize happened-before](../../vector-clocks/happens-before-iff-lt.md)). The witness execution is the [crown](../crown.md).
 
 ## Sources
 

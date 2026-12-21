@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/irrationality-exponent/irrationality-exponent-le-of-finite.md"}], "id": "af_69044bc57365c7133ec4fdc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.irrationalityExponent_le_of_finite"}}]}

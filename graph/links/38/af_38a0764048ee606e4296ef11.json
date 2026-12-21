@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/indexed-cyk-for-the-canonical-encoded-grammar/decode-rules-ret.md"}], "id": "af_38a0764048ee606e4296ef11", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.decodeRules_ret"}}]}

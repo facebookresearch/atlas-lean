@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/government-debt-dynamics/debt-ratio-tendsto-of-stable.md"}], "id": "af_af04ebc0a0f75bb9fa59a3b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.GovernmentDebtConvergence.debtRatio_tendsto_of_stable"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/drift-analysis-of-adaptive-walks/drift.md"}], "id": "af_09561f483401573a2b1ced61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.AdaptiveWalkDrift.drift"}}]}

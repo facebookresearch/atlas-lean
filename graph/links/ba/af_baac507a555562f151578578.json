@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/hardy-space/inner-szego-kernel-szego-kernel.md"}], "id": "af_baac507a555562f151578578", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HardySpace.inner_szegoKernel_szegoKernel"}}]}

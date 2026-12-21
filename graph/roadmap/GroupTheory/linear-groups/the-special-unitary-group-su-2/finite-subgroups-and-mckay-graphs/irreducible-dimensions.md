@@ -23,5 +23,5 @@ Let $G\ne\{1\}$ be a finite subgroup of $\mathrm{SU}(2)$, and let $V=\mathbb C^2
 
 ## Sources
 
-- G. Benkart, [*Poincaré Series for Tensor Invariants and the McKay Correspondence*](https://arxiv.org/pdf/1407.3997v2), arXiv:1407.3997v2, §1, the five labelled diagrams (1.3) and their legend, p. 4.
-- A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Algebraic Combinatorics 6 (2023), §3.1, Theorem 3.3, table on p. 523.
+- G. Benkart, *Poincaré Series for Tensor Invariants and the McKay Correspondence*, arXiv:1407.3997v2, §1, (1.3) and legend, p. 4.
+- A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Algebraic Combinatorics 6 (2023), §2.3, marking convention before Example 2.10, p. 519; §3.1, Theorem 3.3 and its table, pp. 522–523.

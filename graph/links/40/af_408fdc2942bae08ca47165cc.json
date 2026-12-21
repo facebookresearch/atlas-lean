@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/double-ended-queue/contents-push-front.md"}], "id": "af_408fdc2942bae08ca47165cc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Deque.contents_pushFront"}}]}
