@@ -142,9 +142,9 @@ of Tree-Diet for `G` with `d = tw - tw'`, then the dynamic program `dp` with tar
 evaluated at the root and the coloring of the empty root bag, equals the number of edges of `G`
 minus the number of edges lost by `b`.
 
-Marchand, Ponty and Bulteau state this for a tree-decomposition `T` of `G` rooted at an empty bag
-`R`, as the claim that the table cell `c(R, ∅)` is the largest number of edges of `G` realizable
-under a `d`-diet of `T`.
+Source claims: In the proof of Theorem 7, Marchand, Ponty and Bulteau take a tree
+decomposition $T$ of $G$ with an empty root bag $R$. The entry $c(R, \varnothing)$
+gives the maximum number of edges that can remain realizable under a $d$-diet.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
