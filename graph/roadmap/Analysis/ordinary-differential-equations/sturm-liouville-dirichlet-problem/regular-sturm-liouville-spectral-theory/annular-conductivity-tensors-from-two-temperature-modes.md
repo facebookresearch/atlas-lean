@@ -33,6 +33,12 @@ In particular the quotient defining $p$ is not evaluated as a raw ratio at an in
 
 - [Global existence and uniqueness for homogeneous linear ODEs](../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): the positive radial solution of each mode problem.
 
+## Expansion
+
+- Phase removal and the radial equation for each angular mode.
+- Reconstruction of the radial coefficients from two logarithmic slopes.
+- Calibration of the scale and the freedoms remaining with incomplete data.
+
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=28), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4, Example 1.4.5, (1.4.10)–(1.4.11), printed pp. 18–19, for scalar heat flux and its balance law; §6.4.1, (6.4.1), (6.4.3)–(6.4.9), printed pp. 226–227, for the isotropic polar equation and separated modes, with the remark on two annulus boundaries on printed p. 228. The rotation-equivariant tensor and Robin contact are hypotheses of the model here. The shear removal, two-profile inverse and its range and nonuniqueness statements are deductions here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=28), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4, Example 1.4.5, (1.4.10)–(1.4.11), printed pp. 18–19, for scalar heat flux and its balance law; §6.4.1, (6.4.1), (6.4.3)–(6.4.9), printed pp. 226–227, for the isotropic polar equation and separated modes, with the remark on two annulus boundaries on printed p. 228. The rotation-equivariant tensor and Robin contact are hypotheses of the model here. The main result is derived here.
