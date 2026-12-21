@@ -119,8 +119,11 @@ determinant of an intertwiner is two. Every minimizer comes from the coordinates
 of $3+√{10}$; its determinant is $2(-1)^j$.
 
 Source: K. Conrad, [*Ideal classes and matrix conjugation over ℤ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/matrixconj.pdf),
-Example 3.2, pp. 7–8, for the pair and its integral intertwiners. The congruence and
-minimum classifications are derived here. -/
+Example 3.2, pp. 7–8, for the pair and its integral intertwiners. The modulo-five obstruction
+is argued in reference [2] of that paper, an answer by Conrad to the MathOverflow question
+“Stable conjugacy for integer matrices” (question 95536). Conjugacy modulo every modulus at
+least 2, the least absolute determinant 2 and the classification of the intertwiners attaining
+it are derived here. -/
 public theorem the_local_conjugacies_and_minimal_integral_intertwiners_for_the_root_ten_matrix_pair
     :
     let A (S : Type) [CommRing S] : Matrix (Fin 2) (Fin 2) S := !![3,10;1,3]
