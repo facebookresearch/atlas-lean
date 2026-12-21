@@ -6,7 +6,7 @@ Fix $\mathbb K=\mathbb R$ or $\mathbb C$, and let $S$ and $T$ be $\mathbb K$-val
 
 - [Convergence of test functions](spaces-of-test-functions/convergence-of-test-functions.md): the test space $C_c^\infty(\mathbb R)$ and its topology; a distribution is a continuous linear functional on it.
 - [Complex Distribution](../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md): the complex-valued case.
-- [Compactly supported distributions and finite order](oscillatory-integrals-and-kernels/compactly-supported-distributions.md): the distributional support of $S$ and $T$.
+- [The closed set outside which tests vanish](support-of-a-distribution/the-closed-set-outside-which-tests-vanish.md): the distributional support of $S$ and $T$.
 - [Tensor product of distributions](oscillatory-integrals-and-kernels/tensor-product-of-distributions.md): $S\ast T$ is defined by pairing $S\otimes T$ on the plane.
 
 ## Proof depends on
