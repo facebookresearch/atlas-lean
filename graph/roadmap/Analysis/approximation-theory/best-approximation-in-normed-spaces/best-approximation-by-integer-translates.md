@@ -29,5 +29,5 @@ For example, if $\widehat f=\mathbf1_{[0,2)}$ and $\widehat g=\mathbf1_{[0,1)}$,
 
 ## Sources
 
-- C. de Boor, R. A. DeVore and A. Ron, "Approximation from shift-invariant subspaces of $L_2(\mathbb R^d)$", *Trans. Amer. Math. Soc.* 341 (1994), 787–806, doi:10.2307/2154583: its main results on the orthogonal projection onto a principal shift-invariant space, stated through the bracket of Fourier transforms (not read; unverified).
+- C. de Boor, R. A. DeVore and A. Ron, "Approximation from shift-invariant subspaces of $L_2(\mathbb R^d)$", *Trans. Amer. Math. Soc.* 341 (1994), 787–806, doi:10.2307/2154583: in the authors’ version, Lemma 2.8 and Theorem 2.9, (2.10), (2.12), for the Fourier representation of the projection; (2.11) and the concluding identity in the proof of Theorem 2.20 for its squared error (not read; unverified). Here the spatial dimension is one and the angular frequency is $2πθ$.
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.1: the Fourier shift identity, Lemma 7.2, (7.5), printed p. 188, and Plancherel unitarity, Theorem 7.5, printed p. 190; here frequency is measured in cycles per unit.
