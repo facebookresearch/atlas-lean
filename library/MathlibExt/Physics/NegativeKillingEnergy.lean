@@ -50,9 +50,13 @@ Proposition 1.1, Eq. (1.5), https://www.math.miami.edu/~galloway/vienna-course-n
 The null equality case follows from equality in the spatial Cauchy–Schwarz inequality.
 R. Penrose and R. M. Floyd, *Extraction of rotational energy from a black hole*,
 Nature Physical Science 229 (1971), 177–179, https://doi.org/10.1038/physci229177a0.
+Galloway, Penrose and Floyd, and Wald assume at least one spatial dimension (`1 ≤ n`); the
+broader statement for every `n : ℕ` (including `n = 0`, where the spacelike clause is vacuous) is
+derived here.
+
 R. M. Wald, *General Relativity* (1984), Chapter 12,
 https://doi.org/10.7208/chicago/9780226870373.001.0001. -/
-public theorem negativeKillingEnergy (n : ℕ) (hdim : 1 ≤ n) (ξ : Minkowski n) :
+public theorem negativeKillingEnergy (n : ℕ) (ξ : Minkowski n) :
     let E : Minkowski n → ℝ := fun p => -lorentzForm p ξ
     let futureCausal : Minkowski n → Prop := fun p => lorentzForm p p ≤ 0 ∧ 0 ≤ p.1
     (IsSpacelike ξ → ∃ p : Minkowski n, IsFutureTimelike p ∧ E p < 0) ∧
@@ -60,7 +64,6 @@ public theorem negativeKillingEnergy (n : ℕ) (hdim : 1 ≤ n) (ξ : Minkowski 
     (ξ ≠ 0 → IsLightlike ξ → 0 < ξ.1 → ∀ p : Minkowski n, futureCausal p →
       0 ≤ E p ∧ (p ≠ 0 → (E p = 0 ↔ ∃ a : ℝ, 0 < a ∧ p = a • ξ)))
     := by
-  have _ : 1 ≤ n := hdim
   refine ⟨?_, ?_, ?_⟩
   · intro hξ
     have hlt : (0 : ℝ) < lorentzForm ξ ξ := hξ
