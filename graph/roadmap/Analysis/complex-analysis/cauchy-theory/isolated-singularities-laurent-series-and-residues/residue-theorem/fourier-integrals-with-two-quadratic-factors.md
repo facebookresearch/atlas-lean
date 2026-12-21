@@ -37,4 +37,6 @@ A good expansion links:
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=207), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), problems to §§5.1–5.2, Problem 6(b,c,d,f), printed p. 197, for the four functions; Appendix 5.2.B, Example 5.2.B.1, pp. 193–194, for the normalization of the Fourier transform.
 
-The main result is derived here.
+
+
+- A. Erdélyi (ed.), W. Magnus, F. Oberhettinger and F. G. Tricomi, *Tables of Integral Transforms*, Vol. I, McGraw–Hill (1954): §1.2(18), p. 9, and §2.2(25), p. 66, for distinct factors; §1.2(28), p. 10, with $m=0,n=1$, and §2.2(35), p. 67, with $n=2$, for a repeated factor. For nonzero frequency $k$, the even transform in this normalization is the tabulated cosine transform at $|k|$ divided by $\pi$; the odd transform is the tabulated sine transform there multiplied by $-i\operatorname{sgn}(k)/\pi$. Absolute integrability gives the values at zero by continuity.
