@@ -34,4 +34,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for the sign convention of the evolution $e^{-itA}$ and the spectral measure of a vector, as used there. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for the sign convention of the evolution $e^{-itA}$ and the spectral measure of a vector, as used there.
+
+- C. Godsil, *Periodic graphs*, Electron. J. Combin. 18 (2011), P23, Theorem 2.2, p. 3. For a graph adjacency matrix and a vertex vector, periodicity implies the rational-ratio condition on differences of eigenvalues in that vector’s spectral support.
+
+The equivalence for a general bounded self-adjoint operator and the classification of its exact return times are derived here.
