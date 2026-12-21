@@ -30,8 +30,10 @@ variable {V : Type*} (G : SimpleGraph V)
 A zero label on a required vertex must have an adjacent vertex labeled two. Taking the
 required set to be the entire vertex set gives ordinary Roman domination.
 
-Source: Alvarado, Dantas and Rautenbach, *Strong Equality of Roman and Weak Roman
-Domination in Trees*, [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: Alvarado, Dantas and Rautenbach, *Strong Equality of Roman and Weak Roman Domination in
+Trees*, [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). Reference: J. D. Alvarado, S.
+Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015). -/
 def IsRomanOn (X : Set V) (f : V → ℕ) : Prop :=
   (∀ v, f v ≤ 2) ∧ ∀ v ∈ X, f v = 0 → ∃ u, G.Adj v u ∧ f u = 2
 
@@ -41,15 +43,17 @@ variable [DecidableEq V] [DecidableRel G.Adj]
 outside `D` with no neighbor in `D`. All others receive zero. This minimizes the labels
 pointwise, not arbitrary nonmonotone prices for those labels.
 
-Source: fixed-two-set form derived here from the Roman labeling definition in Alvarado,
-Dantas and Rautenbach, [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: fixed-two-set form derived here from the Roman labeling definition in J. D. Alvarado, S.
+Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def romanWithTwos (X D : Finset V) (v : V) : ℕ :=
   if v ∈ D then 2 else if v ∈ X ∧ ¬ ∃ u ∈ D, G.Adj v u then 1 else 0
 
 /-- **Canonical fixed-two labels attain feasibility.** The vertices labeled two are
 exactly the supplied set, including when vertices outside the required set serve as twos.
 
-Source: proved here from Alvarado, Dantas and Rautenbach,
+Source: proved here from J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong Equality of Roman
+and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
 [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem romanWithTwos_spec (X D : Finset V) : G.IsRomanOn (X : Set V) (G.romanWithTwos X D) ∧
     ∀ v, G.romanWithTwos X D v = 2 ↔ v ∈ D := by
@@ -67,8 +71,9 @@ theorem romanWithTwos_spec (X D : Finset V) : G.IsRomanOn (X : Set V) (G.romanWi
 never raises a nonnegatively weighted sum of labels. The result is about Roman labels,
 not the distinct, weaker condition allowing transfer of a single unit after an attack.
 
-Source: consequence derived here from the Roman labeling model of Alvarado, Dantas and
-Rautenbach, [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: consequence derived here from the Roman labeling model of J. D. Alvarado, S. Dantas and
+D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem romanWithTwos_le {X D : Finset V} {f : V → ℕ} (ok : G.IsRomanOn (X : Set V) f)
     (twos : ∀ v, v ∈ D ↔ f v = 2) (v : V) : G.romanWithTwos X D v ≤ f v := by
   unfold romanWithTwos; split
@@ -85,8 +90,9 @@ theorem romanWithTwos_le {X D : Finset V} {f : V → ℕ} (ok : G.IsRomanOn (X :
 vertices outside `D` that have no neighbor in `D`. Isolated required vertices are included
 unless they themselves carry two.
 
-Source: fixed-two-set reformulation of Alvarado et al.,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: fixed-two-set reformulation of J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong
+Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015), [§1, p.
+1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def romanForcedOnes (X D : Finset V) :=
   X.filter (fun v => v ∉ D ∧ ¬ ∃ u ∈ D, G.Adj v u)
 
@@ -94,8 +100,9 @@ def romanForcedOnes (X D : Finset V) :=
 second, subset-based objective for the ordinary Roman number which charges even a vertex
 that has no neighbor. Vertices outside the required set can still belong to `D`.
 
-Source: derived here from the weight of a Roman function in Alvarado et al.,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: derived here from the weight of a Roman function in J. D. Alvarado, S. Dantas and D.
+Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem sum_romanWithTwos [Fintype V] (X D : Finset V) :
     (∑ v, G.romanWithTwos X D v) = 2*D.card + (G.romanForcedOnes X D).card := by
   have point (v) : G.romanWithTwos X D v =
@@ -111,8 +118,9 @@ theorem sum_romanWithTwos [Fintype V] (X D : Finset V) :
 simple graph, a labeling of weight at most `K` exists precisely when some set of twos
 and all its forced ones cost at most `K`. This does not assume the graph is a forest.
 
-Source: subset characterization derived here from the Roman condition of Alvarado et al.,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: subset characterization derived here from the Roman condition of J. D. Alvarado, S.
+Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem exists_romanOn_le_iff [Fintype V] (X : Finset V) (K : ℕ) :
     (∃ f, G.IsRomanOn (X : Set V) f ∧ (∑ v, f v) ≤ K) ↔
       ∃ D : Finset V, 2*D.card + (G.romanForcedOnes X D).card ≤ K := by

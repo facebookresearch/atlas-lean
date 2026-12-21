@@ -30,23 +30,27 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 one of its allowed rows; every outstanding zero is adjacent to an active two. No
 condition is imposed on the values of the assignment outside the active set.
 
-Source: partial-graph form derived here for the Roman condition in Alvarado et al.,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: partial-graph form derived here for the Roman condition in J. D. Alvarado, S. Dantas and
+D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def Fits (S : Finset V) (opts : V → List Cell) (f : V → Cell) : Prop :=
   (∀ v ∈ S, f v ∈ opts v) ∧ ∀ v ∈ S, (f v).1 = .need → ∃ u ∈ S, G.Adj v u ∧ (f u).1 = .two
 
 /-- **Price of the active rows.** A fused row includes all costs absorbed below it;
 only active vertices are charged at this stage.
 
-Source: component cost accounting given here for Alvarado et al.,
+Source: component cost accounting given here for J. D. Alvarado, S. Dantas and D. Rautenbach,
+*Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
 [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def price (S : Finset V) (f : V → Cell) := ∑ v ∈ S, (f v).2
 
 /-- **Valid leaf-removal pivot.** The two vertices are distinct and active. Every
 remaining neighbor of the removed vertex `x` is `y`; it is allowed that `x` has none.
 
-Source: elimination condition used here for the forest algorithm for Alvarado et al.'s
-Roman model, [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: elimination condition used here for the forest algorithm for Alvarado et al.'s Roman
+model, [§1](https://arxiv.org/pdf/1507.04902v1#page=1). Reference: J. D. Alvarado, S. Dantas and
+D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015). -/
 def Pivot (S : Finset V) (x y : V) := x ∈ S ∧ y ∈ S ∧ x ≠ y ∧ ∀ z ∈ S, G.Adj x z → z = y
 
 private theorem support_iff {S : Finset V} {x y : V} (pivot : Pivot G S x y) {f g : V → Cell}
@@ -100,8 +104,9 @@ private theorem account {S : Finset V} {x y : V} (pivot : Pivot G S x y) {f g : 
 pairs is the join table, not a list of all labelings. Only the peeled vertex and its
 receiving vertex have to be rewritten on this backtracking step.
 
-Source: witness recovery given here for the Roman problem of Alvarado et al.,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: witness recovery given here for the Roman problem of J. D. Alvarado, S. Dantas and D.
+Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def restore (x y : V) (e : Bool) (table : List (Cell × Cell)) (g : V → Cell) : V → Cell :=
   let z := (table.find? (fun z => fused e z == g y)).getD default
   Function.update (Function.update g y z.1) x z.2
@@ -110,8 +115,9 @@ def restore (x y : V) (e : Bool) (table : List (Cell × Cell)) (g : V → Cell) 
 lifts with identical cost. Every original assignment projects to a feasible reduced one
 of no greater cost. Thus taking a cheapest pair per exposed state loses no optimum.
 
-Source: leaf reduction proved here for the Roman condition of Alvarado et al.,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: leaf reduction proved here for the Roman condition of J. D. Alvarado, S. Dantas and D.
+Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem reduction {S : Finset V} {x y : V} (pivot : Pivot G S x y) (O : V → List Cell) :
     let e := decide (G.Adj x y); let tbl := joinRows e (O y) (O x)
     let O' := Function.update O y (tbl.map (fused e)); let R := S.erase x

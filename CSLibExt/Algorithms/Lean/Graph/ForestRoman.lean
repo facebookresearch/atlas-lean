@@ -67,8 +67,10 @@ price and a label function on the original vertex type. The required set specifi
 zero vertices need protection. An empty forest is accepted; a graph with a cycle is not
 mistaken for a forest. No rooted ordering or auxiliary labeling is required from the caller.
 
-Source: Roman domination of `(G,X)` in Alvarado, Dantas and Rautenbach,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1); general vertex-label prices and the solver are given here. -/
+Source: Roman domination of `(G,X)` in J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong
+Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015), [§1, p.
+1](https://arxiv.org/pdf/1507.04902v1#page=1); general vertex-label prices and the solver are
+given here. -/
 def solve (X : Finset V) (w : V → ℕ → ℕ) : Option (ℕ × (V → ℕ)) :=
   (eliminate G (Fintype.card V) univ (menu X w)).map
     (fun f => (price univ f,fun v => (f v).1.label))
@@ -78,8 +80,9 @@ precisely on acyclic graphs. Its original-vertex labeling obeys the Roman rule, 
 is the sum of the specified charges, and no other Roman function has smaller price. In
 particular an isolated required vertex cannot be assigned zero by the optimizer.
 
-Source: the objective and required-set definition in Alvarado et al.,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1); weighted optimality proved here. -/
+Source: the objective and required-set definition in J. D. Alvarado, S. Dantas and D.
+Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1); weighted optimality proved here. -/
 theorem solve_spec (X : Finset V) (w : V → ℕ → ℕ) :
     ((solve G X w).isSome ↔ G.IsAcyclic) ∧
     ∀ k f, solve G X w = some (k,f) → G.IsRomanOn (X : Set V) f ∧ (∑ v, w v (f v)) = k ∧
@@ -110,8 +113,9 @@ and only zeros require a neighbor of a particular label.
 
 Source: ordinary Roman domination is due to E. J. Cockayne, P. A. Dreyer Jr., S. M. Hedetniemi
 and S. T. Hedetniemi, *Roman domination in graphs*, Discrete Mathematics 278 (2004), 11–22 (not
-read; unverified). The all-vertices specialization of the `(G, X)` form is in Alvarado, Dantas
-and Rautenbach, [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+read; unverified). The all-vertices specialization of the `(G, X)` form is in J. D. Alvarado, S.
+Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 @[expose] def minimumRoman := solve G univ (fun _ t => t)
 
 end Cslib.Algorithms.Lean.ForestRoman

@@ -28,39 +28,51 @@ namespace Cslib.Algorithms.Lean.ForestRoman
 /-- **State exposed by an attached component.** Only an unprotected required zero needs
 a remaining neighbor. A zero outside the required set may start in the settled state.
 
-Source: boundary representation here for the Roman functions of Alvarado, Dantas and
-Rautenbach, [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: boundary representation here for the Roman functions of J. D. Alvarado, S. Dantas and D.
+Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 inductive Mark where
   /-- **Zero still requiring an adjacent two.**
 
-Source: distinction here for Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: distinction here for J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong Equality of
+Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
   | need
   /-- **Zero with no remaining obligation.**
 
-Source: distinction here for Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: distinction here for J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong Equality of
+Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
   | settled
   /-- **Label one, independent of its neighbors.**
 
-Source: Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman
+Domination in Trees*, arXiv:1507.04902v1 (2015),
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
   | one
   /-- **Label two, able to protect any adjacent zero.**
 
-Source: Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman
+Domination in Trees*, arXiv:1507.04902v1 (2015),
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
   | two
   deriving DecidableEq, Repr, Inhabited
 
 /-- **Original Roman label of a boundary state.** The two zero states differ only in
 what still has to be proved, not in their value at the original vertex.
 
-Source: Alvarado et al., [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman
+Domination in Trees*, arXiv:1507.04902v1 (2015), [§1, p.
+1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def Mark.label : Mark → ℕ | .need | .settled => 0 | .one => 1 | .two => 2
 
 /-- **Combine the parent state with one finished child root.** Along an actual edge a
 child labeled two settles an outstanding zero at the parent. With no edge the parent
 state is unchanged (this also allows previously disconnected components to be combined).
 
-Source: recurrence derived here for the Roman model of Alvarado et al.,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: recurrence derived here for the Roman model of J. D. Alvarado, S. Dantas and D.
+Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def merge (edge : Bool) (p c : Mark) : Mark :=
   if edge ∧ p = .need ∧ c = .two then .settled else p
 
@@ -68,7 +80,9 @@ def merge (edge : Bool) (p c : Mark) : Mark :=
 when it was two. An outstanding zero remains outstanding unless a real child edge gives
 it a two-neighbor.
 
-Source: consequence of the Roman condition in Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: consequence of the Roman condition in J. D. Alvarado, S. Dantas and D. Rautenbach,
+*Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem merge_spec (e : Bool) (p c : Mark) :
     (merge e p c = .two ↔ p = .two) ∧ (merge e p c = .need ↔ p = .need ∧ ¬(e ∧ c = .two)) := by
   cases e <;> cases p <;> cases c <;> decide
@@ -77,19 +91,25 @@ theorem merge_spec (e : Bool) (p c : Mark) :
 component. The parent and child rows that produce it are retained separately for decoding.
 
 Source: row representation here for Alvarado et al.'s model,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). Reference: J. D. Alvarado, S. Dantas and D.
+Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015). -/
 abbrev Cell := Mark × ℕ
 
 /-- **Charge and boundary of a parent-child row pair.** The components carry disjoint
 original labels, so the new cumulative charge is the sum of their charges.
 
-Source: recurrence given here for Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: recurrence given here for J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong Equality
+of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def fused (e : Bool) (z : Cell × Cell) : Cell := (merge e z.1.1 z.2.1,z.1.2+z.2.2)
 
 /-- **Permitted child closure.** When the child has an outstanding zero, it may be
 removed only against a parent labeled two joined by an actual edge.
 
-Source: the adjacent-two condition of Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: the adjacent-two condition of J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong
+Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
+[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def Closes (e : Bool) (p c : Cell) := c.1 = .need → e = true ∧ p.1 = .two
 
 private def candidates (e : Bool) (ps cs : List Cell) (s : Mark) :=
@@ -100,8 +120,9 @@ private def candidates (e : Bool) (ps cs : List Cell) (s : Mark) :=
 state, keep a cheapest compatible pair of incoming rows, or no entry if it is impossible.
 The actual incoming rows, rather than just their costs, support backtracking.
 
-Source: four-state exact join given here for the problem defined by Alvarado et al.,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: four-state exact join given here for the problem defined by J. D. Alvarado, S. Dantas
+and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 @[no_expose] def joinRows (e : Bool) (ps cs : List Cell) : List (Cell × Cell) :=
   [Mark.need,.settled,.one,.two].filterMap fun s =>
     (candidates e ps cs s).minOn? (fun z => (fused e z).2)
@@ -110,7 +131,8 @@ Source: four-state exact join given here for the problem defined by Alvarado et 
 permitted; every permitted pair is represented at the same exposed state without a
 larger cost. This bound also holds if some or all states are impossible.
 
-Source: proved here for the Roman condition of Alvarado et al.,
+Source: proved here for the Roman condition of J. D. Alvarado, S. Dantas and D. Rautenbach,
+*Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
 [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem join_spec (e : Bool) (ps cs : List Cell) :
     (joinRows e ps cs).length ≤ 4 ∧

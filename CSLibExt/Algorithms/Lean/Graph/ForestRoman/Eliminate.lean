@@ -109,8 +109,9 @@ at most four minimizing choices. Reconstruct an assignment on original vertex ID
 The depth parameter is a deletion budget; the specification uses at least the active
 vertex count. The search for pivots is explicit and is not claimed to run in linear time.
 
-Source: exact elimination algorithm given here for the Roman model of Alvarado et al.,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: exact elimination algorithm given here for the Roman model of J. D. Alvarado, S. Dantas
+and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 def eliminate : ℕ → Finset V → (V → List Cell) → Option (V → Cell)
   | 0,S,_ => if S = ∅ then some (fun _ => default) else none
   | k+1,S,O =>
@@ -127,7 +128,8 @@ a returned assignment is feasible on `S`, and every nonempty subset of `S` has a
 with at most one neighbor in that subset. Conversely, on such a set any feasible assignment
 yields a result of no greater price. Cycles outside `S` are irrelevant.
 
-Source: proved here for the forest recurrence for Alvarado et al.,
+Source: proved here for the forest recurrence for J. D. Alvarado, S. Dantas and D. Rautenbach,
+*Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015),
 [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem eliminate_spec (k : ℕ) (S : Finset V) (O : V → List Cell) (fuel : S.card ≤ k) :
     (∀ f, eliminate G k S O = some f → G.LeafSubsets S ∧ Fits G S O f) ∧

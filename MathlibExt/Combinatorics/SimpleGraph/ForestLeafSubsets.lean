@@ -28,9 +28,10 @@ variable {V : Type*} (G : SimpleGraph V)
 /-- **Every nonempty subset has a vertex with at most one neighbor in the subset.**
 This hereditary form of the leaf property applies also to disconnected graphs.
 
-Source: elementary characterization proved here using the degree sum and the exclusion
-of cycle graphs; used for the forest problem in Alvarado, Dantas and Rautenbach,
-[§1, p. 1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: elementary characterization proved here using the degree sum and the exclusion of cycle
+graphs; used for the forest problem in J. D. Alvarado, S. Dantas and D. Rautenbach, *Strong
+Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1 (2015), [§1, p.
+1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 @[expose] def LeafSubsets (S : Finset V) := ∀ A ⊆ S, A.Nonempty → ∃ x ∈ A,
   ∀ u ∈ A, ∀ v ∈ A, G.Adj x u → G.Adj x v → u = v
 
@@ -52,8 +53,9 @@ private theorem exists_small {W : Type*} [Fintype W] [Nonempty W] (H : SimpleGra
 an induced nonempty forest is strictly less than twice its order. Hence not every
 remaining vertex can have two remaining neighbors.
 
-Source: elementary leaf argument proved here for the forest setting of Alvarado et al.,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: elementary leaf argument proved here for the forest setting of J. D. Alvarado, S. Dantas
+and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem IsAcyclic.leafSubsets {G : SimpleGraph V} (h : G.IsAcyclic) (S : Finset V) :
     G.LeafSubsets S := by
   classical
@@ -70,8 +72,9 @@ theorem IsAcyclic.leafSubsets {G : SimpleGraph V} (h : G.IsAcyclic) (S : Finset 
 copy has two distinct neighbors of each vertex even inside its own image; it therefore
 cannot survive this test. The null graph satisfies the property vacuously.
 
-Source: graph characterization proved here for the forest setting of Alvarado et al.,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: graph characterization proved here for the forest setting of J. D. Alvarado, S. Dantas
+and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem isAcyclic_iff_leafSubsets [Fintype V] : G.IsAcyclic ↔ G.LeafSubsets univ := by
   classical
   refine ⟨fun ac => ac.leafSubsets _,?_⟩; intro thin
@@ -92,8 +95,9 @@ theorem isAcyclic_iff_leafSubsets [Fintype V] : G.IsAcyclic ↔ G.LeafSubsets un
 leaf formulation also works on a finite active set inside an infinite ambient graph.
 When that ambient type is finite, it gives exactly degeneracy at most one there.
 
-Source: elementary translation using `IsDegenerateOn` for the forest setting of
-Alvarado et al., [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: elementary translation using `IsDegenerateOn` for the forest setting of J. D. Alvarado,
+S. Dantas and D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*,
+arXiv:1507.04902v1 (2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem leafSubsets_iff_isDegenerateOn [Finite V] (S : Finset V) :
     G.LeafSubsets S ↔ G.IsDegenerateOn (S : Set V) 1 := by
   classical
@@ -112,8 +116,9 @@ theorem leafSubsets_iff_isDegenerateOn [Finite V] (S : Finset V) :
 /-- **Finite simple forests are exactly the one-degenerate graphs.** This uses the
 library's unrestricted degeneracy predicate; connectivity or a chosen root is not needed.
 
-Source: degree-sum and cycle proof here for the forest setting in Alvarado et al.,
-[§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
+Source: degree-sum and cycle proof here for the forest setting in J. D. Alvarado, S. Dantas and
+D. Rautenbach, *Strong Equality of Roman and Weak Roman Domination in Trees*, arXiv:1507.04902v1
+(2015), [§1](https://arxiv.org/pdf/1507.04902v1#page=1). -/
 theorem isAcyclic_iff_isDegenerate_one [Finite V] : G.IsAcyclic ↔ G.IsDegenerate 1 := by
   let := Fintype.ofFinite V
   simpa [IsDegenerate] using
