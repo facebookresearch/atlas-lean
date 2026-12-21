@@ -5,6 +5,7 @@ How does a magnetic field change the motion of a gas? Start with the force on a 
 - [Ideal MHD equations for a compressible gas](ideal-mhd-dynamics.md)
 - [Gas dynamics, energy and characteristics](gas-dynamics-energy-and-characteristics/README.md)
 - [Magnetic pressure and tension](magnetic-pressure-and-tension.md)
+- [Cross-helicity conservation for barotropic ideal MHD](barotropic-cross-helicity-conservation.md)
 - [Ferraro isorotation in a circular flow](ferraro-isorotation.md)
 - [Torsional Alfvén waves](torsional-alfven-waves.md)
 - [Magnetostatic balance with gravity](magnetostatic-equilibrium.md)
