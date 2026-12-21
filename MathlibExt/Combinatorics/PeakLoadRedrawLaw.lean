@@ -41,8 +41,9 @@ nonempty table hold the other keys fixed. Let $u,v$ be the old and new address m
 all buckets attaining the background maximum. The peak increases with probability $(1-u)v$
 and decreases with probability $u(1-v)$; it stays unchanged otherwise. Thus the signed
 mean change is $v-u$ and the second raw moment is $u+v-2uv$. When both address laws agree,
-the mean vanishes but the peak can still change. Independence of the two draws is used;
-normalization alone suffices for the algebra, nonnegativity for the probability reading.
+the signed mean change is $0$, and the up and down masses are both $u(1-u)$. Independence of
+the two draws is used; normalization alone suffices for the algebra, nonnegativity for the
+probability reading.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and dictionary example, pp. 66–67. The source bounds static
