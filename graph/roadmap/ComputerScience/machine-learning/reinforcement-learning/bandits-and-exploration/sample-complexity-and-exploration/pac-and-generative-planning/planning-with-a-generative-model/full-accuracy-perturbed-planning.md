@@ -4,25 +4,25 @@ The sample and iteration bounds concern two different tasks: finding a near-opti
 
 ## Depends on
 
-- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Generative model of an MDP](../generative-model-of-an-mdp.md)
-- [Empirical MDP](../../../generative-models/empirical-mdp.md)
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Empirical MDP](../../../../generative-models/empirical-mdp.md)
+- [Probability measure](../../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Reward perturbation for empirical planning](reward-perturbed-empirical-mdp.md)
-- [Value of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
-- [Optimal value of a discounted Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
-- [Q-value of an action](../../../../../heuristic-search-and-planning/value-iteration/q-value.md)
-- [Greedy policy](../../../../../heuristic-search-and-planning/value-iteration/greedy.md)
+- [Value of a policy](../../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
+- [Optimal value of a discounted Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Q-value of an action](../../../../../../heuristic-search-and-planning/value-iteration/q-value.md)
+- [Greedy policy](../../../../../../heuristic-search-and-planning/value-iteration/greedy.md)
 - [Sample bound for model-based Q-value iteration](../model-based-q-value-iteration-sample-bound.md) (iteration definition only)
 
 ## Proof depends on
 
 - [Value loss from planning with perturbed rewards](value-loss-from-perturbed-planning.md)
 - [Action gap under uniform reward perturbations](action-gap-under-reward-perturbation.md)
-- [Action values are $\gamma$-Lipschitz in the value estimate](../../../../../heuristic-search-and-planning/value-iteration/abs-q-value-sub-le.md)
-- [A greedy policy for the optimal value is optimal](../../../../../heuristic-search-and-planning/value-iteration/policy-value-greedy.md)
+- [Action values are $\gamma$-Lipschitz in the value estimate](../../../../../../heuristic-search-and-planning/value-iteration/abs-q-value-sub-le.md)
+- [A greedy policy for the optimal value is optimal](../../../../../../heuristic-search-and-planning/value-iteration/policy-value-greedy.md)
 
 ## Expansion
 

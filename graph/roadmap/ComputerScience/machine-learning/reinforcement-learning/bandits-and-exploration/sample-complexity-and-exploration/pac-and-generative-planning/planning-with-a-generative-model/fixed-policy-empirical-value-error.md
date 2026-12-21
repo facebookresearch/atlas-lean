@@ -17,26 +17,26 @@ $$\begin{aligned}
 
 ## Depends on
 
-- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Generative model of an MDP](../generative-model-of-an-mdp.md)
-- [Empirical MDP](../../../generative-models/empirical-mdp.md)
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Value of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
-- [Transition matrix of a stationary policy](../../../../../heuristic-search-and-planning/stochastic-shortest-path-problems/transition-matrix.md)
+- [Empirical MDP](../../../../generative-models/empirical-mdp.md)
+- [Probability measure](../../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Value of a policy](../../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
+- [Transition matrix of a stationary policy](../../../../../../heuristic-search-and-planning/stochastic-shortest-path-problems/transition-matrix.md)
 
 ## Proof depends on
 
-- [A policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
-- [Simulation lemma](../../../simulation-lemma/stoch-value-sub-stoch-value-eq.md)
-- [The transition matrix of a deterministic policy is its policy kernel](../../../../../heuristic-search-and-planning/stochastic-shortest-path-problems/policy-kernel-of-det.md)
-- [Compatibility with deterministic policies](../../../stochastic-policies-and-discounted-occupancy/stoch-value-of-det.md)
-- [Finite Jensen inequality for concave functions](../../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
-- [The Abel resolvent of a stochastic matrix is stochastic](../../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/smul-inv-one-sub-smul-mem-row-stochastic.md)
-- [Bernstein's inequality](../../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
+- [A policy's value satisfies its Bellman equation](../../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
+- [Simulation lemma](../../../../simulation-lemma/stoch-value-sub-stoch-value-eq.md)
+- [The transition matrix of a deterministic policy is its policy kernel](../../../../../../heuristic-search-and-planning/stochastic-shortest-path-problems/policy-kernel-of-det.md)
+- [Compatibility with deterministic policies](../../../../stochastic-policies-and-discounted-occupancy/stoch-value-of-det.md)
+- [Finite Jensen inequality for concave functions](../../../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
+- [The Abel resolvent of a stochastic matrix is stochastic](../../../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/smul-inv-one-sub-smul-mem-row-stochastic.md)
+- [Bernstein's inequality](../../../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
 - [Total-variance bound](../total-variance-bound.md)
-- [Values of bounded rewards are bounded](../../../stochastic-policies-and-discounted-occupancy/stoch-value-mem-icc.md)
+- [Values of bounded rewards are bounded](../../../../stochastic-policies-and-discounted-occupancy/stoch-value-mem-icc.md)
 
 The higher-order variance estimate is the one in the proof of Lemma 1, with the successive standard deviations as rewards (arXiv version, Appendix B.1, Lemma 11 and (69)-(80)).
 

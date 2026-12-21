@@ -24,23 +24,23 @@ V^\star(s)-V^{\widehat\pi_p^\star}(s)&\le \frac{2\xi}{1-\gamma}+D.
 
 ## Depends on
 
-- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Generative model of an MDP](../generative-model-of-an-mdp.md)
-- [Empirical MDP](../../../generative-models/empirical-mdp.md)
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Empirical MDP](../../../../generative-models/empirical-mdp.md)
+- [Probability measure](../../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Reward perturbation for empirical planning](reward-perturbed-empirical-mdp.md)
-- [Value of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
-- [Optimal value of a discounted Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Value of a policy](../../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
+- [Optimal value of a discounted Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
 
 ## Proof depends on
 
 - [Action gap under uniform reward perturbations](action-gap-under-reward-perturbation.md)
 - [Planning error under an empirical action gap](empirical-planning-under-action-separation.md)
-- [A policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
-- [The Abel resolvent of a stochastic matrix is stochastic](../../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/smul-inv-one-sub-smul-mem-row-stochastic.md)
-- [No deterministic policy beats the optimal value](../../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md)
+- [A policy's value satisfies its Bellman equation](../../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
+- [The Abel resolvent of a stochastic matrix is stochastic](../../../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/smul-inv-one-sub-smul-mem-row-stochastic.md)
+- [No deterministic policy beats the optimal value](../../../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md)
 
 ## Sources
 

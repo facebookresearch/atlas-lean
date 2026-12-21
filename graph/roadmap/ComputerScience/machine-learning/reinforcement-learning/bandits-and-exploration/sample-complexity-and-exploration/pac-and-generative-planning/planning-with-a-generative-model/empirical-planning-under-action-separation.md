@@ -23,23 +23,23 @@ For $3\delta\ge1$ the probability conclusion is vacuous; the formula for $B$ is 
 
 ## Depends on
 
-- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Generative model of an MDP](../generative-model-of-an-mdp.md)
-- [Empirical MDP](../../../generative-models/empirical-mdp.md)
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Value of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
-- [Optimal value of a discounted Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
-- [Q-value of an action](../../../../../heuristic-search-and-planning/value-iteration/q-value.md)
+- [Empirical MDP](../../../../generative-models/empirical-mdp.md)
+- [Probability measure](../../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Value of a policy](../../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
+- [Optimal value of a discounted Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Q-value of an action](../../../../../../heuristic-search-and-planning/value-iteration/q-value.md)
 
 ## Proof depends on
 
 - [Empirical value error for a fixed policy](fixed-policy-empirical-value-error.md)
-- [Bernstein's inequality](../../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
-- [No deterministic policy beats the optimal value](../../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md)
-- [The optimal value solves the Bellman optimality equation](../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md)
-- [A greedy policy for the optimal value is optimal](../../../../../heuristic-search-and-planning/value-iteration/policy-value-greedy.md)
+- [Bernstein's inequality](../../../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
+- [No deterministic policy beats the optimal value](../../../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md)
+- [The optimal value solves the Bellman optimality equation](../../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md)
+- [A greedy policy for the optimal value is optimal](../../../../../../heuristic-search-and-planning/value-iteration/policy-value-greedy.md)
 
 The other prerequisites are the evaluation bound under Bernstein conditions and the representation of the empirical policy by an auxiliary MDP with one absorbing state-action pair (journal version, Lemmas 2 and 4).
 

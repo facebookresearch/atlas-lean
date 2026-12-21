@@ -12,13 +12,13 @@ $$\max_{s\in S}|\widehat V^\pi(s)-V^\pi(s)|\le\varepsilon.$$
 
 ## Depends on
 
-- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Generative model of an MDP](../generative-model-of-an-mdp.md)
-- [Empirical MDP](../../../generative-models/empirical-mdp.md)
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Value of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
+- [Empirical MDP](../../../../generative-models/empirical-mdp.md)
+- [Probability measure](../../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Value of a policy](../../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
 
 ## Proof depends on
 
