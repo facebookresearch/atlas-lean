@@ -15,18 +15,26 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
 
 
 /-!
-# Difference of the floor sums for the tower ratios
+# Floor sums and their difference for the tower ratios
 
 `floorSumCorrection` defines the periodic correction for sums of floors.
-`sum_floor_difference` computes the difference for `towerTau` and `towerGamma` by decomposing
-fractional-part sums into complete denominator periods and a remainder.
+`sum_pow_sub_floor` evaluates the sum of `p ^ n - ⌊x i⌋` over `1 ≤ i ≤ ⌊p ^ n / x⌋` for a prime
+`p` and a positive rational `x` with `v_p(x) ≥ 0`, by decomposing the fractional-part sum into
+complete denominator periods and a remainder. It also shows that the correction is periodic in
+`n ≥ D_{x⁻¹}` with period `L_{x⁻¹}`: the fractional parts of `x⁻¹ p ^ n` are periodic there
+(`fract_mul_pow_periodic`), and so are the floors `⌊x⁻¹ p ^ n⌋` modulo the prime-to-`p` part
+of the denominator of `x` (`floor_mul_pow_modEq`). `sum_floor_difference` computes the
+difference of two such sums for `towerTau` and `towerGamma`.
 
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 3 (`integers-2026-A78-cor-3`).
+## References
+
+* [Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
+  *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points* (Proposition 4 and
+  Corollary 3)][booher2026higheranumbers]
 -/
 
 open Finset
@@ -157,6 +165,64 @@ private lemma floor_sum_pow (p : ℕ) (x : ℚ) (hx : 0 < x)
         floorSumCorrection p x n := by
   simpa only [floorSumCorrection, hden, Nat.cast_pow, ← pow_mul, mul_comm n 2, add_assoc] using
     floor_sum_core x hx (p ^ n)
+
+-- Under `v_p(x) ≥ 0` the prime `p` does not divide the denominator of `x`, so the prime-to-`p`
+-- part of the denominator is the whole denominator.
+private lemma primeToPDen_eq_den (p : ℕ) [Fact p.Prime] {x : ℚ} (hv : 0 ≤ padicValRat p x) :
+    primeToPDen p x = x.den := by
+  have hp : p.Prime := Fact.out
+  have hnot : ¬ p ∣ x.den := by
+    intro hdvd
+    have hnum : ¬ p ∣ x.num.natAbs := fun h =>
+      hp.one_lt.ne' (Nat.eq_one_of_dvd_coprimes x.reduced h hdvd)
+    have h1 := one_le_multiplicity_of_dvd x.den_nz hdvd
+    rw [padicValRat_def, padicValInt, multiplicity_eq_zero_of_not_dvd hnum] at hv
+    omega
+  simp only [primeToPDen, Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd hnot, pow_zero,
+    Nat.div_one]
+
+/-- **Sum of $p^n - \lfloor x i \rfloor$.** Let $p$ be a prime and $x$ a positive rational with
+$v_p(x) \ge 0$. Let $x_D$ be the prime-to-$p$ part of the denominator of $x$, let $D_{x^{-1}}$
+and $L_{x^{-1}}$ be the delay and the period of the base-$p$ expansion of $x^{-1}$, and let
+$A_{x^{-1}}(n)$ be the periodic correction of Proposition 4. Then for every natural number $n$,
+$$\sum_{i=1}^{\lfloor p^n/x \rfloor} \left(p^n - \lfloor x i \rfloor\right) =
+\frac{1}{2} x^{-1} p^{2n} +
+\frac{1}{2} \left(x^{-1} \left(1 - \frac{1}{x_D}\right) - 1\right) p^n + A_{x^{-1}}(n),$$
+and $A_{x^{-1}}(n + L_{x^{-1}}) = A_{x^{-1}}(n)$ for every natural number $n \ge D_{x^{-1}}$.
+
+Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
+*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
+Proposition 4 (`integers-2026-A78-prop-4`). -/
+public theorem sum_pow_sub_floor (p : ℕ) [Fact p.Prime] {x : ℚ} (hx : 0 < x)
+    (hv : 0 ≤ padicValRat p x) :
+    (∀ n : ℕ, ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / x⌋₊, ((p : ℚ) ^ n - ⌊x * i⌋) =
+        1 / 2 * x⁻¹ * (p : ℚ) ^ (2 * n) +
+          1 / 2 * (x⁻¹ * (1 - 1 / (primeToPDen p x : ℚ)) - 1) * (p : ℚ) ^ n +
+          floorSumCorrection p x n) ∧
+      ∀ n : ℕ, basePDelay p x⁻¹ ≤ n →
+        floorSumCorrection p x (n + basePPeriod p x⁻¹) = floorSumCorrection p x n := by
+  have hden := primeToPDen_eq_den p hv
+  refine ⟨fun n => by rw [hden]; exact floor_sum_pow p x hx hden n, fun n hn => ?_⟩
+  have hy : 0 < x⁻¹ := inv_pos.mpr hx
+  have hq (m : ℕ) : x⁻¹ * (p : ℚ) ^ (m : ℤ) = (p : ℚ) ^ m / x := by
+    rw [zpow_natCast, div_eq_inv_mul]
+  have hfract : Int.fract ((p : ℚ) ^ (n + basePPeriod p x⁻¹) / x) =
+      Int.fract ((p : ℚ) ^ n / x) := by
+    have h := (fract_mul_pow_periodic p hy).1 n hn
+    rwa [← Nat.cast_add, hq, hq] at h
+  have hnum : primeToPNum p x⁻¹ = primeToPDen p x := by
+    have h : x⁻¹.num.natAbs = x.den := by
+      rw [Rat.num_inv, Int.sign_eq_one_of_pos (Rat.num_pos.mpr hx), one_mul, Int.natAbs_natCast]
+    rw [primeToPNum, h]
+    rfl
+  have hmod : ⌊(p : ℚ) ^ (n + basePPeriod p x⁻¹) / x⌋₊ % primeToPDen p x =
+      ⌊(p : ℚ) ^ n / x⌋₊ % primeToPDen p x := by
+    have h := (floor_mul_pow_modEq p hy).1 n hn
+    rw [hnum, ← Nat.cast_add, hq, hq,
+      ← Int.natCast_floor_eq_floor (div_nonneg (by positivity) hx.le),
+      ← Int.natCast_floor_eq_floor (div_nonneg (by positivity) hx.le)] at h
+    exact (Int.natCast_modEq_iff.mp h).symm
+  simp only [floorSumCorrection, hfract, hmod]
 
 /-- **Difference of the floor sums for $\tau$ and $\gamma$.** Let $p$ be a prime, $d$ a natural
 number dividing $p - 1$, and $r$ and $n$ natural numbers. Put $\tau = (p + 1)/d$ and
