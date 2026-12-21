@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-monoidal-categories-and-internal-homs/ihom-curry-naturality.md"}], "id": "af_54cef7fc3f438c9c1f1a93a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalClosed.ihomCurry_naturality"}}]}

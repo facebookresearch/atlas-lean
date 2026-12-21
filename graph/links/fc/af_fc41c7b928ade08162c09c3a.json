@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/multi-strain-diffusive-sis-model/positive-holder-rate.md"}], "id": "af_fc41c7b928ade08162c09c3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MultiStrainDiffusiveSISThresholdWanted.PositiveHolderRate"}}]}

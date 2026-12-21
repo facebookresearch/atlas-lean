@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-model-with-leaky-vaccination/rv-le-one-iff.md"}], "id": "af_0a902d00959a6323553434f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SISVaccination.Rv_le_one_iff"}}]}

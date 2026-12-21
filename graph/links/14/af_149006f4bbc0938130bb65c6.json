@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/clifford-group/mem-clifford-group-iff.md"}], "id": "af_149006f4bbc0938130bb65c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Clifford.mem_cliffordGroup_iff"}}]}

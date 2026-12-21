@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/up-nat-to-int/homology-functor-extend-up-nat-iso.md"}], "id": "af_2905c9d95553c45f2bf4b623", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyFunctorExtendUpNatIso"}}]}

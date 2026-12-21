@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/discrete-lyapunov-equation.md"}], "id": "af_cf3b72dceeb7ebf13fe4ef3f", "object": [{"location": {"declaration": "MathlibExt.Analysis.DiscreteLyapunovEquationWanted.discrete_lyapunov_equation"}}]}

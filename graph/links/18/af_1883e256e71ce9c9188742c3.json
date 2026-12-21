@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/periods-and-averages-of-lucas-sequences-modulo-n/lucas-uperiod-dvd-iff.md"}], "id": "af_1883e256e71ce9c9188742c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasUPeriod_dvd_iff"}}]}

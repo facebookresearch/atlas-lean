@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md"}], "id": "af_d94c32f68c4cd2af5a66d59e", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "LinearPMap.HasCore", "relation": "variant"}]}}}

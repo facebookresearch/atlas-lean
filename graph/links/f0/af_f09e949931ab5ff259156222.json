@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/shuffle-factorization-by-ordered-value-blocks/block-rank-right.md"}], "id": "af_f09e949931ab5ff259156222", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.blockRankRight"}}]}

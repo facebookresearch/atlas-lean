@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-dimensions-amount-of-substance-and-cons/stress-dim-mul-length-pow-three.md"}], "id": "af_0c23e429ebfb460d3e4a7892", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.QuantityDimensions.stressDim_mul_length_pow_three"}}]}

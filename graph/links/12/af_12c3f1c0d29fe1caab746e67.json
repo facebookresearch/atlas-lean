@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/free-groupoids-words-and-normal-forms/free-groupoid-admissible-words/to-path-labels.md"}], "id": "af_12c3f1c0d29fe1caab746e67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quiver.FreeGroupoid.OriginalWords.Admissible.toPath_labels"}}]}

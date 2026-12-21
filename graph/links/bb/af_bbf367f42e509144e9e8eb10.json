@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-support-auction-revenue/exists-menu-dominating-payment-on.md"}], "id": "af_bbf367f42e509144e9e8eb10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.exists_menu_dominating_payment_on"}}]}

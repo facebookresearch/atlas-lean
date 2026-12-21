@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/bounded-strips-planning/satisfiable-conj.md"}], "id": "af_ec009a30c80ff056c2331f79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BoundedStripsPlanning.SatisfiableConj"}}]}

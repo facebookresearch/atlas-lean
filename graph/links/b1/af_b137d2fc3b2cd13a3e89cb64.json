@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/tsum-mul-ne-top.md"}], "id": "af_b137d2fc3b2cd13a3e89cb64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.IsGeneralizedLogistic.tsum_mul_ne_top"}}]}

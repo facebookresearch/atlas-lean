@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/landau-kolmogorov-inequality/bdd-above-abs-deriv-and-i-sup-le-two-mul.md"}], "id": "af_35608978624262ce8fbb6c80", "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.LandauKolmogorovSecondOrderWanted.bddAbove_abs_deriv_and_iSup_le_two_mul_sqrt"}}]}

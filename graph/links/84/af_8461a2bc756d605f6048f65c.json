@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/bounded-prisms/has-bounded-torsion.md"}], "id": "af_8461a2bc756d605f6048f65c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.BoundedPrisms.HasBoundedTorsion"}}]}

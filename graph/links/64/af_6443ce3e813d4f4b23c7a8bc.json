@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/group-cohomology/continuous-cohomology/discrete-topological-representations-from-group/forget.md"}], "id": "af_6443ce3e813d4f4b23c7a8bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiscreteAbelianAction.forget"}}]}

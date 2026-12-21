@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/denotational-semantics-of-the-simply-typed-lambd/of-steps.md"}], "id": "af_625638f10598eee871d39b63", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.SemEq.of_steps"}}]}

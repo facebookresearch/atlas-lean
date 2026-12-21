@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/threshold-for-triangles/measure-real-not-clique-free-three-le.md"}], "id": "af_dd70f92ce5ffa9f34d20d639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RandomGraphTriangleThreshold.measureReal_not_cliqueFree_three_le"}}]}

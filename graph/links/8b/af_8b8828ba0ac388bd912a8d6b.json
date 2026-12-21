@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/generic-reed-solomon-list-decoding-capacity/generic-field.md"}], "id": "af_8b8828ba0ac388bd912a8d6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.HigherOrderMDS.GenericField"}}]}

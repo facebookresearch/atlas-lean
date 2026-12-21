@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/to-cycle-integral-smul.md"}], "id": "af_c35ed843564398280d303767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.toCycle_integral_smul"}}]}

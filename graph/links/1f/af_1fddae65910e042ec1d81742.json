@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/algebraic/raw-inner-sum-tmul-sum-tmul.md"}], "id": "af_1fddae65910e042ec1d81742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.rawInner_sum_tmul_sum_tmul"}}]}

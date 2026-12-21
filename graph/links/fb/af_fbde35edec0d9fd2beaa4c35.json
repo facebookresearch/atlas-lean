@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lucky-cars-in-parking-functions/next-free-spot-of-not-mem.md"}], "id": "af_fbde35edec0d9fd2beaa4c35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted.nextFreeSpot_of_notMem"}}]}

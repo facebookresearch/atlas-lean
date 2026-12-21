@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/left-decalage-operators/ordinal-sigma.md"}], "id": "af_88efc0188043f90a8ef41d3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.LeftDecalage.ordinal_sigma"}}]}

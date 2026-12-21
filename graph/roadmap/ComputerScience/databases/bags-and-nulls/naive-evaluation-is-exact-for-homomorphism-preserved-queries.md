@@ -22,7 +22,7 @@ $\mathrm{naive}(q, I) = \mathrm{cert}_{\mathrm{cwa}}(q, I)$.
 
 ## Related topics
 
-- [Conjunctive queries are preserved under homomorphisms](../conjunctive-queries/conjunctive-queries-are-preserved-under-homomorphisms.md)
+- [Conjunctive queries are preserved under homomorphisms](../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-are-preserved-under-homomorphisms.md)
 
 ## Sources
 

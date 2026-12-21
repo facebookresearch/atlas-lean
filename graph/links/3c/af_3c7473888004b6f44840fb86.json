@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/lr-1-grammars/rightmost-step.md"}], "id": "af_3c7473888004b6f44840fb86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LR1ParsingWanted.RightmostStep"}}]}

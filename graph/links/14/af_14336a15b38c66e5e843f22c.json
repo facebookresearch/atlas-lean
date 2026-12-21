@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/matroid-intersection-theorem/family-covering.md"}], "id": "af_14336a15b38c66e5e843f22c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.SeparatePackingCovering.FamilyCovering"}}]}

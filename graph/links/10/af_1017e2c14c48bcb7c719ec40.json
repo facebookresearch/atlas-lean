@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/bm25-term-score-doc-len-eq.md"}], "id": "af_1017e2c14c48bcb7c719ec40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.bm25TermScore_docLen_eq"}}]}

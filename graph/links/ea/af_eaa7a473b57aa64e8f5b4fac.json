@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plasticity/deviatoric-return-map-in-the-frobenius-metric/deviatoric-return-firmly-nonexpansive.md"}], "id": "af_eaa7a473b57aa64e8f5b4fac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Plasticity.deviatoric_return_firmly_nonexpansive"}}]}

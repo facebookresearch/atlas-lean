@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/is-local-min-hessian-quadratic-nonneg.md"}], "id": "af_3cd45cc52e4eac0b8cbcad1f", "object": [{"location": {"declaration": "MetaMathlibExt.isLocalMin_hessian_quadratic_nonneg"}}]}

@@ -12,7 +12,7 @@ Samples of chromosomes from a tetraploid are therefore **not** exchangeable: the
 
 ## Depends on
 
-- [Finite-state Markov chain with a given transition matrix](../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Finite-state Markov chain with a given transition matrix](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Expansion
 

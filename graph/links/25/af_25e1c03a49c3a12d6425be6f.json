@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/toeplitz-hessenberg-determinants/det-toeplitz-hessenberg-eq-sum-compositi.md"}], "id": "af_25e1c03a49c3a12d6425be6f", "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.det_toeplitzHessenberg_eq_sum_compositions_general"}}]}

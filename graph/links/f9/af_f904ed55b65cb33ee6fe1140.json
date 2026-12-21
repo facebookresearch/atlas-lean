@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md"}], "id": "af_f904ed55b65cb33ee6fe1140", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one"}}]}

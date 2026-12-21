@@ -25,7 +25,7 @@ The proof combines Deligne's degeneration at $E_2$ of the Leray spectral sequenc
 - [Strictness of morphisms of mixed Hodge structures](strictness-of-morphisms-of-mixed-hodge-structures.md)
 - [Deligne's theorem of the fixed part and semisimplicity of monodromy](../variations-of-hodge-structure/deligne-theorem-of-the-fixed-part-and-semisimplicity.md)
 - [Hard Lefschetz theorem for compact Kähler manifolds](../kahler-hodge-theory/hard-lefschetz-theorem-for-kahler-manifolds.md)
-- [Lefschetz Decomposition Wanted](../../../CategoryTheory/not-yet-classified/lefschetz-decomposition/deligne-lefschetz-decomposition.md)
+- [Lefschetz Decomposition Wanted](../../../CategoryTheory/triangulated-categories/lefschetz-decomposition/deligne-lefschetz-decomposition.md)
 
 ## Sources
 
