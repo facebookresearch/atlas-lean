@@ -13,7 +13,7 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Mean drift under repeated empirical resampling
+# Second moments under repeated empirical resampling
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan
@@ -94,12 +94,11 @@ private lemma sums {n : ℕ} [NeZero n] (x : Fin n → ℝ) (k : ℕ) :
       card_univ,Fintype.card_fin,nsmul_eq_mul,← sum_mul,sx,sq,← mul_sum,Nat.cast_succ]
     refine ⟨?_,?_,?_⟩ <;> field_simp; ring
 
-/-- **Exact mean drift and remaining variance.** For a nonempty population resampled at
-its original size, the expected empirical mean stays fixed. The expected empirical second
-moment does too. The mean square of the empirical mean rises from its original square toward
-the original second moment, leaving precisely the original within-population variance times
-$(1-1/n)^t$ after $t$ generations. This uses variance with denominator $n$, not the unbiased
-sample-variance convention. Subtracting the initial squared mean gives the mean-square drift.
+/-- **Second moments under repeated resampling.** For a nonempty population of size $n$
+resampled at its own size for $t$ generations, the expected empirical mean equals the original
+mean, the expected empirical second moment equals the original one, and the expected square of
+the empirical mean equals the original second moment minus $(1-1/n)^t$ times the original
+within-population variance, taken with denominator $n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Lemma
