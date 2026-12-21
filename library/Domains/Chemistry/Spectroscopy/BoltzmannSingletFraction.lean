@@ -97,11 +97,6 @@ theorem singletFraction_strictAnti_gap {k_B T : ℝ} (hk : 0 < k_B) (hT : 0 < T)
     StrictAnti (fun ΔE => singletFraction ΔE k_B T) :=
   fun _ _ hab => weight_strictAnti (div_lt_div_of_pos_right hab (mul_pos hk hT))
 
-/-- For positive gap, Boltzmann constant and temperature, the singlet fraction is below `1 / 4`. -/
-theorem singletFraction_lt_quarter {ΔE k_B T : ℝ} (hΔ : 0 < ΔE) (hk : 0 < k_B) (hT : 0 < T) :
-    singletFraction ΔE k_B T < 1 / 4 := by
-  simpa using singletFraction_strictAnti_gap hk hT hΔ
-
 /-- For an inverted (negative) gap and positive `k_B` and `T`, the fraction exceeds `1 / 4`.
 This is a consequence of the formula outside the positive-gap regime of the screening study. -/
 theorem quarter_lt_singletFraction {ΔE k_B T : ℝ} (hΔ : ΔE < 0) (hk : 0 < k_B) (hT : 0 < T) :
