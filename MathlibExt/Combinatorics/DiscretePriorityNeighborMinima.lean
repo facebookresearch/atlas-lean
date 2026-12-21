@@ -41,13 +41,13 @@ parallel algorithm for the maximal independent set problem*, SIAM Journal on Com
 @[reducible] def chosen {q : ℕ} (N : V → Finset V) (p : V → Fin q) (x : V) := ∀ j ∈ N x,p x < p j
 
 /-- **Joint strict minima with shared neighbors and finite priority ties.** In a
-finite loopless undirected graph choose independent uniform priorities in $\{0,\ldots,q-1\}$.
-No adjacent vertices can both be selected. For two distinct nonadjacent marked vertices,
-fix their priorities $a,b$. Each exclusive neighbor must exceed its own mark's priority;
+finite loopless undirected graph consider all assignments of priorities in $\{0,\ldots,q-1\}$
+to the vertices. No adjacent vertices can both be selected. For two distinct nonadjacent marked
+vertices, fix their priorities $a,b$. Each exclusive neighbor must exceed its own mark's priority;
 each common neighbor must exceed both. The exact number of full assignments in this joint
 event is the product of the allowed counts displayed below. Unconstrained vertices have
 all $q$ choices. Summing over the two priorities counts the joint event without prescribing
-them. For positive $q$, dividing by $q^{|V|}$ gives its probability. -/
+them. -/
 theorem joint (q : ℕ) (N : V → Finset V) (loop : ∀ i, i ∉ N i) (sym : ∀ i j, j ∈ N i ↔ i ∈ N j)
     (x y : V) (ne : x ≠ y) :
     (∀ p : V → Fin q,y ∈ N x → ¬(chosen N p x ∧ chosen N p y)) ∧
