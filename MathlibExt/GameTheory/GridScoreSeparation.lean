@@ -20,8 +20,7 @@ namespace MathlibExt.GameTheory.GridScoreSeparation
 open Finset
 
 /-- **Expected binary score.** A report at index $i$ pays $f_i$ if the event happens and
-$g_i$ otherwise. At event probability $p$, its expected payment is $pf_i+(1-p)g_i$. The
-outcome payments, rather than just their expectations, are bounded in the extremal result.
+$g_i$ otherwise. At event probability $p$, its expected payment is $pf_i+(1-p)g_i$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §16.3.2, pp. 293–294, compares expected binary
