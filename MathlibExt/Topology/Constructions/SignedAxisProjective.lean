@@ -136,9 +136,8 @@ otherwise retain the signs as they were. In particular, deleting the original fi
 is not always a literal deletion of its sign.
 
 Source: Derived here for the quotient construction posed as an exercise in A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3, printed
-p. 131 (not read; unverified), and the face-order convention on printed p. 103
-(not read; unverified). -/
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3
+(not read; unverified), and its face-order convention (not read; unverified). -/
 lemma face_sign (F : PFace n k) (e : Ax l ↪o Ax k) (i : Ax l) :
     (F.restrict e).val.negative i =
       if F.val.negative (e 0) then !(F.val.negative (e i)) else F.val.negative (e i) := by
@@ -180,8 +179,8 @@ $2^k\binom{n+1}{k+1}$. Choose $k+1$ coordinate axes in increasing order and choo
 all but their first axis. Requiring the first sign to be positive accounts for antipodal pairs.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3, printed
-p. 131 (not read; unverified). -/
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3
+(not read; unverified). -/
 lemma cell_count (n k : ℕ) : Nat.card (PFace n k) = 2 ^ k * (n + 1).choose (k + 1) := by
   rw [Nat.card_congr (codes n k), Nat.card_prod, Nat.card_fun, Face.axis_count]
   simp [Nat.mul_comm]
@@ -307,8 +306,8 @@ two labels to the same one exactly when they agree or are obtained from each oth
 reversing every sign. The axis list keeps its order in both cases.
 
 Source: Derived here for the antipodal quotient posed as an exercise in A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3, printed
-p. 131 (not read; unverified). -/
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3
+(not read; unverified). -/
 lemma orbit_labels (F G : Face n k) :
     (orbitLabels n).app (Opposite.op (SemiSimplexCategory.mk k)) F =
         (orbitLabels n).app (Opposite.op (SemiSimplexCategory.mk k)) G ↔
@@ -324,10 +323,10 @@ an embedding, and its restrictions to ordered faces agree with the corresponding
 A set of lines is open exactly when all chart preimages are open. There are
 $2^k\binom{n+1}{k+1}$ simplices of dimension $k$.
 
-Source: The quotient delta complex is posed as an exercise in A. Hatcher, [Algebraic
-Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3, printed
-p. 131 (not read; unverified); the three defining conditions are on printed p. 103
-(not read; unverified). The dimension count is derived here. -/
+Source: Derived here; the quotient delta complex is posed as an exercise in A. Hatcher, [Algebraic
+Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition, §2.1, Exercise 3
+(not read; unverified); the three defining conditions follow the same book (not read; unverified).
+The dimension count is derived here. -/
 lemma projective_delta_complex (n : ℕ) :
     Bijective (@linePoint n) ∧
       (∀ k (F : PFace n k), IsEmbedding F.chart) ∧
