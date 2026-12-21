@@ -15,31 +15,18 @@ public import MathlibExt.ModelTheory.MetricWuPlanes
 # Metric Wu planes and ordered origami planes: wanted statements
 
 `WuPlane.WuStructure.IsMetricWuPlane.isMidpoint_unique` is proved in
-`MathlibExt.ModelTheory.MetricWuPlanes`. Two statements about the structures defined there
-remain wanted below:
+`MathlibExt.ModelTheory.MetricWuPlanes`. One statement about the structures defined there
+remains wanted below:
 
-* in a metric Wu plane, for a line $\ell$ that is not isotropic, the points symmetric with respect
-  to $\ell$ to the points of a line lie on a unique line;
 * the real plane $\Pi_\mathbb{R}$ is an ordered origami plane.
+
+`MathlibExt.ModelTheory.MetricWuPlanesSymmetricLine` proves `exists_isSymmetricLine` for any input
+line and any non-isotropic axis of reflection.
 -/
 
 @[expose] public section
 
 namespace WuPlane
-
-/-- **Symmetric lines exist.** In a metric Wu plane, for every line $\ell$ that is not isotropic
-($\ell \not\perp \ell$) and every line $\ell_1$, the points symmetric with respect to $\ell$ to the
-points of $\ell_1$ lie on a unique line: some line $\ell_2$ is the symmetric line of $\ell_1$ with
-respect to $\ell$.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
-Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
-Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
-read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 2, p. 9 (the symmetric
-line of a line with respect to a non-isotropic line). The source does not prove it. -/
-public theorem_wanted WuStructure.IsMetricWuPlane.exists_isSymmetricLine {Pt Ln : Type*}
-    {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {ℓ : Ln} (hℓ : ¬ S.IsIsotropic ℓ)
-    (ℓ₁ : Ln) : ∃ ℓ₂ : Ln, S.IsSymmetricLine ℓ₁ ℓ ℓ₂
 
 /-- **The real plane is an ordered origami plane, as a statement to prove.** The real plane
 $\Pi_\mathbb{R}$ (the plane over $\mathbb{R}$ with strict betweenness) is an ordered origami
