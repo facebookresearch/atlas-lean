@@ -16,5 +16,5 @@ open MathlibExt.Probability
 
 example (u v : ℝ) (hu : 0<u) (hv : 0<v) :
     -(u*v/(u+v)^2)<0 := by
-  obtain ⟨_,eq,negative⟩ := conditional_count_bit_repulsion [] (by simp) u v hu hv 0 (by simp)
+  obtain ⟨_,eq,negative⟩ := layer_coefficient_cross_term_neg [] (by simp) u v hu hv 0 (by simp)
   rw [eq] at negative; simpa [List.foldr, neg_div] using negative

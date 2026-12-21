@@ -65,19 +65,19 @@ private lemma minors (L : List ℝ) (positive : ∀ t ∈ L, 0 < t) :
             (mul_nonneg pt.le (cross i i le_rfl)))
           (mul_pos (sq_pos_of_pos pt) (sub_pos.mpr z))
 
-/-- **Conditioning independent bits on any interior count makes each pair negatively correlated.**
-Two distinguished bits have positive odds $u,v$; the other independent bits have positive
-odds $t_i$. Let $e_j$ be the coefficient of $X^j$ in $\prod_i(1+t_i X)$, zero outside the
-polynomial degrees. Given total count $j+1$ with $0\le j\le n$ for $n$ other bits, the four
-conditional masses are proportional to $e_{j+1},u e_j,v e_j,uv e_{j-1}$. The covariance is
-$uv(e_{j-1}e_{j+1}-e_j^2)/Z^2<0$, where $Z$ is the sum of those four unnormalized masses.
+/-- **A negative cross term built from neighbouring layer coefficients.**
+Let $u,v>0$ and let $t_1,\dots,t_n>0$. Let $e_j$ be the coefficient of $X^j$ in
+$\prod_i(1+t_i X)$, zero outside the polynomial degrees. For $0\le j\le n$ put
+$a=e_{j+1}$, $b=u e_j$, $c=v e_j$, $d=uv e_{j-1}$ and $Z=a+b+c+d$. Then $Z>0$ and
+$d/Z-((b+d)/Z)((c+d)/Z)=uv(e_{j-1}e_{j+1}-e_j^2)/Z^2<0$. Read probabilistically, for
+independent bits with odds $u,v,t_1,\dots,t_n$ conditioned on total count $j+1$, the numbers
+$a,b,c,d$ are proportional to the masses of the four patterns of the two distinguished bits
+and the left side is their covariance; the theorem proves the identity, not this model.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.31(a), p. 239, considers the count layers of bit strings. For
-independent bits of arbitrary positive finite odds, the strict pairwise negative covariance
-induced by each nontrivial fixed count, with the exact two-by-two determinant formula, is proved
-here. -/
-theorem conditional_count_bit_repulsion (L : List ℝ) (positive : ∀ t ∈ L, 0 < t)
+May 2021 arXiv edition, Exercise 8.31(a), p. 239, considers the count layers of bit strings. The
+identity, its sign and the determinant formula are proved here. -/
+theorem layer_coefficient_cross_term_neg (L : List ℝ) (positive : ∀ t ∈ L, 0 < t)
     (u v : ℝ) (hu : 0 < u) (hv : 0 < v) (j : ℕ) (bound : j ≤ L.length) :
     let e := L.foldr (fun t (f : ℤ → ℝ) i => f i+t*f (i-1)) (fun i => if i=0 then 1 else 0)
     let a := e (j+1); let b := u*e j; let c := v*e j; let d := u*v*e ((j:ℤ)-1)
