@@ -20,12 +20,11 @@ $$\nu=\sum_j p_jN(b_j,C_j-S).$$
 - [Sums of independent multivariate Gaussian vectors](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/map-sum-multivariate-gaussian-of-i-indep.md)
 - [Characteristic function of a measure](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 - [Characteristic function of a sum of independent random vectors](../../../../../Probability/characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md)
+- [Characteristic functions determine finite measures](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/inversion-formula/char-fun-determines-finite-measures.md)
 
 ## Expansion
 
-A good expansion links these prerequisites, which have no page yet:
-
-- Uniqueness: a finite Borel measure on $\mathbb R^d$ is determined by its characteristic function.
+A good expansion links a lemma on the recurrence of a finite sum of phases, as used in the directional lower bound.
 
 ## Sources
 
