@@ -55,16 +55,16 @@ private theorem triangle (A B C k : ℕ) : admits A B C k ↔
     · simp [T,Fin.sum_univ_three]; omega
 
 /-- **The forced reverse-direction traffic has a parity-constrained interval.**
-Give the three colors strictly positive multiplicities $A,B,C$. For $k$ disagreements and
+Give the three colors multiplicities $A,B,C$. For $k$ disagreements and
 $q$ transitions from color two to color one, with no transitions in the other direction,
 a table exists exactly when $q≤A,B$, $3q≤k$, $k≤2C+q$, and $k+q≤2(A+B)$,
 with $k$ and $q$ of the same parity. The totals for the incoming and outgoing inventories
-are fixed separately, and all three colors occur in both inventories.
+are fixed separately.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64. Vadhan specifies joint hash output probabilities. The attainable
 integer traffic with an excluded direction is proved here. -/
-theorem reverseTraffic (A B C k q : ℕ) (_ha : 0 < A) (_hb : 0 < B) (_hc : 0 < C) :
+theorem reverseTraffic (A B C k q : ℕ) :
     (∃ T : Fin 3 → Fin 3 → ℕ, (∀ i, ∑ j, T i j = ![A,B,C] i) ∧
       (∀ j, ∑ i, T i j = ![A,B,C] j) ∧ T 0 1 = 0 ∧ T 1 0 = q ∧
       k + (∑ i,T i i) = A+B+C) ↔ q ≤ A ∧ q ≤ B ∧ 3*q ≤ k ∧ k ≤ 2*C+q ∧
@@ -86,7 +86,7 @@ theorem reverseTraffic (A B C k q : ℕ) (_ha : 0 < A) (_hb : 0 < B) (_hc : 0 < 
     · simp [T,Fin.sum_univ_three]; omega
 
 /-- **A forbidden directed color pair leaves no interior holes above one disagreement.**
-Use three strictly positive integer multiplicities $A,B,C$. Put $W=\min(C,A+B)$ and
+Use integer multiplicities $A,B,C$ with $A,B$ strictly positive. Put $W=\min(C,A+B)$ and
 $M=W+\min(A,W)+\min(B,W)$. In a ternary assignment with those multiplicities on both
 sides and with no first-to-second assignment, exactly zero and the integers from two
 through $M$ are achievable disagreement counts.
@@ -94,7 +94,7 @@ through $M$ are achievable disagreement counts.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64. Vadhan defines pairwise independence of hash outputs. The
 spectrum under the missing assignment is proved here. -/
-theorem spectrum (A B C k : ℕ) (ha : 0 < A) (hb : 0 < B) (_hc : 0 < C) :
+theorem spectrum (A B C k : ℕ) (ha : 0 < A) (hb : 0 < B) :
     let W := min C (A+B)
     admits A B C k ↔ k = 0 ∨ (2 ≤ k ∧ k ≤ W + min A W + min B W) := by
   dsimp only; rw [triangle]; constructor

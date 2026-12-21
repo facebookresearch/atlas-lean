@@ -20,6 +20,6 @@ open MathlibExt.Combinatorics.ForbiddenColorAgreementSpectrum
 
 example : admits 1 1 1 0 ∧ ¬ admits 1 1 1 1 ∧ admits 1 1 1 2 ∧ admits 1 1 1 3 := by
   simp only [MathlibExt.Combinatorics.ForbiddenColorAgreementSpectrum.spectrum 1 1 1 _
-    (by decide) (by decide) (by decide)]; decide
+    (by decide) (by decide)]; decide
 
 end ForbiddenColorAgreementSpectrumTest
