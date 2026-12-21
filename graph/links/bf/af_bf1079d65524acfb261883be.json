@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sfunctor-maps/mapping-zero-postcomposition.md"}], "id": "af_bf1079d65524acfb261883be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySFunctorMaps.mappingZero_postcomposition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/acoustic-mode-energy-sub-eq-integral.md"}], "id": "af_3fb7c693cb4e2120f6f99b80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.acousticModeEnergy_sub_eq_integral"}}]}

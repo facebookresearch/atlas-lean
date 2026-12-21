@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/iterated-deriv-digamma.md"}], "id": "af_cc970dedc143ac363e0bc0f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.iteratedDeriv_digamma"}}]}

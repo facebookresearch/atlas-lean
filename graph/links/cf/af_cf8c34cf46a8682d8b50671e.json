@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/stationary-dist-le.md"}], "id": "af_cf8c34cf46a8682d8b50671e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PairState.stationaryDist_le"}}]}

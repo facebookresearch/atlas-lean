@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/lrt-statistic-eq-sum.md"}], "id": "af_122e7c65665a9b74287f4d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.lrtStatistic_eq_sum"}}]}

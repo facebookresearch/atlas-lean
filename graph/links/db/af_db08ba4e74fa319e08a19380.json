@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/real-continuous-map-clm-apply.md"}], "id": "af_db08ba4e74fa319e08a19380", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.realContinuousMapCLM_apply"}}]}

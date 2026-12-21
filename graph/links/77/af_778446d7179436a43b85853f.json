@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/int-rhs.md"}], "id": "af_778446d7179436a43b85853f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportSystemEncoding.intRhs"}}]}

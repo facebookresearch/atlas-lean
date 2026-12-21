@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/integral-factorial-ratios/gcd-sum-quadratic-form-on-integer-multisets/gcd-norm-one-neg-two.md"}], "id": "af_0b463afd757d8e80c3f62655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Multiset.gcdNorm_one_neg_two"}}]}

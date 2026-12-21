@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/discretized-biot-consolidation/poroelastic-port-energy.md"}], "id": "af_e67c4a3f79228ec0f623862f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.Poroelastic.poroelastic_port_energy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/deviation-eq.md"}], "id": "af_e42161a9d26aef92884c5eb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.OptimisticHedge.Equalizing.deviation_eq"}}]}

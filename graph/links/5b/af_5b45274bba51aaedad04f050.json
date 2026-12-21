@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/is-pullback-of-epi-cover.md"}], "id": "af_5b45274bba51aaedad04f050", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.isPullback_of_epi_cover"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/algebraic-bundle-geometry/pulled-quotient.md"}], "id": "af_6d44026c7f3f5e9a4aa53eb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicBundleGeometry.pulledQuotient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/attaching-space-extension/exists-homotopy-extension-of-is-pushout.md"}], "id": "af_73545197a3a580ef5425aba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.exists_homotopyExtension_of_isPushout"}}]}

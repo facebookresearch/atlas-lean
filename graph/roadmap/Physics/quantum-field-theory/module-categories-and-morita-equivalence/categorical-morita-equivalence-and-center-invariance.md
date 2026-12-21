@@ -2,7 +2,7 @@
 
 Two fusion categories $\mathcal{C}$ and $\mathcal{D}$ over $\mathbb{C}$ are categorically Morita equivalent if and only if $\mathcal{D} \simeq \mathcal{C}^*_{\mathcal{M}}$ for some indecomposable $\mathcal{C}$-module category $\mathcal{M}$, which holds if and only if their Drinfeld centers are braided equivalent: $\mathcal{Z}(\mathcal{C}) \simeq \mathcal{Z}(\mathcal{D})$.
 
-Let $\mathcal{C}$ and $\mathcal{D}$ be [fusion categories over $\mathbb{C}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md). A $(\mathcal{C}, \mathcal{D})$-bimodule category $\mathcal{M}$ is **invertible** if the canonical functors $\mathcal{C} \to \mathrm{Fun}_{\mathcal{D}}(\mathcal{M}, \mathcal{M})$ and $\mathcal{D}^{\mathrm{rev}} \to \mathrm{Fun}_{\mathcal{C}}(\mathcal{M}, \mathcal{M})$ are monoidal equivalences. The fusion categories $\mathcal{C}$ and $\mathcal{D}$ are **categorically Morita equivalent** if there exists an invertible $(\mathcal{C}, \mathcal{D})$-bimodule category $\mathcal{M}$.
+Let $\mathcal{C}$ and $\mathcal{D}$ be [fusion categories over $\mathbb{C}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md). A $(\mathcal{C}, \mathcal{D})$-bimodule category $\mathcal{M}$ is **invertible** if the canonical functors $\mathcal{C} \to \mathrm{Fun}_{\mathcal{D}}(\mathcal{M}, \mathcal{M})$ and $\mathcal{D}^{\mathrm{rev}} \to \mathrm{Fun}_{\mathcal{C}}(\mathcal{M}, \mathcal{M})$ are monoidal equivalences. The fusion categories $\mathcal{C}$ and $\mathcal{D}$ are **categorically Morita equivalent** if there exists an invertible $(\mathcal{C}, \mathcal{D})$-bimodule category $\mathcal{M}$.
 
 **Theorem (Schauenburg–Müger–ENO characterization of categorical Morita equivalence).** Let $\mathcal{C}$ and $\mathcal{D}$ be fusion categories over $\mathbb{C}$. The following are equivalent:
 
@@ -18,7 +18,7 @@ Moreover, [Frobenius–Perron dimension](../fusion-and-modular-tensor-categories
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 - [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Semisimple module category over a fusion category](module-category-over-a-fusion-category.md)
@@ -26,7 +26,7 @@ Moreover, [Frobenius–Perron dimension](../fusion-and-modular-tensor-categories
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Frobenius–Perron dimension of a fusion category](../fusion-and-modular-tensor-categories/frobenius-perron-dimension.md)
 - [Drinfeld center and Müger's modularity theorem](../fusion-and-modular-tensor-categories/drinfeld-center-and-muger-modularity-theorem.md)
 - [Semisimple module category over a fusion category](module-category-over-a-fusion-category.md)

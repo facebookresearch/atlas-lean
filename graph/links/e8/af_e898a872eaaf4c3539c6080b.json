@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/exit-time/link-exit-time-le-iff.md"}], "id": "af_e898a872eaaf4c3539c6080b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.ExitTime.linkExitTime_le_iff"}}]}

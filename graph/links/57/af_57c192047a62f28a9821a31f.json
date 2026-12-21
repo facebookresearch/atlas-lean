@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/norm-complex-integral-dual-le.md"}], "id": "af_57c192047a62f28a9821a31f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.norm_complexIntegralDual_le"}}]}

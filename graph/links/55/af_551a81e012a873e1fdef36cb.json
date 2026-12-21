@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/inner-comp-eq-zero-iff-commute-of-comple.md"}], "id": "af_551a81e012a873e1fdef36cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.inner_comp_eq_zero_iff_commute_of_complexStructure"}}]}

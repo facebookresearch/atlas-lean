@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/string-graph-representations-of-pangenomes/string-graph.md"}], "id": "af_5b2a984fd654846eb1b255d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.PangenomeRepresentation.StringGraph"}}]}

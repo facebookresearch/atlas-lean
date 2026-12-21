@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/adjoint-toeplitz-operator.md"}], "id": "af_6fb1dd3935fe57c10d7de03b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.adjoint_toeplitzOperator"}}]}

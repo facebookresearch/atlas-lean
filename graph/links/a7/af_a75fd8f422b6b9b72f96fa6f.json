@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/closure-properties-of-negligible-functions/superpolynomial-decay.md"}], "id": "af_a75fd8f422b6b9b72f96fa6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.NegligibleAdv.superpolynomialDecay"}}]}

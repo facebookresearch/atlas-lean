@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/primitive-recursive-list-operations/iterate-closed.md"}], "id": "af_793b1ee6dfdedc0f3ebf6ef9", "object": [{"location": {"declaration": "Cslib.Decidability.iterate_closed"}}]}

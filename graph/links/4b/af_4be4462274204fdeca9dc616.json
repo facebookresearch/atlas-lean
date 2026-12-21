@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elliptic-curve-cryptography/elliptic-curve-signatures-and-key-agreement/is-nistconversion.md"}], "id": "af_4be4462274204fdeca9dc616", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.ECDSA.IsNISTConversion"}}]}

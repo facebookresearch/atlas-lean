@@ -1,6 +1,6 @@
 # The Casimir element of a nondegenerate invariant form
 
-Let $k$ be a field, $\mathfrak g$ a semisimple Lie algebra over $k$ of finite dimension $n$, and $U(\mathfrak g)$ its universal enveloping algebra, in which we write $x$ also for the image of $x \in \mathfrak g$. Let $\beta \colon \mathfrak g \times \mathfrak g \to k$ be a symmetric bilinear form that is nondegenerate (the only $x$ with $\beta(x, y) = 0$ for all $y$ is $x = 0$) and invariant: $\beta([x, y], z) = \beta(x, [y, z])$ for all $x, y, z \in \mathfrak g$. Let $e_1, \dots, e_n$ be a basis of $\mathfrak g$ and $e_1', \dots, e_n'$ the dual basis for $\beta$, so that $\beta(e_i, e_j') = \delta_{ij}$. Then the element
+Let $k$ be a field of characteristic zero, $\mathfrak g$ a semisimple Lie algebra over $k$ of finite dimension $n$, and $U(\mathfrak g)$ its universal enveloping algebra, in which we write $x$ also for the image of $x \in \mathfrak g$. Let $\beta \colon \mathfrak g \times \mathfrak g \to k$ be a symmetric bilinear form that is nondegenerate (the only $x$ with $\beta(x, y) = 0$ for all $y$ is $x = 0$) and invariant: $\beta([x, y], z) = \beta(x, [y, z])$ for all $x, y, z \in \mathfrak g$. Let $e_1, \dots, e_n$ be a basis of $\mathfrak g$ and $e_1', \dots, e_n'$ the dual basis for $\beta$, so that $\beta(e_i, e_j') = \delta_{ij}$. Then the element
 
 $$
 c = \sum_{i=1}^{n} e_i e_i' \in U(\mathfrak g)
@@ -10,12 +10,12 @@ does not depend on the choice of the basis $e_1, \dots, e_n$, and it lies in the
 
 ## Depends on
 
-- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Universal enveloping algebra of a Lie algebra](../../universal-enveloping-algebra.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
-- [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis.md)
+- [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/peres-extractor/von-neumann-mean-length.md"}], "id": "af_55f3a87373f6e3186a7937f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.CoinExtraction.vonNeumann_mean_length"}}]}

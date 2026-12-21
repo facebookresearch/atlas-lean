@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/act-of-tm.md"}], "id": "af_06666ca30b01648e40640550", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.act_ofTM"}}]}

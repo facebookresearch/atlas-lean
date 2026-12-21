@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/samuelson-condition-for-public-goods/contribution-game-is-nash-iff.md"}], "id": "af_3353e1019e9dc2325566300f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PublicGood.contributionGame_isNash_iff"}}]}

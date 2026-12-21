@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-rationalizable-of-is-mixed-nash.md"}], "id": "af_26fcdc431c85351abb7dde0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isRationalizable_of_isMixedNash"}}]}

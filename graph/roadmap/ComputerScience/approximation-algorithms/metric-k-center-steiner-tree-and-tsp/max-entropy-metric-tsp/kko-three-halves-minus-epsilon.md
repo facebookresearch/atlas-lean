@@ -15,7 +15,7 @@ By the Edmonds–Johnson theorem the parity correction costs at most $c(y)$ for 
 ## Depends on
 
 - [Max-entropy rounding algorithm for metric TSP](max-entropy-tsp-algorithm.md)
-- [Approximation algorithms and approximation ratios](../../approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

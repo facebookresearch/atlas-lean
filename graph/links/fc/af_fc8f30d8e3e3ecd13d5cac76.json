@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/monomial-model-retractions/monomial-retraction-2.md"}], "id": "af_fc8f30d8e3e3ecd13d5cac76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MonomialModelRetractions.monomialRetraction"}}]}

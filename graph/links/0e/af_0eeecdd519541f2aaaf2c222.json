@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-homology/singular-homology-map-snd-comp-singular.md"}], "id": "af_0eeecdd519541f2aaaf2c222", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.singularHomologyMap_snd_comp_singularHomologyPairQuotientMap"}}]}
