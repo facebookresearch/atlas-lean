@@ -25,11 +25,6 @@ cutoff $t$, the first entry is the surcharge $H(t)=t/d+t-t^2/2$, taken as a give
 schedule. The second entry is $H(t)(1-t)/(2-t)$: the charge times the stationary fraction of
 expensive years, not the cash collected on the date of the triggering loss.
 
-Read with a loss each year uniform on the unit interval, an insured in the ordinary class who
-pays losses below $t$ and reports larger ones, and one expensive year after each report, $H(t)$
-is the surcharge at which cutoff $t$ is optimal for the insured; the module does not derive
-this indifference characterization.
-
 Source: defined here; the reporting policy and single-year reset are not taken from a source. -/
 def policy (d t : ℝ) : ℝ × ℝ :=
   let h := (1 + 1 / d) * t - t ^ 2 / 2; (h, h * (1 - t) / (2 - t))
