@@ -15,13 +15,21 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace BuzzardQuartic
+/-- **The Gaussian integers** $\mathbb Z[i]$. -/
 public abbrev G := GaussianInt
+/-- **The unit $i$** in the Gaussian integers. -/
 public def ii : G := ⟨0,1⟩
+/-- **The Gaussian integer $1+i$.** -/
 public def lam : G := ⟨1,1⟩
+/-- **A Gaussian-valued function of $n$ modulo 13**, given by its table of values at
+$0,\ldots,12$; the theorem proves `chi 2 = ii` and multiplicativity modulo 13. -/
 public def chi (n : ℕ) : G := (![⟨0,0⟩,⟨1,0⟩,⟨0,1⟩,⟨1,0⟩,⟨-1,0⟩,⟨0,1⟩,⟨0,1⟩,⟨0,-1⟩,⟨0,-1⟩,⟨1,
     0⟩,⟨-1,0⟩,⟨0,-1⟩,⟨-1,0⟩]:Fin 13 → G) (Fin.ofNat 13 n)
+/-- **The divisor sum** $a_n=\sum_{d\mid n,\,d>0}\chi(d)$. -/
 public def a (n : ℕ) : G := ∑ d ∈ (Finset.range (n+1)).filter (fun d => 0<d ∧ d∣n),chi d
+/-- **The squared norm** $\operatorname{re}(z)^2+\operatorname{im}(z)^2$. -/
 public def norm (z : G) := z.re^2+z.im^2
+/-- **The geometric sum** $\sum_{j=0}^{e}\chi(p)^j$. -/
 public def geo (p e : ℕ) := ∑ j ∈ Finset.range (e+1),(chi p)^j
 private def half (z : G) : G := ⟨(z.re+z.im)/2,(z.im-z.re)/2⟩
 private def divides (n : ℕ) (z : G) : Bool := match n with
@@ -42,6 +50,8 @@ private lemma exactDiv (n : ℕ) (z : G) : divides n z=true ↔ lam^n∣z := by
         · apply Zsqrtd.ext <;> simp [lam,half,Zsqrtd.re_mul,Zsqrtd.im_mul] <;> omega
         · simpa [lam,Zsqrtd.re_mul,Zsqrtd.im_mul] using (show (2:ℤ)∣r+r from ⟨r,by ring⟩)
       exact ⟨(eq _).2,(eq _).1 ▸ dvd_mul_right _ _⟩
+/-- **Exact divisibility test** (Boolean): $(1+i)^k$ divides $z$ and $(1+i)^{k+1}$ does not,
+computed by repeated halving; the theorem proves it agrees with `depth`. -/
 public def ex (k : ℕ) (z : G) := divides k z && !divides (k+1) z
 private def reTabPart0 : Array ℤ := #[1,1,2,0,1,2,1,0,3,0,1,0,1,2,2,1,0,3,1,-1,2,2,0,0,0]
 private def reTabPart1 : Array ℤ := #[1,4,1,2,0,1,1,2,0,2,0,1,0,2,0,1,4,0,1,3,0,1,2,0,-1]
@@ -111,12 +121,18 @@ private lemma valEq (i : Fin 625) : a (i.val+1)=tab i := by
   have eq : i=Fin.ofNat 625 (25*u.val+v.val) := by apply Fin.ext; dsimp [u,v,Fin.ofNat]; omega
   exact eq ▸ ((by decide +kernel : ∀ u v:Fin 25,let i:=Fin.ofNat 625 (25*u.val+v.val)
     a (i.val+1)=tab i) u v)
+/-- **Table of counts**: entry $k$ is the number of $n\le625$ whose coefficient has exact order
+$k$ at $1+i$, as proved in the theorem. -/
 public def frequencies : Fin 7 → ℕ := ![31,135,144,87,46,16,3]
+/-- **The coefficient** $a_{i+1}$, for indices $0\le i<625$. -/
 public def coeff (i : Fin 625) := a (i.val+1)
+/-- **Exact divisibility**: $(1+i)^k$ divides $z$ and $(1+i)^{k+1}$ does not. -/
 public def depth (k : ℕ) (z : G) := lam^k∣z ∧ ¬lam^(k+1)∣z
 private lemma depthIff (k : ℕ) (z : G) : depth k z ↔ ex k z=true := by
   simp only [depth,ex,Bool.and_eq_true,Bool.not_eq_true',←exactDiv]; cases divides (k+1) z <;> simp
+/-- **Truncated exponent**: one less than the number of $k\in\{0,\ldots,9\}$ with $p^k\mid n$. -/
 public def exponent (p n : ℕ) := ((List.range 10).filter (fun k => p^k∣n)).length-1
+/-- **Product of local factors**: the product over primes $p\mid n$ of `geo p (exponent p n)`. -/
 public def localProd (n : ℕ) := ∏ p ∈ (Finset.range (n+1)).filter (fun p => p.Prime ∧ p∣n),
     geo p (exponent p n)
 set_option maxHeartbeats 1500000 in
@@ -127,6 +143,7 @@ private lemma productEq (n : Fin 625) : coeff n=localProd (n.val+1) := by
   have eq : n=Fin.ofNat 625 (25*u.val+v.val) := by apply Fin.ext; dsimp [u,v,Fin.ofNat]; omega
   exact eq ▸ ((by decide +kernel : ∀ u v:Fin 25,let i:=Fin.ofNat 625 (25*u.val+v.val)
     tab i=localProd (i.val+1)) u v)
+/-- **The geometric sum** $\sum_{j=0}^{e}z^j$ in the Gaussian integers. -/
 public def primeFactor (z : G) (e : ℕ) := ∑ j ∈ Finset.range (e+1),z^j
 private lemma trig (e : Fin 10) : primeFactor 0 e.val=1 ∧
     (primeFactor (-1) e.val=0 ↔ e.val%2=1) ∧
