@@ -21,6 +21,8 @@ namespace Topology.OpenSubgroupExtension
 
 variable {H G : Type*} [Group H] [Group G]
 
+/-- **Overlap subgroup.** The elements $x\in H$ such that $g\,i(x)\,g^{-1}$ lies in the image of
+$i$. -/
 @[expose]
 def overlap (i : H →* G) (g : G) : Subgroup H := i.range.comap ((MulAut.conj g).toMonoidHom.comp i)
 
@@ -34,6 +36,8 @@ private lemma lift_read (i : H →* G) (g : G) (x : overlap i g) :
 private def move (i : H →* G) (g : G) (x : overlap i g) : overlap i g⁻¹ :=
   ⟨lift i g x,x.val,by simp [lift_read,mul_assoc]⟩
 
+/-- **Partial conjugation.** For injective $i$, the group isomorphism from `overlap i g` to
+`overlap i g⁻¹` sending $x$ to the element $y$ with $i(y)=g\,i(x)\,g^{-1}$. -/
 def partialConj (i : H →* G) (inj : Injective i) (g : G) : overlap i g ≃* overlap i g⁻¹ where
   toFun := move i g
   invFun y := ⟨lift i g⁻¹ y,y.val,by simp [lift_read,mul_assoc]⟩

@@ -21,6 +21,8 @@ namespace Topology.OpenSubgroupExtension
 
 variable {H G : Type*} [Group H] [Group G] [t : TopologicalSpace H] [IsTopologicalGroup H]
 
+/-- **Compatibility with conjugation.** For every $g\in G$, conjugation $x\mapsto gxg^{-1}$ maps
+the image under $i$ of the identity neighborhood filter of $H$ into itself, as a filter limit. -/
 @[expose]
 def Compatible (i : H →* G) := ∀ g : G,
   Tendsto (fun x : G => g*x*g⁻¹) (map i (𝓝 1)) (map i (𝓝 1))
@@ -47,6 +49,8 @@ lemma group_law (i : H →* G) (inj : Injective i) :
     · intro g; rw [neighborhood i inj g,identity_filter i inj,map_map]; rfl
     · intro g; rw [identity_filter i inj]; exact comp g
 
+/-- **Extension of the topology of $H$.** The map $i$ is an open embedding from $H$, with its
+given topology, into $G$ with the group topology $T$. -/
 @[expose]
 def Extends (i : H →* G) (T : GroupTopology G) := @IsOpenEmbedding H G t T.1 i
 

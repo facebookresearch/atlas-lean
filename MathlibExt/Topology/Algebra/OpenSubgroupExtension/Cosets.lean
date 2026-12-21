@@ -23,9 +23,12 @@ namespace Topology.OpenSubgroupExtension
 
 variable {H G : Type*} [Group H] [Group G] [t : TopologicalSpace H] [IsTopologicalGroup H]
 
+/-- **Translated chart.** The map $h\mapsto g\,i(h)$ from $H$ onto the left coset $g\,i(H)$. -/
 @[expose]
 def chart (i : H →* G) (g : G) (h : H) := g * i h
 
+/-- **Coset topology.** The finest topology on $G$ making every translated chart `chart i g`
+continuous, that is, the supremum over $g$ of the topologies coinduced from $H$. -/
 abbrev cosetTopology (i : H →* G) : TopologicalSpace G :=
   ⨆ g : G, TopologicalSpace.coinduced (chart i g) t
 

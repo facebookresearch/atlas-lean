@@ -25,6 +25,8 @@ local notation "R" => Multiplicative ℝ
 local notation "P" => Fin 2 → R
 local notation "S" => Equiv.Perm (Fin 2)
 
+/-- **Coordinate permutations.** A permutation $s$ of the two coordinates acts on $\mathbb R^2$,
+written multiplicatively, by permuting the coordinates. -/
 @[expose]
 def permute : S →* MulAut P where
   toFun s := MulEquiv.arrowCongr s (MulEquiv.refl R)
@@ -35,6 +37,8 @@ lemma permute_read (s : S) (x : P) (j : Fin 2) : permute s x j = x (s.symm j) :=
 
 local notation "G" => P ⋊[permute] S
 
+/-- **First axis.** The homomorphism sending $r$ to the element $((r,1),\mathrm{id})$ of the
+semidirect product. -/
 @[expose]
 def axis : R →* G := SemidirectProduct.inl.comp
   (MonoidHom.pi fun j : Fin 2 => if j = 0 then MonoidHom.id R else 1)
@@ -42,6 +46,8 @@ def axis : R →* G := SemidirectProduct.inl.comp
 lemma axis_inj : Injective axis := by
   intro x y e; have h := congrArg (fun g : G => g.left 0) e; simpa [axis] using h
 
+/-- **Coordinate swap.** The element of the semidirect product given by the transposition of the
+two coordinates. -/
 @[expose]
 def flip : G := SemidirectProduct.inr (Equiv.swap 0 1)
 

@@ -27,6 +27,9 @@ private def observed (j : Fin 2) (T : GroupTopology R) : GroupTopology P := by
   let _ := T.toTopologicalSpace; have : IsTopologicalGroup R := T.toIsTopologicalGroup
   exact ⟨_,isTopologicalGroup_induced (Pi.evalMonoidHom (fun _ : Fin 2 => R) j)⟩
 
+/-- **Mixed topology on the plane.** The group topology on $\mathbb R^2$, written
+multiplicatively, induced by the usual topology on the first coordinate together with the
+discrete topology on the second (the infimum of the two induced topologies). -/
 def mixed : GroupTopology P := observed 0 ⟨inferInstance,inferInstance⟩ ⊓ observed 1 ⊥
 
 lemma mixed_read : mixed.toTopologicalSpace =
