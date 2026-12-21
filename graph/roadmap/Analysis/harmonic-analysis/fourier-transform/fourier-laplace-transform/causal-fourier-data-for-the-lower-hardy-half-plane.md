@@ -38,4 +38,8 @@ A good expansion links:
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=202), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026): the transform with negative phase is (5.2.B.1) in Appendix 5.2.B, printed p. 191 (there with the factor $1/(2\pi)$), and the unitary normalization $1/\sqrt{2\pi}$ is the choice in §5.2.1, Theorem 5.2.2(iii), pp. 184–185.
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=202), AMS Graduate Studies in Mathematics 157 (2014), §7.1, Theorem 7.5, printed p. 190, for the unitary Fourier transform on square-integrable inputs.
 
-The main result is derived here.
+
+
+- J. R. Partington, *Nearly Invariant Subspaces and their Applications* (2026), §1.1, p. 4, (1.3) and its norm identity. The half-line Laplace transform maps onto the right-half-plane Hardy space; substituting $s=iz$ and multiplying by $(2π)^{-1/2}$ gives the lower-half-plane convention, the norm identity and uniqueness here. Ivrii’s Theorem 5.2.B.1, printed p. 192 of the cited snapshot, also gives the equivalence.
+
+The convergence in $L^2$ of the horizontal slices to the Fourier transform of the input is derived here.
