@@ -18,22 +18,18 @@ The middle expression uses scalars from $R$ and the last uses scalars from $\wid
 - [The adic completion of a module as compatible residues](completed-module-as-compatible-residues.md)
 - [The map on completions induced by a linear map](completion-of-a-linear-map.md)
 - [Submodule](../../../../../Algebra/modules/submodule.md)
+- [Range of a linear map as a subspace of its target](../../../../../Algebra/modules/range-linear-map.md)
 
 ## Proof depends on
 
+- [Finitely generated modules over a Noetherian ring are Noetherian](../../../../noetherian-and-artinian-rings/finitely-generated-module-noetherian.md)
 - [Completion preserves an injection into a finite module over a Noetherian ring](completed-injection-into-a-finite-module.md)
-- [Range of a linear map as a subspace of its target](../../../../../Algebra/modules/range-linear-map.md)
+- [Naturality of the tensor comparison for adic completion](tensor-comparison-naturality.md)
 - [Adic completion of a finite module by extension of scalars](../artin-rees-and-krull-intersection/completion-by-extension-of-scalars.md)
-
-## Expansion
-
-The proof identifies completion of the two finite modules with extension of scalars and computes the image of the tensored inclusion (Altman–Kleiman, proof of (22.22)(1), p. 135, using (22.20)).
-
-- Prove that, for any ring $R$, ideals $I$ and $J$ and module $M$, with completions taken $I$-adically, the inclusion $JM\to M$ gives a commutative square whose top row is $\widehat R\otimes_R JM\to\widehat R\otimes_R M$, whose bottom row is the completed inclusion $\widehat{JM}\to\widehat M$, and whose columns are the natural maps (stated without proof in Altman and Kleiman, 2013, proof of Corollary (22.22)(1), p. 135).
-- Prove that the image of the top row is $J(\widehat R\otimes_R M)$ (stated without proof in Altman and Kleiman, 2013, proof of Corollary (22.22)(1), p. 135).
-- Prove that, for $R$ Noetherian and $M$ finitely generated, both columns are isomorphisms ([Adic completion of a finite module by extension of scalars](../artin-rees-and-krull-intersection/completion-by-extension-of-scalars.md)).
-- Prove that, for $R$ Noetherian and $M$ finitely generated, the bottom row is injective ([Completion preserves an injection into a finite module over a Noetherian ring](completed-injection-into-a-finite-module.md)).
-- Prove that, for $R$ Noetherian, $\widehat J=J\widehat R$ (Altman and Kleiman, 2013, proof of Corollary (22.22)(1), p. 135).
+- [Image of an ideal multiple after tensoring with the completed ring](image-of-a-tensored-ideal-multiple.md)
+- [Images of ideal multiples under linear maps](images-of-ideal-multiples.md)
+- [The completion of a second ideal inside the completed ring](completion-of-a-second-ideal.md)
+- [Ideal multiples under restriction of scalars](ideal-action-under-restriction-of-scalars.md)
 
 ## Related results
 
