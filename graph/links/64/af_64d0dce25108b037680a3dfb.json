@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/mellin-hermite-sum-nonvanishing/hermite-admissible.md"}], "id": "af_64d0dce25108b037680a3dfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LanglandsTunnell.hermiteAdmissible"}}]}

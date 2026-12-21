@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/russo-prefactor/rp-min-prefactor.md"}], "id": "af_40eac00cf789af0f4c83787e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.RussoPrefactor.rp_minPrefactor"}}]}

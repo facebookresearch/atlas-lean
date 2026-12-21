@@ -1,0 +1,7 @@
+# Testing both components of a map into a product
+
+Let $M,N$ and $Q$ be topological spaces with atlases of charts, each with a specified model with corners from its chart space into a normed vector space over a nontrivially normed field $k$. Let $n$ be a nonnegative integer, $\infty$ (smooth regularity) or $\omega$ (analytic regularity). Equip $N\times Q$ with its product chart structure and product model. For any $f:M\to N\times Q$, the map $f$ is $C^n$ if and only if both coordinate maps $\pi_1\circ f:M\to N$ and $\pi_2\circ f:M\to Q$ are $C^n$ for their respective models.
+
+## Sources
+
+- Mathlib, [`contMDiff_prod_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/ContMDiff/Constructions.lean#L206 "contMDiff_prod_iff").

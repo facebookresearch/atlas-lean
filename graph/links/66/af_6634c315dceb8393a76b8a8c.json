@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/relay-of-monotone-on.md"}], "id": "af_6634c315dceb8393a76b8a8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PreisachVaccinationSIR.relay_of_monotoneOn"}}]}

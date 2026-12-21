@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/isomorphism-composition-over-equal-category-carr/trans-eq-to-iso-heq.md"}], "id": "af_b8ab5dec972067615a31f135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Iso.trans_eqToIso_heq"}}]}

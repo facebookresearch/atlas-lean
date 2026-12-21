@@ -23,7 +23,7 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 
 ## Proof depends on
 
-- [Pointwise convergence for an integrable real observable on an ergodic probability system](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Pointwise convergence for an integrable real observable on an ergodic probability system](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [Summing an observable over one excursion](induced-function.md)
 - [Induced sums and the occupation identity](induced-sums-and-occupation.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/exists-unique-is-degree-map.md"}], "id": "af_6790541cd573a668a00156a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.MatroidHodgeTheoryWanted.existsUnique_isDegreeMap"}}]}

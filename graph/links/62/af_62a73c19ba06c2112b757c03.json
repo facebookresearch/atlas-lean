@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/restrict-naturality-apply.md"}], "id": "af_62a73c19ba06c2112b757c03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.restrictₛₗ_naturality_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lucky-cars-in-parking-functions/q-dec-eq-card.md"}], "id": "af_b6af7ae668943d40b5f51983", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted.qDec_eq_card"}}]}

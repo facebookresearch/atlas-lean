@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/verify.md"}], "id": "af_b1362268812e62c1e6ab8666", "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.Lamport.Verify"}}]}

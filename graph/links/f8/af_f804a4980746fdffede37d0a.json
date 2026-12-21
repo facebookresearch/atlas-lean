@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/star-indicator.md"}], "id": "af_f804a4980746fdffede37d0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.BoundedMeasurableFunction.star_indicator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/fourier-transform-on-finite-groups/sum-conv.md"}], "id": "af_0a7871dab39b79ffb1aa75f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RepresentationTheory.FourierTransformFiniteGroup.sum_conv"}}]}

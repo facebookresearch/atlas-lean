@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/eq-of-to-simplex-category-map-eq.md"}], "id": "af_4c534d9c5127ffd145c0e6a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.Admissible.eq_of_toSimplexCategory_map_eq"}}]}

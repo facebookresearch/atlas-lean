@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/entropy-flow-sign.md"}], "id": "af_4705071c77d1f51959041e27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.entropyFlow_sign"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/gain-lt.md"}], "id": "af_24f6ce3589920cd765b0f720", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.Repressilator.gain_lt"}}]}

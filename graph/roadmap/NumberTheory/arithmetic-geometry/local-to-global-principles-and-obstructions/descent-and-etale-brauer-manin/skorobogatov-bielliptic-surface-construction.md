@@ -18,11 +18,11 @@ Concretely, taking $E \subset \mathbb{P}^3$ as the smooth intersection $y_1^2 = 
 
 ## Depends on
 
-- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
+- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
 
 ## Proof depends on
 
-- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
+- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
 
 ## Sources
 

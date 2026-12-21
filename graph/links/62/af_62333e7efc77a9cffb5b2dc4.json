@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/two-factor-naturality-pasting/map-square-hom-congr.md"}], "id": "af_62333e7efc77a9cffb5b2dc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.mapSquare_hom_congr"}}]}

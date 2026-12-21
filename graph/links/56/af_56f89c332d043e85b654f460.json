@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/p-adic-pontryagin-duals/groups-over-the-p-adic-numbers/dvd-of-prime-zpow-mul-one-add-prime-zpow.md"}], "id": "af_56f89c332d043e85b654f460", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Padic.dvd_of_prime_zpow_mul_one_add_prime_zpow_eq_pow"}}]}

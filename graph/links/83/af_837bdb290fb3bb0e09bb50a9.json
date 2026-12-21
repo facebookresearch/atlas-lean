@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/solution-initial.md"}], "id": "af_837bdb290fb3bb0e09bb50a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.CSTR.solution_initial"}}]}

@@ -10,11 +10,11 @@
 
 Statement prerequisites:
 
-- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
+- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/bh-rejections.md)
 
 Proof prerequisites:
 
-- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
+- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/multiple-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
 
 ## Remarks
 

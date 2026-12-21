@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/biproducts-and-split-decompositions/split-cokernel/split-complement-is-cokernel.md"}], "id": "af_713e966c5ce8200213e66424", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.splitComplementIsCokernel"}}]}

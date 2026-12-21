@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/computation-of-the-derived-associator-and-unitor/raw-bracket-associator-contract.md"}], "id": "af_f31137db6c586e542bcdd8cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.rawBracketAssociator_contract"}}]}

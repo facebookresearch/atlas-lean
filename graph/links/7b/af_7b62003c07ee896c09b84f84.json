@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/fair-iff.md"}], "id": "af_7b62003c07ee896c09b84f84", "object": [{"location": {"declaration": "Cslib.LTL.Tableau.fair_iff"}}]}

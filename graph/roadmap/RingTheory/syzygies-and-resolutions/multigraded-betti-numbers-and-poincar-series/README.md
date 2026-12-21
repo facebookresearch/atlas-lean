@@ -10,6 +10,7 @@
 - [Invariance of multigraded Betti numbers across graded free resolutions](invariance-of-multigraded-betti-numbers-across-g/README.md)
 - [Multigraded Poincaré-series coefficient family](multigraded-poincar-series-coefficient-family/README.md)
 - [Multigraded Poincaré polynomial](multigraded-poincar-polynomial/README.md)
+- [LCM-lattices of monomial ideals](lcm-lattices-of-monomial-ideals/README.md)
 - [Finite homogeneous generating sets](exists-finset-homogeneous-generators.md)
 - [Finite bases give finite-dimensional multidegree pieces](base-changed-degree-piece-finite.md)
 - [Multidegree decomposition of the base-changed resolution](base-changed-degree-decomposition.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-descriptors-and-similarity/coulomb-matrix-eq-iff.md"}], "id": "af_d5d087bbdf9959dfbe26b983", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.CoulombMatrix.coulombMatrix_eq_iff"}}]}

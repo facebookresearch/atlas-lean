@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/schur-factorial-irreducible-prime-power.md"}], "id": "af_9d38d259ac199df49e2d7a36", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.schur_factorial_irreducible_prime_power"}}]}

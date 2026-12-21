@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-solution-has-exp-growth-on-strip.md"}], "id": "af_4bf496e353c1f0ac88b1bef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.heatSolution_hasExpGrowthOnStrip"}}]}

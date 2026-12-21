@@ -15,16 +15,14 @@ Let $R$ be a commutative local ring. It is Henselian if and only if each commuta
 - [Sections of étale algebras over Henselian local rings](../henselian-rings-and-hensel-s-lemma/exists-alg-hom-lift-of-etale.md)
 - [Étale neighborhoods splitting quasi-finite algebras](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/exists-etale-is-idempotent-elem-finite-a.md)
 - [Uniqueness of a lift of a simple root over a local ring](uniqueness-of-a-simple-root-lift.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Kaplansky's theorem on projective modules over local rings](../../modules/kaplansky-projective-local-free.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
-
-## Expansion
-
-The argument in Stacks 10.153.3 uses splitting after an étale neighborhood and the rank-one factor of the quotient by a monic polynomial corresponding to a simple residue root.
+- [Finite algebras over Henselian local rings](finite-algebras-over-henselian-local-rings.md)
+- [Henselianity from finite algebra decompositions](henselianity-from-finite-algebra-decompositions.md)
 
 ## Sources
 

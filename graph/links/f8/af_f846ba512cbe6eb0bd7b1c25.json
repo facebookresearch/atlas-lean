@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/rigidity-of-convex-polyhedra/is-convex-spherical-polygon.md"}], "id": "af_f846ba512cbe6eb0bd7b1c25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SphericalArm.IsConvexSphericalPolygon"}}]}

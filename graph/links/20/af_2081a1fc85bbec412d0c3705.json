@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/find-parent.md"}], "id": "af_2081a1fc85bbec412d0c3705", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnionFind.find_parent"}}]}

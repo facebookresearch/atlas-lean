@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/is-bayes-rational-of-is-correlated-eq.md"}], "id": "af_9e94819b91773b6eec969bbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.InteractiveEpistemology.isBayesRational_of_isCorrelatedEq"}}]}

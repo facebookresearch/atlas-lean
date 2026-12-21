@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/mean-and-asymptotic-normality-of-tajima-s-d/integral-tajima-d-eq.md"}], "id": "af_bebc05b3e257c58ab09974b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.integral_tajimaD_eq"}}]}

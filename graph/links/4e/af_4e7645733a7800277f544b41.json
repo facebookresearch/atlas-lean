@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/rejects-of-start-not-mem.md"}], "id": "af_4e7645733a7800277f544b41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FrameLengthDiscipline.rejects_of_start_not_mem"}}]}

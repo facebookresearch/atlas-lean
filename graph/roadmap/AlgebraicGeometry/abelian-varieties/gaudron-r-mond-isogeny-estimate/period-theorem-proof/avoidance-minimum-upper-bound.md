@@ -2,7 +2,7 @@
 
 Let $A$ be a complex
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ with a [polarization](../../polarization.md) $L$. For every abelian subvariety $B
+$g \ge 1$ with a [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$. For every abelian subvariety $B
 \subsetneq A$,
 
 $$x(B)\, \delta(A, L, B)^2 \le \frac{2}{\sqrt{3}},$$
@@ -29,7 +29,7 @@ t!^{-1/t} \le 1$; for $t \ge 4$ Blichfeldt's bound $\gamma_{2t}\, t!^{-1/t} \le 
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [The degree ratio of a polarized abelian variety](degree-ratio.md), for $x(B)$
 - [Avoidance and essential minima](essential-minimum.md)
 
@@ -37,7 +37,7 @@ t!^{-1/t} \le 1$; for $t \ge 4$ Blichfeldt's bound $\gamma_{2t}\, t!^{-1/t} \le 
 
 - [Hermite constants: Minkowski's first theorem and explicit bounds](hermite-constant-bounds.md)
 - [Covolume of the lattice of periods](covolume-of-the-period-lattice.md)
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $h^0 = \deg /
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $h^0 = \deg /
   (\dim)!$ (Riemann–Roch)
 - [A numerical bound for Blichfeldt's estimate](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/one-add-rpow-one-div-le-pi-div-two.md), $(1 + t)^{1/t} \le
   \pi/2$ for $t \ge 4$

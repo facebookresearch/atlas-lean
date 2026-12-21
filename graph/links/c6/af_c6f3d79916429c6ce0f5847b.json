@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/davis-putnam-algorithm/exists-satisfies-update-of-satisfies-eli.md"}], "id": "af_c6f3d79916429c6ce0f5847b", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.exists_satisfies_update_of_satisfies_eliminate"}}]}

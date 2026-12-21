@@ -16,7 +16,7 @@ The proof has two independent parts: [k-DIR GRAPH RECOGNITION belongs to NP for 
 - [k-DIR GRAPH RECOGNITION belongs to NP for every fixed `k ≥ 2`](part-03/k-dir-graph-recognition-mem-np.md)
 - [SAT reduces to k-DIR GRAPH RECOGNITION for every fixed `k ≥ 2`](part-03/sat-dec-poly-many-one-red-k-dir-graph-re.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

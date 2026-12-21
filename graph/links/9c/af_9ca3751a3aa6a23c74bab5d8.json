@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/period-annulus.md"}], "id": "af_9ca3751a3aa6a23c74bab5d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.EquivariantCenterPeriodFunctionAMR46Problem0016Wanted.periodAnnulus"}}]}
