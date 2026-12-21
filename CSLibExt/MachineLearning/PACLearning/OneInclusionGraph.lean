@@ -119,7 +119,6 @@ theorem adj_iff_unique_direction {ι : Type*} [Fintype ι] (S : Finset (ι → B
 
 /-- **Prediction with one coordinate hidden.** Starting with a realized labeling, reverse its
 label at the hidden coordinate exactly when it has an outgoing neighbor in that direction.
-For an orientation this returns the label at the head of the ambiguous edge.
 
 Source: Aden-Ali et al., [*The One-Inclusion Graph Algorithm is not Always Optimal*,
 §3, Algorithm 1](https://arxiv.org/pdf/2212.09270#page=10), for the head-label rule. -/
