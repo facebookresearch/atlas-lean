@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/ordinal-scales-ranks-order-statistics-and-median/group-mean-x.md"}], "id": "af_9ab2754cf2602802719aeb75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Measurement.groupMeanX"}}]}

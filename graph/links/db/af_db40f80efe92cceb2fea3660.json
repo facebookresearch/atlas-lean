@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/map-forget-step-relabel.md"}], "id": "af_db40f80efe92cceb2fea3660", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.map_forgetStep_relabel"}}]}

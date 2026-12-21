@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/correctness-of-the-dpll-solver/decide-with-fuel-eq-true-iff.md"}], "id": "af_b676f7c4d1a49f24286313c0", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLL.decideWithFuel_eq_true_iff"}}]}

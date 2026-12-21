@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/is-positive-special.md"}], "id": "af_f201355befb5af517915544e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.InverseSemigroupPresentation.IsPositiveSpecial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/volume-first-brillouin-zone.md"}], "id": "af_9362c461978f7ba6e2357f20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.volume_firstBrillouinZone"}}]}

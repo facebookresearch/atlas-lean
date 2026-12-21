@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-hodge-models/associated-graded-comparison.md"}], "id": "af_cfbed5e944d52b58e99d30b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicHodgeModels.AssociatedGradedComparison"}}]}

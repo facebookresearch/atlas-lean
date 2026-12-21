@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/is-block-constant.md"}], "id": "af_650b67d3152079b0350f07d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.IsBlockConstant"}}]}

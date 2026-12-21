@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/linear-gap-log-odds.md"}], "id": "af_9b59692d549c2b9fc736da25", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.PairHMM.LinearGapLogOdds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-structure/tendsto-birkhoff-average-self-ae.md"}], "id": "af_6d0ec36e4dcf9b5414949187", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.ErgodicStructure.tendsto_birkhoffAverage_self_ae"}}]}

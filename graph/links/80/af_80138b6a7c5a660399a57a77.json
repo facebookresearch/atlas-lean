@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-semigroup-and-restart/heat-solution-heat-duhamel.md"}], "id": "af_80138b6a7c5a660399a57a77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.heatSolution_heatDuhamel"}}]}

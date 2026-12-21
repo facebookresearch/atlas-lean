@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/supercongruences-of-binomial-sums/oeis-a190969/modular-sum.md"}], "id": "af_54e9af829c60d48178d98705", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA190969Wanted.modularSum"}}]}

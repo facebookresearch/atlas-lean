@@ -248,12 +248,6 @@ theorem exists_injective_readIds_to_publishIds {α : Type u} (μs : List (Label 
   refine ⟨f, f.injective, fun k => ?_⟩
   simpa only [List.get_eq_getElem, Fin.getElem_fin] using (hf k).symm
 
-/-- Successful read IDs are strictly increasing. -/
-theorem readIds_pairwise_lt {α : Type u} (μs : List (Label α)) (s : Slot α)
-    (h : (registerLTS α).MTr none μs s) (hinc : (publishIds μs).Pairwise (· < ·)) :
-    (readIds μs).Pairwise (· < ·) := by
-  exact List.Pairwise.sublist (readIds_sublist_publishIds μs s h) hinc
-
 /-- Isolate the step at index `i` of a run: if `μs[i]? = some μ` and `s₀` reaches `s` along
 `μs`, then `s₀` reaches some `s_pre` along the first `i` labels, `s_pre` steps by `μ` to some
 `s_mid`, and `s_mid` reaches `s` along the labels after index `i`. -/
@@ -324,7 +318,7 @@ theorem trace_correct {α : Type u} (μs : List (Label α)) (s : Slot α)
           ∃ j, i < j ∧ (∃ m w, μs[j]? = some (.publish m w)) ∧
             ∀ k r, i < k → k < j → μs[k]? ≠ some (.read r) := by
   exact ⟨exists_injective_readIds_to_publishIds μs s h,
-    readIds_pairwise_lt μs s h hinc,
+    List.Pairwise.sublist (readIds_sublist_publishIds μs s h) hinc,
     fun i n v hi hn => unreturned_pending_or_overwritten μs s h i n v hi hn⟩
 
 /-- A trace ending in a full slot either kept the initial slot (empty trace) or ends with a

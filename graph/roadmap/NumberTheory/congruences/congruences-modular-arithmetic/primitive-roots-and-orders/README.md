@@ -12,3 +12,5 @@ Primitive roots modulo primes and prime powers, multiplicative orders, and sums 
 - [Primitive roots and quadratic nonresidues](primitive-root-nonresidues/README.md)
 - [Sum of residues of order two](sum-units-order-two.md)
 - [A primitive root among $2$ and $-2$](two-or-neg-two-primitive-safe-prime.md)
+
+- [Which residue rings have cyclic unit groups?](which-residue-rings-have-cyclic-unit-groups/README.md)

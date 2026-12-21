@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/coherent-loops-in-bicategories/signed-loop-words-and-their-canonical-integer-no/reduced.md"}], "id": "af_986bd3ec3665d5a80830cb45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.CoherentLoop.Reduction.Reduced"}}]}

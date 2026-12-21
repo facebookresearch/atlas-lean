@@ -124,9 +124,6 @@ section Range
 
 variable {N : ℕ} {l : List ℕ}
 
-theorem lt_of_mem_perm_range (hl : l.Perm (List.range N)) {v : ℕ} (hv : v ∈ l) : v < N :=
-  List.mem_range.1 (hl.subset hv)
-
 theorem length_of_perm_range (hl : l.Perm (List.range N)) : l.length = N := by
   rw [hl.length_eq, List.length_range]
 
@@ -733,7 +730,7 @@ theorem le_of_minimal {K p N : ℕ} {β : Equiv.Perm (Fin N)}
     have hlen' : L'.length = M := by rw [length_deleteAt hL ha]; simp
     have hV : (nonSep L').card ≤ P := (Finset.card_le_card hr.nonSep_subset).trans hU
     have hb : L[a]'(by omega) ≤ M :=
-      Nat.lt_succ_iff.1 (lt_of_mem_perm_range hL (List.getElem_mem _))
+      Nat.lt_succ_iff.1 (List.mem_range.1 (hL.subset (List.getElem_mem _)))
     set T := (Finset.range M).filter fun j => IsSep L' j
     have hsplit : (nonSep L').card + T.card = M := by
       rw [nonSep, hlen', add_comm, Finset.card_filter_add_card_filter_not, Finset.card_range]

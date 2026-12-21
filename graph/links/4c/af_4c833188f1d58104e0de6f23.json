@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/exists-pos-sub-lt-of-has-deriv-at.md"}], "id": "af_4c833188f1d58104e0de6f23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPLowerBound.exists_pos_sub_lt_of_hasDerivAt"}}]}

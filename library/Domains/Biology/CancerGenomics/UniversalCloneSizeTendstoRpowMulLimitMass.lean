@@ -58,7 +58,7 @@ private noncomputable def subWDeriv (β : ℝ) (x : ℝ) : ℝ :=
 
 /-- The `w`-integrand for the clone size limit: `w^n (1 - w)^γ (1 - βw)^{-γ}`
 with `γ = δ / (1 - β)`. -/
-private noncomputable def wInt (β δ : ℝ) (n : ℕ) (w : ℝ) : ℝ :=
+noncomputable def wInt (β δ : ℝ) (n : ℕ) (w : ℝ) : ℝ :=
   w ^ n * ((1 - w) ^ (δ / (1 - β)) * (1 - β * w) ^ (-(δ / (1 - β))))
 
 /-- The `t`-integrand after scaling `t = (n+1)(1 - w)`. -/
@@ -189,7 +189,9 @@ private lemma rpow_combine {β δ x : ℝ} (hβ : β < 1)
     _ = -x * δ := by rw [h2]
     _ = -δ * x := by ring
 
-private lemma limitMass_eq_wInt (β δ : ℝ) (hβ : β < 1) (n : ℕ) :
+/-- For `β < 1`, real `δ` and natural `n`, `limitMass β δ (n + 1)` is the integral of
+`wInt β δ n` over `(0, 1)`, with nonintegrable functions assigned integral zero. -/
+lemma limitMass_eq_wInt (β δ : ℝ) (hβ : β < 1) (n : ℕ) :
     limitMass β δ (n + 1) = ∫ w in Ioo (0 : ℝ) 1, wInt β δ n w := by
   have hlam : (0 : ℝ) < 1 - β := by linarith
   have hne : (1 : ℝ) ≠ β := ne_of_gt hβ

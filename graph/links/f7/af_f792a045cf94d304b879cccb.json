@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/seed-mutation-and-the-laurent-phenomenon/laurent-phenomenon.md"}], "id": "af_f792a045cf94d304b879cccb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.LaurentPhenomenonWanted.laurent_phenomenon"}}]}

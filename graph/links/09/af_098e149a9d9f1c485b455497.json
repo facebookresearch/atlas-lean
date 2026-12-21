@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/polarized-test-configurations/torus-inclusion.md"}], "id": "af_098e149a9d9f1c485b455497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PolarizedTestConfigurations.torusInclusion"}}]}

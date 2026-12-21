@@ -16,7 +16,7 @@ The product convention includes polynomial terms: the multiplier is zero for $\a
 
 ## Depends on
 
-- [Delta domains](../transfer-theorems/delta-domain.md)
+- [Delta domains](../transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Algebraic and logarithmic model functions](../transfer-theorems/algebraic-logarithmic-models.md)
 - [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 

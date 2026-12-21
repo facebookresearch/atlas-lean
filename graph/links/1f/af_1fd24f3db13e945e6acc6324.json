@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/derived-quiver-stability/numerical-class.md"}], "id": "af_1fd24f3db13e945e6acc6324", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.DerivedQuiverStability.numericalClass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/concurrent-histories.md"}], "id": "af_9de3e9827b99e93ea87ce5f9", "object": [{"location": {"declaration": "Cslib.Distributed.ConcurrentHistories.History"}}]}

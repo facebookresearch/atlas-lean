@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/lobachevsky-function-and-ideal-tetrahedra/has-deriv-at-lobachevsky-triangle.md"}], "id": "af_fd77e761f09f035b55c24b39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.hasDerivAt_lobachevskyTriangle"}}]}

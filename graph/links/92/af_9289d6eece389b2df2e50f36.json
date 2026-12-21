@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/compact-null-cover/exists-cube-cover-card-mul-pow-lt.md"}], "id": "af_9289d6eece389b2df2e50f36", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "CompactNullCover.exists_cube_cover_card_mul_pow_lt"}}]}

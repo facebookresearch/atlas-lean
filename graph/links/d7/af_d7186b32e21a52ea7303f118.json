@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/derived-adic-completeness/iso.md"}], "id": "af_d7186b32e21a52ea7303f118", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DerivedAdicCompleteness.IsComplete.iso"}}]}

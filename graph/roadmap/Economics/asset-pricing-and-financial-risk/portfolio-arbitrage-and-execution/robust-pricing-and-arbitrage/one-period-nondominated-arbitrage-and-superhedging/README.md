@@ -18,6 +18,7 @@ With a possibly nondominated family of models, "almost surely" is replaced by "q
 - [Approximate martingale measures attaining the superhedging price](approximate-martingale-measures.md)
 - [Perturbing an approximate martingale measure into a martingale measure](martingale-measure-perturbation.md)
 - [Local, generalized and true martingales in discrete time](local-and-generalized-martingales-in-discrete-time.md)
+- [Discrete-time local martingales are exactly the generalized martingales](discrete-time-local-martingales-are-generalized-martingales.md)
 - [Superhedging bounds expectations under local martingale measures](superhedging-bound-under-local-martingale-measures.md)
 
 ## Sources

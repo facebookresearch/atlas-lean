@@ -64,9 +64,6 @@ def prof (t : Fin 2) : Reports Types := fun _ ↦ t
 
 theorem eq_prof (r : Reports Types) : r = prof (r ()) := rfl
 
-theorem update_prof (a b : Fin 2) : Function.update (prof a) () b = prof b :=
-  Function.update_eq_const_of_subsingleton () b (prof a)
-
 theorem sum_profile {M : Type*} [AddCommMonoid M] (g : Reports Types → M) :
     ∑ r, g r = g (prof 0) + g (prof 1) := by
   rw [Fintype.sum_equiv (Equiv.funUnique Unit (Fin 2)) g (fun t ↦ g (prof t)) fun r ↦ rfl,
@@ -102,7 +99,9 @@ theorem eq_of_isDSIC {a : Reports Types → Fin 3}
     (ha : IsDominantStrategyIncentiveCompatible table.valueR a) : a (prof 0) = a (prof 1) := by
   have hL := ha () (prof 0) 1
   have hH := ha () (prof 1) 0
-  rw [update_prof] at hL hH
+  rw [Function.update_eq_const_of_subsingleton, eq_prof (Function.const Unit 1)] at hL
+  rw [Function.update_eq_const_of_subsingleton, eq_prof (Function.const Unit 0)] at hH
+  simp only [Function.const_apply] at hL hH
   generalize a (prof 0) = x at hL hH ⊢
   generalize a (prof 1) = y at hL hH ⊢
   simp only [RationalTable.valueR, table, prof] at hL hH
@@ -157,7 +156,8 @@ theorem lottery_feasible :
     IsPaymentFree lottery ∧ Feasible table.allowR table.valueR table.outsideR lottery := by
   refine ⟨fun _ _ ↦ rfl, fun r o ho ↦ absurd rfl ho, ?_, ?_⟩
   · intro i r s
-    rw [eq_prof r, update_prof]
+    rw [eq_prof r, Function.update_eq_const_of_subsingleton,
+      eq_prof (Function.const Unit s), Function.const_apply]
     generalize r () = x
     fin_cases x <;> fin_cases s <;>
       simp [payoff, lottery, prof, Fin.sum_univ_three, Finsupp.single_apply,
@@ -239,7 +239,8 @@ theorem price1_feasible : Feasible (fun _ _ ↦ True) buyerValue (some 0) price1
 
 theorem price3_feasible : Feasible (fun _ _ ↦ True) buyerValue (some 0) price3 := by
   refine ⟨fun _ _ h ↦ absurd trivial h, fun i r s ↦ ?_, fun i r ↦ ?_⟩
-  · rw [eq_prof r, update_prof]
+  · rw [eq_prof r, Function.update_eq_const_of_subsingleton,
+      eq_prof (Function.const Unit s), Function.const_apply]
     generalize r () = x
     fin_cases x <;> fin_cases s <;> simp [price3, buyerValue, prof]
   · rw [eq_prof r]

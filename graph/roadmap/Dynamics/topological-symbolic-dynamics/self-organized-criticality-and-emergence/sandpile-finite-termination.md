@@ -29,7 +29,7 @@ Thus after $k$ legal topplings, $0 \le \Phi(c_k) = \Phi(c) - k$, forcing $k \le 
 ## Proof depends on
 
 - [Abelian sandpile model on a finite graph with sink](abelian-sandpile-model-on-a-finite-graph.md)
-- [The grounded weighted Laplacian of an arc network is positive definite](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/grounded-weighted-laplacian-pos-def.md)
+- [The grounded weighted Laplacian of an arc network is positive definite](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/grounded-weighted-laplacian-pos-def.md)
 - [Inverse positivity of M-matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-nonneg.md)
 
 ## Sources

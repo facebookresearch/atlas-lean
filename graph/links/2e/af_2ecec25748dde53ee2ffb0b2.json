@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/discrete-dirac/discrete-dirac-apply-zero.md"}], "id": "af_2ecec25748dde53ee2ffb0b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.discreteDirac_apply_zero"}}]}

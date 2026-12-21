@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/quotients-by-finite-locally-free-relations/glue-aux/preimage-opens-range.md"}], "id": "af_d46a8fd9f440e7da76922bc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.GlueData.MkCore.preimage_opensRange"}}]}

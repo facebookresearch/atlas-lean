@@ -19,7 +19,7 @@ For a nonzero polynomial $F$, $\operatorname{ord}_0(F)$ denotes the largest nonn
 
 ## Proof depends on
 
-- [Leibniz rule for iterated derivations](../../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md), for the derivatives of each product $X^{\alpha_j}(uX+v)^{\beta_j}$.
+- [Leibniz rule for iterated derivations](../../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md), for the derivatives of each product $X^{\alpha_j}(uX+v)^{\beta_j}$.
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the determinant expansion, which bounds the degree of a determinant by the sum of the row degree bounds.
 - By the characteristic-zero Wronskian criterion recalled in Proposition 2.3 (v2, p. 5), independence makes $W$ nonzero. In the proof of Lemma 2.5 (p. 6), extracting powers of $X$ and $uX+v$ from the columns and rows leaves a nonzero determinant whose row $i$ has entries of degree at most $i$. Its degree is at most $\binom{\ell}{2}$, and the extracted factor has order $\sum_j\alpha_j-\binom{\ell}{2}$ at zero because $v\ne0$.
 
@@ -30,7 +30,7 @@ Formalize Lemma 2.5 (v2, p. 6) with the nonvanishing criterion of Proposition 2.
 ## Related results
 
 - [Wronskian of a family of monomials](https://github.com/facebookresearch/atlas-lean/blob/7fd83945c53b3a77d0a0483a1e934fd63427c535/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-wronskians/wronskian-of-a-family-of-monomials.md)
-- [An independent family of formal power series has a nonzero generalized Wronskian](../../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/generalized-wronskians-of-formal-power-series/nonvanishing-for-independent-formal-series.md), for a nonvanishing criterion using generalized Wronskians rather than this valuation estimate.
+- [An independent family of formal power series has a nonzero generalized Wronskian](../../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/generalized-wronskians-of-formal-power-series/nonvanishing-for-independent-formal-series.md), for a nonvanishing criterion using generalized Wronskians rather than this valuation estimate.
 
 ## Sources
 

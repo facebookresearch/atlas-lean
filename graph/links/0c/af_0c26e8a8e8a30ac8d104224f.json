@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/heegner-isogeny-conductor-is-add-cyclic.md"}], "id": "af_0c26e8a8e8a30ac8d104224f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.RingOfIntegers.heegner_isogeny_conductor_isAddCyclic_ker"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/aho-corasick-semantic-specification-of-the-state/reports-spec.md"}], "id": "af_6a8e4218a3961e34900bbddc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.AhoCorasick.ReportsSpec"}}]}

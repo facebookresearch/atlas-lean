@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/prism-map-degeneracies/sigma-vertex-of-le.md"}], "id": "af_ad6e8065b002f22e3196e17a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.PrismMap.sigma_vertex_of_le"}}]}

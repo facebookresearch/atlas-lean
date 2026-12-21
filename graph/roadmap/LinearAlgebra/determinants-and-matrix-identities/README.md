@@ -25,4 +25,6 @@ Determinant expansions and identities, determinants of special products and expo
 - [Left Inverse Determinant](forall-det-mul-eq-zero-iff-not-exists-mu.md)
 - [Gram pseudodeterminants and maximal minors](gram-pseudodeterminant/README.md)
 - [Homogeneous Determinant](is-homogeneous-det-of-row.md)
+
+- [Matrix permanents](matrix-permanents/README.md)
 - [Nonvanishing of a Vandermonde determinant over a domain](nonvanishing-of-a-vandermonde-determinant.md)

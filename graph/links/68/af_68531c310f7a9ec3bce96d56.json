@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories-of-geometries/affine-betweenness-data.md"}], "id": "af_68531c310f7a9ec3bce96d56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.AffineBetweennessStructuresWanted.AffineBetweennessData"}}]}

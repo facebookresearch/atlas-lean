@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/correctness-of-indexed-cyk/lookup-table-other.md"}], "id": "af_494d8f035f15145fd877f108", "object": [{"location": {"declaration": "Cslib.Language.CYKIndexed.lookup_table_other"}}]}

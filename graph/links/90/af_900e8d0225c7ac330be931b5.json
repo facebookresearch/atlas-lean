@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/membership-iff-mem-closure.md"}], "id": "af_900e8d0225c7ac330be931b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.MatrixSemigroupMembership.membership_iff_mem_closure"}}]}

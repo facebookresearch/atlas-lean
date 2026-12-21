@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/legendre-transform-extended-log-mgfvec-n.md"}], "id": "af_e9a6e0a71abf5d47d7739e88", "object": [{"location": {"declaration": "MathlibExt.Probability.CramerRateFunction.legendreTransform_extendedLogMGFVec_nonneg"}}]}

@@ -19,12 +19,12 @@ In the primal problem, feasible points correspond to worst-case functions (lower
 ## Depends on
 
 - [Drori–Teboulle semidefinite lifting of PEP](drori-teboulle-pep-sdp-lifting.md)
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 
 ## Proof depends on
 
 - [Drori–Teboulle semidefinite lifting of PEP](drori-teboulle-pep-sdp-lifting.md)
-- [Weak duality and strong duality for conic programs](../../../lagrange-duality/conic-duality.md)
+- [Weak duality and strong duality for conic programs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
 
 ## Sources
 

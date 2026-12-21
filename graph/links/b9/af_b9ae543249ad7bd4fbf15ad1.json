@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/top-level-cut-elimination/not-has-type-empty.md"}], "id": "af_b9ae543249ad7bd4fbf15ad1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.not_hasType_empty"}}]}

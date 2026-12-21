@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/scalar-determinant-complexes/zero-map.md"}], "id": "af_8d423cc64e7e81e142ff2129", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ScalarDeterminantComplexes.zeroMap"}}]}

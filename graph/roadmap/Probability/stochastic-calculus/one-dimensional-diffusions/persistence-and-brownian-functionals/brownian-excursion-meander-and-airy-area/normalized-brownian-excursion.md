@@ -25,13 +25,13 @@ $$
 ## Depends on
 
 - [Itô's theorem on the Poisson point process of Brownian excursions](../../brownian-local-time-and-excursions/ito-excursion-theorem-poisson-point-process.md)
-- [Brownian transition density killed at a barrier](../../../strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
+- [Brownian transition density killed at a barrier](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
 
 ## Proof depends on
 
 - [Itô's theorem on the Poisson point process of Brownian excursions](../../brownian-local-time-and-excursions/ito-excursion-theorem-poisson-point-process.md)
 - [Williams's description of Itô's Brownian excursion measure](../../brownian-local-time-and-excursions/williams-path-decomposition-of-brownian-excursions.md)
-- [Brownian transition density killed at a barrier](../../../strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
+- [Brownian transition density killed at a barrier](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
 
 ## Sources
 

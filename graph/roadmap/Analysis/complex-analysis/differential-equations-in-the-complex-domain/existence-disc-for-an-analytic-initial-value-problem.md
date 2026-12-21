@@ -28,4 +28,4 @@ Attach the complex Picard iteration estimates for the bidisc used in §4.1, pp. 
 
 ## Related topics
 
-- [Picard iterates converge](../../ordinary-differential-equations/picard-iteration/picard-iterates-converge.md)
+- [Picard iterates converge](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)

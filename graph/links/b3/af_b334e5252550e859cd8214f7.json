@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/mono.md"}], "id": "af_b334e5252550e859cd8214f7", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.SpaceBoundedBy.mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/measure-real-abs-mmd-biased-sub-mmd-gt-l.md"}], "id": "af_19974c78fae0d2efd91840d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KernelTwoSampleTestWanted.measureReal_abs_mmdBiased_sub_mmd_gt_le"}}]}

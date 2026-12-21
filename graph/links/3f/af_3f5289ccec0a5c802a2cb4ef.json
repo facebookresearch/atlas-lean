@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/is-continuous-subharmonic-on-iff-le-pois.md"}], "id": "af_3f5289ccec0a5c802a2cb4ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.isContinuousSubharmonicOn_iff_le_poissonExtension"}}]}

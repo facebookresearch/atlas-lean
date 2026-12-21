@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/crossing-count-pos-of-crossing.md"}], "id": "af_955956fb4c129ef0fc0b2a9f", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.crossingCount_pos_of_crossing"}}]}

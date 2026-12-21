@@ -12,7 +12,7 @@ This is a distributional trace; it is not a pointwise limit of the oscillatory k
 
 ## Depends on
 
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real test functions or extend the pairing complex linearly; there is no Hermitian conjugation in the distributional pairing.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real test functions or extend the pairing complex linearly; there is no Hermitian conjugation in the distributional pairing.
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../free-schrodinger-propagator-dispersive-decay.md): take the free propagator at time $kt$ with its signed principal-branch prefactor; the spatial kernel is even.
 
 ## Proof depends on

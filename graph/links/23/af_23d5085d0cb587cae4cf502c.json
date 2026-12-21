@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/colimits-of-marked-simplicial-sets/forget-preserves-colimits.md"}], "id": "af_23d5085d0cb587cae4cf502c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.forgetPreservesColimits"}}]}

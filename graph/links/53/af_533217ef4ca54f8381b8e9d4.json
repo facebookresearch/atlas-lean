@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/mod-split-orbit-bound-pow2-le-elementary.md"}], "id": "af_533217ef4ca54f8381b8e9d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.ModClosureSystem.modSplitOrbitBound_pow2_le_elementary"}}]}

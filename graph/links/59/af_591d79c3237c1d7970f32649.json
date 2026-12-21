@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/wavefront-alignment-algorithm/alignment-score-eq-neg-cost.md"}], "id": "af_591d79c3237c1d7970f32649", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearPenalties.alignmentScore_eq_neg_cost"}}]}

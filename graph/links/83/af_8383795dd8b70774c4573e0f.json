@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation-false/djsf-face-boundary-graph-empty-not-adj.md"}], "id": "af_8383795dd8b70774c4573e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.djsf_faceBoundaryGraph_empty_not_adj"}}]}

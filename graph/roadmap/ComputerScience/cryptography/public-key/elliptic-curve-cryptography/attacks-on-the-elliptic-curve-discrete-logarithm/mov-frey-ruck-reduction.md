@@ -26,11 +26,19 @@ Thus an ECDLP instance in $\langle P\rangle$ is solved by one discrete logarithm
 
 ## Proof depends on
 
+
 - [The reduced Tate–Lichtenbaum pairing is perfect](../../advanced-encryption-and-pairings/pairing-computation/reduced-tate-pairing-is-perfect.md)
+- [Perfect bilinear pairings of abelian groups](perfect-bilinear-pairing.md)
 
 ## Expansion
 
-Part 1 is linearity in the first argument. For part 2, linearity in the second argument makes $R\mapsto\hat t_r(P,R)$ a homomorphism, and perfectness with $P\ne O$ gives an $R$ with $\hat t_r(P,R)\ne1$; a nontrivial homomorphism to a group of prime order $r$ is surjective. Part 3 follows from part 1. Calculation of the cost of finding $R$: the fibers of $R\mapsto\hat t_r(P,R)$ have equal size, so for $R$ uniform in $E(\mathbb{F}_{q^k})$ the value differs from $1$ with probability exactly $1-1/r$. With fresh independent uniform trials, one pairing evaluation per trial and one further evaluation on $Q$ after the first success, the expected number of pairing evaluations of that procedure is $r/(r-1)+1$. This counts pairing evaluations only, assumes an exact uniform sampler, and is not claimed to be optimal; it is derived here, not taken from the cited sources. Evaluating the pairing with Miller's algorithm on divisors with rational support is not always possible: on $y^2=x^3+2x^2+2$ over $\mathbb{F}_3$, with $r=2$ and $k=1$, the rational points are $O$ and $P=(2,0)$, and with $D_P=(P)-(O)$ no rational point is left for a shifted divisor representing $R=P$; a general evaluator needs divisors with points over extensions of $\mathbb{F}_{q^k}$ and arithmetic in those extensions. Menezes, Okamoto and Vanstone used the Weil pairing; Frey and Rück used the Tate–Lichtenbaum pairing, which needs only $E(\mathbb{F}_{q^k})$. For prime fields, the SEC 1 domain-parameter rules require $p^B\not\equiv1\pmod n$ for $1\le B<100$ to exclude small embedding degree.
+The reduced Tate–Lichtenbaum pairing is perfect. By the definition of perfectness, it is a homomorphism in each argument separately. Restriction to $\langle P\rangle$ gives part 1, and composition with the quotient map $E(\mathbb{F}_{q^k})\to E(\mathbb{F}_{q^k})/rE(\mathbb{F}_{q^k})$ gives the homomorphism in part 2. The map sending a first argument to its second-argument homomorphism is injective, so $P\ne O$ gives a nontrivial homomorphism. Since $r$ divides $q^k-1$, the cyclic multiplicative group of the field has exactly $r$ roots of unity of order dividing $r$. Thus the nontrivial image in $\mu_r$ is all of $\mu_r$ by the prime-order subgroup argument. For part 3, $z\ne1$ generates $\mu_r$ by the same prime-order fact. Part 1 gives $\hat t_r([a]P,R)=z^a$ for every integer $a$, hence the isomorphism and equality of discrete logarithms modulo $r$.
+
+The fibers of the surjection in part 2 are cosets of the kernel, so an exactly uniform $R$ yields a pairing value other than $1$ with probability $1-1/r$. With fresh independent trials, one pairing evaluation per trial, and one further evaluation on $Q$ after the first success, the expected count is $r/(r-1)+1$. This is a calculation for the stated procedure, not a bound taken from the cited sources. It counts only pairing evaluations, excludes the cost of sampling, and makes no optimality claim.
+
+For Miller evaluation using disjoint-support divisors, rational support can be insufficient. On $y^2=x^3+2x^2+2$ over $\mathbb{F}_3$, with $r=2$ and $k=1$, the only rational points are $O$ and $P=(2,0)$. With the first divisor fixed at $(P)-(O)$ and $R=P$, neither rational point gives a shift with disjoint support. An evaluator using this disjoint-support formula must allow divisor support over extensions of $\mathbb{F}_{q^k}$ and arithmetic in those extensions.
+
+Menezes, Okamoto and Vanstone used the Weil pairing, whereas Frey and Rück used the Tate–Lichtenbaum pairing, whose input points need only lie in $E(\mathbb{F}_{q^k})$. Separately, the SEC 1 prime-field domain-parameter rules exclude small embedding degrees by requiring $p^B\not\equiv1\pmod n$ for every integer $1\le B<100$, where $p$ is the field size and $n$ is the base-point order.
 
 ## Sources
 

@@ -22,3 +22,4 @@ Ramanujan-type congruences, dissections and densities for partition functions an
 - [ℓ-regular cubic partitions with overlined odd parts](regular-cubic-partitions-with-overlined-odd-part/README.md)
 - [ℓ-regular overpartitions](regular-overpartitions/README.md)
 - [Partition numbers are not proper powers (conjecture)](oeis-a41/README.md)
+- [Two Part Sizes](card-two-part-sizes-add-sigma-mod-eq-zer.md)

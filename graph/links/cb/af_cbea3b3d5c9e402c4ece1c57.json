@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/exists-forall-pos-or-exists-forall-nonpo.md"}], "id": "af_cbea3b3d5c9e402c4ece1c57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BestReplyAlternative.exists_forall_pos_or_exists_forall_nonpos"}}]}

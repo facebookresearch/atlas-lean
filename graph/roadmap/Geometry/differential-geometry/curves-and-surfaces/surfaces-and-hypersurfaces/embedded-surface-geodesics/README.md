@@ -7,3 +7,8 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [Paths on graphs and in mirrors](graph-and-mirror-paths.md)
 - [How much a geodesic bends on a convex graph](bending-on-a-graph.md)
 - [Curvature from the lengths of distance circles](distance-circles.md)
+- [First variation of fixed-endpoint energy](fixed-endpoint-energy-variation.md)
+- [Realizing a chart-supported tangent field by a variation](chart-local-fixed-endpoint-variation.md)
+- [Stationary energy characterizes affine geodesics](stationary-energy-affine-geodesic.md)
+- [First variation of length at a regular path](fixed-endpoint-length-variation.md)
+- [The geodesic equation on a height graph](height-graph-geodesic-equation.md)
