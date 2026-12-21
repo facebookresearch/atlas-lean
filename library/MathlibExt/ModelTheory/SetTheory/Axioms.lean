@@ -23,7 +23,7 @@ nonempty set in a given family, with no extraneous pairs.
 ## References
 
 * [M. Shulman, *Comparing material and structural set theories*
-  (§2, material set axioms and Kuratowski pairs, pp.5-8)][shulman2018materialStructural]
+  (§2, material set axioms and Kuratowski pairs)][shulman2018materialStructural]
 -/
 
 @[expose] public section
@@ -131,8 +131,8 @@ def replacement (n : ℕ) (φ : language.Formula (Fin (n + 2))) : language.Sente
 
 /-- Witness-bounding collection, retaining an arbitrary finite parameter tuple.
 
-This is the fixed first-order statement later derived from ZFC; it is not an additional member of
-`zfc`. Unlike replacement, its premise requires existence rather than a literally unique image.
+This helper is not an additional member of `zfc`. Unlike replacement, its premise requires
+existence rather than a literally unique image.
 This helper does not require every member of the bounding set to be an image, unlike the
 bi-entire formulation of collection in Shulman, §2. -/
 def collection (n : ℕ) (φ : language.Formula (Fin (n + 2))) : language.Sentence :=
@@ -152,7 +152,7 @@ def collection (n : ℕ) (φ : language.Formula (Fin (n + 2))) : language.Senten
 /-- ZFC consists of its finite axioms and all full separation and replacement instances.
 
 Source: [M. Shulman, *Comparing material and structural set theories*
-(§2, material set axioms, pp.5-8)][shulman2018materialStructural]. -/
+(§2, material set axioms)][shulman2018materialStructural]. -/
 def zfc : language.Theory :=
   {ψ | ψ = extensionality ∨ ψ = emptySet ∨ ψ = pairing ∨ ψ = union ∨ ψ = powerSet ∨
     ψ = infinity ∨ ψ = foundation ∨ ψ = choice ∨
