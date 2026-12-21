@@ -24,8 +24,7 @@ after leaf results are given, not independent errors or reused leaves.
 namespace MathlibExt.Combinatorics.ReadOnceAmplifierCorruptionCost
 
 /-- **Cost-labeled read-once formula.** A leaf stores a current bit and a nonnegative
-integer price to flip it. Different leaf occurrences are independently editable. AND and OR
-combine the outcomes of disjoint subtrees. No probabilistic assumption on bits is needed.
+integer price to flip it. AND and OR combine the outcomes of disjoint subtrees.
 
 Source: this model of read-once AND/OR formulas with leaf prices is defined here. -/
 inductive Tree where
@@ -34,8 +33,7 @@ inductive Tree where
   | either (l r : Tree)
 
 /-- **Realizable edited outcome.** At each leaf keep its bit for free or pay its price to
-reverse it. An internal node combines both edited outcomes and adds the amounts spent. This
-relation distinguishes costs actually achieved from a mere numerical lower bound.
+reverse it. An internal node combines both edited outcomes and adds the amounts spent.
 
 Source: this edit semantics is defined here. -/
 inductive Edit : Tree → Bool → ℕ → Prop
