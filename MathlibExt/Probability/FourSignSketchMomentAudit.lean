@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.FourSignSketchMomentAudit
 open Finset
 
 /-- **Numerical value of a hash sign.** True represents plus one and false minus
-one. A simultaneous polarity change reverses every counter but leaves its square intact.
+one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72; §3.6, Problem 3.6, pp. 75–76. Vadhan asks about counters updated
