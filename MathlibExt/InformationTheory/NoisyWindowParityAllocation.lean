@@ -59,10 +59,8 @@ $0<u,v\le1$ with $uv=t^2$ and $t>0$, the product $\mathrm{edge}(u)\,\mathrm{edge
 $t^2M$, where $M$ is the largest of $t^2$, $h(2-t^2)$ and $h^2(2-t)^2$. Equality holds exactly
 when $t^2=M$, or when $u=1$ or $v=1$ and $h(2-t^2)=M$, or when $u=v$ and $h^2(2-t)^2=M$.
 
-Read as an inference task: if $u,v$ are the empty probabilities of two independent Poisson counts,
-each occupancy bit is flipped independently with chance $e$, and one guesses the parity of the
-total count, then $\mathrm{edge}(u)\,\mathrm{edge}(v)$ is twice the best success probability minus
-one; that identification is not proved here, and the theorem concerns the formula.
+The formula is motivated by guessing the parity of two noisy Poisson occupancy reports; no
+inference task is defined here.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.12, p. 177, for the Poisson count law, and §7.3, p. 122, for testing.
