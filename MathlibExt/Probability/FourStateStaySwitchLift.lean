@@ -16,9 +16,10 @@ import Mathlib.Tactic
 /-!
 # A reversible lift of a second-order binary observation rule
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2–2.4.3, pp. 36–40. Vadhan analyzes finite walks. The positive hidden lift for prescribed
-conditional switching probabilities is constructed here.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §2.4.2–2.4.3, pp. 36–40. Vadhan analyzes finite walks. The positive hidden
+lift for prescribed conditional switching probabilities is constructed here.
 -/
 
 @[expose] public section
@@ -65,9 +66,11 @@ the previous hidden bit. Starting with that law, the probability to switch color
 is $l_b$ when $a=b$ and $h_b$ otherwise. The reset is an identity for each transition,
 so the same rule applies after any observed color history of length at least two.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2–2.4.3, pp. 36–40. Vadhan analyzes random walks with a fixed transition matrix. Here a
-four-state reversible kernel is chosen to realize a second-order observation rule. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §2.4.2–2.4.3, pp. 36–40. Vadhan analyzes random walks with a
+fixed transition matrix. Here a four-state reversible kernel is chosen to realize a second-order
+observation rule. -/
 theorem realize (l h : Bool → ℝ) (rates : ∀ b, 0 < l b ∧ l b < h b ∧ h b < 1) :
     ∃ m : Bool × Bool → ℝ, ∃ K : (Bool × Bool) → (Bool × Bool) → ℝ,
     ∃ D : Bool → Bool → Bool → ℝ,
