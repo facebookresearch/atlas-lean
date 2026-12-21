@@ -108,55 +108,48 @@ private theorem contraction_W1 :
 
 /-- The `tanh` identity for the test response. -/
 private theorem tanh_W1 : ∀ x, response 1 x = Real.tanh (1 * x / 2) :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).1
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).1
 
 /-- Oddness of the test response. -/
 private theorem odd_W1 : ∀ x, response 1 (-x) = -response 1 x :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.1
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.1
 
 /-- Strict monotonicity of the test response. -/
 private theorem mono_W1 : StrictMono (response 1) :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.1
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.1
 
 /-- The range of the test response. -/
 private theorem range_W1 : Set.range (response 1) = Set.Ioo (-1) 1 :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.1
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.1
 
 /-- Differentiability and the derivative bound for the test response. -/
 private theorem deriv_W1 :
     Differentiable ℝ (response 1) ∧ ∀ x, |deriv (response 1) x| ≤ 1 / 2 :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.2.1
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.2.1
 
 /-- Development preserves the cube on the test network. -/
 private theorem mapsTo_W1 :
     Set.MapsTo (development 1 W1) (expressionCube 1) (expressionCube 1) :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.2.2.1
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.2.2.1
 
 /-- The normalized squared distance bound on the test cube. -/
 private theorem nsd_W1 : ∀ X ∈ expressionCube 1, ∀ Y ∈ expressionCube 1,
     normalizedSquaredDistance X Y ∈ Set.Icc 0 1 :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.2.2.2.1
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.2.2.2.1
 
 /-- The contraction conclusion on the test network. -/
 private theorem contracting_W1 : ContractingWith
     (Real.toNNReal ((1 / 2 : ℝ)
       * ‖Matrix.toEuclideanCLM (n := Fin 1) (𝕜 := ℝ) W1‖))
     (development 1 W1) :=
-  ((continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.2.2.2.2.1 contraction_W1).1
+  ((continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.2.2.2.2.1
+    contraction_W1).1
 
 /-- Zero is the unique fixed point of the test development. -/
 private theorem fixedPt_iff_W1 (S : EuclideanSpace ℝ (Fin 1)) :
     Function.IsFixedPt (development 1 W1) S ↔ S = 0 :=
-  ((continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.2.2.2.2.1 contraction_W1).2.1 S
+  ((continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.2.2.2.2.1
+    contraction_W1).2.1 S
 
 /-- Test trajectories converge to zero and pass every viability test. -/
 private theorem convVia_W1 (S₀ : EuclideanSpace ℝ (Fin 1)) (hS₀ : S₀ ∈ expressionCube 1) :
@@ -165,15 +158,14 @@ private theorem convVia_W1 (S₀ : EuclideanSpace ℝ (Fin 1)) (hS₀ : S₀ ∈
       ∃ T : ℕ, τ ≤ T ∧
         (∀ t, T ≤ t → rollingVariation (trajectory 1 W1 S₀) τ t < σ) ∧
         ∀ Lmax, T ≤ Lmax → Viable (trajectory 1 W1 S₀) τ σ Lmax :=
-  ((continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.2.2.2.2.1 contraction_W1).2.2 S₀ hS₀
+  ((continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.2.2.2.2.1
+    contraction_W1).2.2 S₀ hS₀
 
 /-- The threshold necessity on the test network. -/
 private theorem nonzero_W1 : ∀ S ∈ expressionCube 1,
     Function.IsFixedPt (development 1 W1) S → S ≠ 0 →
     1 ≤ (1 / 2 : ℝ) * ‖Matrix.toEuclideanCLM (n := Fin 1) (𝕜 := ℝ) W1‖ :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1
-    admissible_W1).2.2.2.2.2.2.2.2
+  (continuousWagner_development_and_viability 1 (by norm_num) 1 (by norm_num) W1).2.2.2.2.2.2.2.2
 
 /-- Oddness forces the test response to vanish at zero. -/
 private theorem response_zero_W1 : response 1 0 = 0 := by
@@ -340,8 +332,7 @@ private theorem exists_fixed_tanh :
 
 /-- The `tanh` identity for the above-threshold response. -/
 private theorem tanh_W2 : ∀ x, response 4 x = Real.tanh (4 * x / 2) :=
-  (continuousWagner_development_and_viability 1 (by norm_num) 4 (by norm_num) W2
-    admissible_W2).1
+  (continuousWagner_development_and_viability 1 (by norm_num) 4 (by norm_num) W2).1
 
 /-- A one-gene expression vector with coordinate `x`. -/
 private noncomputable def S2 (x : ℝ) : EuclideanSpace ℝ (Fin 1) :=
@@ -392,7 +383,7 @@ private theorem necessity_W2 (x : ℝ) (hx_mem : x ∈ Set.Ioo (0 : ℝ) 1)
     (hx_fix : Real.tanh (2 * x) = x) :
     1 ≤ 2 * ‖Matrix.toEuclideanCLM (n := Fin 1) (𝕜 := ℝ) W2‖ := by
   have h := (continuousWagner_development_and_viability 1 (by norm_num) 4 (by norm_num)
-    W2 admissible_W2).2.2.2.2.2.2.2.2 (S2 x) (S2_mem x hx_mem) (S2_fixed x hx_fix)
+    W2).2.2.2.2.2.2.2.2 (S2 x) (S2_mem x hx_mem) (S2_fixed x hx_fix)
     (S2_ne x hx_mem)
   have h2 : (4 : ℝ) / 2 = 2 := by norm_num
   rw [h2] at h
@@ -500,22 +491,21 @@ private theorem contraction_W3 :
 /-- Development preserves the cube on the swap test network. -/
 private theorem mapsTo_W3 :
     Set.MapsTo (development 1 W3) (expressionCube 2) (expressionCube 2) :=
-  (continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3
-    admissible_W3).2.2.2.2.2.1
+  (continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3).2.2.2.2.2.1
 
 /-- The contraction conclusion on the swap test network. -/
 private theorem contracting_W3 : ContractingWith
     (Real.toNNReal ((1 / 2 : ℝ)
       * ‖Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) W3‖))
     (development 1 W3) :=
-  ((continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3
-    admissible_W3).2.2.2.2.2.2.2.1 contraction_W3).1
+  ((continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3).2.2.2.2.2.2.2.1
+    contraction_W3).1
 
 /-- Zero is the unique fixed point of the swap test development. -/
 private theorem fixedPt_iff_W3 (S : EuclideanSpace ℝ (Fin 2)) :
     Function.IsFixedPt (development 1 W3) S ↔ S = 0 :=
-  ((continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3
-    admissible_W3).2.2.2.2.2.2.2.1 contraction_W3).2.1 S
+  ((continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3).2.2.2.2.2.2.2.1
+    contraction_W3).2.1 S
 
 /-- Swap test trajectories converge to zero and pass every viability test. -/
 private theorem convVia_W3 (S₀ : EuclideanSpace ℝ (Fin 2)) (hS₀ : S₀ ∈ expressionCube 2) :
@@ -524,8 +514,8 @@ private theorem convVia_W3 (S₀ : EuclideanSpace ℝ (Fin 2)) (hS₀ : S₀ ∈
       ∃ T : ℕ, τ ≤ T ∧
         (∀ t, T ≤ t → rollingVariation (trajectory 1 W3 S₀) τ t < σ) ∧
         ∀ Lmax, T ≤ Lmax → Viable (trajectory 1 W3 S₀) τ σ Lmax :=
-  ((continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3
-    admissible_W3).2.2.2.2.2.2.2.1 contraction_W3).2.2 S₀ hS₀
+  ((continuousWagner_development_and_viability 2 (by norm_num) 1 (by norm_num) W3).2.2.2.2.2.2.2.1
+    contraction_W3).2.2 S₀ hS₀
 
 /-- One developmental step of the swap test vector stays in the cube. -/
 private theorem development_mem_W3 : development 1 W3 S3 ∈ expressionCube 2 :=
