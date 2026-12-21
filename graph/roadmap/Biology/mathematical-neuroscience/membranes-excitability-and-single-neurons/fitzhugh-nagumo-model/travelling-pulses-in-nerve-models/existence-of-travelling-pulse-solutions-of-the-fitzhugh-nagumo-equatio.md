@@ -22,8 +22,8 @@ None.
 - [Fixed-point reduction for periodic FitzHugh-Nagumo travelling pulses](periodic-pulse-fixed-point-reduction-fitzhugh-nagumo.md)
 - [Computer-assisted contraction and sign change for the periodic FitzHugh-Nagumo pulse](computer-assisted-contraction-for-periodic-fitzhugh-nagumo-pulse.md)
 - [Local invariant manifolds and homoclinic intersection for the FitzHugh-Nagumo pulse](homoclinic-manifold-intersection-for-fitzhugh-nagumo-pulse.md)
-- [Fixed points of maps contracting on a complete invariant set](../../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Fixed points of maps contracting on a complete invariant set](../../../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md)
+- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Expansion
 
