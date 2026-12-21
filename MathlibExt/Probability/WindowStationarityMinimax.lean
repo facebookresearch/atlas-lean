@@ -35,7 +35,8 @@ noncomputable def defect {n : ℕ} (w : Fin n → ℝ) (a : Fin (n + 1) → ℝ)
   ∑ k,w k*(a k.succ-a k.castSucc)
 
 /-- **Uniform weights are the unique minimax weights.** For a positive window length,
-uniform time weights give a one-step defect at most $1/n$ on every bounded score profile.
+uniform time weights give a one-step defect at most $1/n$ on every score profile with values
+in $[0,1]$.
 Conversely, any normalized nonnegative weights satisfying this guarantee on all zero–one
 profiles must be uniform: a step profile isolates each individual weight.
 
