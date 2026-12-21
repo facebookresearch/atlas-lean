@@ -2,7 +2,7 @@
 
 A steady subglacial channel whose walls are melted by part of the heat dissipated in the flowing water, and closed by creep of the overlying ice, has a unique size and effective pressure for each discharge, and its effective pressure increases with discharge.
 
-Let a channel of cross-sectional area $S>0$ carry water discharge $Q>0$ under hydraulic potential gradient $\Psi>0$. Let $\rho_i$ be the ice density, $L$ the latent heat of fusion, $A>0$ the Glen rate factor, $n\geq1$ the flow exponent and $N$ the effective pressure, which is ice overburden minus water pressure. Assume $N>0$: the overburden exceeds the water pressure, the closure regime in which Nye's creep-closure rate applies. Let $\eta_m\in(0,1]$ be the fraction of the dissipated heat $Q\Psi$ that melts the channel walls; the rest keeps the water at the pressure-melting point. Röthlisberger takes $\eta_m \approx 0.684$, where $\rho_w$ is the water density, $c_w$ its specific heat capacity and $c_t$ the lowering of the pressure-melting point per unit pressure. In a steady state the wall-melting rate balances the creep-closure rate of a cylindrical channel in Glen-law ice:
+Let a channel of cross-sectional area $S>0$ carry water discharge $Q>0$ under hydraulic potential gradient $\Psi>0$. Let $\rho_i>0$ be the ice density, $L>0$ the latent heat of fusion, $A>0$ the Glen rate factor, $n\geq1$ the flow exponent and $N$ the effective pressure, which is ice overburden minus water pressure. Assume $N>0$: the overburden exceeds the water pressure, the closure regime in which Nye's creep-closure rate applies. Let $\eta_m\in(0,1]$ be the fraction of the dissipated heat $Q\Psi$ that melts the channel walls; the rest keeps the water at the pressure-melting point. Röthlisberger takes $\eta_m \approx 0.684$, where $\rho_w$ is the water density, $c_w$ its specific heat capacity and $c_t$ the lowering of the pressure-melting point per unit pressure. In a steady state the wall-melting rate balances the creep-closure rate of a cylindrical channel in Glen-law ice:
 
 $$\frac{\eta_mQ\Psi}{\rho_iL}=2A\left(\frac{N}{n}\right)^nS.$$
 
@@ -15,14 +15,6 @@ Then for every $Q>0$ and $\Psi>0$ there is exactly one steady state with $N>0$, 
 $$S_*=\left(\frac{Q}{k\Psi^{1/2}}\right)^{1/\alpha},\qquad N_*=\left(\frac{n^n\eta_mk^{1/\alpha}}{2A\rho_iL}\right)^{1/n}Q^{\frac{\alpha-1}{n\alpha}}\Psi^{\frac{2\alpha+1}{2n\alpha}}.$$
 
 In particular $\partial N_*/\partial Q>0$: in equilibrium, the effective pressure increases with discharge.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

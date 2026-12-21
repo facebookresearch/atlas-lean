@@ -1336,4 +1336,48 @@ theorem quadB_eq (hP : P.Valid) (h : reproductionNumber P ≠ 0) :
   unfold quadB
   linear_combination P.β * hR
 
+/-- **Bounded solutions and the reproduction threshold for the vaccinated SISI model.**
+Assume positive recruitment, natural and disease mortality, recovery and transmission rates,
+with vaccinated fraction `υ` and susceptibility factor `δ` in `[0, 1]`.
+
+* Each nonnegative initial state has a unique solution for `t ≥ 0`. Its sup norm is at most
+  `max (N(0)) (Λ / μ)`, and the nonnegative region `Ω` with `N ≤ Λ / μ` is forward invariant.
+* The only equilibrium with `I₁ + I₂ = 0` is `dfe P`. It is locally asymptotically stable
+  for `R₀ < 1` and not Lyapunov stable for `R₀ > 1`, where `R₀ = reproductionNumber P`.
+* An equilibrium with `I₁ + I₂ > 0` exists iff `R₀ > 1`. Then it is uniquely
+  `endemicState P (endemicLevel P)` with infected level `endemicLevel P > 0`.
+
+Corollary of `exists_isForwardSolution`, `isForwardSolution_unique`,
+`norm_le_of_isForwardSolution`, `mem_invariantRegion`, `field_dfe`, `eq_dfe_of_field_eq_zero`,
+`dfe_locallyAsymptoticallyStable`, `not_isLyapunovStable_dfe`, `exists_endemic_iff` and
+`endemic_unique` above. -/
+theorem solution_bounds_and_equilibrium_threshold (hΛ : 0 < P.Λ) (hμ : 0 < P.μ)
+    (hμ' : 0 < P.μ') (hα : 0 < P.α) (hβ : 0 < P.β) (hδ : P.δ ∈ Set.Icc 0 1)
+    (hυ : P.υ ∈ Set.Icc 0 1) :
+    (∀ x₀ : Fin 2 ⊕ Fin 2 → ℝ, 0 ≤ x₀ → ∃ x : ℝ → Fin 2 ⊕ Fin 2 → ℝ,
+      x 0 = x₀ ∧ IsForwardSolution (field P) x ∧
+      ∀ y, IsForwardSolution (field P) y → y 0 = x₀ → ∀ t, 0 ≤ t → y t = x t) ∧
+    (∀ x, IsForwardSolution (field P) x → 0 ≤ x 0 → ∀ t, 0 ≤ t →
+      ‖x t‖ ≤ max (totalPopulation (x 0)) (P.Λ / P.μ)) ∧
+    (∀ x, IsForwardSolution (field P) x → x 0 ∈ invariantRegion P → ∀ t, 0 ≤ t →
+      x t ∈ invariantRegion P) ∧
+    field P (dfe P) = 0 ∧
+    (∀ x, field P x = 0 → infected x = 0 → x = dfe P) ∧
+    (reproductionNumber P < 1 → IsLyapunovStable (field P) (dfe P) ∧
+      ∃ r > 0, ∀ x, IsForwardSolution (field P) x → ‖x 0 - dfe P‖ < r →
+        Tendsto x atTop (𝓝 (dfe P))) ∧
+    (1 < reproductionNumber P → ¬ IsLyapunovStable (field P) (dfe P)) ∧
+    ((∃ x, field P x = 0 ∧ 0 < infected x) ↔ 1 < reproductionNumber P) ∧
+    (1 < reproductionNumber P → field P (endemicState P (endemicLevel P)) = 0 ∧
+      infected (endemicState P (endemicLevel P)) = endemicLevel P ∧ 0 < endemicLevel P ∧
+      ∀ x, field P x = 0 → 0 < infected x → x = endemicState P (endemicLevel P)) := by
+  have hP : P.Valid := ⟨hΛ.le, hμ, hμ'.le, hα.le, hβ.le, hδ.1, hδ.2, hυ.1, hυ.2⟩
+  refine ⟨?_, fun _ hx h₀ _ ht => norm_le_of_isForwardSolution hP hx h₀ ht,
+    fun _ hx h₀ _ ht => mem_invariantRegion hP hx h₀ ht, field_dfe hP,
+    fun _ hx hI => eq_dfe_of_field_eq_zero hP hx hI, dfe_locallyAsymptoticallyStable hP,
+    not_isLyapunovStable_dfe hP, exists_endemic_iff hP, endemic_unique hP⟩
+  intro x₀ h₀
+  obtain ⟨x, hx₀, hx⟩ := exists_isForwardSolution hP h₀
+  exact ⟨x, hx₀, hx, fun _ hy hy₀ _ ht => isForwardSolution_unique P hy hx (hy₀.trans hx₀.symm) ht⟩
+
 end Domains.Biology.Epidemiology.SISIReinfectionVaccination
