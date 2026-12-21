@@ -58,16 +58,15 @@ private lemma decay_poly_mul {S : PowerSeries ℂ} {z : ℂ} (hs : Tendsto (term
         Polynomial.coe_C, mul_assoc]; simp only [term, coeff_C_mul, coeff_X_pow_mul, pow_add]; ring
     simpa only [he, mul_zero] using hs.const_mul (c*z^m)
 
-private noncomputable def linearInv (w : ℂ) : PowerSeries ℂ := C (-w⁻¹) * mk (fun n => w⁻¹ ^ n)
+private lemma neg_invUnitsSub_mul {w : ℂ} (hw : w ≠ 0) :
+    -invUnitsSub (Units.mk0 w hw) * (X - C w) = 1 := by
+  rw [neg_mul, ← mul_neg, neg_sub]; simpa using invUnitsSub_mul_sub (Units.mk0 w hw)
 
-private lemma linearInv_mul {w : ℂ} (hw : w ≠ 0) : linearInv w * (X - C w) = 1 := by
-  have e := congrArg (rescale w⁻¹) (mk_one_mul_one_sub_eq_one ℂ)
-  simp only [map_mul, map_sub, map_one, rescale_X, rescale_mk, Pi.one_apply, mul_one] at e
-  rw [linearInv, mul_comm (C _), mul_assoc]; convert e using 2
-  rw [mul_sub, ← map_mul]; simp [hw]; ring
-
-private lemma term_linearInv (w z : ℂ) (n : ℕ) : term (linearInv w) z n = -w⁻¹ * (z/w)^n := by
-  simp only [linearInv, term, coeff_C_mul, coeff_mk, div_eq_mul_inv, mul_pow]; ring
+private lemma term_neg_invUnitsSub {w : ℂ} (hw : w ≠ 0) (z : ℂ) (n : ℕ) :
+    term (-invUnitsSub (Units.mk0 w hw)) z n = -w⁻¹ * (z/w)^n := by
+  simp only [term, map_neg, coeff_invUnitsSub, one_divp,
+    Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val, Units.val_mk0]
+  rw [div_pow, pow_succ]; field_simp
 
 private lemma abs_of_no_root {S : PowerSeries ℂ} (p q : ℂ[X]) {z : ℂ}
     (h : (q : PowerSeries ℂ) * S = p) (hr : ∀ w, q.IsRoot w → ‖z‖ < ‖w‖) :
@@ -89,12 +88,14 @@ private lemma abs_of_no_root {S : PowerSeries ℂ} (p q : ℂ[X]) {z : ℂ}
       dsimp [T]; rwa [← mul_assoc, mul_comm (d : PowerSeries ℂ)]
     have hs := abs_of_no_root p d hT fun v hv => hr v (by
       simp [hd, Polynomial.IsRoot] at hv ⊢; tauto)
-    have hi : Summable (fun n => ‖term (linearInv w) z n‖) := by
-      simp only [term_linearInv, norm_mul, norm_pow]
+    have hi : Summable (fun n => ‖term (-invUnitsSub (Units.mk0 w hw')) z n‖) := by
+      simp only [term_neg_invUnitsSub hw', norm_mul, norm_pow]
       apply Summable.mul_left; apply summable_geometric_of_lt_one (norm_nonneg _)
       rwa [norm_div, div_lt_one (norm_pos_iff.mpr hw')]
-    have he : S = linearInv w * T := by rw [show linearInv w * T = _ from
-        (mul_assoc (linearInv w) (X-C w) S).symm, linearInv_mul hw', one_mul]
+    have he : S = -invUnitsSub (Units.mk0 w hw') * T := by
+      rw [show -invUnitsSub (Units.mk0 w hw') * T = _ from
+        (mul_assoc (-invUnitsSub (Units.mk0 w hw')) (X-C w) S).symm, neg_invUnitsSub_mul hw',
+        one_mul]
     rw [he]; exact abs_mul hi hs
 termination_by q.natDegree
 decreasing_by
@@ -128,12 +129,14 @@ theorem rational_terms_tendsto_zero_iff {S : PowerSeries ℂ} {p q : ℂ[X]} (hc
         mul_assoc, T] using hu
     have hw' : w ≠ 0 := by
       intro e; have eq := congrArg (constantCoeff (R := ℂ)) ht; simp [e] at eq
-    have he : linearInv w = T := by
-      calc linearInv w = linearInv w * ((X-C w)*T) := by rw [ht, mul_one]
-           _ = T := by rw [← mul_assoc, linearInv_mul hw', one_mul]
-    have H : Tendsto (term (linearInv w) z) atTop (𝓝 0) := he ▸ decay_poly_mul hu' d
+    have he : -invUnitsSub (Units.mk0 w hw') = T := by
+      calc -invUnitsSub (Units.mk0 w hw')
+          = -invUnitsSub (Units.mk0 w hw') * ((X-C w)*T) := by rw [ht, mul_one]
+        _ = T := by rw [← mul_assoc, neg_invUnitsSub_mul hw', one_mul]
+    have H : Tendsto (term (-invUnitsSub (Units.mk0 w hw')) z) atTop (𝓝 0) :=
+      he ▸ decay_poly_mul hu' d
     have hp : Tendsto (fun n : ℕ => (z/w)^n) atTop (𝓝 0) := by
-      simpa [term_linearInv, ← mul_assoc, hw'] using H.const_mul (-w)
+      simpa [term_neg_invUnitsSub hw', ← mul_assoc, hw'] using H.const_mul (-w)
     simpa [norm_div, div_lt_one (norm_pos_iff.mpr hw')] using
       tendsto_pow_atTop_nhds_zero_iff_norm_lt_one.mp hp
   · intro hr; exact (abs_of_no_root p q h hr).of_norm.tendsto_atTop_zero
