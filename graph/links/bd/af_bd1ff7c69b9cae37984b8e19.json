@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-revenue-programs/bayes-feasible.md"}], "id": "af_bd1ff7c69b9cae37984b8e19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.BayesFeasible"}}]}

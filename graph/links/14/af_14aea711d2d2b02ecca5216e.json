@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/reflection-calculus-and-worms/is-frame.md"}], "id": "af_14aea711d2d2b02ecca5216e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RC.IsFrame"}}]}

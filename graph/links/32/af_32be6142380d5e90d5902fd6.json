@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/affine-vertex/affine-fun-nonneg-of-vertices.md"}], "id": "af_32be6142380d5e90d5902fd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineVertex.affineFun_nonneg_of_vertices"}}]}

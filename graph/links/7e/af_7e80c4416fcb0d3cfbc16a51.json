@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/congruence-closure/cong-closure.md"}], "id": "af_7e80c4416fcb0d3cfbc16a51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.CongClosure"}}]}

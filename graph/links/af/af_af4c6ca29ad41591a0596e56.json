@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/p-adic-de-rham-comparison-and-period-sheaves/affinoid-period-rings/filtration.md"}], "id": "af_af4c6ca29ad41591a0596e56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffinoidPeriodRings.filtration"}}]}

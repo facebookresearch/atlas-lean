@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/generator-basis-density/is-colimit.md"}], "id": "af_5af89ae68934b6cdfb1cf736", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.GeneratorBasis.isColimit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/kannan-lov-sz-simonovits-conjecture/cheeger-coefficient-le-halfspace.md"}], "id": "af_0c6e845954b50d31b21c07c7", "object": [{"location": {"declaration": "MathlibExt.Probability.KLS.cheegerCoefficient_le_halfspace"}}]}

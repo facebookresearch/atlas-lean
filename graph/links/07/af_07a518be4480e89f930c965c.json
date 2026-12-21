@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/effectful-extensions-of-boolean-pcf/lift-ren.md"}], "id": "af_07a518be4480e89f930c965c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.BooleanPCF.Expr.liftRen"}}]}

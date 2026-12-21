@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/sweeps-in-structured-populations/random-epidemic-time.md"}], "id": "af_0f69e4a081f12246b7de08fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.StructuredSweep.randomEpidemicTime"}}]}

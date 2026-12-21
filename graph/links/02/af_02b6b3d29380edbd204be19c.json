@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/operon-dynamics-with-state-dependent-delays/is-feedback.md"}], "id": "af_02b6b3d29380edbd204be19c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GoodwinOperonWanted.IsFeedback"}}]}

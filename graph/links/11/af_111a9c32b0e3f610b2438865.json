@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/hash-table-with-separate-chaining/lookup-abstraction.md"}], "id": "af_111a9c32b0e3f610b2438865", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.lookup_abstraction"}}]}

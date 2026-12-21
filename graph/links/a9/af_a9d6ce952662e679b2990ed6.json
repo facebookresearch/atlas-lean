@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/graphic-matroid/card-connected-component-delete-edges-of.md"}], "id": "af_a9d6ce952662e679b2990ed6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GraphicMatroid.card_connectedComponent_deleteEdges_of_not_reachable"}}]}

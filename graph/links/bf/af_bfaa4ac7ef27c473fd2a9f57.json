@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/lattice-of-stable-matchings/not-lt-of-pref-rank-le.md"}], "id": "af_bfaa4ac7ef27c473fd2a9f57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMatchingDistribLattice.not_lt_of_prefRank_le"}}]}

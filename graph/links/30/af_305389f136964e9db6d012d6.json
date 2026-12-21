@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/nw-tab-eq-nw-score.md"}], "id": "af_305389f136964e9db6d012d6", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.NeedlemanWunsch.nwTab_eq_nwScore"}}]}

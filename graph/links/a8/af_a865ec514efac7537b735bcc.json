@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/alternating-non-degenerate-eq-homology-e.md"}], "id": "af_a865ec514efac7537b735bcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.alternating_nonDegenerate_eq_homologyEulerChar"}}]}

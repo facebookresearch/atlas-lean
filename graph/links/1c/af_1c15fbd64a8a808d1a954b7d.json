@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/presburger-arithmetic-and-real-addition/presburger-arithmetic-has-long-proofs.md"}], "id": "af_1c15fbd64a8a808d1a954b7d", "object": [{"location": {"declaration": "Cslib.Logic.PresburgerProofLengthWanted.presburger_proof_length"}}]}

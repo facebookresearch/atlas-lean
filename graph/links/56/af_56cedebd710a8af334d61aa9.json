@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/causal-witnesses-observational-equivalence-and-s/copy-chain-net.md"}], "id": "af_56cedebd710a8af334d61aa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.CausalWitnesses.copyChainNet"}}]}

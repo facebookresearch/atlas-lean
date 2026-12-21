@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/odds-ratio/odds-ratio-swap-exposure.md"}], "id": "af_3ca8a1ac6e6a89575bd8bcb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.oddsRatio_swap_exposure"}}]}

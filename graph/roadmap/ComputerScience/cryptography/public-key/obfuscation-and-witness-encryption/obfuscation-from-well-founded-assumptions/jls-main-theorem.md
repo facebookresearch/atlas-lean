@@ -12,7 +12,7 @@ Combine the structured-seed PRG from LPN and the local PRG, the partially hiding
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
 - [Indistinguishability and virtual black-box obfuscation](../../../program-obfuscation/indistinguishability-and-virtual-black-box.md)
 - [Pseudorandom generators in NC0 with polynomial stretch](local-prg.md)
-- [Learning parity with noise over large prime fields with sparse errors](lpn-over-large-fields.md)
+- [Sparse-error LPN over large prime fields](../sparse-error-lpn.md)
 
 ## Proof depends on
 

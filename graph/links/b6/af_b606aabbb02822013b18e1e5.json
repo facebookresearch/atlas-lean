@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/limit-of-the-b-hlmann-credibility-factor/is-min-on-centered-risk-iff.md"}], "id": "af_b606aabbb02822013b18e1e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.Actuarial.Buhlmann.isMinOn_centeredRisk_iff"}}]}

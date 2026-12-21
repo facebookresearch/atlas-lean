@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/compression-based-metabolic-network-alignment/level-opt.md"}], "id": "af_9bc3e0fc88c41eab6aaef135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.MinimumDegree.History.levelOpt"}}]}

@@ -20,7 +20,7 @@ Then:
 2. $t_{\mathrm{ce}} < t_{\mathrm{cb}}$;
 3. there is $t_1 \in (0, t_{\mathrm{ce}})$ with $E_{\mathrm{ce}} > E_{\mathrm{cb}}$ on $[0, t_1)$ and $E_{\mathrm{ce}} < E_{\mathrm{cb}}$ on $(t_1, t_{\mathrm{ce}}]$.
 
-**Proof.** Put $d = E_{\mathrm{cb}} - E_{\mathrm{ce}}$ on $[0, t^\ast]$, where $t^\ast = \min(t_{\mathrm{ce}}, t_{\mathrm{cb}})$. Subtracting the two equations, $\dot d = ad + b_0 S_{\mathrm{cb}}$ on $(0, t^\ast)$. Since $\dot S_{\mathrm{cb}} = E_{\mathrm{cb}} > 0$ on $[0, t_{\mathrm{cb}})$, the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) shows that $S_{\mathrm{cb}}$ is increasing there, so $S_{\mathrm{cb}} \ge S_0 > 0$. Hence $(de^{-at})' = b_0 S_{\mathrm{cb}}e^{-at} > 0$ on $(0, t^\ast)$, and by the mean value theorem $de^{-at}$ is strictly increasing on $[0, t^\ast]$.
+**Proof.** Put $d = E_{\mathrm{cb}} - E_{\mathrm{ce}}$ on $[0, t^\ast]$, where $t^\ast = \min(t_{\mathrm{ce}}, t_{\mathrm{cb}})$. Subtracting the two equations, $\dot d = ad + b_0 S_{\mathrm{cb}}$ on $(0, t^\ast)$. Since $\dot S_{\mathrm{cb}} = E_{\mathrm{cb}} > 0$ on $[0, t_{\mathrm{cb}})$, the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md) shows that $S_{\mathrm{cb}}$ is increasing there, so $S_{\mathrm{cb}} \ge S_0 > 0$. Hence $(de^{-at})' = b_0 S_{\mathrm{cb}}e^{-at} > 0$ on $(0, t^\ast)$, and by the mean value theorem $de^{-at}$ is strictly increasing on $[0, t^\ast]$.
 
 (i) *Once $d(s) \ge 0$ for some $s \in [0, t^\ast)$, $d > 0$ on $(s, t^\ast]$*, because $de^{-at}$ is strictly increasing.
 
@@ -64,7 +64,7 @@ This is the source's Proposition 5, with its argument in Appendix E: emissions f
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

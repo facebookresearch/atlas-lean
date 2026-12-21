@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/iterate-x-sub-mem-krylov.md"}], "id": "af_5b25fc68d9dba9aea1ad4c2f", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.ConjugateGradient.iterate_x_sub_mem_krylov"}}]}

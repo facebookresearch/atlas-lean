@@ -1,10 +1,10 @@
 # IDerivable
 
-Intuitionistic natural deduction with equality: `IDerivable T Γ φ` says that the formula `φ`
-in `n` free variables is derivable from the hypotheses `Γ` and the closed axioms `T`. It is the
-least relation closed under the assumption rule, the use of an axiom of `T`, ex falso,
-introduction and elimination of `→`, `∧` and `∨`, `∀`-introduction from a derivation in the
-context weakened by a fresh last variable, `∀`-elimination and `∃`-introduction at any term,
-`∃`-elimination (from `∃φ`, and the weakened `ψ` derived from `φ` and the context weakened by a
-fresh last variable, infer `ψ`), `t = t`, and `s = t ∧ φ[s] → φ[t]`; it has no other rule, in
-particular no reductio ad absurdum.
+Intuitionistic natural deduction with equality: derivability of the formula $\varphi$ in $n$
+free variables from the hypotheses $\Gamma$ and the closed axioms $T$. It is the least relation
+closed under the assumption rule, the use of an axiom of $T$, ex falso, introduction and
+elimination of $\to$, $\wedge$ and $\vee$, $\forall$-introduction from a derivation in the
+context weakened by a fresh last variable, $\forall$-elimination and $\exists$-introduction at
+any term, $\exists$-elimination (from $\exists\varphi$, and the weakened $\psi$ derived from
+$\varphi$ and the context weakened by a fresh last variable, infer $\psi$), $t = t$, and
+$s=t\wedge\varphi[s]\to\varphi[t]$; it has no other rule, in particular no reductio ad absurdum.

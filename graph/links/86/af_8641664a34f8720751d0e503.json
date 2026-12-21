@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/green-hackenbush-tree-value/edges-lt-of-cut.md"}], "id": "af_8641664a34f8720751d0e503", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GreenHackenbush.Forest.edges_lt_of_cut"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/iterated-real-deriv-series.md"}], "id": "af_3f8784683fbd07bb3195de15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FormalMultilinearSeries.iteratedRealDerivSeries"}}]}
