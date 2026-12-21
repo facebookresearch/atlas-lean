@@ -13,13 +13,14 @@ Let $U\subsetneq\mathbb C^n$ be a domain in which the relative holomorphic hull 
 
 ## Proof depends on
 
+- [An exhaustion by compact sets fixed by the relative holomorphic hull](../an-exhaustion-by-compact-sets-fixed-by-the-relative-holomorphic-hull.md)
 - [A separating series along a hull-fixed compact exhaustion](../../locally-uniform-limits-of-holomorphic-functions/a-separating-series-along-a-hull-fixed-compact-exhaustion.md): along a hull-fixed exhaustion and points tending to a boundary point, it gives a holomorphic function on $U$ whose modulus tends to infinity along those points.
 - [Ends of locally compact spaces](../../../../../Topology/compactness/ends-of-locally-compact-spaces.md): use only the compact-exhaustion statement, with interiors covering the domain so every compact subset lies in one stage.
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): For the common-extension definition, fix a component of $U\cap W$ meeting $V$ and apply identity there. In using the boundary blow-up construction, choose the approaching sequence inside that component.
 
 ## Expansion
 
-Attach the choice of a compact exhaustion of $U$ by sets equal to their hulls relative to $U$, and of points $p_\ell\in K_\ell\setminus K_{\ell-1}$ converging to the chosen boundary point (Theorem 2.6.3, proof of (iii) ⇒ (i), p. 101). Spell out the component selection: follow a path in $W$ from $V$ to its first exit from $U$ and take points on the path before that exit.
+Spell out the component selection: follow a path in $W$ from $V$ to its first exit from $U$ and take points on the path before that exit.
 
 ## Sources
 
