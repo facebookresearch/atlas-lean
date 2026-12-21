@@ -196,16 +196,13 @@ lemma oaf_children_separated (i j : Fin 3) (hij : i ≠ j) :
   have hlab := oaf_reach_eqLabel (oaf_cutGraph G 0) sub oaf_sub_const_on_cut h
   fin_cases i <;> fin_cases j <;> simp_all [child, sub]
 
-lemma oaf_adj_reach {a b : V} (h : G.Adj a b) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (oaf_cutGraph G 0).Reachable a b :=
-  SimpleGraph.Adj.reachable (G := oaf_cutGraph G 0) ⟨h, ha, hb⟩
-
 lemma oaf_cover_leaf (a : V) (haT : a ∉ Ttree) :
     (oaf_cutGraph G 0).Reachable a (child (sub a)) := by
   fin_cases a <;>
     first
       | exact absurd (by decide : (_ : V) ∈ Ttree) haT
-      | exact oaf_adj_reach (by unfold G fromRel E edges; decide) (by decide) (by decide)
+      | exact SimpleGraph.Adj.reachable (G := oaf_cutGraph G 0)
+          ⟨by unfold G fromRel E edges; decide, by decide, by decide⟩
 
 private lemma oaf_adj01 : G.Adj 0 1 := by unfold G fromRel E edges; decide
 private lemma oaf_adj02 : G.Adj 0 2 := by unfold G fromRel E edges; decide

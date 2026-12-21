@@ -127,4 +127,22 @@ example : (naturalExpansionCount 3 : ℤ) = 2 := by
   · intro k hk1 hk2
     omega
 
+-- A window of length one at position `R` holds exactly one support of value `φ ^ R`, namely `{R}`:
+-- the empty window holds no support of value `φ ^ R` and one support of value `0`.
+open BasePhiRepresentations in
+example (R : ℤ) : (slice R 1 (φ ^ R)).card = 1 := by
+  rw [card_slice_succ]
+  simp [slice, basePhiValue_empty, Finset.filter_singleton]
+  exact (zpow_ne_zero R Real.goldenRatio_ne_zero).symm
+
+-- The least position of `{2, 5, 3}` is `2`.
+example : ({2, 5, 3} : Finset ℤ).min = (2 : WithTop ℤ) :=
+  BasePhiRepresentations.min_eq_of_mem_of_le (by simp) (by decide)
+
+-- Widening a window by one position never loses supports.
+open BasePhiRepresentations in
+example (R : ℤ) (n : ℕ) (x : ℝ) : (slice R n x).card ≤ (slice R (n + 1) x).card := by
+  rw [card_slice_succ]
+  omega
+
 end MetaMathlibExt
