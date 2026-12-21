@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Asymptotic
 
 /-!
 # Single-key circular security
 
-A wanted definition using the generic public-key games and their asymptotic security predicates.
+A distinguishing experiment for fixed-length encodings of secret keys and a security
+predicate with an optional chosen-plaintext challenge.
 -/
 
 @[expose] public section
@@ -46,6 +46,9 @@ noncomputable def withEncryptedSecretKey {ℓ : ℕ} {PK SK C : Type*}
   enc pk m := S.enc pk.1 m
   dec := S.dec
 
+-- The wanted signature requires proofs of injectivity and inhabitation; the predicate
+-- depends on the encoding and the admissibility class, not on those proofs.
+set_option linter.unusedVariables false in
 /-- **Single-key circular security.** Specify a security predicate by negligible distinguishing
 advantage between `(pk, E(pk, sk))` and `(pk, E(pk, 0^{|sk|}))` for every admissible adversary
 family. The key pair comes from one key-generation draw, and each encryption uses the scheme's
@@ -69,7 +72,7 @@ admissible classes exclude vacuous security.
 Sources: D. Boneh, S. Halevi, M. Hamburg and R. Ostrovsky, *Circular-Secure Encryption from
 Decision Diffie-Hellman*, CRYPTO 2008, LNCS 5157; D. Boneh and V. Shoup, *A Graduate Course in
 Applied Cryptography*, version 0.6, 2023. -/
-def_wanted singleKeyCircularSecurity (length : ℕ → ℕ) (PK SK C R : ℕ → Type)
+def singleKeyCircularSecurity (length : ℕ → ℕ) (PK SK C R : ℕ → Type)
     [∀ n, Nonempty (R n)]
     (Sch : (n : ℕ) → PKEScheme (Fin (length n) → Bool) (PK n) (SK n) (C n))
     (encode : (n : ℕ) → SK n → Fin (length n) → Bool)
@@ -85,7 +88,14 @@ def_wanted singleKeyCircularSecurity (length : ℕ → ℕ) (PK SK C R : ℕ →
           (circularExp (Sch n) (encode n) A false)) CircularAdmissible ∧
       (∀ adm ∈ CPAClass, AsymptoticallySecure
         (fun n A => guessAdvantage
-          (pubCpaGame (withEncryptedSecretKey (Sch n) (encode n)) A)) adm.val) }
+          (pubCpaGame (withEncryptedSecretKey (Sch n) (encode n)) A)) adm.val) } :=
+  ⟨AsymptoticallySecure
+      (fun n A => advantage (circularExp (Sch n) (encode n) A true)
+        (circularExp (Sch n) (encode n) A false)) CircularAdmissible ∧
+    (∀ adm ∈ CPAClass, AsymptoticallySecure
+      (fun n A => guessAdvantage
+        (pubCpaGame (withEncryptedSecretKey (Sch n) (encode n)) A)) adm.val),
+    Iff.rfl⟩
 
 end Cslib.Crypto.Framework.CircularSecurity
 
