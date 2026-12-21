@@ -26,8 +26,8 @@ channel probabilities is $(c-ab)/(b-a^2)$, their product is $a(u+v)-b$, and the 
 $(a-u)/(v-u)$. For real $q,s,t$ with $s<t$, the same formula gives identical masses exactly when
 $(q,s,t)=(p,u,v)$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.31(a), p. 239, discusses independent bits sampled at a latent
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Exercise 8.31(a)(3),
+p. 239)][odonnell2021boolean]. The exercise discusses independent bits sampled at a uniform random
 bias. The exact recovery of an arbitrary nondegenerate two-point bias law from three repeated
 readings, including its ordered component probabilities and weight, is proved here. -/
 theorem three_repeated_bit_identification (p u v : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
