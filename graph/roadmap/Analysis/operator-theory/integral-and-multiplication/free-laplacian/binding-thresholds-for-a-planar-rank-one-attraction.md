@@ -27,6 +27,17 @@ The remainders are uniform over sufficiently small positive $E$ (or the indicate
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
+## Expansion
+
+A good expansion links:
+
+- Polar coordinates in the momentum plane, with radial variable $s=|p|^2$.
+- Taylor expansion of the circular average of a smooth profile at the origin.
+- Inversion of a rank-one perturbation of an invertible operator.
+- Logarithmic asymptotics of a Stieltjes integral at its lower endpoint.
+
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=210), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.3, (7.31)–(7.34), printed p. 198, for the free operator, its Fourier domain and free spectral measure; and §6.1, Problem 6.4, printed p. 160, for the rank-one perturbation of a self-adjoint operator. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=210), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.3, (7.31)–(7.34), printed p. 198, for the free operator, its Fourier domain and free spectral measure; and §6.1, Problem 6.4, printed p. 160, for the rank-one perturbation of a self-adjoint operator.
+
+The main result is derived here.
