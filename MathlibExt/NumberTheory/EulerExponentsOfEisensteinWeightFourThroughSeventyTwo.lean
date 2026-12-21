@@ -495,7 +495,7 @@ the sign of $c(n)$ is $(-1)^n$. Its two-adic valuation is 4 at odd $n$, 3 at eve
 For $p=3,5$ its $p$-adic valuation is zero if $p\mid n$ and one otherwise. The gcd of
 these seventy-two exponents is 8.
 
-Source: Ken Ono, *The Last Words of a Genius*,
+Source: Ken Ono, *The Last Words of a Genius*, Notices of the AMS 57 (2010), no. 11, 1410–1419,
 [Borcherds Products, weight-four Eisenstein product before eq. (2.17), p. 1417](https://uva.theopenscholar.com/files/ken-ono/files/127_7.pdf#page=8). -/
 public theorem the_first_seventy_two_euler_exponents_of_the_weight_four_eisenstein_series :
     (∀ (j x : ℕ),factor j (x:ℤ)=(1-X^(j+1))^x) ∧ (∀ (j:ℕ) (x y:ℤ),factor j
