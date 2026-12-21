@@ -46,4 +46,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=67), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.6, definition (1.49), printed p. 55, for the definition of weak convergence by inner products. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=67), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.6, definition (1.49), printed p. 55, for the definition of weak convergence by inner products.
+
+- C. Bessaga and A. Pełczyński, *On bases and unconditional convergence of series in Banach spaces*, Studia Math. 17 (1958), Theorem 3 and its proof, (7)–(10), p. 154. Their summably close block approximation gives the orthonormal approximation here by taking blocks in an orthonormal basis and normalising them.
+
+The simultaneous off-diagonal Gram estimate, the coefficient inequality, the uniform asymptotic for means and the converse are derived here.
