@@ -108,9 +108,8 @@ private theorem adjoint {A Q : Type*} [Fintype Q] (term : Q → A → Nat) (rule
 
 /-- **The inside and outside vectors give the exact weight after filling the hole.**
 For any finite label alphabet, natural rule multiplicities and root weights, the total
-root-weighted count equals the sum of the products at the possible hole labels. The
-summand for one specified label is its contribution; no uniqueness of a derivation or
-distinctness of repeated terminal symbols is assumed.
+root-weighted count equals the sum of the products at the possible hole labels. No uniqueness
+of a derivation or distinctness of repeated terminal symbols is assumed.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, binary and terminal productions, p. 15,
