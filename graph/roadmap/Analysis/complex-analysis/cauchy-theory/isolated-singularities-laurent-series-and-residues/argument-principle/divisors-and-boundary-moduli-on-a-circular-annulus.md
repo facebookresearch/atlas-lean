@@ -18,7 +18,7 @@ Such a map is unique up to a rotation of its values. It has degree $N$, counting
 
 A good expansion links:
 
-- the [maximum modulus principle](../maximum-modulus-principle.md);
+- the [maximum modulus principle](../../maximum-modulus-principle.md);
 - the separated harmonic modes $\rho^{\pm|n|}e^{in\theta}$, $1$ and $\log\rho$ of Laplace's equation in polar coordinates on an annulus (Ivrii, *Partial Differential Equations*, §6.4.1, (6.4.7)–(6.4.9), printed p. 227, and the remark opening printed p. 228);
 - the solution of the Dirichlet problem on a circular annulus with smooth boundary data by a Fourier series in the angle;
 - the existence of a holomorphic logarithm of a zero-free holomorphic function on a simply connected domain;
@@ -29,17 +29,17 @@ A good expansion links:
 ## Depends on
 
 - [Meromorphic function on a region](../isolated-singularities/meromorphic-function-on-a-region.md)
-- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md)
+- [Holomorphic function](../../cauchy-riemann-equations/holomorphic-function.md)
 
 ## Proof depends on
 
-- [Harmonic conjugate](../../../potential-theory/harmonic-functions-in-the-plane/harmonic-conjugate.md)
+- [Harmonic conjugate](../../../../potential-theory/harmonic-functions-in-the-plane/harmonic-conjugate.md)
 - [Argument principle on a piecewise-smooth Jordan contour](argument-principle-on-a-piecewise-smooth-jordan-contour.md)
-- [Jensen's formula](../../entire-functions/jensen-formula.md)
-- [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
-- [Circle averages of harmonic functions on an annulus](../../../potential-theory/harmonic-functions-in-the-plane/exists-circle-average-eq-mul-log-add.md)
-- [Strong maximum principle for harmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-is-max-on-harmonic-on-n.md)
-- [Weak maximum principle for harmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
+- [Jensen's formula](../../../entire-functions/value-distribution-and-zeros/jensen-formula.md)
+- [Fourier series of a square-integrable function converge in L²](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md)
+- [Circle averages of harmonic functions on an annulus](../../../../potential-theory/harmonic-functions-in-the-plane/exists-circle-average-eq-mul-log-add.md)
+- [Strong maximum principle for harmonic functions](../../../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-is-max-on-harmonic-on-n.md)
+- [Weak maximum principle for harmonic functions](../../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
 
 ## Sources
 
