@@ -204,8 +204,10 @@ $|S|^r$ ordered independent draws exactly $b^r$ pass every comparison. Alternati
 all equally likely $r$-subsets for $r≤|S|$, exactly $\binom br$ pass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14, analyze a single random evaluation. These two
-finite sampling laws for multiset tests are counted here. -/
+§2.1, p. 14, notes that the error of Algorithm 2.3 can be reduced by repetition, and §2.2,
+p. 19, reduces one-sided error by independent repetitions; the first two conjuncts count the
+passing independent draws for the agreement set. The count for $r$-subsets without
+replacement is made here. -/
 public theorem repeat_laws (S : Finset F) (hS : S.Nonempty) (A B : Multiset F) (r : ℕ) :
     let b := (agreements S A B).card
     let T := piFinset (fun _ : Fin r ↦ S)
