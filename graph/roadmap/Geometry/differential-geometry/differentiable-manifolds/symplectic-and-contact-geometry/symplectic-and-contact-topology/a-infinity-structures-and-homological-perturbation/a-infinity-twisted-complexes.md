@@ -26,13 +26,13 @@ Then $\operatorname{Tw}(\mathcal A)$ is a cohomologically unital $A_\infty$-cate
 
 - [$A_\infty$-categories and the cohomological category](a-infinity-category-and-cohomological-category.md)
 - [The $A_\infty$-Yoneda embedding and strictification](a-infinity-yoneda-embedding.md)
-- [The derived category of an abelian category](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [The derived category of an abelian category](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category-of-an-abelian-category/derived-category.md)
 
 ## Proof depends on
 
 - [$A_\infty$-categories and the cohomological category](a-infinity-category-and-cohomological-category.md)
 - [The $A_\infty$-Yoneda embedding and strictification](a-infinity-yoneda-embedding.md)
-- [The derived category of an abelian category](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [The derived category of an abelian category](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category-of-an-abelian-category/derived-category.md)
 
 ## Sources
 

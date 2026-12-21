@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/not-trivial.md"}], "id": "af_69473481362dcc9f31bd6223", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.ConstantFreeWordEquations.Independent.not_trivial"}}]}

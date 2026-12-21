@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-strictly-dominated-by-mixed-single.md"}], "id": "af_0a66187932e3546e372005bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DominantStrategy.IsStrictlyDominant.isStrictlyDominatedByMixed_single"}}]}

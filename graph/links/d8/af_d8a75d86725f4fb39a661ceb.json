@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/pointwise-modules-of-internal-linear-maps/dual-module.md"}], "id": "af_d8a75d86725f4fb39a661ceb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.dualModule"}}]}

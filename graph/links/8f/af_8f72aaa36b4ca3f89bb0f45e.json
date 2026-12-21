@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/twisted-convolution-and-regular-representations/convolution-smul-left.md"}], "id": "af_8f72aaa36b4ca3f89bb0f45e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HaarTwistedCore.convolution_smul_left"}}]}

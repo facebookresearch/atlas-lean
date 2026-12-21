@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/divisible-resource-allocation/total-bid-nonneg.md"}], "id": "af_c14f674cbabd2399d5512a93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.Kelly.totalBid_nonneg"}}]}

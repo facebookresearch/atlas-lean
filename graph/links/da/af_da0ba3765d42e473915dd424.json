@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/mirsky-s-theorem/max-chain-size.md"}], "id": "af_da0ba3765d42e473915dd424", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.FinitePosets.maxChainSize"}}]}

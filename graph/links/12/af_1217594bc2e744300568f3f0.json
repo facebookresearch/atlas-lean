@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/primes-with-a-given-number-of-binary-digits/card-primes-below-two-pow-mul-log-ge.md"}], "id": "af_1217594bc2e744300568f3f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.card_primesBelow_two_pow_mul_log_ge"}}]}

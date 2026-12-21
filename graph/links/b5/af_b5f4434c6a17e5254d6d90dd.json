@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/expand.md"}], "id": "af_b5f4434c6a17e5254d6d90dd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.expand"}}]}

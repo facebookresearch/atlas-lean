@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-04/exists-nested-is-admissible-for.md"}], "id": "af_82d9f13316b17e3bd6735c93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.exists_nested_isAdmissibleFor"}}]}

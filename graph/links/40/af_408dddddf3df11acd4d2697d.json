@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/rough-paths-and-the-extension-theorem/is-controlled-by.md"}], "id": "af_408dddddf3df11acd4d2697d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.IsControlledBy"}}]}

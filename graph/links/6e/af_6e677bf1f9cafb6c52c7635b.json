@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/condition-number-eq-ratio-of-smallest-ne.md"}], "id": "af_6e677bf1f9cafb6c52c7635b", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.conditionNumber_eq_ratio_of_smallest_ne_zero"}}]}

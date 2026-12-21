@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/curry-nat-trans-app-comp.md"}], "id": "af_157e04a75b8b1e86f937aa30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.curry_natTrans_app_comp_π"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/prime-divisors-of-values/exists-prime-dvd-eval-avoiding.md"}], "id": "af_36f6fa7b82aca57f5cbb9f9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.exists_prime_dvd_eval_avoiding"}}]}

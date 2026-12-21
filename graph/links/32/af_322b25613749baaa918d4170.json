@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-sum/c0-sum-inclusion-projection.md"}], "id": "af_322b25613749baaa918d4170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCStarAlgCat.c0SumInclusion_projection"}}]}

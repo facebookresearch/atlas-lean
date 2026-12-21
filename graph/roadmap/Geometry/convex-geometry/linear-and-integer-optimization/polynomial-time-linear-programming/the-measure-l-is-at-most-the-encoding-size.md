@@ -17,7 +17,7 @@ Adding $m + n$ gives the bound. The strict inequality $L < \mathrm{size}(LP)$ pr
 
 ## Proof depends on
 
-- [Hadamard's determinant inequality](../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/hadamard-determinant-inequality.md)
+- [Hadamard's determinant inequality](../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/hadamard-determinant-inequality.md)
 
 ## Sources
 

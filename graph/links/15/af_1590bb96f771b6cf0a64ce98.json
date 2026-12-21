@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/is-finite-play.md"}], "id": "af_1590bb96f771b6cf0a64ce98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.GameStructure.Strategy.IsFinitePlay"}}]}

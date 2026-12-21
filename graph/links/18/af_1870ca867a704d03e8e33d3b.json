@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/sum-mean-eq-mul-neutral-expected.md"}], "id": "af_1870ca867a704d03e8e33d3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.sum_mean_eq_mul_neutralExpected"}}]}

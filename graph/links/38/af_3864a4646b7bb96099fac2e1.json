@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-accept-fami/acc-time.md"}], "id": "af_3864a4646b7bb96099fac2e1", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Accept.acc_time"}}]}

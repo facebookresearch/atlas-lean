@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/not-mem-erase-self.md"}], "id": "af_f172de6740b41f296de0ae50", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.not_mem_erase_self"}}]}

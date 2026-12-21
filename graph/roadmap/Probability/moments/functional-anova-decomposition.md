@@ -31,7 +31,7 @@ Its statement uses only the notions recalled above.
 
 Proof prerequisites:
 
-- [Iterated integrals](../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md), for integrating out one coordinate first.
+- [Iterated integrals](../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md), for integrating out one coordinate first.
 - [Cauchy–Schwarz inequality](../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), applied in $L^2([0,1]^d)$.
 
 ## Related topics

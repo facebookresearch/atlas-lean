@@ -22,7 +22,7 @@ $$f(p_{1i},p_{2i}\mid x_i)=\eta_{00}f_{10}f_{20}+\eta_{01}f_{10}f_{21}+\eta_{10}
 
 so the four-group replicability mixture acquires prior weights $\eta_{kl}$ that vary with the covariate; the features are no longer exchangeable a priori.
 
-**Step-up rule.** With estimated $\widehat{\mathrm{Lfdr}}_i$ ordered as $\widehat{\mathrm{Lfdr}}_{(1)}\le\dots\le\widehat{\mathrm{Lfdr}}_{(m)}$, reject $H_{(1)},\dots,H_{(\hat k)}$ for $\hat k=\max\{i:\ \tfrac1i\sum_{j\le i}\widehat{\mathrm{Lfdr}}_{(j)}\le\alpha\}$; equivalently threshold at $\hat\lambda=\sup\{\lambda:\sum_i\widehat{\mathrm{Lfdr}}_i\mathbf 1\{\widehat{\mathrm{Lfdr}}_i\le\lambda\}/(\sum_i\mathbf 1\{\widehat{\mathrm{Lfdr}}_i\le\lambda\}\vee1)\le\alpha\}$.
+**Step-up rule.** With estimated $\widehat{\mathrm{Lfdr}}_i$ ordered as $\widehat{\mathrm{Lfdr}}_{(1)}\le\dots\le\widehat{\mathrm{Lfdr}}_{(m)}$, reject $H_{(1)},\dots,H_{(\hat k)}$ for $\hat k=\max\{i:\ \tfrac1i\sum_{j\le i}\widehat{\mathrm{Lfdr}}_{(j)}\le\alpha\}$; if $\widehat{\mathrm{Lfdr}}_{(\hat k)}<\widehat{\mathrm{Lfdr}}_{(j)}$ for all $j>\hat k$, equivalently reject the features with $\widehat{\mathrm{Lfdr}}_i\le\widehat{\mathrm{Lfdr}}_{(\hat k)}$, the largest threshold set $\{i:\widehat{\mathrm{Lfdr}}_i\le\lambda\}$ with estimated false discovery rate at most $\alpha$ (the supremum of such $\lambda$ is not attained when $\hat k<m$).
 
 **Several covariates.** Auxiliary p-values $p_{ki}$ ($k=1,\dots,n$) are merged by the Cauchy combination $T_i=\sum_kw_k\tan\{(0.5-p_{ki})\pi\}$, $w_k\ge0$, $\sum_kw_k=1$, and $x_i=0.5-\arctan(T_i)/\pi$; under the null $T_i$ is standard Cauchy for independent inputs and approximately so under dependence, so $x_i$ is again approximately uniform.
 

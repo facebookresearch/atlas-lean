@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/law-of-one-price/law-of-one-price.md"}], "id": "af_6af8fc3e3f4e073b962b6b99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.LawOfOnePrice.law_of_one_price"}}]}
