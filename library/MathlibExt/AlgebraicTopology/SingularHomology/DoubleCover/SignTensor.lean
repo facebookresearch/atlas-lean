@@ -63,8 +63,7 @@ abbrev pureClass (n : ℕ) (z : (chains V E).X n) (a : R) : c.signTerm V n :=
 /-- **A lifted simplex with a signed coefficient.**
 Let $E\to X$ be a double cover, $R$ a commutative ring and $V$ an $R$-module. A chain
 $z\in C_n(E;V)$ maps to $[z\otimes 1]$ in the coinvariants of
-$C_n(E;V)\otimes_R R_{\rm sign}$. This map is surjective. The sheet exchange acts on the
-sign line by $a\mapsto-a$, so exchanging $z$ negates its class.
+$C_n(E;V)\otimes_R R_{\rm sign}$. The sheet exchange acts on the sign line by $a\mapsto-a$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for the integral calculation
@@ -210,8 +209,7 @@ private lemma signSequence_exact : (c.signSequence V).ShortExact := by
 /-- **Connecting homomorphism to sign homology.**
 For a double cover $E\to X$, a commutative ring $R$ and an $R$-module $V$, the covering
 projection gives a connecting map from $H_{n+1}(X;V)$ to the degree-$n$ homology of the
-coinvariants of $C_*(E;V)\otimes_R R_{\rm sign}$. Its image maps to zero in $H_n(E;V)$
-under the signed-difference inclusion.
+coinvariants of $C_*(E;V)\otimes_R R_{\rm sign}$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for the integral calculation

@@ -42,11 +42,10 @@ abbrev signed (p : E ⟶ X) := kernel (projectChains V p)
 abbrev inclusion (p : E ⟶ X) := kernel.ι (projectChains V p)
 
 include c in
-/-- **Projection sequence for the double cover.** The ordinary singular chain projection
-from the cover onto its base is surjective in each degree. Its kernel is the subcomplex
-of anti-invariant chains: its inclusion, followed by the projection, gives a short exact
-sequence of chain complexes. In integral sign coefficients this places the signed chains
-before the chains of the cover and the ordinary base chains after them.
+/-- **Projection sequence for the double cover.** The ordinary singular chain projection from the
+cover onto its base is surjective in each degree. The inclusion of its kernel, followed by the
+projection, gives a short exact sequence of chain complexes. In integral sign coefficients this
+places the signed chains before the chains of the cover and the ordinary base chains after them.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed pp. 329–330, for integer coefficients.
@@ -110,9 +109,8 @@ private lemma diff_surj (n : ℕ) : Function.Surjective ((c.difference V).f n) :
     rw [zero_sub]; exact (eq_neg_of_add_eq_zero_right hv).symm
 
 /-- **Difference sequence for the double cover.** The sum-of-lifts inclusion of ordinary
-base chains into upstairs chains, followed by the difference map to anti-invariant chains,
-is short exact as a sequence of complexes. In particular every anti-invariant chain is an
-actual difference $z-\tau z$, not just a rational multiple of such a difference.
+base chains into upstairs chains, followed by the difference map to the kernel of projection,
+is short exact as a sequence of complexes.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed pp. 329–330. The proof for modules over

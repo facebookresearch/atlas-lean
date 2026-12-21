@@ -202,8 +202,7 @@ lemma project_surj (n : ℕ) : Function.Surjective ((projectChains V p).f n) := 
 
 /-- **The invariant lift of an ordinary singular chain.** In a double cover lift every
 base simplex to both sheets with the same coefficient and add the two lifts. This gives a
-chain map, independently of their ordering. On a simplex upstairs, projecting and then
-lifting gives that simplex plus its deck translate.
+chain map, independently of their ordering.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed p. 329, for integral chains. The map

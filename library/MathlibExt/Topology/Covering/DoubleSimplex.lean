@@ -36,8 +36,7 @@ namespace DoubleCover
 variable {E X : TopCat.{u}} (p : E ⟶ X)
 
 /-- **A two-sheeted cover with its sheet exchange.** A covering projection has two points
-in every fiber, and its distinguished deck homeomorphism has no fixed point. For a connected
-cover it suffices to choose a nonidentity deck transformation.
+in every fiber, and its distinguished deck homeomorphism has no fixed point.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Example 3H.3, printed p. 329, for the double cover of an
