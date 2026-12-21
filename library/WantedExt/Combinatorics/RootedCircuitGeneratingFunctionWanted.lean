@@ -14,7 +14,7 @@ public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.LinearAlgebra.Matrix.DetDerivative
 public import MathlibExt.LinearAlgebra.Matrix.TracePowClosedWalks
-public import WantedExt.Combinatorics.WalkLengthGeneratingFunctionsWanted
+public import MathlibExt.Combinatorics.WalkLengthGeneratingFunctions
 
 /-!
 # Rooted circuit generating function
