@@ -16,13 +16,16 @@ import Mathlib.Tactic.NormNum.IsSquare
 
 Takeuchi's criterion makes rationality of the invariant trace field the arithmeticity test
 in the presence of a cusp. The cited notes state that only nine cusped signatures can pass this
-test (Theorems 5.12–5.13, citing Takeuchi, Thm. 3). That each of the nine passes, and a proof of
-both directions from Niven's theorem applied to the double angles, are derived here.
+test (Theorems 5.12–5.13, citing Takeuchi, Thm. 3). Takeuchi's paper states both directions
+(Theorem 1(ii) and Theorem 3(ii)). The Lean proof obtains the restriction of the entries to
+$\{2,3,4,6,\infty\}$ from Niven's theorem applied to the double angles.
 
 ## References
 
 * A. V. Sutherland, MIT 18.786, Spring 2024, Lecture 5, Theorems 5.12–5.13, p. 4,
   <https://math.mit.edu/classes/18.786/2024/LectureNotes5.pdf>.
+* K. Takeuchi, *Arithmetic triangle groups*, J. Math. Soc. Japan 29 (1977), 91–106,
+  Theorem 1(ii), p. 100, and Theorem 3(ii), pp. 105–106.
 -/
 
 namespace MathlibExt.NumberTheory
@@ -66,8 +69,11 @@ It holds exactly for the nine pairs $(2,3),(2,4),(2,6),(2,\infty),(3,3),(3,\inft
 and $(\infty,\infty)$.
 
 Source: A. V. Sutherland, MIT 18.786, Spring 2024, Lecture 5, Theorems 5.12–5.13, p. 4,
-<https://math.mit.edu/classes/18.786/2024/LectureNotes5.pdf> (citing Takeuchi, Thm. 3), for
-the list; that each listed pair passes, and this proof via Niven's theorem, are derived here. -/
+<https://math.mit.edu/classes/18.786/2024/LectureNotes5.pdf> (citing Takeuchi), and
+K. Takeuchi, *Arithmetic triangle groups*, J. Math. Soc. Japan 29 (1977), 91–106, Theorem 1(ii)
+and Theorem 3(ii), for both directions. The restriction to $e\in\{2,3,4,6,\infty\}$ is stated in
+the proof of Takeuchi's Theorem 2, p. 104; the Lean proof obtains it from Niven's theorem
+(`niven_angle_div_pi_eq`). -/
 public theorem noncompact_triangle_rational_trace_fields (a b : ℕ)
     (ha : a = 0 ∨ 2 ≤ a) (hb : b = 0 ∨ 2 ≤ b) (ho : b = 0 ∨ 0 < a ∧ a ≤ b)
     (hh : (a : ℚ)⁻¹ + (b : ℚ)⁻¹ < 1) :
