@@ -19,7 +19,8 @@ namespace MathlibExt.GameTheory.KinkBargaining
 /-- **Bargaining product with two marginal rates.** Split a unit resource with zero
 disagreement payoffs. The first agent receives $x$ and has linear utility. The second gets
 $1-x$ and values its first $s$ units at rate one and the rest at rate $b$, where $0<b≤1$
-and $0≤s≤1$. Normalizing the second utility at one does not affect the maximizing split.
+and $0≤s≤1$. The first marginal rate is one. Unlike the source, the second utility is not
+rescaled to take the value one at one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.4.7, p. 213, discusses a linear and a
@@ -100,7 +101,8 @@ theorem maximizer (s b : ℝ) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hb : 0 < b) (hb1
 /-- **When the neutral agent gains strictly.** In the two-slope bargaining model with a
 positive second marginal rate no larger than one, the first agent gets strictly more than
 half precisely when the kink is strictly between zero and one half and the marginal rate
-actually drops. Thus even a genuinely nonlinear increasing concave utility can yield equality.
+actually drops. In particular, when $1/2 ≤ s ≤ 1$ the share is not strictly more than one half,
+even when $b<1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.4.7, p. 213, discusses a strict gain for
