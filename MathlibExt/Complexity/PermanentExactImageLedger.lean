@@ -25,9 +25,8 @@ $T\subseteq V$. The mass of $T$ is the sum, over maps $f:V\to V$ with image exac
 $\prod_i A_{f(i),i}$ over the columns $i$. Several columns may choose the same row; for a
 proper subset $T$ those terms are not counted as perfect matchings.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §9.2.1, defining equation (2), p. 174,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The full-image bin isolates the
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (8 January 2007
+draft, §9.2.1, eq. (2), p. 174)][arora2007complexity]. The full-image bin isolates the
 permutation weights of the source definition. -/
 def mass {V R : Type*} [Fintype V] [DecidableEq V] [CommSemiring R] (A : Matrix V V R)
     (T : Finset V) : R :=
@@ -40,9 +39,8 @@ bin using every row is the permanent because a surjective self-map of a finite s
 a permutation. In particular the complete column product is the permanent plus all the
 proper-image masses; no alternating signs or cancellation are needed for the identity.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §9.2.1, defining equation (2), p. 174,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The text defines a permanent by
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (8 January 2007
+draft, §9.2.1, eq. (2), p. 174)][arora2007complexity]. The text defines a permanent by
 weighted permutations. The decomposition by exact images below is an additional accounting
 identity, not a complexity lower bound. -/
 theorem ledger {V R : Type*} [Fintype V] [DecidableEq V] [CommSemiring R] (A : Matrix V V R) :
