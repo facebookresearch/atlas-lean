@@ -40,4 +40,4 @@ reproduction. The distinguished individual itself is not an immigrant.
 
 ## Sources
 
-- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.1, equations (12.1)–(12.3), Figure 12.1, Exercise 12.5 (posed as an exercise there) and the off-spine immigration discussion.
+- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.1, printed pp. 414–416, equations (12.1)–(12.3), Figure 12.1, Exercise 12.5 (posed as an exercise there) and the off-spine immigration discussion.
