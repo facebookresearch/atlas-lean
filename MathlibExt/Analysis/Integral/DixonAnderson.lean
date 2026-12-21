@@ -448,8 +448,8 @@ $\prod_j(s_j-1)!/(\sum_j s_j-1)!$ times $\prod_{i<j}(a_i-a_j)^{s_i+s_j-1}$.
 Source: P. J. Forrester and S. O. Warnaar, *The importance of the Selberg integral*, Bull. Amer.
 Math. Soc. 45 (2008), 489–534, [DOI](https://doi.org/10.1090/S0273-0979-08-01221-4),
 read in [arXiv:0710.3981v1](https://arxiv.org/pdf/0710.3981v1), §2, (2.24)–(2.25),
-pp. 13–14, at integer parameters. They credit Anderson [3], Dixon [37] and, for the
-determinant form, Varchenko [152, 153] (as attributed, not read separately). With descending
+pp. 13–14, at integer parameters; Forrester–Warnaar trace the integral to A. L. Dixon (1905)
+and G. W. Anderson (1991) and, for the determinant form, to A. Varchenko. With descending
 intervals and ascending powers, the absolute value removes the orientation sign. The extra
 zero-dimensional case is proved here, using the empty determinant convention. -/
 theorem abs_det_intervalMoments {m} (a : Fin (m + 1) → ℝ) (ha : StrictAnti a)
@@ -472,9 +472,9 @@ moment determinant, hence the factorial and node-gap product.
 Source: P. J. Forrester and S. O. Warnaar, *The importance of the Selberg integral*, Bull. Amer.
 Math. Soc. 45 (2008), 489–534, [DOI](https://doi.org/10.1090/S0273-0979-08-01221-4),
 read in [arXiv:0710.3981v1](https://arxiv.org/pdf/0710.3981v1), §2, (2.24)–(2.25),
-pp. 13–14, specialized to integer parameters; Anderson [3], Dixon [37] and Varchenko
-[152, 153] as attributed there (not read separately). The extra case $m=0$ is proved
-here, using the empty-product convention; it gives one. -/
+pp. 13–14, specialized to integer parameters; Forrester–Warnaar trace the integral to
+A. L. Dixon (1905) and G. W. Anderson (1991) and, for the determinant form, to A. Varchenko.
+The extra case $m=0$ is proved here, using the empty-product convention; it gives one. -/
 theorem integral_interlacing {m} (a : Fin (m + 1) → ℝ) (ha : StrictAnti a)
     (s : Fin (m + 1) → ℕ) (hs : ∀ i, 2 ≤ s i) :
     (∫ x : Fin m → ℝ in Set.univ.pi (fun i ↦ Ioo (a i.succ) (a i.castSucc)),
