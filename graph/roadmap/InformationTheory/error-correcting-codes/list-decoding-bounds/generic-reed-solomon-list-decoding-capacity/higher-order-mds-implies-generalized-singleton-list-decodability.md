@@ -15,7 +15,11 @@ Let $H$ be a parity-check matrix of $C$, a generator matrix of $C^\perp$, and fo
 ## Depends on
 
 - [Codes attaining the generalized Singleton bound (LD-MDS codes)](codes-attaining-the-generalized-singleton-bound.md)
-- [Higher order MDS codes MDS(l)](higher-order-mds-codes.md)
+- [Higher order MDS codes $\mathrm{MDS}(\ell)$](is-higher-order-mds.md)
+
+## Proof depends on
+
+- [Monotonicity of $\mathrm{MDS}(\ell)$ in $\ell$](is-higher-order-mds-two-iff-is-mds-and-o.md)
 
 ## Sources
 
