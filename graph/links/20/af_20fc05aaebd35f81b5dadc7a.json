@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/semantics.md"}], "id": "af_20fc05aaebd35f81b5dadc7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.AggregateCombineGNN.Semantics"}}]}

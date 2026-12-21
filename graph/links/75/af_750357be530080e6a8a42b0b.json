@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/successful-array-read-credits/hoare.md"}], "id": "af_750357be530080e6a8a42b0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.ReadCredits.hoare"}}]}

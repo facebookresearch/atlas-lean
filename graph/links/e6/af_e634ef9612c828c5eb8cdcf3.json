@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/congestion-control/linear-increase-decrease-controls.md"}], "id": "af_e634ef9612c828c5eb8cdcf3", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "Cslib.Algorithms.Networking.Aimd.linearStep", "relation": "variant"}]}}}

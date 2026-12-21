@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/win-prob-ss-real-le-qr-advantage.md"}], "id": "af_c78c7b1ac4369f9912d87252", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.winProb_ssReal_le_qrAdvantage"}}]}

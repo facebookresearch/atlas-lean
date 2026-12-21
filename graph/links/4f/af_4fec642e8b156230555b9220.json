@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/lottery-utility-eq-sum.md"}], "id": "af_4fec642e8b156230555b9220", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RochetLottery.lotteryUtility_eq_sum"}}]}

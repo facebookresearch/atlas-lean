@@ -10,6 +10,11 @@ Let $(X,\mathcal S)$ and $(Y,\mathcal T)$ be measurable spaces, let $f:X\times Y
 - [Measurable function](../measurable-functions/measurable.md)
 - [Borel σ-algebra](../sigma-algebras/borel.md)
 
+## Remarks
+
+Measurability of $f$ and the Borel condition on $D$ are the setting of the cited proof. The two preimage identities themselves follow from the definitions and need neither assumption.
+
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, 5.9, proof, p. 119.
+- D. Penneys, [Ohio State Math 6211, *Products and Differentiation*](https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf) (archived PDF of 10 December 2020), Definitions 3.9.1 and 3.9.5 and the proof of Corollary 3.9.6, p. 70.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

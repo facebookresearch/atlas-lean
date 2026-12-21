@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/tensor-hom-equiv-symm-comp.md"}], "id": "af_ee9a5fb006154be8e781bcd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.tensorHomEquiv_symm_comp"}}]}

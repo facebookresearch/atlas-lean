@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/joint-eq-bern-pmf.md"}], "id": "af_1554544c741832b204283012", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PartitionedPangenome.joint_eq_bernPMF"}}]}

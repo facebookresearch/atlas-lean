@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/growth-accounting/labour-elasticity-eq-of-has-fderiv-at.md"}], "id": "af_b2f0740a625286288460767e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGrowthAccounting.labourElasticity_eq_of_hasFDerivAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/koszul-complexes-of-finite-families/family-complex-free.md"}], "id": "af_8de7c1b7b2d642647c5672f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.familyComplex_free"}}]}

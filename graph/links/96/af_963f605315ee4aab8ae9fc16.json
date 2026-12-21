@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/baum-welch-algorithm/em-q-eq.md"}], "id": "af_963f605315ee4aab8ae9fc16", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.BaumWelch.emQ_eq"}}]}

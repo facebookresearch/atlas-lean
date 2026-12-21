@@ -36,7 +36,7 @@ For $b > 0$ and $D_{AN} = D_L - D_T > 0$ this average equals, by the
 $$S(b) = S_0\, e^{-b D_T} \left(\frac{\pi}{4 b D_{AN}}\right)^{1/2} \Phi\bigl[(b D_{AN})^{1/2}\bigr],$$
 
 where $\Phi = 1 - \operatorname{erfc}$ is the error function (see the
-[complementary error function](<../../../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc.md>)).
+[complementary error function](<../../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/erfc.md>)).
 
 The source reports an average accuracy of about 1–3% for its own Monte Carlo fit within the range
 $R/L^{(1)}_{diff} < 0.7$ and $r/R > 0.4$. That numerical report concerns the source's fitted $g$, not an arbitrary input

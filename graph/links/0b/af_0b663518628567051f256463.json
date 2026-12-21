@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/cardinality/mk-elements-le.md"}], "id": "af_0b663518628567051f256463", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Subfunctor.IsGeneratedBy.mk_elements_le"}}]}

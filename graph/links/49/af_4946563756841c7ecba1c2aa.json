@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/bucket-sort/bucket-sort-perm.md"}], "id": "af_4946563756841c7ecba1c2aa", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bucketSort_perm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/best-responses-to-the-history-of-play/payoff-eq-sum-rows.md"}], "id": "af_86dd3f7929d9d1b5d3fbe933", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CumulativeBestResponse.payoff_eq_sum_rows"}}]}

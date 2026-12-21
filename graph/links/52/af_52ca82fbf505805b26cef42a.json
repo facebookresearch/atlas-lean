@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-underlying-type-colimit/underlying-type-colimit-iso.md"}], "id": "af_52ca82fbf505805b26cef42a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.underlyingTypeColimitIso"}}]}

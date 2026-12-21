@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cyclic-gluing/cone-boundary.md"}], "id": "af_2caeef1b461912bb4a822dc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCyclicGluing.coneBoundary"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/criteria-for-lp-membership/polynomial-decay/mem-lp-of-polynomial-decay.md"}], "id": "af_0e6a5d3c66c5871a7efdf12a", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.PolynomialDecay.memLp_of_polynomial_decay"}}]}

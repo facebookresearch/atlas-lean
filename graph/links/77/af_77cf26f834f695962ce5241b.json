@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/integer-parts-of-roots/ceil-sqrt.md"}], "id": "af_77cf26f834f695962ce5241b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Data.Nat.ceilSqrt"}}]}

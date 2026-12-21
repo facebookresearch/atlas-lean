@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/bayesian-fine-mapping-and-colocalization/causal-mean.md"}], "id": "af_11f4f5f59a42c5f24b6285f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.SingleCausalProfileLikelihood.causalMean"}}]}

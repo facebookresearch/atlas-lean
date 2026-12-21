@@ -8,7 +8,7 @@ Shortest-path distances form a metric, so the metric bound applies to the comple
 
 ## Depends on
 
-- [Steiner tree instances](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/steiner-tree-instance.md)
+- [Steiner tree instances](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/spanning-trees-steiner-trees-and-network-design/steiner-tree/steiner-tree-instance.md)
 
 ## Proof depends on
 

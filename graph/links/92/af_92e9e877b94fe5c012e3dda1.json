@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/descent/object-adjustment-obj.md"}], "id": "af_92e9e877b94fe5c012e3dda1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SingleObj.objectAdjustment_obj"}}]}

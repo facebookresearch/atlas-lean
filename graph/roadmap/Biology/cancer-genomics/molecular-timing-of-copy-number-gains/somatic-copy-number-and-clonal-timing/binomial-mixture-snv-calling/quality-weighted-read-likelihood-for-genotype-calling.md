@@ -14,13 +14,9 @@ for reads whose base call matches the reference; for a read showing the non-refe
 
 **The source's version.**
 
-> We have specified how to encode base and mapping uncertainty into the model, obviating the need for thresholding these quantities.
+R. Goya et al. (2010), Section 2.4: the model builds in the uncertainty of the base and of the mapping, so these quantities need not be thresholded.
 
-— R. Goya et al. (2010), Section 2.4.
-
-> In Figure 2, we show the theoretical behavior of this model using simulated data with varying base qualities. The model performs equally well for datasets where the mean certainty of the base calls is ∼80% and higher. This suggests that thresholding base calls at Phred Q20 [99% certainty (Morin *et al.*, 2008)] or Q30 [99.9% certainty (Ley *et al.*, 2008)] may be overly stringent.
-
-— R. Goya et al. (2010), Section 2.4.
+R. Goya et al. (2010), Section 2.4: Figure 2 shows how the model behaves in theory on simulated data with base qualities that vary; it does equally well on datasets whose base calls have a mean certainty of ∼80% or more, which suggests that cutting base calls off at Q20 on the Phred scale (99% certainty; Morin *et al.*, 2008) or at Q30 (99.9% certainty; Ley *et al.*, 2008) may be too strict.
 
 ## Sources
 

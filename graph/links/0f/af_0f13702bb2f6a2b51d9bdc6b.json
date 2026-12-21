@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/has-sum-dtft.md"}], "id": "af_0f13702bb2f6a2b51d9bdc6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.DiscreteTimeFourier.hasSum_dtft"}}]}

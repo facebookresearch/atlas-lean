@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/from-list.md"}], "id": "af_31a6574f1bc78a4a0b1a36bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.fromList"}}]}

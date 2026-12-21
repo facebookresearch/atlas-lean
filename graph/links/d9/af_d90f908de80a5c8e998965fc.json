@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/emptiness-of-realtime-alternating-automata/is-blind.md"}], "id": "af_d90f908de80a5c8e998965fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BlindAlternatingFiniteAutomataWanted.PAFA.IsBlind"}}]}

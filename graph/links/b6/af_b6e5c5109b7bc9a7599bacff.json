@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/greedy-policies-of-approximate-values/componentwise-bellman-residual-bound.md"}], "id": "af_b6e5c5109b7bc9a7599bacff", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.optimalValue_sub_policyValue_le_abs_residual"}}]}

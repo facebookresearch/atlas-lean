@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/finite-state-ccs-agents/weakly-bisimilar-of-cert-check.md"}], "id": "af_7295127b6edf67b3846163ce", "object": [{"location": {"declaration": "Cslib.Algorithms.CCS.weaklyBisimilar_of_certCheck"}}]}

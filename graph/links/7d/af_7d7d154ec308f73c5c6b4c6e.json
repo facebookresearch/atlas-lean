@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/ulift/ulift-star-alg-equiv.md"}], "id": "af_7d7d154ec308f73c5c6b4c6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCStarAlgebra.uliftStarAlgEquiv"}}]}

@@ -18,3 +18,7 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [Joint composite likelihood for more than two populations](joint-sfs-composite-likelihood.md)
+- [Pooling low-count bins in the joint spectrum likelihood](pooled-low-count-sfs-likelihood.md)
+- [Pairwise product of spectrum composite likelihoods](pairwise-sfs-composite-likelihood-product.md)
+- [A fastsimcoal2 conditional-maximization step](fastsimcoal-conditional-maximization-step.md)

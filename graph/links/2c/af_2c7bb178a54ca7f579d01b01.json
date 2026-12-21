@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/ordered-two-set-cover/right-inter-pair-functor.md"}], "id": "af_2c7bb178a54ca7f579d01b01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.OrderedTwoSetCover.rightInterPairFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/rearrangement-actions-on-circular-genomes/genome-cuts.md"}], "id": "af_234ff8548dd0698ede0ae95a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.CircularRearrangementCuts.genomeCuts"}}]}

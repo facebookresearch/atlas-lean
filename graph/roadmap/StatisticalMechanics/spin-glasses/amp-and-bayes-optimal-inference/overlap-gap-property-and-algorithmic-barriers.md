@@ -25,13 +25,13 @@ $$
 ## Depends on
 
 - [AMP Bayes-optimality and the spinodal hard-phase barrier](amp-bayes-optimality-and-hard-phase-barrier.md): AMP hard-phase barrier and algorithmic vs information-theoretic thresholds
-- [Talagrand–Chen Parisi formula for mixed spherical p-spin models](../spherical-parisi-and-cavity-bridge/talagrand-chen-spherical-parisi-formula.md): spherical Parisi free energy whose zero-temperature limit yields the ground-state threshold $\mathrm{OPT}(\xi)$
+- [Talagrand–Chen Parisi formula in Crisanti–Sommers form](../spherical-parisi-and-cavity-bridge/talagrand-chen-parisi-formula-in-crisanti-sommers-form.md): spherical Parisi free energy whose zero-temperature limit yields the ground-state threshold $\mathrm{OPT}(\xi)$
 - [The Parisi formula for the SK model](../sherrington-kirkpatrick-model/tendsto-free-energy-parisi.md): Ising SK Parisi formula whose zero-temperature limit gives the Ising ground-state benchmark
 
 ## Proof depends on
 
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): concentration of overlaps of Lipschitz algorithms along interpolated disorder paths $G_N(t)$
-- [Bayati–Montanari state evolution theorem for AMP](bayati-montanari-amp-state-evolution.md): verification that fixed-iteration AMP with Lipschitz denoisers is overlap-concentrated/stable
+- [Joint state evolution for symmetric AMP](symmetric-amp-joint-state-evolution.md): verification that fixed-iteration AMP with Lipschitz denoisers is overlap-concentrated/stable
 
 ## Background
 

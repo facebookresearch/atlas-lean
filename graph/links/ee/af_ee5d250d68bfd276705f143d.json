@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/valuation-subrings-of-field-extensions/extension-index/discrete-order-map.md"}], "id": "af_ee5d250d68bfd276705f143d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Valuation.HasExtensionWithIndex.discreteOrder_map"}}]}

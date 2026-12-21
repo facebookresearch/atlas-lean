@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/body-fixed-and-inertial-frames/rot-z-mem-special-orthogonal-group.md"}], "id": "af_5a0d23697de322d10a849f91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.EngineeringFrames.rotZ_mem_specialOrthogonalGroup"}}]}

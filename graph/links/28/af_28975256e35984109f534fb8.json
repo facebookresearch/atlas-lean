@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/dom-eval-iff-exists-halts-within.md"}], "id": "af_28975256e35984109f534fb8", "object": [{"location": {"declaration": "Cslib.Turing.Universal.dom_eval_iff_exists_haltsWithin"}}]}

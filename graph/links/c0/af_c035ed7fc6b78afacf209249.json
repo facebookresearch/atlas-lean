@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/separates-up-to-iff-no-cover.md"}], "id": "af_c035ed7fc6b78afacf209249", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Approximation.separatesUpTo_iff_no_cover"}}]}

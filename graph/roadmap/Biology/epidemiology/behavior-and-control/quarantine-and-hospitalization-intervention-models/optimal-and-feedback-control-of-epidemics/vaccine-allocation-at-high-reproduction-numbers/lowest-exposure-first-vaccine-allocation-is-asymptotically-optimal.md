@@ -4,7 +4,7 @@
 
 $$S_j'=-\beta S_j\sum_{k}D_{jk}I_k,\qquad V_j'=-\varepsilon\beta V_j\sum_{k}D_{jk}I_k,\qquad I_j'=\beta\,(S_j+\varepsilon V_j)\sum_{k}D_{jk}I_k-\gamma I_j,\qquad R_j'=\gamma I_j .$$
 
-Vaccination happens before the outbreak: an allocation is a vector $\vec v$ with $0\le v_j\le N_j$ and $\sum_j v_j=v$ (total coverage), and $V_j(0)=v_j$. The basic reproduction number is the spectral radius of $\frac{\beta}{\gamma}D$, and $R_0$ is varied through $\beta$ with all other parameters fixed. In the limit of a vanishing initial infection, the infected fractions $z_j$ of the groups are the componentwise greatest solution, with $0\le z_j\le N_j$, of the final size system
+Vaccination happens before the outbreak: an allocation is a vector $\vec v$ with $0\le v_j\le N_j$ and $\sum_j v_j=v$ (total coverage), and $V_j(0)=v_j$. Write $R_0=\rho((\beta/\gamma)D)$ for the transmission parameter used below, following the notation of Gavish and Katriel, arXiv:2202.03909v1, §5.1. This need not equal the model's basic reproduction number. Vary $R_0$ through $\beta$ with the other parameters fixed. In the limit of a vanishing initial infection, the infected fractions $z_j$ of the groups are the componentwise greatest solution, with $0\le z_j\le N_j$, of the final size system
 
 $$N_j-z_j=(N_j-v_j)\exp\Big(-\frac{\beta}{\gamma}\sum_{k}D_{jk}z_k\Big)+v_j\exp\Big(-\varepsilon\frac{\beta}{\gamma}\sum_{k}D_{jk}z_k\Big),\qquad 1\le j\le n,$$
 
@@ -30,11 +30,11 @@ $$E=\frac{Z(R_0,\vec v^{\,*})-Z(R_0,\vec v_{\rm opt})}{1-Z(R_0,\vec v_{\rm opt})
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Gavish and Katriel (2022, §6(a)) write: "A single infected member of group $k$ infects $M_{jk} = (\beta/\gamma)\sigma_j\eta_kC_{kj}$ individuals of group $k$ throughout its period $\gamma^{-1}$ of infectivity. The matrix $M$ is known as the next generation matrix, and the basic reproductive number $R_0$ is the spectral radius of $M$ [5,35]."
+**The source's claims beyond the statement above.** Gavish and Katriel (2022, §6(a)) call the spectral radius of the matrix with entries $M_{jk}=(\beta/\gamma)\sigma_j\eta_k C_{kj}$ the basic reproduction number. That definition is distinct from the notation used above.
 
-In arXiv:2202.03909v1, Section 2, they write of the exposure index: "We remark that the quantities $e_j$ can be interpreted as proportional to the probabilities per unit time of an individual of group $j$ to be infected, assuming this individual is placed in a population all of whose members are infected."
+In arXiv:2202.03909v1, Section 2, they note that the exposure indices $e_j$ may be read as scaling with the per-unit-time probability of infection of a group-$j$ person put among people who are all infected.
 
-In arXiv:2202.03909, the source's Lemma 1 (Section 5.3) prints "$\frac{1-Z(\beta,\vec v)}{\sum_{j=1}^n v_j\exp[-\varepsilon\frac{\beta}{\gamma}\cdot e_j]}=1+O(e^{-c\beta})$ as, $\beta\to\infty$" (Lemma 2, in its Appendix A, adds "uniformly in $\vec{v} \in \mathcal{V}$"). Its proof in Appendix A, "setting $w_j(\beta) = \beta(N_j - z_j(\beta))$", reads at (27): "$w_j(\beta) = \left( \beta(N_j - v_j) \exp \left[ -\frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] + \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] \right) (1 + O(e^{-c\beta})) = \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] (1 + O(e^{-c\beta})), \quad 1 \le j \le n$".
+In arXiv:2202.03909, the source's Lemma 1 (Section 5.3) prints $\frac{1-Z(\beta,\vec v)}{\sum_{j=1}^n v_j\exp[-\varepsilon\frac{\beta}{\gamma}\cdot e_j]}=1+O(e^{-c\beta})$ as $\beta\to\infty$ (Lemma 2, in its Appendix A, adds that this holds uniformly in $\vec{v} \in \mathcal{V}$). Its proof in Appendix A sets $w_j(\beta) = \beta(N_j - z_j(\beta))$ and reads at (27): $w_j(\beta) = \left( \beta(N_j - v_j) \exp \left[ -\frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] + \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] \right) (1 + O(e^{-c\beta})) = \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] (1 + O(e^{-c\beta}))$ for $1 \le j \le n$.
 
 ## Expansion
 
@@ -47,5 +47,5 @@ Statement prerequisites:
 
 ## Sources
 
-- Nir Gavish, Guy Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counterintuitive allocations", Proceedings of the Royal Society B: Biological Sciences 289 (2022), 20221525, Section 6(a) (the next generation matrix and $R_0$), <https://doi.org/10.1098/rspb.2022.1525>. Published version of arXiv:2202.03909, cited next; locators there refer to the arXiv version.
-- N. Gavish and G. Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations", arXiv:2202.03909v1 (2022), Section 2 (exposure index and Theorem 1), Section 5 (model and the basic reproduction number in Section 5.1, final size equations in Section 5.2, Lemma 1 in Section 5.3) and Appendix A (proofs; Lemma 2 and its proof, (27)), <https://doi.org/10.48550/arXiv.2202.03909>.
+- Nir Gavish, Guy Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counterintuitive allocations", Proceedings of the Royal Society B: Biological Sciences 289 (2022), 20221525, Section 6(a) (the next generation matrix and $R_0$), <https://pmc.ncbi.nlm.nih.gov/articles/PMC9515634/>. Published version of arXiv:2202.03909, cited next; the other locators on this page refer to the arXiv version.
+- N. Gavish and G. Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations", arXiv:2202.03909v1 (2022), Section 2 (exposure index and Theorem 1), Section 5 (model and the notation $R_0$ in Section 5.1, final size equations in Section 5.2, Lemma 1 in Section 5.3) and Appendix A (proofs; Lemma 2 and its proof, (27)), <https://arxiv.org/abs/2202.03909v1>.

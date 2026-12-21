@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/eq-icc.md"}], "id": "af_a27cabe988a3d91af52603ea", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.IsClassicalSolution.eq_Icc"}}]}
