@@ -22,4 +22,12 @@ namespace ReversibleTraceMirrorBitTest
 example (b : Bool) : ties (fun _ _ : Bool ↦ 1/2) 2 b=1/4 ∧
     ties (fun i j : Bool ↦ if i=j then 1 else 0) 2 b=1 := by
   cases b <;> norm_num [ties,Fintype.sum_bool]
+-- An asymmetric chain with rows (1/2, 1/2) and (1/4, 3/4) and π = (1/3, 2/3), states
+-- `false` and `true`. At midpoint `false`, the outward list [false, true] has forward weight
+-- 1/4 and incoming weight 1/12; the reversed list [true, false] has incoming weight 1/24.
+private noncomputable def P2 (i j : Bool) : ℝ := if i then (if j then 3/4 else 1/4) else 1/2
+private noncomputable def π2 (i : Bool) : ℝ := if i then 2/3 else 1/3
+example : arm P2 false [false, true] = 1/4 ∧ incoming π2 P2 false [false, true] = 1/12 ∧
+    incoming π2 P2 false [true, false] = 1/24 := by
+  norm_num [arm, incoming, P2, π2]
 end ReversibleTraceMirrorBitTest
