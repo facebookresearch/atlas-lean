@@ -54,6 +54,10 @@
 
 - [Regular points and dimension of complex analytic sets](regular-points-and-dimension/README.md)
 
+## Examples of local dimension
+
+- [The regular locus and pure dimension of the plane cusp](the-regular-locus-and-pure-dimension-of-the-plane-cusp.md)
+
 ## Cousin problems
 
 - [The additive Cousin problem](additive-cousin-problem/README.md)
