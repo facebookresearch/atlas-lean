@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/emit-path-sum.md"}], "id": "af_686ea32ffffc03681e031c90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HiddenMarkovForwardCounts.StartEndHMM.emitPathSum"}}]}

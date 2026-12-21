@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/kermack-mckendrick-sir-model/occupancy-nonneg.md"}], "id": "af_9c9098bc015ce4ace8181dad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.DecoratedAgeOfInfection.occupancy_nonneg"}}]}

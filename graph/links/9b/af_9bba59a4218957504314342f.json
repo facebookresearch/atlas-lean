@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/spatial-lambda-fleming-viot-pair-coalescence/pair-state.md"}], "id": "af_9bba59a4218957504314342f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SpatialLFVPairwiseCoalescence.PairState"}}]}

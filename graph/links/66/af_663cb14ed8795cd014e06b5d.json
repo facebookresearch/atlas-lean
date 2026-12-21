@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/binomial-chains/sum-matrix-mul-pow-le.md"}], "id": "af_663cb14ed8795cd014e06b5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow_le"}}]}

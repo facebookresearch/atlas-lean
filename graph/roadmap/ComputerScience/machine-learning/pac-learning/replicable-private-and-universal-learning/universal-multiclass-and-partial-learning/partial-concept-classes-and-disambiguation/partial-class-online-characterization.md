@@ -13,8 +13,8 @@ The Standard Optimal Algorithm predicts the label whose version space has larger
 
 ## Proof depends on
 
-- [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
-- [Agnostic online learnability is characterized by the Littlestone dimension](../../../../online-learning-and-boosting/agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
+- [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
+- [Agnostic online learnability is characterized by the Littlestone dimension](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
 - [Large Littlestone dimension forces large threshold subclasses](../../replicability-and-private-learning/private-learning-and-littlestone-classes/littlestone-dimension-contains-thresholds.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/univalent-functions/brennan-integrability/conjecture.md"}], "id": "af_fb31d65a68114a9d19baec27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BrennanIntegrabilityWanted.conjecture"}}]}

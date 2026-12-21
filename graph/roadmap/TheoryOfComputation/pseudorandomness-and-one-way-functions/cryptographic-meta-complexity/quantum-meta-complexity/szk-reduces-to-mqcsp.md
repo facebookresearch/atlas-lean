@@ -14,7 +14,7 @@ Two facts replace their classical counterparts: small classical circuits give sm
 
 - [The Minimum Quantum Circuit Size Problem MQCSP](minimum-quantum-circuit-size-problem.md)
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
-- [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/promise-szk-and-hvszk.md)
+- [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](../../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/statistical-zero-knowledge-structure/promise-szk-and-hvszk.md)
 
 ## Proof depends on
 

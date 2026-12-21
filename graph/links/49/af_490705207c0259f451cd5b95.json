@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex-parameter-minimum/pullback-map-apply.md"}], "id": "af_490705207c0259f451cd5b95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplexParameterComparison.pullbackMap_apply"}}]}

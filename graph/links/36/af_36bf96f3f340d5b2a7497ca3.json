@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/count-lt.md"}], "id": "af_36bf96f3f340d5b2a7497ca3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.countLT"}}]}

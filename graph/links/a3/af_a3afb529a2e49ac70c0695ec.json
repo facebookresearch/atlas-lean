@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/near-optimality-dimension.md"}], "id": "af_a3afb529a2e49ac70c0695ec", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.IsNearOptimalityDimension"}}]}

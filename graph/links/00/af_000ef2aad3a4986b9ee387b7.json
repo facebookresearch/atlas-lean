@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/gamma-products-at-the-origin/gamma-mul-parabolic-cylinder-u-zero.md"}], "id": "af_000ef2aad3a4986b9ee387b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.Gamma_mul_parabolicCylinderU_zero"}}]}

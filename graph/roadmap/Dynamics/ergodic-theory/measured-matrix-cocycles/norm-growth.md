@@ -1,6 +1,6 @@
 # Norm growth of measured products
 
-Let $T$ preserve a probability $\mu$, and let $M$ be a measurable family of square matrices of fixed size $d\ge1$ over $\mathbb R$ or $\mathbb C$. One orbit supplies one ordered product. Its norm measures the largest stretch over **all** unit input vectors; it does not require an eigenvector of the product to realise that stretch. The [Furstenberg–Kesten theorem](../../../Biology/population-dynamics/matrix-population-models/furstenberg-kesten.md) gives the almost-sure norm rate for real orbit products. Its mean has a finite-block formula even when a product can vanish.
+Let $T$ preserve a probability $\mu$, and let $M$ be a measurable family of square matrices of fixed size $d\ge1$ over $\mathbb R$ or $\mathbb C$. One orbit supplies one ordered product. Its norm measures the largest stretch over **all** unit input vectors; it does not require an eigenvector of the product to realise that stretch. The [Furstenberg–Kesten theorem](../../../Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/furstenberg-kesten.md) gives the almost-sure norm rate for real orbit products. Its mean has a finite-block formula even when a product can vanish.
 
 ## Expansion
 
@@ -14,19 +14,19 @@ Let $T$ preserve a probability $\mu$, and let $M$ be a measurable family of squa
 
 ## Depends on
 
-- [Ordered product along an orbit](../../../Biology/population-dynamics/matrix-population-models/orbit-product.md)
-- [Extended logarithm of the product norm](../../../Biology/population-dynamics/matrix-population-models/log-norm-product.md)
-- [Almost-sure norm rate for measured real matrices](../../../Biology/population-dynamics/matrix-population-models/furstenberg-kesten.md)
+- [Ordered product along an orbit](../../../Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/orbit-product.md)
+- [Extended logarithm of the product norm](../../../Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/log-norm-product.md)
+- [Almost-sure norm rate for measured real matrices](../../../Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/furstenberg-kesten.md)
 - [The shift preserves product law](../mixing/measure-preserving-shift.md)
-- [Largest singular value and operator norm](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
+- [Largest singular value and operator norm](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
 
 ## Proof depends on
 
-- [Signed Kingman convergence with a mean lower bound](../kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md)
-- [Nonnegative Kingman limit and its invariance](../kingman-s-subadditive-ergodic-theorem/exists-invariant-limit-of-nonneg.md)
-- [Upper estimate for the integral of the nonnegative limit](../kingman-s-subadditive-ergodic-theorem/integral-kingman-limit-le-gamma.md)
-- [Matching lower estimate](../kingman-s-subadditive-ergodic-theorem/gamma-le-integral-g-low.md)
-- [Spectral radius from powers](../../../Analysis/operator-algebras/spectral-radius-formula.md)
+- [Signed Kingman convergence with a mean lower bound](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md)
+- [Nonnegative Kingman limit and its invariance](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/exists-invariant-limit-of-nonneg.md)
+- [Upper estimate for the integral of the nonnegative limit](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/integral-kingman-limit-le-gamma.md)
+- [Matching lower estimate](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/gamma-le-integral-g-low.md)
+- [Spectral radius from powers](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/spectral-radius-formula.md)
 
 ## Sources
 
