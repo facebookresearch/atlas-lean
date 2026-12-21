@@ -98,7 +98,7 @@ theorem thermal_wind_of_hydrostatic {f g ρ₀ : ℝ} {p ρ u v : Space 3 → �
     change fderiv ℝ ((-g) • ρ) x (Space.basis i) = -g * fderiv ℝ ρ x (Space.basis i)
     rw [fderiv_const_smul_field]
     rfl
-  exact thermal_wind hf hρ₀ (hline hud) (hline hvd) (hline (hpd 1 x)) (hline (hpd 0 x))
+  exact thermal_wind hρ₀ (hline hud) (hline hvd) (hline (hpd 1 x)) (hline (hpd 0 x))
     (fun _ => hu _) (fun _ => hv _) (hmix 1) (hmix 0)
 
 end EarthScience
