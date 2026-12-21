@@ -1,1 +1,1 @@
-{"module": "Mathlib/Order/Interval/Set/OrdConnected", "title": "Order-connected sets", "to": "Order/intervals-and-graded-orders/intervals-as-sets"}
+{"module": "Mathlib/Order/Interval/Set/OrdConnected", "title": "Monotone preimages of order-connected sets are order-connected", "to": "Order/intervals-and-graded-orders/intervals-as-sets"}

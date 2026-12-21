@@ -1,6 +1,6 @@
 # Eisenberg–Gale convex program for linear Fisher markets
 
-Let a [linear Fisher market](linear-fisher-markets.md) be given, with buyers $i \in B$, goods $j \in A$, budgets $e_i > 0$ and utilities $u_i(x) = \sum_j u_{ij} x_{ij}$, and with *market equilibrium* in the sense of that page: each buyer's bundle maximizes her utility among bundles of cost at most $e_i$, and every good with positive price is fully sold. At an equilibrium all prices are positive, since a free good valued by some buyer would be demanded without bound; so the bang per buck $u_{ij}/p_j$ is defined, and an equilibrium is equivalently characterized by: every good is fully sold, each buyer receives only goods maximizing $u_{ij}/p_j$, and each buyer spends all her money.
+Let a [linear Fisher market](linear-model/linear-fisher-market.md) have finite sets of buyers $i \in B$ and goods $j \in A$, budgets $e_i > 0$ and utilities $u_i(x) = \sum_j u_{ij} x_{ij}$. At a [market equilibrium](linear-model/market-equilibrium.md), [all prices are positive](price-pos.md). For positive prices, the [three equilibrium conditions](linear-model/equilibrium-conditions.md) in terms of bang per buck $u_{ij}/p_j$ [characterize equilibrium](is-equilibrium-iff-satisfies-equilibrium.md).
 
 Consider the Eisenberg–Gale convex program:
 
@@ -25,10 +25,14 @@ For part 3, $\log$ is strictly concave, so all optimal solutions have the same u
 
 ## Depends on
 
-- [Linear Fisher markets](linear-fisher-markets.md)
+- [Linear Fisher market](linear-model/linear-fisher-market.md)
+- [Feasible allocation of unit supplies](linear-model/feasible-allocation.md)
+- [Equilibrium of a linear Fisher market](linear-model/market-equilibrium.md)
 
 ## Proof depends on
 
+- [Equilibrium prices are positive](price-pos.md)
+- [The two definitions of equilibrium agree for positive prices](is-equilibrium-iff-satisfies-equilibrium.md)
 - [Slater's theorem, multiplier form](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-multiplier-of-slater.md)
 - [Sufficiency of the KKT conditions for convex problems](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/kkt-sufficient.md)
 
