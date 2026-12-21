@@ -67,10 +67,10 @@ theorem loss {I : Type*} [DecidableEq I] (win : (I → ℕ) → I)
   change d * (b w : ℝ) ≤ v w + e w at price; dsimp only [P]; refine ⟨by linarith, by linarith, ?_⟩
   intro h; linarith
 
-/-- **A tied profile attains all three error terms.** Take two bidders, breaking ties in favor
-of the first, both bidding one tick. For $0≤a≤d$ and $b≥0$, assign values $d-a$ and $2d+b$.
-The first bidder's maximum unilateral gain is $a$ and the second's is $b$, realized by bidding
-zero and two respectively. Welfare loss is exactly $d+a+b$, including when both errors vanish.
+/-- **A tied profile attains all three error terms.** Take two bidders, breaking ties in favor of
+the first, both bidding one tick. For $d>0$, $0≤a≤d$ and $b≥0$, assign values $d-a$ and $2d+b$. The
+first bidder's maximum unilateral gain is $a$ and the second's is $b$, realized by bidding zero and
+two respectively. Welfare loss is exactly $d+a+b$, including when both errors vanish.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 8.8, p. 167, specifies arbitrary
