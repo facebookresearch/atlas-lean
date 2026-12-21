@@ -1148,8 +1148,11 @@ $\{3,5,7,11,13,17,19,31\}$, $\{3,5,7,11,13,17,23,29\}$, $\{3,5,7,11,13,23,29,31\
 $\{3,5,7,17,19,23,31,37\}$, $\{3,5,11,13,17,19,23,29\}$ and $\{3,7,13,17,19,23,29,37\}$.
 Squares divisible by a testing prime need not pass. The conclusion concerns only these heights.
 
-Source: Andrew Granville, [On the research contributions of Hugh C. Williams](https://dms.umontreal.ca/~andrew/PDF/HCWilliams.pdf#page=9),
-author manuscript pp. 7–9, “The generalized sieving problem” and “Pseudosquares”. The minimum
+Source: Andrew Granville, *On the research contributions of Hugh C. Williams*, in *High Primes
+and Misdemeanours: Lectures in Honour of the 60th Birthday of Hugh Cowie Williams*, Fields Inst.
+Commun. 41, AMS, 2004, pp. 197–216, DOI 10.1090/fic/041/16 (not read; unverified);
+[author manuscript](https://dms.umontreal.ca/~andrew/PDF/HCWilliams.pdf#page=9), pp. 7–9,
+“The generalized sieving problem” and “Pseudosquares” (not read; unverified). The minimum
 numbers of tests over all subsets of the fixed prime set are derived here. -/
 public theorem minimal_prime_tests_excluding_pseudosquares_through_one_hundred_thousand :
     (∀ i : Fin 6, ∀ S : Finset (Fin 11), enough S (height i) → sizeS i ≤ S.card) ∧
