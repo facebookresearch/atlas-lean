@@ -48,6 +48,13 @@ For $e\le e_*$ it can be attained at exactly the labels at least $\sqrt{2Tq_*}$ 
 - [Lipschitz functions are the absolutely continuous functions with bounded derivative](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 
+## Expansion
+
+A good expansion links pages for:
+
+- Equidistribution of the least ancestor’s slope with the terminal velocity.
+- The fixed-label obstacle problem for the least energy excess and the sharp uniform uncertainty bound.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=361), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §12.1, (12.1.6), printed pp. 351–352, for the conservation form, the setting of the Burgers velocity used here. The main result is derived here.
