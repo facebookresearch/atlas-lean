@@ -49,7 +49,7 @@ subspace.
 
 ## iv. References
 
-- C. A. Fuchs, *On the Quantumness of a Hilbert Space*, arXiv:quant-ph/0404122v1.
+- C. A. Fuchs, *On the Quantumness of a Hilbert Space*, arXiv:quant-ph/0404122v1 (2004).
 -/
 
 noncomputable section
@@ -265,7 +265,7 @@ variable {ι k : Type} [Fintype ι] [Fintype k]
 replacement density state over the probabilities of the measurement outcomes, then average
 over the signal prior. Mixed replacements are allowed.
 
-Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space*,
+Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space* (2004),
 [arXiv:quant-ph/0404122v1, (1), p. 2](https://arxiv.org/pdf/quant-ph/0404122v1#page=2),
 attributing the definition to C. A. Fuchs and M. Sasaki, Quant. Info. Comp. 3, 377
 (2003) (not read; unverified). -/
@@ -276,7 +276,7 @@ attributing the definition to C. A. Fuchs and M. Sasaki, Quant. Info. Comp. 3, 3
 /-- **Accessible fidelity.** The supremum of mean reconstruction fidelities over finite
 measurements and outcome-dependent replacement states.
 
-Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space*,
+Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space* (2004),
 [arXiv:quant-ph/0404122v1, (1), p. 2](https://arxiv.org/pdf/quant-ph/0404122v1#page=2) and
 [(5), p. 3](https://arxiv.org/pdf/quant-ph/0404122v1#page=3),
 attributing the definition to C. A. Fuchs and M. Sasaki, Quant. Info. Comp. 3, 377
@@ -317,7 +317,7 @@ private lemma design_score (e : PEnsemble n ι) :
 /-- **Universal accessible-fidelity bound.** For every finite ensemble of pure states in
 positive dimension $d$, the accessible fidelity is at least $2/(d+1)$.
 
-Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space*,
+Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space* (2004),
 [arXiv:quant-ph/0404122v1, Thm. 1 (9), p. 3](https://arxiv.org/pdf/quant-ph/0404122v1#page=3). -/
 public theorem universal_lower_bound (e : PEnsemble n ι) :
     2 / ((Fintype.card n : ℝ) + 1) ≤ accessibleFidelity e := by
@@ -423,7 +423,7 @@ pairwise squared overlaps $1/(d+1)$ and equal priors. The accessible fidelity is
 $2/(d+1)$. For any POVM whose effects are multiples of pure projectors, replacing the state
 by the corresponding projector attains that value. This asserts no existence of a SIC.
 
-Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space*,
+Source: C. A. Fuchs, *On the Quantumness of a Hilbert Space* (2004),
 [arXiv:quant-ph/0404122v1, Thm. 2 (20), p. 5](https://arxiv.org/pdf/quant-ph/0404122v1#page=5),
 [Thm. 3 (33), p. 6](https://arxiv.org/pdf/quant-ph/0404122v1#page=6), and
 [Thm. 4 and (38)–(41), p. 7](https://arxiv.org/pdf/quant-ph/0404122v1#page=7). -/
