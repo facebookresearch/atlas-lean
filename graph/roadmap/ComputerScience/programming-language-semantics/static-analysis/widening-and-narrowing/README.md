@@ -9,5 +9,6 @@ A loop can generate an infinite ascending chain of approximations even when each
 ## Statements
 
 - [Guarded widening iteration reaches a sound bound](upward.md)
-- [Widening and narrowing operators on a partial order](operators.md)
+- [Widening operator on a partial order](operators.md)
+- [Narrowing operator on a partial order](narrowing.md)
 - [Narrowing improves a bound while retaining inductiveness](downward.md)
