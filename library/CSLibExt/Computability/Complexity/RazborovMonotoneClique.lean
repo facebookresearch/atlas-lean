@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Classes
+public import Mathlib.Data.Finset.Density
 import CSLibExt.Computability.Complexity.ACGateBridge
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
-import Mathlib.Data.Finset.Density
 import Mathlib.Data.Fintype.BigOperators
 import MathlibExt.Combinatorics.SetFamily.SunflowerLemma
 
@@ -256,11 +256,18 @@ private lemma compress [Fintype V] (w q : ℕ) (hq : 0 < q) (hw : 2 ≤ w)
     simp [gain]
 termination_by F.card
 
-private def selected {r b : ℕ} (f : Fin r → Fin b) (A : Finset (Fin r × Fin b)) :=
+namespace Approximation
+
+/-- **Containment in a grid transversal.** A set of grid vertices lies on the graph of $f$
+if each of its column coordinates is the value of $f$ at its row. -/
+def selected {r b : ℕ} (f : Fin r → Fin b) (A : Finset (Fin r × Fin b)) :=
   ∀ v ∈ A, f v.1 = v.2
 
 open Classical in
-private lemma selected_rare {r b w : ℕ} (hb : 0 < b) (A : Finset (Fin r × Fin b))
+/-- **Density of transversals through prescribed vertices.** For $b>0$ columns and at least
+$w$ distinct prescribed vertices, at most a fraction $b^{-w}$ of row transversals contain
+them all. -/
+theorem selected_rare {r b w : ℕ} (hb : 0 < b) (A : Finset (Fin r × Fin b))
     (hA : w ≤ A.card) :
     (univ.filter (fun f : Fin r → Fin b => selected f A)).dens ≤ 1 / (b : ℚ≥0) ^ w := by
   classical
@@ -285,6 +292,32 @@ private lemma selected_rare {r b w : ℕ} (hb : 0 < b) (A : Finset (Fin r × Fin
   · have he := not_nonempty_iff_eq_empty.mp hne
     change E.dens ≤ _
     simp [he]
+
+/-- **Binary monotone gate.** The flag chooses conjunction (true) or disjunction (false). -/
+def combine (conj : Bool) (p q : Prop) := if conj then p ∧ q else p ∨ q
+
+/-- **Monotone gate on distinct wires.** Over a finite set $J$ of predecessors, the flag
+chooses universal quantification (AND) or existential quantification (OR). -/
+def aggregate (c : Bool) (J : Finset ℕ) (p : ℕ → Prop) :=
+  if c then ∀ j ∈ J, p j else ∃ j ∈ J, p j
+
+/-- **Monotonicity in the wire predicates.** If $p(j)$ implies $q(j)$ on every predecessor,
+the aggregate of $p$ implies the aggregate of $q$. -/
+theorem aggregate_mono (c : Bool) (J : Finset ℕ) {p q : ℕ → Prop}
+    (h : ∀ j ∈ J, p j → q j) : aggregate c J p → aggregate c J q := by
+  cases c
+  · exact fun ⟨j, hj, hp⟩ => ⟨j, hj, h j hj hp⟩
+  · exact fun hp j hj => h j hj (hp j hj)
+
+/-- **Insertion of a predecessor.** Aggregating over $J\cup\{j\}$ combines the value at
+$j$ with the aggregate over $J$ using the same gate operation. -/
+theorem aggregate_insert (c : Bool) (j : ℕ) (J : Finset ℕ) (p : ℕ → Prop) :
+    aggregate c (insert j J) p ↔ combine c (p j) (aggregate c J p) := by
+  cases c <;> simp [aggregate, combine]
+
+end Approximation
+
+open Approximation
 
 private abbrev Vertex (t : ℕ) := Fin (t + 1) × Fin (2 * t + 3)
 private abbrev PosTest (t : ℕ) := Fin (t + 1) → Fin (2 * t + 3)
@@ -361,8 +394,6 @@ private lemma roundFamily {t w : ℕ} (ht : 0 < t) (hw : 2 ≤ w) (F : Family (V
       apply hn (mem_filter.mpr ⟨mem_univ _, hG, ?_⟩)
       exact fun ⟨A, hA, ha⟩ => hF ⟨A, (mem_filter.mp hA).1, ha⟩
 
-private def combine (conj : Bool) (p q : Prop) := if conj then p ∧ q else p ∨ q
-
 private lemma combine_mono (c : Bool) {p q p' q' : Prop} (hp : p → p') (hq : q → q') :
     combine c p q → combine c p' q' := by
   cases c <;> simp only [combine, Bool.false_eq_true, ite_false, ite_true]
@@ -412,19 +443,6 @@ private def constant {t w : ℕ} (hw : 2 ≤ w) (c : Bool) : Approx t w where
 private lemma constant_fits {t w : ℕ} (hw : 2 ≤ w) (c : Bool) (s : Sample t) :
     fits (constant hw c).terms s (c = true) (c = true) := by
   cases c <;> simp [fits, constant, accepts, selected, colourful]
-
-private def aggregate (c : Bool) (J : Finset ℕ) (p : ℕ → Prop) :=
-  if c then ∀ j ∈ J, p j else ∃ j ∈ J, p j
-
-private lemma aggregate_mono (c : Bool) (J : Finset ℕ) {p q : ℕ → Prop}
-    (h : ∀ j ∈ J, p j → q j) : aggregate c J p → aggregate c J q := by
-  cases c
-  · exact fun ⟨j, hj, hp⟩ => ⟨j, hj, h j hj hp⟩
-  · exact fun hp j hj => h j hj (hp j hj)
-
-private lemma aggregate_insert (c : Bool) (j : ℕ) (J : Finset ℕ) (p : ℕ → Prop) :
-    aggregate c (insert j J) p ↔ combine c (p j) (aggregate c J p) := by
-  cases c <;> simp [aggregate, combine]
 
 private lemma foldApprox {t w : ℕ} (ht : 0 < t) (hw : 2 ≤ w) (c : Bool)
     (J : Finset ℕ) (A : ℕ → Approx t w) :
