@@ -59,7 +59,6 @@ private theorem sum_except_eq {b d : ℕ} (hd : d < b) (c : ℝ) :
 private theorem ordinaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d < b) :
     OrdinaryMomentRecurrence b d (fun j m => ordinaryMoment b d j m hd) := by
   have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast (by omega : b ≠ 0)
-  have hmeas (m : ℕ) : Measurable (fun y : ℝ => y ^ m) := by fun_prop
   have hbdd (m : ℕ) : Bornology.IsBounded ((fun y : ℝ => y ^ m) '' Set.Ico (0 : ℝ) b) := by
     refine (Metric.isBounded_Icc (0 : ℝ) ((b : ℝ) ^ m)).subset ?_
     rintro _ ⟨y, hy, rfl⟩
@@ -135,13 +134,13 @@ private theorem ordinaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d < b) 
       Measure.restrict_apply_univ]
     exact irwinMeasure_Ico_zero_one b d hb hd 0
   · intro m hm
-    have h0 := integral_irwinMeasure_zero b d hb hd (fun y => y ^ m) (hmeas m) (hbdd m)
+    have h0 := integral_irwinMeasure_zero b d hb hd (fun y => y ^ m) (hbdd m)
     rw [hmul 0 m, zero_pow (by omega), zero_add, hsum_split 0 m] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
     rw [← mul_assoc, ← pow_succ', ← mul_assoc, mul_one_div_cancel hbR, one_mul] at hmulb
     linarith only [hmulb]
   · intro j hj m
-    have h0 := integral_irwinMeasure_succ b d hb hd (fun y => y ^ m) (hmeas m) (hbdd m) j hj
+    have h0 := integral_irwinMeasure_succ b d hb hd (fun y => y ^ m) (hbdd m) j hj
     rw [hmul j m, hsum_split j m, hadd_range (j - 1) m d] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
     rw [← mul_assoc, ← pow_succ', mul_add, ← mul_assoc, mul_one_div_cancel hbR, one_mul,
@@ -197,7 +196,6 @@ private theorem ordinaryMomentRecurrence_unique (b d : ℕ) (hb : 1 < b)
 private theorem complementaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d < b) :
     ComplementaryMomentRecurrence b d (fun j m => complementaryMoment b d j m hd) := by
   have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast (by omega : b ≠ 0)
-  have hmeas (m : ℕ) : Measurable (fun y : ℝ => ((b : ℝ) - y) ^ m) := by fun_prop
   have hbdd (m : ℕ) :
       Bornology.IsBounded ((fun y : ℝ => ((b : ℝ) - y) ^ m) '' Set.Ico (0 : ℝ) b) := by
     refine (Metric.isBounded_Icc (0 : ℝ) ((b : ℝ) ^ m)).subset ?_
@@ -303,7 +301,7 @@ private theorem complementaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d 
   refine ⟨?_, ?_⟩
   · intro m
     have h0 := integral_irwinMeasure_zero b d hb hd (fun y => ((b : ℝ) - y) ^ m)
-      (hmeas m) (hbdd m)
+      (hbdd m)
     rw [hmul 0 m, sub_zero, hsum_split 0 m] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
     rw [← mul_assoc, ← pow_succ', mul_add, ← pow_succ', ← mul_assoc,
@@ -311,7 +309,7 @@ private theorem complementaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d 
     linarith only [hmulb]
   · intro j hj m
     have h0 := integral_irwinMeasure_succ b d hb hd (fun y => ((b : ℝ) - y) ^ m)
-      (hmeas m) (hbdd m) j hj
+      (hbdd m) j hj
     rw [hmul j m, hsum_split j m, hadd_range (j - 1) m d hd] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
     rw [← mul_assoc, ← pow_succ', mul_add, ← mul_assoc, mul_one_div_cancel hbR, one_mul,

@@ -25,18 +25,18 @@ private theorem binaryZero_integral (f : ℝ → ℝ) :
   have : IsFiniteMeasure (irwinMeasure 2 1 0 (by decide)) :=
     isFiniteMeasure_irwinMeasure_of_summable 2 1 0 (by decide)
       (summable_stringWeight 2 1 0 (by decide) (by decide))
-  have hdecomp (g : ℝ → ℝ) (hg : Measurable g)
+  have hdecomp (g : ℝ → ℝ)
       (hbounded : Bornology.IsBounded (g '' Ico (0 : ℝ) 2)) :
       (∫ x, g (2 * x) ∂μ) = g 0 + (1 / 2 : ℝ) * ∫ x, g x ∂μ := by
     simpa [μ, Finset.sum_range_succ] using
-      integral_irwinMeasure_zero 2 1 (by decide) (by decide) g hg hbounded
+      integral_irwinMeasure_zero 2 1 (by decide) (by decide) g hbounded
   have hmass : (∫ _, (1 : ℝ) ∂μ) = 2 := by
     have hbounded : Bornology.IsBounded ((fun _ : ℝ ↦ (1 : ℝ)) '' Ico (0 : ℝ) 2) :=
       isBounded_singleton.subset (image_subset_iff.mpr fun _ _ ↦ mem_singleton 1)
-    have h := hdecomp (fun _ ↦ 1) measurable_const hbounded
+    have h := hdecomp (fun _ ↦ 1) hbounded
     linarith
   have hmoment : (∫ x, x ∂μ) = 0 := by
-    have h := hdecomp id measurable_id (by simpa using Metric.isBounded_Ico (0 : ℝ) 2)
+    have h := hdecomp id (by simpa using Metric.isBounded_Ico (0 : ℝ) 2)
     simp only [id_eq, zero_add] at h
     rw [integral_const_mul] at h
     linarith
@@ -95,7 +95,7 @@ example :
           (1 / 2 : ℝ) * (∫ x in Ico (0 : ℝ) 1, x ∂irwinMeasure 2 1 1 (by decide)) +
           (1 / 2 : ℝ) * (∫ x in Ico (0 : ℝ) 1, 1 + x ∂irwinMeasure 2 1 0 (by decide)) := by
       simpa [Finset.sum_range_succ] using
-        integral_irwinMeasure_succ 2 1 (by decide) (by decide) id measurable_id
+        integral_irwinMeasure_succ 2 1 (by decide) (by decide) id
           (by simpa using Metric.isBounded_Ico (0 : ℝ) 2) 1 (by decide)
     rw [integral_const_mul, binaryZero_integral (fun x ↦ 1 + x)] at hsplit
     linarith

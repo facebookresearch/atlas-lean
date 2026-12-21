@@ -194,8 +194,10 @@ reward.
 S. F. van Daalen and H. Caswell, "Lifetime reproductive output: individual stochasticity,
 variance, and sensitivity analysis", Theoretical Ecology 10 (2017), 355–374, Theorem 1, the closed
 form, which is stated there for $\tau$ transient and $\alpha$ absorbing states. The recursions for
-$\alpha \ge 1$ dead states and for $k = 0$ are derived here. -/
-theorem finite_horizon_moment_recursions (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
+arbitrary
+$\tau, \alpha \in \mathbb N$ (including the degenerate cases $\tau = 0$ or $\alpha = 0$) and for
+$k = 0$ are derived here. -/
+theorem finite_horizon_moment_recursions (τ α : ℕ)
     (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
     (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
     (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1)
@@ -266,7 +268,7 @@ theorem finite_horizon_moment_recursions (τ α : ℕ) (hτ : 0 < τ) (hα : 0 <
     cases s with
     | inl j => exact tendsto_integral_sum_collectedReward_pow hprocess hP hU k j
     | inr a => exact tendsto_const_nhds
-  · have h := lifetime_reproductive_output_moments τ α hτ hα U M hP hU q μ hprocess
+  · have h := lifetime_reproductive_output_moments τ α U M hP hU q μ hprocess
     exact h.2.2.2.2
 
 end Domains.Biology.Demography.LifetimeReproductiveOutputFiniteHorizon
