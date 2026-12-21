@@ -51,10 +51,8 @@ only if its offset from the preceding letter is less than $w$. The maximum possi
 covered positions is $\min(N,Mw)$ and the minimum is $\min(N,M+w-1)$. Balanced gaps attain
 the maximum.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise IV.3, p. 460 (a one-use neighboring-letter channel).
-Proved here: the circular forward-noise coverage extrema and all maximizing gap criteria.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: the circular forward-noise coverage extrema and all maximizing gap criteria are proved
+here. -/
 public theorem circular_burst_map_coverage (N M w : ℕ) (hm : 0 < M) (fit : M ≤ N)
     (hw : 0 < w) :
     let good := fun g : List ℕ => g.length=M ∧ g.sum=N ∧ ∀ n ∈ g,0<n
