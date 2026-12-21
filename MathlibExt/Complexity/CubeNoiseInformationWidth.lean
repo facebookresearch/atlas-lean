@@ -20,8 +20,8 @@ open scoped BigOperators
 /-- **The next Walsh multiplier prices recovery from a fixed number of linear measurements.**
 Represent a real cube table by its Walsh coefficients, with the sum of their squares at most
 one. The target is the table after noise of correlation $0<r<1$, and squared error is summed
-in coefficient space (equivalently the mean squared site error). List $k$ retained modes and
-one further mode so that none of the retained multipliers is smaller than the last and no
+in coefficient space. List $k$ retained modes and one further mode so that none of the retained
+multipliers is smaller than the last and no
 omitted one is larger. Among all $k$ real linear observations and all decoding rules, the
 least uniform squared-error guarantee is the square of that last multiplier.
 
