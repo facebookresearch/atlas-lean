@@ -1,6 +1,6 @@
 # Measurability of the Markov expectation
 
-Let $S$ be a nonempty standard Borel space,
+Let $S$ be a measurable space,
 $\kappa$ a Markov kernel on $S$, and $Y : S^{\mathbb{N}} \to \mathbb{R}$ a bounded function,
 measurable for the product $\sigma$-algebra. Then the map $x \mapsto E_x Y$, sending a state
 $x$ to the expectation of $Y$ under the Markov chain with transition kernel $\kappa$ started

@@ -34,8 +34,8 @@ are in `WantedExt.NumberTheory.KPellLucasCloseToPowerOfTwoWanted`.
   to `x > 1`.
 * `kPellLucas_close_two_pow_exponent_bounds` bounds the exponent of a nearby power of two.
 * `lt_abs_sub_div_of_max_partialQuotient` (Lemma 5 (ii)) gives a lower bound for
-  `|τ - y / x|` in terms of the largest partial quotient of `τ` up to the first convergent
-  denominator exceeding `M`, for `0 < x < M`.
+  `|τ - y / x|` for `0 < x < M` in terms of `max(a₀, a₁, …, a_N)` for any `N ≥ 1` with
+  convergent denominator `q_N > M` and any real `a₀`.
 
 ## Proof of Lemma 6
 
@@ -233,16 +233,14 @@ private theorem kPellLucas_close_two_pow_exponent_bounds.growth_bounds (k n : �
             norm_num [div_eq_mul_inv]
             linarith only [pow_nonneg (by norm_num : (0 : ℝ) ≤ 2.62) (n + 1)]
 
-set_option linter.unusedVariables false in
 /-- **Exponent bounds for $k$-Pell–Lucas numbers close to a power of two (Lemma 8).** Let $k$, $n$
-and $m$ be natural numbers with $k \ge 2$, $n \ge 1$, $m \ge 2$ and $n \ge k + 1$, and let
+and $m$ be natural numbers with $m \ge 2$, and let
 $Q^{(k)}_n$ be the $n$th $k$-Pell–Lucas number. If $|Q^{(k)}_n - 2^m| < 2^{m/2}$, then
 $0.69n - 1.69 < m < 1.39n + 3.78$.
 
 Source: Mohamadou Bachabi, Bakary Kourouma, and Alain Togbé, *On k-Pell-Lucas Numbers Close to
 a Power of 2*, INTEGERS 25 (2025), Article A67, Lemma 8 (`integers-2025-A67-lem-8`). -/
-public theorem kPellLucas_close_two_pow_exponent_bounds (k n m : ℕ) (hk : 2 ≤ k)
-    (hn : 1 ≤ n) (hm : 2 ≤ m) (hkn : k + 1 ≤ n)
+public theorem kPellLucas_close_two_pow_exponent_bounds (k n m : ℕ) (hm : 2 ≤ m)
     (hclose : |(kPellLucas k n : ℝ) - 2 ^ m| < (2 : ℝ) ^ ((m : ℝ) / 2)) :
     (0.69 : ℝ) * n - 1.69 < m ∧ (m : ℝ) < 1.39 * n + 3.78 := by
   obtain ⟨hlo, hhi⟩ := kPellLucas_close_two_pow_exponent_bounds.growth_bounds k n
@@ -259,7 +257,7 @@ public theorem kPellLucas_close_two_pow_exponent_bounds (k n m : ℕ) (hk : 2 �
         pow_pos (by norm_num : (0 : ℝ) < 2) m]
     have hnm := (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 2)).mp hpow
     calc
-      (0.69 : ℝ) * n - 1.69 < n := by linarith [show (1 : ℝ) ≤ n by exact_mod_cast hn]
+      (0.69 : ℝ) * n - 1.69 < n := by linarith [Nat.cast_nonneg (α := ℝ) n]
       _ ≤ m := by exact_mod_cast Nat.le_of_lt_succ hnm
   · have hbase : (2.62 : ℝ) ≤ 2 ^ (1.39 : ℝ) := by
       apply le_of_pow_le_pow_left₀ (n := 100) (by decide) (by positivity)
@@ -359,23 +357,23 @@ private theorem convergent_lower_bound {x A : ℝ} {n : ℕ} (hinf : ¬(of x).Te
 
 end lt_abs_sub_div_of_max_partialQuotient
 
-set_option linter.unusedVariables false in
 /-- **Continued-fraction lower bound for rational approximations.** Let $\tau$ be an irrational real
-number with simple continued fraction expansion $[a_0; a_1, a_2, \ldots]$, so that
-$a_0 = \lfloor \tau \rfloor$, and let $q_0, q_1, \ldots$ be the denominators of its convergents. Let
-$M > 0$ be a real number, let $N$ be the least positive integer with $q_N > M$, and put
+number with partial denominators $a_1, a_2, \ldots$ and convergent denominators $q_0, q_1, \ldots$,
+and let $a_0 \in \mathbb{R}$. Let $M \in \mathbb{R}$, let $N \ge 1$ satisfy $q_N > M$, and put
 $a(M) = \max \{a_k : 0 \le k \le N\}$. Then
 
 $$\left|\tau - \frac{y}{x}\right| > \frac{1}{(a(M) + 2)\, x^2}$$
 
 for all integers $x$ and $y$ with $0 < x < M$.
 
+The cited Lemma 5 (ii) of Bachabi, Kourouma, and Togbé assumes $a_0 = \lfloor \tau \rfloor$,
+$M > 0$, and $N$ the least positive integer with $q_N > M$; the general case for arbitrary
+$a_0, M \in \mathbb{R}$ and any $N \ge 1$ with $q_N > M$ is proved here.
+
 Source: Mohamadou Bachabi, Bakary Kourouma, and Alain Togbé, *On k-Pell-Lucas Numbers Close to
 a Power of 2*, INTEGERS 25 (2025), Article A67, Lemma 5 (`integers-2025-A67-lem-5`). -/
 public theorem lt_abs_sub_div_of_max_partialQuotient (τ : ℝ) (hτ : Irrational τ) (M : ℝ)
-    (hM : 0 < M) (N : ℕ) (hN : 0 < N) (hqN : M < (GenContFract.of τ).dens N)
-    (hNmin : ∀ j, 0 < j → j < N → (GenContFract.of τ).dens j ≤ M) (a : ℕ → ℝ)
-    (ha₀ : a 0 = (GenContFract.of τ).h)
+    (N : ℕ) (hN : 0 < N) (hqN : M < (GenContFract.of τ).dens N) (a : ℕ → ℝ)
     (ha : ∀ j, (GenContFract.of τ).partDens.get? j = some (a (j + 1))) (x y : ℤ) (hx : 0 < x)
     (hxM : (x : ℝ) < M) :
     1 / (((Finset.range (N + 1)).sup' Finset.nonempty_range_add_one a + 2) * (x : ℝ) ^ 2) <
