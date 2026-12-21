@@ -37,7 +37,7 @@ Connects the local differential boundary-layer solution to the integrated aerody
 
 - [Prandtl two-dimensional laminar boundary-layer equations](prandtl-laminar-boundary-layer-equations.md)
 - [Blasius similarity reduction for the flat-plate boundary layer](blasius-similarity-reduction.md)
-- [Existence and uniqueness of the Blasius solution](existence-and-uniqueness-of-the-blasius-solution.md)
+- [The Blasius boundary-value problem has exactly one solution](blasius-boundary-value-problem-has-exactly-one-solution.md)
 
 ## Expansion
 
