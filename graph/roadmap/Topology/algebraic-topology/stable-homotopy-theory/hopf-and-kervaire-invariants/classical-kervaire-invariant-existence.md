@@ -10,7 +10,9 @@ For each $j \in \{1, 2, 3, 4, 5\}$, the class $h_j^2 \in \operatorname{Ext}_{\ma
 
 ## Expansion
 
-Separate into three sub-proofs: (1) for $j \in \{1, 2, 3\}$, deduce survival of $h_j^2$ directly from multiplicativity of the Adams spectral sequence applied to the permanent cycles $h_1, h_2, h_3$; (2) for $j = 4$ ($n = 30$), carry out the Mahowald–Tangora Adams differential analysis eliminating all possible targets of $d_r(h_4^2)$ in stem $29$; and (3) for $j = 5$ ($n = 62$), execute the Barratt–Jones–Mahowald Toda-bracket construction producing $\theta_5$ detected by $h_5^2$.
+- Survival of the squares $h_j^2$ of the Hopf classes in the multiplicative Adams spectral sequence for $j=1,2,3$.
+- The Mahowald–Tangora analysis of the possible differentials $d_r(h_4^2)$ into stem $29$ for $j=4$ in dimension $30$.
+- The Barratt–Jones–Mahowald Toda-bracket construction of $\theta_5$ detected by $h_5^2$ for $j=5$ in dimension $62$.
 
 ## Depends on
 
@@ -23,6 +25,7 @@ Separate into three sub-proofs: (1) for $j \in \{1, 2, 3\}$, deduce survival of 
 - [Browder theorem on the Kervaire invariant](browder-kervaire-invariant-criterion.md)
 - [Division-algebra Hopf maps in dimensions 1, 2, 4, and 8](division-algebra-hopf-maps.md)
 - [Classical mod-p Adams spectral sequence](../steenrod-algebra-and-adams-spectral-sequence/classical-adams-spectral-sequence.md)
+- [Differential positions in nonnegative bidegrees](../../../../CategoryTheory/homological-algebra/spectral-sequences/differential-positions-in-nonnegative-bidegrees.md), for the possible target bidegree $(2+r,31+r)$ of $d_r(h_4^2)$ in stem $29$ for $r\ge 2$.
 
 ## Sources
 
