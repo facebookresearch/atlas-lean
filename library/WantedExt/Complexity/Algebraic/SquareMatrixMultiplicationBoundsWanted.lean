@@ -101,16 +101,6 @@ theorem_wanted schonhage1981Upper :
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal (Real.log 140600 / Real.log 110)
 
-/-- **Pan's 1981 bound on the matrix multiplication exponent.** For every field $F$, the square
-matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.5161$.
-
-Source: C15a [P1981], Pan's decimal bound `2.5161`. -/
-theorem_wanted pan1981Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((25161 : ℝ) / 10000)
-
 /-- **Coppersmith–Winograd 1982 bound on the square exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
 $\omega(F) \le 2.495548$.
