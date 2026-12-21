@@ -40,7 +40,8 @@ def balanced (c : Bool → Bool → Bool → ℕ) (k : ℕ) :=
 /-- **The two parity levels determine every balanced table.** For three binary hash
 keys, fixing each pair count to $k$ forces all four even cells to share a count and all four
 odd cells to share the complementary count. Conversely every such table has the prescribed
-pair counts. The third-order dependence may therefore be nonzero even for perfect pair balance.
+pair counts. In particular the two levels need not be equal: every pair `e + o = k` gives a
+balanced table.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.6, Problem 3.5, p. 75. Vadhan asks for lower bounds on family
