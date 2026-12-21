@@ -17,7 +17,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, dictionary hash tables, pp. 66–67. Vadhan discusses collisions and storage in finite hash
-tables. The common-capacity readout, inverse multiplicities and realization are proved here.
+tables. The common-capacity readout and realization are proved here.
 -/
 
 @[expose] public section
