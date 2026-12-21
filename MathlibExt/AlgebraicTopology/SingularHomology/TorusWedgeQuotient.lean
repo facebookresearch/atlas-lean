@@ -63,8 +63,8 @@ whose fiber over that point is the two coordinate circles through the origin. Ou
 that fiber the map identifies no distinct points.
 
 Source: This is the quotient used in the problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 12, p. 156. The choice of target mark is derived here. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.2, Exercise 12, p. 156. The choice of target mark is derived here. -/
 public theorem exists_collapse (s : S) : ∃ q : C(T, S), IsQuotientMap q ∧
     (∀ x, q x = s ↔ x ∈ W) ∧ ∀ x y, q x = q y ↔ x = y ∨ x ∈ W ∧ y ∈ W := by
   obtain ⟨Q, hQ, pole, eq⟩ := Cube.exists_boundaryQuotientMap_sphere (n := 2) s
@@ -88,8 +88,8 @@ unique homeomorphism of the target taking the image of every torus point under t
 map to its image under the second.
 
 Source: Derived for the quotient posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 12, p. 156. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.2, Exercise 12, p. 156. -/
 public theorem identification (q r : C(T, S)) (hq : IsQuotientMap q) (hr : IsQuotientMap r)
     (eq : ∀ x y, q x = q y ↔ x = y ∨ x ∈ W ∧ y ∈ W)
     (er : ∀ x y, r x = r y ↔ x = y ∨ x ∈ W ∧ y ∈ W) :
@@ -109,8 +109,8 @@ Given a marked point on the sphere, the map is homotopic to the constant at its 
 there by a homotopy that fixes that value throughout.
 
 Source: Nullhomotopy is posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 12, p. 156. The stationary marked value is derived here. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.2, Exercise 12, p. 156. The stationary marked value is derived here. -/
 public theorem reverse_null (f : C(S, T)) (s : S) : f.HomotopicRel (ContinuousMap.const S (f s))
     {s} := by
   have : SimplyConnectedSpace S := simplyConnectedSpace_sphere_of_three_le_finrank (by simp)

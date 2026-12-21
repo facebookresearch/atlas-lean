@@ -43,8 +43,8 @@ coordinate circles through zero to a single point and make no further identifica
 Its induced map on ordinary integral second singular homology is an isomorphism.
 
 Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 12, p. 156. Independence of the sphere identification is derived here. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.2, Exercise 12, p. 156. Independence of the sphere identification is derived here. -/
 public theorem collapse_iso (q : C(𝕋, S)) (hq : IsQuotientMap q)
     (h : ∀ x y, q x = q y ↔ x = y ∨ x ∈ W ∧ y ∈ W) :
     IsIso ((singularHomologyℤFunctor 2).map (TopCat.ofHom q)) := by
@@ -104,8 +104,8 @@ Collapsing just the two coordinate circles to one point gives a map onto the sph
 that is not homotopic to any constant map.
 
 Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 12, p. 156. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.2, Exercise 12, p. 156. -/
 public theorem not_null (q : C(𝕋, S)) (hq : IsQuotientMap q)
     (h : ∀ x y, q x = q y ↔ x = y ∨ x ∈ W ∧ y ∈ W) : ¬ q.Nullhomotopic :=
   nonnull q (collapse_iso q hq h)
@@ -116,8 +116,8 @@ is not homotopic to its identity. This includes every identification of the wedg
 quotient with the sphere.
 
 Source: Derived from the two assertions posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 12, p. 156. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.2, Exercise 12, p. 156. -/
 public theorem no_right_inverse (q : C(𝕋, S)) (r : C(S, 𝕋)) : ¬ (q.comp r).Homotopic (.id S) := by
   intro h; let s := northPt 2
   have z : r.Nullhomotopic := ⟨r s, (reverse_null r s).homotopic⟩

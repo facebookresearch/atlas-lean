@@ -177,8 +177,8 @@ For each point of the two-torus, passage from ordinary integral second singular 
 to homology relative to the complement of that point is an isomorphism.
 
 Source: Derived for the quotient calculation posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 12, p. 156. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002; author's online edition, PDF dated 26 October 2022,
+§2.2, Exercise 12, p. 156. -/
 public theorem torus_local_two (c : 𝕋) : IsIso (singularHomologyPairQuotientMap AddCommGrpCat
     (AddCommGrpCat.of ℤ) (TopPair.ofSubset (X := TopCat.of 𝕋) ({c}ᶜ : Set 𝕋)) 2) := by
   let P := TopPair.ofSubset (X := TopCat.of 𝕋) ({c}ᶜ : Set 𝕋)
