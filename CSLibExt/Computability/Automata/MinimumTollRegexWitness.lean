@@ -22,8 +22,8 @@ The empty word has cost zero, even when some nonempty words also cost zero.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 regular expressions and structural induction, pp. 3–8,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the
-additive objective used here on the textbook languages. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture does not
+treat letter tolls; this additive objective is defined here. -/
 def charge {A : Type*} (c : A → Nat) (w : List A) := (w.map c).sum
 
 /-- **Select a cheapest witness bottom-up, preferring the left union branch on a tie.**
@@ -48,9 +48,9 @@ lower bound. The theorem does not claim that the least-toll word is unique.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 2,
 regular expressions and structural induction, pp. 3–8,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The text reasons
-structurally about nonempty expressions. This weighted witness and its correctness use the
-same union, concatenation and iteration semantics. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Lemma 2.4 and its proof
+build a matching word of each ∅-free expression by these structural cases; the lecture does not
+treat letter tolls or least-toll words. -/
 theorem minimum {A : Type*} (c : A → Nat) (r : RegularExpression A) :
     (best c r=none ↔ ∀ v, v ∉ r.matches') ∧
     ∀ w, best c r=some w → w ∈ r.matches' ∧ ∀ v ∈ r.matches', charge c w ≤ charge c v := by
