@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/group-relators.md"}], "id": "af_7af09781edc6f31d0a77d5bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.InverseSemigroupPresentation.groupRelators"}}]}

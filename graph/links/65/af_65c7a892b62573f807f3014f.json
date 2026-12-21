@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/satisfies-box-iff.md"}], "id": "af_65c7a892b62573f807f3014f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RCC8.satisfies_box_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/singly-constrained-spatial-interaction-models/normalized-demand-row-scaling.md"}], "id": "af_fbecf1dc87d5fa5f533223d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UrbanDemand.normalizedDemand_row_scaling"}}]}

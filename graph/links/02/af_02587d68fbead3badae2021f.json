@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/dirichlet-space/summable-dirichlet-eval-terms.md"}], "id": "af_02587d68fbead3badae2021f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.DirichletSpace.summable_dirichletEval_terms"}}]}

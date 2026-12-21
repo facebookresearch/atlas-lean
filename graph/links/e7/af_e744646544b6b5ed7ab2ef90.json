@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/disjoint-trimmed-piece-trimmings.md"}], "id": "af_e744646544b6b5ed7ab2ef90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.disjoint_trimmedPiece_trimmings"}}]}

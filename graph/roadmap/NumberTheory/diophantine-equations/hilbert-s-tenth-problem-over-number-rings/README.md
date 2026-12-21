@@ -4,6 +4,8 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 
 - [Hilbert's tenth problem over a ring of integers is undecidable given a rank-one elliptic curve](h10-undecidable-given-a-rank-one-elliptic-curve.md)
 - [Hilbert's tenth problem over every ring of integers is undecidable under the 2-parity conjecture](h10-over-rings-of-integers-under-2-parity.md)
+- [Over a cyclic extension of number fields of prime degree some elliptic curve keeps its rank, of rank one under the 2-parity conjecture](cyclic-prime-degree-rank-stability-under-2-parity.md)
+- [Under the 2-parity conjecture the ring of integers of a number field is Diophantine in that of every cyclic extension](integers-diophantine-in-cyclic-extensions-under-2-parity.md)
 - [Uncountably many totally real fields have undecidable Hilbert's tenth problem over their integers](uncountably-many-totally-real-fields-undecidable.md)
 - [An elliptic curve that keeps its positive rank makes a ring of integers Diophantine in a larger one](rank-preserving-elliptic-curve-gives-diophantine.md)
 - [Hilbert's tenth problem is undecidable over rings of integers of totally real fields, possibly of infinite degree, with a finite extension carrying an elliptic curve of positive rank whose group of points is finitely generated](h10-over-infinite-totally-real-fields.md)

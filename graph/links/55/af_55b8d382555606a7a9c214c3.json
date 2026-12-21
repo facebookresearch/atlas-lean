@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/time-reversible-nucleotide-substitution-models/rate-matrix.md"}], "id": "af_55b8d382555606a7a9c214c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.PhylosymmetricAlgebra.rateMatrix"}}]}

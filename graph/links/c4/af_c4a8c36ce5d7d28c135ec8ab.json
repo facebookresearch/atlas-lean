@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/empirical-mean-measure-vec-le.md"}], "id": "af_c4a8c36ce5d7d28c135ec8ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.empiricalMeanMeasureVec_le"}}]}

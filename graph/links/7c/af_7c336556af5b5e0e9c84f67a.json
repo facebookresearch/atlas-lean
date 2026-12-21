@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/probabilistic-databases/count-encoded-encode.md"}], "id": "af_7c336556af5b5e0e9c84f67a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.PositivePartitionedCNF.countEncoded_encode"}}]}

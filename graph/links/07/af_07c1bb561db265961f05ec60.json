@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-self-justifying-mixed-support-of-is-m.md"}], "id": "af_07c1bb561db265961f05ec60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isSelfJustifying_mixedSupport_of_isMixedNash"}}]}
