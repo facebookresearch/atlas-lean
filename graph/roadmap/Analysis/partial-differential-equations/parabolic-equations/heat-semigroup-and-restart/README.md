@@ -5,4 +5,5 @@
 - [Heat Solution heat Duhamel](heat-solution-heat-duhamel.md)
 - [The affine hull of the initial heat measure from derivatives at one point](affine-support-from-one-logarithmic-heat-jet.md)
 - [Heat Duhamel restart](heat-duhamel-restart.md)
+- [Backward lifetime of interval heat data and attainment at the critical time](backward-lifetime-of-dirichlet-heat-data.md)
 - [Heat Solution add heat Duhamel restart](heat-solution-add-heat-duhamel-restart.md)
