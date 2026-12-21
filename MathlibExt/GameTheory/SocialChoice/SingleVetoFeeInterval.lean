@@ -37,8 +37,7 @@ at least as much as the third veto; each other voter values that third veto at m
 at $f$. If some filers work at one positive fee and possibly different filers work
 at a higher fee, then some pair works at each intermediate fee. In an electorate
 with three distinct members there are valuations where fees one and three both
-work but no pair can implement the vetoes at both prices. Duplicate filings cannot
-survive a positive fee, since one of their authors could withdraw without effect.
+work but no pair can implement the vetoes at both prices.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies the unilateral
