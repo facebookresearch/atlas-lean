@@ -13,21 +13,24 @@ The record size $\kappa$ is a fixed parameter of the logic; the reduction in the
 
 ## Proof depends on
 
+
 - [Whether a context-free grammar generates every word is undecidable](../../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-univ.md)
+- [Heap rules for binary Greibach productions](greibach-grammar-heap-rules.md)
+- [Heap rules for nonempty bit lists](nonempty-bit-list-heap-rules.md)
 
 ## Expansion
 
-The proof reduces from universality of context-free grammars $G = (N, T, S, \Delta)$: whether $T^* \subseteq L(G)$. Since $T^* \subseteq L(G)$ holds iff $\epsilon \in L(G)$, which is decidable, and $T^+ \subseteq L(G)$, it suffices to decide $T^+ \subseteq L(G)$. One may assume $T = \{0, 1\}$: encode each terminal by a binary block of a fixed length $m$ and add to the image of $L(G)$ the regular set of nonempty binary words that are not concatenations of codewords, so that the new grammar generates every nonempty binary word iff $G$ generates every nonempty word over $T$. Finally, pass to a grammar $G'$ for the nonempty words of the language in Greibach normal form, with productions $A_0 \to a A_1 \dots A_n$ ($n \ge 0$). Two special variables $\hat{0}$, $\hat{1}$ stand for the bits. Each nonterminal $A_0$ becomes a predicate $A_0(x, y, \hat{0}, \hat{1})$ with one rule
+The reduction starts from the linked undecidability result for context-free universality. For a grammar $G$ over a finite alphabet $T$, the preprocessing uses decidability of $\epsilon\in L(G)$ and effective removal of the empty word: $T^*\subseteq L(G)$ holds exactly when $\epsilon\in L(G)$ and $T^+\subseteq L(G)$. To reduce positive-word universality to the binary alphabet, assign distinct binary blocks of a common positive length to the terminals and extend the encoding by concatenation. Take the union of the encoded positive language with the regular set of nonempty binary words that are not concatenations of codewords. The closure steps must yield a grammar effectively, and the resulting grammar must generate every nonempty binary word exactly when $G$ generates every nonempty word over $T$. The next step uses the effective existence of an equivalent Greibach normal form grammar $G'$ for the resulting language, which excludes $\epsilon$.
+
+Take the union of the [heap rules for binary Greibach productions](greibach-grammar-heap-rules.md) and the [heap rules for nonempty bit lists](nonempty-bit-list-heap-rules.md), with disjoint predicate names, to obtain $\mathcal R$. For the start symbol $S$ of $G'$, the reduction uses
 
 $$
-A_0(x, y, \hat{0}, \hat{1}) \Leftarrow x \mapsto (\hat{a}, x_1) * A_1(x_1, x_2, \hat{0}, \hat{1}) * \dots * A_n(x_n, y, \hat{0}, \hat{1})
+b_0\not\approx b_1 * Q(x,y,b_0,b_1)\vdash_{\mathcal R}P_S(x,y,b_0,b_1).
 $$
 
-per production $A_0 \to a A_1 \dots A_n$ with $n \ge 1$, and the rule $A_0(x, y, \hat{0}, \hat{1}) \Leftarrow x \mapsto (\hat{a}, y)$ per production $A_0 \to a$; a predicate $T$ describes all nonempty bit lists, by the rules $T(x, y, \hat{0}, \hat{1}) \Leftarrow x \mapsto (\hat{a}, z) * T(z, y, \hat{0}, \hat{1})$ and $T(x, y, \hat{0}, \hat{1}) \Leftarrow x \mapsto (\hat{a}, y)$ for $a \in \{0, 1\}$. The SID is progressing and established, and the rules for $T$ are connected. The entailment $\hat{0} \not\approx \hat{1} * T(x, y, \hat{0}, \hat{1}) \vdash_{\mathcal{R}} S(x, y, \hat{0}, \hat{1})$, with $S$ the predicate of the start symbol of $G'$, is valid exactly when $G'$ generates every nonempty binary word.
+The rule-class check is that the rules on both sides are progressing and established and that the rules reachable from the left side are connected. The semantic check is that the displayed entailment is valid exactly when $\{0,1\}^+\subseteq L(G')$.
 
-A good expansion links, besides the universality page, the existence of an equivalent Greibach normal form grammar for every context-free language without the empty word, and the closure steps that reduce universality to the binary, $\epsilon$-free case.
-
-In contrast, the same source records that the progressing, connected and left-established entailment problem is complete for doubly exponential time (Theorem 5 of the version read), and, citing earlier work of the same authors, that dropping establishment instead also gives undecidability even with progress and connectivity on both sides.
+For comparison, Theorem 5 of arXiv:2012.14361v2 records that progressing, connected and left-established entailment is complete for doubly exponential time. The same section and Table 1 cite [7, Theorem 6] for undecidability when establishment is dropped even though progress and connectivity hold on both sides.
 
 ## Sources
 
