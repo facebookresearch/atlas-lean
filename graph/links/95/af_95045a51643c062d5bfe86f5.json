@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/green-tao-theorem/abs-expect-le-arith-cut-norm.md"}], "id": "af_95045a51643c062d5bfe86f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.DenseModel.abs_expect_le_arithCutNorm"}}]}

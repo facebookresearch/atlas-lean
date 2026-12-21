@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/coend-characteristic-equation-transport/source-insertion.md"}], "id": "af_ddfb81ca0f6e59ceae9e98fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.CoendEquationTransport.SourceInsertion"}}]}

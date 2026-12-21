@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/bilateral-z-transform/roc-geom-right-disjoint-geom-left.md"}], "id": "af_fb43838f7619d03574f2e6c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.ZTransform.roc_geomRight_disjoint_geomLeft"}}]}

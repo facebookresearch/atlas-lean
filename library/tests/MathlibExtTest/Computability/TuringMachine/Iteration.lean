@@ -55,4 +55,18 @@ example {β : Type} [BitstringEncoding β] :
     IsPolyTime (fun b : β => id^[(BitstringEncoding.bitEncode b).length + 1] b) :=
   IsPolyTime.iterate ⟨idComputableInPolyTime _⟩ 0 (fun _ => by simp)
 
+example {β : Type} [BitstringEncoding β] {f : β → β} (hf : IsPolyTime f)
+    (h : ∀ b, f (f b) = f b)
+    (h₂ : ∀ b, (BitstringEncoding.bitEncode (f b)).length ≤
+      (BitstringEncoding.bitEncode b).length ^ 2) :
+    IsPolyTime (fun b => f^[(BitstringEncoding.bitEncode b).length + 1] b) := by
+  apply hf.iterate_of_length_bound (Polynomial.X + Polynomial.X ^ 2)
+  intro b i _
+  simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_pow]
+  cases i with
+  | zero => simp
+  | succ i =>
+    rw [Function.iterate_succ_apply, Function.iterate_fixed (h b)]
+    exact (h₂ b).trans (Nat.le_add_left _ _)
+
 end MetaMathlibExt

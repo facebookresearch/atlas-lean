@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/lin-uncovered.md"}], "id": "af_c8fd62ac56793a54b6b685a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.LanderWaterman.linUncovered"}}]}

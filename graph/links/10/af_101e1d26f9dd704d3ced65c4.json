@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/ternary-rewrite/ternary-arity.md"}], "id": "af_101e1d26f9dd704d3ced65c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WType.TernaryArity"}}]}

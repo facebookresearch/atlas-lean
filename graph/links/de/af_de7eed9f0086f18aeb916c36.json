@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/sperner-parity/odd-fully-labelled.md"}], "id": "af_de7eed9f0086f18aeb916c36", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SpernerParity.odd_fully_labelled"}}]}

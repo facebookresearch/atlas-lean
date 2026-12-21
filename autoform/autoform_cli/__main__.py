@@ -42,7 +42,7 @@ from .library.listing import indexed_packages
 from .library.locate import LibraryError, WorkspaceError
 from .library.search import LibraryResult, library_argument, search_with_libraries
 from .markdown import local_target_issue
-from .move import MoveError, apply_move, plan_move
+from .move import CLAIMS, MoveError, apply_move, plan_move
 from .runtime import RuntimeProjectionError, projection_omissions, resolve_runtime_paths
 from .search import SearchError, search_blueprint, statement_preview
 from .status import DECLARATION_LABELS
@@ -725,20 +725,23 @@ def _add_move_parser(subparsers: argparse._SubParsersAction) -> None:
     move.add_argument("new", metavar="NEW", help="its new path; a folder article moves its whole folder")
     move.add_argument("--dry-run", action="store_true", help="print what would change and write nothing")
     move.add_argument("--json", action="store_true", help="write stable machine-readable output")
-    move.add_argument("--repo", help="claim-board Git repository; defaults to this checkout's origin")
     move.add_argument(
-        "--worker-id",
-        default=os.environ.get("AUTOFORM_WORKER_ID"),
-        help="stable identity for this agent (or set AUTOFORM_WORKER_ID)",
+        "--claims",
+        metavar="DIR_OR_URL",
+        default=CLAIMS,
+        help="where claims-public.json.gz is (default the branch public-claims)",
+    )
+    move.add_argument(
+        "--allow-claimed",
+        action="store_true",
+        help="move even what claims-public.json.gz lists as claimed: for the claim's holder, or a maintainer",
     )
 
 
 def _move(args: argparse.Namespace) -> int:
     interrupted = False
     try:
-        plan = plan_move(
-            args.blueprint_dir, args.old, args.new, repo=args.repo, worker_id=args.worker_id, dry_run=args.dry_run
-        )
+        plan = plan_move(args.blueprint_dir, args.old, args.new, claims=args.claims, allow_claimed=args.allow_claimed)
         if not args.dry_run:
             interrupted = apply_move(plan).interrupted
     except MoveError as error:

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-basics/cosets-index-and-normality/normality-of-the-product-of-normal-subgroups.md"}], "id": "af_7bb736b4fc9b18d54ece6223", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Subgroup.sup_normal", "relation": "weaker", "needs": [{"mathlib": "Subgroup.mul_normal"}]}]}}}

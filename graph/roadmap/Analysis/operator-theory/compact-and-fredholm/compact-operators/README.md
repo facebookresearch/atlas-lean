@@ -14,3 +14,8 @@
 - [Potential criteria for the free Laplacian](potential-criteria-for-the-free-laplacian/README.md)
 
 - [Compact resolvent differences persist at every common resolvent point and under the continuous calculus vanishing at infinity](compact-resolvent-differences-and-the-calculus-at-infinity.md)
+- [Input and output tails of short-range potentials](input-and-output-tails-of-short-range-potentials/README.md)
+
+## Spectra under compact perturbations
+
+- [The essential spectrum as the intersection of compactly perturbed spectra](essential-spectrum-as-the-intersection-of-compactly-perturbed-spectra.md)

@@ -97,14 +97,6 @@ theorem isHolomorphicNearSpectrum_coe (a : A) (f : ℂ → ℂ) :
       AnalyticOnNhd ℂ f (spectrum ℂ a) :=
   Iff.rfl
 
-/-- **The zero spectrum germ is holomorphic.** Let `A` be a unital complex normed algebra,
-`a∈A`, and `S=spectrum ℂ a`. Let `Germ(S)` be scalar-function germs modulo equality on an
-open neighborhood of `S`, and `Hol(a)` its subalgebra of germs represented by functions
-analytic near every point of `S`. The germ of `z↦0` belongs to `Hol(a)`. -/
-theorem IsHolomorphicNearSpectrum.zero (a : A) :
-    IsHolomorphicNearSpectrum a 0 :=
-  analyticOnNhd_const
-
 /-- **The constant-one spectrum germ is holomorphic.** Let `A` be a unital complex normed
 algebra, `a∈A`, and `S=spectrum ℂ a`. Let `Germ(S)` be scalar-function germs modulo
 equality on an open neighborhood of `S`, and `Hol(a)` its subalgebra of germs represented
@@ -171,7 +163,7 @@ closed under zero, one, addition, negation and multiplication. -/
 noncomputable def holomorphicNearSpectrumSubring (a : A) :
     Subring (SpectrumGerm a) where
   carrier := {f | IsHolomorphicNearSpectrum a f}
-  zero_mem' := IsHolomorphicNearSpectrum.zero a
+  zero_mem' := analyticOnNhd_const
   one_mem' := IsHolomorphicNearSpectrum.one a
   add_mem' := IsHolomorphicNearSpectrum.add a
   neg_mem' := IsHolomorphicNearSpectrum.neg a

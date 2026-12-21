@@ -25,42 +25,6 @@ open MeasureTheory Set Filter Topology
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 open RevenueCurveLaw (rightSlope quantileLaw valueLaw)
 
-private noncomputable def inside (z t : ℝ) : ℝ := (1 - t) * z + t / 2
-
-private theorem inside_mem {z t : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) (ht : t ∈ Ioo (0 : ℝ) 1) :
-    inside z t ∈ Ioo (0 : ℝ) 1 := by
-  obtain ⟨hz0, hz1⟩ := hz
-  obtain ⟨ht0, ht1⟩ := ht
-  unfold inside
-  constructor <;> nlinarith [mul_nonneg (sub_nonneg.mpr ht1.le) hz0,
-    mul_nonneg (sub_nonneg.mpr ht1.le) (sub_nonneg.mpr hz1)]
-
-private theorem inside_limit {f : ℝ → ℝ} (h : ContinuousOn f (Icc 0 1)) {z : ℝ}
-    (hz : z ∈ Icc (0 : ℝ) 1) : Tendsto (fun t => f (inside z t)) (𝓝[>] 0) (𝓝 (f z)) := by
-  have hc : Continuous (inside z) := by unfold inside; fun_prop
-  have ht : Tendsto (inside z) (𝓝[>] 0) (𝓝 z) := by
-    have hh : Tendsto (inside z) (𝓝[>] 0) (𝓝 (inside z 0)) :=
-      hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    simpa only [inside, sub_zero, one_mul, zero_div, add_zero] using hh
-  exact (h z hz).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨ht, by
-    filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht'
-    exact Ioo_subset_Icc_self (inside_mem hz ht')⟩)
-
-private theorem closed_concave {f : ℝ → ℝ} (hc : ContinuousOn f (Icc 0 1))
-    (hi : ConcaveOn ℝ (Ioo 0 1) f) : ConcaveOn ℝ (Icc 0 1) f := by
-  refine ⟨convex_Icc 0 1, ?_⟩
-  intro x hx y hy a b ha hb hab
-  simp only [smul_eq_mul] at *
-  have hz : a * x + b * y ∈ Icc (0 : ℝ) 1 :=
-    (convex_Icc (0 : ℝ) 1) hx hy ha hb hab
-  have he t : a * inside x t + b * inside y t = inside (a * x + b * y) t := by
-    unfold inside
-    linear_combination (t / 2) * hab
-  apply le_of_tendsto_of_tendsto ((tendsto_const_nhds.mul (inside_limit hc hx)).add
-    (tendsto_const_nhds.mul (inside_limit hc hy))) (inside_limit hc hz)
-  filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht
-  simpa only [smul_eq_mul, he] using hi.2 (inside_mem hx ht) (inside_mem hy ht) ha hb hab
-
 /-- A nonnegative probability law whose raw revenue curve is concave on positive quantiles
 is regular in the extended-curve convention, including both endpoint conditions. -/
 theorem extended_regular_of_raw {μ : Measure ℝ} [IsProbabilityMeasure μ] (h0 : μ (Iio 0) = 0)
@@ -73,13 +37,13 @@ theorem extended_regular_of_raw {μ : Measure ℝ} [IsProbabilityMeasure μ] (h0
     (SingleItemPricing.continuousOn_primitive_rightSlope hr hn)
   have he : EqOn g f (Ioo (0 : ℝ) 1) := fun _ hq =>
     SingleItemPricing.eq_limitAtZero_add_integral hr hn hq.1 hq.2
-  have hh : ConcaveOn ℝ (Icc 0 1) f := closed_concave hc
+  have hh : ConcaveOn ℝ (Icc 0 1) f := SingleItemPricing.concaveOn_Icc_of_concaveOn_Ioo hc
     ((hr.subset Ioo_subset_Ioc_self (convex_Ioo 0 1)).congr he)
   have hnonneg {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : 0 ≤ f z := by
-    apply ge_of_tendsto (inside_limit hc hz)
+    apply ge_of_tendsto (SingleItemPricing.tendsto_comp_towardHalf hc hz)
     filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht
-    rw [← he (inside_mem hz ht)]
-    exact hn _ (Ioo_subset_Ioc_self (inside_mem hz ht))
+    rw [← he (SingleItemPricing.towardHalf_mem_Ioo hz ht)]
+    exact hn _ (Ioo_subset_Ioc_self (SingleItemPricing.towardHalf_mem_Ioo hz ht))
   have hmap : valueLaw f = μ := by
     unfold valueLaw quantileLaw
     rw [← SingleItemPricing.map_quantilePrice_restrict_Ioc h0]

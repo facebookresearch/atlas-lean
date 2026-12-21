@@ -105,7 +105,7 @@ example : maxTail walkP (fun i ω => ω i) 0 < 1 := by
   obtain ⟨h1, h2, h3⟩ := coord_hyps stepLaw
   rw [← tsum_ladderLaw h1 h2 h3]
   exact tsum_lt_one_of_hasSum_exp_mul (Real.log_pos (by norm_num)) (ladderLaw_zero _ _)
-    (ladderLaw_nonneg _ _) stepLaw_cramer
+    (fun _ => ENNReal.toReal_nonneg) stepLaw_cramer
 
 /-- The `±1` walk is skip-free upwards: almost surely its first ladder height is `1`. -/
 lemma stepLaw_ladderLaw_eq_zero {j : ℕ} (hj : 2 ≤ j) : ladderLaw walkP (fun i ω => ω i) j = 0 := by
@@ -163,7 +163,7 @@ example : mgf (fun ω : ℕ → ℤ => (ω 0 : ℝ)) walkP 0 = 1 ∧
   refine ⟨mgf_zero, fun h => ?_⟩
   simp only [zero_mul, Real.exp_zero, mul_one] at h
   exact not_hasSum_exp_mul_of_hasSum_one (Real.log_pos (by norm_num)) (ladderLaw_zero _ _)
-    (ladderLaw_nonneg _ _) h stepLaw_cramer
+    (fun _ => ENNReal.toReal_nonneg) h stepLaw_cramer
 
 /-- Boundary (degenerate scores): under `X = 0` almost surely (product of `δ₀`),
 `𝔼 e^{θ X} = 1` for every `θ`, yet `∑ g j e^{θ j} = 0 ≠ 1`, so the nondegeneracy hypothesis

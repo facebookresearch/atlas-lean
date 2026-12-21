@@ -33,6 +33,10 @@ factors are lower triangular, so the $(j,m)$ entry, for any $j,m \in \mathbb{N}$
 computed on a finite square truncation containing both indices. There a right inverse
 is also a left inverse.
 
+Dividing row $j$ of $B(n)$ by $j!$ instead gives a two-sided inverse of $C(n)$: one product
+is `sum_hyperseqB_mul_hyperseqC` divided by $j!$, and the other regroups the second product
+of `hyperseqB_inv_eq_hyperseqC_div_factorial`.
+
 ## References
 
 * Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums II*,
@@ -219,5 +223,35 @@ public theorem hyperseqB_inv_eq_hyperseqC_div_factorial (n j m : ℕ) :
     dsimp only [c]
     rw [(alternatingBinomialPowerSum_eq_sum_stirlingSecond 1 (n + 1) j k).2.1 hk,
       zero_div, zero_mul]
+
+/-- **The inverse of Parisse's matrix $C(n)$.** Let $n \in \mathbb{N}$. Let $e_{j,i}(n)$ be the
+elementary symmetric polynomial of degree $i$ in $n + 1, \dots, n + j$, let
+$b_{j,k}(n) = (-1)^k e_{j,j-k}(n)$ for $k \le j$ and $b_{j,k}(n) = 0$ for $k > j$, let
+$p_{\ell,m}(x, y) = \sum_{k=0}^{m} (-1)^k \binom{m}{k} (k x + y)^\ell$ for complex $x, y$, and let
+$c_{\ell,m}(n) = p_{\ell,m}(1, n + 1) = \sum_{k=0}^{m} (-1)^k \binom{m}{k} (k + n + 1)^\ell$.
+Then for all $j, m \in \mathbb{N}$, with $\delta_{j,m}$ the Kronecker delta,
+$\sum_{k=0}^{j} \frac{b_{j,k}(n)}{j!} \, c_{k,m}(n) = \delta_{j,m}$ and
+$\sum_{k=0}^{j} c_{j,k}(n) \, \frac{b_{k,m}(n)}{k!} = \delta_{j,m}$.
+
+In matrix form, with $B(n) = (b_{j,k}(n))$, $C(n) = (c_{\ell,m}(n))$ and $D$ the diagonal matrix
+of the factorials $j!$, this says $C(n)^{-1} = D^{-1} B(n)$; both matrices are lower triangular,
+so each entry of the two products is the finite sum above.
+
+Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted
+Sums II*, INTEGERS 26 (2026), Article A36,
+Theorem 2 (`integers-2026-A36-thm-2`). -/
+public theorem hyperseqC_inv_eq_hyperseqB_div_factorial (n j m : ℕ) :
+    ∑ k ∈ Finset.range (j + 1), (hyperseqB n j k : ℂ) / j.factorial *
+        alternatingBinomialPowerSum k m 1 (n + 1) = (if j = m then 1 else 0) ∧
+      ∑ k ∈ Finset.range (j + 1), alternatingBinomialPowerSum j k 1 (n + 1) *
+        ((hyperseqB n k m : ℂ) / k.factorial) = if j = m then 1 else 0 := by
+  refine ⟨?_, ?_⟩
+  · simp_rw [div_mul_eq_mul_div, ← sum_div]
+    rw [sum_hyperseqB_mul_hyperseqC]
+    by_cases h : j = m
+    · subst m
+      simp [Nat.factorial_ne_zero]
+    · simp [h]
+  · simpa only [mul_comm_div] using (hyperseqB_inv_eq_hyperseqC_div_factorial n j m).2
 
 end MetaMathlibExt

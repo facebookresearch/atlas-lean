@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/binomial-real-iic.md"}], "id": "af_32157c0ea070c3e5d8cc680d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.binomial_real_Iic"}}]}

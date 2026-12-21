@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/eval-mem-p-delta.md"}], "id": "af_39698142cfa603aa730a4a1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.eval_mem_P_delta"}}]}

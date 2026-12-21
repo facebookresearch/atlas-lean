@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/tangential-and-bicentric-quadrilaterals/pitot-theorem.md"}], "id": "af_8282223c1e707b1e5251bf75", "object": [{"location": {"declaration": "EuclideanGeometry.Sphere.exists_quadrilateralIncircle_iff_opposite_dist_add_eq"}}]}

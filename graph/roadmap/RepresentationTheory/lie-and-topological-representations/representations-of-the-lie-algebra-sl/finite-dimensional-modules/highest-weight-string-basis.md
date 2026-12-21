@@ -19,7 +19,7 @@ with $w_{-1}=0$. Here irreducible means nonzero with no proper nonzero invariant
 ## Proof depends on
 
 - [Nilpotence and the weights in the kernel of the raising operator](the-kernel-of-the-raising-operator.md)
-- [Kernels of pairwise coprime polynomials are independent over a finite set](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/kernels-lemma-for-coprime-polynomials/sup-indep-ker-aeval-of-pairwise-is-copri.md), for the independence of the eigenspaces at distinct string weights.
+- [Kernels of pairwise coprime polynomials are independent over a finite set](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/kernels-lemma-for-coprime-polynomials/sup-indep-ker-aeval-of-pairwise-is-copri.md), for the independence of the eigenspaces at distinct string weights.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/power-of-two-nim/unrestricted-outcome.md"}], "id": "af_6fa6c68c3a6aaad19ece303b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PowerOfTwoNim.unrestricted_outcome"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/backward-induction-traversal/nodes.md"}], "id": "af_72d5cbd045df71b6fccfc6f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerfectInfoGame.Traversal.nodes"}}]}

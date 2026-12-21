@@ -187,10 +187,6 @@ theorem treeSwapRestartSize_eq (M d : ℕ) (k : Fin d) :
   congr 1
   omega
 
-theorem treeSwapBlockSize_pos {M : ℕ} (hM : 0 < M) (d : ℕ) (k : Fin d) :
-    0 < treeSwapBlockSize M d k :=
-  pow_pos hM _
-
 -- `t % M ^ d` is the sum of the first `d` base-`M` digits of `t` times their place values.
 private theorem mod_pow_eq_sum_digits (M t : ℕ) : ∀ d : ℕ,
     t % M ^ d = ∑ j ∈ Finset.range d, t / M ^ j % M * M ^ j
@@ -312,7 +308,7 @@ theorem treeSwapFeedback_mem {F : Set (K → ℝ)} (hF : Convex ℝ F) {M : ℕ}
   intro l hl
   simp only [treeSwapFeedback, List.mem_ofFn] at hl
   obtain ⟨j, rfl⟩ := hl
-  refine avg_mem hF (treeSwapBlockSize_pos hM d k) _ fun i => ?_
+  refine avg_mem hF (pow_pos hM _) _ fun i => ?_
   have hidx : history.length / treeSwapRestartSize M d k * treeSwapRestartSize M d k +
       j * treeSwapBlockSize M d k + i < history.length := by
     rw [treeSwapRestartSize_eq]
@@ -883,7 +879,7 @@ theorem treeSwapLearner_swapRegret_le [DecidableEq K] [Nonempty K] {F : Set (K �
       simp only [G, levelPlay, hcj, hcj', hrs]
       rfl
     have h := pair_bound hF hLoss A (b := bl k.castSucc) (b' := bl k.succ)
-      (N0 := M ^ ((k : ℕ) + 1)) hM0 (treeSwapBlockSize_pos hM0 _ _) hb (by rw [← hHN]; exact hTmax)
+      (N0 := M ^ ((k : ℕ) + 1)) hM0 (pow_pos hM0 _) hb (by rw [← hHN]; exact hTmax)
       hε hreg ℓ hℓF hℓ0 (G k.castSucc) (G k.succ) (hG k.castSucc) (hG k.succ) (seed k.succ)
       hnode φ
     rw [← hHN] at h

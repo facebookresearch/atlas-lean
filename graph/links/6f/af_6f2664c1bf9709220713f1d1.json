@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/is-balanced-of-is-euler-circuit.md"}], "id": "af_6f2664c1bf9709220713f1d1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.isBalanced_of_isEulerCircuit"}}]}

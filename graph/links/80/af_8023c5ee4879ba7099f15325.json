@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/manifold-graph-connectivity/is-vertex-connected-two-induce.md"}], "id": "af_8023c5ee4879ba7099f15325", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PreAbstractSimplicialComplex.IsNormalPseudomanifold.isVertexConnected_two_induce"}}]}

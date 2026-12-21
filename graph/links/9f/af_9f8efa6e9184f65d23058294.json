@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/glauber-frozen-boundary-prob.md"}], "id": "af_9f8efa6e9184f65d23058294", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.glauberFrozenBoundary_prob"}}]}

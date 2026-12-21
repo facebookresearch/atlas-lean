@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cochain-homotopies/relative-lift-boundary.md"}], "id": "af_07e9deb706604103d3ce1ffd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCochainHomotopies.relativeLift_boundary"}}]}

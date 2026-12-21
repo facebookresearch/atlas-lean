@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/rr-mass-sum-one.md"}], "id": "af_4c39090824e4b8db75f7c9ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DiscreteMechanisms.rrMass_sum_one"}}]}

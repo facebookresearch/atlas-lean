@@ -8,18 +8,18 @@ The graph $\Gamma_E(R)$ has one vertex $[x]$ for each class under the relation $
 
 ## Depends on
 
+
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and [Noetherian ring](../../noetherian-ring.md), for the standing assumptions on the ring.
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../zero-divisors-associated-primes.md), for zero divisors on the regular module $R$; the vertex representatives here exclude zero.
 - [Over a Noetherian ring, the annihilator of a nonzero element lies in an associated prime](../associated-primes-nonempty.md), for the annihilator of an element.
 - [Quotient set: the set of equivalence classes](../../../../SetTheory/sets-functions-relations/quotient-set.md), for the vertex set.
+- [Nonzero zero divisors](../../../ideals-and-constructions/zero-divisor-graph/vertex.md)
 
 ## Proof depends on
 
+
 - The paragraph before Definition 1.1 (v2, p. 2) justifies the edge test: equality of annihilators permits changing the first representative, and commutativity permits changing the second the same way.
-
-## Expansion
-
-Use Definition 1.1 (v2, p. 2) with adjacency only between different classes.
+- [Equal annihilators preserve the zero-product test](zero-product-under-equal-annihilators.md)
 
 ## Related results
 

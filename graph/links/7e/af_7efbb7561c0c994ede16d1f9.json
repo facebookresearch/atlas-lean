@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/bimatrix-games-and-the-lemke-howson-algorithm/bilin-payoff-eq-right.md"}], "id": "af_7efbb7561c0c994ede16d1f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.LemkeHowsonWanted.bilinPayoff_eq_right"}}]}

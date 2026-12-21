@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-additive-convolution/finite-additive-convolution.md"}], "id": "af_126439e065c761dffaa5492c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.FiniteAdditiveConvolutionWanted.finiteAdditiveConvolution"}}]}

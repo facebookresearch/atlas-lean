@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/ideal-gas-entropy-change.md"}], "id": "af_c7ea349fd5d829ae2a2ad735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.idealGasEntropyChange"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/is-zlattice-complex-lattice.md"}], "id": "af_9f22aeb06a4f4213add70e96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.FractionalIdeal.isZLattice_complexLattice"}}]}

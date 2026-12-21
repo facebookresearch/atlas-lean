@@ -209,12 +209,6 @@ theorem measurable_lehmannPValue {U : Fin k → Ω → ℝ} (hU : ∀ c, Measura
   ((hU (c j)).max measurable_const).pow_const _
 
 omit [MeasurableSpace Ω] in
-/-- The Lehmann p-values are nonnegative. -/
-theorem lehmannPValue_nonneg (U : Fin k → Ω → ℝ) (c : Fin m → Fin k) (θ : Fin m → ℝ)
-    (j : Fin m) (ω : Ω) : 0 ≤ lehmannPValue U c θ j ω :=
-  Real.rpow_nonneg (le_max_right _ _) _
-
-omit [MeasurableSpace Ω] in
 /-- **A Lehmann p-value with exponent one is the positive part of the cluster noise.** Let
 $U_1, \dots, U_k$ be noise variables and $c$ a map from endpoints to clusters, and let endpoint $j$
 report the Lehmann p-value $p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. If

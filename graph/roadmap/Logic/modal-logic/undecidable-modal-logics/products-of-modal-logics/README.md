@@ -20,7 +20,7 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [Alt² product models](alt-squared-product-models.md)
 - [Marx’s quadrant-tiling formula](marx-quadrant-tiling-formula.md)
 - [Marx’s tiling formula characterizes quadrant tilings in Alt²](marx-quadrant-tiling-in-alt-squared.md)
-- [A functional submodel for Marx’s tiling formula](marx-tiling-functional-submodel.md)
+- [Functional submodel for Marx’s tiling formula](functional-submodel-for-marx-s-tiling-formula/README.md)
 - [Marx’s tiling formula is globally satisfiable in Alt² iff in K²](marx-tiling-in-alt-squared-iff-k-squared.md)
 - [Global satisfiability for K × K is undecidable](global-satisfiability-for-k-times-k-is-undecidable.md)
 - [Undecidability of global K × K consequence](undecidability-of-global-k-times-k-consequence.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/scalar-right/normed-space-to-module.md"}], "id": "af_a77a152b56621a6e2fe0c356", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.normedSpace_toModule"}}]}

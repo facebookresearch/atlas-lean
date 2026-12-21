@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/circle/circle-quotient-circle-desc.md"}], "id": "af_2042992a602558eabccd2c7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.circleQuotient_circleDesc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/emptiness-of-b-chi-automata/mem-language-iff.md"}], "id": "af_f5f9414e05376e450deff2ad", "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.mem_language_iff"}}]}

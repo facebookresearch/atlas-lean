@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/scalar-invariants/restriction-formula.md"}], "id": "af_9d3e1b45fbe04dad333a2f69", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.LensInvariants.restriction_formula"}}]}

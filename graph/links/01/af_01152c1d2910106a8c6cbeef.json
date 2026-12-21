@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/bounds-under-maps/exists-growth-le-of-injective.md"}], "id": "af_01152c1d2910106a8c6cbeef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.Generators.exists_growth_le_of_injective"}}]}

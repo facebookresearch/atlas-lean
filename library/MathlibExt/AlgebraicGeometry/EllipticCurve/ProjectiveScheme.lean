@@ -69,7 +69,7 @@ noncomputable instance : GradedAlgebra W.projectiveGrading :=
 /-- The class of a homogeneous polynomial of degree `n` has degree `n` in `S_W`. -/
 theorem mk_mem_projectiveGrading {n : ℕ} {p : MvPolynomial (Fin 3) R} (hp : p.IsHomogeneous n) :
     Ideal.Quotient.mk _ p ∈ W.projectiveGrading n :=
-  Ideal.mk_mem_quotientGrading (𝒜 := homogeneousSubmodule (Fin 3) R) hp
+  Submodule.mem_map_of_mem hp
 
 /-- The class of the variable `i` of `R[X, Y, Z]` in `S_W`; it has degree `1`. -/
 noncomputable def projectiveCoordinate (i : Fin 3) : W.HomogeneousCoordinateRing :=

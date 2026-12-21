@@ -390,11 +390,6 @@ theorem searchPaymentFree_eq_true_iff_binary (k : ℚ) (p : StdSimplex ℝ (Repo
         (k : ℝ) ≤ objective p D.scoreR w f := by
   rw [D.searchPaymentFree_eq_true_iff k p hp w, exists_binary_paymentFree_iff]
 
-theorem le_optPaymentFree {a : Reports T → O}
-    (ha : Feasible D.allowR D.valueR D.outsideR (diracRule a 0)) :
-    (D.mapValue a : WithBot ℚ) ≤ D.optPaymentFree :=
-  Finset.le_max (mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, (D.isFeasibleMap_iff a).2 ha⟩))
-
 /-- **Computed optimum under a matching prior.** For any normalized real prior `p` with
 `∀ r, p.weights r = (D.prior r : ℝ)` and any charge weights `w`, the computed rational optimum
 is `(v : WithBot ℚ)` iff some feasible zero-charge Dirac rule has real objective `(v : ℝ)` and
@@ -412,7 +407,8 @@ theorem optPaymentFree_eq_coe_iff (v : ℚ) (p : StdSimplex ℝ (Reports T))
     obtain ⟨a, ha, hav⟩ := mem_image.1 (Finset.mem_of_max h)
     refine ⟨⟨a, (D.isFeasibleMap_iff a).1 (mem_filter.1 ha).2,
       by rw [← D.mapValue_cast p hp w, hav]⟩, fun b hb ↦ ?_⟩
-    have := D.le_optPaymentFree hb
+    have : (D.mapValue b : WithBot ℚ) ≤ D.optPaymentFree :=
+      Finset.le_max (mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, (D.isFeasibleMap_iff b).2 hb⟩))
     rw [h, WithBot.coe_le_coe] at this
     rw [← D.mapValue_cast p hp w]
     exact_mod_cast this
@@ -422,7 +418,8 @@ theorem optPaymentFree_eq_coe_iff (v : ℚ) (p : StdSimplex ℝ (Reports T))
       have := hmax b ((D.isFeasibleMap_iff b).1 (mem_filter.1 hb).2)
       rw [← D.mapValue_cast p hp w] at this
       exact WithBot.coe_le_coe.2 (by exact_mod_cast this)
-    · have := D.le_optPaymentFree ha
+    · have : (D.mapValue a : WithBot ℚ) ≤ D.optPaymentFree :=
+        Finset.le_max (mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, (D.isFeasibleMap_iff a).2 ha⟩))
       rwa [show D.mapValue a = v from by exact_mod_cast (D.mapValue_cast p hp w a).trans hav]
         at this
 

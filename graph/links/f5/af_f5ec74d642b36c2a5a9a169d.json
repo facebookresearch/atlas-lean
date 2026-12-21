@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/non-negative-universal-differential-equations/gated-field.md"}], "id": "af_f5ec74d642b36c2a5a9a169d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.gatedField"}}]}

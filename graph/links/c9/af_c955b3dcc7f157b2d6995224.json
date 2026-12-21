@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/aks-primality-on-the-word-ram/small-modulus-of-large-order.md"}], "id": "af_c955b3dcc7f157b2d6995224", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AKS.exists_small_modulus_large_order"}}]}

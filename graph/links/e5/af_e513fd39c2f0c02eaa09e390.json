@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/circular-sequence-comparison/rotate.md"}], "id": "af_e513fd39c2f0c02eaa09e390", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Filtering.BlockwiseQGram.rotate"}}]}

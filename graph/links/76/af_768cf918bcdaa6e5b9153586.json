@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/segment-law.md"}], "id": "af_768cf918bcdaa6e5b9153586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Composition.Segmentation.segmentLaw"}}]}

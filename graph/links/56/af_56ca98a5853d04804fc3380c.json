@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/code-sentence-mem-codes-iff.md"}], "id": "af_56ca98a5853d04804fc3380c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.MonadicOrder.codeSentence_mem_codes_iff"}}]}

@@ -227,7 +227,12 @@ private theorem lucasU_modEq_of_dvd_discr (Q : LucasSequenceParams) {ℓ : ℕ}
     exact dvd_mul_of_dvd_right (dvd_pow hℓD (Nat.succ_ne_zero j)) _
   simpa only [zero_add] using htail.add_right ((k : ℤ) * Q.p ^ (k - 1))
 
-private theorem lucasU_prime_modEq_sq (Q : LucasSequenceParams) {ℓ : ℕ}
+/-- For the Lucas sequence $U(P,Q)$ with integer parameters and $Q \ne 0$, let $\ell$ be a prime
+divisor of $D = P^2 - 4Q$. If $\ell \ge 5$ or $\ell^2 \mid D$, then
+$2^{\ell-1} U_\ell \equiv \ell P^{\ell-1} \pmod{\ell^2}$.
+
+Source: derived here from the binomial expansion in the discriminant. -/
+public theorem two_pow_mul_lucasU_prime_modEq_sq (Q : LucasSequenceParams) {ℓ : ℕ}
     (hℓ : ℓ.Prime) (hℓD : (ℓ : ℤ) ∣ Q.p ^ 2 - 4 * Q.q)
     (hcond : 5 ≤ ℓ ∨ (ℓ : ℤ) ^ 2 ∣ Q.p ^ 2 - 4 * Q.q) :
     2 ^ (ℓ - 1) * lucasU Q ℓ ≡ (ℓ : ℤ) * Q.p ^ (ℓ - 1) [ZMOD (ℓ : ℤ) ^ 2] := by
@@ -275,7 +280,7 @@ private theorem padicValInt_eq_one_of_odd_prime (Q : LucasSequenceParams) {ℓ :
     (hcond : 5 ≤ ℓ ∨ (ℓ : ℤ) ^ 2 ∣ Q.p ^ 2 - 4 * Q.q) :
     padicValInt ℓ (lucasU Q ℓ) = 1 := by
   have hℓP : Prime (ℓ : ℤ) := int_prime_of_nat hℓ
-  have hmod := lucasU_prime_modEq_sq Q hℓ hℓD hcond
+  have hmod := two_pow_mul_lucasU_prime_modEq_sq Q hℓ hℓD hcond
   have hℓ2 : ¬ (ℓ : ℤ) ∣ 2 := by
     intro h
     have h2 : ℓ ∣ 2 := by exact_mod_cast h

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/decode-clauses.md"}], "id": "af_52f9d6aa63b1de4157425282", "object": [{"location": {"declaration": "Cslib.CookLevin.decodeClauses"}}]}

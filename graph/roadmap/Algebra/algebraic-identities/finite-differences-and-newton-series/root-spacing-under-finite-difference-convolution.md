@@ -26,7 +26,7 @@ If $H$ is not the zero polynomial, all its roots are real, and consecutive roots
 
 - Remark 3.1 (v1, p. 14) identifies the spacing condition with oriented interlacing of a real-rooted polynomial and its translate by $b$.
 - For inputs of degree $n$ with all gaps greater than $b$, Theorem 1.8 and the proof of Corollary 1.4 (v1, p. 19) transfer that interlacing to the convolution because backward differences commute with translation.
-- The authors pass to lower degrees by sending added roots to infinity (v1, p. 19) and to gaps equal to $b$ by taking limits (v1, p. 13); [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) supplies the local root-count continuity at each finite root of a nonzero limit.
+- The authors pass to lower degrees by sending added roots to infinity (v1, p. 19) and to gaps equal to $b$ by taking limits (v1, p. 13); [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md) supplies the local root-count continuity at each finite root of a nonzero limit.
 
 ## Expansion
 

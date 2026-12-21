@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/delete-head.md"}], "id": "af_04e1acce578556dc3ccd2822", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.deleteHead"}}]}

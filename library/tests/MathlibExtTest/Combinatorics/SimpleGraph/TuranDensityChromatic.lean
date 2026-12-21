@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.TuranDensityChromatic
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 @[expose] public section
 
@@ -17,7 +18,7 @@ open SimpleGraph MathlibExt.Combinatorics.SimpleGraph.TuranDensityChromatic
 namespace MathlibExtTest.Combinatorics.SimpleGraph.TuranDensityChromatic
 
 /-- `T(7, 3)` is properly coloured by residues mod `3`. -/
-example : (turanGraph 7 3).Colorable 3 := turanGraph_colorable 7 (by norm_num)
+example : (turanGraph 7 3).Colorable 3 := Colorable.turanGraph 7 3
 
 /-- The triangle has chromatic number `3`, so its Turán density is at least `1/2` (Mantel). -/
 example : 1 - 1 / ((2 : ℕ) : ℝ) ≤ turanDensity (⊤ : SimpleGraph (Fin 3)) :=

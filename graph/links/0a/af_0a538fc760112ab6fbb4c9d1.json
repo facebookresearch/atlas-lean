@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/essential-epimorphisms-and-projective-covers/endomorphism-is-iso.md"}], "id": "af_0a538fc760112ab6fbb4c9d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ProjectiveCover.endomorphism_isIso"}}]}

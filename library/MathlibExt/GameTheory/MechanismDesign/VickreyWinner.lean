@@ -93,18 +93,6 @@ end Winner
 
 section OrderStatistics
 
-/-- The weak-count criterion for `orderStatistic`: the order statistic of `0`-based index `i` is
-at most `t` exactly when at least `i + 1` values are. -/
-private theorem orderStatistic_le_iff_card (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
-    orderStatistic x i ≤ t ↔ (i : ℕ) + 1 ≤ (univ.filter fun j => x j ≤ t).card := by
-  have hcard : (univ.filter fun j => x j ≤ t).card =
-      (univ.filter fun j => orderStatistic x j ≤ t).card :=
-    card_equiv (Tuple.sort x).symm fun j => by
-      simp only [mem_filter, mem_univ, true_and]
-      simp only [orderStatistic, Equiv.apply_symm_apply]
-  rw [hcard, Nat.succ_le_iff]
-  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (monotone_orderStatistic x)).symm
-
 private theorem card_univ_erase (w : Fin n) : (univ.erase w).card = n - 1 := by
   rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
 
@@ -156,10 +144,10 @@ theorem vickreyPrice_eq_orderStatistic [Nonempty (Fin n)] (hn : 2 ≤ n) (b : Fi
     vickreyPrice b = orderStatistic b ⟨n - 2, by omega⟩ := by
   apply le_antisymm
   · rw [vickreyPrice_le_iff_card hn]
-    have h := (orderStatistic_le_iff_card b ⟨n - 2, by omega⟩ _).1 le_rfl
+    have h := (orderStatistic_le_iff b ⟨n - 2, by omega⟩ _).1 le_rfl
     simp only at h
     omega
-  · rw [orderStatistic_le_iff_card]
+  · rw [orderStatistic_le_iff]
     have h := (vickreyPrice_le_iff_card hn b _).1 le_rfl
     simp only
     omega

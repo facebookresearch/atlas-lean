@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/marked-map-deformation-cones/resolution-map.md"}], "id": "af_d93e9ea172046c2badb9a543", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MarkedMapDeformationCones.ResolutionMap"}}]}

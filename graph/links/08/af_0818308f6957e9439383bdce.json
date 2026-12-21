@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/geometric-view-of-bst-access/access-point-set.md"}], "id": "af_0818308f6957e9439383bdce", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.pointSet_touchedSet"}}]}

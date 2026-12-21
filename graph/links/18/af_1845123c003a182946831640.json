@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/regex-letters.md"}], "id": "af_1845123c003a182946831640", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.regexLetters"}}]}

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
-import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPZero
 
 /-!
 # Witnesses and lower bounds for restricted signed sumsets
@@ -24,7 +23,7 @@ positive members gives at least twice its length in the sumset by negation.
   `card_ge_of_positive_sums` in
   `MathlibExt/Combinatorics/Additive/RestrictedSignedSumsetFourUnequalOuterGaps.lean`
   (https://github.com/facebookresearch/atlas-lean/pull/13832). Both results here allow arbitrary
-  sum lengths, and the count uses `signed_neg` from `RestrictedSignedSumsetAPZero`.
+  sum lengths, and the count uses `signed_neg` from `RestrictedSignedSumset`.
 -/
 
 namespace MetaMathlibExt
