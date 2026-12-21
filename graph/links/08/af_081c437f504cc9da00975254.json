@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-upper-median.md"}], "id": "af_081c437f504cc9da00975254", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_upper_median"}}]}

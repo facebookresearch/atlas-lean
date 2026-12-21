@@ -24,15 +24,15 @@ Fix $x$. Eventually $n>e^{-x}$ and the expected number of exceedances at this cu
 
 ## Depends on
 
-- [Mutual independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Exponential CDF for a positive rate](../../continuous/measure-real-le-of-has-law-exp-measure.md)
+- [Mutual independence of random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Exponential CDF for a positive rate](../../continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
 - [Standard Gumbel CDF](../../continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
 
 ## Proof depends on
 
 - [Moving-cutoff tail criterion](maxima-tail-criterion.md)
 - [Exact IID maximum law](iid-maximum.md)
-- [Exponential CDF for a positive rate](../../continuous/measure-real-le-of-has-law-exp-measure.md)
+- [Exponential CDF for a positive rate](../../continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
 
 ## Sources
 

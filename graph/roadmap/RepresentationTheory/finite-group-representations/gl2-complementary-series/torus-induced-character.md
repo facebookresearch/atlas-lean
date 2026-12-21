@@ -16,7 +16,7 @@ Let $F=\mathbb F_q$ have odd order, $E=\mathbb F_{q^2}$, and $G=\mathrm{GL}_2(F)
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Character of a representation](../characters-of-representations/representation-character.md)
 - [Conjugacy class](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
-- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md)
+- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 
 ## Proof depends on
@@ -29,4 +29,4 @@ Attach Conjugacy classes of GL₂ over a finite field of odd order.
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, §5.25.4, pp. 141–142; §5.25.1, pp. 136–137.
+- P. Etingof et al., *Introduction to Representation Theory*, §5.25.4, pp. 141–142; §5.25.1, pp. 136–137. (not read; unverified)

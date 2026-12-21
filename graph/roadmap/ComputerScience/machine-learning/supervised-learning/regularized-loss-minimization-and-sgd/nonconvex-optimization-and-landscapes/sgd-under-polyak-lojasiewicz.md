@@ -18,15 +18,15 @@ Let $f : \mathbb{R}^d \to \mathbb{R}$ be differentiable with $L$-Lipschitz gradi
 
 ## Depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
-- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
+- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
 - [Polyak–Łojasiewicz and quadratic-growth conditions](polyak-lojasiewicz-condition.md)
 
 ## Proof depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
-- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md)
-- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
+- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md)
+- [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
 - [Polyak–Łojasiewicz and quadratic-growth conditions](polyak-lojasiewicz-condition.md)
 
 ## Sources

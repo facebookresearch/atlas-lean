@@ -5,12 +5,12 @@ Let $G$ be a triangle-free finite simple graph with a topological thrackle drawi
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md).
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): triangle-freeness.
-- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$.
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md): triangle-freeness.
+- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected.md), with $k=2$.
 
 ## Proof depends on
 
-- [Characterization of 2-vertex-connected graphs](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected-two-iff.md).
+- [Characterization of 2-vertex-connected graphs](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected-two-iff.md).
 
 ## Expansion
 

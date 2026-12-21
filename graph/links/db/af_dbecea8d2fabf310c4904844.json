@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/non-unital-gelfand-star-transform.md"}], "id": "af_dbecea8d2fabf310c4904844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.nonUnitalGelfandStarTransform"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/relative-annihilator/star-mem-left-annihilator-modulo-iff.md"}], "id": "af_6f4c3e273966f9ac612374dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ClosedStarIdeal.star_mem_leftAnnihilatorModulo_iff"}}]}

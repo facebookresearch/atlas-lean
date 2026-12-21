@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-covariant-models/prepend-map.md"}], "id": "af_9634a95503e50f968b9b41fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialCovariantModels.prependMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-minimal-face/exists-support-face-mono.md"}], "id": "af_5bb7ba4de478fc57097bef22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Convexity.StdSimplex.exists_support_face_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/hoffman-circulation-theorem.md"}], "id": "af_bb237cda71b3f09188d931d0", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.hoffman_circulation_iff"}}]}

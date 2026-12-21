@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/genus-of-a-set-partition/chord-series-eq-chord-formula.md"}], "id": "af_6b1c12bfb9b50f74a21b0bc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted.chordSeries_eq_chordFormula"}}]}

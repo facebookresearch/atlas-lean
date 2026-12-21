@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/a-complex-torus-modulo-z-z-is-homeomorphic-to-th/tendsto-norm-weierstrass-p-at-top.md"}], "id": "af_f6ebcd943d0027718586dff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.tendsto_norm_weierstrassP_atTop"}}]}

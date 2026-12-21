@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/joint-3.md"}], "id": "af_fc7ec9122ce22efe340a4efd", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixtureFullCov.joint"}}]}

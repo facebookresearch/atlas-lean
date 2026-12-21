@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/support-lemmas-for-top-level-listsort-assembly/list-size-word-to-nat.md"}], "id": "af_3f7bdab1237c3eb22498c22f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSizeWord_toNat"}}]}

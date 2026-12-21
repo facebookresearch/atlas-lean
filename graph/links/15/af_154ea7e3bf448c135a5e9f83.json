@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/anytime-online-gradient-descent/ogd-descent-step.md"}], "id": "af_154ea7e3bf448c135a5e9f83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.OnlineGradientDescentAnytime.ogd_descent_step"}}]}

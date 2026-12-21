@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/running-two-single-tape-machines-one-after-the-o/exists-of-refl-trans-gen-comp-cfg-right.md"}], "id": "af_3c756a86febd1cf5f6d84d77", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.exists_of_reflTransGen_compCfgRight"}}]}

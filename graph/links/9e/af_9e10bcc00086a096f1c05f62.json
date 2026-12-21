@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/agg-eq-sum-to-list.md"}], "id": "af_9e10bcc00086a096f1c05f62", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.agg_eq_sum_toList"}}]}

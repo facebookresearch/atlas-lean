@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md"}], "id": "af_3bb9da5e2d24ca54bf98e28a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionRotation.unitaryHomSpecialOrthogonalGroup"}}]}

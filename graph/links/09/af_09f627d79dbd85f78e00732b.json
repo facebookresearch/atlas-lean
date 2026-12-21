@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/list-operations/exists-sublist-map-sum-eq-iff.md"}], "id": "af_09f627d79dbd85f78e00732b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.exists_sublist_map_sum_eq_iff"}}]}
