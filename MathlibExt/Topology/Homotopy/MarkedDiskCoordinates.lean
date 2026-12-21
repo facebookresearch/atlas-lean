@@ -159,9 +159,9 @@ For any two distinct ordered points $u,v$ of the unit circle, a homeomorphism of
 disk carries $-1,1$ to $u,v$. It preserves the boundary in both directions and sends the
 diameter at parameter $t$ to the straight chord point $(1-t)u+tv$.
 
-Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39 (not read; unverified). -/
+Source: Derived here for the non-retraction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma exists_chart (u v : Circle) (ne : u ≠ v) :
     ∃ e : Disk ≃ₜ Disk,
       e left = rimPoint u ∧

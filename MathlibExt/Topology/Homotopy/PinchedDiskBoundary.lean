@@ -342,9 +342,9 @@ values unchanged if and only if the images of the two marked boundary arcs are h
 endpoints fixed. Both arcs run from the first marked point to the second before
 identification.
 
-Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39 (not read; unverified). -/
+Source: Derived here for the non-retraction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma extension_iff (f : C(m.Boundary, Y)) :
     m.Extends f ↔
       ((m.arc false).map f.continuous).Homotopic ((m.arc true).map f.continuous) := by
@@ -381,9 +381,9 @@ For the disk with two distinct boundary points identified, a given map from the 
 to the circle extends exactly when its windings on the two marked arcs are equal. The arcs
 have the same orientation from the first original mark to the second.
 
-Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39 (not read; unverified). -/
+Source: Derived here for the non-retraction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma winding_criterion (f : C(m.Boundary, T)) :
     m.Extends f ↔
       AddCircle.windingNumber
@@ -521,9 +521,9 @@ private lemma oneSide (i : Bool) :
 Identify any two distinct points on the boundary of the closed complex disk. No continuous map
 from the quotient to the image of its boundary fixes every point of that image.
 
-Source: The non-retraction is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39 (not read; unverified). -/
+Source: Derived here for the non-retraction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma no_retraction : ¬∃ r : C(m.Space, m.Boundary), ∀ x : m.Boundary, r x.val = x := by
   rintro ⟨r, hr⟩
   have ex : m.Extends m.witness := ⟨m.witness.comp r, fun x ↦ congrArg m.witness (hr x)⟩
@@ -635,9 +635,9 @@ lemma fixed_circle (r : I) (z : T) :
 For each $0\le t\le1$, the chord circle at time $[t]$ is the image of the disk point
 $(1-t)u+tv$, where $u,v$ are the two original boundary marks.
 
-Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39 (not read; unverified). -/
+Source: Derived here for the non-retraction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma chord_segment (t : I) :
     ∃ z : Disk,
       m.chordCircle ((t.val : ℝ) : T) = m.proj z ∧
@@ -660,9 +660,9 @@ The circle parametrization has a continuous left inverse. The identity on the wh
 is homotopic to their composite back into the quotient, by a homotopy fixing each parametrized
 circle point throughout.
 
-Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39 (not read; unverified). -/
+Source: Derived here for the non-retraction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma strong_chord :
     (∃ H : (ContinuousMap.id m.Space).Homotopy (m.chordCircle.comp m.time),
         ∀ r z, H (r, m.chordCircle z) = m.chordCircle z) ∧
@@ -675,9 +675,9 @@ Under the marked homeomorphism from the image boundary to the union of the two c
 the first arc at parameter $t$ has coordinates $([t],0)$ and the second has coordinates
 $(0,[t])$. Here $[t]$ is taken modulo one.
 
-Source: Derived here for the non-retraction posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.1,
-Exercise 16(e), printed p. 39 (not read; unverified). -/
+Source: Derived here for the non-retraction posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(not read; unverified), cited without a locator because that edition could not be dated. -/
 lemma boundary_coordinates (t : I) :
     (m.boundaryRose (m.arc false t)).val = ((t.val : T), 0) ∧
       (m.boundaryRose (m.arc true t)).val = (0, (t.val : T)) := by
