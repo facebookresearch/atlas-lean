@@ -4,6 +4,9 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 
 ## Pages
 
+- [Axioms for a family of mod-2 squares](steenrod-square-axioms.md)
+- [Realization of the mod-2 square axioms by higher cup products](cup-i-squares.md)
+- [Uniqueness from the mod-2 square axioms](steenrod-square-uniqueness.md)
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)
 - [Mod-2 Adem relations](adem-relations-mod-two.md)
