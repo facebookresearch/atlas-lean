@@ -24,9 +24,8 @@ markdowns lie between zero and one. The probability $p$ of filing immediately
 may depend on the first but not the final quote. Compare the expected payment
 with what would have been received if both quotes were known before filing.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes randomized
-choices. The one-use filing rule and comparison with hindsight are specified here. -/
+Source: derived here; the one-use filing rule and comparison with hindsight are specified
+here. -/
 def regret (x y p : ℝ) := max x y - (p * x + (1 - p) * y)
 
 /-- **No finite menu of filing probabilities attains the best delivery-price guarantee.**
@@ -37,9 +36,7 @@ integer $N$ there is a policy with at most $N+1$ levels, all multiples of $1/N$,
 whose worst regret is at most $1/4+1/N$. The benchmarks are for all price pairs,
 without a stochastic or independence assumption about the two markdowns.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, concerns randomization.
-The guarantee and the distinction between finite and unrestricted filing rules are derived here. -/
+Source: derived here. -/
 theorem filing :
     let I := Set.Icc (0 : ℝ) 1
     let safe := fun (p : ℝ → ℝ) (e : ℝ) => ∀ x ∈ I, p x ∈ I ∧ ∀ y ∈ I, regret x y (p x)≤e
