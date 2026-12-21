@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Incompatible roots of a ternary walk
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives a forward mixing bound for regular
 walks. Existence of a shorter homogeneous step law on a three-cycle is studied here.
 -/
@@ -30,6 +31,7 @@ $x=(3a-1)/2$ and $y=(b-c)/2$. The two coordinates after independent increments a
 the real part and the coefficient of $i\sqrt{3}$ in $(x+i\sqrt{3}y)^n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan uses transition powers for a regular walk.
 These two real coordinates are defined here. -/
 def walk (p : ℝ × ℝ) : ℕ → ℝ × ℝ
@@ -43,6 +45,7 @@ walk has coordinates $(-u,0)$. At a proposed step $(x,y)$ the masses are $(1+2x)
 $(1-x)/3+y$, and $(1-x)/3-y$; all three must be nonnegative.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan states forward estimates for transition
 powers. This inverse condition is defined here. -/
 def possible (n : ℕ) (u : ℝ) : Prop := ∃ x y : ℝ,
@@ -62,6 +65,7 @@ exactly in these cases: $x=0$ and $3y^2=t$, or $x=3y$ or $x=-3y$ and $12y^2=t$.
 This algebraic classification does not impose nonnegativity of the step masses.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies forward transition powers. The
 complete sixth-power fibre is proved here. -/
 theorem six_lines {t : ℝ} (ht : 0 < t) (x y : ℝ) : walk (x,y) 6 = (-t^3, 0) ↔
@@ -91,6 +95,7 @@ realization. A homogeneous six-step realization with nonnegative increment masse
 exactly for $t≤1/3$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives contraction estimates for repeated
 steps. This incompatibility is proved here. -/
 theorem incompatible {t : ℝ} (ht : 0 < t) (hu : t ≤ 1 / 2) :

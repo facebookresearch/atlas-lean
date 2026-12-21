@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Incompatible roots of a ternary walk
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives a forward mixing bound for regular walks. Existence of a shorter homogeneous step law on a three-cycle is studied here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan gives a forward mixing bound for regular walks. Existence of a shorter homogeneous step law on a three-cycle is studied here. -/
 
 namespace TernaryWalkIncompatibleRootsTest
 open MathlibExt.Probability.TernaryWalkIncompatibleRoots
