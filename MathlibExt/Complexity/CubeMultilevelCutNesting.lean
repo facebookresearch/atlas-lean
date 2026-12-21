@@ -23,10 +23,10 @@ their fitted labels. The minimum total cost equals the sum of the optimal binary
 the $m$ successive thresholds. The largest minimizing set at each threshold exists; these
 sets decrease with threshold and are all realized by one optimal integer labeling.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.16, p. 62, asks about the coordinate Laplacian and influence.
-The nested binary minimizers and exact optimum for integer-valued total-variation fitting are
-proved here. -/
+Source: J. Darbon and M. Sigelle, *Image restoration with discrete constrained total variation,
+Part I: Fast and exact optimization*, J. Math. Imaging Vis. 26 (2006), 261–276, Section 2:
+Proposition 1, equation (5), Lemmas 1–2 and Proposition 2 (not read; unverified), for writing such
+an energy as a sum of binary threshold energies and for choosing the threshold minimizers nested. -/
 theorem cube_multilevel_cut_nesting {n m : ℕ} (y : BoolCube n → Fin (m + 1))
     (w : BoolCube n → ℝ) (c : BoolCube n → BoolCube n → ℝ) (hw : ∀ x, 0 ≤ w x)
     (hc : ∀ x z, 0 ≤ c x z) :
