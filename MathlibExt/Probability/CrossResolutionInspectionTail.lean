@@ -14,9 +14,11 @@ import Mathlib.Tactic
 /-!
 # Renewal tail rigidity under asymmetric inspection rounding
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), 1–336,
+published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independence when analyzing sums of observations. The
-recurrence from rounded inspection data is local.
+recurrence from rounded inspection data is derived here.
 -/
 
 @[expose] public section
@@ -30,7 +32,9 @@ private def block (k : ℕ) (f : ℕ → ℝ) (n : ℕ) := ∑ i∈range k,f (n+
 For a width $d$ and a real sequence $p$, the cell with indices $i,j$ is
 $\sum_{x<d}\sum_{y<d+1}p_{id+j(d+1)+x+y}$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), 1–336,
+published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies independent observations. The double block sum
 is defined here. -/
 def cell (d : ℕ) (p : ℕ → ℝ) (i j : ℕ) :=
@@ -75,7 +79,9 @@ $i,j$. Let $M=d(d+1)$. Then for every $n\ge d(d-1)$,
 $p_{n+M}=\frac{\mathrm{cell}(0,d)}{\mathrm{cell}(0,0)}\,p_n$. The sequence need not be
 nonnegative or normalized. No recurrence is claimed below the stated starting index.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), 1–336,
+published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent observations. The recurrence
 forced by the cross identities is proved here. -/
 theorem tail (d : ℕ) (hd : 2 ≤ d) (p : ℕ → ℝ) (decay : Tendsto p atTop (𝓝 0))
