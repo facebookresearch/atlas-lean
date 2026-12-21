@@ -13,7 +13,7 @@ public import MathlibExt.Combinatorics.Coding.SingletonBound
 open MathlibExt.Combinatorics.Coding.SingletonBound
 
 -- Generic public API: the bound applies to any code meeting the hypotheses.
-example {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n d : ℕ}
+example {α : Type*} [Fintype α] [DecidableEq α] {n d : ℕ}
     (C : Finset (Fin n → α)) (hd1 : 1 ≤ d) (hd2 : d ≤ n)
     (hDist : ∀ c₁ ∈ C, ∀ c₂ ∈ C, c₁ ≠ c₂ → d ≤ hammingDist c₁ c₂) :
     C.card ≤ (Fintype.card α) ^ (n - d + 1) :=

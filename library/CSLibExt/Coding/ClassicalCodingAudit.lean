@@ -67,8 +67,9 @@ code is `C : Finset (Fin n → α)` over an alphabet with `[Fintype α] [Decidab
   bound with `q ^ finrank F C` in place of `C.card`, from `ht : 2 * t < C.minDist`, and
   `Hamming74.pow_finrank_mul_sum_eq` is a case of equality.
 * Singleton bound, in `MathlibExt.Combinatorics.Coding.SingletonBound`:
-  `singleton_bound C hd1 hd2 hDist`, from `[Nonempty α]`, `hd1 : 1 ≤ d`, `hd2 : d ≤ n` and
-  distance at least `d`, gives `C.card ≤ q ^ (n - d + 1)`. For a linear code over a field with
+  `singleton_bound C hd1 hd2 hDist`, from `[Fintype α]`, `[DecidableEq α]` (no `[Nonempty α]`
+  needed), `hd1 : 1 ≤ d`, `hd2 : d ≤ n` and distance at least `d`, gives
+  `C.card ≤ q ^ (n - d + 1)`. For a linear code over a field with
   `[Finite F] [DecidableEq F]`, `LinearCode.finrank_add_le_of_le_minDist` gives
   `finrank F C + d ≤ n + 1` from `hdn : d ≤ n` and `hd : d ≤ C.minDist`, and
   `LinearCode.minDist_le_of_ne_bot` gives `C.minDist ≤ n - finrank F C + 1` from `hC : C ≠ ⊥`.
