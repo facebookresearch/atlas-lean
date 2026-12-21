@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/newton-polygon/newton-polygon-mul.md"}], "id": "af_81e2bafa28f531c807d12030", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.NewtonPolygonMul.newtonPolygon_mul"}}]}

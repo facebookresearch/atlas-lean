@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/proposal-count.md"}], "id": "af_be346c03987341960bc9b265", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LazySwitchChain.proposalCount"}}]}

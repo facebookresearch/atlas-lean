@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-powers/cyclic-operator-tprod.md"}], "id": "af_200ac71fd566140507e412d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorPower.cyclicOperator_tprod"}}]}

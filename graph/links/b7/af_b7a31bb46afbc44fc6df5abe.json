@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/modular-total-search/leaf-mod-degree.md"}], "id": "af_b7a31bb46afbc44fc6df5abe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ModularTotalSearch.leafModDegree"}}]}

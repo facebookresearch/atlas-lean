@@ -15,7 +15,7 @@ $$
 ## Proof depends on
 
 - [Space-time white noise](space-time-white-noise-and-walsh-integral.md)
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Itô integral as an element of $L^2$](../../stochastic-calculus/it-integral/ito-integral-l2.md)
 
 ## Sources

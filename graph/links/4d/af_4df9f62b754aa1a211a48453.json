@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/periodic-dtft-real.md"}], "id": "af_4df9f62b754aa1a211a48453", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.DiscreteTimeFourier.periodic_dtft_real"}}]}

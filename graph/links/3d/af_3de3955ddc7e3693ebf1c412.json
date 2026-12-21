@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/active-junta-noisy-influence.md"}], "id": "af_3de3955ddc7e3693ebf1c412", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.active_junta_noisy_influence"}}]}

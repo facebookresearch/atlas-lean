@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/deligne-symbol-models/map.md"}], "id": "af_dacb203ca8c12798688c5adf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneSymbolModels.DeterminantWord.map"}}]}

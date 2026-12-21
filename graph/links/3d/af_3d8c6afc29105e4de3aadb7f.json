@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/pair.md"}], "id": "af_3d8c6afc29105e4de3aadb7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RamseyErdosLowerBound.Pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/koszul-complexes-of-linear-functionals/map-iso.md"}], "id": "af_58c9277a15b97553e380c50c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KoszulComplex.mapIso"}}]}

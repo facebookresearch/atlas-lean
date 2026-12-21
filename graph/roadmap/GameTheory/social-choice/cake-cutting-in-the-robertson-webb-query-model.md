@@ -7,11 +7,25 @@ $0 \le \alpha \le V_i([x, 1])$ (such $y$ exists by continuity). An allocation as
 disjoint interiors; it is proportional if $V_i(A_i) \ge 1/n$ for every $i$ and envy-free if $V_i(A_i) \ge V_i(A_j)$ for all $i, j$. The query
 complexity of a protocol is the worst-case number of queries.
 
+## Depends on
+
+- [RWValuation](cake-cutting-and-the-robertson-webb-model/rwvaluation.md)
+- [Atomless measure](../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Eval](cake-cutting-and-the-robertson-webb-model/eval.md)
+- [Cut](cake-cutting-and-the-robertson-webb-model/cut.md)
+- [Least cut point](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut.md)
+- [Is Proportional](cake-cutting-and-the-robertson-webb-model/is-proportional.md)
+- [Is Envy Free](cake-cutting-and-the-robertson-webb-model/is-envy-free.md)
+
+## Proof depends on
+
+- [Least cut point for a piecewise constant density](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md)
+- [Piecewise Constant Density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md)
+
 ## Expansion
 
-This node states a precise definition. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: the query-counting cost model.
+- Define a protocol in the Robertson–Webb query model: a cake-cutting algorithm that obtains information about the valuations only through the queries $\mathrm{eval}_i$ and $\mathrm{cut}_i$, with its complexity measured by the number of queries it makes (Procaccia, 2016, Section 13.4).
+- Prove that for a [piecewise constant density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md) whose interval endpoints and heights are rational, an evaluation query with rational endpoints and a cut query with rational start and rational target have rational answers (not covered in Procaccia, 2016, Section 13.5.1).
 - Statement prerequisite: valuations with piecewise-constant densities given by rational breakpoints and rational
   nonnegative densities, as a finite representation on which queries with rational arguments are answered exactly: an
   evaluation with rational endpoints is a finite sum of products of rational lengths and densities, and a cut with rational

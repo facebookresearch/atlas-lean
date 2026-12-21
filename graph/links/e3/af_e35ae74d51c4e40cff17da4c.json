@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-in-a-cost-annotated-programming/exists-decides-in-declared-poly-time.md"}], "id": "af_e35ae74d51c4e40cff17da4c", "object": [{"location": {"declaration": "Cslib.TimeMComplexity.exists_decidesInDeclaredPolyTime"}}]}

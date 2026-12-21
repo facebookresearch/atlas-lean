@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/bounds-under-maps/has-polynomial-growth-of-disjoint-smul.md"}], "id": "af_fd55c7a6e5c96ac14a17dacb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.Generators.hasPolynomialGrowth_of_disjoint_smul"}}]}

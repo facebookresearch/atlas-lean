@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/transition-monoids-and-regularity/recognizes-to-transition-monoid.md"}], "id": "af_5c7debba8404db46e6d5e43a", "object": [{"location": {"declaration": "Cslib.Language.recognizes_toTransitionMonoid"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/is-path-connected-closed-annulus.md"}], "id": "af_c4e4a92e002ca0d4ea534a92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.isPathConnected_closedAnnulus"}}]}

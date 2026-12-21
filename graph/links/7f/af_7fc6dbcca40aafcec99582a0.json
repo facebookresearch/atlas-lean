@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/transcendence-irrationality/exists-sum-and-product.md"}], "id": "af_7fc6dbcca40aafcec99582a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Liouville.exists_sum_and_product"}}]}

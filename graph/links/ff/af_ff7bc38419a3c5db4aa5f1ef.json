@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/frac-greedy-optimal-of-forall-le.md"}], "id": "af_ff7bc38419a3c5db4aa5f1ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.fracGreedy_optimal_of_forall_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md"}], "id": "af_2d2c25cf5df4b19074faeaca", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_halts"}}]}

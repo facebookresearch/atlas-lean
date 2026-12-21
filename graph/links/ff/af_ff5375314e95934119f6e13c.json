@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/impartial-placement-games/tak-has-road-of-full-row.md"}], "id": "af_ff5375314e95934119f6e13c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.takHasRoad_of_full_row"}}]}

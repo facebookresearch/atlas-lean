@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/char-fun-swap-image.md"}], "id": "af_854924bad71ecee9e34b0878", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.AreInterchangeable.charFun_swap_image"}}]}

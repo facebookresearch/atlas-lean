@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/quickselect/partition3-count-p-eq-below.md"}], "id": "af_58d07608bb12edfaaa0583ae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.partition3_countP_eq_below"}}]}

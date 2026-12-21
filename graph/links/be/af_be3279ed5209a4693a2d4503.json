@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/integral-root-dlog-models/dlog-pullback.md"}], "id": "af_be3279ed5209a4693a2d4503", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IntegralRootDlogModels.dlogPullback"}}]}

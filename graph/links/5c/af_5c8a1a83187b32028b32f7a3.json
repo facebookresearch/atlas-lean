@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/disk-attachment/coefficient-iso.md"}], "id": "af_5c8a1a83187b32028b32f7a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DiskAttachment.coefficientIso"}}]}

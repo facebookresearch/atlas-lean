@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/data-right-extra-degeneracy/right-extra-degeneracy.md"}], "id": "af_24b25006d91e8f9b95f918b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.Augmented.RightExtraDegeneracy"}}]}

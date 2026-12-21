@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/elementary-flux-modes/enzyme-model.md"}], "id": "af_59890b3b57de50bb441ebf86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EnzymeConstraintsWanted.EnzymeModel"}}]}

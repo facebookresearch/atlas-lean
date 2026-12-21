@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/lattice-tile-count/lattice-tile-count.md"}], "id": "af_3c4687225437fc1add65da55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DiscreteTiling.latticeTileCount"}}]}

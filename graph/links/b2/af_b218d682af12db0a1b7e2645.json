@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/verify-boolean-certificate-satisfiable-i.md"}], "id": "af_b218d682af12db0a1b7e2645", "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.verifyBooleanCertificate_satisfiable_iff"}}]}

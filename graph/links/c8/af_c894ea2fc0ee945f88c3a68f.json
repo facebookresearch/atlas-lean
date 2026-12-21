@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/not-is-correlated-eq-diagonal-law.md"}], "id": "af_c894ea2fc0ee945f88c3a68f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CyclicRecommendation.not_isCorrelatedEq_diagonalLaw"}}]}

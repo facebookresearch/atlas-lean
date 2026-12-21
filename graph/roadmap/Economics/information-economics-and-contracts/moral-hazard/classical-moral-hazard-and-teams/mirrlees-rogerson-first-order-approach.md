@@ -17,7 +17,7 @@ These two conditions on the technology are known as the Mirrlees–Rogerson cond
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker conditions](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker conditions](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
 ## Expansion
 

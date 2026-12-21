@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/snapshot-model-list-sort-impl/push-pending-run.md"}], "id": "af_d45d218d98b58d64349b92d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.pushPendingRun"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/spectral-sequences-of-filtered-complexes/filtered-chain-complexes/graded-d-mk.md"}], "id": "af_fd25a17d4939f5534bbad9d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredChainComplex.Filtration.gradedD_mk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/exists-nonvanishing-tangent-field-sphere.md"}], "id": "af_2b82e1e8c7cb0d6fe6aefae3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.exists_nonvanishing_tangentField_sphere_iff_odd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-insert-time.md"}], "id": "af_edaa3f1a0871591ba6287725", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableInsert_time"}}]}

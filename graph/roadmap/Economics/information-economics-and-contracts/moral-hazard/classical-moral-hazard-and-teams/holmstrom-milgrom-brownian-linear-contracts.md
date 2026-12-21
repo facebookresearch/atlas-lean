@@ -6,7 +6,7 @@ $$
 dX_t=\mu_t\,dt+\sigma\,dB_t,\qquad X_0=0,
 $$
 
-where $B$ is a standard [Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) (the case $d=1$) and $\sigma\gt 0$. Assume the following.
+where $B$ is a standard [Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) (the case $d=1$) and $\sigma\gt 0$. Assume the following.
 
 - **Drift.** At each date the agent chooses the drift $\mu_t$ from a compact convex set $A\subset\mathbb{R}$ with nonempty interior, and the drift process is adapted to the observed path of $X$.
 
@@ -28,7 +28,7 @@ and the optimal slope is $\beta=c'(\mu)$. More generally, when output is a vecto
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 

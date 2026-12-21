@@ -19,7 +19,7 @@ Thus a signal that is informative about the action the contract implements belon
 
 ## Informally uses
 
-- [Karush–Kuhn–Tucker conditions](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Karush–Kuhn–Tucker conditions](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
 ## Expansion
 

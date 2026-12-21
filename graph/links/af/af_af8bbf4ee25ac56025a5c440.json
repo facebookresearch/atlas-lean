@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/non-cut-site-insertion/tnbp-neighbours-to-ref.md"}], "id": "af_af8bbf4ee25ac56025a5c440", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.tnbp_neighbours_to_ref"}}]}
