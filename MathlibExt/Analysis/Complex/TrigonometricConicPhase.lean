@@ -45,9 +45,10 @@ private lemma pair_of_encoding {c s z : ℂ} (h : c ^ 2 + s ^ 2 = 1)
 $c^2+s^2=1$. Then $u=c+is$ is nonzero, and the complex numbers $z$ with $\cos z=c$ and
 $\sin z=s$ are exactly $\log(u)/i+2\pi k$ for integers $k$, using the principal logarithm.
 
-Source: proved here. Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf),
-v6.3, §11.4, Exercise 11.4.6, p. 168, asks for the complex identity $\cos^2 z+\sin^2 z=1$.
-The converse parametrization and the complete set of simultaneous phases are derived here. -/
+The cited exercise asks only for the complex identity $\cos^2 z+\sin^2 z=1$. The converse
+parametrization and the complete set of simultaneous phases are derived here.
+
+Source: [Jiří Lebl, *Basic Analysis II* (v6.3, §11.4, Exercise 11.4.6, p. 168)][lebl2026basic2]. -/
 theorem cos_sin_eq_iff_log_add_period {c s : ℂ} (h : c ^ 2 + s ^ 2 = 1) (z : ℂ) :
     c + s * I ≠ 0 ∧ ((cos z = c ∧ sin z = s) ↔
       ∃ k : ℤ, z = log (c + s * I) / I + k * (2 * (Real.pi : ℂ))) := by
@@ -69,9 +70,10 @@ put $u=c+is$, and for real $t$ put $D(t)=|c-\cos t|^2+|s-\sin t|^2$. Its minimum
 $|c|^2+|s|^2+1-2\cosh(\log |u|)$. The minimizing phases are exactly $\arg u+2\pi k$ for
 integers $k$.
 
-Source: proved here. Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf),
-v6.3, §11.4, Exercise 11.4.6, p. 168, asks to prove the complex trigonometric identity. The
-minimum distance formula and the phases attaining it are derived here. -/
+The cited exercise asks only for the complex identity $\cos^2 z+\sin^2 z=1$. The minimum
+squared distance formula and the phases attaining it are derived here.
+
+Source: [Jiří Lebl, *Basic Analysis II* (v6.3, §11.4, Exercise 11.4.6, p. 168)][lebl2026basic2]. -/
 theorem min_sq_dist_real_phase {c s : ℂ} (h : c ^ 2 + s ^ 2 = 1) :
     let u := c + s * I
     let D := fun t : ℝ => ‖c - (Real.cos t : ℂ)‖ ^ 2 + ‖s - (Real.sin t : ℂ)‖ ^ 2
