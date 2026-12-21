@@ -25,18 +25,20 @@ at zero). For each rank $i$ let $h_i$ be the weighted count of the first candida
 the count of the second. The score margin is $\sum_i a_i h_i$. Inputs may be real; for complete
 ballots the count differences $h_i$ sum to zero across ranks.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §13.6, p. 222, defines positional voting by a
-nonincreasing vector of points. This rank-histogram notation is defined here. -/
+The source defines positional scores by a nonincreasing vector of points. This rank-histogram
+notation is defined here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§13.6, p. 222)][karlin2016alive]. -/
 def margin (n : ℕ) (h a : ℕ → ℝ) := ∑ i ∈ range (n + 1), a i * h i
 
 /-- **Cumulative rank difference.** Sum the weighted rank-count differences from rank zero
 through rank $j$, including both endpoints. This is the margin under approval of the top
 $j+1$ ranks.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §13.6, p. 222, defines positional scores. This
-particular cutoff notation is defined here. -/
+The source defines positional scores by a nonincreasing vector of points. This particular cutoff
+notation is defined here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§13.6, p. 222)][karlin2016alive]. -/
 def pref (h : ℕ → ℝ) (j : ℕ) := ∑ i ∈ range (j + 1), h i
 
 private theorem telescope (n : ℕ) (h a : ℕ → ℝ) :
@@ -55,9 +57,10 @@ weights are nonnegative, sum to one, and reconstruct the positional margin. Conv
 every probability vector on the $n$ cutoffs gives a normalized nonincreasing score rule
 by assigning to each rank the sum of weights on cutoffs at or below which it is included.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §13.6, p. 222, gives the positional score rule.
-The normalized convex representation and converse realization are proved here. -/
+The source defines positional scores by a nonincreasing vector of points. The normalized convex
+representation and converse realization are proved here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§13.6, p. 222)][karlin2016alive]. -/
 theorem representation (n : ℕ) (h : ℕ → ℝ) :
     (∀ a : ℕ → ℝ, a 0=1 → a n=0 → (∀ j < n, a (j + 1) ≤ a j) →
       (∀ j < n, 0 ≤ a j - a (j + 1)) ∧ (∑ j ∈ range n, (a j - a (j + 1)))=1 ∧
@@ -84,9 +87,10 @@ nonincreasing rules form exactly the interval $[\mathrm{pref}_l,\mathrm{pref}_u]
 intermediate margin is attained by mixing the two cutoff rules at $l$ and $u$. Only proper
 prefixes occur: the full prefix through rank $n$ need not be a margin.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §13.6, p. 222, describes positional methods. The
-extremal rules and the full interval are proved here. -/
+The source defines positional scores by a nonincreasing vector of points. The extremal rules and the
+full interval are proved here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§13.6, p. 222)][karlin2016alive]. -/
 theorem attainable (n : ℕ) (h : ℕ → ℝ) (l u : ℕ) (hl : l < n) (hu : u < n)
     (extrema : ∀ j < n, pref h l ≤ pref h j ∧ pref h j ≤ pref h u) :
     let P := {z : ℝ | ∃ a, a 0=1 ∧ a n=0 ∧ (∀ j < n, a (j + 1) ≤ a j) ∧ margin n h a=z}
