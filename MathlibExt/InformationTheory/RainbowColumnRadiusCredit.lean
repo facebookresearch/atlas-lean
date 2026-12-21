@@ -52,8 +52,8 @@ Take three words on any finite set of positions, over an alphabet with decidable
 equality. Each pair's Hamming distance fits the sum of its original budgets. Assume
 the three original radii together fall strictly short of the sum of the column costs
 above. For any three nonnegative integer credits, one word fits all enlarged radii
-if and only if their total covers that shortfall. The strict case cannot arise on a
-binary alphabet. Credits do not have to be divided according to the pairwise distances.
+if and only if their total covers that shortfall. Credits do not have to be divided according
+to the pairwise distances.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 *Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
