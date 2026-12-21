@@ -13,16 +13,16 @@ import Mathlib.Tactic
 
 namespace InformationTheory
 
-/-- **Three successive affinities calibrate a binary channel without labeled input laws.**
-Two distinct Bernoulli sources have sign means $x,y$ strictly between minus one and one.
-Pass each through zero, one, or two independent copies of the same symmetric bit channel.
-Its unknown sign attenuation lies strictly between zero and one; write $r$ for the square
-of that attenuation. At each depth observe only the affinity (sum of square roots of paired
-probabilities) between the two resulting laws. Equivalently read twice its square minus one.
-At squared attenuation $t$ this reading is $txy+\sqrt{(1-tx^2)(1-ty^2)}$. The three readings
-strictly increase. Among all such experiments they identify $r$ and the two original means
-up to interchanging the sources and reversing the sign convention for both simultaneously.
-Neither ambiguity can be resolved from these readings.
+/-- **Three successive readings calibrate an attenuation without labeled inputs.**
+Let $F(x,y,t)=txy+\sqrt{(1-tx^2)(1-ty^2)}$, with $x\ne y$ strictly between minus one and one and
+$r$ strictly between zero and one. The readings $F(x,y,1)<F(x,y,r)<F(x,y,r^2)$ strictly
+increase. Two such triples of readings agree exactly when $r$ agrees and the pairs $(x,y)$ agree
+up to interchanging the two entries and reversing both signs simultaneously.
+
+Read with two Bernoulli sources of sign means $x,y$ passed through zero, one or two copies of a
+symmetric bit channel with sign attenuation $\sqrt r$, $F$ at $t=1,r,r^2$ is twice the squared
+Hellinger affinity minus one between the resulting laws; the theorem proves the stated result for
+$F$, not this identification of $F$ with the affinity.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, p. 117, presents Hellinger distance by comparing square roots of masses.
