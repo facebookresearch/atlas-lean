@@ -8,7 +8,7 @@ Given a Littlestone tree of depth $d$, follow a branch and use a Ramsey-type hal
 
 ## Depends on
 
-- [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
+- [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 
 ## Sources
 

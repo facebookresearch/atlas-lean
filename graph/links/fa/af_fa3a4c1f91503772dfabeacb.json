@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/is-thin-iff.md"}], "id": "af_fa3a4c1f91503772dfabeacb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.isThin_iff"}}]}

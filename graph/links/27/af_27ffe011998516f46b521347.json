@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/scoring-rule.md"}], "id": "af_27ffe011998516f46b521347", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.ScoringRule"}}]}

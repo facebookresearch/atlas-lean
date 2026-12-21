@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/jump-time.md"}], "id": "af_e063375d5d1c31b9abbcd03e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion.JumpHold.jumpTime"}}]}

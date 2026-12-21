@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-hom/functor-for-map.md"}], "id": "af_755aaae5e48a4dc5e959e68f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.functorForMap"}}]}

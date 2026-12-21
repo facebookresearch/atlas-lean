@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/induces-prior.md"}], "id": "af_b00845b2e8d1b1677c13a6dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SequenceGaugeRegularizers.InducesPrior"}}]}

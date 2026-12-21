@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/free-bar-constructions-from-an-adjunction/free-bar-extra.md"}], "id": "af_730da7694d68e11ed191b0c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.freeBarExtra"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/read-based-single-individual-haplotyping/var.md"}], "id": "af_4c8a19f75dbcbd3132e13aec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.Var"}}]}

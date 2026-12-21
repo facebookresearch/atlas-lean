@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/extensions-of-discrete-valuation-rings/is-discrete-valuation-ring-localization.md"}], "id": "af_261844ef77f18cda094345ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsIntegralClosure.isDiscreteValuationRing_localization_of_isMaximal"}}]}

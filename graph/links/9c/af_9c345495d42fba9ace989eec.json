@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/universal-inference/is-evalue-split-lrt.md"}], "id": "af_9c345495d42fba9ace989eec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.UniversalInference.isEValue_splitLRT"}}]}

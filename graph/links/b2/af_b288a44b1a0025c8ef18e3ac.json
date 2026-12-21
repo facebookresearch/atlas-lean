@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/reversible-michaelis-menten-kinetics/is-solution.md"}], "id": "af_b288a44b1a0025c8ef18e3ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReversibleMichaelisMenten.IsSolution"}}]}

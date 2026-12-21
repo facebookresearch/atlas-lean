@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/lower-mixture-contour-subset-icc.md"}], "id": "af_cb8667062a2d673a9de52181", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExpectedUtility.lowerMixtureContour_subset_Icc"}}]}

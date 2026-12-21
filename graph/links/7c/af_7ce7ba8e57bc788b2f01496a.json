@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/truncate-apply-of-not-mem.md"}], "id": "af_7ce7ba8e57bc788b2f01496a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.truncate_apply_of_not_mem"}}]}

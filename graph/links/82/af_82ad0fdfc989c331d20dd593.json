@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/orthoschemes/hyperbolic-volume-orthoscheme-self.md"}], "id": "af_82ad0fdfc989c331d20dd593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfSpace.hyperbolicVolume_orthoscheme_self"}}]}

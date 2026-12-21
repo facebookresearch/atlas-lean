@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/normal-modal-logics/axiom-grz-mem-grz.md"}], "id": "af_ffc6c4f6b2d6499d700fe424", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Axioms.axiomGrz_mem_Grz"}}]}

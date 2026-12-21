@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/unit-demand-item-pricing/mul-one-sub-no-sale-prob-le.md"}], "id": "af_9a30e1a360c5d0c219d8e2dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing.RegularValues.mul_one_sub_noSaleProb_le"}}]}

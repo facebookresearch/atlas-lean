@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-segment-down-counterexample/ksd-vseg-up-edge-mem.md"}], "id": "af_ca0b89307d8d0afd82bc4d61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ksd_vsegUp_edge_mem"}}]}

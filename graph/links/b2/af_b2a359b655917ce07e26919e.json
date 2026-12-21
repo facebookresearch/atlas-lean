@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/betti-cohomology-cycle-classes-and-gysin-maps/betti-gysin/pure-family.md"}], "id": "af_b2a359b655917ce07e26919e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BettiGysin.PureFamily"}}]}

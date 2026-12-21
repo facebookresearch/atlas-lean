@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/hilbert-series.md"}], "id": "af_49da009dd838cfb9b94a2765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MultigradedHilbertSeries.hilbertSeries"}}]}

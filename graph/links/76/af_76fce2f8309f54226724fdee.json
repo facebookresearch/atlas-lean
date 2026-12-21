@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/bondy-chvatal/bondy-chvatal-closure-is-least.md"}], "id": "af_76fce2f8309f54226724fdee", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.bondyChvatalClosure_isLeast"}}]}

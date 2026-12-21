@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-bimatrix-nash-of-is-linearly-stable.md"}], "id": "af_fda922b4df4d91ad5ebff040", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CoordinationReplicator.isBimatrixNash_of_isLinearlyStable"}}]}

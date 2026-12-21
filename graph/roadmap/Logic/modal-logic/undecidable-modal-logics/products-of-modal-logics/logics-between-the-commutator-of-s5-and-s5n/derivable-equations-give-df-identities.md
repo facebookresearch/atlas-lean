@@ -21,7 +21,7 @@ The source's claims beyond the statement above. Maddux proves that (W0) implies 
 - [Subdirectly irreducible diagonal-free cylindric algebras of dimension n ≥ 3 are simple](subdirectly-irreducible-df-algebras-are-simple.md)
 - [In a simple diagonal-free cylindric algebra, all cylindrifications together send each nonzero element to 1](cylindrifications-in-simple-df-algebras.md)
 - [Maddux’s composition identities in diagonal-free cylindric algebras](maddux-composition-lemma.md)
-- [The symmetric difference of two elements is the least element exactly when they are equal](../../../../../Order/lattices-boolean-algebras/symmetric-difference-is-bottom-iff-equal.md)
+- [The symmetric difference of two elements is the least element exactly when they are equal](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/symmetric-difference-is-bottom-iff-equal.md)
 
 ## Sources
 

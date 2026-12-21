@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cokernel-comp-functor/cokernel-comp-functor-map.md"}], "id": "af_def5513b169b331b94627ab0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.cokernelCompFunctor_map_τ₁"}}]}

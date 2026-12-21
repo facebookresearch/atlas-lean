@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-factor-le-one.md"}], "id": "af_a2c692ba07778bfcc6efa165", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KaplanMeier.CensoredData.kmFactor_le_one"}}]}

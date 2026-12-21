@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-bar-models/tensor-power-eq-word.md"}], "id": "af_7281a8da3a865d484730e856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicBarModels.tensorPower_eq_word"}}]}

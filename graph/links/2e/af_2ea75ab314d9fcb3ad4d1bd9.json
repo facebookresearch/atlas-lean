@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/sdh-check-iff-prime.md"}], "id": "af_2ea75ab314d9fcb3ad4d1bd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.sdhCheck_iff_prime"}}]}

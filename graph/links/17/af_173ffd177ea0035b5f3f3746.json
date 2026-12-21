@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/map-labeling/well-formed.md"}], "id": "af_173ffd177ea0035b5f3f3746", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MapLabelingFourPosition.WellFormed"}}]}

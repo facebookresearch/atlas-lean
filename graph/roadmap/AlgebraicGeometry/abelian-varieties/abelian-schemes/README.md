@@ -7,3 +7,5 @@ Abelian schemes over a general base: their duals, homomorphisms and isogenies, Z
 - [Dual abelian scheme](dual-abelian-scheme.md)
 - [Zarhin's trick for abelian schemes](zarhin-trick-for-abelian-schemes.md)
 - [Homomorphisms and Lie algebras of semi-abelian schemes](homomorphisms-and-lie-algebras-of-semi-abelian-schemes.md)
+- [Néron models over a general trait](neron-models/README.md)
+- [Néron models over the p-adic integers](padic-neron-models/README.md)

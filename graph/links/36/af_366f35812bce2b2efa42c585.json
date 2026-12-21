@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/life-tables/keyfitz-entropy.md"}], "id": "af_366f35812bce2b2efa42c585", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.KeyfitzEntropy.keyfitzEntropy"}}]}

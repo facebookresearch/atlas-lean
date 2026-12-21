@@ -18,7 +18,7 @@ open Affine AffineSubspace EuclideanGeometry
 open scoped BigOperators
 
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace P]
-  [NormedAddTorsor V P] [FiniteDimensional ℝ V]
+  [NormedAddTorsor V P]
 
 -- Any point on the two whole lines is forced to be the stock projection and lies on the
 -- nondegenerate sphere with diameter BI, as does the touchpoint on BC.

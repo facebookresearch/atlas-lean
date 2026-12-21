@@ -9,6 +9,8 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Henselian valued fields are finitely undecidable](henselian-valued-fields-are-finitely.md)
 - [PAC and PRC fields are finitely undecidable](pac-and-prc-fields-are-finitely-undecidable.md)
 - [Separably closed fields are finitely undecidable](separably-closed-fields-are-finitely.md)
+- [Definable integers or polynomial rings make the theory of a field hereditarily undecidable](definable-integers-give-hereditary-undecidability.md)
+- [Ziegler's subfields of a separably closed field of finite imperfection degree](ziegler-fields-in-a-separably-closed-field.md)
 - [Robinson's arithmetic Q is interpretable in the compositum of all quadratic fields](theory-of-the-compositum-of-quadratic-fields.md)
 - [Hahn series fields over an infinite field with a total residue map are undecidable](hahn-series-with-total-residue-map-undecidable.md)
 - [Every finite field admits a curve with no base-field points but with points over every finite extension of degree at least four](pointless-curves-over-finite-fields.md)

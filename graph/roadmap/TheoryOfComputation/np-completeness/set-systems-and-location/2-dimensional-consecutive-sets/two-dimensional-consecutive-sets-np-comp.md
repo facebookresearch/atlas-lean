@@ -18,7 +18,7 @@ The proof has two independent parts: [2-DIMENSIONAL CONSECUTIVE SETS belongs to 
 - [2-DIMENSIONAL CONSECUTIVE SETS belongs to NP](two-dimensional-consecutive-sets-mem-np.md)
 - [SAT reduces to 2-DIMENSIONAL CONSECUTIVE SETS](sat-dec-poly-many-one-red-two-dimensiona.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

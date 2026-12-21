@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/moments-of-cluster-distributions-with-geometric/cluster-moment.md"}], "id": "af_d4c8dbe7a882da062d10fb0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.BeffaraDC.clusterMoment"}}]}

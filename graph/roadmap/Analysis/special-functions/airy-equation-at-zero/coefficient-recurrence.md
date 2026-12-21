@@ -11,7 +11,7 @@ In particular $a_{3n+2}=0$ for every integer $n\geq0$.
 ## Depends on
 
 - [Airy’s ordinary differential equation](airy-equation.md)
-- [Convergence of a series in order](../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): at each $x$ the series is summed in ascending degree.
+- [Convergence of a series in order](../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md): at each $x$ the series is summed in ascending degree.
 
 ## Expansion
 

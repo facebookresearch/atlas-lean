@@ -23,3 +23,6 @@ Thue equations, generalized Fermat equations, sums of cubes, x^y = y^x, abc conj
 - [No solutions of x⁴ + y⁴ = z² in integers with x and y nonzero](fermat-quartic-no-solutions.md)
 - [Fermat's Last Theorem](fermat-last-theorem.md)
 - [Fermat: prime exponents](fermat-prime-exponents/README.md)
+- [Euler's sum of like powers conjecture above exponent five](euler-sum-of-powers/README.md)
+- [Sums of three cubes (conjecture)](sum-of-three-cubes-iff/README.md)
+- [Unbounded radical ratios for abc triples](unbounded-abc-radical-ratio/README.md)

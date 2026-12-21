@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/exists-efx-card-unallocated-pool-le.md"}], "id": "af_9575f936dd3b2b9aa70b5bca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.EFXFewUnallocatedGoods.exists_efx_card_unallocatedPool_le"}}]}

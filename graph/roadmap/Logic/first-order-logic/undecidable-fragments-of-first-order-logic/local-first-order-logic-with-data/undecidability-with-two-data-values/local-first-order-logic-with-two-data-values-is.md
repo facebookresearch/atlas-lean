@@ -16,7 +16,7 @@ Satisfiability of local first-order logic over data structures with two data val
 - [The grid data structure on a torus of even side](grid-data-structure.md)
 - [The grid formulas recover the torus grid from the grid data structure](grid-formulas-recover-the-torus-grid.md)
 - [The square-torus domino problem is undecidable](../../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-problem-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

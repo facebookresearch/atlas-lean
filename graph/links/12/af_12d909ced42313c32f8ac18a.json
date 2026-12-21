@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/exists-eq-and-lt-norm.md"}], "id": "af_12d909ced42313c32f8ac18a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.exists_eq_and_lt_norm"}}]}
