@@ -74,19 +74,6 @@ public def_wanted annularFrobeniusCharts
     (C : ResidueData p k) (S : Base p k C) [D : RationalRestrictions p k C S]
     (F : FrobeniusPoints p k C S) : FrobeniusCharts p k C S F
 
-/-- Frobenius on the structure sheaf of the annulus: for a prime $p$, a finite field $k$ of
-characteristic $p$ with $\#k = p^f$ (`C`) and a perfectoid base `S` (a characteristic-$p$ perfectoid
-pair $(R, R^+)$ with $R^+$ a perfect $k$-algebra and a pseudo-uniformizer $\varpi \in R^+$), with
-restriction maps `D`, point Frobenius `F`, structure sheaf `O` and chart Frobenius `A` on the
-annulus $Y_S$ (the points of $\operatorname{Spa} R^+[[t]]$ at which $t$ and $\varpi$ do not vanish),
-a morphism from `O` to its pushforward along `F` that, on every rational open, is the chart
-Frobenius of `A` under the identification of sections with the completed rational chart rings. -/
-public def_wanted annularSheafFrobenius
-    (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p] [Fintype k]
-    (C : ResidueData p k) (S : Base p k C) [D : RationalRestrictions p k C S]
-    (F : FrobeniusPoints p k C S) (O : PeriodSheaf p k C S)
-    (A : FrobeniusCharts p k C S F) : SheafFrobenius p k C S F O A
-
 /-- Analytic realizations of the annulus and of the curve: for a prime $p$, a finite field $k$ of
 characteristic $p$ with $\#k = p^f$ (`C`) and a perfectoid base `S` (a characteristic-$p$ perfectoid
 pair $(R, R^+)$ with $R^+$ a perfect $k$-algebra and a pseudo-uniformizer $\varpi \in R^+$), with
