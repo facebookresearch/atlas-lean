@@ -8,18 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.DL.EvolutionFlow
-public import Mathlib.Logic.Relation
 
 /-!
 # Hybrid programs and differential dynamic logic semantics
 
-The transition semantics of hybrid programs and the satisfaction clauses of
-differential dynamic logic, stated as a `def_wanted` against the proved
-`Cslib.DL` grammar: a bundled evolution relation whose specification pins
-every semantic clause of the page, with the continuous part characterized
-by the proved `Cslib.DL.IsEvolutionFlow`.
+The transition semantics of hybrid programs and the modal satisfaction clauses of
+differential dynamic logic for the `Cslib.DL` grammar. The evolution relation
+uses the ODE flows characterized by `Cslib.DL.IsEvolutionFlow`.
 -/
 
 @[expose] public section
@@ -54,7 +50,7 @@ A. Platzer, Differential Dynamic Logic for Hybrid Systems, Journal of Automated
 Reasoning 41(2) (2008) 143–189 (https://symbolaris.com/pub/freedL.pdf),
 Definition 5 (transition semantics of hybrid programs, with flows of duration
 `r ≥ 0` respecting the evolution domain). -/
-public def_wanted differential_dynamic_logic_semantics {V : Type u} [DecidableEq V] :
+def differential_dynamic_logic_semantics {V : Type u} [DecidableEq V] :
     { ev : Evolution V //
       (∀ (sys : List (V × Term V)) (Q : Set (State V)) (s t : State V),
         ev sys Q s t ↔
@@ -82,6 +78,11 @@ public def_wanted differential_dynamic_logic_semantics {V : Type u} [DecidableEq
       (∀ (α : Program V) (P : Formula V) (s : State V),
         Sat ev (.box α P) s ↔ ∀ t, ProgRel ev α s t → Sat ev P t) ∧
       (∀ (α : Program V) (P : Formula V) (s : State V),
-        Sat ev (.dia α P) s ↔ ∃ t, ProgRel ev α s t ∧ Sat ev P t) }
+        Sat ev (.dia α P) s ↔ ∃ t, ProgRel ev α s t ∧ Sat ev P t) } := by
+  refine ⟨fun sys Q s t => ∃ r φ, IsEvolutionFlow sys Q s t r φ, ?_⟩
+  refine ⟨fun _ _ _ _ => Iff.rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    intros
+    simp only [ProgRel, Sat]
 
 end MathlibExt.Analysis.DifferentialDynamicLogicSemanticsWanted
