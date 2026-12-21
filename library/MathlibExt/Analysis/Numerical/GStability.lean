@@ -8,11 +8,33 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Numerical.OneLegTwin
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+
+/-!
+# G-stability of the one-leg twin of a linear multistep method
+
+Dahlquist's G-stability is a nonlinear stability notion for the one-leg twin of a linear
+`k`-step method. A symmetric positive-definite `k × k` matrix `G` defines a weighted norm, the
+G-norm, on blocks of `k` consecutive vectors of `ℝᵐ`. The method is G-stable when some such `G`
+bounds the growth of the squared G-norm from one block to the next by twice the inner product
+of `ρ(E)zₙ` and `σ(E)zₙ`, divided by `σ(1)²`, for every sequence `z` (`gStable`). For a
+dissipative vector field this inner product is at most zero along the differences of two numerical
+solutions, so a G-stable one-leg method is contractive in the G-norm.
+
+## Main definitions
+
+* `gStable k hk m α β hα h₀ hs`: the proposition that the one-leg twin of the linear `k`-step
+  method with coefficients `α, β` is G-stable in dimension `m`, with its specification.
+
+## References
+
+* E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, Mathematical
+  Institute, University of Oxford, version of 2 March 2022, §5, the G-norm and Definition 17
+  (p. 61), after Dahlquist (1975).
+-/
 
 @[expose] public section
 
@@ -20,6 +42,9 @@ namespace MathlibExt.Analysis.Numerical
 
 open scoped BigOperators
 
+-- The G-norm of a block of `k` vectors of `ℝᵐ` for a `k × k` matrix `G`. It has no docstring, and
+-- so no page of its own: the docstring of `gStable` states it.
+@[nolint docBlame]
 noncomputable def gNorm (k m : ℕ) (G : Matrix (Fin k) (Fin k) ℝ)
     (Z : Fin k → EuclideanSpace ℝ (Fin m)) : ℝ :=
   Real.sqrt (∑ i, ∑ j, G i j * inner ℝ (Z i) (Z j))
@@ -43,7 +68,7 @@ Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*,
 Mathematical Institute, University of Oxford, 2 March 2022, §5, the G-norm and
 Definition 17 (after Dahlquist, 1975),
 <https://people.maths.ox.ac.uk/suli/nsodes.pdf>. -/
-def_wanted gStable (k : ℕ) (hk : 0 < k) (m : ℕ)
+def gStable (k : ℕ) (hk : 0 < k) (m : ℕ)
     (α β : Fin (k + 1) → ℝ)
     (hα : α (Fin.last k) ≠ 0) (h₀ : α 0 ≠ 0 ∨ β 0 ≠ 0)
     (hs : (linearMultistepMethod k hk α β hα h₀).sigma.eval 1 ≠ 0) :
@@ -55,6 +80,10 @@ def_wanted gStable (k : ℕ) (hk : 0 < k) (m : ℕ)
             gNorm k m G (fun i => z (n + (k - 1 - i.val))) ^ 2 ≤
           2 * inner ℝ
             (method.rho.sum fun j a => a • z (n + j))
-            (method.sigma.sum fun j b => b • z (n + j)) / (method.sigma.eval 1) ^ 2 }
+            (method.sigma.sum fun j b => b • z (n + j)) / (method.sigma.eval 1) ^ 2 } :=
+  ⟨_,
+    -- The statement keeps the hypothesis `σ(1) ≠ 0`, which the definition itself does not need.
+    have _ := hs
+    Iff.rfl⟩
 
 end MathlibExt.Analysis.Numerical
