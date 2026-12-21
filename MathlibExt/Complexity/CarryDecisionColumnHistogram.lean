@@ -22,10 +22,10 @@ None means that the entire block propagates the external carry. Report both the 
 of skipped unequal columns and the decision when one exists.
 
 Source: T. G. Draper, S. A. Kutin, E. M. Rains and K. M. Svore, *A logarithmic-depth quantum
-carry-lookahead adder*, arXiv:quant-ph/0406142 (2004), §2.2 and Figures 1–2, pp. 3–4, for the
-classical carry-lookahead rule: equal bits generate or kill the carry, unequal bits pass the
-incoming carry on. This scan applies the rule to a block read from its most significant
-column. -/
+carry-lookahead adder*, [arXiv:quant-ph/0406142v1](https://arxiv.org/pdf/quant-ph/0406142v1)
+(2004), §2.2 and Figures 1–2, pp. 3–4, for the classical carry-lookahead rule: equal bits
+generate or kill the carry, unequal bits pass the incoming carry on. This scan applies the
+rule to a block read from its most significant column. -/
 def find : List (Bool × Bool) → Nat × Option Bool
   | [] => (0,none)
   | (a,b)::w => if a=b then (0,some a) else let (k,d) := find w; (k+1,d)
@@ -89,10 +89,11 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 Chapter 4, Exercise 4.5, binary addition, p. 154,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, for binary
 addition; T. G. Draper, S. A. Kutin, E. M. Rains and K. M. Svore, *A logarithmic-depth quantum
-carry-lookahead adder*, arXiv:quant-ph/0406142 (2004), §2.2 and Figures 1–2, pp. 3–4, for the
-classical carry-lookahead rule that the most significant equal column decides the outgoing
-carry and an all-unequal block passes on the incoming one. The two counts are derived here
-for paired operands, not as a new adder-size theorem. -/
+carry-lookahead adder*, [arXiv:quant-ph/0406142v1](https://arxiv.org/pdf/quant-ph/0406142v1)
+(2004), §2.2 and Figures 1–2, pp. 3–4, for the classical carry-lookahead rule that the most
+significant equal column decides the outgoing carry and an all-unequal block passes on the
+incoming one. The two counts are derived here for paired operands, not as a new adder-size
+theorem. -/
 theorem histogram (w : List (Bool × Bool)) (carry b : Bool) (n k : Nat) :
     ((find w).2.getD carry=true ↔
       2^w.length ≤ value (w.map Prod.fst)+value (w.map Prod.snd)+carry.toNat) ∧
