@@ -1997,10 +1997,10 @@ In the last case, the equation holds for 13 elements at degree 21 but only
 seven at degree 22. Agreement need not persist after a single degree.
 
 Source: Daqing Wan,
-[Zeta Functions of Toric Calabi-Yau Hypersurfaces](https://swc-math.github.io/aws/2004/04WanNotes.pdf#page=9),
-§§2.2–2.3, printed pp. 9–10. The splitting series and product over Frobenius
-conjugates motivate the character. The three finite depth distributions and
-the loss of agreement are derived here. -/
+[*Zeta Functions of Toric Calabi-Yau Hypersurfaces*](https://swc-math.github.io/aws/2004/04WanNotes.pdf#page=9),
+Arizona Winter School 2004 lecture notes, March 5, 2004, §§2.2–2.3, printed pp. 9–10. The
+splitting series and product over Frobenius conjugates motivate the character. The three
+finite depth distributions and the loss of agreement are derived here. -/
 public theorem sharp_truncation_depths_for_quadratic_dwork_trace_characters (i : Fin 3) :
     let p := (![2, 4, 6] : Fin 3 → ℕ) i + 1
     let e := (![1, 3, 5] : Fin 3 → ℕ) i + 1
