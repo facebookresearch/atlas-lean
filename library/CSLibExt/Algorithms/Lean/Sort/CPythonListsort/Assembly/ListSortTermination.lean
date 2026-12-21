@@ -941,7 +941,6 @@ theorem listSortScanInvariant_after_push
     (hExtent : call.data.entries.size = inputSize)
     (hCursor : lo = call.basekeys + scanned)
     (hPartition : scanned + remaining = inputSize)
-    (_hConsumedPositive : 0 < consumed)
     (hConsumedWithin : consumed ≤ remaining)
     (hPhysical : (MergeMemorySnapshot.ofState call).PhysicalBound)
     (hHasValues : call.a.hasValues = hasKeyfunc)
@@ -1322,7 +1321,7 @@ private theorem listSortScanTraced_safe_core :
                 (by simpa [extended] using
                   (show sorted.slice.entries.size = inputSize by
                     rw [hSorted.sizeEq, hInstalledDataSize, hInv.dataExtent]))
-                hExtendedBase hInv.partition hForcePositive hForceRemaining
+                hExtendedBase hInv.partition hForceRemaining
                 hExtendedPhysical
                 (by simpa [extended, installed, countedState,
                     installMinrunState] using hInv.hasValues)
@@ -1583,7 +1582,7 @@ private theorem listSortScanTraced_safe_core :
                 (by rw [hInstalledListlen]; exact hInv.listlenNonnegative)
                 (by rw [hInstalledBasekeys]; exact hInv.basekeys)
                 (by rw [hInstalledDataSize, hInv.dataExtent])
-                hInstalledBase hInv.partition hCounted.lengthBounds.1
+                hInstalledBase hInv.partition
                 hCounted.lengthBounds.2
                 hInstalledPhysical
                 (by simpa [installed, countedState, installMinrunState] using

@@ -265,8 +265,7 @@ private theorem odd_term_mod_eight (L : LucasSequenceParams)
     decide
   | more k ih0 ih1 =>
     have hr := congrArg (fun z : ℤ => (z : ZMod 8))
-      ((subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 1
-        (by decide)).1 k)
+      ((subsequence_secondOrderRecurrence L (lucasU L) (lucasU_add_two L) 2 1).1 k)
     push_cast at hr
     rw [hr, hvs, hq8, ih0, ih1]
     push_cast

@@ -34,8 +34,7 @@ public theorem lucasV_sq_eq (P : LucasSequenceParams) (n : ℕ) :
   by_cases hn : n = 0
   · subst n
     simp [lucasV, lucasU]
-  · have h := (subsequence_secondOrderRecurrence P (lucasU P) (lucasU_add_two P) n 0
-      (Nat.pos_of_ne_zero hn)).2
+  · have h := (subsequence_secondOrderRecurrence P (lucasU P) (lucasU_add_two P) n 0).2
     linear_combination h
 
 end MetaMathlibExt

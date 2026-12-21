@@ -27,7 +27,7 @@ private theorem dvd_companion_odd_multiple (L : LucasSequenceParams) {m : ℕ} (
   induction k with
   | zero => simp
   | succ k ih =>
-    have h := (subsequence_secondOrderRecurrence L (lucasV L) (fun _ => rfl) m 0 hm).1 (2 * k + 1)
+    have h := (subsequence_secondOrderRecurrence L (lucasV L) (fun _ => rfl) m 0).1 (2 * k + 1)
     simp only [Nat.add_zero] at h
     rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by omega, h]
     exact dvd_sub (dvd_mul_right _ _) (dvd_mul_of_dvd_right ih _)
