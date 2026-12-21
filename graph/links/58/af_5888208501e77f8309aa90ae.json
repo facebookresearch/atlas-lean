@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/multiversion-serializability/serial.md"}], "id": "af_5888208501e77f8309aa90ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MultiversionSerializability.serial"}}]}

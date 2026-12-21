@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/roth-men-rank.md"}], "id": "af_eaf1a431eeaac7353f9e09bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.StableMechanism.rothMenRank"}}]}

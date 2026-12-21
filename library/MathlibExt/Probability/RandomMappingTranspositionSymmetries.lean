@@ -12,9 +12,10 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Probability.Distributions.Poisson.Basic
+import MathlibExt.Probability.InfiniteMixtureLimit
+import MathlibExt.Probability.OccupancyAsymptotics
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Algebra.BigOperators.Field
@@ -60,6 +61,10 @@ classification, counts and limits are derived here.
 
 open Finset Function Equiv Filter Topology ProbabilityTheory
 open scoped NNReal
+open MathlibExt.Probability.OccupancyAsymptotics (binomInvCoeff abs_binomInvCoeff_le
+  sum_choose_mul_binomInvCoeff_of_le expTerm poissonWeight hasSum_expTerm_mul_binomInvCoeff
+  poissonWeight_eq_poissonMeasure_real_singleton)
+open MathlibExt.Probability.InfiniteMixtureLimit (tendsto_descFactorial_div_pow)
 namespace MathlibExt.Probability.RandomMappingTranspositionSymmetries
 
 private abbrev pairs (V : Type*) [Fintype V] := (univ : Finset V).powersetCard 2
@@ -1200,20 +1205,6 @@ private lemma var_lim : Tendsto (fun n : ℕ ↦ variance n / n) atTop (𝓝 (e2
   field_simp
   ring
 
-private lemma desc_lim (k : ℕ) : Tendsto (fun n : ℕ ↦ (n.descFactorial k : ℝ) / (n : ℝ) ^ k) atTop
-    (𝓝 1) := by
-  induction k with
-  | zero =>
-    simp
-  | succ k ih =>
-    have v := (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_const_nhds.div_atTop (a :=
-        (k : ℝ)) tendsto_natCast_atTop_atTop)
-    have b := ih.mul v
-    rw [sub_zero, mul_one] at b
-    apply b.congr'
-    filter_upwards [eventually_ge_atTop k, eventually_gt_atTop 0] with n hn np
-    rw [Nat.descFactorial_succ, Nat.cast_mul, Nat.cast_sub hn, pow_succ]
-    field_simp
 /-! ## Joint binomial inversion for bare cycles -/
 
 private def moment (n a b : ℕ) := (G n a b : ℝ) / ((n : ℝ) ^ n * 2 ^ b * (a.factorial : ℝ) *
@@ -1226,7 +1217,8 @@ private abbrev eta := Real.exp (-2) / 2
 private lemma M_lim (a b : ℕ) : Tendsto (fun n ↦ moment n a b) atTop (𝓝 (lambda ^ a /
     (a.factorial : ℝ) * (eta ^ b / b.factorial))) := by
   let k := a + 2 * b
-  have L := (((desc_lim k).mul (Hlim k k)).div_const ((2 : ℝ) ^ b * a.factorial * b.factorial))
+  have L := (((tendsto_descFactorial_div_pow k).mul (Hlim k k)).div_const
+    ((2 : ℝ) ^ b * a.factorial * b.factorial))
   simp only [one_mul] at L
   have expid : Real.exp (-(k : ℝ)) = lambda ^ a * e2 ^ b := by
     dsimp [k]
@@ -1286,75 +1278,8 @@ private lemma bin_mom (n a b : ℕ) : average n (fun f ↦ ((bareLoops f).choose
     (bareTwos f).choose b : ℝ) by intro f; ring, ← mul_sum]
   ring
 
-private lemma bin_transform (a : ℕ) (f : ℕ → ℝ) (v : ℕ) :
-    (∑ i ∈ range (v + 1), (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = (v.choose a : ℝ) *
-    ∑ i ∈ range (v - a + 1), ((v - a).choose i : ℝ) * f i := by
-  by_cases le : a ≤ v
-  · rw [show v + 1 = a + (v - a + 1) by omega, sum_range_add]
-    have lo : (∑ i ∈ range a, (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = 0 := by
-      apply sum_eq_zero
-      intro i hi
-      rw [Nat.choose_eq_zero_of_lt (mem_range.mp hi)]
-      simp
-    rw [lo, zero_add, mul_sum]
-    apply sum_congr rfl
-    intro i _
-    rw [Nat.add_sub_cancel_left]
-    have e := Nat.choose_mul (n := v) (k := a + i) (s := a) (by omega)
-    rw [Nat.add_sub_cancel_left] at e
-    exact_mod_cast (show (v.choose (a + i) : ℝ) * ((a + i).choose a * f i) = (v.choose a : ℝ) *
-        ((v - a).choose i * f i) by rw [← mul_assoc, ← Nat.cast_mul, e, Nat.cast_mul, mul_assoc])
-  · rw [Nat.choose_eq_zero_of_lt (by omega : v < a), Nat.cast_zero, zero_mul]
-    apply sum_eq_zero
-    intro i hi
-    rw [Nat.choose_eq_zero_of_lt (by have l := mem_range.mp hi; omega : i < a)]
-    simp
-
-private def invC (a i : ℕ) : ℝ := (i.choose a : ℝ) * (-1 : ℝ) ^ (i - a)
-
-private lemma inversion (a v : ℕ) : (∑ i ∈ range (v + 1), (v.choose i : ℝ) * invC a i) = if v =
-    a then 1 else 0 := by
-  rw [show (∑ i ∈ range (v + 1), (v.choose i : ℝ) * invC a i) = _ from bin_transform a (fun i ↦
-    (-1 : ℝ) ^ i) v]
-  have sum (k : ℕ) : (∑ i ∈ range (k + 1), (k.choose i : ℝ) * (-1 : ℝ) ^ i) = (1 +
-      (-1 : ℝ)) ^ k := by
-    rw [add_comm (1 : ℝ), add_pow]
-    apply sum_congr rfl
-    intro i _
-    simp
-    ring
-  rw [sum]
-  by_cases eq : v = a
-  · subst v
-    simp
-  · rw [ite_eq_right eq]
-    rcases lt_or_gt_of_ne eq with h | h
-    · simp [Nat.choose_eq_zero_of_lt h]
-    · simp [zero_pow (show v - a ≠ 0 by omega)]
-
-private def series (x : ℝ) (j : ℕ) := x ^ j / j.factorial
-
-private lemma has_exp (x : ℝ) : HasSum (series x) (Real.exp x) := by
-  change HasSum (fun j : ℕ ↦ x ^ j / j.factorial) _
-  rw [Real.exp_eq_exp_ℝ]
-  exact NormedSpace.expSeries_div_hasSum_exp x
-
-private lemma norm_inv (a j : ℕ) : |invC a j| ≤ 2 ^ j := by
-  rw [invC, abs_mul, abs_pow, abs_neg, abs_one, one_pow, mul_one, abs_of_nonneg (Nat.cast_nonneg _)]
-  exact_mod_cast Nat.choose_le_two_pow j a
-
-private lemma padded (a x m : ℕ) (le : x ≤ m) :
-    (∑ i ∈ range (m + 1), (x.choose i : ℝ) * invC a i) = if x = a then 1 else 0 := by
-  rw [← inversion]
-  symm
-  apply sum_subset (range_mono (Nat.succ_le_succ le))
-  intro i _ hi
-  have h : x < i := by
-    rw [mem_range] at hi
-    omega
-  simp [Nat.choose_eq_zero_of_lt h]
-
-private def Mterm (n a b : ℕ) (z : ℕ × ℕ) := moment n z.1 z.2 * (invC a z.1 * invC b z.2)
+private def Mterm (n a b : ℕ) (z : ℕ × ℕ) :=
+  moment n z.1 z.2 * (binomInvCoeff a z.1 * binomInvCoeff b z.2)
 
 private def atom (n a b : ℕ) := average n (fun f ↦ if bareLoops f = a ∧ bareTwos f =
     b then (1 : ℝ) else 0)
@@ -1396,16 +1321,17 @@ private lemma atom_series (n a b : ℕ) : HasSum (Mterm n a b) (atom n a b) := b
   convert z using 1
   unfold atom
   have row (f : Fin n → Fin n) : (if bareLoops f = a ∧ bareTwos f = b then (1 : ℝ) else 0) =
-      ∑ i ∈ S, ∑ j ∈ T, ((bareLoops f).choose i : ℝ) * (bareTwos f).choose j * (invC a i *
-      invC b j) := by
+      ∑ i ∈ S, ∑ j ∈ T, ((bareLoops f).choose i : ℝ) * (bareTwos f).choose j * (binomInvCoeff a i *
+      binomInvCoeff b j) := by
     obtain ⟨le, lt⟩ := stats_bd f
     simp only [nV, Fintype.card_fin] at le lt
-    have e (i j : ℕ) : ((bareLoops f).choose i : ℝ) * (bareTwos f).choose j * (invC a i *
-        invC b j) = ((bareLoops f).choose i * invC a i) * ((bareTwos f).choose j * invC b j) := by
+    have e (i j : ℕ) : ((bareLoops f).choose i : ℝ) * (bareTwos f).choose j * (binomInvCoeff a i *
+        binomInvCoeff b j) = ((bareLoops f).choose i * binomInvCoeff a i) *
+          ((bareTwos f).choose j * binomInvCoeff b j) := by
       ring
     simp_rw [e, ← mul_sum, ← sum_mul]
     dsimp [S, T]
-    rw [padded _ _ _ le, padded _ _ _ lt]
+    rw [sum_choose_mul_binomInvCoeff_of_le _ _ _ le, sum_choose_mul_binomInvCoeff_of_le _ _ _ lt]
     split_ifs <;> simp_all
   simp_rw [row]
   unfold average
@@ -1424,55 +1350,35 @@ private lemma atom_series (n a b : ℕ) : HasSum (Mterm n a b) (atom n a b) := b
   rw [← bin_mom, average, ← sum_mul]
   ring
 
-private def poi (u : ℝ) (a : ℕ) := Real.exp (-u) * series u a
-
-private lemma inverse_weight (x : ℝ) (a : ℕ) :
-    HasSum (fun j ↦ series x j * invC a j) (poi x a) := by
-  let f (j : ℕ) := series x j * invC a j
-  have zero : (∑ i ∈ range a, f i) = 0 :=
-      sum_eq_zero (fun i hi ↦ by simp [f, invC, Nat.choose_eq_zero_of_lt (mem_range.mp hi)])
-  have base := (has_exp (-x)).mul_left (series x a)
-  have tail : HasSum (fun j ↦ f (j + a)) (series x a * Real.exp (-x)) := by
-    apply base.congr_fun
-    intro j
-    have h := Nat.choose_mul_factorial_mul_factorial (n := j + a) (k := a) (by omega)
-    rw [Nat.add_sub_cancel_right] at h
-    have H : ((j + a).choose a : ℝ) * a.factorial * j.factorial = (j + a).factorial := by
-      exact_mod_cast h
-    unfold f series invC
-    rw [Nat.add_sub_cancel_right, pow_add, neg_pow]
-    field_simp
-    linear_combination (x ^ a * x ^ j * (-1 : ℝ) ^ j) * H
-  have v := (hasSum_nat_add_iff a).mp tail
-  rw [zero, add_zero] at v
-  simpa only [poi, mul_comm (series x a)] using v
-
-private lemma atom_lim (a b : ℕ) : Tendsto (fun n ↦ atom n a b) atTop (𝓝 (poi lambda a *
-    poi eta b)) := by
-  let f (x : ℝ) (a j : ℕ) := series x j * invC a j
+private lemma atom_lim (a b : ℕ) : Tendsto (fun n ↦ atom n a b) atTop (𝓝 (poissonWeight lambda a *
+    poissonWeight eta b)) := by
+  let f (x : ℝ) (a j : ℕ) := expTerm x j * binomInvCoeff a j
   let g (i : ℕ × ℕ) := f lambda a i.1 * f eta b i.2
   have point (i : ℕ × ℕ) : Tendsto (fun n ↦ Mterm n a b i) atTop (𝓝 (g i)) := by
     unfold Mterm
-    convert (M_lim i.1 i.2).mul_const (invC a i.1 * invC b i.2) using 2
-    unfold g f series
+    convert (M_lim i.1 i.2).mul_const (binomInvCoeff a i.1 * binomInvCoeff b i.2) using 2
+    unfold g f expTerm
     ring
-  have D := (has_exp 2).summable
-  have norm (j : ℕ) : ‖series 2 j‖=series 2 j := Real.norm_of_nonneg (by unfold series; positivity)
-  have S : Summable (fun i : ℕ × ℕ ↦ series 2 i.1 * series 2 i.2) :=
+  have D : Summable (expTerm 2) := Real.summable_pow_div_factorial 2
+  have norm (j : ℕ) : ‖expTerm 2 j‖=expTerm 2 j :=
+    Real.norm_of_nonneg (by unfold expTerm; positivity)
+  have S : Summable (fun i : ℕ × ℕ ↦ expTerm 2 i.1 * expTerm 2 i.2) :=
       summable_mul_of_summable_norm (by simpa only [norm] using D) (by simpa only [norm] using D)
-  have bd (n : ℕ) (i : ℕ × ℕ) : ‖Mterm n a b i‖ ≤ series 2 i.1 * series 2 i.2 := by
+  have bd (n : ℕ) (i : ℕ × ℕ) : ‖Mterm n a b i‖ ≤ expTerm 2 i.1 * expTerm 2 i.2 := by
     rw [Mterm, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (M_bd ..).1]
-    apply (mul_le_mul (M_bd ..).2 (mul_le_mul (norm_inv ..) (norm_inv ..) (abs_nonneg _)
-        (by positivity)) (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (by positivity)).trans_eq
-    unfold series
+    apply (mul_le_mul (M_bd ..).2
+        (mul_le_mul (abs_binomInvCoeff_le ..) (abs_binomInvCoeff_le ..) (abs_nonneg _)
+          (by positivity))
+        (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (by positivity)).trans_eq
+    unfold expTerm
     ring
   have h := tendsto_tsum_of_dominated_convergence S point (Eventually.of_forall bd)
   have B (x : ℝ) (a) (xp : 0 ≤ x) (xl : x ≤ 1) : Summable (fun j ↦ ‖f x a j‖) := by
     apply D.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
     intro j
-    unfold f series
+    unfold f expTerm
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity : 0 ≤ x ^ j / (j.factorial : ℝ))]
-    apply (mul_le_mul_of_nonneg_left (norm_inv a j) (by positivity)).trans
+    apply (mul_le_mul_of_nonneg_left (abs_binomInvCoeff_le a j) (by positivity)).trans
     rw [div_mul_eq_mul_div]
     gcongr
     exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ xp xl)
@@ -1484,7 +1390,8 @@ private lemma atom_lim (a b : ℕ) : Tendsto (fun n ↦ atom n a b) atTop (𝓝 
     (B lambda a (Real.exp_pos _).le (Real.exp_le_one_iff.mpr (by norm_num)))
     (B eta b (by unfold eta; positivity) rate)
   change (∑' j, f lambda a j) * (∑' j, f eta b j) = ∑' i, g i at prod
-  rw [(inverse_weight ..).tsum_eq, (inverse_weight ..).tsum_eq] at prod
+  rw [(hasSum_expTerm_mul_binomInvCoeff ..).tsum_eq, (hasSum_expTerm_mul_binomInvCoeff ..).tsum_eq]
+    at prod
   rw [← prod] at h
   exact h.congr (fun n ↦ (atom_series n a b).tsum_eq)
 
@@ -1633,11 +1540,6 @@ public theorem covariance_limit : Tendsto (fun n ↦
   rw [avgCD, avgC, avgD]
   ring
 
-private lemma pm (u : ℝ≥0) (a : ℕ) : poi u a = (poissonMeasure u).real {a} := by
-  rw [poissonMeasure_real_singleton]
-  unfold poi series
-  ring
-
 /-- **Joint law of isolated loops and bare two-cycles.** For a uniform map on $n$ labels, as
 $n\to\infty$, the numbers $A$ of isolated fixed points and $B$ of bare two-cycle components converge
 jointly to independent Poisson variables of means $e^{-1}$ and $e^{-2}/2$: for all $a$, $b$, the
@@ -1649,7 +1551,8 @@ public theorem bare_cycle_limits (a b : ℕ) : Tendsto (fun n ↦ average n (fun
     if bareLoops f = a ∧ bareTwos f = b then (1 : ℝ) else 0)) atTop
       (𝓝 ((poissonMeasure ⟨Real.exp (-1), (Real.exp_pos _).le⟩).real {a} *
           (poissonMeasure ⟨Real.exp (-2) / 2, by positivity⟩).real {b})) := by
-  erw [← pm, ← pm]
+  erw [← poissonWeight_eq_poissonMeasure_real_singleton,
+    ← poissonWeight_eq_poissonMeasure_real_singleton]
   exact atom_lim a b
 
 -- The limiting sum over the number i of isolated loops includes both i = 0 and i = 1 when d = 0.
@@ -1667,7 +1570,8 @@ public theorem residual_limit (d : ℕ) : Tendsto (fun n ↦ average n (fun f �
   apply tendsto_finsetSum
   intro i _
   by_cases le : i.choose 2 ≤ d <;> simp only [le, ite_true, ite_false]
-  · erw [← pm, ← pm]
+  · erw [← poissonWeight_eq_poissonMeasure_real_singleton,
+    ← poissonWeight_eq_poissonMeasure_real_singleton]
     exact atom_lim i (d - i.choose 2)
   · exact tendsto_const_nhds
 

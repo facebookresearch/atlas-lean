@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/timed-automata/is-initial.md"}], "id": "af_b51f601feb5cfacb5844bade", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Timed.TimedAutomaton.IsInitial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/regeneration-of-stochastic-reaction-networks/lintegral-ici-sq-mul-exp.md"}], "id": "af_98aaaf3bd04c23a4d813e401", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNRegeneration.lintegral_Ici_sq_mul_exp"}}]}

@@ -141,10 +141,9 @@ def satisfiesDispersionEquation (epsilon mu omega sigma : ℝ) (gamma : ℂ) : P
 
 /-! ## B. Root choice and dispersion verification -/
 
-/-- For `epsilon, mu, omega > 0` and `sigma ≥ 0`, attenuation is nonnegative. -/
+/-- For `epsilon, mu, omega > 0` and real `sigma`, attenuation is nonnegative. -/
 lemma attenuationConstant_nonneg (epsilon mu omega sigma : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
-    (hsigma : 0 ≤ sigma) :
+    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) :
     0 ≤ attenuationConstant epsilon mu omega sigma := by
   unfold attenuationConstant
   apply mul_nonneg
@@ -152,10 +151,9 @@ lemma attenuationConstant_nonneg (epsilon mu omega sigma : ℝ)
     positivity
   · exact Real.sqrt_nonneg _
 
-/-- For `epsilon, mu, omega > 0` and `sigma ≥ 0`, the phase constant is strictly positive. -/
+/-- For `epsilon, mu, omega > 0` and real `sigma`, the phase constant is strictly positive. -/
 lemma phaseConstant_pos (epsilon mu omega sigma : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
-    (hsigma : 0 ≤ sigma) :
+    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) :
     0 < phaseConstant epsilon mu omega sigma := by
   unfold phaseConstant
   apply mul_pos
@@ -225,8 +223,8 @@ theorem propagationConstant_sq (epsilon mu omega sigma : ℝ)
   have h_prod : 2 * (attenuationConstant epsilon mu omega sigma) *
       (phaseConstant epsilon mu omega sigma) =
       omega * mu * sigma := by
-    have hα := attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega hsigma
-    have hβ := (phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega hsigma).le
+    have hα := attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega
+    have hβ := (phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega).le
     have hr_sq : (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2)) ^ 2 =
         1 + (sigma / (omega * epsilon)) ^ 2 :=
       Real.sq_sqrt (by positivity)
@@ -279,8 +277,8 @@ theorem dispersion_verification (epsilon mu omega sigma : ℝ)
       0 ≤ attenuationConstant epsilon mu omega sigma ∧
       0 < phaseConstant epsilon mu omega sigma := by
   exact ⟨propagationConstant_sq epsilon mu omega sigma hepsilon hmu homega hsigma,
-    attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega hsigma,
-    phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega hsigma⟩
+    attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega,
+    phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega⟩
 
 /-! ## C. Lossless and skin-depth reductions -/
 
@@ -339,27 +337,26 @@ lemma skinDepth_pos_and_mul_eq_one (epsilon mu omega sigma : ℝ)
 
 /-! ## D. Root exclusion and sign convention -/
 
-/-- The opposite root has the same square but is not the forward, non-growing root: its real part
-is nonpositive and its imaginary part is negative for `epsilon, mu, omega > 0` and `sigma ≥ 0`. -/
+/-- For `epsilon, mu, omega > 0` and any real `sigma`, the negated propagation constant `-γ` has
+nonpositive real part and negative imaginary part (so it is not a forward, non-growing root). For
+`sigma ≥ 0`, `-γ` also satisfies the squared dispersion equation (`propagationConstant_sq`). -/
 lemma neg_propagationConstant_not_forward (epsilon mu omega sigma : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
-    (hsigma : 0 ≤ sigma) :
+    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) :
     (-propagationConstant epsilon mu omega sigma).re ≤ 0 ∧
       (-propagationConstant epsilon mu omega sigma).im < 0 := by
-  have hα := attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega hsigma
-  have hβ := phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega hsigma
+  have hα := attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega
+  have hβ := phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega
   unfold propagationConstant
   simp [Complex.neg_re, Complex.neg_im, Complex.add_re, Complex.add_im,
     Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im]
   constructor <;> linarith
 
-/-- Sign-convention check: the equation with the opposite sign of the
-conductive term is different from the stated equation when the
-conductive term is nonzero, so reversing the time convention without
-changing signs does not satisfy the same squared equation. -/
+/-- Sign-convention check: for any real `epsilon` and positive `mu, omega, sigma > 0`, the
+equation with the opposite sign of the conductive term differs from the stated equation, so
+reversing the time convention without changing signs does not satisfy the same squared equation. -/
 lemma opposite_sign_equation_ne (epsilon mu omega sigma : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
+    (hmu : 0 < mu) (homega : 0 < omega)
     (hsigma : 0 < sigma) :
     (-(omega ^ 2 * mu * epsilon) : ℂ) - Complex.I * (omega * mu * sigma : ℂ) ≠
       (-(omega ^ 2 * mu * epsilon) : ℂ) + Complex.I * (omega * mu * sigma : ℂ) := by

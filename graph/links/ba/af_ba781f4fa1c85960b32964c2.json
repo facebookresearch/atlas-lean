@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/generalized-amplitude-damping/ensemble-value-eq.md"}], "id": "af_ba781f4fa1c85960b32964c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.GeneralizedAmplitudeDamping.Parameters.ensembleValue_eq"}}]}

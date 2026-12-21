@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-non-unital-completion/non-unital-completion.md"}], "id": "af_2cd780d9a245996b1d03667b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.NonUnitalCompletion"}}]}

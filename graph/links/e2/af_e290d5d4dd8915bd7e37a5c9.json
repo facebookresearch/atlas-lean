@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/representations-of-groups/exists-semisimple-charpoly-eq.md"}], "id": "af_e290d5d4dd8915bd7e37a5c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Semisimplification.exists_semisimple_charpoly_eq"}}]}

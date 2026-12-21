@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/finite-fourier-polynomials-on-the-two-dimensiona/multiplier-coeff.md"}], "id": "af_caaf9ba3c2d942593e2746b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TorusFourier.multiplier_coeff"}}]}

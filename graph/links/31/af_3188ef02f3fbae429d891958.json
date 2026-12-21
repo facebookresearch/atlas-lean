@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/causal-ar-1-moving-average-representation/ar1-ma-partial-succ.md"}], "id": "af_3188ef02f3fbae429d891958", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TimeSeries.AR1MovingAverage.ar1MA_partial_succ"}}]}

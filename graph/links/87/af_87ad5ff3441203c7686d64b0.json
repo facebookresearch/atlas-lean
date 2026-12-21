@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/plane-poiseuille-velocity-lower-wall.md"}], "id": "af_87ad5ff3441203c7686d64b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.planePoiseuilleVelocity_lower_wall"}}]}

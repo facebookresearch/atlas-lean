@@ -22,7 +22,7 @@ carrying their $\ell$-adic topologies.
 
 ## Depends on
 
-- [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for $V^*(1)$ and $\mathbb{Q}_\ell(1)$
+- [Cyclotomic character and Tate twists](../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $V^*(1)$ and $\mathbb{Q}_\ell(1)$
 - [Continuous cohomology](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology
 
 ## Proof depends on

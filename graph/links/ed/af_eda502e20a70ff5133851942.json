@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv-norm.md"}], "id": "af_eda502e20a70ff5133851942", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CylinderSobolev.timeDerivNorm"}}]}

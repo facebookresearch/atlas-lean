@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/finite-idele-stabilizer.md"}], "id": "af_3ca450e9e3b401a935cc6dd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Submodule.finiteIdeleStabilizer"}}]}

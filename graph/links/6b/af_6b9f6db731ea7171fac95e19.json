@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/values-of-the-weierstrass-function/is-elliptic-function-weierstrass-p-sub.md"}], "id": "af_6b9f6db731ea7171fac95e19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.isEllipticFunction_weierstrassP_sub"}}]}

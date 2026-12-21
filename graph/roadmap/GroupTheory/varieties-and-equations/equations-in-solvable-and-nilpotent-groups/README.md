@@ -8,3 +8,7 @@ Solvability of equations and systems of equations with constants in metabelian, 
 - [The Diophantine problem is undecidable in iterated wreath products of free abelian groups](diophantine-problem-in-iterated-wreath-products.md)
 - [The Diophantine problem is undecidable in metabelian groups of full-rank deficiency at least two](diophantine-problem-in-full-rank-metabelian.md)
 - [The Diophantine problem is undecidable in nilpotent groups of full-rank deficiency at least two](diophantine-problem-in-full-rank-nilpotent-groups.md)
+- [Laurent divisibility encodes squaring and negation](laurent-divisibility-encodes-square.md)
+- [Laurent divisibility encodes integer addition](laurent-divisibility-encodes-addition.md)
+- [Laurent divisibility encodes integer multiplication](laurent-divisibility-encodes-product.md)
+- [A fixed system of Laurent divisibility constraints is undecidable](laurent-divisibility-undecidable.md)

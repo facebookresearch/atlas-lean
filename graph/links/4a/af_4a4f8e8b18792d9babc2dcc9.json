@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-exponential-problem-iff-of-denote.md"}], "id": "af_4a4f8e8b18792d9babc2dcc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.matrixExponentialProblem_iff_of_denotes"}}]}

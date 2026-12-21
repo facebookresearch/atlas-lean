@@ -41,15 +41,16 @@ the same) with the tiles restricted to a tile set `T₃` or `T₂`.
   sequences `bbrrrr`, `rrbbbb`, `brrbrr`, `rbbrbb`, `rbrrrb`, `brbbbr`, `bbbbbb`, `rrrrrr`.
 
 `T₂` is not contained in `T₃`, so the paper proves each problem NP-complete separately
-(Corollaries 3.3 and 3.6 of the arXiv version); both are stated here.
+(Corollaries 3.3 and 3.6 of the arXiv version).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP` for 3-TRP and the polynomial-time
+many-one reductions from SAT (`Cslib.CookLevin.satDec`) to 3-TRP and to 2-TRP. Membership for
+2-TRP, `twoColor_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleTwoColorMemNP`.
 -/
 
 /-- **The three-color Tantrix rotation puzzle (3-TRP) belongs to NP.** A yes-instance has a
@@ -64,11 +65,6 @@ For the underlying NP-hardness result: Baumeister and Rothe (2009). -/
 public theorem_wanted satDec_polyManyOneRed_threeColor :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec threeColorDec
-
-/-- **The two-color Tantrix rotation puzzle (2-TRP) belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoColor_mem_NP :
-    twoColorDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to The two-color Tantrix rotation puzzle (2-TRP).** The reduction is
 polynomial-time and preserves the decision on every bit string.

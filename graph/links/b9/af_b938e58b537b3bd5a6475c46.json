@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics/multi-trait-model.md"}], "id": "af_b938e58b537b3bd5a6475c46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.DarwinianTraitDynamics.MultiTraitModel"}}]}

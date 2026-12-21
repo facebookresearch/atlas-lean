@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md"}], "id": "af_85a64676b2fad324ef102b96", "object": [{"location": {"declaration": "Cslib.Complexity.PCP.TwoProverGame.isGreatest_successProb_and_shared_randomness"}}]}

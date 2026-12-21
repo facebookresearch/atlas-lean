@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/norm-estimates-stability-and-cohomology/homotopic-of-hom.md"}], "id": "af_c29e67dbaf017746bdb76bc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AsymptoticMorphism.homotopic_ofHom"}}]}

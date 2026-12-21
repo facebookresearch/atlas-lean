@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/heat-kernel-solves-heat-equation.md"}], "id": "af_fcede559c91179d0f253c345", "object": [{"location": {"declaration": "MathlibExt.Analysis.HeatKernelWanted.Analysis.ODE.heat_kernel_solves_heat_equation"}}]}

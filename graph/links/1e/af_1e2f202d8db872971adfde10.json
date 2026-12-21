@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/tuple-coordinates-and-nerve-comparison-of-the-cl/bar-tuple-zero-face.md"}], "id": "af_1e2f202d8db872971adfde10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.barTuple_zero_face"}}]}

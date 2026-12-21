@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/deck-transformation-groups/is-quotient-covering-map-deck-iff.md"}], "id": "af_bcd6206503803a5fd680599d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.isQuotientCoveringMap_deck_iff"}}]}

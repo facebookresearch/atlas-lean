@@ -23,7 +23,9 @@ The test is on the square root of $|B|$ times a **single** unperturbed resolvent
 
 ## Expansion
 
-Attach the general Hilbert–Schmidt ideal and two-factor trace-class estimates of Teschl, §6.3, Corollary 6.13 and Lemma 6.14, (6.26)–(6.27), p. 167, for bounded operators on a separable Hilbert space.
+- Prove that for a bounded operator $A$ and a Hilbert–Schmidt operator $K$ on $H$, the product $AK$ is Hilbert–Schmidt with $\|AK\|_2\le\|A\|\,\|K\|_2$ (Teschl, 2014, §6.3, Corollary 6.13, (6.26), p. 167).
+- Prove that for a bounded operator $A$ and a Hilbert–Schmidt operator $K$ on $H$, the product $KA$ is Hilbert–Schmidt with $\|KA\|_2\le\|A\|\,\|K\|_2$ (Teschl, 2014, §6.3, Corollary 6.13, (6.26), p. 167).
+- Prove that the product $K_1K_2$ of two Hilbert–Schmidt operators on $H$ is [trace class](../../spectral-theory/trace-class-and-traces/trace-class-operators.md) with $\|K_1K_2\|_1\le\|K_1\|_2\,\|K_2\|_2$ (Teschl, 2014, §6.3, Lemma 6.14, (6.27), p. 167).
 
 ## Sources
 

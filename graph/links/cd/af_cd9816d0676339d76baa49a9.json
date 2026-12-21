@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/gallai-milgram/min-path-cover-size-le-indep-num.md"}], "id": "af_cd9816d0676339d76baa49a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.minPathCoverSize_le_indepNum"}}]}

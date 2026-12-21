@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/integer-parts-of-roots/ceil-sqrt-pred-sq-lt.md"}], "id": "af_e782b28e5ec00cb85d666bbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Data.Nat.ceilSqrt_pred_sq_lt"}}]}

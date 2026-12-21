@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/concurrent-program-verification/asynchronous-programs/cancel-letter.md"}], "id": "af_26d8e63cd0e10fea1ade734f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AsyncPrograms.CancelLetter"}}]}

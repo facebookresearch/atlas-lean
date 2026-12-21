@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md"}], "id": "af_f2c2e366e1a55e4bef59b383", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.IsHomogeneous.gradedAlgebra"}}]}

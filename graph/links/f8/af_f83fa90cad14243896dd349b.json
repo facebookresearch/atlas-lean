@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/restrict-str-eq-induced-structure.md"}], "id": "af_f83fa90cad14243896dd349b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.MembershipStructure.restrict_str_eq_inducedStructure"}}]}

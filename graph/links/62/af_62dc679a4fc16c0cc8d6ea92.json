@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/mutation-count-eq.md"}], "id": "af_62dc679a4fc16c0cc8d6ea92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TwoTypeBirthDeath.mutationCount_eq"}}]}

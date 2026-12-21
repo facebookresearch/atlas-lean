@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/the-category-of-sets/binary-cofan-mono-of-disjoint.md"}], "id": "af_7fc4a2fb613dedf2e60c5713", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Types.binaryCofan_mono_of_disjoint"}}]}

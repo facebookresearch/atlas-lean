@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/nat-power-coefficients/finite-power-polynomial-eval.md"}], "id": "af_d9522ee964a49b5505bb3a0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.finitePowerPolynomial_eval"}}]}

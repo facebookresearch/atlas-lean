@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/is-psafe-iff-forall-finite-run.md"}], "id": "af_acc394dd3837dd8c628768d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.isPSafe_iff_forall_finiteRun"}}]}

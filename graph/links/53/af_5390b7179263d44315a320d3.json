@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/ae-tendsto-dyadic-average.md"}], "id": "af_5390b7179263d44315a320d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HarmonicAnalysis.DyadicMaximal.ae_tendsto_dyadicAverage"}}]}

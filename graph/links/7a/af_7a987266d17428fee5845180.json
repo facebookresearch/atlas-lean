@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/support-lemmas-for-top-level-listsort-assembly/py-ssize-slt-eq-nat-lt.md"}], "id": "af_7a987266d17428fee5845180", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.pySSize_slt_eq_nat_lt"}}]}

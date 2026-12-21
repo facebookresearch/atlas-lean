@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/weak-orders-without-ties-are-strict-total-orders.md"}], "id": "af_865fc9ea3d3021df28afcd5c", "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.weak_order_strict_total_order"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/ergodic-theorem-for-complex-balanced-reaction-ne/has-sum-poisson-weight.md"}], "id": "af_dea3e6b1503dca6327f9f880", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNErgodicity.hasSum_poissonWeight"}}]}

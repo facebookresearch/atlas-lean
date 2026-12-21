@@ -12,7 +12,7 @@ No identities for the operations are required: in particular, a unit, a zero, as
 
 A relation can serve as equality in a quotient ring only if addition and multiplication respect it. Quotient maps and their factorization properties express that compatibility in terms of homomorphisms.
 
-Related reading: [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md), [First isomorphism theorem for commutative rings](../../../RingTheory/commutative-rings/operations-on-ideals/first-isomorphism-theorem-for-rings.md), [Ideals of a quotient ring correspond to ideals containing the kernel](../../../RingTheory/commutative-rings/operations-on-ideals/correspondence-theorem-for-ideals-of-a-quotient.md), [Third isomorphism theorem for commutative rings](../../../RingTheory/commutative-rings/operations-on-ideals/third-isomorphism-theorem-for-rings.md).
+Related reading: [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md), [First isomorphism theorem for commutative rings](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/first-isomorphism-theorem-for-rings.md), [Ideals of a quotient ring correspond to ideals containing the kernel](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/correspondence-theorem-for-ideals-of-a-quotient.md), [Third isomorphism theorem for commutative rings](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/third-isomorphism-theorem-for-rings.md).
 
 ## Statements
 

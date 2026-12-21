@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/weighted-davenport-constant/part-02/has-weighted-zero-sum-subseq-iff.md"}], "id": "af_1d62f7add1c3d4e46a39b4d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasWeightedZeroSumSubseq_iff"}}]}

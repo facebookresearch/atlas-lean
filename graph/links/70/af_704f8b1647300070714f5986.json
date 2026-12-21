@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/fokker-planck-control-of-a-stochastic-sir-model/control-box.md"}], "id": "af_704f8b1647300070714f5986", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.StochasticSIRFokkerPlanckControl.controlBox"}}]}

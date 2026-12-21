@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/is-associative.md"}], "id": "af_10861ee7af7c44ab69dfb57f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AssociativeModalLogic.Frame.IsAssociative"}}]}

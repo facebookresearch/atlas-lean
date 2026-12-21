@@ -2,7 +2,7 @@
 
 The rank-$3$ Ising fusion category $\mathrm{Ising}$ has simple objects $\{1, \sigma, \psi\}$, quantum dimensions $d_1 = d_\psi = 1$ and $d_\sigma = \sqrt{2}$, total quantum dimension $\mathcal{D} = 2$, and a genuinely non-invertible simple object $\sigma$.
 
-Let $\mathrm{Ising}$ be a unitary (spherical) [fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) over $\mathbb{C}$ of [rank](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md) $3$ with simple objects $\mathrm{Irr}(\mathrm{Ising}) = \{1, \sigma, \psi\}$ (all self-dual: $1^* = 1$, $\sigma^* = \sigma$, $\psi^* = \psi$) and [fusion rules](fusion-ring-and-fusion-rules.md)
+Let $\mathrm{Ising}$ be a unitary (spherical) [fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) over $\mathbb{C}$ of [rank](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md) $3$ with simple objects $\mathrm{Irr}(\mathrm{Ising}) = \{1, \sigma, \psi\}$ (all self-dual: $1^* = 1$, $\sigma^* = \sigma$, $\psi^* = \psi$) and [fusion rules](fusion-ring-and-fusion-rules.md)
 
 $$
 \psi \otimes \psi \cong 1, \qquad \sigma \otimes \psi \cong \psi \otimes \sigma \cong \sigma, \qquad \sigma \otimes \sigma \cong 1 \oplus \psi,
@@ -36,8 +36,8 @@ $$
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 - [F-symbols and the skeletal pentagon equation](f-symbols-and-pentagon-equation.md)
 - [Frobenius–Perron dimension of a fusion category](frobenius-perron-dimension.md)
@@ -45,8 +45,8 @@ $$
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
-- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/fusion-categories/rank-of-a-fusion-category.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Rank of a fusion category](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/rank-of-a-fusion-category.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 - [F-symbols and the skeletal pentagon equation](f-symbols-and-pentagon-equation.md)
 - [Frobenius–Perron dimension of a fusion category](frobenius-perron-dimension.md)

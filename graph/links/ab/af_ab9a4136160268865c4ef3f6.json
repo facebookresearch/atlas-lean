@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/period-lattice-plucker-bounds/coordinates.md"}], "id": "af_ab9a4136160268865c4ef3f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PeriodLatticePluckerBounds.coordinates"}}]}

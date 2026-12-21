@@ -43,47 +43,6 @@ universe u
 
 variable {F : Type u} [Field F]
 
-private lemma ratFunc_ne_zero_of_num_degree_gt {r : RatFunc F}
-    (hdegree : r.denom.natDegree < r.num.natDegree) : r ≠ 0 := by
-  intro hzero
-  rw [hzero] at hdegree
-  simp at hdegree
-
-private lemma intDegree_pow {x : RatFunc F} (hx : x ≠ 0) (n : ℕ) :
-    (x ^ n).intDegree = (n : ℤ) * x.intDegree := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, RatFunc.intDegree_mul (pow_ne_zero n hx) hx, ih]
-      push_cast
-      ring
-
-private lemma intDegree_pow_le_zero {x : RatFunc F} (hx : x.intDegree ≤ 0)
-    (n : ℕ) : (x ^ n).intDegree ≤ 0 := by
-  by_cases hx0 : x = 0
-  · cases n <;> simp [hx0]
-  rw [intDegree_pow hx0]
-  exact mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg n) hx
-
-private lemma intDegree_add_le_of_le {x y : RatFunc F} {m : ℤ}
-    (hm : 0 ≤ m) (hx : x.intDegree ≤ m) (hy : y.intDegree ≤ m) :
-    (x + y).intDegree ≤ m := by
-  by_cases hxy : x + y = 0
-  · simp [hxy, hm]
-  by_cases hy0 : y = 0
-  · simpa [hy0] using hx
-  exact (RatFunc.intDegree_add_le hxy).trans (max_le hx hy)
-
-private lemma intDegree_mul_le_of_le {x y : RatFunc F} {m n : ℤ}
-    (hmn : 0 ≤ m + n) (hx : x.intDegree ≤ m) (hy : y.intDegree ≤ n) :
-    (x * y).intDegree ≤ m + n := by
-  by_cases hx0 : x = 0
-  · simp [hx0, hmn]
-  by_cases hy0 : y = 0
-  · simp [hy0, hmn]
-  rw [RatFunc.intDegree_mul hx0 hy0]
-  exact add_le_add hx hy
-
 private lemma intDegree_add_eq_left_of_lt {x y : RatFunc F}
     (hx0 : x ≠ 0) (hdegree : y.intDegree < x.intDegree) :
     (x + y).intDegree = x.intDegree := by

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-support-mul-spectral-pseudo-inv.md"}], "id": "af_0fe11bfb65d93a7ed9677d3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.spectralSupport_mul_spectralPseudoInverse"}}]}

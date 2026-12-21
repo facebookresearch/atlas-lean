@@ -139,9 +139,6 @@ theorem columnAdmissible_zero (m n : ℕ) :
     ColumnAdmissible (0 : Matrix (Fin m) (Fin n) ℝ) := by
   simp [ColumnAdmissible]
 
-theorem dimensionConstant_zero : dimensionConstant 0 = 0 := by
-  exact le_antisymm (by simpa using dimensionConstant_le_dimension 0) bot_le
-
 theorem discrepancy_unit : discrepancy (fun _ _ : Fin 1 => (1 : ℝ)) = 1 := by
   have hnorm (x : Fin 1 → Fin 2) :
       ‖Matrix.mulVec (fun _ _ : Fin 1 => (1 : ℝ)) (fun j => signValue (x j))‖ = 1 := by

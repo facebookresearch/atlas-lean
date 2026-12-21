@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/erd-s-faudree-triangle-conjecture/fst-eq-of-is-nclique.md"}], "id": "af_5b43dab5f4e9a22a0ed2ada5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1034Wanted.CliqueJoin.fst_eq_of_isNClique"}}]}

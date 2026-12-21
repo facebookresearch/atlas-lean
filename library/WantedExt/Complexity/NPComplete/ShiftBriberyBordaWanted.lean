@@ -28,7 +28,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.ShiftBriberyBorda
 open MetaMathlibExt.Complexity.NPComplete.BordaManipulationTwoManipulators (IsVote bordaScore)
 
 /-!
-# SHIFT BRIBERY for Borda is NP-complete
+# SAT reduces to SHIFT BRIBERY for Borda
 
 INSTANCE: an election `E = (C, V)` with candidates `C = {c₁, …, cₘ}`, a preferred candidate
 `p ∈ C`, and voters `V = (v₁, …, vₙ)`, each a strict linear order over `C`; for each voter `vᵢ` a
@@ -54,18 +54,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`shiftBriberyBorda_mem_NP`) and a polynomial-time many-one reduction
-`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
-`satDec_polyManyOneRed_shiftBriberyBorda`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
-`Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
-`Cslib.Complexity.NPComplete.mk` combines it with membership.
+The remaining target is `satDec_polyManyOneRed_shiftBriberyBorda`, a polynomial-time many-one
+reduction from SAT (`Cslib.CookLevin.satDec`). Membership in NP is proved by
+`shiftBriberyBorda_mem_NP` in `CSLibExt.Complexity.NPComplete.ShiftBriberyBordaMemNP`.
 -/
-
-/-- **SHIFT BRIBERY for Borda belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted shiftBriberyBorda_mem_NP :
-    shiftBriberyBordaDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to SHIFT BRIBERY for Borda.** The reduction is polynomial-time and preserves the
 decision on every bit string.

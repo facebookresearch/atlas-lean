@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/exists-intermediate-field-is-galois-fixi.md"}], "id": "af_99987289e7e9558d0555c806", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaloisRep.exists_intermediateField_isGalois_fixingSubgroup_eq_ker"}}]}

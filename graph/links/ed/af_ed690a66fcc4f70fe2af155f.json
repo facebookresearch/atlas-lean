@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/seir-epidemic-model/ngm-v-is-nonsingular-mmatrix.md"}], "id": "af_ed690a66fcc4f70fe2af155f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIR.ngmV_isNonsingularMMatrix"}}]}

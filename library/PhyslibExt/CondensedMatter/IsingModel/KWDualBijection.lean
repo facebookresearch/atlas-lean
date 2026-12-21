@@ -90,11 +90,6 @@ section Transport
 
 variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 
-omit [DecidableEq V] [DecidableEq W] in
-@[deprecated "Use `Sym2.map.injective`." (since := "2026-12-15")]
-lemma sym2map_injective (e : V ≃ W) : Function.Injective (Sym2.map e) :=
-  Sym2.map.injective e.injective
-
 /-! ## B. Transport along isomorphisms -/
 
 /-- The image of an edge set under a vertex equivalence `V ≃ W`. -/

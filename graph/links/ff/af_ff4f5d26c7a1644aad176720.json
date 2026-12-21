@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/constructions/restrict-subalgebra-inclusion.md"}], "id": "af_ff4f5d26c7a1644aad176720", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.restrictSubalgebraInclusion"}}]}

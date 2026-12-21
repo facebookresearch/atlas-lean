@@ -144,7 +144,7 @@ theorem concat_zero_tokenBucket_delay :
       _ = 0 := ENNReal.coe_zero
   have hbound := delay_concat_rateLatency (R := fun _ => 0) (Rmid := fun _ => 0)
     (R' := fun _ => 0) (r := 0) (b := 0) (R₁ := 2) (R₂ := 3) (T₁ := 1) (T₂ := 2)
-    hflow hflow hflow hα hβ₁ hβ₂ hr hRpos 7
+    hflow hflow hα hβ₁ hβ₂ hr hRpos 7
   exact ⟨hdelay0 0, hdelay0 1, hdelay0 2, hbound⟩
 
 end Cslib.Algorithms.Networking.NetworkCalculus

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/family-based-and-pedigree-methods/relationship-inference-from-ibd-sharing/haplotype-score-pair.md"}], "id": "af_3b559db2dc5fa457e60647f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.IBDHaplotypeScorePair.haplotypeScorePair"}}]}

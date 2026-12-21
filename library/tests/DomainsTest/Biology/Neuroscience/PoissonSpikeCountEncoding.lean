@@ -60,12 +60,8 @@ private instance (s : Bool) : IsProbabilityMeasure (P s) := by
 private theorem likelihood (s : Bool) (n : Fin 2 → ℕ) :
     (P s).real {ω | ∀ i, ω i = n i} =
       ∏ i, poissonLik ((Δ i : ℝ) * (r s i : ℝ)) (n i) := by
-  refine poisson_spike_count_likelihood Bool (Fin 2) (Fin 2 → ℕ) P Δ r ?_ ?_
+  refine poisson_spike_count_likelihood Bool (Fin 2) (Fin 2 → ℕ) P Δ r
     (fun _ i ω => ω i) (fun s i => ?_) (fun s => ?_) s n
-  · intro i
-    fin_cases i <;> norm_num [Δ]
-  · intro s i
-    cases s <;> fin_cases i <;> norm_num [r]
   · exact (measurePreserving_eval (fun i => poissonMeasure (Δ i * r s i)) i).hasLaw
   · exact iIndepFun_pi (X := fun _ (n : ℕ) => n) fun _ => measurable_id.aemeasurable
 
@@ -82,7 +78,7 @@ example : (P true).real {ω | ω 0 = 3 ∧ ω 1 = 0} =
 example : (Measure.pi fun _ : Fin 0 => poissonMeasure 1).real Set.univ = 1 := by
   have h := poisson_spike_count_likelihood Unit (Fin 0) (Fin 0 → ℕ)
     (fun _ => Measure.pi fun _ : Fin 0 => poissonMeasure 1)
-    (fun _ => 1) (fun _ _ => 1) (fun _ => by norm_num) (fun _ _ => by norm_num)
+    (fun _ => 1) (fun _ _ => 1)
     (fun _ i ω => ω i)
     (fun _ i => by
       simpa only [mul_one] using

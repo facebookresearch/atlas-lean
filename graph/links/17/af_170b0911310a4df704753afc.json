@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/mul-add-mul-eq-one-add-mul-of-modular-in.md"}], "id": "af_170b0911310a4df704753afc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.mul_add_mul_eq_one_add_mul_of_modular_inverses"}}]}

@@ -27,22 +27,17 @@ namespace MetaMathlibExt
 
 open Polynomial
 
-set_option linter.unusedVariables false in
 /--
-**Prime-power congruence for truncated Euler products.** Let $s$ and $t$ be positive integers,
-let $p$ be a prime and let $N$ be a natural number. Then every coefficient of the polynomial
+**Prime-power congruence for truncated Euler products.** Let $s$ and $N$ be nonnegative integers,
+let $t$ be a positive integer, and let $p$ be a prime. Then every coefficient of the polynomial
 $$\Big(\prod_{m=1}^{N} (1 - X^{sm})\Big)^{p^t} - \Big(\prod_{m=1}^{N} (1 - X^{spm})\Big)^{p^{t-1}}$$
 in $\mathbb{Z}[X]$ is divisible by $p^t$.
-
-Since the truncated products agree with the infinite products in all degrees up to $N$, letting
-$N$ grow gives the congruence of formal power series
-$\prod_{m \ge 1} (1 - q^{sm})^{p^t} \equiv \prod_{m \ge 1} (1 - q^{spm})^{p^{t-1}} \pmod{p^t}$.
 
 Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
 INTEGERS 25 (2025), Article A3, Lemma 1.
 -/
 public theorem finiteEulerProduct_primePower_congruence
-    (s t p N : ℕ) (hs : 0 < s) (ht : 0 < t) (hp : p.Prime) :
+    (s t p N : ℕ) (ht : 0 < t) (hp : p.Prime) :
     ∀ r : ℕ, (p : ℤ) ^ t ∣
       ((∏ m ∈ Finset.Icc 1 N,
           ((1 : Polynomial ℤ) - Polynomial.X ^ (s * m))) ^ (p ^ t) -

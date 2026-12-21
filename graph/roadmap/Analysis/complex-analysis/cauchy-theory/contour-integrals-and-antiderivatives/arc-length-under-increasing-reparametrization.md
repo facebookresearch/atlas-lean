@@ -13,7 +13,7 @@ where each integral is summed over the smooth pieces.
 
 - [Piecewise smooth path in the complex plane](piecewise-smooth-plane-path.md)
 - [Length of a $C^1$ curve](../../../real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
-- [Path Length](../../../../ComputerScience/not-yet-classified/robust-feasibility/path-length.md)
+- [Path Length](../../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/robust-feasibility/path-length.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)

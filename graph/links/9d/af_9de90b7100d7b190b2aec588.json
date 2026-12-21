@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/exists-nonneg-fk-field-eq-zero-iff.md"}], "id": "af_9de90b7100d7b190b2aec588", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.exists_nonneg_fkField_eq_zero_iff"}}]}

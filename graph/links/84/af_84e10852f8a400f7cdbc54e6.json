@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/int-cast.md"}], "id": "af_84e10852f8a400f7cdbc54e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Stoichiometry.IsBalanced.intCast"}}]}
