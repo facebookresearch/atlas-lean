@@ -34,7 +34,8 @@ the definition permits any base: the lower trace of an open set is open, and its
 is a punctured neighborhood of every point of the lower trace.
 
 Source: The classical Alexandroff duplicate. S. García-Ferreira and C. Yescas-Aparicio,
-[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1), §1,
+[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1)
+(arXiv:1804.01549v1, 2018), §1,
 paragraph preceding Theorem 1.4, describes these neighborhoods for Hausdorff spaces. -/
 @[expose, instance_reducible]
 def topology (X : Type*) [TopologicalSpace X] : TopologicalSpace (X ⊕ X) where
@@ -116,7 +117,8 @@ is a closed embedding. If $X$ is Hausdorff, its duplicate is Hausdorff too.
 
 Source: Derived here for the projection and sheets of the classical construction in
 S. García-Ferreira and C. Yescas-Aparicio,
-[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1), §1,
+[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1)
+(arXiv:1804.01549v1, 2018), §1,
 paragraph preceding Theorem 1.4, which identifies the lower sheet with $X$. -/
 theorem projection : IsProperMap proj(X) ∧
     (∀ x : X, proj(X) ⁻¹' {x} = {lo(X) x, hi(X) x}) ∧ IsClosedEmbedding lo(X) ∧
@@ -141,7 +143,8 @@ copy of $f(x)$. Send the upper point over $x$ to the upper copy of
 $f(x)$ if $x\in A$, and to its lower copy otherwise. Both sheets project to $f$.
 
 Source: Defined here for the classical duplicate of S. García-Ferreira and C. Yescas-Aparicio,
-[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1), §1,
+[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1)
+(arXiv:1804.01549v1, 2018), §1,
 paragraph preceding Theorem 1.4. Their Lemma 4.5 instead fixes marked upper points in place
 and sends other points to the lower copy under a retraction. -/
 @[expose]
@@ -196,7 +199,8 @@ subspace topology. The two conditions on the trace are both required; merely bei
 need not suffice. In particular, keeping the entire upper sheet requires discrete fibers.
 
 Source: Derived here using the topology of the classical duplicate in S. García-Ferreira and
-C. Yescas-Aparicio, [*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1),
+C. Yescas-Aparicio, [*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1)
+(arXiv:1804.01549v1, 2018),
 §1, paragraph preceding Theorem 1.4. -/
 theorem continuous_lift_iff [T1Space Y] (f : X → Y) (A : Set X) : Continuous (lift f A) ↔
     Continuous f ∧ ∀ y, let T := (Subtype.val : (f ⁻¹' {y}) → X) ⁻¹' A; IsClosed T ∧ IsDiscrete T :=
@@ -210,7 +214,8 @@ that produces the map and is closed and discrete on each fiber. For the usual du
 $T_1$ bases; only the target separation hypothesis is needed in the stated topology.
 
 Source: Derived here for the classical construction described by S. García-Ferreira and
-C. Yescas-Aparicio, [*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1),
+C. Yescas-Aparicio, [*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1)
+(arXiv:1804.01549v1, 2018),
 §1, paragraph preceding Theorem 1.4. -/
 theorem over_base_iff [T1Space Y] (f : X → Y) (g : X ⊕ X → Y ⊕ Y)
     (hlo : ∀ x, g (lo(X) x) = lo(Y) (f x)) (hp : ∀ z, proj(Y) (g z) = f (proj(X) z)) :
@@ -245,7 +250,8 @@ only finitely many points of $A$. Neither global finiteness of $A$ nor a uniform
 sizes of its traces is assumed.
 
 Source: Derived here for the classical duplicate described by S. García-Ferreira and
-C. Yescas-Aparicio, [*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1),
+C. Yescas-Aparicio, [*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1)
+(arXiv:1804.01549v1, 2018),
 §1, paragraph preceding Theorem 1.4. -/
 theorem compact_fibers_iff [T1Space X] [T1Space Y] (f : X → Y) (A : Set X)
     (hc : ∀ y, IsCompact (f ⁻¹' {y})) : Continuous (lift f A) ↔
@@ -262,11 +268,9 @@ It is separable exactly when the underlying set of $X$ is countable. It is secon
 exactly when $X$ is both countable and first countable.
 
 Source: Derived here for the classical duplicate of S. García-Ferreira and C. Yescas-Aparicio,
-[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1), §1,
-paragraph preceding Theorem 1.4. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§16, 16.Q, p. 89, asks for an example distinguishing first and second countability, not these
-criteria. -/
+[*r-Skeletons on the Alexandroff Duplicate*](https://arxiv.org/pdf/1804.01549v1)
+(arXiv:1804.01549v1, 2018), §1,
+paragraph preceding Theorem 1.4. -/
 theorem countability (X : Type*) [TopologicalSpace X] [T1Space X] :
     (FirstCountableTopology (X ⊕ X) ↔ FirstCountableTopology X) ∧
     (SeparableSpace (X ⊕ X) ↔ Countable X) ∧
