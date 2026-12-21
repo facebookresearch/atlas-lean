@@ -5,6 +5,7 @@ Diffuse-interface gradient flows of the Ginzburg–Landau free energy: Allen–C
 Energy functionals build on Bochner integration ([`integral_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean#L187 "integral_eq") in Mathlib) and connect to existing parabolic dissipation and Galerkin pages in the parent topic.
 
 - [Ginzburg–Landau free energy and phase-field gradient flows](ginzburg-landau-free-energy-and-phase-field-flows.md)
+- [Binary-fluid demixing and coarsening](binary-fluid-demixing/README.md)
 - [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](allen-cahn-and-cahn-hilliard-energy-dissipation.md)
 - [Continuous maximum bound principle for the Allen–Cahn equation](allen-cahn-continuous-maximum-bound-principle.md)
 - [Gamma-convergence and fundamental minimizer theorem](gamma-convergence-and-fundamental-minimizer-theorem.md)
