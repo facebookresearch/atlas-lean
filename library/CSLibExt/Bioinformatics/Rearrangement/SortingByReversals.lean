@@ -126,7 +126,7 @@ theorem gapCount_reverse (l : List Int) : gapCount l.reverse = gapCount l := by
       have h0 : gapCount [a] = 0 := rfl
       omega
 
-theorem pi_split (pi : List Int) (i j : Nat) (hij : i ≤ j) (_hj : j < pi.length) :
+theorem pi_split (pi : List Int) (i j : Nat) (hij : i ≤ j) :
     pi.take i ++ (pi.drop i).take (j + 1 - i) ++ pi.drop (j + 1) = pi := by
   have h3 : (pi.drop i).drop (j + 1 - i) = pi.drop (j + 1) := by
     rw [List.drop_drop]
@@ -166,7 +166,7 @@ theorem frame_eq (n : Nat) (pi : List Int) (i j : Nat) (hij : i ≤ j) (hj : j <
     (0 :: pi ++ [Int.ofNat (n + 1)])
       = (([0] ++ pi.take i) ++ (pi.drop i).take (j + 1 - i))
         ++ (pi.drop (j + 1) ++ [Int.ofNat (n + 1)]) := by
-  have hpi := pi_split pi i j hij hj
+  have hpi := pi_split pi i j hij
   conv => lhs; rw [← hpi]
   have h0 : ∀ X : List Int, (0 :: X) = [0] ++ X := fun X => rfl
   conv => lhs; rw [h0]
@@ -288,7 +288,7 @@ theorem revBlock_perm (pi : List Int) (i j : Nat) (hij : i ≤ j) (hj : j < pi.l
     revBlock pi i j ~ pi := by
   have hpi : pi.take i ++ ((pi.drop i).take (j + 1 - i) ++ pi.drop (j + 1)) = pi := by
     rw [← List.append_assoc]
-    exact pi_split pi i j hij hj
+    exact pi_split pi i j hij
   have hmid : ((pi.drop i).take (j + 1 - i)).reverse ++ pi.drop (j + 1)
       ~ (pi.drop i).take (j + 1 - i) ++ pi.drop (j + 1) :=
     List.Perm.append (List.reverse_perm _) List.Perm.rfl
@@ -1272,10 +1272,11 @@ theorem dbl_reverse_neg (l : List Int) (h : ∀ x ∈ l, x ≠ 0) :
       dbl_cons, List.reverse_append, ih', hneg]
 
 /-- Signed reversal corresponds to unsigned reversal of doubling: for a valid signed permutation
-(nonzero entries) and `i ≤ j < pi.length`, doubling the signed reversal of `i..j` gives the
-reversal of the block `2 * i` to `2 * j + 1` of the doubled list; cf. Lecture 11 signed setting. -/
+(nonzero entries) and `i ≤ j` (no `j < pi.length` bound is needed; Shamir and Peer's Lecture 11
+uses `j < pi.length`, and the statement without it is derived here), doubling the signed reversal
+of `i..j` gives the reversal of the block `2 * i` to `2 * j + 1` of the doubled list. -/
 theorem dbl_srevBlock (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n pi)
-    (hij : i ≤ j) (_hj : j < pi.length) :
+    (hij : i ≤ j) :
     dbl (srevBlock pi i j) = revBlock (dbl pi) (2 * i) (2 * j + 1) := by
   have hmem := SValid_imp_memRange n pi h
   have hne_mid : ∀ x ∈ (pi.drop i).take (j + 1 - i), x ≠ 0 := by
@@ -1327,7 +1328,7 @@ theorem srevBlock_length (pi : List Int) (i j : Nat) (hij : i ≤ j)
 theorem srevBlock_valid (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n pi)
     (hij : i ≤ j) (hj : j < pi.length) : SValid n (srevBlock pi i j) := by
   unfold SValid at h ⊢
-  have hsplit := pi_split pi i j hij hj
+  have hsplit := pi_split pi i j hij
   have hmid_map : List.map Int.natAbs
         (((pi.drop i).take (j + 1 - i)).reverse.map (fun x => -x)) =
         (List.map Int.natAbs ((pi.drop i).take (j + 1 - i))).reverse := by
@@ -1366,7 +1367,7 @@ theorem sbreaks_srevBlock_le (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n
   have hvalid := srevBlock_valid n pi i j h hij hj
   have hcorr := sbreaks_eq_ubreaks_dbl_of_valid n pi h
   have hcorr2 := sbreaks_eq_ubreaks_dbl_of_valid n (srevBlock pi i j) hvalid
-  have hdbl := dbl_srevBlock n pi i j h hij hj
+  have hdbl := dbl_srevBlock n pi i j h hij
   have hlen := dbl_length pi
   have hij2 : 2 * i ≤ 2 * j + 1 := by omega
   have hj2 : 2 * j + 1 < (dbl pi).length := by
@@ -1385,7 +1386,7 @@ theorem sbreaks_le_srevBlock (n : Nat) (pi : List Int) (i j : Nat) (h : SValid n
   have hvalid := srevBlock_valid n pi i j h hij hj
   have hcorr := sbreaks_eq_ubreaks_dbl_of_valid n pi h
   have hcorr2 := sbreaks_eq_ubreaks_dbl_of_valid n (srevBlock pi i j) hvalid
-  have hdbl := dbl_srevBlock n pi i j h hij hj
+  have hdbl := dbl_srevBlock n pi i j h hij
   have hlen := dbl_length pi
   have hij2 : 2 * i ≤ 2 * j + 1 := by omega
   have hj2 : 2 * j + 1 < (dbl pi).length := by

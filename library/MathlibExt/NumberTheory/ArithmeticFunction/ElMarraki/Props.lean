@@ -653,10 +653,13 @@ $x \ge e^T$, assuming $|M(C)| \le K_C C$, $|N(u)| \le \varepsilon_0 u / (\log u)
 $u \ge C$, and $|N(u)| \le \varepsilon u / (\log u)^a$ for $u \ge e^T$, bounds $|M(x)|$ by an
 explicit multiple of $x / (\log x)^{a + 1}$.
 
+El Marraki assumes $\varepsilon > 0$; omitting the separate $\varepsilon > 0$ hypothesis is
+derived here (the tail bound on $|N(u)|$ already forces $\varepsilon \ge 0$).
+
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 7, eq. (4.4). -/
 public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
-    (ha : -1 < a) (hC : 1 < C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0) (_heps : 0 < eps)
+    (ha : -1 < a) (hC : 1 < C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0)
     (hCT : Real.log C ≤ 0.9 * T) (haT : 10 * (a + 1) ≤ T)
     (hMC : |mertensSum C| ≤ K_C * C)
     (hN_C : ∀ u, C ≤ u → |N u| ≤ eps0 * u / (Real.log u) ^ a)
@@ -1547,10 +1550,13 @@ $|N(u)| \le \varepsilon_0 u (\log \log u)^{2\alpha+2} / (\log u)^\alpha$ for $u 
 $|N(u)| \le \varepsilon u (\log \log u)^{2\alpha+2} / (\log u)^\alpha$ for $u \ge e^T$, bounds
 $|M(x)|$ by an explicit multiple of $x (\log \log x)^{2\alpha+2} / (\log x)^{\alpha+1}$.
 
+El Marraki assumes $\varepsilon > 0$; omitting the separate $\varepsilon > 0$ hypothesis is
+derived here (the tail bound on $|N(u)|$ already forces $\varepsilon \ge 0$).
+
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 10, eq. (5.4). -/
 public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
-    (hC : Real.exp (Real.exp 2) ≤ C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0) (_heps : 0 < eps)
+    (hC : Real.exp (Real.exp 2) ≤ C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0)
     (hCT : Real.log C ≤ 0.9 * T) (haT : 10 * ((α : ℝ) + 1) ≤ T)
     (hMC : |mertensSum C| ≤ K_C * C)
     (hN_C : ∀ u, C ≤ u → |N u| ≤
