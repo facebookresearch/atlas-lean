@@ -35,8 +35,7 @@ private abbrev K := ZMod 2
 private noncomputable def A : Matrix V V K := by classical exact G.adjMatrix K
 
 /-- **Edge pivot by three local complementations.** Pivot on an edge $ab$ by complementing
-locally at $a$, then $b$, then $a$. The operations are defined for every vertex pair;
-the principal-nullity and reduction theorems require that $a$ and $b$ be adjacent.
+locally at $a$, then $b$, then $a$. The operations are defined for every vertex pair.
 
 Sources:
 - S. Oum, *Rank-width and vertex-minors*,
@@ -509,7 +508,7 @@ allows any eligible edge; the order here specifies an implementation choice. -/
 
 /-- **Fuel-bounded pivot evaluation.** Given a remaining depth, use the pivot recurrence
 while there is fuel and the current set contains an edge; return the edgeless value
-otherwise. Fuel at least the set size suffices; smaller fuel need not give the exact value.
+otherwise.
 
 Source: Arratia, Bollobás and Sorkin, [Theorem 3 and Corollary 7, pp. 5–7](https://arxiv.org/pdf/math/0209054v3#page=5),
 for reduction and boundary values, not the fuel parameter. -/
@@ -607,8 +606,7 @@ public theorem evalOn_eq_independencePoly [Fintype V] [DecidableEq V] [Decidable
 /-- **Principal-nullity evaluation commutes with induced graph embeddings.** If $H$ is an
 induced copy in $G$, the interlace state sum on a finite set of vertices of $H$ equals
 that on its image in $G$. In particular, restricting the ground set in the reduction
-formula is evaluation on the actual induced subgraph. An ordinary graph homomorphism
-is not sufficient.
+formula is evaluation on the actual induced subgraph.
 
 Sources:
 - Arratia, Bollobás and Sorkin,
@@ -624,7 +622,7 @@ public theorem evalOn_embedding {W R : Type*} [CommRing R] {H : SimpleGraph W} (
 
 /-- **Even binary rank of every induced simple graph.** The rank over $\mathbb F_2$ of
 each finite principal adjacency block is even. Equivalently its size and its nullity
-have the same parity. The hypothesis that the graph has no loops is essential.
+have the same parity.
 
 Source: Arratia, Bollobás and Sorkin, [§1, p. 2, remark before equation (1)](https://arxiv.org/pdf/math/0209054v3#page=2). -/
 public theorem even_principal_rank (S : Finset V) : Even (S.card - principalNullity G S) := by
@@ -653,9 +651,7 @@ public theorem even_principal_rank (S : Finset V) : Even (S.card - principalNull
 
 /-- **Edge pivot preserves the vertex-nullity specialization.** At $x=2$, the full interlace
 polynomial depends only on the nullities of the induced subgraphs, and hence takes the
-same value on a graph and on its pivot. In contrast, pivoting the middle edge of the
-four-vertex path produces a four-cycle: at $(1,2)$ their independent-set counts are eight
-and seven, respectively.
+same value on a graph and on its pivot.
 
 Sources:
 - Arratia, Bollobás and Sorkin,
