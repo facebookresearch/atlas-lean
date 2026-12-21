@@ -1,6 +1,6 @@
 # The extended diameter of a simple graph
 
-Let $G$ be a simple graph on a vertex set $V$. The **extended distance** between vertices $u$ and $v$ is the least length of a walk from $u$ to $v$ in $G$, and $\infty$ if there is no such walk. The **extended diameter** of $G$ is the supremum, in $\mathbb N\cup\{\infty\}$, of the extended distances between all pairs of vertices. It is $\infty$ when $G$ is not connected or when its distances are not bounded.
+Let $G$ be a simple graph on a vertex set $V$. The **extended distance** between vertices $u$ and $v$ is the least length of a walk from $u$ to $v$ in $G$, and $\infty$ if there is no such walk. The **extended diameter** of $G$ is the supremum, in $\mathbb N\cup\{\infty\}$, of the extended distances between all pairs of vertices. For nonempty $V$ it is $\infty$ if $G$ is disconnected or its distances are unbounded. For empty $V$ it is zero.
 
 ## Sources
 
