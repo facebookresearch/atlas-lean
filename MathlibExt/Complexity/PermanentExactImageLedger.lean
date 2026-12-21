@@ -20,9 +20,10 @@ namespace ImagePermanent
 open Finset
 
 /-- **Add the weights of all column-to-row choices having exactly the indicated row image.**
-Each column chooses one row. Several columns may choose the same row; those terms are
-kept in a proper-image bin rather than counted as perfect matchings. Weights multiply
-one matrix entry per column.
+Let $A$ be a square matrix over a commutative semiring, indexed by a finite set $V$, and let
+$T\subseteq V$. The mass of $T$ is the sum, over maps $f:V\to V$ with image exactly $T$, of
+$\prod_i A_{f(i),i}$ over the columns $i$. Several columns may choose the same row; for a
+proper subset $T$ those terms are not counted as perfect matchings.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §9.2.1, defining equation (2), p. 174,
