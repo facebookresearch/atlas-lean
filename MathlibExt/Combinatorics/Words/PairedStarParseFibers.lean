@@ -25,8 +25,9 @@ and the number attached to that terminator; record any trailing standalones sepa
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These tokens parse
-the two alternatives in the exercise's regular expression. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; the token encoding and this normalization are
+defined here. -/
 def group : List (Option Nat) → List (Nat × Nat) × Nat
   | [] => ([],0)
   | some j::s => let (l,n) := group s; ((0,j)::l,n)
@@ -40,8 +41,8 @@ block only loose tokens remain, even if there were no terminators at all.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This inverse supplies
-a canonical decomposition of parse histories. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; this inverse is defined here. -/
 def ungroup : List (Nat × Nat) → Nat → List (Option Nat)
   | [],n => List.replicate n none
   | (a,b)::l,n => List.replicate a none ++ some b :: ungroup l n
@@ -77,8 +78,8 @@ has no choices and hence is not needed as an argument of the layout type.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This type records the
-ambiguity that disappears when only language membership is tested. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; this layout type is defined here. -/
 def Layout : List Nat → Type
   | [] => Unit
   | r::rs => Fin (r+1) × Layout rs
@@ -113,9 +114,8 @@ factor.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The exercise asks for
-an automaton. The parse bijection and its exact size below concern the original expression,
-not the number of runs of an arbitrary equivalent automaton. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; the count of its layouts is derived here. -/
 theorem ambiguity (rs : List Nat) (n : Nat) :
     Nat.card (Layout rs) = (rs.map (·+1)).prod ∧
     ∃ make : Layout rs → List (Option Nat), Function.Injective make ∧ ∀ s,
@@ -136,8 +136,8 @@ A false label ends a run; the trailing count has no terminator.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This spells the first
-bit of each two-bit pair. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; this run encoding is defined here. -/
 def runs : List Nat → Nat → List Bool
   | [],n => List.replicate n true
   | r::rs,n => List.replicate r true ++ false::runs rs n
@@ -146,8 +146,8 @@ A standalone contributes one label, while a terminated block also emits its deli
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This expands the
-alternatives of the given expression. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; this expansion is defined here. -/
 def flat : List (Option Nat) → List Bool
   | [] => []
   | none::s => true::flat s
@@ -160,8 +160,8 @@ binary word reconstructed from the normalized terminated runs and trailing count
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 2.14(2), p. 85,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This connects the
-run-level count to the actual token spellings of the exercise. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, gives the expression
+$(((10)^*(00))\cup10)^*$ and asks for an NFA; this spelling identity is proved here. -/
 theorem spelling (s : List (Option Nat)) :
     (flat s).flatMap (fun b => [b,false]) =
     (runs ((group s).1.map (fun p => p.1+p.2)) (group s).2).flatMap (fun b => [b,false]) := by
