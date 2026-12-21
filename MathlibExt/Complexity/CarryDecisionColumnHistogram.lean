@@ -59,9 +59,12 @@ fixed-width numbers and that input bit.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 4, Exercise 4.5, binary addition, p. 154,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source asks for
-an addition machine. The histogram and localization of the carry decision are derived here for
-paired operands, not as a new adder-size theorem. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, for binary
+addition; T. G. Draper, S. A. Kutin, E. M. Rains and K. M. Svore, *A logarithmic-depth quantum
+carry-lookahead adder*, arXiv:quant-ph/0406142 (2004), §2.2 and Figures 1–2, pp. 3–4, for the
+classical carry-lookahead rule that the most significant equal column decides the outgoing
+carry and an all-unequal block passes on the incoming one. The two counts are derived here
+for paired operands, not as a new adder-size theorem. -/
 theorem histogram (w : List (Bool × Bool)) (carry b : Bool) (n k : Nat) :
     ((find w).2.getD carry=true ↔
       2^w.length ≤ value (w.map Prod.fst)+value (w.map Prod.snd)+carry.toNat) ∧
