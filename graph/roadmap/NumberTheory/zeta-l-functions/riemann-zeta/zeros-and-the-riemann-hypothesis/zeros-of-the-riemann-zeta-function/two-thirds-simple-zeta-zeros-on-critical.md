@@ -19,7 +19,7 @@ $(2/3-\varepsilon)N\le M$.
 ## Proof depends on
 
 - [Dyadic and local zero count](dyadic-riemann-von-mangoldt-and-local-count.md)
-- [Weil explicit formula](weil-explicit-formula-for-zeta.md)
+- [Weil identity for the strip zeros of zeta](weil-identity-for-strip-zeros.md)
 - [Normalized window trace and Frobenius estimates](zeta-window-gram-moment-bounds.md)
 - [Multiplicity-sensitive rank–trace certificate](zero-window-rank-trace-certificates.md)
 

@@ -50,7 +50,7 @@ Establish the full-line formula by moving the contour and applying the primitive
 
 ## Related topics
 
-- [Weil explicit formula for the zeta zero configuration](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/weil-explicit-formula-for-zeta.md)
+- [Weil identity for the strip zeros of zeta](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/weil-identity-for-strip-zeros.md)
 
 ## Sources
 
