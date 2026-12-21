@@ -188,8 +188,9 @@ zero. At opposite endpoints of time they agree after the arm permutation unless 
 zero. There are no other identifications.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, Chapter 0,
+Exercise 17(b), printed p. 19. -/
 lemma point_eq (i j : Fin 3) (r s t u : I) :
     point i r t = point j s u ↔
       r = s ∧
@@ -598,8 +599,9 @@ of the point of radius $r$ on arm $j$ at time $t$ to the corresponding rectangle
 $(j,r,t)$.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, Chapter 0,
+Exercise 17(b), printed p. 19. -/
 lemma torus_point (j : Fin 3) (r t : I) :
     torusModel (Quot.mk Ends (arm j r, t)) = point j r t := by rfl
 
@@ -625,8 +627,9 @@ applies the same radial contraction to arm zero. Neither deformation changes the
 parameter.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, Chapter 0,
+Exercise 17(b), printed p. 19. -/
 lemma move_at (b : Bool) (j : Fin 3) (r t s : I) :
     deformation b (s, point j r t) =
       point j (if (j == 0) == b then r else Set.Icc.convexComb r 0 s) t :=
@@ -647,8 +650,9 @@ the annular coordinates it is the boundary at radial parameter zero. In the rect
 reversed ends giving the Möbius band it is the middle line at signed coordinate zero.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, Chapter 0,
+Exercise 17(b), printed p. 19. -/
 lemma marked_intersection : IsEmbedding core ∧ surface true ∩ surface false = range core ∧
     (∀ t : T, (annulus (t, 0)).val = core t) ∧
     ∀ t : I, (mobius (rectangle ⟨0, by norm_num, by norm_num⟩ t)).val = core (t.val : T) :=

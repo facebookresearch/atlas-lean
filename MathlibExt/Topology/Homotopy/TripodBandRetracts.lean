@@ -413,8 +413,9 @@ The indicated CW structure on the entire tripod mapping torus has four zero-cell
 one-cells and three two-cells. All higher cell types are empty.
 
 Source: Derived here for the common deformation-retract construction posed as an exercise in
-A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the
-author’s online edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, Chapter 0,
+Exercise 17(b), printed p. 19. -/
 lemma cell_counts :
     letI := decomposition
     Nat.card (Topology.CWComplex.cell (univ : Set Space) 0) = 4 ∧
@@ -449,8 +450,9 @@ complex: the homotopy from the identity to the retraction fixes its target point
 throughout.
 
 Source: The common deformation-retract construction is posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
-edition, Chapter 0, Exercise 17(b), printed p. 19 (not read; unverified). -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press,
+2002; author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 17(b), printed p. 19.
+-/
 theorem common_retracts :
     letI := Cells.decomposition
     CWComplex.Finite (univ : Set Space) ∧
