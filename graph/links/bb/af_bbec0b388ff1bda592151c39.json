@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/labelled-rows.md"}], "id": "af_bbec0b388ff1bda592151c39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteKernelLearner.labelledRows"}}]}

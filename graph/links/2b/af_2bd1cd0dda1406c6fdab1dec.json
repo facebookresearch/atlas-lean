@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/independent-of-own.md"}], "id": "af_2bd1cd0dda1406c6fdab1dec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.IndependentOfOwn"}}]}

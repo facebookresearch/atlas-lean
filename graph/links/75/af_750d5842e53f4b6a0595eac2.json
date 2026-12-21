@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/encode-lit.md"}], "id": "af_750d5842e53f4b6a0595eac2", "object": [{"location": {"declaration": "Cslib.CookLevin.encodeLit"}}]}

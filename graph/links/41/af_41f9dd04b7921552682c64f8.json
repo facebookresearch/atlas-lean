@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/card-eq-vars-elim-lt.md"}], "id": "af_41f9dd04b7921552682c64f8", "object": [{"location": {"declaration": "Cslib.Unification.card_eqVars_elim_lt"}}]}

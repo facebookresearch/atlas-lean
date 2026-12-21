@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/circuit-layers/received.md"}], "id": "af_0cec51a6e57b2bcb0f8f6656", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.ParallelBits.received"}}]}

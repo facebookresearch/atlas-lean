@@ -20,7 +20,7 @@ $$
 
 ## Expansion
 
-Decompose into (i) Cauchy integral representation of $[t^d](1-t^2)^m/(1-t)^n$ and $[t^d](1+t)^n/(1+t^2)^m$, (ii) location and uniqueness of the positive real saddle point for each $\alpha > 1$ (field case) and $\alpha \ge 1$ (Boolean case), (iii) Airy-function coalescence at the sign change giving the $O(n^{1/3})$ subleading term, and (iv) exact comparison of the large-field and $\mathbb{F}_2$ asymptotic constants.
+(i) Derive the Cauchy integral representations for $[t^d](1-t^2)^m/(1-t)^n$ and $[t^d](1+t)^n/(1+t^2)^m$ with $m=\lfloor\alpha n\rfloor$. (ii) Locate the positive real saddle at the coefficient transition and prove its uniqueness in the relevant contour range for the field case $\alpha>1$ and the Boolean case $\alpha\ge 1$. The linked Boolean critical-value formula evaluates the limiting function at its first positive critical point; it does not show that this point controls the first nonpositive coefficient of the homogeneous series. (iii) Justify the Airy-function approximation at saddle coalescence and show that it controls the first nonpositive coefficient with an $O(n^{1/3})$ remainder in both cases. (iv) Prove the exact comparison of the field and Boolean leading constants on their common range $\alpha>1$.
 
 ## Depends on
 
@@ -29,8 +29,10 @@ Decompose into (i) Cauchy integral representation of $[t^d](1-t^2)^m/(1-t)^n$ an
 
 ## Proof depends on
 
+
 - [Degree of regularity of a semi-regular sequence via Hilbert series](degree-of-regularity-hilbert-series-formula.md)
 - [Semi-regular polynomial sequence](semi-regular-polynomial-sequence.md)
+- [Value of the limiting Boolean saddle function at its first critical point](boolean-limiting-saddle-value.md)
 
 ## Sources
 

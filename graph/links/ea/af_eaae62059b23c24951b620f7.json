@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/cdf-quantile-cdf-of-strict-mono.md"}], "id": "af_eaae62059b23c24951b620f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.cdfQuantile_cdf_of_strictMono"}}]}

@@ -29,13 +29,13 @@ Consequently:
 
 - [Conditional shifted-GOE Hessian law of the pure spherical p-spin model](conditional-hessian-law-of-pure-spherical-p-spin.md): shifted-GOE conditional law of $\nabla_{\mathbb{S}}^2 H_{N,p}(\sigma)$ at energy $N u$
 - [Auffinger–Ben Arous–Černý annealed complexity of spherical p-spin glasses](auffinger-ben-arous-cerny-annealed-complexity.md): threshold energy $-E_\infty(p) = -2\sqrt{(p-1)/p}$ and complexity dichotomy
-- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/wigner-semicircle.md): Wigner's semicircle law for GOE bulk spectra
+- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/wigner-semicircle.md): Wigner's semicircle law for GOE bulk spectra
 
 ## Proof depends on
 
 - [Conditional shifted-GOE Hessian law of the pure spherical p-spin model](conditional-hessian-law-of-pure-spherical-p-spin.md): exact scaling $\sqrt{2 p(p-1)} M_{N-1} - p u I_{N-1}$ with $M_{N-1}$ supported on $[-\sqrt{2}, \sqrt{2}]$
-- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/wigner-semicircle.md): convergence of the GOE empirical spectral measure to the semicircle law
-- [Bai–Yin theorem](../../../Probability/high-dimensional-probability/operator-norm-of-random-matrices/tendsto-wigner-op-norm-div-sqrt.md): edge convergence of the extreme eigenvalues of GOE to $\pm \sqrt{2}$
+- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/wigner-semicircle.md): convergence of the GOE empirical spectral measure to the semicircle law
+- [Bai–Yin theorem](../../../Probability/high-dimensional-probability/random-matrices/operator-norm-of-random-matrices/tendsto-wigner-op-norm-div-sqrt.md): edge convergence of the extreme eigenvalues of GOE to $\pm \sqrt{2}$
 - [Ben Arous–Guionnet large deviation principle](../../../Probability/large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-ldp.md): speed-$N^2$ large deviation control of the empirical spectral measure around the shifted semicircle
 
 ## Sources

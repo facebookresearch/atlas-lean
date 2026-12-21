@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/sentinel-delete-get.md"}], "id": "af_0002f00fb733cc1605badfd6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.sentinelDelete_get"}}]}

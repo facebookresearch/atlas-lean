@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/matching-polytope/exists-perm-assignment-value-le.md"}], "id": "af_dbb7446c347caa564b21623f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SquareAssignment.exists_perm_assignmentValue_le"}}]}

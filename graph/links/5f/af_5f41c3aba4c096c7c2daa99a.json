@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/isml-likelihood.md"}], "id": "af_5f41c3aba4c096c7c2daa99a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent.SitePatterns.ismlLikelihood"}}]}

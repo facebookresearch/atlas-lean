@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/directed-configuration-meeting-time-scale/diagonal-factor.md"}], "id": "af_d916bdf9566dc60e04435963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.Degrees.diagonalFactor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/revealment/sum-reveal-eq-expect-card.md"}], "id": "af_2ff686cdde5787e900908cde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Revealment.sum_reveal_eq_expect_card"}}]}

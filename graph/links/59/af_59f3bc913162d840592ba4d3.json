@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-michaelis-menten-elimination/not-exists-bolus-auc-eq-mul.md"}], "id": "af_59f3bc913162d840592ba4d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.not_exists_bolusAUC_eq_mul"}}]}

@@ -5,7 +5,7 @@ A finite simple graph that admits a [topological thrackle drawing](topological-t
 ## Depends on
 
 - [Topological thrackle drawing](topological-thrackle-drawing.md)
-- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
+- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md)
 
 ## Proof depends on
 

@@ -22,7 +22,7 @@ The lower bound follows from a reduction to computing the parity of $m = \Theta(
 
 ## Proof depends on
 
-- [Query lower bounds from polynomial degree: parity and symmetric functions](../../../ComputerScience/quantum-algorithms/quantum-query-lower-bounds/remaining-clauses-of-degree-consequences-parity-and-symmetri.md)
+- [Query lower bounds from polynomial degree: parity and symmetric functions](../../../ComputerScience/quantum-algorithms/quantum-query-lower-bounds/parity-needs-half-n-quantum-queries.md)
 
 ## Sources
 

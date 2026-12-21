@@ -17,7 +17,7 @@ Whereas the pointwise image $\operatorname{val}(X(L))$ over a nontrivially value
 
 - [Initial-ideal characterization of tropical varieties](monomial-free-initial-ideal-characterization-of-tropicalization.md)
 - [Tropicalization map from Berkovich analytification](tropicalization-map-from-berkovich-analytification.md)
-- [Non-emptiness and compactness of the Berkovich spectrum](../berkovich-spaces/berkovich-spectrum-nonempty-compact-hausdorff.md)
+- [Non-emptiness and compactness of the Berkovich spectrum](../affinoid-algebras-and-berkovich-spaces/berkovich-spaces/berkovich-spectrum-nonempty-compact-hausdorff.md)
 
 ## Sources
 

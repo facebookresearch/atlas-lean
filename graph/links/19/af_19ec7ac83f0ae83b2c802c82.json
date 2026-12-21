@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/clause-satisfies-at-iff.md"}], "id": "af_19ec7ac83f0ae83b2c802c82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.HalpernShohamHorn.Formula.clause_satisfiesAt_iff"}}]}

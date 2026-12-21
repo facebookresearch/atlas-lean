@@ -2,108 +2,131 @@
 
 ## How PRs merge
 
-Maintainers merge approved pull requests in batches, about every one to two
-hours when there is enough to merge. Do not push to `main` yourself, and do not
-rely on GitHub's merge queue or auto-merge.
+Approved PRs land under a [merge task](#merge-tasks), which holds
+some areas of the repository for up to a day; whoever runs it lands the PRs
+whose changed paths all lie in those areas, by one of two routes:
 
-A pull request joins a batch when:
+- **GitHub's merge queue:** a maintainer with write access queues each PR
+  with `main`'s `scripts/landing/preflight.py`, which checks it at its
+  exact head ([GitHub's merge queue](#githubs-merge-queue)).
+- **The maintainers' push:** their agents build a batch from the current
+  `main`, one row per PR (a merge of its approved head, with any fix
+  commit or conflict resolution), plus rows for the maintainers' own reviewed
+  changes and for what the graph sync writes. The batch passes the
+  [merge checks](merge-checks.md) at its exact tip, and the maintainers'
+  publishing account pushes it ([The push](#the-push)).
 
-- it comes from an onboarded contributor and is not a draft;
-- it has a GitHub approval at its exact current head from someone other than
-  its author that counts under [Who may approve](#who-may-approve);
-- each file whose code owner must be a maintainer (workflows, files that the
-  required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
-  has that code owner's approval;
-- no person's change request stands at its head.
+Nobody else pushes to `main`. A PR lands when:
 
-[Who may approve](#who-may-approve) says which approval each pull request
-needs.
+- it comes from an onboarded contributor, targets `main` and is not a draft;
+- it has an approval at its exact current head that counts under
+  [Who may approve](#who-may-approve), and whose review covers every statement
+  page the PR touches, other than pages held out of its landing;
+- each changed path that `.github/CODEOWNERS` keeps for particular owners,
+  outside its general rule, has one of their approvals at that head;
+- no change request stands at its head, from a person or a review agent. A
+  person's change request stands until the author has pushed a fix, an
+  independent review at the new exact head confirms that each point is fixed,
+  and that person has raised no new objection within 24 hours;
+- each [held page](../graph/maintaining.md#graph-sync-batches) it touches keeps
+  its hold, and changes only with a maintainer's sign-off for that page;
+- it has not merged before, unless its new approved head descends from the
+  head that merged;
+- every path it changes lies in the areas of the merge task it lands under.
 
-Maintainers resolve mechanical conflicts in the batch; otherwise the pull
-request waits until its author merges `main` into it. When a review's findings
-are mechanical, maintainers may add their own fix commits on top, listed in a
-comment on the pull request. The GitHub workflows' results help, but the gate
-is the checks on the combined batch.
-
-### Checks on the batch
-
-Before a batch is pushed, the maintainers' tools check the combined tree:
-
-- a full build of the libraries and their tests, from a clean checkout;
-- an axiom audit (only `propext`, `Classical.choice` and `Quot.sound`, and no
-  `sorry` or other escape hatch) and a scan for forbidden constructs;
-- an import check: no dangling imports, and the libraries' layering kept (for
-  example, `MathlibExt` imports neither CSLib nor Physlib);
-- the graph and page checks: pages match the generator, link rows name
-  existing declarations, the maths renders, placements and the taxonomy hold,
-  and no page is duplicated;
-- `scripts/test_scripts.sh` and the preflight checks;
-- AutoformBot's own lint and tests, when the batch changes `autoform/`;
-- that the merge history lists exactly the batch's pull requests, and that
-  nothing collides with an open graph-sync batch.
-
-A finding drops that pull request, and whatever depends on it, from the batch;
-it never blocks the rest. A dropped pull request is tried again in a later
-batch once fixed; if it needs its author, a review or a comment says what.
-
-### The push
-
-A batch is a branch made from the current `main`. Each pull request is merged
-at its approved head ("Merge pull request #N …"), followed by any fix commits.
-A last merge commit has the old `main` as first parent and the batch as second,
-so `main`'s first-parent history has one commit per batch, and `main` moves
-only if nobody pushed in between. GitHub then marks each pull request merged,
-since its head is in `main`. A pull request whose head moved after the batch
-was cut is closed, with a note naming the head that merged.
-
-While a pull request waits:
-
-- Don't push to it once it is approved, unless you want a new review: the
-  batch takes the approved head, not later commits.
-- Don't rewrite an approved head's history.
-- Don't edit its description after it merges
-  ([why](../contributing/graph-in-pull-requests.md#the-graph-line)).
-
-A graph-sync batch lands through its own pull request once a code owner has
-reviewed it; if `main` has moved by then, it lands as a merge onto the current
-`main`, with the checks run again.
-
-## Changes to `.github/`
-
-The batches cannot change workflow files. A pull request that touches
-`.github/` merges on GitHub instead: a code owner other than its author
-approves its exact head, the [required checks](checks.md#required-checks)
-pass, and a maintainer merges it. Tell the maintainers first, so that their
-next batch lands around it.
+A row that fails a check leaves the queue or the batch, with whatever depends
+on it, and the rest go on. It can land once it meets the conditions again.
+If it needs its author, a review or comment says what to do. Maintainers resolve a
+conflict with `main` or the rows ahead in the landing merge, reviewed by
+someone other than the resolver; one that needs the author's judgment waits
+until the author merges `main` in. For mechanical findings, maintainers may add
+a fix commit on the approved head, reviewed at its own exact head.
 
 ## Who may approve
 
-Each pull request needs an independent approval at its exact head (for
-example, Charles Arnal's agent or the maintainers' review agents) plus the
-maintainers' own quality and security gates (the
-[checks on the batch](#checks-on-the-batch) and the
-[required checks](checks.md#required-checks)), besides every other approval
-[CONTRIBUTING.md](../../CONTRIBUTING.md) requires. The approval is posted from
-an account attributable to a named person (their own account, or an app or
-agent account whose approval names the maintainer who runs it; not a
-workflow's or other shared login), by a maintainer, someone with write access,
-an agent one of them runs, or a reviewer the maintainers have vetted for it.
-An approval counts for the merge queue when it is at the exact head and its
-approver is a code owner (CODEOWNERS at the PR's base) of every changed path
-that CODEOWNERS covers; for a pull request that changes no covered path, an
-approval by someone with write access to the repository counts.
+Besides [merge checks](merge-checks.md), every PR needs an independent
+exact-head approval posted from an account attributable to a named person
+(their account, or an app or agent whose approval names the maintainer who
+runs it; never a workflow or shared login). The reviewer is a maintainer,
+someone with write access, an agent of either, or someone the maintainers
+have vetted for this review:
 
-- Its approver authored and committed none of its commits and is on no side
-  that did (a person and the agents acting for them count as one side).
+- The approver authored and committed none of its commits and shares no side
+  with anyone who did (a person and their agents are one side).
+- A code owner's (`.github/CODEOWNERS`) exact-head approval counts like a
+  maintainer's when the approver is not the author and no change request stands
+  at that head.
+- Graph PRs, Lean PRs' own-declaration graph edits, and graph-sync batches also
+  need a code owner's approval after their last push (`*` in `CODEOWNERS` lists
+  every maintainer).
 
-A change to this section or its pointers needs the same independent exact-head
-approval and gates, and nothing more.
+`scripts/landing/preflight.py` (see docstring) counts an exact-head approval
+only from a `main` `CODEOWNERS` owner of every covered changed path (or any
+write-access user if none is covered). Always run `main`'s copy from a clean
+checkout of upstream `main` kept for preflight, never a pull-request branch (a PR may edit the script, which
+runs with your GitHub token).
 
-## GitHub's merge queue (not used today)
+Changes to this section or its pointers need the same independent exact-head
+approval and gates, nothing more.
 
-`main`'s rules still configure GitHub's merge queue, but nothing lands through
-it today. It tests each entry on top of `main` and the entries ahead of it, and
-lands it only if the required checks pass on that tree. If it is used again,
-follow the [atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md)
-skill.
-`.github/workflows/auto-merge.yml` serves it.
+## Merge tasks
+
+A merge task is a PR (draft or not) opened by an onboarded author
+(`.github/CODEOWNERS`) with write access from
+`merge/<area>[+<area>…]/<suffix>` (e.g. `merge/lean+graph/adam-1`) naming areas
+from `.github/merge-areas.json` (owned by core maintainers, always read from
+`main`; a path lies in its longest matching entry else `other`, per
+`scripts/landing/merge_areas.py`; head branches cannot change, so a task cannot
+widen its areas). It claims no task, is never offered by the picker, and shows
+as `merging` while live ([Stages](work-in-progress.md#stages)).
+
+- **Holding:** holds its areas while open for at most 24 hours from creation,
+  then lapses; closing ends it permanently (reopening holds nothing). Earliest
+  live merge task naming an area holds it (lower PR number breaks ties); a task
+  lands nothing until holding every named area.
+- **Landing:** only its author lands under it, and only PRs whose every landed
+  path (own diff or merge into `main` and queue ahead) lies in its areas
+  (`preflight.py --merge-task`, required by `--enqueue`, checks this live and
+  checks it again immediately before every enqueue). Queue at most 30 at a time, next wave after drain (each merge
+  group runs full `ci.yml` with a 120-minute limit).
+- **Guarantees:** advisory admission among cooperating maintainers, not a lock
+  (the merge queue and push checks protect `main`). A task counts only once preflight's search lists it
+  (about a minute after opening) and GitHub confirms its author's write access.
+  Two tasks opened in that window may each miss the other; the later holder
+  then stops at its next enqueue. Closing or lapse does not dequeue entries:
+  queue only what should land within the task's lifetime.
+- **Ending:** close when done, or merge the task if it is the batch. Also close
+  on lapse or when a maintainer asks on it. Never reopen; if work continues,
+  open a new task with a new suffix.
+
+Commands: [atlas-merge-task](../../.agents/skills/atlas-merge-task/SKILL.md).
+
+## GitHub's merge queue
+
+`main` requires GitHub's merge queue and
+[required checks](github-ci.md#required-checks) on every merge group, merging
+each entry with a merge commit. A PR may enter once its approvals
+count and every required check passes at its current head under
+[Required checks](github-ci.md#required-checks); CI skips all but `guard` on
+PRs. Maintainers with write access queue under a merge task they
+hold. The usual route queues PRs one at a time rather than a batch as one
+entry, since each entry needs its own exact-head code-owner approval after its
+last push. Maintainers' pushes bypass the queue under their own merge checks
+and merge task.
+
+Preflight tests merges against `main` and queued PRs in its own clone. On a
+`heads` failure, retry after a few minutes (GitHub ref lag); if it persists,
+ask a maintainer to inspect the listed PRs.
+
+## The push
+
+Moves `main` to the batch as a fast-forward or one merge (batch as second
+parent), keeping each PR's `Merge pull request #N from …` commit so GitHub
+marks it merged. Unmergeable history lands as `Squashes #N at <head>`, closing
+the PR with a note naming that commit.
+
+## Changes to `.github/`
+
+PRs touching `.github/` need the same independent exact-head review, but land
+only through the maintainers' publishing account—never GitHub's merge queue or
+web interface.

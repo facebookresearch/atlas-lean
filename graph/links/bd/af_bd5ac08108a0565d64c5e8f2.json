@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/sketching-streaming-and-similarity-hashing/frequency-moments-of-data-streams/sketch.md"}], "id": "af_bd5ac08108a0565d64c5e8f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Streaming.AMS.sketch"}}]}

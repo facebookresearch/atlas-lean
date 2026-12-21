@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/carry-depth.md"}], "id": "af_bc45a525ec0e3eeb0555def1", "object": [{"location": {"declaration": "Cslib.Circuits.RippleCarry.carryDepth"}}]}

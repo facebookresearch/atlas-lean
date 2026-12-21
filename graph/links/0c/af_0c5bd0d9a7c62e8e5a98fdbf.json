@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/source-cut-elimination-for-the-locked-cll-calcul/cut-elim-aux.md"}], "id": "af_0c5bd0d9a7c62e8e5a98fdbf", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.cutElimAux"}}]}

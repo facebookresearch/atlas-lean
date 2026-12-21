@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/interleaved-codes-and-proximity-gaps/min-dist-interleave.md"}], "id": "af_9876f59223ca71c8c7a9f1ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.minDist_interleave"}}]}
