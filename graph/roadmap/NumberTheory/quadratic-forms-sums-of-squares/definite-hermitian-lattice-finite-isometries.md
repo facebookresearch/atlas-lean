@@ -4,7 +4,7 @@ Let $K$ be a totally real number field, let $E/K$ be a totally imaginary quadrat
 
 ## Depends on
 
-- [Definite Form](hermitian-lattice-definitions/definite-form.md)
+- [Definite Form](hermitian-lattices/hermitian-lattice-definitions/definite-form.md)
 
 ## Proof depends on
 
