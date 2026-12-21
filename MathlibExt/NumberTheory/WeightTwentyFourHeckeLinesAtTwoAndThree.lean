@@ -15,21 +15,37 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace ZagierHeckeLines
+/-- **Index set of the moduli.** Indices $0,\dots,11$ stand for $2^1,\dots,2^{12}$ and indices
+$12,\dots,19$ for $3^1,\dots,3^8$. -/
 public abbrev I := Fin 20
+/-- **Prime of an index.** $2$ for the first twelve indices, $3$ for the last eight. -/
 public def prime (i : I) : ℕ := if i.val<12 then 2 else 3
+/-- **Exponent of an index.** $i+1$ for $i<12$ and $i-11$ otherwise. -/
 public def depth (i : I) := if i.val<12 then i.val+1 else i.val-11
+/-- **Modulus of an index.** `prime i ^ depth i`. -/
 public def modN (i : I) := prime i^depth i
+/-- **Every modulus is nonzero.** -/
 public instance positive (i : I) : NeZero (modN i) := ⟨(by decide +kernel : ∀ i:I,modN i≠0) i⟩
+/-- **Coefficient ring of an index.** The integers modulo `modN i`. -/
 public abbrev K (i : I) := ZMod (modN i)
+/-- **Coordinate vectors.** Pairs of elements of `A`, read as coordinates in the basis
+`A`, `B`. -/
 public abbrev V (A : Type*) := A×A
 private def sm {A : Type*} [CommRing A] (a : A) (v : V A) := (a*v.1,a*v.2)
+/-- **Line through a vector.** The set of scalar multiples $(av_1,av_2)$ of `v`. -/
 public def line {A : Type*} [CommRing A] (v : V A) : Set (V A) := Set.range (fun a:A => sm a v)
+/-- **The matrix of $T_2$.** Sends $(x,y)$ to $(696x+y,\ 20736000x+384y)$. -/
 public def T2 {A : Type*} [CommRing A] (v : V A) : V A := (696*v.1+v.2,20736000*v.1+384*v.2)
+/-- **The matrix of $T_3$.** Sends $(x,y)$ to $(162252x-48y,\ -995328000x+177228y)$. -/
 public def T3 {A : Type*} [CommRing A] (v : V A) : V A :=
   (162252*v.1-48*v.2,-995328000*v.1+177228*v.2)
+/-- **Invariance.** `f` maps every point of `L` into `L`. -/
 public def stable {A : Type*} [CommRing A] (f : V A → V A) (L : Set (V A)) := ∀ v∈L,f v∈L
+/-- **Free line.** `L` is the line through a vector one of whose coordinates is a unit. -/
 public def projective (i : I) (L : Set (V (K i))) :=
   ∃ v:V (K i),(IsUnit v.1 ∨ IsUnit v.2) ∧ L=line v
+/-- **Common invariant free line.** `L` is a free line over $\mathbb Z/p^e$ that is invariant
+under both `T2` and `T3`. -/
 public def good (i : I) (L : Set (V (K i))) := projective i L ∧ stable T2 L ∧ stable T3 L
 private lemma scalarLine {A : Type*} [CommRing A]
     (a : Aˣ) (v : V A) : line (sm a.val v)=line v := by
@@ -71,6 +87,8 @@ private lemma normal (i : I) (L : Set (V (K i))) (h : good i L) : ∃ t:K i,L=li
 private lemma uniqueSlope (i : I) (s t : K i) (eq : line (1, s) = line (1, t)) : s=t := by
   have v:(1,s)∈line (1,t) := eq ▸ (vert s s _).mpr (by simp)
   simpa using (vert t t _).mp v
+/-- **Slopes of the eigenline equation.** The residues $t$ modulo `modN i` with
+$(t+156)^2=20760336$. -/
 public def roots (i : I) := Finset.univ.filter (fun t:K i => (t+156)^2=20760336)
 private noncomputable def identify (i : I) : ↥(roots i) ≃ {L:Set (V (K i)) // good i L} :=
   Equiv.ofBijective (fun t => ⟨line (1,t.val),(eigen _ _).mpr (Finset.mem_filter.mp t.2).2⟩) <| by
@@ -79,9 +97,15 @@ private noncomputable def identify (i : I) : ↥(roots i) ≃ {L:Set (V (K i)) /
     · intro L; obtain ⟨t,e⟩:=normal i L.val L.2
       refine ⟨⟨t,Finset.mem_filter.mpr ⟨Finset.mem_univ _,(eigen i t).mp (e ▸ L.2)⟩⟩,
         Subtype.ext e.symm⟩
+/-- **The line counts.** The explicit list $1,2,2,4,4,8,16,16,16,16,16,16$ for the powers of 2
+and $1,3,6,6,6,6,6,6$ for the powers of 3. -/
 public def counts : I → ℕ := ![1,2,2,4,4,8,16,16,16,16,16,16,1,3,6,6,6,6,6,6]
+/-- **Eigenline equation for natural numbers.** $(t+156)^2\equiv20760336\pmod q$. -/
 @[expose] public def rootAt (q t : ℕ) := (t+156)^2%q=20760336%q
+/-- **The eigenline equation is decidable.** -/
 public instance rootDec (q t : ℕ) : Decidable (rootAt q t) := by unfold rootAt; infer_instance
+/-- **Number of lifts of a root.** The number of $j<p$ such that $t+p^ej$ satisfies the
+eigenline equation modulo $p^{e+1}$, where $p$ = `prime i` and $p^e$ = `modN i`. -/
 public def lifts (i : I) (t : ℕ) := ((Finset.range (prime i)).filter (fun j => rootAt
     (modN i*prime i) (t+modN i*j))).card
 -- Initial coefficients of the two weight-24 cusp forms.
@@ -91,10 +115,20 @@ private def prodQ (f g : ℕ → ℤ) (n : ℕ) := ∑ j∈Finset.range (n+1),f 
 private def delta0 : ℕ → ℕ → ℤ
   | 0,n => if n=1 then 1 else 0
   | k+1,n => ∑ r∈Finset.range (n/(k+1)+1),(-1:ℤ)^r*(24:ℕ).choose r*delta0 k (n-(k+1)*r)
+/-- **Coefficients of the first basis form.** `A n` is the $n$-th coefficient of
+$q\prod_{m=1}^{6}(1-q^m)^{24}\cdot E_4^3$, the product formula for $\Delta$ cut after six factors
+times $E_4^3$ with $E_4=1+240\sum\sigma_3(n)q^n$. -/
 public def A (n : ℕ) := prodQ (delta0 6) (prodQ e4 (prodQ e4 e4)) n
+/-- **Coefficients of the second basis form.** `B n` is the $n$-th coefficient of the square of
+$q\prod_{m=1}^{6}(1-q^m)^{24}$. -/
 public def B (n : ℕ) := prodQ (delta0 6) (delta0 6) n
+/-- **Hecke coefficient.** `hecke p n f` is $\sum_{t\mid(p,n)}t^{23}f(pn/t^2)$, the $n$-th
+coefficient of $T_pf$ in weight 24 (Zagier's formula (42)). -/
 public def hecke (p n : ℕ) (f : ℕ → ℤ) := ∑ t∈(Finset.Icc 1 (Nat.gcd p n)).filter
     (fun t => t∣Nat.gcd p n),(t:ℤ)^23*f (p*n/t^2)
+/-- **Coordinates of a Hecke image.** With $x$ = `hecke p 1 f`, the pair
+$(x,\ \text{hecke }p\ 2\ f-696x)$: the coordinates in the basis $A,B$ determined by the first
+two coefficients of $T_pf$. -/
 public def image (p : ℕ) (f : ℕ → ℤ) := let x:=hecke p 1 f; (x,hecke p 2 f-696*x)
 end ZagierHeckeLines
 open ZagierHeckeLines
