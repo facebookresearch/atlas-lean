@@ -460,7 +460,7 @@ $\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
 The contraction is bilinear; it inserts no complex conjugation.
 Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
 
-For every four coefficient pairs, the actual finite-matrix trace is
+For every four coefficient pairs, the finite-matrix trace is
 $$
 \operatorname{tr}(\Phi(a)\Phi(b)\Phi(c)\Phi(d)Q_q)
 =\chi(a,b)\chi(c,d)-\chi(a,c)\chi(b,d)+\chi(a,d)\chi(b,c).
@@ -735,7 +735,7 @@ $\chi(a,b)=\sum_k a^-_kb^+_k$.
 Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
 $Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
 
-For $J\ge0$ and every cyclic site $j$, reindexing the creation sum gives
+For $J\ge0$ and every cyclic site $j$,
 $$
 c_j=\sum_k\overline{\phi_{kj}}u_k\gamma_k
 -i\sum_k\phi_{kj}v_k\gamma_k^\dagger.
@@ -1024,13 +1024,22 @@ lemma b_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     Finset.sum_neg_distrib]
   module
 
-/-- For an integer N≥1 and a real J≥0, set h=J and use the antiperiodic sector. On the N-qubit
-computational space, let Xⱼ,Yⱼ,Zⱼ be the Pauli matrices, Sⱼ=∏ₗ<ⱼ Zₗ, aⱼ=SⱼXⱼ, bⱼ=SⱼYⱼ and
-cⱼ=(aⱼ+ⅈ bⱼ)/2. For k=0,…,N−1, put θₖ=(2k+1)π/N, φₖⱼ=N⁻¹ᐟ² exp(−ⅈ jθₖ), dₖ=Σⱼ φₖⱼ cⱼ and
-p(k)=−k−1 modulo N. Set wₖ=2J(1−cos θₖ)+2ⅈ J sin θₖ, uₖ=cos(arg(wₖ)/2), vₖ=sin(arg(wₖ)/2),
-using arg(0)=0, and γₖ=uₖdₖ−ⅈ vₖd†ₚ₍ₖ₎. Let Q=∏ₖ(I−γ†ₖγₖ). Define α⁻ᵢₖ=conj(φₖᵢ)(uₖ+ⅈ vₖ)
-and β⁺ⱼₖ=φₖⱼ(uₖ+ⅈ vₖ). For any cyclic sites i,j, tr(aᵢbⱼQ)=ⅈ Σₖ α⁻ᵢₖβ⁺ⱼₖ. This includes i=j
-and J=0. Here aᵢ and bⱼ denote the individual Hermitian Majorana matrices.
+/-- **Majorana XY trace in the critical Ising vacuum.** Let $N\ge1$ and $J\ge0$.
+On the complex $2^N$-dimensional space of $N$ qubits, let $X_j,Y_j,Z_j$ be the Pauli
+matrices on site $j$, with $Z_j=+1$ on $\lvert0\rangle$. For $j=0,\ldots,N-1$, put
+$S_j=\prod_{l<j}Z_l$, $a_j=S_jX_j$, $b_j=S_jY_j$ and $c_j=(a_j+ib_j)/2$.
+At $h=J$ in the antiperiodic sector, define $\theta_k=(2k+1)\pi/N$,
+$\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$, $d_k=\sum_{j=0}^{N-1}\phi_{kj}c_j$ and
+$p(k)=-k-1$ modulo $N$. Put $w_k=2J(1-\cos\theta_k)+2iJ\sin\theta_k$,
+$u_k=\cos(\arg(w_k)/2)$, $v_k=\sin(\arg(w_k)/2)$, with $\arg(0)=0$,
+$\gamma_k=u_kd_k-iv_kd_{p(k)}^\dagger$ and
+$Q=\prod_{k=0}^{N-1}(I-\gamma_k^\dagger\gamma_k)$.
+Define $\alpha^-_{jk}=\overline{\phi_{kj}}(u_k+iv_k)$ and
+$\beta^+_{jk}=\phi_{kj}(u_k+iv_k)$. For any cyclic sites $r,s$, including $r=s$,
+$$
+\operatorname{tr}(a_rb_sQ)=i\sum_{k=0}^{N-1}\alpha^-_{rk}\beta^+_{sk}.
+$$
+The matrices $a_r,b_s$ are Hermitian. The statement includes $J=0$.
 
 Source: derived here. -/
 lemma majoranaXY_pair_trace (J : ℝ) (hJ : 0 ≤ J)
@@ -1414,7 +1423,7 @@ noncomputable def oddAngle (N : ℕ) (r : ℤ) : ℝ :=
   (2 * (r : ℝ) - 1) * Real.pi / (2 * N)
 
 /-- Let $N\ge1$ be an integer and, for every integer $r$, put
-$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+$\omega_N(r)=(2r-1)\pi/(2N)$. Every sum has exactly $N$ terms.
 
 For every integer $r$, $\cos(N\omega_N(r))=0$ and $\sin^2(N\omega_N(r))=1$.
 
@@ -1434,7 +1443,7 @@ lemma odd_endpoint (r : ℤ) :
   · simpa [Real.sin_sub, Real.sin_int_mul_pi] using hs
 
 /-- Let $N\ge1$ be an integer and, for every integer $r$, put
-$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+$\omega_N(r)=(2r-1)\pi/(2N)$. Every sum has exactly $N$ terms.
 
 For every integer $r$, $\sin\omega_N(r)\ne0$.
 
@@ -1458,7 +1467,7 @@ lemma odd_angle_sin_ne_zero (r : ℤ) : Real.sin (oddAngle N r) ≠ 0 := by
   omega
 
 /-- Let $N\ge1$ be an integer and, for every integer $r$, put
-$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+$\omega_N(r)=(2r-1)\pi/(2N)$. Every sum has exactly $N$ terms.
 
 For every integer $r$, $\sum_{k=0}^{N-1}\sin((2k+1)\omega_N(r))=1/\sin\omega_N(r)$.
 
@@ -1481,7 +1490,7 @@ lemma odd_sine_sum (r : ℤ) :
   simpa only [mul_comm] using hs
 
 /-- Let $N\ge1$ be an integer and, for every integer $r$, put
-$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+$\omega_N(r)=(2r-1)\pi/(2N)$. Every sum has exactly $N$ terms.
 
 For every integer $r$, $\sum_{k=0}^{N-1}\cos((2k+1)\omega_N(r))=0$.
 
@@ -1566,7 +1575,7 @@ lemma mixed_phase_kernel (i j k : ZMod N) :
     _ = _ := by rw [ha]
 
 /-- Let $N\ge1$ be an integer and, for every integer $r$, put
-$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+$\omega_N(r)=(2r-1)\pi/(2N)$. Every sum has exactly $N$ terms.
 
 For every integer $r$, $\sum_{k=0}^{N-1}e^{i(2k+1)\omega_N(r)}=i/\sin\omega_N(r)$.
 
@@ -1911,7 +1920,7 @@ $K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
 $\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
 
 For every real $J$, $N\ge1$ and nonnegative integer $r$, let $\bar r$ denote $r$ modulo $N$.
-Define the actual finite-spin covariance
+Define the finite-spin covariance
 $$
 C_N^J(r)=\operatorname{Re}\operatorname{tr}(Z_0Z_{\bar r}Q)
 -\operatorname{Re}\operatorname{tr}(Z_0Q)\operatorname{Re}\operatorname{tr}(Z_{\bar r}Q).
@@ -1958,7 +1967,7 @@ $\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
 For fixed $J>0$ and fixed positive integer $r$, put
 $C_N^J(r)=\operatorname{Re}\operatorname{tr}(Z_0Z_{r\bmod N}Q)
 -\operatorname{Re}\operatorname{tr}(Z_0Q)\operatorname{Re}\operatorname{tr}(Z_{r\bmod N}Q)$.
-The sequence of actual finite-spin covariances satisfies
+The sequence of finite-spin covariances satisfies
 $$
 \lim_{n\to\infty}C_{n+2}^J(r)=\frac{4}{\pi^2(4r^2-1)}.
 $$
@@ -2062,8 +2071,7 @@ $$
 $$
 The size limit is taken before the distance limit.
 
-Source: the successive limiting argument is derived here from the preceding
-finite-size limit. The critical covariance normalization agrees with the formula
+Source: the successive limiting argument is derived here. The critical covariance normalization agrees with the formula
 stated in the preprint
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for
 beginners* (§8, (232), p. 55)][mbeng2024quantumIsing]. -/
