@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.SimpleGraph.InsulatedHeatDiffusion
 public import Mathlib.Combinatorics.Quiver.ConnectedComponent
 public import Mathlib.Data.Matrix.Diagonal
@@ -44,6 +43,8 @@ def hotQuiver {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β : ℝ) (h : V → ℝ) (δ : ℝ) : Quiver V where
   Hom j i := PLift (δ < exchangedHeatMatrix G β h i j)
 
+-- Keep the model's hypotheses as stated, although the component construction does not need them.
+set_option linter.unusedVariables false in
 /-- **Exchanged heat and hot subnetworks.** For a finite interaction graph in which every
 gene has at least one interaction, an insulating parameter `0 < β ≤ 1`, nonnegative gene
 scores `h`, and a threshold `δ > 0`, form the exchanged heat matrix and its threshold digraph.
@@ -56,7 +57,7 @@ Source: M. D. M. Leiserson, F. Vandin, H.-T. Wu, J. R. Dobson, J. V. Eldridge, e
 pathways and protein complexes", *Nature Genetics* 47 (2015), 106–114, Online Methods,
 "Exchanged heat matrix" and "Identification of hot subnetworks",
 https://doi.org/10.1038/ng.3168. -/
-def_wanted hotSubnetworks {V : Type*} [Fintype V] [DecidableEq V]
+def hotSubnetworks {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : ∀ v, 0 < G.degree v)
     (β : ℝ) (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) (h : V → ℝ) (hh : ∀ i, 0 ≤ h i)
     (δ : ℝ) (hδ : 0 < δ) :
@@ -64,6 +65,16 @@ def_wanted hotSubnetworks {V : Type*} [Fintype V] [DecidableEq V]
       letI := hotQuiver G β h δ
       ∀ C : Set V, C ∈ result ↔ C.Nonempty ∧
         ∃ s : Quiver.StronglyConnectedComponent V,
-          C = { v | Quiver.StronglyConnectedComponent.mk v = s } }
+          C = { v | Quiver.StronglyConnectedComponent.mk v = s } } := by
+  letI := hotQuiver G β h δ
+  refine ⟨Set.range (fun s : Quiver.StronglyConnectedComponent V ↦
+    {v | Quiver.StronglyConnectedComponent.mk v = s}), ?_⟩
+  intro C
+  constructor
+  · rintro ⟨s, rfl⟩
+    obtain ⟨v, hv⟩ := Quotient.exists_rep s
+    exact ⟨⟨v, hv⟩, s, rfl⟩
+  · rintro ⟨_, s, rfl⟩
+    exact ⟨s, rfl⟩
 
 end WantedExt.Biology.HotSubnetworksWanted
