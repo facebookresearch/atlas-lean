@@ -19,11 +19,11 @@ namespace MathlibExt.GameTheory.RatioCutWelfare
 
 open Finset
 
-/-- **A ratio-cut certificate for the greatest smaller utility.** For each divisible good
-$i$, give fraction $x_i$ to agent one and the remainder to agent two, with additive values
-$a_i,b_i$, real numbers indexed by a finite type. Set $k_i=(1-t)a_i-tb_i$ for a threshold
-$0<t<1$. Suppose $x_i=1$ on positive $k_i$ and $x_i=0$ on negative $k_i$, all fractions are
-feasible, and the two utilities agree at $M$. Then $M$ is the greatest possible smaller utility.
+/-- **A ratio-cut certificate for the greatest smaller utility.** For each divisible good $i$, give
+fraction $x_i$ to agent one and the remainder to agent two, with additive values $a_i,b_i$, real
+numbers indexed by a finite type. Set $k_i=(1-t)a_i-tb_i$ for a threshold $0<t<1$. Suppose $x_i=1$
+on positive $k_i$ and $x_i=0$ on negative $k_i$, all fractions are feasible, and the two utilities
+agree at $M$. Then $M$ is the greatest smaller utility over all feasible splits, attained at $x$.
 Equality for a competing split requires equal utilities and identical fractions on every strictly
 ranked good. In particular the only freedom is on goods tied at the cutoff, and only while
 preserving utility balance. The certificate itself needs no normalization of the two valuations.
@@ -35,9 +35,15 @@ theorem optimal {I : Type*} [Fintype I] (a b x : I → ℝ) (t : ℝ) (ht : t �
     let A := fun (z : I → ℝ) => ∑ i, a i * z i; let B := fun (z : I → ℝ) => ∑ i, b i * (1 - z i)
     let k := fun i => (1 - t) * a i - t * b i
     (∀ i, x i ∈ Set.Icc 0 1) → (∀ i, (0 < k i → x i=1) ∧ (k i < 0 → x i=0)) → A x=B x →
-      ∀ z : I → ℝ, (∀ i, z i ∈ Set.Icc 0 1) → min (A z) (B z) ≤ A x ∧
+      IsGreatest {u : ℝ | ∃ z : I → ℝ, (∀ i, z i ∈ Set.Icc 0 1) ∧ min (A z) (B z) = u} (A x) ∧
+      ∀ z : I → ℝ, (∀ i, z i ∈ Set.Icc 0 1) →
         (min (A z) (B z) = A x ↔ A z=B z ∧ ∀ i, k i ≠ 0 → z i=x i) := by
-  intro A B k _ cut eq z box
+  intro A B k feas cut eq
+  suffices main : ∀ z : I → ℝ, (∀ i, z i ∈ Set.Icc 0 1) → min (A z) (B z) ≤ A x ∧
+      (min (A z) (B z) = A x ↔ A z=B z ∧ ∀ i, k i ≠ 0 → z i=x i) by
+    refine ⟨⟨⟨x, feas, by rw [← eq, min_self]⟩, ?_⟩, fun z box => (main z box).2⟩
+    rintro u ⟨z, hz, rfl⟩; exact (main z hz).1
+  intro z box
   have term (i : I) : 0 ≤ k i * (x i - z i) := by
     rcases lt_trichotomy (k i) 0 with neg|zero|pos
     · rw [(cut i).2 neg]; exact mul_nonneg_of_nonpos_of_nonpos neg.le (by linarith [(box i).1])
