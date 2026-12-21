@@ -28,10 +28,8 @@ unique function on the quotient sets. Within each source coset its values may va
 inside the corresponding target coset; the function need not be a homomorphism.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). -/
 theorem descends_iff (N : Normals G) (M : Normals H) (f : G → H) :
     Continuous[(partition N).1,(partition M).1] f ↔
     ∃! u : (G ⧸ N.val) → H ⧸ M.val, ∀ x, u (QuotientGroup.mk x) = QuotientGroup.mk (f x) := by

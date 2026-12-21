@@ -35,10 +35,9 @@ quotient topology back to the group. A finer topology has a smaller kernel. This
 topologies on the fixed group, without identifying topologies related by an automorphism.
 
 Source: The correspondence is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
-The order isomorphism is derived here. -/
+V. Kharlamov, *Elementary Topology: Problem Textbook*, American Mathematical Society, 2008,
+DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). The order isomorphism is derived
+here. -/
 def order_chart [Finite G] : GroupTopology G ≃o Normals G where
   toFun := kernel
   invFun := partition
@@ -59,10 +58,8 @@ separation kernel to the Hausdorff quotient is a topological group isomorphism. 
 coset of each element to its canonical separation class.
 
 Source: Derived here from the correspondence posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
--/
+N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American Mathematical
+Society, 2008, DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). -/
 def hausdorff_chart [TopologicalSpace G] [IsTopologicalGroup G] :
     (G ⧸ (SeparationQuotient.mkMonoidHom : G →* SeparationQuotient G).ker) ≃ₜ*
       SeparationQuotient G := by

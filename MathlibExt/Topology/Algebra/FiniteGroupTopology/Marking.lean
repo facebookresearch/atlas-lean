@@ -46,10 +46,8 @@ points. This permutation is a homeomorphism. It fixes $(1,0)$ but does not prese
 so even an identity-preserving homeomorphism need not preserve the group law.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). -/
 theorem marked_shuffle :
     (∃ e : @Homeomorph G G (partition squareKernel).1 (partition shortKernel).1,
       ∀ x, e x = shuffle x) ∧

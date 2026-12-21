@@ -81,10 +81,8 @@ separation kernel recovers the original topology if and only if the kernel is op
 condition is equivalent to discreteness of the Hausdorff quotient, not of the original group.
 
 Source: Derived here to delimit the finite-group correspondence posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). -/
 theorem boundary_iff (T : GroupTopology G) : partition (kernel T) = T ↔
     IsOpen[T.1] (kernel T).val := by
   constructor
@@ -103,11 +101,10 @@ The kernel of the canonical separation homomorphism is a normal subgroup. On a f
 original topology is exactly the pullback of the discrete topology on the quotient by this
 kernel.
 
-Source: The finite-group correspondence is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
-The marked formulation uses the separation homomorphism. -/
+Source: The finite-group correspondence is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
+and V. Kharlamov, *Elementary Topology: Problem Textbook*, American Mathematical Society, 2008,
+DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). The marked formulation uses the
+separation homomorphism. -/
 theorem recover [Finite G] (T : GroupTopology G) : partition (kernel T) = T := by
   exact (boundary_iff T).mpr ((labels_iff_open T).mp (finite_labels T))
 

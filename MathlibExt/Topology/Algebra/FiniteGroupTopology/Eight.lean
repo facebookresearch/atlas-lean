@@ -57,10 +57,9 @@ factor. Reduction of the first coordinate modulo two identifies the first quotie
 $C_2\times C_2$; projection to the first coordinate identifies the second with $C_4$.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
-The exercise does not prescribe this example. -/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). The
+exercise does not prescribe this example. -/
 theorem two_quotients :
     (∃ e : G ⧸ squareKernel.val ≃* C₂ × C₂, ∀ x, e (QuotientGroup.mk x) = parity x) ∧
     (∃ e : G ⧸ shortKernel.val ≃* C₄, ∀ x, e (QuotientGroup.mk x) = x.1) :=
@@ -97,10 +96,8 @@ both have four indistinguishability classes of size two. Their spaces are homeom
 group automorphism is a homeomorphism from the first topology to the second.
 
 Source: Derived here from the finite-group correspondence posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
--/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). -/
 theorem eight_distinction :
     Nonempty (@Homeomorph G G (partition squareKernel).1 (partition shortKernel).1) ∧
     IsEmpty (@ContinuousMulEquiv G (partition squareKernel).1 G (partition shortKernel).1 _ _) := by

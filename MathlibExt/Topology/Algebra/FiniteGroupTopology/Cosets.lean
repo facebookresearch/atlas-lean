@@ -63,10 +63,9 @@ Its smallest neighborhood of each point is the left coset through that point. Th
 both open and closed and form a basis, with no finiteness assumption in this direction.
 
 Source: The finite-group correspondence and its coset basis are posed as an exercise in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §27, Problem 27.18x, printed p. 149.
-The pullback for arbitrary groups is derived here. -/
+O. Ivanov, N. Netsvetaev and V. Kharlamov, *Elementary Topology: Problem Textbook*, American
+Mathematical Society, 2008, DOI 10.1090/mbk/054, §27, Problem 27.18x (not read; unverified). The
+pullback for arbitrary groups is derived here. -/
 theorem coset_basis (N : Normals G) : letI := (partition N).1
     IsTopologicalBasis (range (cell N.val)) ∧ ∀ x, IsClopen (cell N.val x) := by
   let _ := (partition N).1
