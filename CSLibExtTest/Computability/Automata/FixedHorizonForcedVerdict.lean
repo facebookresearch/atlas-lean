@@ -17,3 +17,7 @@ private instance : DecidablePred (· ∈ seen.accept) := fun q => inferInstanceA
 #guard stop seen false [false,true,false,false] == 2
 #guard stop seen false [false,false,false] == 3
 #guard forced seen 4 true == some true
+#guard forced seen 3 false == none
+#guard stop seen false [] == 0
+example : ∀ z : List Bool, z.length = 2 → decide (seen.evalFrom true z ∈ seen.accept) = true :=
+  (forced_eq_some_iff seen 2 true true).1 (by decide)

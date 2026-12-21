@@ -17,7 +17,7 @@ import Mathlib.Tactic
 namespace ForcedWindow
 
 /-- **Compute a common verdict for all completions of an exact remaining length.**
-Return none when both verdicts can occur. A positive-length subtree is constant precisely
+Return none otherwise. A positive-length subtree is constant precisely
 when its two successor subtrees return the same definite verdict.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
@@ -28,6 +28,26 @@ def forced {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] : Nat 
   | 0,q => some (decide (q ∈ M.accept))
   | n+1,q => let l := forced M n (M.step q false); let r := forced M n (M.step q true)
              if l=r then l else none
+
+/-- **A forced verdict is the common verdict of all completions.** For every remaining length
+$n$, state $s$ and verdict $v$, `forced M n s` is `some v` exactly when every word of length $n$
+read from $s$ has verdict $v$.
+
+Source: derived here. -/
+theorem forced_eq_some_iff {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] (n : Nat)
+    (s : Q) (v : Bool) : forced M n s=some v ↔
+      ∀ z : List Bool, z.length=n → decide (M.evalFrom s z ∈ M.accept)=v := by
+  induction n generalizing s with
+  | zero => simp [forced]; rfl
+  | succ n ih =>
+    have split : (∀ z : List Bool, z.length=n+1 → decide (M.evalFrom s z ∈ M.accept)=v) ↔
+        ∀ b, ∀ z : List Bool, z.length=n → decide (M.evalFrom (M.step s b) z ∈ M.accept)=v := by
+      constructor
+      · intro h b z len; exact h (b::z) (by simp [len])
+      · intro h z len; cases z with
+        | nil => simp at len
+        | cons b z => exact h b z (by simpa using len)
+    rw [split]; simp only [Bool.forall_bool,←ih,forced]; split <;> grind
 
 /-- **Count letters consumed up to the first state with a forced final verdict.**
 The unread suffix length is known, but its bits are not used to decide constancy. If the
@@ -58,19 +78,7 @@ theorem earliest {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] 
     let agree := fun k => ∀ z : List Bool, z.length=w.length-k →
       decide (M.evalFrom q (w.take k++z) ∈ M.accept)=ans
     d≤w.length ∧ agree d ∧ ∀ k<d, ¬agree k := by
-  have spec (n : Nat) (s : Q) (v : Bool) : forced M n s=some v ↔
-      ∀ z : List Bool, z.length=n → decide (M.evalFrom s z ∈ M.accept)=v := by
-    induction n generalizing s with
-    | zero => simp [forced]; rfl
-    | succ n ih =>
-      have split : (∀ z : List Bool, z.length=n+1 → decide (M.evalFrom s z ∈ M.accept)=v) ↔
-          ∀ b, ∀ z : List Bool, z.length=n → decide (M.evalFrom (M.step s b) z ∈ M.accept)=v := by
-        constructor
-        · intro h b z len; exact h (b::z) (by simp [len])
-        · intro h z len; cases z with
-          | nil => simp at len
-          | cons b z => exact h b z (by simpa using len)
-      rw [split]; simp only [Bool.forall_bool,←ih,forced]; split <;> grind
+  have spec := forced_eq_some_iff M
   dsimp only
   induction w generalizing q with
   | nil => simp [stop]
