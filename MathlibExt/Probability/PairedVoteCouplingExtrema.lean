@@ -76,6 +76,32 @@ independent votes. This relation allows within-pair dependence. -/
 def ok (p : ℝ × ℝ) (x : ℝ × ℝ × ℝ) :=
   x.1=p.1 ∧ x.2.1=p.2 ∧ (ends p.1 p.2).1≤x.2.2 ∧ x.2.2≤(ends p.1 p.2).2
 
+/-- **The joint-success interval is the set of valid couplings.** For real $a,b,c$, the joint
+mass $c$ lies between the two endpoints of `ends a b` exactly when the four outcome masses
+$1-a-b+c$, $a-c$, $b-c$ and $c$ are all nonnegative. In that case the three weights
+$1-a-b+c$, $a+b-2c$ and $c$ used by `pairStep` are nonnegative, and these three weights
+always sum to one.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§8.1, Definition 8.3, pp. 288–289; §2.2.3, Proposition 2.22, pp. 22–23. Vadhan studies
+independent Bernoulli variables. This description of the couplings of two marginals is proved
+here. -/
+theorem ends_iff_masses (a b c : ℝ) :
+    ((ends a b).1 ≤ c ∧ c ≤ (ends a b).2 ↔
+      0 ≤ 1 - a - b + c ∧ 0 ≤ a - c ∧ 0 ≤ b - c ∧ 0 ≤ c) ∧
+    ((ends a b).1 ≤ c ∧ c ≤ (ends a b).2 →
+      0 ≤ 1 - a - b + c ∧ 0 ≤ a + b - 2 * c ∧ 0 ≤ c) ∧
+    (1 - a - b + c) + (a + b - 2 * c) + c = 1 := by
+  have key : (ends a b).1 ≤ c ∧ c ≤ (ends a b).2 ↔
+      0 ≤ 1 - a - b + c ∧ 0 ≤ a - c ∧ 0 ≤ b - c ∧ 0 ≤ c := by
+    simp only [ends, max_le_iff, le_min_iff]
+    constructor
+    · rintro ⟨⟨h0, h1⟩, ha, hb⟩; exact ⟨by linarith, by linarith, by linarith, h0⟩
+    · rintro ⟨h1, ha, hb, h0⟩; exact ⟨⟨h0, by linarith⟩, by linarith, by linarith⟩
+  refine ⟨key, fun h => ?_, by ring⟩
+  obtain ⟨h1, ha, hb, h0⟩ := key.1 h
+  exact ⟨h1, by linarith, h0⟩
+
 /-- **Endpoint pair couplings attain the extremal count scores.** For finitely
 many independent pairs with Bernoulli marginals in the unit interval, fix a terminal
 real score and an initial vote count. There is a single all-endpoint choice minimizing
