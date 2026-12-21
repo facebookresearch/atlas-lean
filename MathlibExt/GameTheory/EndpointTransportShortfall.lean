@@ -28,9 +28,11 @@ assumed. Read as the absolute-distance game on the unit interval, with the point
 $f(y)$ is the expected payoff of the split law against the pure location $y$; the proof
 uses $y=m$ as a witness.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 2.24, p. 54, poses the absolute-distance
-game and its value. The finite weighted median certificate is proved here. -/
+Karlin and Peres's Exercise 2.24 poses the absolute-distance game and its value. The finite
+weighted median certificate is proved here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive*
+(Exercise 2.24, p. 54)][karlin2016alive]. -/
 theorem median {I J : Type*} [Fintype I] [Fintype J] (x w : I → ℝ) (z v : J → ℝ) (m : ℝ)
     (wx : ∀ i, 0 ≤ w i) (vz : ∀ j, 0 ≤ v j) (lw : (∑ i, w i) = 1 / 2) (rwgt : (∑ j, v j) = 1 / 2)
     (xl : ∀ i, x i ≤ m) (zr : ∀ j, m ≤ z j) (hm : m ∈ Set.Icc (0 : ℝ) 1) :
@@ -57,9 +59,11 @@ minus the left family's. The proof uses the allocation that sends the whole left
 zero and the whole right family to one as a witness. So near-optimality in security is
 equivalent, with constant one, to proximity in this transport cost.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 2.24, p. 54, asks for the distance-game
-value of one half. The metric identity and sharp coupling certificate are proved here. -/
+Karlin and Peres's Exercise 2.24 asks for the distance-game value of one half. The metric
+identity and sharp coupling certificate are proved here.
+
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive*
+(Exercise 2.24, p. 54)][karlin2016alive]. -/
 theorem transport {I J : Type*} [Fintype I] [Fintype J] (x w : I → ℝ) (z v : J → ℝ) (m : ℝ)
     (wx : ∀ i, 0 ≤ w i) (vz : ∀ j, 0 ≤ v j) (lw : (∑ i, w i) = 1 / 2) (rwgt : (∑ j, v j) = 1 / 2)
     (xl : ∀ i, x i ∈ Set.Icc 0 m) (zr : ∀ j, z j ∈ Set.Icc m 1) (hm : m ∈ Set.Icc (0 : ℝ) 1) :
