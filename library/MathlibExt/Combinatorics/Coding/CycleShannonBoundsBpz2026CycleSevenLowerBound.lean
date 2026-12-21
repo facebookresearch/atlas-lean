@@ -27,8 +27,10 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwen
 
 This file defines the Buys–Polak–Zuiddam seven-cycle profiles `bpzC7Pi1`, `bpzC7Pi2`,
 `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40`, and proves
-`bpz2026CycleSevenLowerBound`: if $c$ is the code coordinate of `bpzC7Pi40`, then
-$\max(c, 0)^{1/200}$ is at most the Shannon capacity of the $7$-cycle.
+`bpz2026CycleSevenConstruction`: if $c$ is the code coordinate of `bpzC7Pi40`, there is an
+independent code for the $7$-cycle of length $200$ with exactly $\max(c, 0)$ words. Its
+consequence `bpz2026CycleSevenLowerBound` says that $\max(c, 0)^{1/200}$ is at most the Shannon
+capacity of the $7$-cycle.
 
 The proof builds an independent code in the $200$-th strong power of the seven-cycle with
 exactly $\max(c, 0)$ words. A tuple in dimension $n$ is a finite family of items, each with a
@@ -611,6 +613,18 @@ private theorem c7Realized40 : Realized 200 bpzC7Pi40 := by
   have h₂₀ : Realized 100 bpzC7Pi20 := h₁₀.star h₁₀
   exact h₂₀.star h₂₀
 
+/-- **Buys–Polak–Zuiddam code for the 7-cycle in length 200.** Let $c$ be the code coordinate
+of BPZ's final forty-block seven-cycle profile, and let $M = \max(c, 0)$. There is a finite set
+of words of length $200$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
+$7$-cycle and has exactly $M$ elements.
+
+Source: BPZ, arXiv:2607.29681, the exact forty-block dimension-200 construction. -/
+theorem bpz2026CycleSevenConstruction :
+  ∃ A : Finset (Fin 200 → ZMod 7), IsCycleCode 7 A ∧ A.card = bpzC7Pi40.code.toNat := by
+  obtain ⟨T, hT⟩ := c7Realized40
+  obtain ⟨C, hC, hcard⟩ := T.exists_code
+  exact ⟨C, hC, hcard.trans (by rw [hT])⟩
+
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the 7-cycle.** Let $c$ be the code
 coordinate of BPZ's final forty-block seven-cycle profile, and let $M = \max(c, 0)$. Then
 $M^{1/200}$ is at most the Shannon capacity of the $7$-cycle, as an inequality in $[0, \infty]$.
@@ -618,10 +632,7 @@ $M^{1/200}$ is at most the Shannon capacity of the $7$-cycle, as an inequality i
 Source: BPZ, arXiv:2607.29681, the exact dimension-200 root rate. -/
 theorem bpz2026CycleSevenLowerBound :
   ENNReal.rpow (bpzC7Pi40.code.toNat : ENNReal) ((200 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
-    := by
-  obtain ⟨T, hT⟩ := c7Realized40
-  obtain ⟨C, hC, hcard⟩ := T.exists_code
-  rw [hT] at hcard
-  exact cycleConstruction_implies_lowerBound 7 200 _ (by decide) ⟨C, hC, hcard⟩
+    :=
+  cycleConstruction_implies_lowerBound 7 200 _ (by decide) bpz2026CycleSevenConstruction
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
