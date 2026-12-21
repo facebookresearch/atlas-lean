@@ -86,8 +86,8 @@ private lemma quotient {R : Type*} [CommRing R] (m : ℕ) (hmpos : m ≠ 0) (w :
     ⟨surj,by rw [Nat.card_zmod,hc]⟩)).symm⟩
 
 /-- **An ideal class of exact order three throughout the squarefree odd sextic family.**
-For odd $u$, $m=3u^2$ and squarefree $d=m^3-1$, the ideal $(m,1+√{-d})$ has quotient ring $ℤ/mℤ$.
-The case $u=1$ is taken as known.
+For odd $u$, $m=3u^2$ and squarefree $d=m^3-1$, the ideal $(m,1+√{-d})$ has quotient ring
+$ℤ/mℤ$.
 
 Source: Franz Lemmermeyer, Bilkent *Algebraic Number Theory*, Fall 2006, Proposition 4.6,
 p. 56, <http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf#page=56>. Class-number divisibility
