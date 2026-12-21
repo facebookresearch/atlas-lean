@@ -4,6 +4,11 @@
 
 - [Linear disjointness in a common field](linear-disjointness-in-a-common-field.md)
 
+## Degrees
+
+- [Coprime degrees give linear disjointness](coprime-degrees-give-linear-disjointness.md)
+- [The degree of a linearly disjoint compositum](degree-of-a-linearly-disjoint-compositum.md)
+
 ## Galois extensions
 
 - [Linear disjointness from a Galois extension](of-inf-eq-bot-of-is-galois.md)
