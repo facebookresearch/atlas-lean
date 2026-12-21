@@ -61,7 +61,10 @@ there is no feasible profile parameter.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.2.1, p. 77, defines mixed equilibrium
-through unilateral comparisons. The two-deviation reduction is proved here. -/
+through unilateral comparisons. The pairwise criterion in the second conjunct is the
+one-dimensional case of Helly's theorem (in Mathlib, `Convex.helly_theorem'`), since each
+deviation allows an interval of parameters. The first conjunct, two fixed deviations cutting
+out the whole feasible set, is proved here. -/
 theorem certificate {I : Type*} [Finite I] [Nonempty I] (a b : I → ℝ) (e : ℝ) :
     let ok := fun i t => t ∈ Set.Icc (0 : ℝ) 1 ∧ gain (a i) (b i) t ≤ e
     (∃ i j : I, ∀ t, (∀ k, ok k t) ↔ ok i t ∧ ok j t) ∧
