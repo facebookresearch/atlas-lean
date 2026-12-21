@@ -7,45 +7,30 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Matrix groups that are virtually residually finite p-groups (Kourovka Notebook Problem 2.46)
+Portions of this file are adapted from:
 
-Kourovka Notebook, Archive of Solved Problems, Problem 2.46 (Yu. I. Merzlyakov): find conditions
-under which a finitely generated matrix group is almost residually a finite `p`-group for some prime
-`p`.
+UnsolvedMath record UM-00700119 (`KOU-2.46`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+Adapted portions: the statements and docstrings from the positive-characteristic part of
+Kourovka Notebook Problem 2.46 (Yu. I. Merzlyakov).
 -/
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.GroupTheory.Finiteness
-public import Mathlib.GroupTheory.Index
-public import Mathlib.GroupTheory.PGroup
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.Order.Filter.AtTopBot.Defs
-public import MathlibExt.GroupTheory.KourovkaNotebookShared
 public import MathlibExt.GroupTheory.LinearGroupVirtuallyResiduallyPKourovka2Problem46CharZeroLinearVirtuallyResiduallyPHolds
+import all MathlibExt.GroupTheory.LinearGroupVirtuallyResiduallyPKourovka2Problem46CharZeroLinearVirtuallyResiduallyPHolds
+
+/-!
+# Linear groups in characteristic `p` are virtually residually `p`
+
+Use the same finitely generated coefficient ring and congruence kernels as in characteristic
+zero. Here any maximal ideal works: the characteristic `p` of the ambient field makes `p` zero
+in the coefficient ring. The residue field is finite, and reduction modulo powers of the ideal
+separates the elements of the first congruence kernel in finite `p`-groups.
+-/
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted
-
-/-!
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
-Merzlyakov). UnsolvedMath record UM-00700119 (`KOU-2.46`), dataset ulamai/UnsolvedMath v1.8.0,
-CC BY 4.0.
-
-Matrix groups are subgroups of `GLₙ(K)` for a (commutative) field `K`; almost residually a finite
-`p`-group means having a subgroup of finite index in which every non-identity element survives in
-some finite `p`-group quotient, that is, lies outside a normal subgroup of `p`-power index:
-`IsResiduallyFiniteP` of `KourovkaNotebookShared`, reused here (the two readings agree for prime
-`p`, and both targets assume `p` prime). The Archive's answer is that no condition is needed; it is
-stated as two targets, by characteristic. (Not read; unverified.) In characteristic `0` the subgroup
-of finite index may depend on `p` (`∀ᶠ p, ∃ H`), the reading under which the cited theorems hold
-(for `SLₙ(ℤ)`, `n ≥ 3`, no subgroup of finite index is residually `p` for infinitely many `p`).
--/
-
-open MathlibExt.GroupTheory.KourovkaNotebookShared (IsResiduallyFiniteP)
 
 /-- Deprecated: `H` is residually a finite `p`-group in quotient form, every non-identity element
 surviving in some finite `p`-group quotient of `H`. For prime `p` it is equivalent to
@@ -89,6 +74,16 @@ Merzlyakov); resolution: M. I. Kargapolov, Algebra i Logika 6 (1967), no. 5, 17-
 Merzlyakov, Soviet Math. Dokl. 8 (1967), 1538-1541; V. P. Platonov, Dokl. Akad. Nauk Belarus. SSR 12
 (1968), no. 6, 492-494; A. I. Tokarenko, Proc. Riga Algebr. Sem., 1969, 280-281.
 -/
-public theorem_wanted charPLinearVirtuallyResiduallyP_holds : charPLinearVirtuallyResiduallyP
+public theorem charPLinearVirtuallyResiduallyP_holds : charPLinearVirtuallyResiduallyP := by
+  intro p hp K _ _ n G hFG
+  obtain ⟨B, hB, ρ, hρ⟩ := coefficient_ring G hFG
+  have : Algebra.FiniteType ℤ B := hB
+  have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing ℤ B
+  obtain ⟨m, hm⟩ := Ideal.exists_maximal B
+  have hzero : (p : B) = 0 :=
+    Subtype.ext ((map_natCast B.val p).trans (CharP.cast_eq_zero K p))
+  have hpm : (p : B) ∈ m := hzero.symm ▸ m.zero_mem
+  have : Finite (B ⧸ m) := finite_residue B p hp m hm hpm
+  exact ⟨_, congruence_kernel p hp m hm hpm ρ hρ⟩
 
 end MathlibExt.GroupTheory.LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted
