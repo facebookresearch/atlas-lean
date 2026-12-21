@@ -23,12 +23,21 @@ Then $X_t = (N_t, \hat N_t)$ is a Markov chain on a countable state space.
 
 ## Proof depends on
 
+
 - [Idealized slotted multiaccess model](idealized-slotted-multiaccess-model.md)
 - [Aloha throughput under Poisson attempts](aloha-throughput-under-poisson-attempts.md)
+- [Slotted Aloha backlog transitions and drift](slotted-aloha-backlog-transitions-and-drift.md)
+- [Exact estimation-error drift in pseudo-Bayesian Aloha](pseudo-bayesian-estimation-error-drift.md)
+- [Uniform Poisson approximation of the pseudo-Bayesian drifts](pseudo-bayesian-uniform-drift-limit.md)
+- [Service exceeds arrivals at the drift-balance ratio](pseudo-bayesian-drift-balance-ratio.md)
+- [Regional drift bounds for pseudo-Bayesian Aloha](pseudo-bayesian-regional-drift-bounds.md)
 
 ## Expansion
 
-Outline of the source's proof (a Lyapunov-drift argument): (1) Compute from binomial probabilities the expected one-step changes $c(N, \hat N) = \mathbb{E}[N_{t+1} - N_t \mid X_t = (N, \hat N)]$ and $d(N, \hat N) = \mathbb{E}[\hat N_{t+1} - \hat N_t \mid X_t]$. (2) Approximate them, for large backlogs, by functions of $a = N/\hat N$ through the Poisson limit of the number of attempts, and show that the estimation error $\hat N_t - N_t$ is pulled toward a bounded region while, near the diagonal, $N_t$ drifts down at a rate close to $\lambda - e^{-1} < 0$ (here $\lambda \le \hat\lambda \le e^{-1}$ is used). (3) Combine both drifts in a Lyapunov function whose increments are exponential-type and whose conditional drift is at most $-\epsilon < 0$ outside a bounded set. (4) A supermartingale lemma (Proposition 2.1 of the source, from earlier work it cites) then makes the hitting time of the bounded set exponential-type, and irreducibility and aperiodicity give geometric ergodicity. The full estimates are in Section III of the source.
+1. The exact drift calculation gives the mean backlog increment from the probability of a single attempt and the mean estimate increment from the feedback probabilities, including the correction when the floor at $1$ is active.
+2. The uniform Poisson approximation gives backlog drift close to $\lambda-e^{-1}$ near ratio $1$ for large states. The drift-balance ratio and regional bounds give opposite signs for the mean change of $\hat N-N$ on the two sides of the ratio corridor. This controls relative estimation error; it does not establish a fixed additive-error band when $\hat\lambda>\lambda$.
+3. Define the piecewise-linear Lyapunov function in (3.7), verify the uniform conditional exponential-moment bound for its increments, and prove the negative drift estimate outside a bounded set over a fixed block of $J$ slots, as in (3.8). The one-slot bound fails at regional interfaces. The block argument requires control of rare large arrivals, the region-persistence estimates of Lemma 3.4, and the stopped positive-part bound of Proposition 2.2.
+4. Supply the exponential hitting-time criterion of Proposition 2.1, attributed to Hajek, and apply it to the chain sampled every $J$ slots. Justify the passage from hitting the bounded Lyapunov sublevel set to an exponential moment for the positive hitting or return time to $(0,1)$ for each initial state. Identify the communicating class, account for the allowed initializations, and establish irreducibility and aperiodicity on the class used for geometric ergodicity. The exponential-moment bound is statewise, not uniform over arbitrarily large initial backlogs.
 
 ## Sources
 
