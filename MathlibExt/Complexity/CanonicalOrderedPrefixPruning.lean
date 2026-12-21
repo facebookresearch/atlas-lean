@@ -48,9 +48,9 @@ Matching nonconstant child tries cannot be skipped: they read a suffix starting 
 next coordinate, not the current one.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision-tree model, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This normalizes stopping times in the
-ordered prefix model. -/
+draft, Chapter 11, Definitions 11.1–11.2, pp. 211–212,
+<https://theory.cs.princeton.edu/complexity/book.pdf>, for the decision-tree model and its
+cost. The pruning construction is defined here. -/
 @[no_expose] def prune : Trie → Trie
   | .leaf b => .leaf b | .ask l r => join (prune l) (prune r)
 
@@ -60,10 +60,10 @@ Pruning is idempotent. For each individual stream the normal form uses at most t
 of every other trie computing the same function in this fixed sequential order.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, decision-tree model, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source counts queried coordinates.
-Canonicity and pointwise minimality here are for prefix tries and do not assert unrestricted
-decision-tree optimality. -/
+draft, Chapter 11, Definitions 11.1–11.2, pp. 211–212,
+<https://theory.cs.princeton.edu/complexity/book.pdf>, for the decision-tree model and its
+cost. Verdict preservation, idempotence, the single normal form per equivalence class and the
+per-stream minimality of queries are proved here. -/
 theorem normal (t : Trie) :
     (∀ x, (run (prune t) x).1=(run t x).1) ∧ prune (prune t)=prune t ∧
     ∀ u, (∀ x, (run t x).1=(run u x).1) ↔
