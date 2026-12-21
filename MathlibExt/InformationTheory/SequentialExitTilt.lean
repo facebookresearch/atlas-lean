@@ -43,13 +43,14 @@ private lemma exit_harmonic (N : ℕ) (hN : 0 < N) (p : ℝ) (hp : 0 < p) (hq : 
   rw [total i hi,total N le_rfl]; field_simp [nz.ne']; ring
 
 /-- **Two absorbing boundaries fix both error and duration of a sequential coin test.**
-A likelihood score moves up with probability $p\in(0,1)$ and down otherwise, stopping at
-zero or $N>0$. For starting state $i$, the upper-hit probability is the ratio of the first
-$i$ terms to the first $N$ terms of the geometric series with ratio $(1-p)/p$. For nonzero
-drift the expected duration is $(N H(i)-i)/(2p-1)$; at zero drift it is $i(N-i)$. The
-formulas characterize any arrays satisfying the two first-step recurrences, including at
-both endpoints. They apply to sequential tests of complementary coin biases, where a head
-and a tail change log odds by opposite amounts.
+Let $N>0$ and $p\in(0,1)$, and let arrays $H,T$ satisfy $H(0)=T(0)=T(N)=0$, $H(N)=1$ and, at
+every interior state, $H(j)=(1-p)H(j-1)+pH(j+1)$ and $T(j)=1+(1-p)T(j-1)+pT(j+1)$. Then for
+$0\le i\le N$, $H(i)$ is the ratio of the first $i$ terms to the first $N$ terms of the geometric
+series with ratio $(1-p)/p$, and $T(i)=(NH(i)-i)/(2p-1)$ when $2p\ne1$, $T(i)=i(N-i)$ when $2p=1$.
+For the unit-step walk that moves up with probability $p$, these are the upper-hit probability
+and the expected duration. For a sequential test of distinct complementary coin biases, a
+head and a tail change the log-likelihood score by opposite nonzero amounts, so after scaling
+by that step magnitude the score is such a walk.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §16.3, pp. 319–324, develops sequential testing. The finite lattice
