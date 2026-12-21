@@ -4,7 +4,11 @@ Bewley–Huggett–Aiyagari models with uninsurable idiosyncratic labor-income r
 
 - [Bewley–Huggett–Aiyagari income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md)
 - [Optimal savings policy and borrowing-constrained Euler inequality](borrowing-constrained-euler-inequality-and-policy.md)
-- [Precautionary saving and unbounded asset accumulation when β(1 + r) ≥ 1](precautionary-saving-and-asset-divergence-at-beta-r-one.md)
+- [The Euler inequality for saving with i.i.d. earnings and no asset ceiling](iid-earnings-euler-inequality.md)
+- [A strictly increasing consumption policy on an unbounded asset domain](consumption-policy-on-unbounded-assets.md)
+- [Supermartingale convergence of optimal marginal utility](marginal-utility-supermartingale.md)
+- [Almost sure divergence of consumption and assets when β(1 + r) ≥ 1](precautionary-asset-divergence.md)
+- [No stationary wealth distribution with i.i.d. earnings when β(1 + r) ≥ 1](no-stationary-wealth-law.md)
 - [Stationary cross-sectional wealth distribution and aggregate asset supply](stationary-cross-sectional-wealth-distribution.md)
 - [Huggett pure-exchange incomplete-markets stationary equilibrium](huggett-pure-exchange-stationary-equilibrium.md)
 - [Aiyagari heterogeneous-agent production stationary equilibrium](aiyagari-production-stationary-equilibrium.md)

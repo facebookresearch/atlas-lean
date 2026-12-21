@@ -27,7 +27,7 @@ where $K_{\mathrm{CM}}$ is the complete-markets modified golden-rule capital sto
 
 - [Bewley–Huggett–Aiyagari income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md)
 - [Stationary cross-sectional wealth distribution and aggregate asset supply](stationary-cross-sectional-wealth-distribution.md)
-- [Precautionary saving and unbounded asset accumulation when β(1 + r) ≥ 1](precautionary-saving-and-asset-divergence-at-beta-r-one.md)
+- [No stationary wealth distribution with i.i.d. earnings when β(1 + r) ≥ 1](no-stationary-wealth-law.md)
 - [Ramsey–Cass–Koopmans neoclassical optimal growth model](../ramsey-cass-koopmans-growth/ramsey-cass-koopmans-economy.md)
 - [Ramsey Euler equation and the modified golden rule](../ramsey-cass-koopmans-growth/ramsey-euler-equation-and-modified-golden-rule.md)
 
