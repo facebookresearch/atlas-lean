@@ -97,3 +97,19 @@ example (a : Fin 6 → ℤ) (ha : StrictMono a)
       yangChenBound (fun _ : Fin 6 => 1) 3) : a 2 - a 0 = a 5 - a 3 := by
   exact YangChen.sub_eq_sub_of_card_eq ha (by decide) (by decide) (by decide) hc
     (by decide) (by decide) (by decide) (by decide) rfl
+
+-- The two representations of index sum three must agree at equality.
+example (a : Fin 4 → ℤ) (ha : StrictMono a)
+    (hc : ((generalizedHFoldSumset a (fun _ => 1) 2).card : ℤ) =
+      yangChenBound (fun _ : Fin 4 => 1) 2) :
+    ∑ i, a i * (![1, 0, 0, 1] i : ℕ) = ∑ i, a i * (![0, 1, 1, 0] i : ℕ) := by
+  exact (YangChen.card_eq_iff_weight_eq ha (r := fun _ => 1) (by decide) (h := 2)
+    (by decide) (by decide)).mp hc ![1, 0, 0, 1] ![0, 1, 1, 0]
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+
+-- Two copies of the shared endpoint also allow the comparison of adjacent gaps.
+example (a : Fin 4 → ℤ) (ha : StrictMono a)
+    (hc : ((generalizedHFoldSumset a ![1, 1, 2, 1] 3).card : ℤ) =
+      yangChenBound ![1, 1, 2, 1] 3) : a 2 - a 1 = a 3 - a 2 := by
+  exact YangChen.gap_eq_of_card_eq ha (r := ![1, 1, 2, 1]) (by decide) (h := 3)
+    (by decide) (by decide) hc rfl rfl le_rfl (fun _ => by decide)

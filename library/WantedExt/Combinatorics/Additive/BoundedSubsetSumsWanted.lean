@@ -160,60 +160,6 @@ public theorem_wanted boundedSubsequenceSums_inverse_of_pos {k : ℕ} (hk : 2 �
           yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧ Finset.univ.image b = e • Finset.Icc 1 (k : ℤ)))
 
-/-- **Inverse theorem for bounded subsequence sums of nonnegative sequences containing zero.** Let
-$m \ge 2$, let $0 < a_1 < \dots < a_m$ be integers, put $a_0 = 0$ and
-$A = \{a_0, a_1, \dots, a_m\}$, let $t_0, t_1, \dots, t_m$ be positive integers, let
-$\mathcal{A}$ be the sequence in which each $a_i$ occurs $t_i$ times, and let
-$h = t_0 + t_1 + \dots + t_m$. Let $\alpha, \beta$ be natural numbers with
-$1 \le \alpha \le h - 2$, $\beta \le h - 2$ and $\alpha + \beta \le h - 1$, put
-$\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$, and write $E$ for the equality
-$|\Sigma^\beta_\alpha(\mathcal{A})| = L(\bar r, h - \beta)$, where $L$ is the Yang–Chen bound.
-For an integer $e$ and a set $X$ write $e \cdot X = \{e x : x \in X\}$. Then:
-(a) if $m = 2$ and $t_1 = 1$, then $E$ holds; if $m = 2$ and $t_1 \ge 2$, then $E$ holds if and
-only if $A = e \cdot \{0, 1, 2\}$ for some integer $e > 0$;
-(b) if $m = 3$ and $t_1 = t_2 = 1$, then $E$ holds if and only if $A = \{0, x, y, x + y\}$ for
-some integers $0 < x < y$; if $m = 3$ and $t_1 \ge 2$ or $t_2 \ge 2$, then $E$ holds if and only
-if $A = e \cdot \{0, 1, 2, 3\}$ for some integer $e > 0$;
-(c) if $m \ge 4$, then $E$ holds if and only if $A = e \cdot \{0, 1, \dots, m\}$ for some integer
-$e > 0$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 18 (`integers-2024-A116-thm-18`). -/
-public theorem_wanted boundedSubsequenceSums_inverse_of_nonneg_zero {m : ℕ} (hm : 2 ≤ m)
-    (b : Fin m → ℤ) (hb : StrictMono b) (hbpos : ∀ i, 0 < b i) (t : Fin (m + 1) → ℕ)
-    (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hα2 : α + 2 ≤ h)
-    (hβ : β + 2 ≤ h) (hαβ : α + β + 1 ≤ h) :
-    (m = 2 → t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ = 1 →
-      ((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-        yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β)) ∧
-    (m = 2 → 2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = e • Finset.Icc 0 (2 : ℤ))) ∧
-    (m = 3 → t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ = 1 →
-      t ⟨2, Nat.lt_succ_of_le hm⟩ = 1 →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ x y : ℤ, 0 < x ∧ x < y ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = {0, x, y, x + y})) ∧
-    (m = 3 → 2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ ∨
-      2 ≤ t ⟨2, Nat.lt_succ_of_le hm⟩ →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = e • Finset.Icc 0 (3 : ℤ))) ∧
-    (4 ≤ m →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = e • Finset.Icc 0 (m : ℤ)))
-
 /-- **Inverse theorem for bounded subsequence sums of mixed-sign sequences containing zero.** Let
 $1 \le n \le p$, let $c_1 < \dots < c_n < 0 < d_1 < \dots < d_p$ be integers and
 $A = \{c_1, \dots, c_n, 0, d_1, \dots, d_p\}$, a set of $k = n + p + 1$ elements, let
