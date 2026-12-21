@@ -190,7 +190,8 @@ private lemma not_comm (z : K) (hz : IsPrimitiveRoot z 3) (r : G (K := K) ≃+ G
     exact hz.ne_one (by decide) ((mul_eq_left₀ (hz.ne_zero (by decide))).mp
       (by simpa [pow_two] using q))
 
-/-- **Scalar square Frobenius and noncommuting cubic multiplication in characteristic five.**
+/-- **Scalar square Frobenius and noncommuting cubic multiplication on $y^2=x^3+1$ over
+$\mathbb F_5$.**
 On $E:y^2=x^3+1$ over $\mathbb F_5$, the $25$-power Frobenius equals $[-5]$.
 Its fixed points are exactly the six-torsion. The fifth-power map, in contrast, conjugates
 the automorphism $(x,y)\mapsto(\zeta x,y)$, $\zeta$ a primitive cube root of unity, to its inverse.
@@ -248,7 +249,7 @@ private lemma in_base {k L : Type*} [Field k] [Fintype k] [Field L] [Algebra k L
   obtain ⟨r,_,hr⟩ := Multiset.mem_map.mp ha
   exact ⟨r,hr⟩
 
-/-- **The characteristic-five cubic has 36 points over the field with 25 elements.**
+/-- **The curve $y^2=x^3+1$ over $\mathbb F_5$ has 36 points over the field with 25 elements.**
 Use the scalar square Frobenius on the geometric points and descend both affine coordinates.
 
 Source: Andrew Sutherland, MIT 18.783, Spring 2017, Lecture 7, Remark 7.7, p. 3,
