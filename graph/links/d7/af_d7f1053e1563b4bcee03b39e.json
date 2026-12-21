@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-06/flat.md"}], "id": "af_d7f1053e1563b4bcee03b39e", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.ColVerify.flat"}}]}

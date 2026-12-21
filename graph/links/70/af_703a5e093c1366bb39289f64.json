@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/a-point-outside-the-current-disk-lies-on-the-new-boundary.md"}], "id": "af_703a5e093c1366bb39289f64", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.constrainedMinimumDisk_spec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/distributed-automata/neighbor-count.md"}], "id": "af_a798c7b3c18d39e4ba5bee17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DistributedAutomataSchedulersWanted.neighborCount"}}]}

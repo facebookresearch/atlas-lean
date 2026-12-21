@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-factorization-and-model-generation/cofibrant-mapped-p.md"}], "id": "af_1cd6d1bafe798f7307e8b111", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.CofibrantGenerationData.Equivalence.cofibrant_mapped_p"}}]}

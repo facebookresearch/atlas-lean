@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/module-internal-hom/mult-endo.md"}], "id": "af_0120e5fcb3a3c262140ec7d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ModuleInternalHom.multEndo"}}]}

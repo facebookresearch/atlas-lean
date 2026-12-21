@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdp-objective.md"}], "id": "af_7273220582585a59de967d15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.GoemansWilliamson.sdpObjective"}}]}

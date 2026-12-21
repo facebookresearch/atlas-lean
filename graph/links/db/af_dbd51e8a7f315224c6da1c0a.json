@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/syll-iff.md"}], "id": "af_dbd51e8a7f315224c6da1c0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PositiveRelevant.Frame.syll_iff"}}]}

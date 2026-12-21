@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/mapped-product-total-augmentation-mapped.md"}], "id": "af_d24b597d874c59a6426d9267", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.InjectiveCartanEilenbergResolutionInt.mappedProductTotalAugmentation_πMappedTotal_zero"}}]}

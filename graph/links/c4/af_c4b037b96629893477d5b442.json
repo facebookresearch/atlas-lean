@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/max-point-tolerance/point-interval-graph-adj-or-adj-or-adj-o-2.md"}], "id": "af_c4b037b96629893477d5b442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.pointIntervalGraph_adj_or_adj_or_adj_of_overlapping_two_steps"}}]}

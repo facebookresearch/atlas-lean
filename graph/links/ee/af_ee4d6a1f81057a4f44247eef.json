@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/six-variable-repressilator/jacobian-clm.md"}], "id": "af_ee4d6a1f81057a4f44247eef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RepressilatorSixVar.jacobianCLM"}}]}

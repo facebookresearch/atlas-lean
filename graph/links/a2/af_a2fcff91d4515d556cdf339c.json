@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/relative-prismatic-site/structure-sheaf.md"}], "id": "af_a2fcff91d4515d556cdf339c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativePrismaticSite.structureSheaf"}}]}

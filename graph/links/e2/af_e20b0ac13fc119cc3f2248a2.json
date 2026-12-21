@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/euler-bernoulli-beam-under-uniform-load/uniform-beam-shear.md"}], "id": "af_e20b0ac13fc119cc3f2248a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.uniformBeamShear"}}]}

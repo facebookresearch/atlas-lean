@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerant-gates/conj-transpose-preserves-group.md"}], "id": "af_55af2a3ae26dbac1999d3d83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.IsTransversalGate.conjTranspose_preserves_group"}}]}

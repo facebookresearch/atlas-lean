@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/phylogenetic-stochastic-context-free-grammars/sum-averaged-marginal-root.md"}], "id": "af_d7f0fe6b65e0af90cfb549b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.PhyloSCFG.sum_averagedMarginalRoot"}}]}

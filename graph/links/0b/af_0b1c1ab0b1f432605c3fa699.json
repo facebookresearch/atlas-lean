@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/vertex-disjoint-cycle-packings/max-covered-lt-card-of-not-is-packable-u.md"}], "id": "af_0b1c1ab0b1f432605c3fa699", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.CyclePacking.maxCovered_lt_card_of_not_isPackable_univ"}}]}

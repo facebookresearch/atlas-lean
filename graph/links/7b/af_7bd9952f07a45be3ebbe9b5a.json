@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/string-lengths.md"}], "id": "af_7bd9952f07a45be3ebbe9b5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PlanarSurfaceCode.string_lengths"}}]}

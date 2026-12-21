@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-algebra-shuffle/normalize-functor.md"}], "id": "af_22711f68bd52f18eb60b25ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle.normalizeFunctor"}}]}

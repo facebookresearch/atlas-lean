@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-groups/discrete-subgroups-of-topological-groups/exists-mem-nhds-one-is-nilpotent-closure.md"}], "id": "af_3024491636ec0706bfb5412b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.exists_mem_nhds_one_isNilpotent_closure"}}]}

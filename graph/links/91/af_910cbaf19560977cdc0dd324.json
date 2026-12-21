@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/jensen-shannon-divergence/jensen-shannon-bits.md"}], "id": "af_910cbaf19560977cdc0dd324", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.jensenShannonBits"}}]}

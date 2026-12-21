@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/bounded-exhaustive-checking/mem-enum-prod-iff.md"}], "id": "af_05d1993b971db64ad3cdbefd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Testing.BoundedExhaustive.mem_enumProd_iff"}}]}

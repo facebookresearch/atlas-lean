@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/pub-cpa-advantage-eq-qr-advantage.md"}], "id": "af_e625798de0cc56e74a9367a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.pubCpaAdvantage_eq_qrAdvantage"}}]}

@@ -50,7 +50,7 @@ $\mathrm{Cor} \circ \mathrm{Res} = (G : H)$ and its consequences.
 
 - [Abelianization of a group](../../GroupTheory/commutators-and-engel-conditions/abelianization.md), for $G^{\mathrm{ab}}$ and $H^{\mathrm{ab}}$ and the map $H^{\mathrm{ab}} \to G^{\mathrm{ab}}$ in items 1 and 4
 - [Tate cohomology groups of a finite group](tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md), for the Tate cohomology groups of a finite group, for all the items
-- [Cup products in Tate cohomology](cup-products-in-tate-cohomology.md), for cup products, in items 3 and 4
+- [Cup products in Tate cohomology](cup-products/cup-products-in-tate-cohomology.md), for cup products, in items 3 and 4
 
 ## Proof depends on
 

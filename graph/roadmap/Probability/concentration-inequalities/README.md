@@ -25,3 +25,4 @@ Non-asymptotic tail and moment bounds: Hoeffding, Azuma, McDiarmid, Kim–Vu, Ta
 - [Tail bounds for heterogeneous Bernoulli products](tail-bounds-for-heterogeneous-bernoulli-products/README.md)
 - [Boolean cube moment bounds](boolean-cube-moment-bounds/README.md)
 - [Markov's inequality](markov-s-inequality/README.md)
+- [Hoeffding tails for success counts of adaptive histories](adaptive-event-count/README.md)

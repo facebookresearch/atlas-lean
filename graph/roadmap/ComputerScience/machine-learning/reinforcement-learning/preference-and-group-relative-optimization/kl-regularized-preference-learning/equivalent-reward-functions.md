@@ -1,6 +1,6 @@
 # Equivalent reward functions
 
-Two reward functions are equivalent when they differ by a function of the prompt alone. Preference models and KL-regularized optimal policies see a reward only up to this equivalence.
+Two reward functions are equivalent when they differ by a function of the prompt alone.
 
 Let $X$ be a set of prompts and $Y$ a set of responses. Rewards $r, r' : X \times Y \to \mathbb{R}$ are **equivalent** if there is a function $f : X \to \mathbb{R}$ with
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a113609/further-composite-prime-power-pair.md"}], "id": "af_ec8b5d05a3461441864a5805", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA113609Wanted.furtherCompositePrimePowerPair"}}]}

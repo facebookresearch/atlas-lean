@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/inverse-eigenvalue-problems-and-interlacing/exists-symmetric-border-of-interlacing.md"}], "id": "af_d3e0586857a97b1520d3cf22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_symmetric_border_of_interlacing"}}]}

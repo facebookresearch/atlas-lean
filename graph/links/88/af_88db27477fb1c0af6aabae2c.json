@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/optimal-stopping-and-the-snell-envelope/martingale-stopped-process-snell-envelop.md"}], "id": "af_88db27477fb1c0af6aabae2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.martingale_stoppedProcess_snellEnvelope"}}]}

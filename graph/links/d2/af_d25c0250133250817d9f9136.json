@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/phragm-n-lindel-f-principle/lower-vertical-half-strip.md"}], "id": "af_d25c0250133250817d9f9136", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhragmenLindelof.lower_vertical_half_strip"}}]}

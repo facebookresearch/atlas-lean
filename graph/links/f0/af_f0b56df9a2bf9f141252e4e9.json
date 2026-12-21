@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/uniqueness-of-invariant-factors.md"}], "id": "af_f0b56df9a2bf9f141252e4e9", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.InvariantFactors.invariantFactors_unique"}}]}

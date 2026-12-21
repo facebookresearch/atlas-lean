@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/sharkovsky-gt-is-strict-linear-order.md"}], "id": "af_5f48c0f70684e5e96a260969", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.SharkovskyOrder.sharkovskyGT_isStrictLinearOrder"}}]}

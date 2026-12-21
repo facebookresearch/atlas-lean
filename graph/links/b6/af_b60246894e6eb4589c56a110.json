@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/classification-calibrated-losses/cond-risk-one-sub.md"}], "id": "af_b60246894e6eb4589c56a110", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ClassificationCalibration.condRisk_one_sub"}}]}
