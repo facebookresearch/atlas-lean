@@ -24,9 +24,10 @@ The rule is compatible when for every type $i$ and every report $j$, including $
 value for $i$ of the outcome assigned to $j$ (namely $v_i$ if $f_j$ is true and $0$ otherwise)
 minus $p_j$ is at most the truthful net utility of $i$ plus $ε$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 16.4, pp. 297–298, asks for the exact
-menu characterization. This normalized binary approximation criterion is defined here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (2016, Ex. 16.4, pp. 297–298)][karlin2016alive].
+
+The exercise asks for the exact menu characterization; this normalized binary approximation
+criterion is defined here. -/
 def Compatible {I : Type*} (v : I → ℝ) (f : I → Bool) (p : I → ℝ) (ε : ℝ) : Prop :=
   ∀ i j, (if f j then v i else 0) - p j ≤ (if f i then v i else 0) - p i + ε
 
@@ -37,9 +38,10 @@ meets the compatibility condition for every type and every report, including the
 one, exactly when $ε≥0$ and $L-ε≤z≤H+ε$; the truthful report gives $ε≥0$. The normalization
 is harmless because common price offsets cancel.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 16.4, pp. 297–298, asks about exact
-truthfulness. The additive-error interval and its two separate constraints are proved here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (2016, Ex. 16.4, pp. 297–298)][karlin2016alive].
+
+The exercise asks about exact truthfulness; the additive-error interval and its two separate
+constraints are proved here. -/
 theorem price_interval {I : Type*} (v : I → ℝ) (f : I → Bool) (l h : I)
     (fl : f l = false) (fh : f h = true) (low : ∀ i, f i = false → v i ≤ v l)
     (high : ∀ i, f i = true → v h ≤ v i) (z ε : ℝ) :
@@ -59,9 +61,10 @@ functions is $\max(0,(L-H)/2)$. A menu with price difference $(L+H)/2$ achieves 
 report gives $ε\ge0$, and two opposite deviations give $ε\ge(L-H)/2$, without assuming equal
 payments within an outcome class. At positive overlap the optimal two-price spread is unique.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Exercise 16.4, pp. 297–298, asks for the exact
-menu test. The minimization over transfers and the midpoint certificate are proved here. -/
+Source: [Karlin and Peres, *Game Theory, Alive* (2016, Ex. 16.4, pp. 297–298)][karlin2016alive].
+
+The exercise asks for the exact menu test; the minimization over transfers and the midpoint
+certificate are proved here. -/
 theorem optimum {I : Type*} (v : I → ℝ) (f : I → Bool) (l h : I)
     (fl : f l = false) (fh : f h = true) (lo : ∀ i, f i = false → v i ≤ v l)
     (hi : ∀ i, f i = true → v h ≤ v i) :
