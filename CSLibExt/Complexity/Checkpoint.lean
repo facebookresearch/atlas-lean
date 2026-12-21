@@ -33,8 +33,7 @@ optional bits, the input-head and work-head moves.
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.4, Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source verifies a deterministic computation by checking successive configurations. The
-finite state set and the transition function are those of the source's Turing machines (§1.2,
-pp. 16–17). The bounded binary tapes are specified here. -/
+bounded binary tapes are specified here. -/
 structure Machine (q : ℕ) where
   start : Fin q
   table : Fin q → Option Bool → Bool → Fin (q + 2) × Bool × Option Bool × Option Bool
