@@ -303,16 +303,23 @@ private theorem main_aux
 
 
 /-- **Proper prime-norm ideals in a quadratic order, and the multiplier at a conductor prime.**
-At a good prime contraction is a bijection and all the ideals counted are proper. At a bad
-prime the unique prime-norm ideal has as multiplier exactly the order of conductor $f/p$.
-Here $\mathcal O=\mathbb Z+f\mathcal O_K$ is the order of conductor $f$ in a quadratic field $K$,
-and $p$ is prime. The result also holds in the real quadratic case. The good-prime count uses the
-maximal order's splitting sign.
+Let $K$ be a quadratic field, let $\mathcal O_K$ have an integral basis whose first element is
+$1$, let $f>0$ and let $\mathcal O_f=\mathbb Z+f\mathcal O_K$ be the order of conductor $f$
+(`NumberField.orderOfConductor K f`, viewed inside $\mathcal O_K$). Let $p$ be prime, and
+consider the ideals of $\mathcal O_f$ of index $p$.
+* If $p\nmid f$, contraction from $\mathcal O_K$ is a bijection from the ideals of
+  $\mathcal O_K$ of index $p$ onto them, with extension as inverse. Their number is
+  $1+\chi_K(p)$, where $\chi_K(p)$ is `NumberField.quadraticSplittingSign K p`, and the
+  multiplier ring of each of them is $\mathcal O_f$.
+* If $p\mid f$, there is exactly one such ideal, namely $p\mathcal O_{f/p}$, and its multiplier
+  ring is $\mathcal O_{f/p}\ne\mathcal O_f$.
+The result holds for real as well as imaginary quadratic fields.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 22,
-Lemma 22.6 and Corollary 22.7, pp. 5–6, <https://math.mit.edu/classes/18.783/2019/LectureNotes22.pdf#page=5>.
-The multiplier identification is derived here. The splitting of $p$ in $\mathcal O_K$ is taken as
-known. -/
+Lemma 22.6 and Corollary 22.7, pp. 5–6, <https://math.mit.edu/classes/18.783/2019/LectureNotes22.pdf#page=5>,
+treats imaginary quadratic orders; its inert, ramified and split counts give the sign $+$ in
+$1+\chi_K(p)$. The real quadratic case and the multiplier identification are derived here. The
+splitting of $p$ in $\mathcal O_K$ is taken as known. -/
 public theorem quadratic_order_proper_prime_norm_ideals_and_conductor_multiplier
     (K : Type*) [Field K] [NumberField K] (rank : Module.finrank ℚ K = 2)
     (basis : Basis (Fin 2) ℤ (integralClosure ℤ K)) (first : basis 0 = 1)
