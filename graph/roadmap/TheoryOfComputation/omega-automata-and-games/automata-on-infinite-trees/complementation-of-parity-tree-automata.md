@@ -1,9 +1,9 @@
 # Complementation of parity tree automata
 
-For every parity tree automaton $\mathcal{A}$ over an alphabet $A$ one can effectively construct a Muller tree automaton, and hence a
-parity tree automaton, that accepts exactly the infinite trees in $T^\omega_A \setminus T^\omega(\mathcal{A})$, in the sense of
-[tree automata on infinite trees](tree-automata-on-infinite-trees.md) (Rabin). Thus the recognizable sets of infinite trees are closed
-under complementation. After completing $\mathcal{A}$ by a rejecting sink state, so that every play of the acceptance game is infinite: if $\mathcal{A}$ rejects $t$,
+For every [parity tree automaton](infinite-tree-automata-model/parity-tree-automata/parity-tree-automaton.md) $\mathcal{A}$ over an alphabet $A$,
+one can effectively construct a Muller tree automaton, and hence a parity tree automaton, that accepts exactly the infinite trees outside
+$\mathcal{A}$'s [language](infinite-tree-automata-model/parity-tree-automata/language.md), that is, the trees in
+$T^\omega_A \setminus T^\omega(\mathcal{A})$ (Rabin). Thus the recognizable sets of infinite trees are closed under complementation. After completing $\mathcal{A}$ by a rejecting sink state, so that every play of the acceptance game is infinite: if $\mathcal{A}$ rejects $t$,
 Automaton has no winning strategy in the acceptance game, so by positional
 determinacy Pathfinder has a positional one; such a strategy is a labelling of the tree by finitely many local instructions, and the
 complement automaton guesses this labelling and checks, by a deterministic automaton on infinite words run along every path, that no
@@ -11,7 +11,9 @@ path consistent with it satisfies the acceptance condition of $\mathcal{A}$.
 
 ## Depends on
 
-- [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Parity accepted language](infinite-tree-automata-model/parity-tree-automata/language.md)
+- [Muller accepted language](infinite-tree-automata-model/muller-tree-automata/language.md)
+- [Recognizable sets of trees](infinite-tree-automata-model/is-recognizable.md)
 
 ## Proof depends on
 

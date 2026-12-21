@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/peer-posterior-eq-sum.md"}], "id": "af_df5cc16471345e3c2ebfb5ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.peerPosterior_eq_sum"}}]}

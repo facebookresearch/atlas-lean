@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/access-control/command-description.md"}], "id": "af_9dd231a5e585097b6a184815", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.HRU.CommandDescription"}}]}

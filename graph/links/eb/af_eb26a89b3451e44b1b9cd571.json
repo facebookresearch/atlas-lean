@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/compact/comp-mem-finite-rank-right.md"}], "id": "af_eb26a89b3451e44b1b9cd571", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.comp_mem_finiteRank_right"}}]}

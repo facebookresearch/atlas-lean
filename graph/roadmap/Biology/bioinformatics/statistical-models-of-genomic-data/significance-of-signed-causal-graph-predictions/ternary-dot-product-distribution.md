@@ -19,7 +19,7 @@ with the $p$-value of an observed score given by the right tail. Summing each $D
 ## Proof depends on
 
 - [Words of given content are counted by the multinomial coefficient](../../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/card-words-of-content-eq-multinomial.md)
-- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
+- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
 - [The Fisher exact p-value as a hypergeometric tail sum](../../../../Probability/hypothesis-testing/fisher-s-exact-test/fisher-upper-pvalue-eq-sum.md)
 
 ## Proof sketch

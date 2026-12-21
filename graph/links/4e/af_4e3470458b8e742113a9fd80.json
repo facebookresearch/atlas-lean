@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/voting-rules/exists-is-kemeny-ranking.md"}], "id": "af_4e3470458b8e742113a9fd80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.exists_isKemenyRanking"}}]}

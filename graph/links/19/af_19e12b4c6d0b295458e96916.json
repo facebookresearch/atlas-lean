@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/description-logics-with-cardinality-constraints/successors.md"}], "id": "af_19e12b4c6d0b295458e96916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.RoleTerm.successors"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/integral-factorial-ratios/gcd-sum-quadratic-form-on-integer-multisets/gcd-ratio-smul.md"}], "id": "af_329897f755880c19d8186eb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.gcdRatio_smul"}}]}

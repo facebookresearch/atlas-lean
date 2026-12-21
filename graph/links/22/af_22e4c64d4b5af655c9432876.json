@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-program-constraints/eval-eq-none-iff.md"}], "id": "af_22e4c64d4b5af655c9432876", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.PSST.Machine.eval_eq_none_iff"}}]}

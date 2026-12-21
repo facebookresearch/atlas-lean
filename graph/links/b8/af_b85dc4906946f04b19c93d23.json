@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/nonempty.md"}], "id": "af_b85dc4906946f04b19c93d23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.CollisionFinder.nonempty"}}]}

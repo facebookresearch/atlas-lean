@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/nerve-homotopy-map-common-hom-up-precomp.md"}], "id": "af_fcb1a3f91c1204c871598efa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatTrans.nerveHomotopyMapCommonHomUp_precomp"}}]}

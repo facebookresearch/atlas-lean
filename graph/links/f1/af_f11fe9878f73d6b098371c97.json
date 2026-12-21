@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/winding-ear-induction/wei-hole-dart-next-tail.md"}], "id": "af_f11fe9878f73d6b098371c97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wei_holeDart_next_tail"}}]}

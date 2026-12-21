@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-learning/past-sigma-mono.md"}], "id": "af_a9d2ba075d09f3fdef6b4c8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.OnlineToBatch.pastSigma_mono"}}]}

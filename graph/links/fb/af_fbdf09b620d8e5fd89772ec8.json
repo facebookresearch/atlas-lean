@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/degree-l2-norm/degree-l2-norm.md"}], "id": "af_fbdf09b620d8e5fd89772ec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.degreeL2Norm"}}]}

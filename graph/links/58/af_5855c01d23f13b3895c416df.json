@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/not-yet-classified/identification-soundness/marginal-q-factor-restrict.md"}], "id": "af_5855c01d23f13b3895c416df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.marginal_qFactor_restrict"}}]}

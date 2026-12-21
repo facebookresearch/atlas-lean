@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing/quality-aware-paired-end-read-merging/phred-quality-score-and-base-call-error-probability.md"}], "id": "af_edbc36ad4621997ee68da0b9", "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.PhredQuality.phredScore"}}]}

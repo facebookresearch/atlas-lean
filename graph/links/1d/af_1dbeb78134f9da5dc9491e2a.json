@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits-for-matrix-multiplication/exists-size-le-of-le.md"}], "id": "af_1dbeb78134f9da5dc9491e2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.IsMatrixMultiplication.exists_size_le_of_le"}}]}

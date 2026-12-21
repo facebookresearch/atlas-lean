@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/projective-hilbert-growth/quotient-piece.md"}], "id": "af_7da89beca84fc62319f876f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ProjectiveHilbertGrowth.quotientPiece"}}]}

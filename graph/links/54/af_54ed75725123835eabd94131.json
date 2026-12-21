@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/subspace-sections/separated-covers-refinement.md"}], "id": "af_54ed75725123835eabd94131", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Submodule.Section.separated_covers_refinement"}}]}

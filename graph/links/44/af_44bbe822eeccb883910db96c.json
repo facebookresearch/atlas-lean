@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/equation-clauses.md"}], "id": "af_44bbe822eeccb883910db96c", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.equationClauses"}}]}

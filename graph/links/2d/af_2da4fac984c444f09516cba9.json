@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/subsingleton-of-injective-prod-base-chan.md"}], "id": "af_2da4fac984c444f09516cba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSimpleModule.subsingleton_of_injective_prod_baseChange"}}]}

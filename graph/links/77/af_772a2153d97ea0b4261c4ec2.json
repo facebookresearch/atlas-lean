@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/minimum-modulus-of-covering-systems/exists-mem-of-test-bit-cover-mask.md"}], "id": "af_772a2153d97ea0b4261c4ec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TrifonovCovering.exists_mem_of_testBit_coverMask"}}]}

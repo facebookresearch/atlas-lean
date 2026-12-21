@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/decidable-and-recognizable-predicates/extend-partitions.md"}], "id": "af_3ec0134e0deb21d363b51ca6", "object": [{"location": {"declaration": "Cslib.Decidability.extendPartitions"}}]}

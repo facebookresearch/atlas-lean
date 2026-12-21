@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-01/check-clause-ret.md"}], "id": "af_b36cc8734b17f511598448aa", "object": [{"location": {"declaration": "Cslib.CookLevin.checkClause_ret"}}]}

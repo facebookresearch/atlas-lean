@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/lines-avoiding-a-set-of-blockers/cross.md"}], "id": "af_83822dc54935ce3720cc8305", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LineAvoidingBlockersErdosProblem105Wanted.cross"}}]}

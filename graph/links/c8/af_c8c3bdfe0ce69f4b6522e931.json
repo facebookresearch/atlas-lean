@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-zone-product/level-rook-zone-remainder.md"}], "id": "af_c8c3bdfe0ce69f4b6522e931", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRookZoneRemainder"}}]}

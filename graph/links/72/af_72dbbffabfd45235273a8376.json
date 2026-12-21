@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a159829/three-power-primes-infinite.md"}], "id": "af_72dbbffabfd45235273a8376", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA159829Wanted.threePowerPrimesInfinite"}}]}

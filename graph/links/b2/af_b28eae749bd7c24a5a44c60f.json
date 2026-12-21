@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/model-count-to3-parsimonious.md"}], "id": "af_b28eae749bd7c24a5a44c60f", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.modelCount_to3Parsimonious"}}]}
