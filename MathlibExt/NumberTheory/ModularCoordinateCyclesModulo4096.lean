@@ -979,8 +979,10 @@ at zero, and put $m=\min(12,3+2v)$. The orbit under this residue permutation is 
 class of $w$ modulo $2^m$. Its period is $2^{12-m}$. There are $128,64,32,16,8,4$ cycles
 of lengths $1,2,8,32,128,512$, respectively.
 
-Source: Kevin Buzzard, *A case of Lloyd’s theorem, and related computations*,
-[§2, p. 4](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/cases_of_kilfords_thesis.pdf#page=4). -/
+Source: Kevin Buzzard, *A case of Lloyd’s theorem, and related computations* (notes dated
+February 9, 2012),
+[§2, p. 4](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/cases_of_kilfords_thesis.pdf#page=4),
+gives $i_4$ and $F=i_4+16i_4^2$. The cycle structure modulo 4096 is derived here. -/
 public theorem the_cycles_of_a_level_eight_modular_coordinate_modulo_4096 :
     Function.Bijective F ∧ (∀ w:R,(4*w-1)*(4*w-1)⁻¹=1 ∧ F w=iFour w+16*(iFour w)^2 ∧
       (F w-w)*(4*w-1)^4=8*w^2*(3-10*w+32*w^2-32*w^3)) ∧
