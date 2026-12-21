@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-09/sum-cell-boxes-boundary-integral.md"}], "id": "af_619d350bccd0fac4b914598d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.sum_cellBoxes_boundaryIntegral"}}]}

@@ -15,7 +15,7 @@ For part 2, part 1 gives each orbit on $[0, \infty)$ inside $K$, and uniqueness 
 
 Proof prerequisites:
 
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the maximal solution and its exit from compact sets, used to rule out a finite right endpoint
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the maximal solution and its exit from compact sets, used to rule out a finite right endpoint
 - [LaSalle's invariance principle](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md): the ω-limit conclusion for a continuous semiflow with a nonincreasing continuous function along an orbit in a compact set
 
 ## Sources

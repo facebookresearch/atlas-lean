@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/nat-degree-functional-poly-le.md"}], "id": "af_9de12b3d538bc64955c0f8b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.natDegree_functionalPoly_le"}}]}

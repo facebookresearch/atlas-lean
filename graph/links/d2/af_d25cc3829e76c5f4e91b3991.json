@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/first-order-stochastic-dominance/expected-utility-le-of-first-order-domin-2.md"}], "id": "af_d25cc3829e76c5f4e91b3991", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.expectedUtility_le_of_firstOrderDominates"}}]}

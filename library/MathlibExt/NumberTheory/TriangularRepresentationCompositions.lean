@@ -45,7 +45,11 @@ Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 @[expose] public def triangularLogCoeff (n : ℕ) : ℚ :=
   ∑ d ∈ n.divisors, if Odd (n / d) then (1 : ℚ) / d else -((1 : ℚ) / d)
 
-private lemma triangularLogCoeff_mul (n : ℕ) :
+/-- **Logarithmic coefficients times their index.** For every natural number $n$, the logarithmic
+coefficient $b_n$ of the triangular theta series satisfies
+$n \, b_n = d_F(n)$, where $d_F(n) = \sum_{d \mid n} (-1)^{d-1} d$ is Glaisher's divisor function
+($b_0 = d_F(0) = 0$). -/
+public theorem triangularLogCoeff_mul (n : ℕ) :
     triangularLogCoeff n * n =
       ((∑ d ∈ n.divisors, (-1 : ℤ) ^ (d - 1) * (d : ℤ) : ℤ) : ℚ) := by
   rw [triangularLogCoeff, Finset.sum_mul, ← Nat.sum_div_divisors n
@@ -63,7 +67,10 @@ private lemma triangularLogCoeff_mul (n : ℕ) :
   rw [Int.cast_mul, hs, Int.cast_natCast, Nat.cast_div_charZero h]
   split <;> simp [div_eq_mul_inv, mul_comm]
 
-private lemma coeff_triangularThetaSeries_ncard (n : ℕ) :
+/-- **Triangular theta coefficients count triangular indices.** For every natural number $n$, the
+coefficient of $q^n$ in the triangular theta series $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$ is
+the number of natural numbers $k$ with $k(k+1)/2 = n$. -/
+public theorem coeff_triangularThetaSeries_ncard (n : ℕ) :
     coeff n triangularThetaSeries = (Set.ncard {k : ℕ | k * (k + 1) / 2 = n} : ℤ) := by
   let s := (Finset.range (n + 1)).filter fun k ↦ k * (k + 1) / 2 = n
   have he : {k : ℕ | k * (k + 1) / 2 = n} = (s : Set ℕ) := by

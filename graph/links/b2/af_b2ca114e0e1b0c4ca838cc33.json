@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/clr-subcomp-smul.md"}], "id": "af_b2ca114e0e1b0c4ca838cc33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Omics.CompositionalCoherence.clr_subcomp_smul"}}]}

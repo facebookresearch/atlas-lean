@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/batch-scheduling/weight-2.md"}], "id": "af_2acfa351aedb4ad07a775c29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedCompletion.weight"}}]}

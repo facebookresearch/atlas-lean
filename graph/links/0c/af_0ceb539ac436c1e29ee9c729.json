@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-06/length-sum-le-input.md"}], "id": "af_0ceb539ac436c1e29ee9c729", "object": [{"location": {"declaration": "Cslib.Complexity.SSVerifierArithmetic.length_sum_le_input"}}]}

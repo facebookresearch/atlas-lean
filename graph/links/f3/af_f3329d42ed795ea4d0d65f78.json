@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/bool-sound.md"}], "id": "af_f3329d42ed795ea4d0d65f78", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Theory.Derivation.boolSound"}}]}

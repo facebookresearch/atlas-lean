@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/owner.md"}], "id": "af_287a15eeb1b36c5b29f7edff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.VASSMarkov.Owner"}}]}

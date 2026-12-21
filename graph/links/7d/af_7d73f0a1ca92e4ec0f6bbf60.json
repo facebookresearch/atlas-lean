@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-3-coloring/part-07/load-s.md"}], "id": "af_7d73f0a1ca92e4ec0f6bbf60", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.ColVerify.loadS"}}]}

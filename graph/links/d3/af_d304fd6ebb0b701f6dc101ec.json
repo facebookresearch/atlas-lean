@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-ordinal-potential-iff-forall-eq-off.md"}], "id": "af_d304fd6ebb0b701f6dc101ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isOrdinalPotential_iff_forall_eq_off"}}]}

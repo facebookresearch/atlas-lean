@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/avg-dist-union-right.md"}], "id": "af_bb457c924e27507f7b4e3540", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.avgDist_union_right"}}]}

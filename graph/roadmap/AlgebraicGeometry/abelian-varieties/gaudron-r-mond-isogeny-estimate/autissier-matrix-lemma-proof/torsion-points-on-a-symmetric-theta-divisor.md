@@ -2,7 +2,7 @@
 
 Let $k$ be a number field and $A$ an
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over $k$ with a principal [polarization](../../polarization.md) $L$, which has a
+$g \ge 1$ over $k$ with a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md) $L$, which has a
 [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) representative
 over $k$; let $E$ be the effective divisor of $A$ associated with it. For an integer $N \ge 1$, let
 $A[N]$ be the group of points of $A(\bar k)$ of order dividing $N$ and $t_N = \# (A[N] \cap E)$.
@@ -26,7 +26,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for the
   symmetric representative of $L$
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian

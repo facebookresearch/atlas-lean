@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/expenditure-function/concave-on-expenditure.md"}], "id": "af_eac60bf14abe7d9f8d717299", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExpenditureFunction.concaveOn_expenditure"}}]}

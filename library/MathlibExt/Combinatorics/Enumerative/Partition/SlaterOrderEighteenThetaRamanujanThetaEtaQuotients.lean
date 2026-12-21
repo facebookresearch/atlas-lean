@@ -52,6 +52,16 @@ private lemma pochhammer_pair (a q : ℂ) (hq : ‖q‖ < 1) :
   exact (hasProd_qPochhammerInf (a ^ 2) (q ^ 2) (norm_pow_lt_one hq two_ne_zero)).congr_fun
     fun n => by rw [← pow_mul, mul_comm 2 n, pow_mul]; ring
 
+/-- For `‖r‖ < 1`, the even/odd index split `(a; r)_∞ = (a; r²)_∞ (a r; r²)_∞`. -/
+private lemma pochhammer_split_two (a r : ℂ) (hr : ‖r‖ < 1) :
+    P a r = P a (r ^ 2) * P (a * r) (r ^ 2) := by
+  simpa [Fin.prod_univ_two] using qPochhammerInfRaw_split a r hr 2
+
+/-- For `‖r‖ < 1`, the index split mod 3 `(a; r)_∞ = (a; r³)_∞ (a r; r³)_∞ (a r²; r³)_∞`. -/
+private lemma pochhammer_split_three (a r : ℂ) (hr : ‖r‖ < 1) :
+    P a r = P a (r ^ 3) * P (a * r) (r ^ 3) * P (a * r ^ 2) (r ^ 3) := by
+  simpa [Fin.prod_univ_three] using qPochhammerInfRaw_split a r hr 3
+
 /-- **Eta-quotients of Ramanujan's theta functions.** Let $q$ be a complex number with
 $|q| < 1$. Write $(a;q)_\infty = \prod_{n \ge 0} (1 - a q^n)$ and $f_k = (q^k;q^k)_\infty$, and
 let $f(a,b) = \sum_{n \in \mathbb{Z}} a^{n(n+1)/2} b^{n(n-1)/2}$ be Ramanujan's theta function.
@@ -88,12 +98,9 @@ public theorem ramanujanTheta_eta_quotients {q : ℂ} (hq : ‖q‖ < 1) :
   have hfour : (q ^ 2) ^ 2 = q ^ 4 := by rw [← pow_mul]
   have hmul_four : q ^ 2 * q ^ 2 = q ^ 4 := by ring
   have hsplit₁ : P q (q ^ 2) * P (q ^ 2) (q ^ 2) = P q q := by
-    simpa [Fin.prod_univ_two, ← sq] using (qPochhammerInfRaw_split q q hq 2).symm
+    rw [pochhammer_split_two q q hq, hsq]
   have hsplit₂ : P (q ^ 2) (q ^ 4) * P (q ^ 4) (q ^ 4) = P (q ^ 2) (q ^ 2) := by
-    have hs := (qPochhammerInfRaw_split (q ^ 2) (q ^ 2) h₂ 2).symm
-    rw [Fin.prod_univ_two] at hs
-    simpa only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one,
-      hmul_four, hfour] using hs
+    rw [pochhammer_split_two (q ^ 2) (q ^ 2) h₂, hmul_four, hfour]
   have hpair : P (-q) (q ^ 2) * P q (q ^ 2) = P (q ^ 2) (q ^ 4) := by
     simpa only [neg_neg, neg_sq, hfour] using pochhammer_pair (-q) (q ^ 2) h₂
   have hchi : P (-q) (q ^ 2) * (P q q * P (q ^ 4) (q ^ 4)) =
@@ -111,8 +118,7 @@ public theorem ramanujanTheta_eta_quotients {q : ℂ} (hq : ‖q‖ < 1) :
   have ht₂ : ramanujanThetaRaw q (q ^ 3) = P (q ^ 4) (q ^ 4) * P (-q) (q ^ 2) := by
     have hprod : q * q ^ 3 = q ^ 4 := by ring
     have hs : P (-q) (q ^ 2) = P (-q) (q ^ 4) * P (-q ^ 3) (q ^ 4) := by
-      simpa [Fin.prod_univ_two, hfour, ← pow_succ', mul_assoc] using
-        qPochhammerInfRaw_split (-q) (q ^ 2) h₂ 2
+      rw [pochhammer_split_two (-q) (q ^ 2) h₂, hfour, show -q * q ^ 2 = -q ^ 3 by ring]
     rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (hprod ▸ h₄), hprod,
       mul_assoc, ← hs]
   have ht₃ : ramanujanThetaRaw (-q) (-q) =
@@ -123,8 +129,7 @@ public theorem ramanujanTheta_eta_quotients {q : ℂ} (hq : ‖q‖ < 1) :
   have ht₄ : ramanujanThetaRaw (-q) (-q ^ 3) = P (q ^ 4) (q ^ 4) * P q (q ^ 2) := by
     have hprod : (-q) * (-q ^ 3) = q ^ 4 := by ring
     have hs : P q (q ^ 2) = P q (q ^ 4) * P (q ^ 3) (q ^ 4) := by
-      simpa [Fin.prod_univ_two, hfour, ← pow_succ', mul_assoc] using
-        qPochhammerInfRaw_split q (q ^ 2) h₂ 2
+      rw [pochhammer_split_two q (q ^ 2) h₂, hfour, show q * q ^ 2 = q ^ 3 by ring]
     rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (hprod ▸ h₄), hprod,
       neg_neg, neg_neg, mul_assoc, ← hs]
   have ht₅ : ramanujanThetaRaw q (-q ^ 2) = P (-q) (-q) := by
@@ -134,13 +139,13 @@ public theorem ramanujanTheta_eta_quotients {q : ℂ} (hq : ‖q‖ < 1) :
       exact norm_pow_lt_one hq (by decide)
     have hs : P (-q) (-q) =
         P (-q) (-q ^ 3) * P (q ^ 2) (-q ^ 3) * P (-q ^ 3) (-q ^ 3) := by
-      simpa [Fin.prod_univ_three, ← pow_succ', hcube, mul_assoc] using
-        qPochhammerInfRaw_split (-q) (-q) hneg 3
+      rw [pochhammer_split_three (-q) (-q) hneg, hcube, neg_mul_neg, hsq,
+        show -q * (-q) ^ 2 = -q ^ 3 by ring]
     rw [ramanujanThetaRaw_eq_qPochhammerInfRaw hn,
       hprod, neg_neg, hs]
     ring
   have hsplit_neg : P (-q) (-q) = P (-q) (q ^ 2) * P (q ^ 2) (q ^ 2) := by
-    simpa [Fin.prod_univ_two, ← sq] using qPochhammerInfRaw_split (-q) (-q) hneg 2
+    rw [pochhammer_split_two (-q) (-q) hneg, neg_sq, neg_mul_neg, hsq]
   refine ⟨?_, ?_, ?_, ?_, ?_, hchi, hsplit₁⟩
   · rw [ht₁]
     calc
@@ -187,22 +192,14 @@ public theorem ramanujanTheta_one_five {q : ℂ} (hq : ‖q‖ < 1) :
     ramanujanThetaRaw_eq_qPochhammerInfRaw (hprod₁₂ ▸ h₁₂), hprod₁₂, neg_neg, neg_neg]
   have hsplitχ : P (-q) (q ^ 2) =
       P (-q) (q ^ 6) * P (-q ^ 3) (q ^ 6) * P (-q ^ 5) (q ^ 6) := by
-    simpa only [Fin.prod_univ_three, Fin.val_zero, Fin.val_one, show (2 : Fin 3).val = 2 by decide,
-      pow_zero, pow_one, mul_one, show (q ^ 2) ^ 3 = q ^ 6 by rw [← pow_mul],
-      show -q * q ^ 2 = -q ^ 3 by ring, show -q * (q ^ 2) ^ 2 = -q ^ 5 by ring] using
-      qPochhammerInfRaw_split (-q) (q ^ 2) h₂ 3
+    rw [pochhammer_split_three (-q) (q ^ 2) h₂, show (q ^ 2) ^ 3 = q ^ 6 by rw [← pow_mul],
+      show -q * q ^ 2 = -q ^ 3 by ring, show -q * (q ^ 2) ^ 2 = -q ^ 5 by ring]
   have hpow₆ : (q ^ 3) ^ 2 = q ^ 6 := by rw [← pow_mul]
   have hpow₁₂ : (q ^ 6) ^ 2 = q ^ 12 := by rw [← pow_mul]
   have hsplit₃ : P (q ^ 3) (q ^ 6) = P (q ^ 3) (q ^ 12) * P (q ^ 9) (q ^ 12) := by
-    have hs := qPochhammerInfRaw_split (q ^ 3) (q ^ 6) h₆ 2
-    simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one,
-      hpow₁₂] at hs
-    rwa [show q ^ 3 * q ^ 6 = q ^ 9 by ring] at hs
+    rw [pochhammer_split_two (q ^ 3) (q ^ 6) h₆, hpow₁₂, show q ^ 3 * q ^ 6 = q ^ 9 by ring]
   have hsplit₆ : P (q ^ 6) (q ^ 6) = P (q ^ 6) (q ^ 12) * P (q ^ 12) (q ^ 12) := by
-    have hs := qPochhammerInfRaw_split (q ^ 6) (q ^ 6) h₆ 2
-    simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one,
-      hpow₁₂] at hs
-    rwa [show q ^ 6 * q ^ 6 = q ^ 12 by ring] at hs
+    rw [pochhammer_split_two (q ^ 6) (q ^ 6) h₆, hpow₁₂, show q ^ 6 * q ^ 6 = q ^ 12 by ring]
   have hpair : P (-q ^ 3) (q ^ 6) * P (q ^ 3) (q ^ 6) = P (q ^ 6) (q ^ 12) := by
     have hp := pochhammer_pair (-q ^ 3) (q ^ 6) h₆
     rwa [neg_neg, neg_sq, hpow₆, hpow₁₂] at hp

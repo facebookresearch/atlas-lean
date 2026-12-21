@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/change-objects/change-objects-iso-inv-naturality.md"}], "id": "af_d2ea77f0f92131d7c1f463fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.changeObjectsIso_inv_naturality"}}]}

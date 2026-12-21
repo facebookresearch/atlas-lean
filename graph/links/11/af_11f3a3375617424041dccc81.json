@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/timestamp-lt-of-recv.md"}], "id": "af_11f3a3375617424041dccc81", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.timestamp_lt_of_recv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-differential-geometry-models/normal-geometry.md"}], "id": "af_21a6e6bafc6eb09ee56a1970", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusDifferentialGeometryModels.NormalGeometry"}}]}

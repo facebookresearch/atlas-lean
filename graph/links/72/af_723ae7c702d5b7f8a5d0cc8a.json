@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/exists-is-euler-circuit-iff.md"}], "id": "af_723ae7c702d5b7f8a5d0cc8a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Hierholzer.exists_isEulerCircuit_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/is-balanced-weights-half-pair-weights.md"}], "id": "af_08680f04dfad69d1b6bb6051", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVotingExamples.isBalancedWeights_halfPairWeights"}}]}

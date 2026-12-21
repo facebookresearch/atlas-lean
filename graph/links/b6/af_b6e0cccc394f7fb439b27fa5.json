@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/step-overflow.md"}], "id": "af_b6e0cccc394f7fb439b27fa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.TwoComplementFIR.stepOverflow"}}]}

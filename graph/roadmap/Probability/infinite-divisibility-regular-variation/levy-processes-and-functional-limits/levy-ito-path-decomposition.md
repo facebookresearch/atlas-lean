@@ -12,14 +12,14 @@ where the compensated small-jump integral converges uniformly on compact time in
 
 ## Depends on
 
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
 - [Poisson random measure of jumps of a Lévy process](poisson-random-measure-of-levy-jumps.md)
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
 - [Poisson random measure of jumps of a Lévy process](poisson-random-measure-of-levy-jumps.md)

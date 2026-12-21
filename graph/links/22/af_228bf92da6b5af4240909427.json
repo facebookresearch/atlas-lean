@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/tournaments/tournaments-and-score-sequences/enumeration-by-circular-triads/egf-mul.md"}], "id": "af_228bf92da6b5af4240909427", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.TournamentScoreSequenceWanted.egf_mul"}}]}

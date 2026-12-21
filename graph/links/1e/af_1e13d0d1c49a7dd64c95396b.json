@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/pcp-characterization-of-a-string-constraint-fami/mem-sum-matches.md"}], "id": "af_1e13d0d1c49a7dd64c95396b", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.mem_sum_matches"}}]}

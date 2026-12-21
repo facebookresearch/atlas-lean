@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/infinite-sum/infinity-hom-injective.md"}], "id": "af_258ee1f4e0deb93581c22d80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConeRing.infinityHom_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/highly-arc-transitive-digraphs/is-automorphism.md"}], "id": "af_9bf385939ba6af71b0e38b5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.UniversalHighlyArcTransitiveOpenGardenProblem677Wanted.IsAutomorphism"}}]}

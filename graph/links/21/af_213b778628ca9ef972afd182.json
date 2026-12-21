@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/ambiguity-of-context-free-grammars/inherently-ambiguous-lang-eq.md"}], "id": "af_213b778628ca9ef972afd182", "object": [{"location": {"declaration": "Cslib.Language.inherentlyAmbiguousLang_eq"}}]}

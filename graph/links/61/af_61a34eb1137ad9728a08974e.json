@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/sum-le-sum-greedy-packing-singleton.md"}], "id": "af_61a34eb1137ad9728a08974e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.GreedySetPacking.sum_le_sum_greedyPacking_singleton"}}]}

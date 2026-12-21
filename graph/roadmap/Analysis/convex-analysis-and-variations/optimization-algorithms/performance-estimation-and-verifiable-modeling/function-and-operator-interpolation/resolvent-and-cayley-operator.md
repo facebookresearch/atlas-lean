@@ -14,12 +14,12 @@ Thus $x = J_{\gamma A}(z)$ holds if and only if $\frac{1}{\gamma}(z - x) \in Ax$
 
 - [Monotone and maximally monotone operators](monotone-and-maximally-monotone-operators.md)
 - [Minty's surjectivity theorem](minty-surjectivity-theorem.md)
-- [The proximal map of a lower semicontinuous convex function](../../../moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [The proximal map of a lower semicontinuous convex function](../../../projections-regularization-and-variational-inequalities/moreau-decomposition/proximal-map-of-a-convex-function.md)
 
 ## Proof depends on
 
 - [Minty's surjectivity theorem](minty-surjectivity-theorem.md)
-- [The proximal map of a lower semicontinuous convex function](../../../moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [The proximal map of a lower semicontinuous convex function](../../../projections-regularization-and-variational-inequalities/moreau-decomposition/proximal-map-of-a-convex-function.md)
 
 ## Sources
 

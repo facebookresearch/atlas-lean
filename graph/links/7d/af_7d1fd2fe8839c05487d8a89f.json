@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/cond-mean-absorption-time-last-eq.md"}], "id": "af_7d1fd2fe8839c05487d8a89f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.condMeanAbsorptionTime_last_eq"}}]}

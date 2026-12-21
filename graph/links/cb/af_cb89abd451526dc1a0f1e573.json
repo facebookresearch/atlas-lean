@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/angle-box-of-the-unit-torus/torus-box.md"}], "id": "af_cb89abd451526dc1a0f1e573", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.torusBox"}}]}

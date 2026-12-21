@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/kan-extensions-and-dense-functors/cofree-inverse-sequences/sequential-comma-to-prefix.md"}], "id": "af_b8e0c14948f864b5f3b9c0b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.sequentialCommaToPrefix"}}]}

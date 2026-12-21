@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-exponential-growth/epoch-end.md"}], "id": "af_51df762af6bab3b8bca00551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SFSGrowth.epochEnd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/effaceable-and-coeffaceable-functors/is-coeffaceable.md"}], "id": "af_66933b4736641c68ca6849ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCoeffaceable"}}]}

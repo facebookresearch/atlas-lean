@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/secretary-problem/tendsto-optimal-threshold-div.md"}], "id": "af_39f1e4883f6f926f4940df54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.tendsto_optimalThreshold_div"}}]}

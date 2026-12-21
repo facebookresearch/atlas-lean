@@ -22,12 +22,21 @@ In particular the subspace in this description is inside the field of values, an
 
 ## Proof depends on
 
+
 - For necessity, Lemma 4.1 uses Mills’s linearized polynomial to express the image as a translate of powers of roots; rescaling the root space by a nonzero root puts $1$ in $U$, and comparing the $p^k$-powers of $y$ and $y+1$ shows that the normalized space lies in $E$ (p. 8).
 - For sufficiency, Lemma 4.2 uses a linearized polynomial $M$ with $T_U(M(X))=X^q-X$, where $T_U(X)=\prod_{u\in U}(X-u)$, to realize $U$ minimally, then proves that $aM(X)^v+b$ realizes the required set without losing minimality (pp. 8–9).
+- [A normalized power space descends to the field of its powers](normalized-power-space-descent.md)
+- [The root polynomial of a subspace power image](powered-subspace-root-polynomial.md)
+- [A linearized complement has nonzero constant derivative](linearized-complement-derivative.md)
+- [Affine changes of output preserve exact images and minimality](affine-transport-value-minimality.md)
 
 ## Expansion
 
-Formalize the equivalence in Theorem 2.2 with the image equality and the degree-based minimum both imposed on the realizing polynomial.
+Establish both implications of Theorem 2.2 for $|S|>2$, with exact image $V_f=S$, positive polynomial degree, and $|V_f|=\lceil q/\deg f\rceil$ imposed on the same polynomial.
+
+Necessity: supply the sparse translated value-polynomial conclusion of Mills’s theorem (Theorem 3.5(i), (iv)). Use it to obtain the linearized root space $U_0$ in an algebraic closure with $S=b+U_0^v$, then rescale by a nonzero root $u$ to obtain $U=u^{-1}U_0$ containing $1$ and the nonzero scalar $a=u^v\in E$. The descent lemma supplies $U\subseteq E$ once the normalized power image lies in $E$.
+
+Sufficiency: supply the subspace-polynomial and compositional-divisibility results of Lemma 3.3(i), (iii) to obtain a linearized $M$ with $T_U(M(X))=X^q-X$. Establish that $M$ has exact image $U$ and attains the degree-based minimum, using the nonzero derivative and the differential criterion of Theorem 3.6. Use the powered root-polynomial formula and that criterion to show that $M^v$ has exact image $U^v$ and attains the minimum at degree $v\deg M$. The affine transport lemma then gives the same two properties for $aM^v+b$ with image $S$.
 
 ## Related results
 

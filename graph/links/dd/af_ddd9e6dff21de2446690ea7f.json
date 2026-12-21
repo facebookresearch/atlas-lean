@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/rename-eq-on-erase.md"}], "id": "af_ddd9e6dff21de2446690ea7f", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.RawTm.rename_eq_on_erase"}}]}

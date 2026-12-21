@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/classical-processes-session-reading-of-propositi/session-reading-well-formed.md"}], "id": "af_b049e5a8ebbbb534b3ad871f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.sessionReading_wellFormed"}}]}

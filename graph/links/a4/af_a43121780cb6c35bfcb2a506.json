@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/allocation-eq-self-or-eq-empty.md"}], "id": "af_a43121780cb6c35bfcb2a506", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleMinded.allocation_eq_self_or_eq_empty"}}]}

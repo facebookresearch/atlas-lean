@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/nullstellensatz-equations-vanish-iff.md"}], "id": "af_b0046bdca4f5c46984f6d742", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.nullstellensatzEquations_vanish_iff"}}]}

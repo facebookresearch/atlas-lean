@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/signless-laplacian-and-bipartiteness/signless-lap-matrix.md"}], "id": "af_cfcc3e1e274356fa94f07fbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.signlessLapMatrix"}}]}

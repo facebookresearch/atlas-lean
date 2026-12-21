@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/borrowing-constraints-and-consumption/euler-equation-of-slack.md"}], "id": "af_d7bc71df3a8eb688a7fe443f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.IntertemporalChoice.euler_equation_of_slack"}}]}

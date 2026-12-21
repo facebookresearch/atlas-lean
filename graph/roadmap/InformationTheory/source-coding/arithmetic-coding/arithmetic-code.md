@@ -2,7 +2,7 @@
 
 The arithmetic code sends a block of positive probability whose largest dyadic subinterval is $[m 2^{-k}, (m+1) 2^{-k})$ to the $k$-bit big-endian encoding of $m$.
 
-Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Let $x^n \in \mathcal{X}^n$ be a block with $Q_{X^n}(x^n) > 0$, and write its [largest dyadic subinterval](largest-dyadic-subinterval.md) as $D_{x^n} = [m 2^{-k}, (m+1) 2^{-k})$. Then $k \ge 0$ and $0 \le m < 2^k$, because $D_{x^n} \subseteq I_{x^n} \subseteq [0, 1)$, where $I_{x^n}$ is the [interval](interval-of-a-block.md) of $x^n$, which lies in $[0, 1)$ by [The intervals of distinct blocks are disjoint subintervals of the unit interval](intervals-of-distinct-blocks-are-disjoint.md). The *arithmetic codeword* $f(x^n)$ of $x^n$ is the [$k$-bit big-endian encoding](../../../ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/to-bits-be.md) of $m$, with its bits written as $0$ and $1$. The *arithmetic code* is the map $f$ that sends each block of positive probability to its arithmetic codeword.
+Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Let $x^n \in \mathcal{X}^n$ be a block with $Q_{X^n}(x^n) > 0$, and write its [largest dyadic subinterval](largest-dyadic-subinterval.md) as $D_{x^n} = [m 2^{-k}, (m+1) 2^{-k})$. Then $k \ge 0$ and $0 \le m < 2^k$, because $D_{x^n} \subseteq I_{x^n} \subseteq [0, 1)$, where $I_{x^n}$ is the [interval](interval-of-a-block.md) of $x^n$, which lies in $[0, 1)$ by [The intervals of distinct blocks are disjoint subintervals of the unit interval](intervals-of-distinct-blocks-are-disjoint.md). The *arithmetic codeword* $f(x^n)$ of $x^n$ is the [$k$-bit big-endian encoding](../../../ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/to-bits-be.md) of $m$, with its bits written as $0$ and $1$. The *arithmetic code* is the map $f$ that sends each block of positive probability to its arithmetic codeword.
 
 The page assumes that $Q_{X^n}(x^n) > 0$, that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
@@ -18,7 +18,7 @@ The source's claims beyond the statement above. Polyanskiy and Wu's book, Sectio
 - [Fixed-width big-endian encoding of a natural number](../../../ComputerScience/algebraic-and-numerical-algorithms/fixed-width-binary-encodings/to-bits-be.md)
 - [Lexicographic order on blocks](lexicographic-order-on-blocks.md)
 - [Probability distributions on a finite set](../../../Probability/not-yet-classified/is-dist.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Sources
 

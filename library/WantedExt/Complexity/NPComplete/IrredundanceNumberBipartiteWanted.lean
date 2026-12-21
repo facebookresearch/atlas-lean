@@ -23,7 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.IrredundanceNumberBipartiteDefs
+public import CSLibExt.Complexity.NPComplete.IrredundanceNumberBipartiteMemNP
 
 @[expose] public section
 
@@ -51,22 +51,17 @@ The instance (vertex count `n`, simple edge list, `K`), the graph and the simple
 conditions are those of `CSLibExt.Complexity.NPComplete.GraphColoringDefs`, reused unchanged;
 bipartiteness is Mathlib's `SimpleGraph.IsBipartite` (a proper 2-coloring), as in
 `ConnectedDominatingSetBipartiteWanted`. An isolated vertex is never redundant and does not change
-whether other vertices are, so it belongs to every maximal irredundant set; a certificate lists only
-the members that lie on edges, and the binary vertex count does not make the problem succinct.
+whether other vertices are, so it belongs to every maximal irredundant set. A certificate can list
+just the omitted vertices, all of which lie on edges, even with a binary vertex count.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.IrredundanceNumberBipartiteMemNP`. This module states the
+polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **IRREDUNDANCE NUMBER on bipartite graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted irredundanceNumberBipartite_mem_NP :
-    irredundanceNumberBipartiteDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to IRREDUNDANCE NUMBER on bipartite graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.

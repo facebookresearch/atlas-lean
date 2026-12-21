@@ -12,14 +12,14 @@ Let $r=(1+\sqrt5)/2$, $a=r^{-2}$ and $b=r^{-1}$. The map $G$ on $[0,1]$ rises as
 
 ## Depends on
 
-- [A finite-state Markov chain with a specified transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Stationary distributions](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [A finite-state Markov chain with a specified transition matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Stationary distributions](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 - [Strong mixing](../../ergodic-theory/mixing/is-mixing.md)
 - [Kolmogorov–Sinai entropy](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy.md)
 
 ## Proof depends on
 
-- [Convergence of primitive stochastic matrix powers](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
+- [Convergence of primitive stochastic matrix powers](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
 - [Finite forward generators](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 - [Gibbs' inequality](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md) and [its equality condition](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/cross-entropy-eq-shannon-entropy-iff.md) (use natural logarithms throughout).
 - [Mixing implies ergodicity](../../ergodic-theory/mixing/ergodic.md)

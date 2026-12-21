@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/combinations-without-specified-separations/add-not-mem.md"}], "id": "af_c677c970575c8531c9c64134", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsWellBased.add_notMem"}}]}

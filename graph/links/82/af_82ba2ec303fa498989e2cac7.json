@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-curves-and-stable-log-maps/basic-log-geometric-ghosts/node-difference.md"}], "id": "af_82ba2ec303fa498989e2cac7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BasicLogGeometricGhosts.nodeDifference"}}]}

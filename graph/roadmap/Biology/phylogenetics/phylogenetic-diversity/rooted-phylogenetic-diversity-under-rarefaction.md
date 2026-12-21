@@ -2,7 +2,7 @@
 
 Fix a finite rooted tree with nonnegative branch lengths and $n$ labelled observations (marks) on the tree. Several marks may be at one location. Subdivide the tree at the marks and at its vertices. For a resulting edge segment $i$ of length $\ell_i$, let $D_i$ be the labels on its distal side, away from the root. Sample a uniform $k$-element subset of the labels, without replacement, where $1\le k<n$. Let $Y$ be the length of the smallest subtree containing the root and the sampled marks.
 
-For a set of labels $A$, put $q(A)=\binom{n-|A|}{k}/\binom nk$, interpreting an upper index smaller than $k$ as giving zero. By the [Marked items in a uniform random sample](../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), $q(A)$ is the probability of missing $A$. Then
+For a set of labels $A$, put $q(A)=\binom{n-|A|}{k}/\binom nk$, interpreting an upper index smaller than $k$ as giving zero. By the [Marked items in a uniform random sample](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), $q(A)$ is the probability of missing $A$. Then
 
 $$\mathbb E Y=\sum_i \ell_i(1-q(D_i)),\qquad \operatorname{Var}(Y)=\sum_{i,j}\ell_i\ell_j\bigl(q(D_i\cup D_j)-q(D_i)q(D_j)\bigr).$$
 
@@ -10,11 +10,11 @@ Indeed, segment $i$ contributes its length exactly when the sample hits $D_i$. T
 
 ## Depends on
 
-- [Marked items in a uniform random sample](../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
+- [Marked items in a uniform random sample](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md)
 
 ## Proof depends on
 
-- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md)
+- [Variance of a finite sum](../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
 
 ## Sources
 

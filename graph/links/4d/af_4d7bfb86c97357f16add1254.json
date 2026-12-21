@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/rabin-and-streett-automata/to-streett.md"}], "id": "af_4d7bfb86c97357f16add1254", "object": [{"location": {"declaration": "Cslib.Automata.NA.Parity.toStreett"}}]}
