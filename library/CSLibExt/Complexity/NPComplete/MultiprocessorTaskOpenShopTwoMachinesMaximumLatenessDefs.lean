@@ -16,9 +16,10 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenc
 /-!
 # MPT OPEN SHOP WITH TWO PROCESSORS, MAXIMUM LATENESS (OMPT2||L_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessWanted` use,
-moved here from that module so that their proofs can import them from `CSLibExt`.
+These are the definitions shared by the NP-membership target in
+`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessWanted` and
+the SAT-reduction proof in
+`CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessHardness`.
 
 INSTANCE: two processors `M_1, M_2`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1`
 stages and processor sets `μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `1, …, n` with

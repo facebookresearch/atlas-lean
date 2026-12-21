@@ -24,7 +24,6 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessDefs
 
@@ -79,23 +78,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the remaining half of NP-completeness described in `WantedExt/README.md`:
+membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved in
+`CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessHardness`.
 -/
 
 /-- **`OMPT2||L_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted multiprocessorTaskOpenShopTwoMachinesMaximumLateness_mem_NP :
     multiprocessorTaskOpenShopTwoMachinesMaximumLatenessDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to `OMPT2||L_max`.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust, *Complexity results for scheduling
-problems*; Lawler, Lenstra, and Rinnooy Kan (1981, 1982); Brucker (2007), Chapter 11. -/
-public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopTwoMachinesMaximumLateness :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiprocessorTaskOpenShopTwoMachinesMaximumLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLateness
