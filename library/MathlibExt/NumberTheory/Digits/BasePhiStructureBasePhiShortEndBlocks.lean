@@ -325,6 +325,20 @@ private theorem exists_bound (T : Finset ℤ) : ∃ d : ℕ, ∀ i ∈ T, -(d : 
   simp only [Nat.cast_add, Nat.cast_one]
   constructor <;> omega
 
+/-- In a Bergman expansion, the digit at position $k$ is one exactly when the sum of
+$\psi^{i-k}$ over occupied positions $i \ge k$ exceeds $\varphi-1$, where $\psi=1-\varphi$
+is the golden conjugate. -/
+public theorem IsBergmanExpansion.mem_iff_conj_sum {S : Finset ℤ} (h : IsBergmanExpansion S)
+    (k : ℤ) : k ∈ S ↔ φ - 1 < ∑ i ∈ S.filter (k ≤ ·), ψ ^ (i - k) := by
+  obtain ⟨d, hd⟩ := exists_bound S
+  have hb := psi_sum_bounds (d + k.natAbs) k (S.filter (k ≤ ·))
+    (bergman_mono (Finset.filter_subset _ S) h) (fun i hi => by
+      obtain ⟨hi, hk⟩ := Finset.mem_filter.mp hi
+      have := hd i hi
+      omega)
+  simp only [Finset.mem_filter, le_refl, and_true] at hb
+  exact ⟨fun hk => (hb.1 hk).1, fun ht => of_not_not fun hk => (hb.2 hk).2.not_ge ht.le⟩
+
 /- **The window of a base phi expansion.** Write the positive part of an expansion `S` of `N` as
 `a + bφ` (conjugate `a + bψ`), and put `c = N - a - b`. Then `t = aφ - b` (the conjugate of the
 positive part times `φ`) and `s = cφ - b` (the negative part times `φ`) satisfy the bounds below;
@@ -338,7 +352,8 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
       ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∈ S → 2 - φ < a * φ - b) ∧
       ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∉ S → a * φ - b < 2 - φ) ∧
       ((-1 : ℤ) ∈ S → 1 ≤ c * φ - b) ∧ ((-1 : ℤ) ∉ S → c * φ - b < 1) ∧
-      c * φ - b = φ * basePhiValue (S.filter (· < 0)) := by
+      c * φ - b = φ * basePhiValue (S.filter (· < 0)) ∧
+      a * φ - b = φ * ∑ i ∈ S.filter (0 ≤ ·), ψ ^ i := by
   classical
   obtain ⟨hB, hval⟩ := hS
   have hφ := goldenRatio_bounds
@@ -479,7 +494,7 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
   rw [hneg]
   generalize ∑ i ∈ Tn, φ ^ i = v at hN1 ⊢
   have hφ1 : (0 : ℝ) < φ - 1 := by linarith
-  refine ⟨by nlinarith, by nlinarith, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
+  refine ⟨by nlinarith, by nlinarith, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl, rfl⟩
   · by_cases h : (-1 : ℤ) ∈ S
     · linarith [(hN1.1 h).1]
     · exact (hN1.2 h).1
@@ -569,7 +584,7 @@ public theorem basePhi_negative_window (N : ℕ) :
       ∃ a b c : ℤ, (N : ℤ) = a + b + c ∧ -φ < a * φ - b ∧ a * φ - b < φ + 1 ∧
         0 ≤ c * φ - b ∧ c * φ - b < φ ∧ (1 < a * φ - b → c * φ - b < 1) ∧ c * φ - b = s := by
   obtain ⟨S, hS⟩ := exists_isBasePhiExpansion N
-  obtain ⟨a, b, c, -, -, hs, h1, h2, h3, h4, -, d0, -, -, -, -, -, dm, he⟩ := window hS
+  obtain ⟨a, b, c, -, -, hs, h1, h2, h3, h4, -, d0, -, -, -, -, -, dm, he, -⟩ := window hS
   have hj := window_junction hS d0 dm
   refine ⟨S, hS, fun s => ⟨fun h => ⟨a, b, c, hs, h1, h2, h3, h4, hj, he.trans h⟩, ?_⟩⟩
   rintro ⟨a', b', c', hs', k1, k2, k3, k4, kj, hk⟩
@@ -626,6 +641,22 @@ private theorem conv_one_bwd (n : ℕ) :
   have hφ := goldenRatio_bounds
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
+
+/-- If $S$ expands $N=\lfloor n\varphi\rfloor+2n+1$ in base phi, for a natural number $n$,
+then the conjugate value of its nonnegative positions, multiplied by $\varphi$, is
+$\varphi+\{n\varphi\}$, where braces denote fractional part. -/
+public theorem IsBasePhiExpansion.conj_sum_of_beatty_one {N n : ℕ} {S : Finset ℤ}
+    (hS : IsBasePhiExpansion N S) (hn : (N : ℤ) = generalizedBeatty 1 2 1 n) :
+    φ * ∑ i ∈ S.filter (0 ≤ ·), ψ ^ i = φ + Int.fract (n * φ) := by
+  obtain ⟨a, b, c, -, -, hs, k1, k2, k3, k4, -, d0, -, -, -, -, -, dm, -, ht⟩ := window hS
+  have hj := window_junction hS d0 dm
+  obtain ⟨e, t1, t2, s1, s2⟩ := conv_one_bwd n
+  have hφ := Real.one_lt_goldenRatio
+  obtain ⟨rfl, rfl, rfl⟩ := window_unique (hs.symm.trans (hn.trans e.symm)) k1 k2 k3 k4 hj
+    (by linarith) t2 s1 (s2.trans hφ) (fun _ => s2)
+  rw [← ht, Int.fract]
+  push_cast
+  ring
 
 /- `R₁₀`, forward: `t ∈ (-φ, 1 - φ)` gives a term of `V(1, 2, -1)`. -/
 private theorem conv_ten_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : -φ < a * φ - b)
