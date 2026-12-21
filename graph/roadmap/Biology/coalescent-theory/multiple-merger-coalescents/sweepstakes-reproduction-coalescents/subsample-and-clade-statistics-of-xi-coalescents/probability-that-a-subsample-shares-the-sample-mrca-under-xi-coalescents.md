@@ -24,7 +24,7 @@ The subsample misses the sample root exactly when all of $[m]$ has coalesced int
 
 ## Depends on
 
-- [Kingman case: MRCA of a subsample equals the sample MRCA](../../../ranked-labeled-histories-of-coalescent-trees/mrca-of-a-subsample-equals-sample-mrca-with-prob.md)
+- [Kingman case: MRCA of a subsample equals the sample MRCA](../../../ranked-labeled-histories-of-coalescent-trees/subsample-mrca-probability.md)
 - [The Ξ-coalescent rate matrix on partitions of a finite sample](../../../coalescents/xi-coalescent-partition-valued-ctmc-and-restrict.md)
 - [Merger rates of the Bolthausen–Sznitman coalescent](../../../coalescents/merger-rate-volume.md)
 
