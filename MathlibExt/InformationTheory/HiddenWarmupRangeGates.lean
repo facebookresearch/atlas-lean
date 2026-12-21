@@ -75,11 +75,6 @@ and gains, hold exactly when $n=m$, $x=y$ and $s=t$. The readings at $(1/2,1,3)$
 $(2/3,3/4,2)$ agree for every $k$ for suitable positive gains, so one threshold can hide
 distinct sizes.
 
-Reading, not proved here: $(N+k)h^{N+k-1}-(N+k-1)h^{N+k}$ is read as the probability that
-$N+k$ independent uniform observations have range at most the fraction $h$ of the support width,
-and $s^k$ as the probability that a detector retains the batch at each of $k$ independent
-additions.
-
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.18, p. 178, for independent uniform draws at an unknown scale.
 Proved here: recovery using sample ranges, two thresholds and uncounted warm-up draws.
