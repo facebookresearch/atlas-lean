@@ -22,6 +22,8 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [Hard attention computes scaled tape-head positions](hard-attention-averages-head-moves.md)
 - [Hard attention retrieves the last write to the next tape cell](hard-attention-last-tape-write.md)
 - [Recurrent language models](recurrent-language-models/README.md)
+- [The factoid sampling model](factoid-sampling-model.md)
+- [Expected positive mass loss under coarsening](expected-coarsening-mass-loss.md)
 - [Valid octant tiling words](valid-octant-tiling-word.md)
 - [A ReLU network computes clipped absolute difference](relu-clipped-equality-test.md)
 - [A hardmax attention head selects an affine target position](hardmax-affine-position-selection.md)
