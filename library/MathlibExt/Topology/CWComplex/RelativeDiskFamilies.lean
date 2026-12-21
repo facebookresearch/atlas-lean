@@ -9,13 +9,13 @@ module
 
 public import MathlibExt.Topology.CWComplex.ProductDiskBoundary
 public import Mathlib.Topology.CWComplex.Abstract.Basic
-import Mathlib.CategoryTheory.SmallObject.TransfiniteCompositionLifting
+import MathlibExt.Topology.CWComplex.CellularExtension
 import Mathlib.Topology.CompactOpen
 import Mathlib.Tactic
 
 /-! # Extension of disk families over a relative CW complex
 
-The private lifting-from-cells argument is adapted from ATLAS #32688,
+The lifting-from-cells step is `TopCat.RelativeCWComplex.hasLiftingProperty_of_cells` from
 `Topology/CWComplex/CellularExtension.lean`.
 -/
 noncomputable section
@@ -149,14 +149,6 @@ public theorem rectangle_iff (r j : ℕ) (Y : TopCat.{u}) :
     · obtain ⟨a, ea⟩ := hy; change diskBoundaryInclusion.{u} j a = y at ea; subst y; exact Gs x a
   · intro fill l s h; exact rectangle r j l s h fill
 
-private theorem lift_cells {A X T Z : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCWComplex inc)
-    (p : T ⟶ Z) (h : ∀ γ : c.Cells, HasLiftingProperty (diskBoundaryInclusion.{u} γ.j) p) :
-    HasLiftingProperty inc p := by
-  let W := MorphismProperty.ofHoms (fun γ : c.Cells ↦ diskBoundaryInclusion.{u} γ.j)
-  have hc := c.transfiniteCompositionOfShape' (I := W) (fun γ ↦ MorphismProperty.ofHoms.mk γ)
-  apply (W.transfiniteCompositionsOfShape_pushouts_coproducts_le_llp_rlp ℕ _ ⟨hc⟩) p
-  rintro _ _ _ ⟨γ⟩; exact h γ
-
 private def restriction (r : ℕ) (Y : TopCat.{u}) :
     TopCat.of C(disk.{u} r, Y) ⟶ TopCat.of C(diskBoundary.{u} r, Y) :=
   TopCat.ofHom ⟨fun f ↦ f.comp (diskBoundaryInclusion.{u} r).hom,
@@ -202,7 +194,7 @@ public theorem extend {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCWComple
     TopCat.ofHom ((l.comp ContinuousMap.prodSwap).curry)
   have sq : CommSq top inc (restriction r Y) bot :=
     ⟨ConcreteCategory.hom_ext _ _ fun a ↦ ContinuousMap.ext fun t ↦ (corner t a).symm⟩
-  have := lift_cells c (restriction r Y) (fun γ ↦ cell_lift r γ.j Y (fill γ))
+  have := c.hasLiftingProperty_of_cells (restriction r Y) (fun γ ↦ cell_lift r γ.j Y (fill γ))
   refine ⟨sq.lift.hom.uncurry.comp ContinuousMap.prodSwap, ?_, ?_⟩
   · intro t x; exact DFunLike.congr_fun (ConcreteCategory.congr_hom sq.fac_right x) t
   · intro t a; exact DFunLike.congr_fun (ConcreteCategory.congr_hom sq.fac_left a) t
