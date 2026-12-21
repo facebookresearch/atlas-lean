@@ -19,14 +19,16 @@ open Finset
 /-- **Dualization preserves the exact size and width budgets of normal forms.**
 Interpret each finite list of lists of signed variables first as a CNF, then as a DNF on
 exactly the same literals. Swapping the connectives computes the dual predicate obtained by
-complementing the input and negating the output. For every width bound the sets of attainable
-sizes agree in both directions, even for empty clauses, empty families and repeated literals.
+complementing the input and negating the output. Size counts the inner lists, width bounds
+their lengths counting occurrences, and a term or clause may contain both signs of one variable.
+For every width bound the sets of attainable sizes agree in both directions, even for empty
+clauses, empty families and repeated literals. Exercise 4.2 of the source asks what happens on
+exchanging conjunction and disjunction in a CNF; Definition 4.1 there excludes opposite signs
+of one variable within a DNF term, which changes which exact sizes are attainable. The budget
+equalities for these unrestricted lists are derived here.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 4.2, p. 107, asks what happens on exchanging conjunction and
-disjunction in a CNF for a Boolean function. The dual DNF identity is proved here, together with
-equivalence of all attainable size and width budgets, both ways and including empty formulas and
-empty clauses. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Definitions 4.1, 4.3–4.4, pp. 93–94;
+Exercise 4.2, p. 107)][odonnell2021boolean]. -/
 theorem dual_normal_form_resources (n : ℕ) (f : BoolCube n → Prop) :
     let neg := fun x : BoolCube n => fun i => !(x i)
     let dual := fun (h : BoolCube n → Prop) x => ¬h (neg x)
