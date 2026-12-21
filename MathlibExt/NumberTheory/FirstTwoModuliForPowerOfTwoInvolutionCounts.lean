@@ -18,6 +18,7 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace SteinExtrema
 noncomputable section
+/-- `roots n` is the number of solutions of $x^2=1$ in `ZMod n`. -/
 public def roots (n : ℕ) := Nat.card {x:ZMod n // x^2=1}
 private abbrev tors (A : Type*) [CommGroup A] := (powMonoidHom 2:A→*A).ker
 private lemma units (n : ℕ) : roots n=Nat.card (tors (ZMod n)ˣ) := by
@@ -85,8 +86,12 @@ private lemma oddroots (a : ℕ) (ha : Odd a) : roots a=2^a.primeFactors.card :=
     obtain ⟨ao,bo⟩:=Nat.odd_mul.mp ha
     rw [crt co,h1 ao,h2 bo,Nat.primeFactors_mul (by omega) (by omega),
       Finset.card_union_of_disjoint co.disjoint_primeFactors,pow_add]
+/-- A table indexed by `r : Fin 12`; the main theorem shows that `first r` is the least positive
+$n$ with `roots n` at least $2^{r+1}$. -/
 public def first : Fin 12 → ℕ := ![3,8,24,120,840,9240,120120,2042040,38798760,892371480,
     25878772920,802241960520]
+/-- A table indexed by `r : Fin 12`; the main theorem shows that `second r` is the second least
+positive $n$ with `roots n` at least $2^{r+1}$. -/
 public def second : Fin 12 → ℕ := ![4,12,40,168,1320,10920,157080,2282280,46966920,1125164040,
     27663515880,957514598040]
 private def ps : Fin 13 → ℕ := ![3,5,7,11,13,17,19,23,29,31,37,41,43]
