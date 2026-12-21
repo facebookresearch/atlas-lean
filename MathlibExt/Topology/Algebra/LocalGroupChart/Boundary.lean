@@ -25,8 +25,9 @@ exactly when $r\le T/2$. Whenever it is a chart there, its inverse respects all 
 formed inside the image exactly when $r\le T/3$.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
+p. 154. -/
 theorem centered_radii {T r : ℝ} (hT : 0 < T) (hr : 0 < r) :
     (InjOn (phase T) (Ioo (-r) r) ↔ r ≤ T / 2) ∧
     ∀ hi : r + r ≤ T, preserves (· * ·) (· + ·) (circle_chart hT hr hr hi).symm ↔ r ≤ T / 3 := by
@@ -45,8 +46,9 @@ operations, the width is at most $2T/3$. A chart with that width has both laws e
 $l=u=T/3$. In particular the symmetric open interval attains the bound.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
+p. 154. -/
 theorem maximal_width {T l u : ℝ} (hT : 0 < T) (hl : 0 < l) (hu : 0 < u) (hi : l + u ≤ T) :
     let e := circle_chart hT hl hu hi
     (preserves (· * ·) (· + ·) e.symm → l + u ≤ 2 * T / 3) ∧
@@ -66,8 +68,9 @@ therefore $-T/3$, not the sum $2T/3$ of the two original coordinates.
 
 Source: Derived here as an explicit witness for the example posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
+p. 154. -/
 theorem first_wrap {T r : ℝ} (hT : 0 < T) (lo : T / 3 < r) (hi : r + r ≤ T) :
     let hr : 0 < r := (by linarith)
     let e := circle_chart hT hr hr hi

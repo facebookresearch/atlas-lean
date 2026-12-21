@@ -42,9 +42,10 @@ $x\mapsto\exp(2\pi i x/T)$ is a homeomorphism onto its image in the unit circle.
 
 Source: Derived here for the one-sided chart example posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154, using Mathlib’s `AddCircle.homeomorphCircle`; the
-symmetric arc bijection is already in Mathlib. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
+p. 154, using Mathlib’s `AddCircle.homeomorphCircle`; the symmetric arc bijection is already in
+Mathlib. -/
 def circle_chart (hT : 0 < T) (hl : 0 < l) (hu : 0 < u) (width : l + u ≤ T) :
     Ioo (-l) u ≃ₜ phase T '' Ioo (-l) u :=
   let W := Ioo (-l) u
@@ -74,8 +75,9 @@ source always map to products. For every product staying inside the target arc, 
 returns the sum of the inverse coordinates exactly when $2l+u\le T$ and $l+2u\le T$.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
+p. 154. -/
 theorem circle_laws (hT : 0 < T) (hl : 0 < l) (hu : 0 < u) (width : l + u ≤ T) :
     let e := circle_chart hT hl hu width
     preserves (· + ·) (· * ·) e ∧

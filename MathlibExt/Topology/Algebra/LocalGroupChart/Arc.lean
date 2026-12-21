@@ -29,8 +29,9 @@ centered open arc of angular radius $2\pi r/T$. Its inverse sends a point $z$ of
 to $T\arg(z)/(2\pi)$, with the principal argument measured in radians.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154; it uses Mathlib's centered arc and principal argument. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
+p. 154; it uses Mathlib's centered arc and principal argument. -/
 theorem centered_read {T r : ℝ} (hT : 0 < T) (hr : 0 < r) (hi : r + r ≤ T) :
     let e := circle_chart hT hr hr hi
     phase T '' Ioo (-r) r = Circle.centeredArc ((2 * π / T) * r) ∧
@@ -68,9 +69,9 @@ sums formed inside its source, but its inverse does not preserve all products fo
 its target.
 
 Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154 (definition p. 153). The particular window is derived
-here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problem 28.19x, printed
+p. 154 (definition p. 153). The particular window is derived here. -/
 theorem circle_example :
     let W := Ioo (-(1 / 2 : ℝ)) (1 / 2)
     let V := phase 1 '' W

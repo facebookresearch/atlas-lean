@@ -36,8 +36,9 @@ open ball of radius $r>0$ about zero if and only if every nonzero period has sem
 $2r$. A period of seminorm exactly $2r$ does not obstruct injectivity.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problems 28.19x–20x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problems 28.19x–20x, printed
+p. 154. -/
 theorem ball_injective (hr : 0 < r) : InjOn ((↑) : E → E ⧸ L) (ball 0 r) ↔
     ∀ v ∈ L, v ≠ 0 → 2 * r ≤ ‖v‖ := by
   rw [inj_iff, ball_sub_ball hr hr, sub_zero, ← two_mul, period_free]
@@ -49,8 +50,9 @@ all sums formed within its image if and only if each nonzero period has seminorm
 Equality is allowed for this open ball.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problems 28.19x–20x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problems 28.19x–20x, printed
+p. 154. -/
 theorem ball_inverse (hr : 0 < r) (hi : InjOn ((↑) : E → E ⧸ L) (ball 0 r)) :
     preserves (· + ·) (· + ·) (quotient_chart L (ball 0 r) isOpen_ball hi).symm ↔
       ∀ v ∈ L, v ≠ 0 → 3 * r ≤ ‖v‖ := by

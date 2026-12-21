@@ -58,8 +58,9 @@ nonzero period exactly when both $2l+u\le T$ and $l+2u\le T$. In particular each
 bound includes equality for the open interval.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problems 28.19x–20x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problems 28.19x–20x, printed
+p. 154. -/
 theorem interval_tests {T l u : ℝ} (hT : 0 < T) (hl : 0 < l) (hu : 0 < u) :
     let W := Ioo (-l) u
     (InjOn ((↑) : ℝ → AddCircle T) W ↔ l + u ≤ T) ∧

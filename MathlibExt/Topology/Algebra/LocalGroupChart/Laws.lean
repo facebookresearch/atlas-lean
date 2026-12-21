@@ -29,8 +29,9 @@ $m(x,y)=z$ among three points of the source must imply the corresponding equatio
 target. No closure of either subset under the operation is part of this condition.
 
 Source: Formulated from the forward clause of O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, definition of local isomorphism, printed p. 153. General binary operations are used here. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, definition of local
+isomorphism, printed p. 153. General binary operations are used here. -/
 @[expose]
 def preserves (m : X → X → X) (n : Y → Y → Y) (e : U ≃ₜ V) : Prop :=
   ∀ x y z : U, m x y = z → n (e x) (e y) = e z

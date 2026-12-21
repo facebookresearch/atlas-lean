@@ -40,8 +40,9 @@ $(U+U-U)\cap L$ contains no nonzero element. Injectivity of the quotient on $U$ 
 weaker test using $U-U$ instead when $U$ contains zero.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problems 28.19x–20x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problems 28.19x–20x, printed
+p. 154. -/
 theorem window_laws [TopologicalSpace G] {V : Set (G ⧸ L)} (e : U ≃ₜ V)
     (read : ∀ x : U, (e x).val = (x.val : G ⧸ L)) :
     preserves (· + ·) (· + ·) e ∧
@@ -64,8 +65,9 @@ injective, the restriction is a homeomorphism onto its image in the quotient top
 
 Source: Derived here for the chart criteria in connection with O. Viro, O. Ivanov, N. Netsvetaev
 and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problems 28.19x–20x, printed p. 154. -/
+[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+the authors' undated copy (the copy prints no edition or year), §28′4x, Problems 28.19x–20x, printed
+p. 154. -/
 def quotient_chart (ho : IsOpen U) (hi : InjOn ((↑) : G → G ⧸ L) U) :
     U ≃ₜ ((↑) : G → G ⧸ L) '' U :=
   let f := U.domRestrict ((↑) : G → G ⧸ L)
