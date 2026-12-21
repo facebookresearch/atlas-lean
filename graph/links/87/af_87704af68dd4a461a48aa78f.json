@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/hyperbolic-groups/is-delta-hyperbolic-of-dist-eq-word-leng.md"}], "id": "af_87704af68dd4a461a48aa78f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.isDeltaHyperbolic_of_dist_eq_wordLength"}}]}

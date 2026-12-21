@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-string-representations/order.md"}], "id": "af_748e7d891c24e16e3173199b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.SelfiesChainGrammarWanted.BondPart.order"}}]}

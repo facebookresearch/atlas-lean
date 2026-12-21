@@ -3,7 +3,7 @@
 Let $g \ge 1$ be an integer, $r \ge 2$ an even integer, $K$ a number field, $A$ an
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$ and $L$ an ample
 [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) line bundle on
-$A$ defining a principal [polarization](../../polarization.md). Let $h_\Theta(A, L)$ be the
+$A$ defining a principal [polarization](../../rigidity-line-bundles-and-duality/polarization.md). Let $h_\Theta(A, L)$ be the
 [theta height](../theta-height.md) of level $r$ of the base change of $(A, L)$ to
 $\overline{\mathbb{Q}}$, $h_F^{\mathrm{Del}}(A) = h_F(A) + \frac{g}{2} \log \pi$ for the
 [stable Faltings height](../../stable-faltings-height/faltings-height.md) $h_F$, Pazuki's stable
@@ -39,7 +39,7 @@ $h_F^{\mathrm{Del}}(A)$ by $H_F$ uses a lower bound for $h_F^{\mathrm{Del}}(A)$,
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h_F(A)$
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
-- [Polarization](../../polarization.md), for principal polarizations
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [C₁](../../../../Analysis/inequalities/constants-of-pazuki-s-theta-height-comparison/c-2.md), for $C_1(g, r)$
 

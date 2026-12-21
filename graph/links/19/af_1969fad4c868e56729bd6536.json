@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/integral-to-measure-eq-expectation.md"}], "id": "af_1969fad4c868e56729bd6536", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.integral_toMeasure_eq_expectation"}}]}

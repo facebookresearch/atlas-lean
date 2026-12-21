@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/propositional-dynamic-logic-with-parallel-compos/to-pdl.md"}], "id": "af_c300fc3f0949e3cf8354c22e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PDL.Parallel.Formula.toPDL"}}]}

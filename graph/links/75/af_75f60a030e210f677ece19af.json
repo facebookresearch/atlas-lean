@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/information-theoretic-channels/joint-apply-to-real.md"}], "id": "af_75f60a030e210f677ece19af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.FiniteChannel.joint_apply_toReal"}}]}

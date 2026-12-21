@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/recursive-least-squares/rls-fst-eq.md"}], "id": "af_37fd762c8ae1fc22b2b134c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.RecursiveLeastSquares.rls_fst_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/lovasz-local-lemma-general-finite.md"}], "id": "af_10d997ed5e5ef4a7fa418eb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Combinatorics.LovaszLocalLemmaGeneralWanted.lovasz_local_lemma_general_finite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/sum-mul-norm-sub-sq-mean-le.md"}], "id": "af_fca720650fc48411a2ba2c0d", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixture.sum_mul_norm_sub_sq_mean_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/mader-clique-minor-of-average-degree.md"}], "id": "af_0437af3e1239c363d8844db0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mader_cliqueMinor_of_averageDegree"}}]}

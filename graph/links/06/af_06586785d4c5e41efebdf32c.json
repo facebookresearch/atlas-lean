@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/gaussian-selection/inverse-mills-ratio-neg-eq-pdf-div-upper.md"}], "id": "af_06586785d4c5e41efebdf32c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.inverseMillsRatio_neg_eq_pdf_div_upperTail"}}]}
