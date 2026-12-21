@@ -24,11 +24,13 @@ inputs share their remaining mass equally. The unrestricted capacity is one bit 
 zero weight on the confusion symbol.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, online
-version 7.2 (2005), §10.6, p. 169, and §10.10, solution to Exercise 10.4, (10.27), p. 173,
-gives the mutual information $H_2(p_0 + p_?/2) - p_?$ in bits and the one-bit capacity,
-attained with no use of the confusion input. The maximum at fixed confusion mass, its equality
-condition and the uniqueness of the capacity-achieving law are derived here.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+version 7.2 (2005), §10.6, p. 169, and §10.10, solution to Exercise 10.4, (10.27) and its special
+cases, pp. 173–174 (not read; unverified), for the mutual information $H_2(p_0 + p_?/2) - p_?$ in
+bits, its value $1 - p_?$ when $p_0 = p_1$ and $H_2(p_0)$ when $p_? = 0$, and the one-bit capacity,
+attained with no use of the confusion input; and §2.4, (2.36), p. 33 (not read; unverified), for
+$H(X) \le \log|\mathcal{A}_X|$ with equality iff $X$ is uniform, which with (10.27) gives the
+maximum at fixed confusion mass, its equality condition and the uniqueness of the
+capacity-achieving law. -/
 public theorem ternary_confusion_capacity :
     let W := fun (x : Option Bool) (y : Bool) => x.elim (1 / 2:ℝ) (fun z => if z = y then 1 else 0)
     let p := fun (s r : ℝ) (x : Option Bool) => x.elim s (fun z => if z then r else 1 - s - r)
