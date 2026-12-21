@@ -16,11 +16,13 @@ $$
 
 - [Merged-staircase property for sparse multi-index functions](merged-staircase-property.md)
 - [Mean-field representation of two-layer neural networks](../../supervised-learning/two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk-and-mean-field-scaling-limits/mean-field-two-layer-network-representation.md)
+- [Mean Field Risk](../../supervised-learning/two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk-and-mean-field-scaling-limits/mean-field-risk.md)
 
 ## Proof depends on
 
 - [Merged-staircase property for sparse multi-index functions](merged-staircase-property.md)
 - [Mean-field representation of two-layer neural networks](../../supervised-learning/two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk-and-mean-field-scaling-limits/mean-field-two-layer-network-representation.md)
+- [Mean Field Network empirical Law](../../supervised-learning/two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk-and-mean-field-scaling-limits/mean-field-network-empirical-law.md)
 
 ## Expansion
 
