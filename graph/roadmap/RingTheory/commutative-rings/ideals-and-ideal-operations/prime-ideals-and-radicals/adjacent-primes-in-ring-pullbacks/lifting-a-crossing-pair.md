@@ -14,14 +14,14 @@ Adjacency is a hypothesis on the two primes in $D$; only strict inclusion is ass
 
 ## Depends on
 
-- Use [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) for the three rings and [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md) for the compatible pairs inside their two-factor product.
+- Use [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) for the three rings and [Subring containing the identity](../../../../../Algebra/rings-and-fields/subring-with-identity.md) for the compatible pairs inside their two-factor product.
 - [Ideal of a ring](../../ideal.md) and [Prime ideal of a commutative ring](../prime-ideal.md) specify the ideals and primes in the kernel conditions.
 - [Extension and contraction of ideals along a ring homomorphism](../extension-and-contraction-of-ideals.md) identifies contraction with inverse image, here taken along the second projection.
 
 ## Proof depends on
 
 - The off-kernel correspondence recalled in the proof gives a prime $Q'$ of $B$ missing some element of $K$ and contracting to $H'$ (p. 5). This correspondence has no page yet; see Expansion.
-- Since $p_B^{-1}(Q'+K)=H'+I\subseteq H''$, the ideal $Q'+K$ misses the multiplicative set $p_B(D\setminus H'')$; [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md) gives a maximal such overideal $Q''$, which is prime by [Ideals maximal among those disjoint from a multiplicative subset are prime](../ideals-maximal-disjoint-from-multiplicative-set.md) (p. 5).
+- Since $p_B^{-1}(Q'+K)=H'+I\subseteq H''$, the ideal $Q'+K$ misses the multiplicative set $p_B(D\setminus H'')$; [Zorn's lemma](../../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md) gives a maximal such overideal $Q''$, which is prime by [Ideals maximal among those disjoint from a multiplicative subset are prime](../ideals-maximal-disjoint-from-multiplicative-set.md) (p. 5).
 - [The preimage of a prime ideal under a ring homomorphism is prime](../preimage-of-prime-ideal.md) applies to $p_B^{-1}(Q'')$; since $H'\subsetneq H'+I\subseteq p_B^{-1}(Q'')\subseteq H''$, adjacency leaves $H''$ as its only possible value (p. 5).
 
 ## Expansion
