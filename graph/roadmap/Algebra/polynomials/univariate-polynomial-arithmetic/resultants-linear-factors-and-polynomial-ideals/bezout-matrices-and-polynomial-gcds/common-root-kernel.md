@@ -12,7 +12,7 @@ one block for each distinct root $\alpha$ of the gcd, where $m_\alpha$ is its mu
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 - [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Bézout matrix of two polynomials in a chosen basis](definition.md)
-- [Every polynomial over a field has a splitting field](../../../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
+- [Every polynomial over a field has a splitting field](../../../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
 - [Submodule](../../../../modules/submodule.md)
 - [Linear map](../../../../modules/linear-map.md)
 
