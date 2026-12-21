@@ -44,4 +44,6 @@ A good expansion links:
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.6)–(6.4.10), printed p. 227, for the angular modes $\cos(n\theta)$ and $\sin(n\theta)$. The main result is derived here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.6)–(6.4.10), printed p. 227, for the angular modes $\cos(n\theta)$ and $\sin(n\theta)$.
+
+- L. Flatto, D. J. Newman and H. S. Shapiro, *The level curves of harmonic functions*, Trans. Amer. Math. Soc. 123 (1966), 425–436, §III.1, pp. 425–426. For entire planar harmonic functions their reflection argument gives uniqueness on two lines at an irrational multiple of pi, while rational angles admit nonzero examples. The disk-centred, sequence-sampled version, its coefficient recovery and its exact kernel are derived here.
