@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/binary-constraint-satisfaction/cmp-pair-run.md"}], "id": "af_87d9b9b508dcd2e3e8d090f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Karp.CspVerify.cmpPair_run"}}]}

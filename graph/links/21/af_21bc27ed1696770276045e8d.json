@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/transformer-recognizers/is-guhat.md"}], "id": "af_21bc27ed1696770276045e8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.TransformerRecognizer.GeneralizedTransformer.IsGUHAT"}}]}

@@ -17,3 +17,4 @@ Builds on [Linear and local symplectic geometry](../linear-and-local-symplectic-
 - [Wrapped Floer algebra of a cotangent fiber in $T^*S^1$](wrapped-floer-cohomology-of-a-cotangent-fiber-on-the-cylinder.md)
 - [Symplectic cohomology of a Liouville domain](symplectic-cohomology-of-a-liouville-domain.md)
 - [Viterbo restriction functor for Liouville subdomains](viterbo-restriction-functor-for-liouville-subdomains.md)
+- [Ends of one-dimensional Floer polygon moduli](ends-of-one-dimensional-polygon-moduli.md)

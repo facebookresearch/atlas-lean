@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/finite-metric-weightings/has-microscopic-weighting.md"}], "id": "af_a330fb97c28989202c5c0631", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MicroscopicWeightingWanted.HasMicroscopicWeighting"}}]}

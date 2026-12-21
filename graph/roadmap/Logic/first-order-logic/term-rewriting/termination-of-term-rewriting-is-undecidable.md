@@ -14,8 +14,8 @@ Consider finite [term rewriting systems](../automated-deduction/term-rewriting-s
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Totality is undecidable](../../../TheoryOfComputation/computability/totality-problem-for-programs/not-tm2-decidable-total.md)
+- [Halting is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Totality is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-decidable-total.md)
 
 ## Sources
 

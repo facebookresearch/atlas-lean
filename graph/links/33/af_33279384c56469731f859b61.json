@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/trace-class-and-traces/is-trace-class-one-iff.md"}], "id": "af_33279384c56469731f859b61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.isTraceClass_one_iff"}}]}

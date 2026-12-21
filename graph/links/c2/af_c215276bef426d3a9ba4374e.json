@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/offline-optimum.md"}], "id": "af_c215276bef426d3a9ba4374e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MatroidPrefix.offlineOptimum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/a-finite-occupancy-chain-with-symmetric-rate-per/death-rate-nonneg.md"}], "id": "af_b8dda75d9a6053736d22d5eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FiniteOccupancy.deathRate_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/integral-unramified-cycle-pairing/cycle-sum.md"}], "id": "af_2dae158836276634fb45f6e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IntegralUnramifiedCyclePairing.cycleSum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/random-segregation-of-extrachromosomal-dna/tsum-sq-mul-segregation-prob.md"}], "id": "af_8e9e222b017e47e361c6325a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.EcDNASegregation.tsum_sq_mul_segregationProb"}}]}

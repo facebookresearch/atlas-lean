@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/discrete-fiber/ess-surj-iff-forall-nonempty-fiber-of-is.md"}], "id": "af_429bf35e640e393a1da71b87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.essSurj_iff_forall_nonempty_fiber_of_isDiscrete"}}]}

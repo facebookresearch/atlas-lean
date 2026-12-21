@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/regret-eq-cond-regret-of-card-eq-two.md"}], "id": "af_4d4cae5455fffca065ad93d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RegretMatchingRule.regret_eq_condRegret_of_card_eq_two"}}]}

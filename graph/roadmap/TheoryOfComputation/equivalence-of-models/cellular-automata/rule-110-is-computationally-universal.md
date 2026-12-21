@@ -16,7 +16,7 @@ region leads to eventually periodic behavior.
 
 - [Cyclic tag systems emulate tag systems](../tag-systems/cyclic-tag-systems-emulate-tag-systems.md)
 - [Tag systems emulate Turing machines](../tag-systems/tag-systems-emulate-turing-machines.md)
-- [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

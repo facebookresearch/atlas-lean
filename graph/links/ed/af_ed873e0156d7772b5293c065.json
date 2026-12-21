@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md"}], "id": "af_ed873e0156d7772b5293c065", "object": [{"location": {"declaration": "LaplaceTransform.laplace_deriv_of_norm_le_exp"}}]}

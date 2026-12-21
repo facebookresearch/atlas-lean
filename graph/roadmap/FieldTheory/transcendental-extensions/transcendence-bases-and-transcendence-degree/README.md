@@ -8,6 +8,8 @@ pages follow Chapter 9 of J. S. Milne's *Fields and Galois Theory* (version 5.10
 Project.
 
 - [Algebraically independent family](algebraically-independent-family.md)
+- [The variables of a polynomial algebra are algebraically independent](polynomial-variables.md)
+- [An algebraically independent family is linearly independent](linear-independence.md)
 - [Purely transcendental extension](purely-transcendental-extension.md)
 - [Transcendence basis](transcendence-basis.md)
 - [An element that makes an independent set dependent is algebraic over it](element-making-an-independent-set-dependent-is-algebraic.md)

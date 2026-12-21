@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/backward-vec-succ-eq.md"}], "id": "af_3ed5ea2d40848527f6a5c7c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousPathSums.backwardVec_succ_eq"}}]}

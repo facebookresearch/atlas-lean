@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/range-guarded-empirical-heat-transfer-correlatio/power-law-correlation-heat-rate-sign.md"}], "id": "af_be3ffa3b7f9f7d2b5ba34dad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CorrelationDomains.powerLawCorrelation_heatRate_sign"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/insertion-sort/insertion-sort-correct.md"}], "id": "af_e9a0b2e19ede6591cf80ee39", "extensions": {"org.atlas-wiki": {"duplicates": ["CSLibExt.Specs.Sorting.sorting_insertionSort"]}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.insertionSort_correct"}}]}

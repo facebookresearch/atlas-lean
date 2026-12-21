@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/created-limit-functor/target-functor.md"}], "id": "af_af14178020150a80fd0f428b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.CreatedLimitFunctor.targetFunctor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/coxeter-matrices-and-coxeter-systems/group-ato-perm-surjective.md"}], "id": "af_b64a814482d9fb64a1bbfd4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CoxeterMatrix.groupAToPerm_surjective"}}]}

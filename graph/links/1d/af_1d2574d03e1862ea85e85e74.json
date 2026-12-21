@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-09/zone-heat-inventory/heat-inventory-has-deriv-at.md"}], "id": "af_1d2574d03e1862ea85e85e74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZoneHeatInventory.heat_inventory_hasDerivAt"}}]}

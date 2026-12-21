@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/soundness-and-completeness-of-normal-modal-logic/valid-to-proposition.md"}], "id": "af_c94619c4bef365f4c70adc0b", "object": [{"location": {"declaration": "Cslib.Modal.KripkeModel.valid_toProposition"}}]}

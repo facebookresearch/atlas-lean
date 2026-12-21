@@ -16,7 +16,7 @@ The proof has two independent parts: [FEEDBACK VERTEX SET belongs to NP on plana
 - [FEEDBACK VERTEX SET belongs to NP on planar digraphs with in- and out-degree at most 3](feedback-vertex-set-directed-planar-degr-2.md)
 - [SAT reduces to FEEDBACK VERTEX SET on planar digraphs with in- and out-degree at most 3](sat-dec-poly-many-one-red-feedback-verte-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

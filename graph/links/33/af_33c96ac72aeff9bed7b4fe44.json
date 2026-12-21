@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pair-sequence-exact/is-exact-pair-sequence.md"}], "id": "af_33c96ac72aeff9bed7b4fe44", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.isExactPairSequence"}}]}

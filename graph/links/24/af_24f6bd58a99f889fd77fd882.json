@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/rk4-order-four.md"}], "id": "af_24f6bd58a99f889fd77fd882", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.rk4_orderFour"}}]}

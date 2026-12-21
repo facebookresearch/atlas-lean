@@ -7,7 +7,7 @@ A family of $d$-dimensional complexes $\{X_n\}$ with $|X_n(0)| \to \infty$ is a 
 ## Depends on
 
 - [Link of a face in a weighted complex](link-of-face.md)
-- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 
 ## Sources
 
