@@ -131,7 +131,8 @@ private lemma part_dvd {B d : ℤ} {x y s : ℚ} (hx : x ≠ 0)
     · simp [Nat.factorization_eq_zero_of_not_dvd hld]
   · simp [Nat.factorization_eq_zero_of_not_prime d.natAbs hl]
 
-private lemma invert_x {B x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve B x y) :
+/-- If `(x, y)` with `x ≠ 0` lies on `y² = x(x² + B)`, then so does `(B / x, B y / x²)`. -/
+public lemma invert_x {B x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve B x y) :
     OnCurve B (B / x) (B * y / x ^ 2) := by
   unfold OnCurve at *
   field_simp
@@ -386,7 +387,9 @@ private lemma cases_ne_two {p q : ℕ} (h : Cases p q) : p ≠ 2 ∧ q ≠ 2 := 
   simp [Cases] at h
   constructor <;> intro he <;> simp [he] at h
 
-private lemma cast_mod8 {p a : ℕ} (h : p % 8 = a) : (p : ZMod 8) = (a : ZMod 8) := by
+/-- If `p % 8 = a`, then `p` and `a` have equal casts in `ZMod 8`. Corollary of
+`ZMod.natCast_mod`. -/
+public lemma cast_mod8 {p a : ℕ} (h : p % 8 = a) : (p : ZMod 8) = (a : ZMod 8) := by
   rw [← ZMod.natCast_mod p 8, h]
 
 /-- The list of signed factor pairs of `pq` passing the mod-eight test for `y² = x³ − 2pqx`. -/
@@ -408,9 +411,9 @@ private lemma originalReps_length {p q : ℕ} (h : Cases p q) :
         cast_mod8 hp, cast_mod8 hq] <;> exact of_decide_eq_true rfl
 
 
--- A prime appearing once in a coefficient forces the other coefficient to be a square
--- modulo that prime. Primitivity ensures that the denominator used modulo the prime is nonzero.
-private lemma quartic_square_mod {l : ℕ} (hl : l.Prime) {a b u v w : ℤ}
+/-- If `l` is prime, `l ∤ b`, `u` and `v` are coprime and `w² = l b u⁴ + a v⁴`, then `a` is a
+square modulo `l`. -/
+public lemma quartic_square_mod {l : ℕ} (hl : l.Prime) {a b u v w : ℤ}
     (hb : ¬(l : ℤ) ∣ b) (hc : u.natAbs.Coprime v.natAbs)
     (hw : w ^ 2 = ((l : ℤ) * b) * u ^ 4 + a * v ^ 4) :
     IsSquare (a : ZMod l) := by
@@ -502,8 +505,11 @@ private lemma dual_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q
         exact ((by decide : ¬ _ = _) hm8).elim
   · omega
 
--- The rank-one cases need the primitive quartic as well as the class of the coordinate.
-private lemma dual_quartic {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+/-- Let `p, q` be primes other than `2` and let `(x, y)` with `x ≠ 0` lie on `y² = x(x² + 8pq)`.
+Then there are integers `d, e, u, v, w` and a rational `s` such that `0 < d`, `(d, e)` is in
+`signedFactors p q`, `u` and `v` are coprime, `w² = d u⁴ + 8e v⁴`, `d ≡ 1` modulo eight, and
+`x = d s²` or `8pq / x = d s²`. -/
+public lemma dual_quartic {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
     {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
     ∃ (d e u v w : ℤ) (s : ℚ), 0 < d ∧ (d, e) ∈ signedFactors p q ∧
       u.natAbs.Coprime v.natAbs ∧ w ^ 2 = d * u ^ 4 + 8 * e * v ^ 4 ∧ (d : ZMod 8) = 1 ∧
@@ -527,6 +533,33 @@ private lemma dual_quartic {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p �
     exact_mod_cast this
   have ⟨hdodd, heodd⟩ := odd_factors (odd_prime hp hp2) (odd_prime hq hq2) he
   exact ⟨d, e, u, v, w, s, hd, hm, hc, hw, dual_admissible hdodd heodd hc hw, hds⟩
+
+/-- Let `p, q` be primes other than `2` and let `(x, y)` with `x ≠ 0` lie on `y² = x(x² - 2pq)`.
+Then there are integers `d, e, u, v, w` and a rational `s ≠ 0` such that `(d, e)` is in
+`signedFactors p q`, `u` and `v` are coprime, `w² = d u⁴ - 2e v⁴`, `(d, e)` passes the test
+`admissible`, and `x = d s²` or `-2pq / x = d s²`. -/
+public lemma original_quartic {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (-(2 * p * q : ℚ)) x y) :
+    ∃ (d e u v w : ℤ) (s : ℚ), (d, e) ∈ signedFactors p q ∧ u.natAbs.Coprime v.natAbs ∧
+      w ^ 2 = d * u ^ 4 + (-2) * e * v ^ 4 ∧ admissible d e ∧ s ≠ 0 ∧
+      (x = (d : ℚ) * s ^ 2 ∨ (-(2 * p * q : ℚ)) / x = (d : ℚ) * s ^ 2) := by
+  have heB : (((-2 : ℤ) * (p : ℤ) * q : ℤ) : ℚ) = -(2 * p * q : ℚ) := by push_cast; ring
+  have hxy' : OnCurve (((-2 : ℤ) * (p : ℤ) * q : ℤ) : ℚ) x y := by rw [heB]; exact hxy
+  obtain ⟨d, e, u, v, w, s, he, hm, hc, hw, hs⟩ :=
+    normalized_point hp hq hp2 hq2 (.inl rfl) hx hxy'
+  have ⟨hdodd, heodd⟩ := odd_factors (odd_prime hp hp2) (odd_prime hq hq2) he
+  have hloc := original_admissible hdodd heodd hc hw
+  rw [heB] at hs
+  have hB : (-(2 * p * q : ℚ)) ≠ 0 := neg_ne_zero.mpr
+    (mul_ne_zero (mul_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr hp.ne_zero))
+      (Nat.cast_ne_zero.mpr hq.ne_zero))
+  have hs0 : s ≠ 0 := by
+    rintro rfl
+    rcases hs with hs | hs
+    · exact hx (by simpa using hs)
+    · exact div_ne_zero hB hx
+        (by simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero] using hs)
+  exact ⟨d, e, u, v, w, s, hm, hc, hw, hloc, hs0, hs⟩
 
 private lemma dual_squares_of_cases {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
     (h : Cases p q) {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
@@ -558,7 +591,9 @@ public lemma dual_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠
     List.not_mem_nil, or_false]
   omega
 
-private lemma lift_x {B d y : ℚ} (hB : B ≠ 0) (hd : d ≠ 0)
+/-- If `B ≠ 0`, `d ≠ 0` and `(d², y)` lies on `y² = x(x² - 4B)`, then there is `x ≠ 0` such that
+`(x, d x)` lies on `y² = x(x² + B)` and `x + B / x = d²`. -/
+public lemma lift_x {B d y : ℚ} (hB : B ≠ 0) (hd : d ≠ 0)
     (h : OnCurve (-4 * B) (d ^ 2) y) :
     ∃ x : ℚ, x ≠ 0 ∧ OnCurve B x (d * x) ∧ x + B / x = d ^ 2 := by
   have hh : d ^ 4 - (y / d) ^ 2 = 4 * B := by
@@ -839,13 +874,12 @@ square classes given by `pointClass`, with the target written additively. -/
   map_add' := pointClass_add hB
 
 
-private lemma isDouble_of_square {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
-    (h : Cases p q) (hB : (-(2 * p * q : ℚ)) ≠ 0) {X Y : ℚ}
-    (hXY : (Curve (-(2 * p * q : ℚ))).toAffine.Nonsingular X Y)
-    (hX : X ≠ 0) (hs : IsSquare X) :
+/-- Let `B ≠ 0` and let `(x, y)` with `y ≠ 0` lie on `y² = x(x² + B)`. If
+`X = (x² - B)² / (4y²)`, then the rational point `(X, Y)` of `Curve B` is a double. -/
+public lemma isDouble_of_x_eq {B : ℚ} (hB : B ≠ 0) {X Y x y : ℚ}
+    (hXY : (Curve B).toAffine.Nonsingular X Y) (hy : y ≠ 0) (hxy : OnCurve B x y)
+    (he : X = (x ^ 2 - B) ^ 2 / (4 * y ^ 2)) :
     Affine.Point.some X Y hXY ∈ (nsmulAddMonoidHom 2).range := by
-  obtain ⟨x, y, _, hy, hxy, he⟩ := square_x_double hp hq hpq h hX (equation_iff.mp hXY.1) hs
-  let B := -(2 * p * q : ℚ)
   let W := (Curve B).toAffine
   have hns : W.Nonsingular x y := nonsingular_of_onCurve hB hxy
   let P : W.Point := .some x y hns
@@ -858,8 +892,8 @@ private lemma isDouble_of_square {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq 
   have hd' : (P + P).xRep = ![X, 1] := by
     rw [hd, he]
     congr 1
-    have hnum : x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈ = (x ^ 2 + 2 * p * q) ^ 2 := by
-      simp [W, B, WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+    have hnum : x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈ = (x ^ 2 - B) ^ 2 := by
+      simp [W, WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
       ring
     have hden : 4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆ = 4 * y ^ 2 := by
       change y ^ 2 = x * (x ^ 2 + B) at hxy
@@ -870,6 +904,14 @@ private lemma isDouble_of_square {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq 
     ((Affine.Point.xRep_some hXY).trans hd'.symm) with he | he
   · exact ⟨P, by simpa [two_nsmul] using he.symm⟩
   · exact ⟨-P, by simpa [two_nsmul] using he.symm⟩
+
+private lemma isDouble_of_square {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (h : Cases p q) (hB : (-(2 * p * q : ℚ)) ≠ 0) {X Y : ℚ}
+    (hXY : (Curve (-(2 * p * q : ℚ))).toAffine.Nonsingular X Y)
+    (hX : X ≠ 0) (hs : IsSquare X) :
+    Affine.Point.some X Y hXY ∈ (nsmulAddMonoidHom 2).range := by
+  obtain ⟨x, y, _, hy, hxy, he⟩ := square_x_double hp hq hpq h hX (equation_iff.mp hXY.1) hs
+  exact isDouble_of_x_eq hB hXY hy hxy (by rw [he]; ring)
 
 private lemma descentMap_ker {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
     (h : Cases p q) (hB : (-(2 * p * q : ℚ)) ≠ 0) (hBn : ¬IsSquare (-(2 * p * q : ℚ))) :
@@ -894,55 +936,40 @@ private lemma descentMap_ker {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p 
     rw [← hQ, two_nsmul, map_add]
     exact squareClasses_mul_self (pointClass Q)
 
-/-- For odd primes `p, q` and `B = -2pq ≠ 0`, the descent image is finite and has at most
-twice as many elements as the list of admissible signed factor pairs of `pq`. -/
-public lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hB : (-(2 * p * q : ℚ)) ≠ 0) :
-    Finite (descentMap hB).range ∧
-      Nat.card (descentMap hB).range ≤ 2 * (originalReps p q).length := by
+/-- Let `B ≠ 0` and let `L` be a list of integers containing `1`. If every rational point `(x, y)`
+of `y² = x(x² + B)` with `x ≠ 0` has `x = d s²` or `B / x = d s²` for some `d` in `L` and some
+rational `s ≠ 0`, then the image of `descentMap` is finite with at most `2 * L.length` elements. -/
+public lemma descentMap_bound_of_list {B : ℚ} (hB : B ≠ 0) (L : List ℤ) (h1 : (1 : ℤ) ∈ L)
+    (hL : ∀ x y : ℚ, x ≠ 0 → OnCurve B x y → ∃ d ∈ L, ∃ s : ℚ, s ≠ 0 ∧
+      (x = (d : ℚ) * s ^ 2 ∨ B / x = (d : ℚ) * s ^ 2)) :
+    Finite (descentMap hB).range ∧ Nat.card (descentMap hB).range ≤ 2 * L.length := by
   classical
-  let B := -(2 * p * q : ℚ)
-  let values (de : ℤ × ℤ) : List (Additive SquareClasses) :=
-    [Additive.ofMul (squareClass (de.1 : ℚ)), Additive.ofMul (squareClass (B * de.1))]
-  let l := (originalReps p q).flatMap values
+  let values (d : ℤ) : List (Additive SquareClasses) :=
+    [Additive.ofMul (squareClass (d : ℚ)), Additive.ofMul (squareClass (B * d))]
+  let l := L.flatMap values
   have hsubset (v : (descentMap hB).range) : (v : Additive SquareClasses) ∈ l.toFinset := by
     obtain ⟨P, hP⟩ := v.prop
     rw [← hP, List.mem_toFinset, List.mem_flatMap]
-    have hbase : ((1 : ℤ), (p : ℤ) * q) ∈ originalReps p q := by
-      simp [originalReps, signedFactors, admissible]
-    have hbase' : (0 : Additive SquareClasses) ∈ values (1, (p : ℤ) * q) := by
-      have h1 := (squareClass_eq_one (by norm_num : (1 : ℚ) ≠ 0)).mpr (by
-        simp)
+    have hbase' : (0 : Additive SquareClasses) ∈ values 1 := by
+      have h1 := (squareClass_eq_one (by norm_num : (1 : ℚ) ≠ 0)).mpr (by simp)
       change Additive.ofMul (1 : SquareClasses) ∈ _
       simp [values, h1]
-    have hbase'' : Additive.ofMul (squareClass B) ∈ values (1, (p : ℤ) * q) := by
+    have hbase'' : Additive.ofMul (squareClass B) ∈ values 1 := by
       simp [values]
     cases P with
-    | zero => exact ⟨_, hbase, hbase'⟩
+    | zero => exact ⟨_, h1, hbase'⟩
     | some x y hy =>
       by_cases hx : x = 0
       · subst x
-        exact ⟨_, hbase, hbase''⟩
-      · have heB : ((-2 * (p : ℤ) * q : ℤ) : ℚ) = B := by push_cast; dsimp [B]; ring
-        have hxy : OnCurve (((-2 : ℤ) * (p : ℤ) * q : ℤ) : ℚ) x y := by
-          rw [heB]
-          exact equation_iff.mp hy.1
-        obtain ⟨d, e, u, v, w, s, he, hm, hc, hw, hs⟩ :=
-          normalized_point hp hq hp2 hq2 (.inl rfl) hx hxy
-        have ⟨hdodd, heodd⟩ := odd_factors (odd_prime hp hp2) (odd_prime hq hq2) he
-        have hloc := original_admissible hdodd heodd hc hw
-        have hm' : (d, e) ∈ originalReps p q := by simpa [originalReps, hloc] using hm
+        exact ⟨_, h1, hbase''⟩
+      · obtain ⟨d, hd, s, hs0, hs⟩ := hL x y hx (equation_iff.mp hy.1)
         have hd0 : (d : ℚ) ≠ 0 := by
-          exact_mod_cast (show d ≠ 0 from fun h ↦ hdodd (h ▸ dvd_zero _))
-        rw [heB] at hs
-        have hs0 : s ≠ 0 := by
-          rintro rfl
+          rintro h0
           rcases hs with hs | hs
-          · exact hx (by simpa using hs)
-          · exact div_ne_zero (show B ≠ 0 from hB) hx
-              (by simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero] using hs)
-        refine ⟨(d, e), hm', ?_⟩
-        change Additive.ofMul (if x = 0 then squareClass B else squareClass x) ∈ values (d, e)
+          · exact hx (by rw [hs, h0, zero_mul])
+          · exact div_ne_zero hB hx (by rw [hs, h0, zero_mul])
+        refine ⟨d, hd, ?_⟩
+        change Additive.ofMul (if x = 0 then squareClass B else squareClass x) ∈ values d
         rw [ite_eq_right hx]
         rcases hs with hs | hs
         · have hcls := congrArg squareClass hs
@@ -957,21 +984,34 @@ public lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   have hf : Function.Injective f := fun a b hab ↦
     Subtype.ext (congrArg (fun v : l.toFinset ↦ (v : Additive SquareClasses)) hab)
   refine ⟨Finite.of_injective f hf, (Nat.card_le_card_of_injective f hf).trans ?_⟩
-  have hlen (m : List (ℤ × ℤ)) : (m.flatMap values).length = 2 * m.length := by
+  have hlen (m : List ℤ) : (m.flatMap values).length = 2 * m.length := by
     induction m with
     | nil => rfl
     | cons a m ih => simp [values, ih, Nat.mul_succ]
   rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-  refine (List.toFinset_card_le l).trans ?_
-  exact (hlen _).le
+  exact (List.toFinset_card_le l).trans (hlen _).le
 
--- Reduction modulo two on the free quotient has a nontrivial kernel, witnessed by T.
-private lemma rank_le_two {G : Type*} [AddCommGroup G] [Module.Finite ℤ G] {T : G}
-    (hT : 2 • T = 0) (hT' : T ∉ (nsmulAddMonoidHom (α := G) 2).range)
-    [Finite (G ⧸ (nsmulAddMonoidHom (α := G) 2).range)]
-    (hcard : Nat.card (G ⧸ (nsmulAddMonoidHom (α := G) 2).range) ≤ 8) :
-    Module.finrank ℤ G ≤ 2 := by
+/-- For odd primes `p, q` and `B = -2pq ≠ 0`, the descent image is finite and has at most
+twice as many elements as the list of admissible signed factor pairs of `pq`. -/
+public lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hB : (-(2 * p * q : ℚ)) ≠ 0) :
+    Finite (descentMap hB).range ∧
+      Nat.card (descentMap hB).range ≤ 2 * (originalReps p q).length := by
+  rw [← List.length_map (f := Prod.fst)]
+  refine descentMap_bound_of_list hB _ ?_ fun x y hx hxy ↦ ?_
+  · exact List.mem_map.mpr
+      ⟨(1, (p : ℤ) * q), by simp [originalReps, signedFactors, admissible], rfl⟩
+  · obtain ⟨d, e, u, v, w, s, hm, hc, hw, hloc, hs0, hs⟩ := original_quartic hp hq hp2 hq2 hx hxy
+    exact ⟨d, List.mem_map.mpr ⟨(d, e), by simpa [originalReps, hloc] using hm, rfl⟩, s, hs0, hs⟩
+
+/-- Let `G` be a finitely generated abelian group of rank `r` with `G / 2G` finite. If some `T`
+with `2 • T = 0` is not a double, then `G / 2G` has at least `2 * 2 ^ r` elements. -/
+public lemma two_mul_two_pow_finrank_le_card {G : Type*} [AddCommGroup G] [Module.Finite ℤ G]
+    {T : G} (hT : 2 • T = 0) (hT' : T ∉ (nsmulAddMonoidHom (α := G) 2).range)
+    [Finite (G ⧸ (nsmulAddMonoidHom (α := G) 2).range)] :
+    2 * 2 ^ Module.finrank ℤ G ≤ Nat.card (G ⧸ (nsmulAddMonoidHom (α := G) 2).range) := by
   classical
+  -- Reduction modulo two on the free quotient has a nontrivial kernel, witnessed by `T`.
   let S := Submodule.torsion ℤ G
   let r := Module.finrank ℤ G
   let e : (G ⧸ S) ≃ₗ[ℤ] (Fin r → ℤ) :=
@@ -1021,9 +1061,16 @@ private lemma rank_le_two {G : Type*} [AddCommGroup G] [Module.Finite ℤ G] {T 
   rw [AddMonoidHom.range_eq_top_of_surjective _ hF, AddSubgroup.card_top] at hmul
   have hpow : Nat.card (Fin r → ZMod 2) = 2 ^ r := by simp
   rw [hpow] at hmul
-  have h8 : 2 * 2 ^ r ≤ 8 := (Nat.mul_le_mul_right _ ht).trans (hmul.trans_le hcard)
+  exact (Nat.mul_le_mul_right _ ht).trans hmul.le
+
+private lemma rank_le_two {G : Type*} [AddCommGroup G] [Module.Finite ℤ G] {T : G}
+    (hT : 2 • T = 0) (hT' : T ∉ (nsmulAddMonoidHom (α := G) 2).range)
+    [Finite (G ⧸ (nsmulAddMonoidHom (α := G) 2).range)]
+    (hcard : Nat.card (G ⧸ (nsmulAddMonoidHom (α := G) 2).range) ≤ 8) :
+    Module.finrank ℤ G ≤ 2 := by
+  have h := two_mul_two_pow_finrank_le_card hT hT'
   by_contra! hr
-  have hc : 2 ^ 3 ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) hr
+  have hc : 2 ^ 3 ≤ 2 ^ Module.finrank ℤ G := Nat.pow_le_pow_right (by decide) hr
   omega
 
 
