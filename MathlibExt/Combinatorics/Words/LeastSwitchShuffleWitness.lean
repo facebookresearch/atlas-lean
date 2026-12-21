@@ -46,7 +46,8 @@ private def better : Option (Nat × List Bool) → Option (Nat × List Bool) →
 
 /-- **Return the cheaper of the two feasible first-source continuations with an attaining trace.**
 The recursion stores the previous tag and adds its switch charge when prepending a choice.
-Ties can be broken in favor of the left branch without affecting the optimum.
+On a tie it keeps the choice of the first source (`false`); `optimum` shows that the returned
+cost is least.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 25, p. 15, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
@@ -59,9 +60,8 @@ This refines membership in a shuffle to optimization over its source choices. -/
             better (branch false) (branch true)
 
 /-- **A returned trace really attains the least switch cost; failure excludes all traces.**
-Both directions quantify over the full set of legal tag schedules, so equal letters at
-the two heads do not justify a greedy local choice. This specifies optimality without
-making a runtime claim for evaluation of the recursion.
+Both directions quantify over all tag schedules. This specifies optimality without making a
+runtime claim for evaluation of the recursion.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 25, p. 15, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
