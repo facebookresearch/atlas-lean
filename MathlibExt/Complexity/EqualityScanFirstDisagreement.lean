@@ -21,8 +21,7 @@ import Mathlib.Tactic
 namespace DisagreementScan
 
 /-- **A comparison pattern records agreement by false and disagreement by true.**
-The two parameters are the remaining numbers of agreements and disagreements. All legal
-orders of these flags occur once, regardless of the names of the coordinates.
+The two parameters are the remaining numbers of agreements and disagreements.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §12.2.1, equality as the running example, p. 222,
