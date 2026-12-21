@@ -11,7 +11,7 @@ An element of a monoid algebra is a finite sum of coefficients times symbols $[m
 - [Changing coefficients in a monoid algebra by a tensor product](change-the-coefficient-algebra.md)
 - [A pure tensor with a monoid-algebra sum](pure-tensor-with-a-monoid-sum.md)
 - [Recovering a monomial with a pure tensor as its coefficient](recover-one-tensor-coefficient.md)
-- [Extending scalars from the base semiring of a monoid algebra](extend-scalars-from-the-base.md)
+- [Extending scalars from the base semiring of a monoid algebra](extend-scalars-from-the-base.md): take $B=R$ and $S=A$ in the main comparison and identify $A\otimes_R R$ with $A$.
 - [Extending the coefficients of a finite monoid-algebra sum](extend-the-coefficients-of-a-sum.md)
 - [Recovering a single term after extending scalars](recover-a-basis-symbol.md)
 
