@@ -28,11 +28,13 @@ For a sweep first by `a` then by `b`, the probability of going from $x$ to $y$ i
 times the mass of the intersection of the `a`-fiber of $x$ and the `b`-fiber of $y$, divided by
 the product of those two fiber masses; this formula does not require commutation.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.7, p. 236, asks for projection and self-adjointness of
-coordinate averaging on a product space. The commutation criterion for two arbitrary observation
-partitions on a finite nonuniform space and the identification of the common two-pass kernel
-with conditional resampling on connected components are proved here. -/
+The book's exercise asks for projection and self-adjointness of coordinate averaging on a
+product space. The commutation criterion for two arbitrary observation partitions on a finite
+nonuniform space and the identification of the common two-pass kernel with conditional
+resampling on connected components are proved here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Exercise 8.7,
+p. 236)][odonnell2021boolean]. -/
 theorem two_partition_averaging_components {X A B : Type*} [Fintype X] [DecidableEq A]
     [DecidableEq B] (a : X → A) (b : X → B) (p : X → ℝ) (hp : ∀ x, 0 < p x) :
     let mass := fun (s : Finset X) => ∑ x∈s,p x
