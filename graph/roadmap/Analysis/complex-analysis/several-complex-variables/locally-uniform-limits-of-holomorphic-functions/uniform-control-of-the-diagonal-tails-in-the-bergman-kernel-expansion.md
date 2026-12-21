@@ -12,6 +12,8 @@ No ordering of the basis is needed.
 
 ## Depends on
 
+- [The volume Bergman space of a domain in several variables](../../analytic-function-spaces/bergman-kernels-on-complex-domains/square-integrable-holomorphic-functions.md)
+- [The volume Bergman kernel and the conjugate domain](../../analytic-function-spaces/bergman-kernels-on-complex-domains/kernel-convention.md)
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): orthonormality is for the volume inner product, and completeness of the system means its linear span is dense.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the basis functions are holomorphic, hence continuous in the domain.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the estimate concerns interior compact sets, not the boundary of the domain.
