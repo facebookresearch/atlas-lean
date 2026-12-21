@@ -19,8 +19,7 @@ namespace WitnessVisits
 open Finset
 
 /-- **The extendibility query reports whether a full witness starts with this prefix.**
-Witnesses form a finite set of bit strings. The algorithm may query a prefix with no
-witness below it, including the empty prefix for an empty family.
+Witnesses form a finite set of bit strings.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §2.5, decision versus search, pp. 55–56,
