@@ -22,6 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
 import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
+import MathlibExt.NumberTheory.PrimeCounting.MertensSecondTheorem
 import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
 import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
 
