@@ -24,9 +24,7 @@ an effort $z$ in the unit interval at cost $z²$. Each check succeeds with proba
 $z$, independently conditional on effort. Pay nothing for no successes, $u$ for
 one success, and $v$ for two successes. A monotone contract requires $0≤u≤v$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, uses unilateral
-payoff comparisons. The performance experiment and wages are specified here. -/
+Source: the performance experiment and the wages are specified here. -/
 def pay (u v z : ℝ) := 2 * z * (1 - z) * u + z ^ 2 * v
 
 /-- **A looser wage ceiling can destroy attainment of the least strict payroll.**
@@ -37,9 +35,8 @@ the two-success award to $M$. At $M≥1$ the infimum is $e²$ but no strict cont
 attains it, however high the cap. If weak implementation suffices instead, awards
 zero and one give exactly that wage and make every effort optimal.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, defines the
-unilateral comparison. The distinction between weak and strict implementation is derived here. -/
+Source: the model is specified here, and the result, including the distinction between weak
+and strict implementation, is derived here. -/
 theorem budget (e M : ℝ) (target : e ∈ Set.Ioo 0 (1 / 2)) :
     let K := e / (1 - e); let B := e * (1 - M) / (1 - 2 * e)
     let net := fun u v z => pay u v z - z ^ 2
