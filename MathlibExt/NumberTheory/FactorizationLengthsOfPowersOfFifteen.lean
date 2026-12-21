@@ -346,9 +346,8 @@ private lemma pairI {A : Type*} [CommRing A] (s p q a b : A) (h : a * p + b * q 
       exact eqn.symm ▸ (I*J).add_mem ((I*J).mul_mem_left a X) ((I*J).mul_mem_left b Y)
 
 
-private lemma evaluate {K : Type*} [Field K] [NumberField K] (w : 𝓞 K) (e : R ≃+* 𝓞 K)
-    (V : ∀ z, e z = z.re + z.im * w) (p : ℕ) (_P : Nat.Prime p) (k : ℤ) (T : (k : ZMod p) * k =
-        -14) :
+private lemma evaluate {K : Type*} [Field K] (w : 𝓞 K) (e : R ≃+* 𝓞 K)
+    (V : ∀ z, e z = z.re + z.im * w) (p : ℕ) (k : ℤ) (T : (k : ZMod p) * k = -14) :
     ∃ f : 𝓞 K →+* ZMod p, RingHom.ker f=L w p k ∧ f w=k := by
   let f := (Zsqrtd.lift (d:= -14) ⟨(k:ZMod p),by simpa using T⟩).comp e.symm.toRingHom
   have val (z : R) : f (e z)=z.re+z.im*(k:ZMod p) := by
@@ -403,9 +402,9 @@ private lemma relations {K : Type*} [Field K] [NumberField K] (w : 𝓞 K) (W : 
     rintro x (rfl|h)
     · exact mem_span_singleton.mpr ⟨-1-w,by linear_combination W⟩
     · obtain rfl := Set.mem_singleton_iff.mp h; exact mem_span_singleton_self _
-  obtain ⟨f,F,M⟩ := evaluate w e V 3 (by decide) 1 (by decide)
+  obtain ⟨f,F,M⟩ := evaluate w e V 3 1 (by decide)
   have pL (p : ℕ) (k : ℤ) (P : Nat.Prime p) (T : (k:ZMod p)*k= -14) : Prime (L w p k) := by
-    let quadraticLengthsPrime : Fact p.Prime := ⟨P⟩;obtain ⟨h,H,_⟩ := evaluate w e V p P k T
+    let quadraticLengthsPrime : Fact p.Prime := ⟨P⟩;obtain ⟨h,H,_⟩ := evaluate w e V p k T
     have n : L w p k≠0 := by
       intro Z;have mem : ((p:ℤ):𝓞 K)∈L w p k := subset_span
           (by simp);rw [Z] at mem;exact P.ne_zero (by exact_mod_cast (show ((p:ℤ):𝓞 K)=0 from mem))
