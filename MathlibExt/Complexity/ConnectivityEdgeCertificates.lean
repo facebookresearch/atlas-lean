@@ -107,7 +107,7 @@ pairs. The lower bound also applies to mixed certificates that inspect nonedges 
 
 Source: Arora and Barak, 8 January 2007 draft, Example 11.9, p. 213,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source gives this minimum as $n-1$, the
-number of edges in a spanning tree. -/
+edge count of a spanning tree. -/
 theorem connected_minimum [Fintype V] {G : SimpleGraph V} (hc : G.Connected) :
     IsLeast {z | ∃ Q, Certifies G Q ∧ Nat.card Q.edgeSet = z} (Fintype.card V - 1) := by
   obtain ⟨T, hle, ht⟩ := hc.exists_isTree_le
@@ -158,9 +158,9 @@ vertex set requires at least this many queries in every certificate.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 11.9, p. 213,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source bounds a certificate by the
-absent edges across a cut, and states that two disjoint cliques of size $n/2$ need $n^2/4$
-queries in every certificate. The integer floor $\lfloor n^2/4\rfloor$ for odd $n$ is derived
-here. -/
+absent edges across a cut, and states that a disjoint union of two cliques on $n/2$
+vertices each needs $n^2/4$ queries in every certificate. The integer floor
+$\lfloor n^2/4\rfloor$ for odd $n$ is derived here. -/
 theorem disconnected_worst [Fintype V] (hn : 2 ≤ Fintype.card V) :
     (∀ G : SimpleGraph V, ¬G.Connected → ∃ Q, Certifies G Q ∧
       Nat.card Q.edgeSet ≤ Fintype.card V ^ 2 / 4) ∧
