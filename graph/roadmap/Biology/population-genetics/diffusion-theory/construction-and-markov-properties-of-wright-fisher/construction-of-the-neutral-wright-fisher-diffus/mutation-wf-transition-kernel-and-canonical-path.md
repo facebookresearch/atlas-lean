@@ -11,23 +11,30 @@ Let $\theta_1, \theta_2 \ge 0$, $\theta = \theta_1 + \theta_2$, and let $(P^\the
 
 ## Depends on
 
-- [Mutation WF Feller semigroup via polynomial duality and chain limits](../wright-fisher-semigroup-and-moment-duality/mutation-wf-feller-semigroup-via-polynomial-dual.md)
+- [The Feller semigroup of the Wright–Fisher diffusion with mutation](../wright-fisher-semigroup-and-moment-duality/mutation-wf-feller-semigroup-via-polynomial-dual.md)
+- [Wright–Fisher generator with two-way mutation](../../wright-fisher-diffusion-with-mutation/mutation-generator.md)
+- [Markov kernel of a positive unital operator](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/markov-kernel-of-positive-operator.md)
+- [Markov law at a finite set of times](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/finite-law.md)
 - [Path-space measure of a Markov semigroup](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/path-measure.md)
 
 ## Proof depends on
 
 - [Positive operators on $C(E)$ are given by Markov kernels](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/exists-markov-kernel-of-positive-operato.md)
+- [Finite measures are determined by integrals of bounded continuous functions](../../../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md)
+- [Identity operator kernel is pointwise Dirac](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/markov-kernel-of-positive-operator-id-ap.md)
+- [Operator composition corresponds to kernel composition](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/markov-kernel-of-positive-operator-comp.md)
+- `Real.hasDerivAt_exp`, `Real.exp_zero`, `Real.exp_add`, `Real.exp_pos` and `Real.exp_le_one_iff`
+- [Finite Markov laws form a projective family](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/is-projective-measure-family-finite-law.md)
 - [Kolmogorov extension theorem](../../../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
+- [Path measure is the projective limit of the finite Markov laws](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/is-projective-limit-path-measure.md)
+- [Uniqueness of a projective limit of finite measures](../../../../../Probability/foundations/kolmogorov-extension-theorem/is-projective-limit-unique.md)
 
 ## Expansion
 
-A full proof page must still establish:
-
-- the representation, measurability and Chapman–Kolmogorov statements from the Feller property;
-- the mean formula, from the generator $\tfrac12 y(1-y) f'' + \tfrac12(\theta_1(1-y) - \theta_2 y) f'$ applied to $f(y) = y$;
-- the consistency of the finite-dimensional laws and the extension.
+Missing results for the given semigroup: the transition kernel and its composition law, the first moment for both zero and positive total mutation rate, and the unique law on the product $\sigma$-field.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, Chapter 10, Sections 1–2, <https://doi.org/10.1002/9780470316658>
-- S. N. Ethier, "A class of degenerate diffusion processes occurring in population genetics", *Communications on Pure and Applied Mathematics* 29(5):483–493, 1976, <https://doi.org/10.1002/cpa.3160290503>
+- The result is derived here under the stated semigroup hypothesis. The linked semigroup and generator pages specify the assumptions and the mutation-rate convention.
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, Chapter 10, Sections 1–2, DOI 10.1002/9780470316658 (not read; unverified).
+- S. N. Ethier, “A class of degenerate diffusion processes occurring in population genetics”, *Communications on Pure and Applied Mathematics* 29(5):483–493, 1976, DOI 10.1002/cpa.3160290503 (not read; unverified).

@@ -9,6 +9,7 @@ A stochastic process $(X_i)_{i \in \iota}$ is often described only through its f
 ## Statements
 
 - [Kolmogorov extension theorem](kolmogorov-extension.md)
+- [Uniqueness of a projective limit of finite measures](is-projective-limit-unique.md): uniqueness for prescribed finite marginals.
 
 ## Background
 
