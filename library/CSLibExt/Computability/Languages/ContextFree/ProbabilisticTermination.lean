@@ -34,10 +34,6 @@ within some finite depth. Its complement is the event of an infinite derivation.
 def eventualTermination : Set BinaryTreeAddressLaw.Ω :=
   ⋃ h, terminationByDepth h
 
-theorem terminationByDepth_subset_eventualTermination (h : ℕ) :
-    terminationByDepth h ⊆ eventualTermination :=
-  fun _ hx => Set.mem_iUnion.mpr ⟨h, hx⟩
-
 /-- Continuity from below: the probability of terminating within depth `h` increases to
 the probability of eventual termination. -/
 theorem tendsto_law_terminationByDepth {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :

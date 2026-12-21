@@ -45,7 +45,7 @@ tends to zero along that filter. The set measures here are outer measures, so no
 of the sets is required.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.4, p. 87. -/
+Exercise 10.4, p. 87 (not read; unverified). -/
 theorem tendstoInMeasure_indicator_one_iff_symmDiff {S : ι → Set X} {T : Set X} {l : Filter ι} :
     TendstoInMeasure μ (fun i ↦ χ (S i)) l (χ T) ↔ Tendsto (fun i ↦ μ (S i ∆ T)) l (𝓝 0) := by
   rw [tendstoInMeasure_iff_dist]
@@ -66,7 +66,7 @@ has $g=1_A$ almost everywhere and $\mu(A_n\mathbin\triangle A)\to0$. No measurab
 chosen representative $g$ is assumed.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.4, p. 87. -/
+Exercise 10.4, p. 87 (not read; unverified). -/
 theorem exists_finite_measure_indicator_limit {S : ℕ → Set X} {g : X → ℝ}
     (hm : ∀ n, MeasurableSet (S n)) (hfin : ∀ n, μ (S n) ≠ ∞)
     (h : TendstoInMeasure μ (fun n ↦ χ (S n)) atTop g) :
@@ -107,7 +107,7 @@ is a measurable set $A$ such that $g=1_A$ almost everywhere. Convergence is test
 positive error thresholds.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
-Exercise 10.4, p. 87; §10.1, Definition 10.1, p. 83. -/
+Exercise 10.4, p. 87; §10.1, Definition 10.1, p. 83 (not read; unverified). -/
 theorem exists_indicator_of_strict_level_convergence {S : ℕ → Set X} {g : X → ℝ}
     (hm : ∀ n, MeasurableSet (S n)) (hfin : ∀ n, μ (S n) ≠ ∞) (hg : Measurable g)
     (h : ∀ a : ℝ, 0 < a → Tendsto (fun n ↦ μ {x | a < |χ (S n) x - g x|}) atTop (𝓝 0)) :

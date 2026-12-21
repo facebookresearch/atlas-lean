@@ -1,1 +1,1 @@
-{"module": "Mathlib/Order/Category/Preord", "title": "Categories of preorders and partial orders", "to": "Order/ordered-sets"}
+{"module": "Mathlib/Order/Category/Preord", "title": "Objects of the category of preorders", "to": "Order/ordered-sets/order-categories"}
