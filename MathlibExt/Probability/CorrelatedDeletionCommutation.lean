@@ -15,9 +15,11 @@ import Mathlib.Tactic
 /-!
 # Exchanging a subset filter with correlated deletions
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares laws via their event probabilities.
-The criterion for exchanging a deletion filter with a mask menu is derived here.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares laws via their
+event probabilities. The criterion for exchanging a deletion filter with a mask menu is derived
+here.
 -/
 
 @[expose] public section
@@ -30,9 +32,11 @@ A finite challenge menu lists the possible masks. From the supplied input retain
 name that belongs to all masks covering the target. If no mask covers it, keep the
 entire input. The target need not be a singleton and mask coordinates can be dependent.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan considers events under finite random
-choices. The forced-input set for a correlated deletion survey is defined here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan considers
+events under finite random choices. The forced-input set for a correlated deletion survey is
+defined here. -/
 def core {I : Type*} [DecidableEq I] (menu : Finset (Finset I)) (A S : Finset I) :=
   S.filter (fun i ↦ ∀ M∈menu,A⊆M → i∈M)
 
@@ -51,9 +55,11 @@ target precisely when each reading depends only on the input names inseparable f
 that target by the menu. Weights may be unnormalized. Only the no-birth zeroes are
 needed of the response table, so the statement also applies to signed readings.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan uses event probabilities to compare finite
-laws. The support-sensitive commutation criterion for two deletion operations is derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan uses event
+probabilities to compare finite laws. The support-sensitive commutation criterion for two
+deletion operations is derived here. -/
 theorem commute_iff {I : Type*} [DecidableEq I] (U : Finset (Finset I))
     (w : Finset I → ℝ) (pos : ∀ M ∈ U, 0 < w M) (R : Finset I → Finset I → ℝ)
     (absent : ∀ S A, ¬A⊆S → R S A = 0) :
