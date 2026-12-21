@@ -1425,8 +1425,8 @@ image is a line on which it acts as the identity. The nilpotent part has one blo
 size three, three of size two and six of size one. An initial square minor on 16
 coefficient degrees has determinant $2^{42}$.
 
-Source: Kevin Buzzard, *Notes on modular forms of half-integral weight*,
-[§14, pp. 10–11; §5, p. 4](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/modular_forms_of_half_integral_weight.pdf#page=11). -/
+Source: Kevin Buzzard, *Notes on modular forms of half-integral weight*, notes dated 2 October
+2013, [§14, pp. 10–11; §5, p. 4](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/modular_forms_of_half_integral_weight.pdf#page=11). -/
 public theorem the_finite_fourth_coefficient_action_on_ternary_theta_products_at_level_128 :
     (∀ t:Fin 6 × Fin 6 × Fin 6,t.1≤t.2.1 ∧ t.2.1≤t.2.2 ∧ (t.1.val+t.2.1.val+t.2.2.val)%2=0 ↔
       ∃! i,triples i=t) ∧
