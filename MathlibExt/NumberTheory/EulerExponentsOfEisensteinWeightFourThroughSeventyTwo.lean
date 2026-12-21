@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import Mathlib.Algebra.BigOperators.NatAntidiagonal
 public import Mathlib.NumberTheory.Divisors
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic
 
 namespace MetaMathlibExt
@@ -86,8 +87,12 @@ private lemma determined (a b : ℕ → ℤ) (e : ∀ n:Fin 73,coeff n.val (part
       exact ⟨by simp only [partialProd,s,now],fun i hi => if t:i=k then t ▸ now else old i
         (by omega)⟩
   exact fun i => (h 72 le_rfl).2 i.val i.isLt
-public def sigma3 (n : ℕ) : ℤ := ∑ d∈n.divisors,(d:ℤ)^3
-public noncomputable def eisenstein : S := PowerSeries.mk (fun n => if n=0 then 1 else 240*sigma3 n)
+public noncomputable def eisenstein : S :=
+  PowerSeries.mk (fun n => if n=0 then 1 else 240*((ArithmeticFunction.sigma 3 n : ℕ) : ℤ))
+-- A computable mirror of `σ 3`, for kernel evaluation of the coefficient table.
+private def sigma3Z (n : ℕ) : ℤ := ∑ d∈n.divisors,(d:ℤ)^3
+private lemma sigma3Z_eq (n : ℕ) : ((ArithmeticFunction.sigma 3 n : ℕ) : ℤ)=sigma3Z n := by
+  simp [ArithmeticFunction.sigma_apply,sigma3Z]
 private def large0 : ℤ := (10651847865*10^50
     +46364181829128685952886436727161194320952041498760)
 private def large1 : ℤ := -(2367029684270*10^50
@@ -448,8 +453,8 @@ private lemma logCoeff (n : Fin 73) : coeff n.val (sumLog 72)=logs n.val := by
   unfold sumLog; rw [map_sum]; simp_rw [coeff_C_mul]; simp only [lam,coeff_mk]
   exact (by decide +kernel : ∀ n:Fin 73,(∑ j∈Finset.range 72,exponents j*lc j n.val)=logs n.val) n
 private lemma eisenCoeff (n : Fin 73) : coeff n.val eisenstein=eisen n.val := by
-  unfold eisenstein; rw [coeff_mk]
-  exact (by decide +kernel : ∀ n:Fin 73,(if n.val=0 then 1 else 240*sigma3 n.val)=eisen n.val) n
+  unfold eisenstein; rw [coeff_mk,sigma3Z_eq]
+  exact (by decide +kernel : ∀ n:Fin 73,(if n.val=0 then 1 else 240*sigma3Z n.val)=eisen n.val) n
 private lemma agree (n : Fin 73) : coeff n.val (partialProd exponents 72)=coeff n.val
     eisenstein := by
   have result (m:ℕ) (hm:m≤72) : coeff m (partialProd exponents 72)=eisen m := by
