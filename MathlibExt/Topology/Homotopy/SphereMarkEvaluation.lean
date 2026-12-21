@@ -31,7 +31,8 @@ the family whose members are stationary outside any prescribed open neighborhood
 The parameter and target spaces are arbitrary.
 
 Source: Derived here for the fixed-point homotopy posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.2, Exercise 6, p. 155. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press,
+2002; author's online edition, PDF dated 26 October 2022, §2.2, Exercise 6, p. 155. -/
 public theorem evaluation [LocallyCompactSpace S] (A : Set S) (ha : A.Finite) {U : Set S}
     (hu : IsOpen U) (inc : A ⊆ U) (f : C(W, C(S, Y))) (h : C(I × W, A → Y))
     (start : ∀ w a, h (0, w) a = f w a.val) :
@@ -48,7 +49,8 @@ neighborhood of the points, realizes these values if and only if each value is i
 path component of the original value there.
 
 Source: Derived here for the fixed-point homotopy posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.2, Exercise 6, p. 155. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press,
+2002; author's online edition, PDF dated 26 October 2022, §2.2, Exercise 6, p. 155. -/
 public theorem prescribe (A : Set S) (ha : A.Finite) {U : Set S} (hu : IsOpen U) (inc : A ⊆ U)
     (f : C(S, Y)) (v : A → Y) :
     (∃ g : C(S, Y), f.HomotopicRel g Uᶜ ∧ ∀ a : A, g a.val = v a) ↔
@@ -72,9 +74,10 @@ public theorem prescribe (A : Set S) (ha : A.Finite) {U : Set S} (hu : IsOpen U)
 Every self-map of a positive-dimensional round sphere can be homotoped to fix every point
 of a prescribed finite set, remaining unchanged off any given open neighborhood of that set.
 
-Source: Derived here from the controlled extension of point tracks, for the single fixed
-point posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.2, Exercise 6, p. 155. -/
+Source: Derived here from the controlled extension of point tracks, for the single fixed point posed
+as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press,
+2002; author's online edition, PDF dated 26 October 2022, §2.2, Exercise 6, p. 155. -/
 public theorem fix_finite (n : ℕ) (hn : n ≠ 0) (f : C(TopCat.sphere.{u} n, TopCat.sphere.{u} n))
     (A : Set (TopCat.sphere.{u} n)) (ha : A.Finite) {U : Set (TopCat.sphere.{u} n)}
     (hu : IsOpen U) (inc : A ⊆ U) :
@@ -105,7 +108,8 @@ public theorem fix_finite (n : ℕ) (hn : n ≠ 0) (f : C(TopCat.sphere.{u} n, T
 /-- **Every self-map of a positive-dimensional sphere can be homotoped to have a fixed point.**
 
 Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.2, Exercise 6, p. 155. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press,
+2002; author's online edition, PDF dated 26 October 2022, §2.2, Exercise 6, p. 155. -/
 public theorem fixed_point (n : ℕ) (hn : n ≠ 0) (f : C(TopCat.sphere.{u} n, TopCat.sphere.{u} n)) :
     ∃ g : C(TopCat.sphere.{u} n, TopCat.sphere.{u} n), f.Homotopic g ∧ ∃ x, g x = x := by
   let x : TopCat.sphere.{u} n := ULift.up (AlgebraicTopology.northPt n)

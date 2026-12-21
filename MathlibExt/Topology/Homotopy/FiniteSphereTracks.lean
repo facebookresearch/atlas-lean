@@ -59,9 +59,10 @@ track at each mark, jointly in time and the parameter and starting at the origin
 value. There is a jointly continuous family that realizes every track at its given time
 and leaves every point outside the open set at its original value for all time.
 
-Source: Derived here as a controlled extension of the fixed-point conclusion posed as an
-exercise in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified),
-§2.2, Exercise 6, p. 155. -/
+Source: Derived here as a controlled extension of the fixed-point conclusion posed as an exercise in
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, §2.2, Exercise 6,
+p. 155. -/
 public theorem tracks (A : Set S) (ha : A.Finite) {U : Set S} (hu : IsOpen U) (inc : A ⊆ U)
     (f : C(W × S, Y)) (h : A → C(I × W, Y)) (start : ∀ a w, h a (0, w) = f (w, a.val)) :
     ∃ F : C((I × W) × S, Y), (∀ w x, F ((0, w), x) = f (w, x)) ∧
@@ -106,7 +107,8 @@ The inclusion of the finite marked subspace is a cofibration without finite-dime
 or connectedness assumptions.
 
 Source: Derived here for the fixed-point homotopy posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified), §2.2, Exercise 6, p. 155. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press,
+2002; author's online edition, PDF dated 26 October 2022, §2.2, Exercise 6, p. 155. -/
 public theorem finite_hep (A : Set S) (hA : A.Finite) : A.HasHomotopyExtensionProperty := by
   intro Y _ f h h0
   let f' : C(Unit × S, Y) := f.comp .snd

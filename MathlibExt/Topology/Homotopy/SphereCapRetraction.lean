@@ -105,9 +105,10 @@ For a marked point on the unit sphere of a real normed space and any radius $0<R
 the cylinder retracts to time zero together with the segment over the mark. Outside the
 open cap of chordal radius $R$ it is the time-zero projection.
 
-Source: Derived here for the local control of the fixed-point homotopy posed as an exercise
-in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition (not read; unverified),
-§2.2, Exercise 6, p. 155. -/
+Source: Derived here for the local control of the fixed-point homotopy posed as an exercise in
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge
+University Press, 2002; author's online edition, PDF dated 26 October 2022, §2.2, Exercise 6,
+p. 155. -/
 public theorem cap (a : S) {R : ℝ} (hr : 0 < R) (h1 : R ≤ 1) :
     ∃ F : C(I × S, I × S), (∀ x, F (0, x) = (0, x)) ∧ (∀ t, F (t, a) = (t, a)) ∧
       (∀ p, (F p).1 = 0 ∨ (F p).2 = a) ∧ ∀ p, R ≤ dist p.2 a → F p = (0, p.2) := by
