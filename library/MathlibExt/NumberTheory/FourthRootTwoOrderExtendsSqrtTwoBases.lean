@@ -90,7 +90,7 @@ private lemma onto : Function.Surjective evenOdd := by
     let t : N := ⟨s,Algebra.self_mem_adjoin_singleton ℤ s⟩
     exact ⟨a*c+b*d*t,a*d+b*c,by push_cast; dsimp [t]; linear_combination -(b:ℝ)*d*aa⟩
 
-/-- **Every quadratic-order basis extends in the real fourth-root-of-two order.**
+/-- **Every $\mathbb Z$-basis of $\mathbb Z[\sqrt2]$ extends in the real fourth-root-of-two order.**
 Let $\alpha$ be the real fourth root of $2$, $M=\mathbb Z[\alpha]$ and $N=\mathbb
 Z[\alpha^2]=\mathbb Z[\sqrt2]$. Then $M=N\oplus\alpha N$, so $M/N\cong\mathbb Z^2$ as additive
 groups (in particular it is torsion-free) and every $\mathbb Z$-basis of $N$ extends to one of
