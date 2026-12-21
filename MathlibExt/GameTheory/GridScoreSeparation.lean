@@ -12,7 +12,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
 
-/-! # Optimal incentive separation on a uniform probability grid -/
+/-! # Incentive separation on a uniform probability grid -/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.GridScoreSeparation
