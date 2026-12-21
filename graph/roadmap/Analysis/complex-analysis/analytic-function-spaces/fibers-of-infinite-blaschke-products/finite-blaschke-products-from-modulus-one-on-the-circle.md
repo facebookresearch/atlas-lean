@@ -36,4 +36,6 @@ A good expansion links:
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=90), v1.10 (November 5, 2026), §3.5: Exercise 3.5.8, p. 90, for the setting (a function holomorphic on a domain containing the closed unit disc, of modulus one on the unit circle), and Proposition 3.5.2, p. 88, for the disc factor $(z-a)/(1-\overline{a}z)$. The main result is derived here.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=90), v1.10 (November 5, 2026), §3.5: Exercise 3.5.8, p. 90, for the setting (a function holomorphic on a domain containing the closed unit disc, of modulus one on the unit circle), and Proposition 3.5.2, p. 88, for the disc factor $(z-a)/(1-\overline{a}z)$.
+
+- S. R. Garcia, J. Mashreghi and W. T. Ross, *Finite Blaschke products: a survey*, §4, Theorem 4.1 and Corollary 4.2 (arXiv:1512.05444v2, p. 7), for the finite product determined by the zeros with multiplicity, including an empty product for a unimodular constant.
