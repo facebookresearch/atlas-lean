@@ -25,7 +25,9 @@ of tickets, summing squared displacements across ranks and then across inputs wi
 weights summing to one. One optimal candidate rounds each weighted mean rank to a nearest
 integer, with half-integer ties rounded up, and matches equal ranks. All optimal pairs of
 candidates and matchings are precisely the nearest-integer choices in nondecreasing order
-with no increase in matching cost over the equal-rank cost on any input.
+whose matchings satisfy, on every input: if the input ticket matched to rank $j$ is strictly
+smaller than the one matched to rank $l$, then the candidate's ticket at rank $j$ is at most
+its ticket at rank $l$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, uses laws of bit counts. The grid-constrained
