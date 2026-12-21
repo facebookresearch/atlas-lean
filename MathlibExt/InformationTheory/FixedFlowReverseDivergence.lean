@@ -30,7 +30,7 @@ private lemma flux_slack (x y : ℝ) (hx : 0 ≤ x) (hy : 0 < y) :
 /-- **Reverse-divergence projection onto reversible flows of prescribed marginal.**
 For a positive directed edge law $P$ and positive site multipliers $u$, form the symmetric
 array $X_{ij}=u_i u_j\sqrt{P_{ij}P_{ji}}$. For symmetric competitors $Y$ with prescribed
-row masses $m$, the divergence to $P$ splits into generalized divergence to $X$ plus
+row masses $m$, the generalized divergence to $P$ splits into generalized divergence to $X$ plus
 $2\sum_i m_i\log u_i+1-\sum_{ij}X_{ij}$. This is a lower bound even if $X$ has the wrong
 margins. If $X$ has the requested margins, it is the unique minimizing reversible flow;
 competitors may have zero entries. Existence of scaling multipliers is not assumed in
