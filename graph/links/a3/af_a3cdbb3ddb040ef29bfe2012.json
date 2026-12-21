@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/msa-score.md"}], "id": "af_a3cdbb3ddb040ef29bfe2012", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.msaScore"}}]}

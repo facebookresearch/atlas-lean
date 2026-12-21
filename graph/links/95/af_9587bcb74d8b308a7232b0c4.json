@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/sum-path-latency-mul.md"}], "id": "af_9587bcb74d8b308a7232b0c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.sum_pathLatency_mul"}}]}

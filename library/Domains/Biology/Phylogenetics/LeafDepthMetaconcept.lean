@@ -17,9 +17,9 @@ public import Mathlib.Order.Lattice.Nat
 
 The depth of a vertex of a rooted digraph, the least number of edges on a directed path from the
 root to it (`leafDepth`), and the first-order leaf depth metaconcept of Fischer, Hamann and Wicke,
-the sum over the leaves of a function of their depths (`leafDepthMetaconcept`). These keep the
-names they had in `WantedExt.Biology.LeafDepthMetaconceptWanted`, which states their properties on
-tree shapes and re-exports this module.
+the sum over the leaves of a function of their depths (`leafDepthMetaconcept`). Their properties
+on tree shapes are proved in `leafDepthMetaconcept_spec` in
+`Domains.Biology.Phylogenetics.LeafDepthSequence`.
 
 ## References
 

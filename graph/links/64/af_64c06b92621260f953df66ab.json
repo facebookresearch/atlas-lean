@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/partial-bridge/adjoint-is-maximal.md"}], "id": "af_64c06b92621260f953df66ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjoint_isMaximal"}}]}

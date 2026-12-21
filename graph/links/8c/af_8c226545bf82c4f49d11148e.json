@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/angular-synchronization/quad-form.md"}], "id": "af_8c226545bf82c4f49d11148e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AngularSynchronizationShared.quadForm"}}]}

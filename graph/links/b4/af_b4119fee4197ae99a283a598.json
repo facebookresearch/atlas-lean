@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/success-is-topological-order.md"}], "id": "af_b4119fee4197ae99a283a598", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.success_isTopologicalOrder"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/residual-variance-staircase/tail-grid-moments.md"}], "id": "af_c5e748e7ffd13d1f17e81f99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.tailGridMoments"}}]}

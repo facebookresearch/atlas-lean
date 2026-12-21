@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md"}], "id": "af_918e615082c69bd18e668ba7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FokkerPlanck.integral_mul_pderiv_eq_neg"}}]}

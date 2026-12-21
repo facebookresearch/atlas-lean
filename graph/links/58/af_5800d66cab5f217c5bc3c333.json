@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/the-tale-topologies-are-subcanonical/is-sheaf-hom.md"}], "id": "af_5800d66cab5f217c5bc3c333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Etale.isSheaf_hom"}}]}

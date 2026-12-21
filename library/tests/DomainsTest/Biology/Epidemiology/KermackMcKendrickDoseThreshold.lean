@@ -252,8 +252,8 @@ example :
       simp
     rw [hint, zero_add]
   have main := dose_threshold_epidemic testS testI testJ testJ testP testK
-    (Measure.dirac 2) hνsupport hS₀ hScont hSderiv hI hIint hJ hP hPmono hP₀
-    hκmeas hκnonneg hκbounded hJ₀cont hJ₀mono hJ₀zero hνint hvolterraInt hvolterra
+    (Measure.dirac 2) hνsupport hS₀ hScont hSderiv hI hIint hJ hP
+    hκnonneg hJ₀mono hνint hvolterraInt hvolterra
   obtain ⟨hS, hdose, honset, hlimJ0, hlimJ, hSlim, hfixed, _, hR0⟩ := main
   have eLim : cumulativeLimit testJ = 1 := by
     have h1 : Tendsto (fun t : ℝ => 1 - Real.exp (-t)) atTop (𝓝 1) := by
@@ -457,11 +457,8 @@ private theorem ramp_specializations (ν : Measure ℝ) [IsProbabilityMeasure ν
     (by simp) (by fun_prop) hSder (fun _ _ => zero_le_one)
     (fun _ _ => intervalIntegrable_const) (by intro t _; simp)
     (by intro a _; exact ⟨zero_le_one, le_rfl⟩)
-    (by intro a _ b _ _; exact le_rfl) rfl aestronglyMeasurable_const
     (Eventually.of_forall (by intro a; norm_num))
-    (eLpNormEssSup_lt_top_of_ae_bound (Eventually.of_forall
-      (fun _ => (by norm_num : ‖(1 / 2 : ℝ)‖ ≤ 1)))) hcont hmono
-    (by simp [rampJ0]) (fun y _ => resistance_integrable ν y) hVint hV
+    hmono (fun y _ => resistance_integrable ν y) hVint hV
   obtain ⟨_, _, _, hlimJ0, hlimJ, hSlim, hfixed, hdist, _⟩ := main
   refine ⟨?_, ?_, hlimJ0, hlimJ, ?_⟩
   · intro m hm t ht

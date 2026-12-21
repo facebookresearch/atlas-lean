@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-finite-dimensional-subalgebra.md"}], "id": "af_01e4549e0b7de7cbd79619cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.IsFiniteDimensionalSubalgebra"}}]}

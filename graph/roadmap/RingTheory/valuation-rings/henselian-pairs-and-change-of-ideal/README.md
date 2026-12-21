@@ -21,7 +21,7 @@ The ideal in a Henselian pair need not be maximal. The distinction matters alrea
 - [Simple roots and coprime factorizations as tests for Henselianity](../henselian-local-ring-criteria/polynomial-lifting-criteria.md)
 - [Hensel lifting of monic coprime factorizations](../henselian-rings-and-hensel-s-lemma/exists-monic-coprime-factorization-of-is.md)
 - [An adically complete ring is Henselian at its ideal of completion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Henselian.lean#L153 "IsAdicComplete.henselianRing")
-- [Adically complete modules](../../local-rings/adic-completion/adically-complete-module.md)
+- [Adically complete modules](../../local-rings/adic-and-derived-completion/adic-completion/adically-complete-module.md)
 - [Idempotents of the closed fibre lift uniquely](../henselian-rings-and-hensel-s-lemma/exists-unique-is-idempotent-elem-mk-eq-o.md)
 
 ## Sources

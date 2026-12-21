@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/reliable-broadcast.md"}], "id": "af_8452e617b3c402e12d0c2aee", "object": [{"location": {"declaration": "Cslib.Distributed.ReliableBroadcast.IsReliableBroadcast"}}]}

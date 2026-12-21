@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md"}], "id": "af_41c1039f86edae510f096f19", "object": [{"location": {"declaration": "Cslib.Complexity.FiniteAlphabetTM2ComputableInPolyTime"}}]}

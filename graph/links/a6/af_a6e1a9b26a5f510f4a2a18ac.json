@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/modal-calculus/denote-nu.md"}], "id": "af_a6e1a9b26a5f510f4a2a18ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.ProbabilisticMuCalculus.denote_nu"}}]}

@@ -20,3 +20,7 @@
 
 - [Residue at a removable singularity and at a pole of order $n$](residue-at-a-removable-singularity-or-a-pole.md)
 - [Residue of $f/g$ at a simple zero of $g$](residue-of-a-quotient-at-a-simple-zero.md)
+
+## Harmonic functions on a punctured disc
+
+- [The derivative of a local holomorphic real-part representation has real residue](the-residue-of-the-derivatives-of-local-holomorphic-real-parts.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/hilbert-symbol-product-formula.md"}], "id": "af_b4a1754f3e4cc8922370026e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.hilbertSymbol_product_formula"}}]}

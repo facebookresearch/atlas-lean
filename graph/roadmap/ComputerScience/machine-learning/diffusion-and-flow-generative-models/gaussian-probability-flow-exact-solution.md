@@ -101,7 +101,7 @@ Further properties (derived), for $s, t, \tau \in J$ in the variance-exploding s
 
 ## Background
 
-- [Linear images of multivariate Gaussians](../../../Probability/distributions/continuous/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md):
+- [Linear images of multivariate Gaussians](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md):
   background, the linear step of (ii).
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/inv-eq-transpose-mul.md"}], "id": "af_4d7ebd207e7cd87ebf2a379a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ModalResponse.inv_eq_transpose_mul"}}]}

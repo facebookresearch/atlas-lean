@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cellular-extension/exists-extension-of-path-connected.md"}], "id": "af_f161ca3e783f31fabb50c89f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.RelativeCWComplex.exists_extension_of_pathConnected"}}]}

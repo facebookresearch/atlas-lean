@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/interval-scheduling/interval-schedule.md"}], "id": "af_0fd76994102a165e01342ae9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.intervalSchedule"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/2-adic-odd-part-of-factorials-of-powers-of-two/pow-dvd-factorial-mul.md"}], "id": "af_84708feb8089ebb209d7a8ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.pow_dvd_factorial_mul"}}]}

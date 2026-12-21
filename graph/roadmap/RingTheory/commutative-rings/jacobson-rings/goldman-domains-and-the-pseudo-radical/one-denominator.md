@@ -17,16 +17,16 @@ In fact, every nonzero $s\in P^*(D)$ satisfies $D[1/s]=K$.
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 - [Goldman domain](goldman-domain.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 
 ## Proof depends on
 
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 
 ## Expansion
 

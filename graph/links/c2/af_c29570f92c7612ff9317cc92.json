@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/1-nearest-neighbor-rule/binary-bayes-classifier.md"}], "id": "af_c29570f92c7612ff9317cc92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.binaryBayesClassifier"}}]}

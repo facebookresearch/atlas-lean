@@ -50,7 +50,7 @@ strictly less than one (the main proof handles `ε > 1` and `m ≤ ℓ` separate
 
 B. Barak, [*Introduction to Theoretical Computer
 Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Definition 20.9, p. 571, and Lemma 20.12, p. 577.
+Definition 20.9, p. 571, and Lemma 20.12, p. 577 (not read; unverified).
 -/
 
 @[expose] public section
@@ -301,7 +301,7 @@ is asserted.
 
 Source: B. Barak, [*Introduction to Theoretical Computer
 Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Definition 20.9, p. 571, and Lemma 20.12, p. 577. -/
+Definition 20.9, p. 571, and Lemma 20.12, p. 577 (not read; unverified). -/
 public theorem exists_nonexplicit_prg :
     ∃ C : ℝ, 0 < C ∧ ∀ (T ℓ m : ℕ) (ε : ℝ), 0 < T → 0 < ε → m ≤ T →
       C * (Real.logb 2 T + Real.logb 2 (1 / ε)) < ℓ →

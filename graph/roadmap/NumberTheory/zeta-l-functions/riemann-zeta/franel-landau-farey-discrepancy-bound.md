@@ -19,7 +19,7 @@ Bombieri (2006, p. 108): many mathematicians regard the Riemann hypothesis, toge
 
 ## Proof depends on
 
-- [Riemann hypothesis](zeros-of-the-riemann-zeta-function/riemann-hypothesis.md)
+- [Riemann hypothesis](zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/riemann-hypothesis.md)
 - [Franel–Landau theorem](franel-landau.md)
 
 ## Sources

@@ -56,15 +56,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ConnectedEdgeSubgraphMaxDegreeThreeMemNP`.
+This module states the remaining polynomial-time many-one reduction from SAT.
 -/
-
-/-- **CONNECTED EDGE-SUBGRAPH belongs to NP on graphs of maximum degree 3.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted connectedEdgeSubgraphMaxDegreeThree_mem_NP :
-    connectedEdgeSubgraphMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CONNECTED EDGE-SUBGRAPH on graphs of maximum degree 3.** The reduction is
 polynomial-time and preserves the decision on every bit string.

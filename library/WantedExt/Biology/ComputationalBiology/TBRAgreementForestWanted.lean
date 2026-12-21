@@ -50,24 +50,15 @@ Combinatorics 8 (2005) 409–423, doi:10.1007/s00026-004-0229-z.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.ComputationalBiology.TBRDistanceShared
-public import CSLibExt.Complexity.NPComplete.TBRDistanceDefs
+public import Domains.Biology.ComputationalBiology.AgreementForestMetric
 
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.TBRAgreementForestWanted
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
-open Cslib.Bioinformatics.Phylogenetics.Splits
-open MetaMathlibExt.Complexity.NPComplete.TBRDistance
 
 variable {X : Type} [Fintype X] [DecidableEq X]
-
-/-- The **maximum agreement forest number** `m(T, T')`: the least number of trees of an
-agreement forest for `T` and `T'`, minus one. -/
-noncomputable def mafNumber (T T' : UnrootedBinaryTree X) : ℕ :=
-  sInf {k | ∃ F : Finpartition (Finset.univ : Finset X), IsAgreementForest T T' F ∧
-    F.parts.card = k + 1}
 
 /-- **TBR distance equals the maximum agreement forest number** (Allen and Steel 2001,
 Theorem 2.13): for unrooted binary phylogenetic trees `T` and `T'` on the same taxa,
@@ -76,14 +67,5 @@ Theorem 2.13): for unrooted binary phylogenetic trees `T` and `T'` on the same t
 Source: Allen and Steel (2001), Theorem 2.13. -/
 public theorem_wanted tbrDist_eq_mafNumber (T T' : UnrootedBinaryTree X) :
     tbrDist T T' = mafNumber T T'
-
-/-- **The maximum agreement forest number is a metric** on isomorphism classes (Allen and Steel
-2001, Theorem 2.13, "in particular"): it vanishes exactly on isomorphic trees, is symmetric and
-satisfies the triangle inequality.
-
-Source: Allen and Steel (2001), Theorem 2.13. -/
-public theorem_wanted mafNumber_isMetric (T T' T'' : UnrootedBinaryTree X) :
-    (mafNumber T T' = 0 ↔ T.Iso T') ∧ mafNumber T T' = mafNumber T' T ∧
-      mafNumber T T'' ≤ mafNumber T T' + mafNumber T' T''
 
 end WantedExt.Biology.ComputationalBiology.TBRAgreementForestWanted

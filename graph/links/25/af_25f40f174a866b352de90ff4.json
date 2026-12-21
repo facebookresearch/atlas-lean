@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/smith-s-remoteness-function/even-smith-remoteness-iff-is-p.md"}], "id": "af_25f40f174a866b352de90ff4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.even_smithRemoteness_iff_isP"}}]}

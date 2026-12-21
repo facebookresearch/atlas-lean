@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingMemNP
 
 @[expose] public section
 
@@ -49,15 +50,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `threeProcessorOneResourceScheduling_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingMemNP`.
 -/
-
-/-- **RESOURCE CONSTRAINED SCHEDULING belongs to NP for one resource and three processors.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted threeProcessorOneResourceScheduling_mem_NP :
-    threeProcessorOneResourceSchedulingDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to RESOURCE CONSTRAINED SCHEDULING for one resource and three processors.** The
 reduction is polynomial-time and preserves the decision on every bit string.

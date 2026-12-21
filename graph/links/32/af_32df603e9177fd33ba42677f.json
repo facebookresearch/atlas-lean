@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion-le-one.md"}], "id": "af_32df603e9177fd33ba42677f", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.falseDiscoveryProportion_le_one"}}]}

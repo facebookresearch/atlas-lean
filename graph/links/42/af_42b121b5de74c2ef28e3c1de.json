@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mayer-vietoris-exact/exact-mayer-vietoris-sequence-functor.md"}], "id": "af_42b121b5de74c2ef28e3c1de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.exactMayerVietorisSequenceFunctor"}}]}

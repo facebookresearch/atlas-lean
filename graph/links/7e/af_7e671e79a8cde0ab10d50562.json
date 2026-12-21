@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/local-fdr-mul-mixture-density.md"}], "id": "af_7e671e79a8cde0ab10d50562", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel.localFdr_mul_mixtureDensity"}}]}

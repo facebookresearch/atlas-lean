@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/backbones-of-random-currents/bbe-backbone-exists-toggle.md"}], "id": "af_4164c470bf980073524f1676", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.bbe_backbone_exists_toggle"}}]}

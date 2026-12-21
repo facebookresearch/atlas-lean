@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/secretary-problems-with-advice/win-probability.md"}], "id": "af_1330b53f15d52b6aca3cd615", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SecretaryWithAdvice.winProbability"}}]}

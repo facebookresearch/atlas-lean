@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-08/drop-clauses.md"}], "id": "af_78f4a90bd3a927d8e71b2e68", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.dropClauses"}}]}

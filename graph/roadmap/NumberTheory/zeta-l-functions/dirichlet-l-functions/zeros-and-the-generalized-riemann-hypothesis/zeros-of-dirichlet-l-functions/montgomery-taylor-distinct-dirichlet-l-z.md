@@ -10,17 +10,17 @@ $c_* = \sqrt{2}\tan(1/\sqrt{2})/(1+\tan(1/\sqrt{2})/\sqrt{2})$.
 
 ## Depends on
 
-- [Zeros in a window](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/window-zeros.md)
-- [The open critical strip](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/open-critical-strip.md)
-- [Count with multiplicity](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
-- [Montgomery–Taylor window constant](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/montgomery-taylor-window-constant.md)
+- [Zeros in a window](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/window-zeros.md)
+- [The open critical strip](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/open-critical-strip.md)
+- [Count with multiplicity](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/count-with-multiplicity.md)
+- [Montgomery–Taylor window constant](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/montgomery-taylor-window-constant.md)
 
 ## Proof depends on
 
 - [Dyadic and local zero count](primitive-dirichlet-dyadic-zero-count.md)
 - [Weil explicit formula](weil-explicit-formula-for-primitive-characters.md)
 - [Normalized window trace and Frobenius estimates](dirichlet-window-gram-moment-bounds.md)
-- [Multiplicity-sensitive rank–trace certificate](../../../riemann-zeta/zeros-of-the-riemann-zeta-function/zero-window-rank-trace-certificates.md)
+- [Multiplicity-sensitive rank–trace certificate](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/zero-window-rank-trace-certificates.md)
 
 ## Proof outline
 

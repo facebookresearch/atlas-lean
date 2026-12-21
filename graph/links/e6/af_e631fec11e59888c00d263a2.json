@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bit-flip-and-shor-codes/shor-code-distance-at-most-three.md"}], "id": "af_e631fec11e59888c00d263a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Shor.shorCodeword_violation_weight_three"}}]}

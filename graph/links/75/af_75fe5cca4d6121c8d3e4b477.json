@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/polarized-test-configurations/affine-point.md"}], "id": "af_75fe5cca4d6121c8d3e4b477", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PolarizedTestConfigurations.affinePoint"}}]}

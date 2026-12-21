@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/exists-potential-on.md"}], "id": "af_cfdb4a933dd0ef01a1efeab1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.RectangleCondition.exists_potential_on"}}]}

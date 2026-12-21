@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-modification-law/tendsto-brownian-dyadic-approx-point.md"}], "id": "af_510989932548c306d7b1cf0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.tendsto_brownianDyadicApproxPoint"}}]}
