@@ -82,9 +82,11 @@ def edit {A Q : Type*} (M : DFA A Q) : Tree A Q → Nat → A → Option (Tree A
       (edit M l i a).map (fun (t,k) => (join M t r,k+1)) else
       (edit M r (i-(summary M l).1) a).map (fun (t,k) => (join M l t,k+1))
 
-/-- **Return the root-to-leaf path length in nodes for a specified index.**
-The height bounds the length of every such path. This measurement ignores the caches and
-uses the actual number of leaves of the left child.
+/-- **Height and path length for a specified index.**
+Returns a pair: the first component is the height of the tree in nodes (a leaf has height one);
+the second is the number of nodes on the root-to-leaf path that the index selects, going left
+exactly when the index is less than the left child's word length and otherwise subtracting that
+length. This measurement ignores the caches.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 transition function on words, pp. 3–4,
