@@ -35,9 +35,6 @@ beneficial allele with dominance `h`, stated for solutions of the martingale pro
 
 ## Main statements
 
-* `fixationTime_moments` (equation (6.4)): for `α > 0` and `h ∈ [0, 1]`, `T*` of a solution
-  started at `0` is square integrable with mean `sweepMeanTime α h` and variance
-  `sweepTimeVariance α h`.
 * `fixationTime_recessive` (Theorem 1): for `h = 0`,
   `E_0[T*] - 4 c_cat / (√π √α) ~ 3 log α / (2α)`, and `V_0[T*] ~ c / α` for some `c > 0`.
 * `fixationTime_mean_incomplete`, `fixationTime_variance_incomplete` (Theorem 3, item 1): for
@@ -60,7 +57,8 @@ beneficial allele with dominance `h`, stated for solutions of the martingale pro
 `meanExplosionTime_eq` is proved in
 `Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq`, and
 `measureReal_fixation_sweepDrift` (equation (6.2)) in
-`Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation`.
+`Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation`, and `fixationTime_moments`
+(equation (6.4)) in `Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMoments`.
 
 Theorem 2's statement (3.7) on `n` lineages and Theorem 4's statement (4.6) on two lineages need
 the full structured coalescent along the path of `X*`; they are not stated here.
@@ -80,25 +78,6 @@ namespace WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted
 
 open Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 open MathlibExt.Biology.PopulationGenetics.Diffusion (fixationProb)
-
-/-- **Mean and variance of the sweep duration as Green integrals.** For `α > 0` and
-`h ∈ [0, 1]`, every sample space `Ω`, filtration `ℱ`, probability measure `μ` and process `X`
-solving the martingale problem `IsWrightFisherDriftSolution (conditionedSweepDrift α h) ℱ μ X`
-of the sweep diffusion conditioned to fix, with `X 0 = 0` almost surely, the fixation time
-`T* = fixationTime X` is square integrable, `E[T*] = sweepMeanTime α h` and
-`V[T*] = sweepTimeVariance α h`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-equations (6.3) and (6.4). -/
-theorem_wanted fixationTime_moments (α h : ℝ) (hα : 0 < α) (hh : h ∈ Icc (0 : ℝ) 1)
-    (Ω : Type) [mΩ : MeasurableSpace Ω] (ℱ : Filtration ℝ≥0 mΩ) (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (X : ℝ≥0 → Ω → ℝ)
-    (hX : IsWrightFisherDriftSolution (conditionedSweepDrift α h) ℱ μ X)
-    (hX0 : ∀ᵐ ω ∂μ, X 0 ω = 0) :
-    MemLp (fun ω => (fixationTime X ω : ℝ)) 2 μ ∧
-      ∫ ω, (fixationTime X ω : ℝ) ∂μ = sweepMeanTime α h ∧
-      variance (fun ω => (fixationTime X ω : ℝ)) μ = sweepTimeVariance α h
 
 /-- **Length of the recessive sweep.** Let `h = 0`. For every sample space `Ω` and every family
 of filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such that, for every
