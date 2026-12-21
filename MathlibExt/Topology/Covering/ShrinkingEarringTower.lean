@@ -20,6 +20,7 @@ open Set Function Filter Topology CoveringCircuit
 namespace EarringCircuit
 local notation "T" => UnitAddCircle
 local notation "I" => unitInterval
+/-- **The universal cover of the circle.** The quotient map $\mathbb R \to \mathbb R/\mathbb Z$. -/
 def wrap : C(ℝ, T) :=
   ⟨(↑), (AddCircle.isCoveringMap_coe (1 : ℝ)).continuous⟩
 
@@ -29,6 +30,7 @@ private lemma int_zero (k : ℤ) : wrap (k : ℝ) = 0 :=
 private lemma int_of_zero {r : ℝ} (h : wrap r = 0) : ∃ k : ℤ, (k : ℝ) = r := by
   obtain ⟨k, e⟩ := (AddCircle.coe_eq_zero_iff ..).mp h; exact ⟨k, by simpa using e⟩
 
+/-- **Doubling on the circle.** The map $a \mapsto 2a$ on $\mathbb R/\mathbb Z$. -/
 def two (a : T) :=
   (2 : ℕ) • a
 
@@ -79,21 +81,31 @@ private lemma twoSheets (a : T) : Nat.card (two ⁻¹' { a }) = 2 := by
         Subtype.ext (Subtype.ext (Prod.ext rfl (Subsingleton.elim ..))) }
   exact (Nat.card_congr eqv).trans (CyclicWedgeCover.sheets () 2 atA)
 
+/-- **The lower cover.** The pullback of `wrap` along `readout 0`: the pairs $(x, r)$ of a point
+of `Plane` and a real height $r$ whose image in $\mathbb R/\mathbb Z$ is the turn coordinate of $x$
+on `petal 0`. -/
 abbrev Lower :=
   Function.Pullback (readout 0) wrap
 
+/-- **Projection of the lower cover.** The first projection from `Lower` to `Plane`. -/
 def lower : C(Lower, Plane) :=
   forget (readout 0) wrap
 
 lemma lower_cover : IsCoveringMap lower :=
   over_cover _ (AddCircle.isCoveringMap_coe (1 : ℝ))
 
+/-- **The unrolled largest circle.** The point of `Lower` at height $r$ above the point at turn
+$r$ of `petal 0`. -/
 def line (r : ℝ) : Lower :=
   ⟨(petal 0 (wrap r), r), by rw [read_petal]; simp⟩
 
+/-- **Attached copies of the smaller circles.** The point of `Lower` at the integer height $k$ above
+the point at turn $a$ of `petal (j + 1)`. -/
 def copy (k : ℤ) (j : ℕ) (a : T) : Lower :=
   ⟨(petal (j + 1) a, k), by rw [read_petal, int_zero]; simp⟩
 
+/-- **Points of the lower cover over the origin.** The point of `Lower` at the integer height $k$
+above `hub`. -/
 def mark (k : ℤ) : Lower :=
   ⟨(hub, k), (read_hub 0).trans (int_zero k).symm⟩
 
@@ -122,6 +134,8 @@ lemma levels (x : Lower) :
     obtain ⟨k, e⟩ := int_of_zero h.symm
     exact ⟨k, j, a, Subtype.ext (Prod.ext rfl e.symm)⟩
 
+/-- **The fibre of the lower cover over the origin.** The bijection from the integers sending $k$
+to `mark k`. -/
 def marked_fibre : ℤ ≃ lower ⁻¹' { hub } := by
   apply Equiv.ofBijective (fun k ↦ ⟨mark k, rfl⟩); constructor
   · intro i j e
@@ -149,6 +163,9 @@ private def index (r : ℝ) : ℤ :=
 private def choiceAt (k : ℤ) : C(Plane, T) :=
   if 0 < k then readout k.toNat else .const _ 0
 
+/-- **Sheet selector of the upper cover.** For a point $(x, r)$ of `Lower`, let
+$k = \lfloor r + 1/2 \rfloor$ be the integer nearest to $r$. The selector is the turn coordinate of
+$x$ on `petal k` when $k > 0$, and $0$ otherwise. -/
 def selector (x : Lower) : T :=
   choiceAt (index x.val.2) x.val.1
 
@@ -187,15 +204,20 @@ lemma selectorC : Continuous selector := by
     · exact choice_line ..
     · exact (hy (int_zero k)).elim
 
+/-- **The sheet selector as a continuous map.** `selector`, together with its continuity. -/
 def selectMap : C(Lower, T) :=
   ⟨selector, selectorC⟩
 
+/-- **The upper cover.** The pullback of `two` along `selectMap`: the pairs $(y, a)$ of a point of
+`Lower` and a point of $\mathbb R/\mathbb Z$ with $2a$ equal to the selector of $y$. -/
 abbrev Upper :=
   Function.Pullback selectMap two
 
+/-- **Projection of the upper cover.** The first projection from `Upper` to `Lower`. -/
 def upper : C(Upper, Lower) :=
   forget selectMap two
 
+/-- **The composite of the two covers.** `lower` after `upper`, from `Upper` to `Plane`. -/
 def composite : C(Upper, Plane) :=
   lower.comp upper
 
@@ -295,6 +317,9 @@ instance upperConnected : PathConnectedSpace Upper :=
       · rfl)
     (lowerCircuit 0) (lowerEnds 0).1 (lowerEnds 0).2 (lowerAt 0)
 
+/-- **A path over a small circuit.** The path in `Upper` whose `Lower` coordinate at time $t$ is
+`copy (j + 1) j t`, running once around the copy of `petal (j + 1)` attached at height $j+1$, and
+whose circle coordinate is $t/2$ modulo $1$. -/
 def halfLift (j : ℕ) : C(I, Upper) :=
   ⟨fun t ↦ ⟨(lowerCircuit j t, semi t), (lowerAt j t).trans (cover_semi t).symm⟩,
     ((lowerCircuit j).continuous.prodMk semi.continuous).subtype_mk _⟩
@@ -326,9 +351,13 @@ lemma lift_unique (γ : C(I, Plane)) (e : Upper) (h : γ 0 = composite e) :
     ∃! L : C(I, Upper), composite ∘ L = γ ∧ L 0 = e :=
   unique_path upper_cover lower_cover γ e h
 
+/-- **Coordinate double covers.** The pullback of `two` along `readout j`: the pairs $(x, a)$ of a
+point of `Plane` and a point of $\mathbb R/\mathbb Z$ with $2a$ equal to the turn coordinate of $x$
+on `petal j`. -/
 abbrev Double (j : ℕ) :=
   Function.Pullback (readout j) two
 
+/-- **Projection of a coordinate double cover.** The first projection from `Double j` to `Plane`. -/
 def doubleProjection (j : ℕ) : C(Double j, Plane) :=
   forget (readout j) two
 
@@ -356,6 +385,7 @@ private lemma open_lift {Z : Type*} [TopologicalSpace Z] {p : Z → Plane}
   apply cl _ (fun t ↦ (pt t) ▸ hj j le_rfl (tick t))
   exact (pt 1).trans ((sweep_stop j).trans ((sweep_start j).symm.trans (pt 0).symm))
 
+/-- **One turn around a circle.** The loop at `hub` given by $t \mapsto$ `petal j t`. -/
 def circuit (j : ℕ) : Path hub hub :=
   ⟨sweep j, sweep_start j, sweep_stop j⟩
 
@@ -473,15 +503,19 @@ lemma line_eq_copy (r : ℝ) (k : ℤ) (j : ℕ) (a : T) :
       -- Unwrap any one circle instead: only its own positive circuit translates the integer height.
 
 -- Unwrap any one circle instead: only its own positive circuit translates the integer height.
+/-- **Unwrapping another circle.** The pullback of `wrap` along `readout j`. -/
 abbrev unwrapped (j : ℕ) :=
   Function.Pullback (readout j) wrap
 
+/-- **Projection of `unwrapped j`.** The first projection from `unwrapped j` to `Plane`. -/
 def unroll (j : ℕ) : C(unwrapped j, Plane) :=
   forget (readout j) wrap
 
 lemma unroll_cover (j : ℕ) : IsCoveringMap (unroll j) :=
   over_cover _ (AddCircle.isCoveringMap_coe (1 : ℝ))
 
+/-- **Lifts of circuits to `unwrapped j`.** The path in `unwrapped j` over `circuit i` whose height
+at time $t$ is $m + t$ if $i = j$ and $m$ otherwise. -/
 def climb (j i : ℕ) (m : ℤ) : C(I, unwrapped j) := by
   let ht : C(I, ℝ) :=
     if i = j then ⟨fun t ↦ (m : ℝ) + t.val, continuous_const.add continuous_subtype_val⟩
@@ -504,13 +538,17 @@ lemma climb_at (j i : ℕ) (m : ℤ) (t : I) :
   by_cases h : i = j <;> simp [climb, h]
 
 -- The full tail above an integer, including the hub, is a copy with the subspace topology.
+/-- **The tail of the earring.** The points of `Plane` whose turn coordinate on `petal 0` is $0$. -/
 abbrev Tail :=
   { x : Plane // readout 0 x = 0 }
 
+/-- **Attaching the tail at height $k$.** The map from `Tail` to `Lower` sending $x$ to $(x, k)$. -/
 def attachment (k : ℤ) : C(Tail, Lower) :=
   ⟨fun x ↦ ⟨(x.val, k), x.property.trans (int_zero k).symm⟩,
     (continuous_subtype_val.prodMk continuous_const).subtype_mk _⟩
 
+/-- **The tail at an integer height.** The homeomorphism from `Tail` onto the points of `Lower` at
+height $k$, given by `attachment k`. -/
 def tailAt (k : ℤ) : Tail ≃ₜ { x : Lower // x.val.2 = (k : ℝ) } where
   toFun x := ⟨attachment k x, rfl⟩
   invFun

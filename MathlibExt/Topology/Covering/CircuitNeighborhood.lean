@@ -155,10 +155,14 @@ lemma closed_neighborhood {p : E → B} (hp : IsCoveringMap p) (b : B) :
 
 
 -- Coordinates and actual fibres of a base change.
+/-- **The projection of a base change.** For continuous $f : A \to B$ and $p : E \to B$, the first
+projection from the pullback `Function.Pullback f p` to $A$. -/
 @[expose]
 def forget (f : C(A, B)) (p : E → B) : C(Function.Pullback f p, A) :=
   ⟨Function.Pullback.fst, continuous_fst.comp continuous_subtype_val⟩
 
+/-- **Fibres of a base change.** The fibre of `forget f p` over $a$ is in bijection with the fibre
+of $p$ over $f(a)$, by the second coordinate. -/
 def over_fibre (f : C(A, B)) (p : E → B) (a : A) : (forget f p) ⁻¹' { a } ≃ p ⁻¹' {f a} where
   toFun
     x :=

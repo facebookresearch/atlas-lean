@@ -30,6 +30,8 @@ private lemma inj_rad : Injective rad := by intro j k eq; simpa [rad] using eq
 private def radii : C(OnePoint ℕ, ℝ) :=
   OnePoint.continuousMapMkNat rad 0 tendsto_one_div_add_atTop_nhds_zero_nat
 
+/-- **The planar shrinking wedge of circles.** The subspace of $\mathbb C$ formed by the circles
+with centre and radius $1/(j+1)$ for $j \in \mathbb N$; all of them pass through the origin. -/
 abbrev Plane :=
   ↥(⋃ j : ℕ, sphere ((1 / (j + 1 : ℝ) : ℝ) : ℂ) (1 / (j + 1 : ℝ)))
 
@@ -103,9 +105,13 @@ private lemma parQ : IsQuotientMap parametrization := by
   obtain ⟨j, h⟩ := mem_iUnion.mp w.property; obtain ⟨a, e⟩ := plot_surj j h
   exact ⟨(j, a), Subtype.ext e⟩
 
+/-- **The circle of radius $1/(j+1)$.** The map from $\mathbb R/\mathbb Z$ onto that circle of
+`Plane` sending the turn $a$ to $r(1-e^{2\pi i a})$, where $r = 1/(j+1)$; turn $0$ is the
+origin. -/
 def petal (j : ℕ) : C(T, Plane) :=
   parametrization.comp ⟨fun a ↦ (j, a), continuous_const.prodMk continuous_id⟩
 
+/-- **The common point of the circles.** The origin, as the point at turn $0$ of `petal 0`. -/
 def hub :=
   petal 0 0
 
@@ -161,6 +167,8 @@ private lemma factors (j : ℕ) : FactorsThrough (slot j) parametrization := by
         have hb := plot_inj k (e.symm.trans (w.trans (plot0 k).symm))
         rw [ha, hb, slot_at, slot_at]; simp
 
+/-- **Reading one circle.** The continuous map from `Plane` to $\mathbb R/\mathbb Z$ that sends the
+point at turn $a$ of `petal j` to $a$ and every point of the other circles to $0$. -/
 def readout (j : ℕ) : C(Plane, T) :=
   parQ.lift (slot j) (factors j)
 
