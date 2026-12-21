@@ -21,11 +21,14 @@ open Finset
 open scoped BigOperators
 
 /-- **Squared-error pruning has an exact threshold for collapsing a binary regression tree.**
-Each original leaf carries one real observation. A pruning either collapses a node to its
-sample mean or retains both children, paying a common nonnegative price per resulting leaf.
-The optimal objective obeys a minimum recursion. The smallest price making root collapse
-optimal is the maximum of zero and the decrease in squared error divided by the number of
-additional leaves, taken over all nontrivial prunings.
+Each original leaf carries one real observation. For every real $a$, the total squared loss of
+the $n$ observations at $a$ equals the loss at their mean plus $n(a-\text{mean})^2$. A pruning
+either collapses a node to its sample mean or retains both children. For any real price $v$
+per resulting leaf, the minimum of total squared error plus $v$ per leaf is attained, and it
+obeys the recursion taking, at a fork, the lesser of the collapse cost and the sum of the
+children's optima. The smallest price $v\ge0$ making root collapse optimal is the maximum of zero
+and the decrease in squared error divided by the number of additional leaves, taken over all
+nontrivial prunings.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.22, p. 87, asks about truncating a sign decision tree at a
