@@ -36,9 +36,9 @@ noncomputable def duration (p : I → ℝ) (n : I → ℕ) (t : ℝ) :=
 
 /-- **Increasing the clock tilt favors slower histories.** For finitely many endpoint
 histories of nonnegative mass, fix a positive initial factor and multiply it by $r>1$.
-The difference of the conditional mean durations, times twice the two normalizers,
-equals a nonnegative sum indexed by pairs of histories. If the endpoint has positive
-mass, equality of the two means is equivalent to all supported durations being equal.
+If the endpoint has positive mass, the difference of the two durations, times twice the two
+normalizers, equals a sum indexed by pairs of histories, the duration at $tr$ is at least the
+one at $t$, and the two are equal exactly when all supported durations are equal.
 If the endpoint is absent, both unnormalized totals vanish and no conditioning is asserted.
 
 Source: the weighted Chebyshev sum inequality, with its double-sum identity, applied to the
