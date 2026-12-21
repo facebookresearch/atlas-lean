@@ -20,14 +20,22 @@ Both subspaces are closed for the supremum norm.
 
 ## Proof depends on
 
-- [Separable kernels give finite-rank integral operators](../finite-dimensional-range-kernel-operator.md): the declaration gives finite-dimensional range without independence; its proof expands $Kf=\sum_j a_j\int_0^1 b_j f$ and obtains containment in the output span.
-- [Finite-dimensional subspaces are complete](../../../../../Topology/topological-modules/complete-of-finite-dimensional.md): the finite-dimensional range is complete and hence closed in the ambient normed space.
-- [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md): The preimage-of-zero argument is equivalent to the sequence argument in Theorem 5.25, p. 102, which uses continuity to pass to the limit of kernel vectors.
+- [Independent continuous functions give independent integral functionals](independence-of-integral-functionals.md)
+- [Prescribing the joint values of independent functionals](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/evaluation-maps/linear-independent-iff-surjective-pi.md)
+- [Evaluation formula for the integral operator](../kernel-operator-apply.md)
+- [Interval integral of a finite sum](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/interval-integral-of-a-finite-sum.md)
+- [Homogeneity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
+- [Separable kernels give finite-rank integral operators](../finite-dimensional-range-kernel-operator.md)
+- [Finite-dimensional subspaces are complete](../../../../../Topology/topological-modules/complete-of-finite-dimensional.md)
+- [Completeness forces closedness](../../../../../Topology/uniform-spaces/complete-subsets-of-separated-uniform-spaces-are/completeness-forces-closedness.md)
+- [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md)
 
 ## Expansion
 
-Supply the converse range inclusion for independent input factors and the use of independence of the output factors to characterize the null space in Example 5.27, p. 103, which states the descriptions without proof.
+Remaining results: the coefficient formula for $Kf$, the range and null-space characterizations, and closedness of both subspaces in the supremum norm.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=14), §5.3, Example 5.27, printed p. 103 (independence of each family, range, null space and closedness).
+The result is derived here using the linked definitions and results. The following reference is retained for background only.
+
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §5.3, Example 5.27, printed p. 103 (not read; unverified).
