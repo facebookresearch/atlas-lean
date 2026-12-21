@@ -236,7 +236,7 @@ Including primes dividing 1155 gives $\sum_v\mathbb Zh_v$. Their indices are 524
 and 4096; their conductor ideals are $16\mathbb Z^8$ and $8\mathbb Z^8$ respectively.
 In lexicographic order on $v$, witnesses for $2h_v$ are $331,29,17,97,19,59,23,43$.
 
-Source: Kevin Buzzard, *Weight one Eisenstein series*,
+Source: Kevin Buzzard, *Weight one Eisenstein series* (26 April 2012),
 [p. 1, the two-character coefficient formula](https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/weight_one_eisenstein_series.pdf#page=1). -/
 public theorem two_integral_hecke_orders_on_eight_eisenstein_characters_at_level_1155 :
     (∀ b:Bool,∀ v:V,v∈order b ↔ v∈span b) ∧
