@@ -11,12 +11,13 @@ module
 public import CSLibExt.Complexity.NPComplete.MacroDataCompressionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.VerifierSpec
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Data.List.Forall2
@@ -32,8 +33,9 @@ partition gives a dictionary, since each child of a branching expansion is stric
 This avoids putting a potentially very long derivation of empty strings in the certificate.
 
 The verifier checks a split into prefix, middle and suffix for each nonsingleton chunk.
-Repeating its split a fixed number of times lets the verifier check the budget by counting
-frames, without unfolding a binary bound into unary.
+It compares each nonsingleton row length with the binary pointer cost and the total number
+of frames with the budget. Using the literal word when the budget covers it bounds this total
+by the word length, independently of the pointer cost.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.InternalMacroDataCompressionFixedPointerCost
@@ -143,7 +145,7 @@ private theorem valid_yield {C : List MacroSymbol}
       rw [← he] at hne ⊢
       exact ih b hb (hin.subset hb) hne
 
-private theorem cost_partition (h : ℕ) (hh : 2 ≤ h) (σ : ℕ → List MacroSymbol)
+private theorem cost_partition (h : ℕ) (hh : 0 < h) (σ : ℕ → List MacroSymbol)
     (C : List MacroSymbol) : cost h (partitionOf σ C) ≤ C.length + (h - 1) * pointerCount C := by
   induction C with
   | nil => simp [partitionOf, cost]
@@ -167,7 +169,7 @@ private theorem cost_partition (h : ℕ) (hh : 2 ≤ h) (σ : ℕ → List Macro
 
 private def Normal (D : Chunks) := ∀ w ∈ D, w ≠ [] ∧ Valid D w
 
-private theorem extract_chunks {h k B : ℕ} {s : List ℕ} (hh : 2 ≤ h)
+private theorem extract_chunks {h k B : ℕ} {s : List ℕ} (hh : 0 < h)
     (hf : InternalMacroDataCompressionFeasible (k, s, h, B)) :
     ∃ D : Chunks, D.flatten = s ∧ cost h D ≤ B ∧ Normal D := by
   obtain ⟨C, ho, hb, σ, hs, hr⟩ := hf
@@ -200,7 +202,7 @@ private theorem child_shorter {M : Chunks} (hne : ∀ v ∈ M, v ≠ [])
 private def symbol (D : Chunks) (w : List ℕ) : MacroSymbol :=
   if w.length = 1 then .inl (w.headD 0) else .inr (D.idxOf w)
 
-private theorem symbol_cost (D M : Chunks) {h : ℕ} (hh : 2 ≤ h) :
+private theorem symbol_cost (D M : Chunks) {h : ℕ} (hh : 0 < h) :
     (M.map (symbol D)).length + (h - 1) * pointerCount (M.map (symbol D)) = cost h M := by
   induction M with
   | nil => simp [cost, pointerCount]
@@ -232,7 +234,7 @@ private theorem expand_list {D M : Chunks} (he : ∀ v ∈ M,
     rw [List.flatten_cons, List.map_append]
     exact expand_append (he v (by simp)) (ih fun u hu => he u (by simp [hu]))
 
-private theorem reconstruct {h k B : ℕ} {D : Chunks} (hh : 2 ≤ h)
+private theorem reconstruct {h k B : ℕ} {D : Chunks} (hh : 0 < h)
     (ho : ∀ a ∈ D.flatten, a < k) (hb : cost h D ≤ B) (hn : Normal D) :
     InternalMacroDataCompressionFeasible (k, D.flatten, h, B) := by
   classical
@@ -316,7 +318,7 @@ private theorem rows_sound {h : ℕ} {D M : Chunks} {R : Rows}
       · exact hrow.2
       · exact ih.2 a ha
 
-private theorem sound {h : ℕ} {i : Input} {z : Cert} (hh : 2 ≤ h) (ha : Accepts h i z) :
+private theorem sound {h : ℕ} {i : Input} {z : Cert} (hh : 0 < h) (ha : Accepts h i z) :
     WellFormed (withCost h i) ∧ InternalMacroDataCompressionFeasible (withCost h i) := by
   obtain ⟨k, s, B⟩ := i
   obtain ⟨D, R⟩ := z
@@ -324,10 +326,9 @@ private theorem sound {h : ℕ} {i : Input} {z : Cert} (hh : 2 ≤ h) (ha : Acce
   change D.flatten = s at he
   subst s
   obtain ⟨hcost, hn⟩ := rows_sound hr
-  exact ⟨⟨ho, by change 0 < h; omega, hb⟩, reconstruct hh ho (hcost.le.trans hc) hn⟩
+  exact ⟨⟨ho, hh, hb⟩, reconstruct hh ho (hcost.le.trans hc) hn⟩
 
-open Cslib.Complexity.PermutationConsensus.BlockMedianInternal.Machine.WireSemantics
-  (encode_append)
+open PolyRaw (encode_append)
 
 /-- The framed size of a list of lists of naturals is twice the framed size of its
 flattening plus one delimiter bit per inner list. -/
@@ -357,9 +358,10 @@ private theorem enc_repeat (n : ℕ) (t : Split) :
     change (delimit (bitEncode t) ++ bitEncode (List.replicate n t)).length = _
     rw [List.length_append, length_delimit, ih, Nat.succ_mul n, Nat.add_comm]
 
-private theorem build_rows {h : ℕ} {D : Chunks} (hh : 2 ≤ h) (hn : Normal D)
+-- Charge repeated splits to the total price, not the maximum price times the number of rows.
+private theorem build_rows {h : ℕ} {D : Chunks} (hh : 0 < h) (hn : Normal D)
     (M : Chunks) (hm : M ⊆ D) : ∃ R : Rows, List.Forall₂ (Row h D) M R ∧
-      (bitEncode R).length ≤ M.length * (2 * (h * (4 * (bitEncode D).length + 5)) + 1) := by
+      (bitEncode R).length ≤ 2 * (cost h M * (4 * (bitEncode D).length + 5)) + M.length := by
   induction M with
   | nil => exact ⟨[], .nil, Nat.zero_le _⟩
   | cons v M ih =>
@@ -376,23 +378,34 @@ private theorem build_rows {h : ℕ} {D : Chunks} (hh : 2 ≤ h) (hn : Normal D)
     obtain ⟨t, he, ht⟩ := ht
     refine ⟨List.replicate (price h v) t :: R, .cons ht hr, ?_⟩
     change (delimit (bitEncode (List.replicate (price h v) t)) ++ bitEncode R).length ≤ _
-    rw [List.length_append, length_delimit, enc_repeat, List.length_cons, Nat.succ_mul M.length]
-    have hle : price h v * (2 * (bitEncode t).length + 1) ≤ h * (4 * (bitEncode D).length + 5) :=
-      Nat.mul_le_mul (by unfold price; split <;> omega) (by have := enc_split he; omega)
+    have hcost : cost h (v :: M) = price h v + cost h M := rfl
+    rw [List.length_append, length_delimit, enc_repeat, List.length_cons, hcost, Nat.add_mul]
+    have hle := Nat.mul_le_mul_left (price h v) (show 2 * (bitEncode t).length + 1 ≤
+      4 * (bitEncode D).length + 5 by have := enc_split he; omega)
     omega
 
-private noncomputable def bound (h : ℕ) : Polynomial ℕ :=
-  14 * Polynomial.X + 1 + Polynomial.X * (2 * (Polynomial.C h * (28 * Polynomial.X + 5)) + 1)
+private noncomputable def bound : Polynomial ℕ :=
+  14 * Polynomial.X + 1 + (2 * (Polynomial.X * (28 * Polynomial.X + 5)) + Polynomial.X)
 
-private theorem complete {h : ℕ} {i : Input} {x : List Bool} (hh : 2 ≤ h)
+private theorem complete {h : ℕ} {i : Input} {x : List Bool}
     (hx : bitDecode x = some i) (hw : WellFormed (withCost h i))
     (hf : InternalMacroDataCompressionFeasible (withCost h i)) :
-    ∃ z : Cert, (bitEncode z).length ≤ (bound h).eval x.length ∧ Accepts h i z := by
+    ∃ z : Cert, (bitEncode z).length ≤ bound.eval x.length ∧ Accepts h i z := by
   obtain ⟨k, s, B⟩ := i
-  obtain ⟨D, he, hc, hn⟩ := extract_chunks hh hf
-  change D.flatten = s at he
+  have hh : 0 < h := hw.2.1
+  have hmin : InternalMacroDataCompressionFeasible (k, s, h, min B s.length) := by
+    rcases le_total B s.length with hB | hB
+    · rw [min_eq_left hB]
+      exact hf
+    rw [min_eq_right hB]
+    refine ⟨s.map Sum.inl, ?_, ?_, fun _ => [], fun _ _ => by simp, .refl⟩
+    · intro a ha
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+      exact hw.1 b hb
+    · simp [pointerCount, List.countP_map, Function.comp_def]
+  obtain ⟨D, he, hc, hn⟩ := extract_chunks hh hmin
   obtain ⟨R, hr, hb⟩ := build_rows hh hn D (by rfl)
-  refine ⟨(D, R), ?_, hw.1, hw.2.2, he, (rows_sound hr).1.ge.trans hc, hr⟩
+  refine ⟨(D, R), ?_, hw.1, hw.2.2, he, (rows_sound hr).1.ge.trans (le_min_iff.mp hc).1, hr⟩
   obtain ⟨a, y, rfl, _, hy⟩ := decoded_pair_parts hx
   obtain ⟨b, c, rfl, hs, _⟩ := decoded_pair_parts hy
   have hl := chunks_le (D := D) fun v hv => (hn v hv).1
@@ -403,14 +416,12 @@ private theorem complete {h : ℕ} {i : Input} {x : List Bool} (hh : 2 ≤ h)
   have hn' : b.length ≤ n := by simp only [n, List.length_append, length_delimit]; omega
   have hd : D.length ≤ n := hl.trans (hs₁.trans hn')
   have hd' : (bitEncode D).length ≤ 7 * n := by rw [enc_chunks, he]; omega
-  have hmul : h * (4 * (bitEncode D).length + 5) ≤ h * (28 * n + 5) :=
-    Nat.mul_le_mul_left _ (by omega)
-  have hb' : (bitEncode R).length ≤ n * (2 * (h * (28 * n + 5)) + 1) :=
-    hb.trans (Nat.mul_le_mul hd (by omega))
-  change (delimit (bitEncode D) ++ bitEncode R).length ≤ (bound h).eval n
+  have hmul : cost h D * (4 * (bitEncode D).length + 5) ≤ n * (28 * n + 5) :=
+    Nat.mul_le_mul ((le_min_iff.mp hc).2.trans (hs₁.trans hn')) (by omega)
+  change (delimit (bitEncode D) ++ bitEncode R).length ≤ bound.eval n
   rw [List.length_append, length_delimit]
-  simp only [bound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_ofNat, Polynomial.eval_one]
+  simp only [bound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
+    Polynomial.eval_ofNat, Polynomial.eval_one]
   omega
 
 /-! ### Checking the raw frames -/
@@ -495,22 +506,24 @@ private def splitTest (ctx t : Bits) : Bool :=
   eqChunks (firstFrame t ++ m ++ afterFrame (afterFrame t)) (firstFrame ctx) &&
     frameLt (bitEncode (1 : ℕ)) m && eqWord (unframeBits m) (afterFrame ctx)
 
-private def rowTest (h : ℕ) (d a r : Bits) : Bool :=
+private def rowTest (ctx a r : Bits) : Bool :=
   let one := bitEncode (1 : ℕ)
   (frameCountEq one a && frameCountEq one r) ||
-    (frameLt one a && frameCountEq (bitEncode h) r && anyF splitTest (delimit d ++ a) r)
+    (frameLt one a && frameCountEq (firstFrame ctx) r &&
+      anyF splitTest (delimit (afterFrame ctx) ++ a) r)
 
-private def raw (h : ℕ) (x z : Bits) : Bool :=
+private def raw (h x z : Bits) : Bool :=
   let s := firstFrame (afterFrame x)
   let B := afterFrame (afterFrame x)
   let d := firstFrame z
   let r := afterFrame z
   allF (fun k a => decide (decodeNat a < decodeNat k)) (firstFrame x) s &&
     decide (0 < decodeNat B) && eqWord (unframeBits d) s && !frameLt B (unframeBits r) &&
-    all2 (rowTest h) d d r
+    all2 rowTest (delimit h ++ d) d r
 
-private def verify (h : ℕ) (q : Bits × Bits) : Bool :=
-  (bitDecode (α := Input) q.1).isSome && (bitDecode (α := Cert) q.2).isSome && raw h q.1 q.2
+private def verify (h f : Bits → Bits) (q : Bits × Bits) : Bool :=
+  (bitDecode (α := Input) (f q.1)).isSome && (bitDecode (α := Cert) q.2).isSome &&
+    raw (h q.1) (f q.1) q.2
 
 private theorem nat_roundtrip (n : ℕ) : decodeNat (bitEncode n) = n :=
   Option.some.inj (bitDecode_bitEncode n)
@@ -525,19 +538,20 @@ private theorem splitTest_iff {d a t : Bits} {D : Chunks} {v : List ℕ} {T : Sp
     eqChunks_iff (decoded_append (decoded_append hl hm) hu) hd, frameLt_decode hm,
     nat_roundtrip, decide_eq_true_iff, eqWord_iff (decoded_flatten hm) ha, Explains, and_assoc]
 
-private theorem rowTest_iff (h : ℕ) {d a r : Bits} {D : Chunks} {v : List ℕ} {R : List Split}
+private theorem rowTest_iff (h : Bits) {d a r : Bits} {D : Chunks} {v : List ℕ} {R : List Split}
     (hd : bitDecode d = some D) (ha : bitDecode a = some v) (hr : bitDecode r = some R) :
-    rowTest h d a r = true ↔ Row h D v R := by
+    rowTest (delimit h ++ d) a r = true ↔ Row (decodeNat h) D v R := by
   classical
   have ht (t : Bits) (T : Split) (he : bitDecode t = some T) :
       splitTest (delimit d ++ a) t = decide (Explains D v T) :=
     Bool.eq_iff_iff.mpr ((splitTest_iff hd ha he).trans decide_eq_true_iff.symm)
-  simp only [rowTest, frameCountEq_decode ha, frameCountEq_decode hr, frameLt_decode ha,
-    nat_roundtrip, anyF_decode hr ht, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_iff,
-    List.any_eq_true, Row, and_assoc]
+  simp only [rowTest, firstFrame_delimit, afterFrame_delimit, frameCountEq_decode ha,
+    frameCountEq_decode hr, frameLt_decode ha, nat_roundtrip, anyF_decode hr ht,
+    Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_iff, List.any_eq_true, Row, and_assoc]
 
-private theorem raw_iff (h : ℕ) {x z : Bits} {i : Input} {Z : Cert}
-    (hx : bitDecode x = some i) (hz : bitDecode z = some Z) : raw h x z = true ↔ Accepts h i Z := by
+private theorem raw_iff (h : Bits) {x z : Bits} {i : Input} {Z : Cert}
+    (hx : bitDecode x = some i) (hz : bitDecode z = some Z) :
+    raw h x z = true ↔ Accepts (decodeNat h) i Z := by
   obtain ⟨k, s, B⟩ := i
   obtain ⟨D, R⟩ := Z
   obtain ⟨hk, hsb⟩ := decode_pair_fields hx
@@ -549,7 +563,8 @@ private theorem raw_iff (h : ℕ) {x z : Bits} {i : Input} {Z : Cert}
   simp only [raw, letters, Bool.and_eq_true, List.all_eq_true,
     eqWord_iff (decoded_flatten hd) hs, frameLt_decode (decoded_flatten hr), Option.some.inj hb,
     Bool.not_eq_true', decide_eq_false_iff_not, not_lt, decide_eq_true_iff,
-    all2_iff hd hr (Row h D) (fun _ _ _ _ ha ht => rowTest_iff h hd ha ht), Accepts, and_assoc]
+    all2_iff hd hr (Row (decodeNat h) D) (fun _ _ _ _ ha ht => rowTest_iff h hd ha ht),
+    Accepts, and_assoc]
 
 /-! ### Polynomial time and NP membership -/
 
@@ -581,18 +596,18 @@ private theorem polySplit : IsPolyTime fun b => splitTest (firstFrame b) (afterF
   exact combine Bool.and (combine Bool.and he (polyFrameLt (polyConst (bitEncode (1 : ℕ))) hm))
     (polyWord (hm.comp polyUnframe) (polyFirstFrame.comp polyAfterFrame))
 
-private theorem polyRow (h : ℕ) : IsPolyTime fun b => rowTest h (firstFrame b)
+private theorem polyRow : IsPolyTime fun b => rowTest (firstFrame b)
     (firstFrame (afterFrame b)) (afterFrame (afterFrame b)) := by
   have ha := polyAfterFrame.comp polyFirstFrame
   have hr := polyAfterFrame.comp polyAfterFrame
   have one := polyConst (bitEncode (1 : ℕ))
   exact combine Bool.or (combine Bool.and (polyFrameCountEq one ha) (polyFrameCountEq one hr))
     (combine Bool.and (combine Bool.and (polyFrameLt one ha)
-      (polyFrameCountEq (polyConst (bitEncode h)) hr))
-      (polyAnyF polySplit (polyPack polyFirstFrame ha) hr))
+      (polyFrameCountEq (polyFirstFrame.comp polyFirstFrame) hr))
+      (polyAnyF polySplit (polyPack (polyFirstFrame.comp polyAfterFrame) ha) hr))
 
-private theorem polyRaw (h : ℕ) {x z : Bits → Bits} (hx : IsPolyTime x) (hz : IsPolyTime z) :
-    IsPolyTime fun b => raw h (x b) (z b) := by
+private theorem polyRaw {h x z : Bits → Bits} (hh : IsPolyTime h) (hx : IsPolyTime x)
+    (hz : IsPolyTime z) : IsPolyTime fun b => raw (h b) (x b) (z b) := by
   have hk := hx.comp polyFirstFrame
   have hs := (hx.comp polyAfterFrame).comp polyFirstFrame
   have hb := (hx.comp polyAfterFrame).comp polyAfterFrame
@@ -607,9 +622,10 @@ private theorem polyRaw (h : ℕ) {x z : Bits → Bits} (hx : IsPolyTime x) (hz 
   have output := polyWord (hd.comp polyUnframe) hs
   have budget := polyNotB (polyFrameLt hb (hr.comp polyUnframe))
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and letters pos)
-    output) budget) (polyAll2 (polyRow h) hd hd hr)
+    output) budget) (polyAll2 polyRow (polyPack hh hd) hd hr)
 
-private theorem polyVerify (h : ℕ) : IsPolyTime (verify h) := by
+private theorem polyVerify {h f : Bits → Bits} (hh : IsPolyTime h) (hf : IsPolyTime f) :
+    IsPolyTime (verify h f) := by
   have words := polyDecodable_list polyDecodable_nat
   have chunks := polyDecodable_list words
   have split := polyDecodable_prod chunks (polyDecodable_prod chunks chunks)
@@ -617,36 +633,54 @@ private theorem polyVerify (h : ℕ) : IsPolyTime (verify h) := by
     (polyDecodable_prod words polyDecodable_nat)
   have hc : PolyDecodable Cert := polyDecodable_prod chunks
     (polyDecodable_list (polyDecodable_list split))
-  have hx := polyFirstFrame.comp polyUnframe
+  have hx := (polyFirstFrame.comp polyUnframe).comp hf
+  have hh' := (polyFirstFrame.comp polyUnframe).comp hh
   have hz := polyAfterFrame.comp polyUnframe
-  apply polyFromRaw (combine Bool.and (combine Bool.and (hi _ hx) (hc _ hz)) (polyRaw h hx hz))
+  apply polyFromRaw (combine Bool.and (combine Bool.and (hi _ hx) (hc _ hz)) (polyRaw hh' hx hz))
   rintro ⟨x, z⟩
   have hp : bitEncode (x, z) = delimit (bitEncode x) ++ bitEncode z := rfl
   simp only [hp, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
     verify]
 
-/-- **INTERNAL MACRO DATA COMPRESSION belongs to NP for every fixed pointer cost `h ≥ 2`.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem internalMacroDataCompressionFixedPointerCost_mem_NP (h : ℕ) (hh : 2 ≤ h) :
-    internalMacroDataCompressionFixedPointerCostDec h ∈ Cslib.Complexity.NP := by
+/-- **Membership in NP with a polynomial-time pointer cost.** Let `h` and `f` be polynomial-time
+maps on bit strings such that `decodeNat (h x)` is positive whenever `f x` decodes to an
+instance. Then the decision problem sending `x` to
+`internalMacroDataCompressionFixedPointerCostDec (decodeNat (h x)) (f x)` belongs to NP. -/
+public theorem mem_NP_of_polyTime_cost {h f : List Bool → List Bool}
+    (hh : IsPolyTime h) (hf : IsPolyTime f)
+    (hpos : ∀ x (i : InternalMacroDataCompressionFixedPointerCostInstance),
+      bitDecode (f x) = some i → 0 < decodeNat (h x)) :
+    (fun x => internalMacroDataCompressionFixedPointerCostDec (decodeNat (h x)) (f x)) ∈
+      Cslib.Complexity.NP := by
   classical
-  refine ⟨bound h, verify h, polyVerify h, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
+  obtain ⟨p, hp⟩ := hf.length_bound
+  refine ⟨bound.comp p, verify h f, polyVerify hh hf, fun x => ?_⟩
+  cases hx : bitDecode (α := Input) (f x) with
   | none => simp [internalMacroDataCompressionFixedPointerCostDec, hx, verify]
   | some i =>
+    have hcost := hpos x i hx
     simp only [internalMacroDataCompressionFixedPointerCostDec, hx, decide_eq_true_eq]
     constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨z, hz, ha⟩ := complete hh hx hw hf
-      refine ⟨bitEncode z, hz, ?_⟩
-      have hr := (raw_iff h hx (bitDecode_bitEncode z)).mpr ha
-      simp [verify, hx, hr]
+    · rintro ⟨hw, hfeas⟩
+      obtain ⟨z, hz, ha⟩ := complete hx hw hfeas
+      refine ⟨bitEncode z, ?_, ?_⟩
+      · rw [Polynomial.eval_comp]
+        exact hz.trans (TM2Composition.eval_mono bound (hp x))
+      · have hr := (raw_iff (h x) hx (bitDecode_bitEncode z)).mpr ha
+        simp [verify, hx, hr]
     · rintro ⟨z, _, hz⟩
       cases hd : bitDecode (α := Cert) z with
       | none => simp [verify, hd] at hz
       | some Z =>
-        apply sound hh (z := Z)
+        apply sound hcost (z := Z)
         simp only [verify, Bool.and_eq_true] at hz
-        exact (raw_iff h hx hd).mp hz.2
+        exact (raw_iff (h x) hx hd).mp hz.2
+
+/-- **INTERNAL MACRO DATA COMPRESSION belongs to NP for every fixed pointer cost `h ≥ 2`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem internalMacroDataCompressionFixedPointerCost_mem_NP (h : ℕ) (hh : 2 ≤ h) :
+    internalMacroDataCompressionFixedPointerCostDec h ∈ Cslib.Complexity.NP := by
+  simpa only [nat_roundtrip] using mem_NP_of_polyTime_cost (polyConst (bitEncode h)) polyId
+    (fun _ _ _ => by rw [nat_roundtrip]; omega)
 
 end MetaMathlibExt.Complexity.NPComplete.InternalMacroDataCompressionFixedPointerCost

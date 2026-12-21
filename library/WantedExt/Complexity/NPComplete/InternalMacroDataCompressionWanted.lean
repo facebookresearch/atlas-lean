@@ -20,17 +20,13 @@ ACM 29 (1982), 928-951, doi:10.1145/322344.322346.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionMemNP
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ExternalMacroDataCompressionWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.InternalMacroDataCompression
-
-open ExternalMacroDataCompression (ExternalMacroDataCompressionInstance WellFormed)
 
 /-!
 # INTERNAL MACRO DATA COMPRESSION is NP-complete
@@ -42,38 +38,24 @@ identifying pointers with substrings of `C` so that `s` can be obtained from `C`
 as both the compressed string and the dictionary string in the manner indicated in [SR22]
 EXTERNAL MACRO DATA COMPRESSION?
 
-This reuses `WantedExt.Complexity.NPComplete.ExternalMacroDataCompressionWanted` (GJ [SR22]):
+Internal and external compression share the definitions in
+`CSLibExt.Complexity.NPComplete.MacroDataCompressionDefs`:
 the instance type, `WellFormed` (`s` over `{0, …, k - 1}`, `h` and `B` positive), the symbols
 (`Sum.inl a` a letter, `Sum.inr j` the pointer `p_{j+1}`), `IsOver`, `pointerCount`, and the
 replacement step `ReplaceStep`. The manner of [SR22] is: pointers are identified with
 substrings of the dictionary string (here `C` itself), and `s` is obtained from the compressed
 string by repeatedly replacing pointers by their substrings (`Relation.ReflTransGen` of
 `ReplaceStep`). A substring of `C` may contain pointers, which later steps replace in turn.
-`C = s` shows that every `B ≥ |s|` is a yes-instance, so the binary encoding of `B` does not
-affect membership in `NP`.
+Every well-formed instance with `B ≥ |s|` is a yes-instance by taking `C = s`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionMemNP`. The remaining statement is
+a polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- INTERNAL MACRO DATA COMPRESSION as a decision problem over bitstrings. -/
-noncomputable def internalMacroDataCompressionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ExternalMacroDataCompressionInstance) x with
-  | some i => decide (WellFormed i ∧ InternalMacroDataCompressionFeasible i)
-  | none => false
-
-/-- **INTERNAL MACRO DATA COMPRESSION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted internalMacroDataCompression_mem_NP :
-    internalMacroDataCompressionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to INTERNAL MACRO DATA COMPRESSION.** The reduction is polynomial-time and
 preserves the decision on every bit string.
