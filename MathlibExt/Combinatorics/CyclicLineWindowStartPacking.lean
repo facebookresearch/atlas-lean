@@ -15,9 +15,11 @@ import Mathlib.Tactic
 /-!
 # Cyclic entry phases that produce an entire design block
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29, p. 71. Vadhan describes samplers emitting lists of positions. The
-restriction on complete blocks in sliding windows on a cyclic schedule is studied here.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*, Vol. 7,
+Nos. 1–3 (2011), 1–336, §3.5.4, Definition 3.29, p. 71. Vadhan describes samplers emitting lists of
+positions. The restriction on complete blocks in sliding windows on a cyclic schedule is studied
+here.
 -/
 
 @[expose] public section
@@ -29,9 +31,10 @@ On slots numbered from zero to $N-1$, start at $a$ and visit $k$ consecutive slo
 wrapping around the end. The displayed formula is for $k≤N$ and records the set of
 visited positions, not an ordered tuple of output labels.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29, p. 71. Vadhan describes a sampler by its list of outputs. These
-particular outputs are successive slots on one cyclic layout. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §3.5.4, Definition 3.29, p. 71. Vadhan describes a sampler by its
+list of outputs. These particular outputs are successive slots on one cyclic layout. -/
 def win {N : ℕ} (k : ℕ) (a : Fin N) : Finset (Fin N) :=
   univ.filter fun x ↦ (a.val ≤ x.val ∧ x.val < a.val+k) ∨ x.val+N < a.val+k
 
@@ -101,10 +104,11 @@ at most two starting phases see a block in a window of length $k$. If two do, th
 separation around the circle in one direction is $k-1$. Conversely any two prescribed
 distinct blocks can be scheduled together at starts zero and $k-1$ in some layout.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29, p. 71. Vadhan defines samplers with a list of outputs. The pairwise
-intersection hypothesis here imposes a simultaneous restriction on the successful phases of a
-cyclic sampler. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §3.5.4, Definition 3.29, p. 71. Vadhan defines samplers with a
+list of outputs. The pairwise intersection hypothesis here imposes a simultaneous restriction on
+the successful phases of a cyclic sampler. -/
 theorem packing (k N : ℕ) (hk : 3 ≤ k) (big : 3 * (k - 1) < N) (F : Finset (Finset (Fin N)))
     (uniform : ∀ A ∈ F, A.card = k) (linear : ∀ A ∈ F, ∀ B ∈ F, A ≠ B → (A ∩ B).card = 1) :
     let block := fun (e : Equiv.Perm (Fin N)) a ↦ (win k a).image e
