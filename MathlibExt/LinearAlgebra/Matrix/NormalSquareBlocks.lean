@@ -308,8 +308,7 @@ open scoped Matrix.Norms.L2Operator in
 open NormalSquareProof in
 /-- **Complex matrices with normal square.** A complex square matrix $A$ has normal square if
 and only if a unitary change of basis makes $A$ a direct sum of scalar blocks and blocks
-$\begin{pmatrix}\mu&r\\0&-\mu\end{pmatrix}$ with $\mu\in\mathbb C$ and real $r>0$. The case
-$\mu=0$ is a nonzero square-zero block. The index bijection orders all the block coordinates.
+$\begin{pmatrix}\mu&r\\0&-\mu\end{pmatrix}$ with $\mu\in\mathbb C$ and real $r>0$.
 
 Source: V. Futorny, R. A. Horn and V. V. Sergeichuk, *Classification of squared normal operators
 on unitary and Euclidean spaces*, J. Math. Sci. 155 (2008), no. 6, 950–955,
