@@ -140,8 +140,11 @@ $\begin{pmatrix}11&9\\5&4\end{pmatrix}$, $\begin{pmatrix}11&5\\9&4\end{pmatrix}$
 and $\begin{pmatrix}15&1\\1&0\end{pmatrix}$. Around each cycle the complete quotients multiply
 to $(15+\sqrt{229})/2$, whose norm is $-1$.
 
-Source: Andrew Granville, [On the research contributions of Hugh C. Williams](https://dms.umontreal.ca/~andrew/PDF/HCWilliams.pdf#page=12),
-author manuscript pp. 12–13, the reduction recurrence and complete quotients.
+Source: Andrew Granville, *On the research contributions of Hugh C. Williams*, in *High Primes
+and Misdemeanours: Lectures in Honour of the 60th Birthday of Hugh Cowie Williams*, Fields Inst.
+Commun. 41, AMS, 2004, pp. 197–216, DOI 10.1090/fic/041/16 (not read; unverified), read in the
+[author manuscript](https://dms.umontreal.ca/~andrew/PDF/HCWilliams.pdf#page=12), pp. 12–13,
+the reduction recurrence and complete quotients.
 The exhaustive cycles and their common multiplier at discriminant 229 are derived here. -/
 public theorem
   three_reduction_cycles_with_one_multiplier_at_discriminant_two_hundred_twenty_nine :
