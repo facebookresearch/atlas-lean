@@ -312,7 +312,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensiona
 Let $T$ be an endomorphism of a finite-dimensional vector space $V$ over a field $K$, and let
 $k\ge1$. Then $T$ is a product of exactly $k$ pairwise commuting square-zero endomorphisms if
 and only if $T^2=0$ and $2^k\operatorname{rank}(T)\le\dim V$. The factors need not be distinct
-or nonzero. For $k=1$ the only needed hypothesis is $T^2=0$: its image lies in its kernel.
+or nonzero.
 
 Source: D. Kokol Bukovšek, T. Košir, N. Novak and P. Oblak, *Products of commuting nilpotent
 operators*, Electron. J. Linear Algebra 16 (2007), 237–247,
