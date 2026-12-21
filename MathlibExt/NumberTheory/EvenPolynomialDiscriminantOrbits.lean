@@ -14,7 +14,6 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 open Polynomial
-public instance bilkentThreePrime : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 noncomputable section
 private abbrev F := ZMod 3
 private abbrev R := Polynomial (ZMod 3)
