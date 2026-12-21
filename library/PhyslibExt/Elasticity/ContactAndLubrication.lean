@@ -1207,13 +1207,12 @@ lemma normal_tangent_decomposition_iff {n τ t : E} {N : ℝ} (hn : ‖n‖ = 1)
       abel
     · rw [ht, inner_sub_left, real_inner_smul_left, hnn, mul_one, sub_self]
 
-/-- Main result, convex part: for a friction coefficient `0 ≤ μ` the friction cone is convex
+/-- Main result, convex part: for any real `μ` the friction cone is convex
 in `(N, t)`. This is the only convexity claim; the complementarity set is not convex
 (`not_convex_complementarity`). -/
-lemma convex_frictionCone {μ : ℝ} (hμ : 0 ≤ μ) :
+lemma convex_frictionCone {μ : ℝ} :
     Convex ℝ (frictionCone (E := E) μ) := by
   intro x hx y hy a b ha hb _
-  have _hμ : 0 ≤ μ := hμ
   simp only [frictionCone, Set.mem_ofPred_eq] at hx hy ⊢
   obtain ⟨hx1, hx2⟩ := hx
   obtain ⟨hy1, hy2⟩ := hy
@@ -1228,7 +1227,7 @@ lemma convex_frictionCone {μ : ℝ} (hμ : 0 ≤ μ) :
         abs_of_nonneg ha, abs_of_nonneg hb]
     have hring : a * (μ * x.1) + b * (μ * y.1) = μ * (a * x.1 + b * y.1) := by ring
     have htri : ‖a • x.2 + b • y.2‖ ≤ ‖a • x.2‖ + ‖b • y.2‖ := norm_add_le _ _
-    linarith [htri, hnorm, e1, e2, hring, _hμ]
+    linarith [htri, hnorm, e1, e2, hring]
   · exact add_nonneg (mul_nonneg ha hx2) (mul_nonneg hb hy2)
 
 /-- Main result, non-convex part: the unilateral complementarity set

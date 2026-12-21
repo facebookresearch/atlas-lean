@@ -15,7 +15,7 @@ import Mathlib.Data.Finset.Basic
 # Membership in three greedy 3-subsumfree sequences
 
 `greedySubsumfreeBelow` gives the members of a greedy `3`-subsumfree sequence
-below a bound. `mem_greedySubsumfree_iff` says that a positive natural number `z`
+below a bound. `mem_greedySubsumfree_iff` says that a natural number `z`
 is in `S_{1,2,3}`, `S_{1,3,4}` or `S_{1,4,5}` exactly when it is one of three
 exceptional members or its residue modulo 23, 33 or 43 is in a fixed set
 (eventually periodic membership).
@@ -357,17 +357,19 @@ $n \in S_{1,3,4}$ if and only if $n \in \{1, 7, 19\}$ or
 $n \bmod 33 \in \{3, 4, 5, 6, 20, 21, 22\}$; and $n \in S_{1,4,5}$ if and only if
 $n \in \{1, 9, 25\}$ or $n \bmod 43 \in \{4, 5, 6, 7, 8, 26, 27, 28, 29\}$.
 
+Bosma et al. state Theorem 15 for positive integers; the extension to all natural numbers
+(including `z = 0`, where both sides are false) is derived here.
+
 Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
 Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Theorem 15 (`jis-2025-25.3.8-thm-15`). -/
-public theorem mem_greedySubsumfree_iff {z : ℕ} (hz : 0 < z) :
+public theorem mem_greedySubsumfree_iff {z : ℕ} :
     (z ∈ greedySubsumfreeBelow 1 2 3 (z + 1) ↔
       z ∈ ({1, 5, 13} : Finset ℕ) ∨ z % 23 ∈ ({2, 3, 4, 14, 15} : Finset ℕ)) ∧
     (z ∈ greedySubsumfreeBelow 1 3 4 (z + 1) ↔
       z ∈ ({1, 7, 19} : Finset ℕ) ∨ z % 33 ∈ ({3, 4, 5, 6, 20, 21, 22} : Finset ℕ)) ∧
     (z ∈ greedySubsumfreeBelow 1 4 5 (z + 1) ↔
       z ∈ ({1, 9, 25} : Finset ℕ) ∨ z % 43 ∈ ({4, 5, 6, 7, 8, 26, 27, 28, 29} : Finset ℕ)) := by
-  have _ : 0 < z := hz
   have h123 := all_mem_of_checks 1 2 3 ({1, 5, 13} : Finset ℕ) ({2, 3, 4, 14, 15} : Finset ℕ)
     23 28 ({1, 2, 3, 4, 5, 13, 14, 15, 25, 26, 27} : Finset ℕ)
     ({(1, 2), (1, 3), (2, 3), (2, 4), (3, 4), (3, 5), (4, 5), (1, 13)} : Finset (ℕ × ℕ))
