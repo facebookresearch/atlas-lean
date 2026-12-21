@@ -15,6 +15,7 @@ public import MathlibExt.Geometry.MoserWormCover.HalfSemidisk
 public import MathlibExt.Geometry.MoserWormCover.MinimalConvexCover
 public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
 public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds
+public import MathlibExt.Geometry.MoserConvexWormCoverConstantLowerBoundKhandhawitSriswasdi2009Holds
 
 /-!
 # Moser's convex worm cover constant: literature requests
@@ -108,18 +109,6 @@ Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific i
 adaptation.
 -/
 def lowerBoundWetzel1973 : Prop := (2194 : ℝ) / 10000 ≤ convexWormCoverConstant
-
-/-- **Khandhawit–Sriswasdi 2009 lower bound for the convex worm cover constant (claim).** This
-proposition asserts that $0.227498 \le \mu$, where $\mu$ is the convex worm cover constant: the
-infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ such that every
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$
-by a rotation followed by a translation.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def lowerBoundKhandhawitSriswasdi2009 : Prop :=
-  (227498 : ℝ) / 1000000 ≤ convexWormCoverConstant
 
 /-- **Khandhawit–Pagonakis–Sriswasdi 2013 lower bound on the convex worm cover constant (claim).**
 This proposition asserts that $0.232239 \le \mu$, where $\mu$ is the convex worm cover constant:
@@ -282,17 +271,6 @@ $0.2194 \le \mu$.
 
 Source: Optimization Problems, constant 13a, closed claim `lowerBoundWetzel1973`. -/
 theorem_wanted lowerBoundWetzel1973_holds : lowerBoundWetzel1973
-
-/-- **Khandhawit–Sriswasdi 2009 lower bound for the convex worm cover constant.** Let $\mu$ be
-the convex worm cover constant, the infimum of the areas of the nonempty convex sets
-$\Omega \subseteq \mathbb{C}$ such that every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of
-length exactly $1$ can be moved into $\Omega$ by a rotation followed by a translation. Then
-$0.227498 \le \mu$.
-
-Source: Optimization Problems, constant 13a, closed claim
-`lowerBoundKhandhawitSriswasdi2009`.
--/
-theorem_wanted lowerBoundKhandhawitSriswasdi2009_holds : lowerBoundKhandhawitSriswasdi2009
 
 /-- **Khandhawit–Pagonakis–Sriswasdi 2013 lower bound on the convex worm cover constant.** Let
 $\mu$ be the convex worm cover constant, the infimum of the areas of the nonempty convex sets
