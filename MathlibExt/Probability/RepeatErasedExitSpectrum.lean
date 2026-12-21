@@ -26,14 +26,14 @@ problem for the repeat-erased walk and its unknown gain is local.
 namespace MathlibExt.Probability.RepeatErasedExitSpectrum
 open Polynomial Finset
 
-/-- **Discounted first-exit reading after repeated copies of the current label are skipped.**
-Draw independent labels until obtaining a different one, and continue until leaving a
-marked class. Encode each marked label of mass $p_i$ by the pole $a_i=1-1/p_i$; the
-poles are distinct. On entry use the source law conditioned on the class. The gain
-$b$ is outside mass divided by marked mass. At discount $z$, let $h_i$ be the entrance
-probability of label $i$ times its exit reading; an immediate exit has discount one.
-Summing gives the recorded value $y$. The equations also allow an arbitrary positive
-gain without requiring its consistency with the poles.
+/-- **A linear readout system for a finite set of poles.** For a finite set $S$ of reals and
+reals $b,z,y$, `readout S b z y` says that there are numbers $h_i$ ($i\in S$) with
+$\sum_{i\in S}h_i=y$ and $(z-i)h_i=b+zy$ for every $i\in S$. Read probabilistically, it is
+meant as the discounted first-exit reading $y$ at discount $z$ of a walk that skips repeated
+copies of the current label until it leaves a marked class, with the marked labels of mass
+$p_i$ encoded by the poles $a_i=1-1/p_i$, $b$ the outside mass divided by the marked mass, and
+$h_i$ the entrance probability of label $i$ times its exit reading; this reading is not
+formalized here.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan studies visits to marked vertex sets. These exit equations for
@@ -58,16 +58,13 @@ private theorem transfer {S : Finset ℝ} {z y b : ℝ} (h : readout S b z y) :
     linear_combination Q i*(eq i hi)
   linarith only [all]
 
-/-- **Discounted exits identify a marked class from which consecutive repeats were removed.**
-Compare two marked classes of the same known size $m≥2$, each with distinct negative
-poles and an outside-to-inside gain, positive in the reference model. Suppose the
-    entrance-to-exit readings
-agree at $2m$ or more distinct discounts strictly between zero and one. Then both gains
-and both sets of poles coincide, even though the individual labels were never reported.
-With normalized source probabilities this recovers their unordered marked masses. A
-single marked label is excluded: in that case its next different label always exits.
-The proof does not use negativity of the poles or the discount interval; they specify
-the sampling regime.
+/-- **The readout system identifies its poles and gain.** Let $S,T$ be finite sets of reals of
+the same size $m\ge2$, let $a>0$ and $b$ be reals, and let $Z$ be a set of at least $2m$
+distinct reals. If for every $z\in Z$ some $y$ satisfies both `readout S a z y` and
+`readout T b z y`, then $a=b$ and $S=T$. The hypotheses that the poles are negative and the
+discounts lie strictly between zero and one are not used in the proof. Under the reading
+described at `readout`, readings at $2m$ discounts determine the gain and the poles of the
+marked class, hence its unordered marked masses; that reading is not formalized here.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan considers avoidance probabilities for walks. The inverse
