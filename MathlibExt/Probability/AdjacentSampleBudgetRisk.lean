@@ -25,13 +25,13 @@ conditional variance law and records the full penalty for sampling outside the t
 namespace MathlibExt.Probability.AdjacentSampleBudgetRisk
 open Finset
 
-/-- **Line through two adjacent reciprocal sample sizes.** For a natural number $k$ this is
-the affine function $x\mapsto(2k+1-x)/(k(k+1))$.
+/-- **An affine function attached to a sample size.** For a natural number $k$ this is the affine
+function $x\mapsto(2k+1-x)/(k(k+1))$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance calculation, pp.
 68–69. Vadhan estimates a mean with a fixed sample count. Here expected sample count is
-prescribed instead, and the line compares feasible positive integer budgets. -/
+prescribed instead. -/
 noncomputable def line (k : ℕ) (x : ℝ) := (2*k+1-x)/((k:ℝ)*(k+1))
 
 /-- **Exact price of a dispersed independent budget.** Let a positive sample count
@@ -44,8 +44,8 @@ No assertion is made for stopping based on observed values.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance calculation, pp.
-68–69. The source gives fixed-budget second-moment calculations. The supporting line, exact
-excess and equality condition are derived here for independent budget randomization. -/
+68–69. The source gives fixed-budget second-moment calculations. The exact excess and equality
+condition are derived here for independent budget randomization. -/
 theorem optimal {S : Type*} [Fintype S] (w : S → ℝ) (h : S → ℕ) (pw : ∀ s, 0 ≤ w s)
     (norm : ∑ s, w s = 1) (positive : ∀ s, 0 < h s) (k : ℕ) (hk : 0 < k) (v : ℝ) (hv : 0 < v)
     (θ : ℝ) (unit : θ ∈ Set.Icc (0 : ℝ) 1) (mean : (∑ s, w s * h s) = k + θ) :
