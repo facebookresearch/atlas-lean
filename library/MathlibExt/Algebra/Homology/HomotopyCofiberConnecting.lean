@@ -57,8 +57,7 @@ private lemma cofiberConnecting_rel (i : ℤ) :
       x₂ ≫ (cofiberSequence φ).X₂.d i j := by
     have hneg : x₃ ≫ (-F.d j (j - 1) ≫
         homotopyCofiber.inlX φ (j - 1) j hj) = 0 := by
-      rw [Preadditive.neg_comp, Preadditive.comp_neg, ← Category.assoc,
-        hF, Limits.zero_comp, neg_zero]
+      rw [Preadditive.comp_neg, ← Category.assoc, hF, Limits.zero_comp, neg_zero]
     change x₁ ≫ homotopyCofiber.inrX φ j =
       x₂ ≫ homotopyCofiber.d φ i j
     calc
@@ -76,7 +75,7 @@ private lemma cofiberConnecting_rel (i : ℤ) :
       Z.liftCycles (i := i) x₃ j (ComplexShape.next_eq' (ComplexShape.down ℤ) hij) hz =
         𝟙 (Z.cycles i) := by
     apply (cancel_mono (Z.iCycles i)).1
-    rw [Z.liftCycles_i, Category.id_comp]
+    exact (Z.liftCycles_i _ _ _ _).trans (Category.id_comp _).symm
   have hlift₁ (hz : x₁ ≫ G.d j (j - 1) = 0) :
       G.liftCycles (i := j) x₁ (j - 1)
         (ComplexShape.next_eq' (ComplexShape.down ℤ) hj) hz =
@@ -101,15 +100,14 @@ private lemma cofiberConnecting_rel (i : ℤ) :
   rw [hlift₃, Category.id_comp, hlift₁] at h
   have hπ : Z.homologyπ i ≫ (cofiberSequence_shortExact φ).δ i j hij =
       Z.homologyπ i ≫ ((cofiberShiftHomologyIso F i).hom ≫ homologyMap φ j) := by
-    calc
-      Z.homologyπ i ≫ (cofiberSequence_shortExact φ).δ i j hij =
-          (cofiberShiftCycleMap F i ≫ cyclesMap φ j) ≫ G.homologyπ j := by
-        simpa only [Category.assoc] using h
-      _ = (cofiberShiftCycleMap F i ≫ F.homologyπ j) ≫ homologyMap φ j := by
-        rw [Category.assoc, ← HomologicalComplex.homologyπ_naturality φ j,
-          ← Category.assoc]
-      _ = Z.homologyπ i ≫ ((cofiberShiftHomologyIso F i).hom ≫ homologyMap φ j) := by
-        rw [← cofiberShiftHomologyIso_π F i, Category.assoc]
+    have h1 : Z.homologyπ i ≫ (cofiberSequence_shortExact φ).δ i j hij =
+        (cofiberShiftCycleMap F i ≫ cyclesMap φ j) ≫ G.homologyπ j := by
+      simpa only [Category.assoc] using h
+    have h2 : (cofiberShiftCycleMap F i ≫ cyclesMap φ j) ≫ G.homologyπ j =
+        Z.homologyπ i ≫ ((cofiberShiftHomologyIso F i).hom ≫ homologyMap φ j) := by
+      rw [Category.assoc, ← HomologicalComplex.homologyπ_naturality φ j,
+        ← Category.assoc, ← cofiberShiftHomologyIso_π F i, Category.assoc]
+    exact h1.trans h2
   apply (cancel_epi (Z.homologyπ i)).1
   exact hπ
 
