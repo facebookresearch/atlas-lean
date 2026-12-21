@@ -34,9 +34,9 @@ Send an ordered $n$-tuple, $n>0$, to its set of distinct values. The codomain co
 nonempty finite subsets of cardinality at most $n$, with the subspace topology from the
 Vietoris powerset. All multiplicities, as well as the ordering, are forgotten.
 
-Source: J. Mostovoy, [*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1),
-§1, opening paragraph, describes the classical equal-support quotient of the Cartesian power.
-The codomain here is equipped directly with the Vietoris subspace topology. -/
+Source: J. Mostovoy, [*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1)
+(2026), §1, opening paragraph, describes the classical equal-support quotient of the Cartesian
+power. The codomain here is equipped directly with the Vietoris subspace topology. -/
 @[expose]
 def support (t : Fin n → X) : Subsets(n,X) :=
   ⟨range t, range_nonempty _, finite_range _, by
@@ -132,9 +132,9 @@ In particular it is closed, whether or not $X$ is compact. The topology is the q
 topology for equality of the underlying sets, not generally of multisets.
 
 Source: The classical quotient construction is described by J. Mostovoy,
-[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1), §1, opening paragraph.
-Properness in this Vietoris model is derived here. O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov,
+[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1) (2026), §1, opening
+paragraph. Properness in this Vietoris model is derived here. O. Viro, O. Ivanov, N. Netsvetaev
+and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §21, 21.9x, p. 116, treats closed partitions in general. -/
 theorem proper_quotient [T2Space X] :
@@ -256,7 +256,7 @@ space if and only if every nonisolated value occurring in $t$ occurs at least $n
 Isolation is in $X$, not in the finite support. No compactness is required.
 
 Source: The local multiplicity criterion is derived here. J. Mostovoy,
-[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1), §1, defines the
+[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1) (2026), §1, defines the
 classical equal-support quotient, not this criterion. -/
 theorem open_at_iff [T2Space X] (t : Fin n → X) : map support (𝓝 t) = 𝓝 (support t) ↔
     ∀ a ∈ range t, ¬ IsOpen {a} → n + 1 ≤ (range t).ncard + (t ⁻¹' {a}).ncard := by
@@ -271,8 +271,8 @@ if $n\le 2$ or $X$ is discrete. In particular the support map on ordered triples
 numbers is not open.
 
 Source: Derived here for the classical finite subset space of J. Mostovoy,
-[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1), §1. O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
+[*Finite subset spaces of spheres*](https://arxiv.org/html/2603.01439v1) (2026), §1.
+O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §21, 21.11x, p. 116, characterizes open partitions by open projections in general. -/
 theorem open_map_iff [T2Space X] : IsOpenMap (support (X := X) (n := n)) ↔
