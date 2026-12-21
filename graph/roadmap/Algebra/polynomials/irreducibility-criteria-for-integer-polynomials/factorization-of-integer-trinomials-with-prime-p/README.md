@@ -6,6 +6,11 @@ For a monic integer trinomial whose middle coefficient is a sign and whose const
 - [The prime-power exponent bounds the number of irreducible factors](number-of-irreducible-factors.md)
 - [Irreducibility when the middle term is linear](irreducibility-with-a-linear-middle-term.md)
 
+## Polynomial identities
+
+- [The constant term of a split monic polynomial](constant-term-of-a-split-monic-polynomial.md)
+- [Reversal preserves polynomial products](reversal-preserves-polynomial-products.md)
+
 ## Related results
 
 - [Cohn's irreducibility criterion](../cohn-criterion.md)
