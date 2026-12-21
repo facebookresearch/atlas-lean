@@ -63,10 +63,7 @@ def defects {A : Type*} [DecidableEq A] : Forest A → Nat
   | .empty => 0 | .pair a b l r => (decide (a≠b)).toNat+defects l+defects r
 
 /-- **A forest with $d$ disagreeing pairs has minimum loss $d$ and exactly $2^d$ minimizers.**
-An optimal retyping leaves equal endpoints unchanged and assigns either original label
-at each disagreeing pair. The label type has decidable equality and need not be finite.
-In particular, adding further available labels cannot decrease the distance or increase
-the number of minimizers.
+The label type has decidable equality and need not be finite.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 bracket grammar, p. 8; Lecture 1, Exercise 27, p. 16,
