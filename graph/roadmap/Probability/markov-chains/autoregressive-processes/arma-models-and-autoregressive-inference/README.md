@@ -8,6 +8,7 @@ Wold decomposition, causality and invertibility of ARMA processes, asymptotics o
 - [Bartlett's formula for sample autocorrelations](bartlett-formula-for-sample-autocorrelations.md)
 - [Box–Pierce and Ljung–Box portmanteau asymptotics](box-pierce-ljung-box-portmanteau-asymptotics.md)
 - [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Block update of the regression noise quadratic form](block-update-of-the-regression-noise-quadratic-form.md)
 - [Lai–Wei strong consistency of least squares in stochastic regression](lai-wei-strong-consistency-of-stochastic-regression.md)
 - [Mann–Wald asymptotics of least squares in stochastic difference equations](mann-wald-asymptotics-of-least-squares-autoregression.md)
 - [White–Anderson limit theorem for explosive autoregressions](white-anderson-limit-for-explosive-autoregressions.md)
