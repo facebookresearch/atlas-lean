@@ -26,9 +26,9 @@ $$
 
 ## Proof depends on
 
-- [Crooks fluctuation theorem](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/fluctuation-theorem.md)
-- [Cond Path Prob](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/cond-path-prob.md)
-- [Entropy Production](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/entropy-production.md)
+- [Crooks fluctuation theorem](../crooks-fluctuation-theorem/fluctuation-theorem.md)
+- [Cond Path Prob](../crooks-fluctuation-theorem/cond-path-prob.md)
+- [Entropy Production](../crooks-fluctuation-theorem/entropy-production.md)
 - [Boltzmann probability of a state](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
 
 ## Sources

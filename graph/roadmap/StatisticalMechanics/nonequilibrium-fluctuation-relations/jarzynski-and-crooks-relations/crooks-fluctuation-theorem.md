@@ -31,8 +31,8 @@ in the sense that $P_F$ and the reflected law of $-W$ under $P_R$ are mutually a
 ## Proof depends on
 
 - [Work fluctuation theorem between equilibrium ensembles](work-fluctuation-theorem.md)
-- [Nonequilibrium work relation](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/work-relation.md)
-- [Crooks fluctuation theorem](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/fluctuation-theorem.md)
+- [Nonequilibrium work relation](../crooks-fluctuation-theorem/work-relation.md)
+- [Crooks fluctuation theorem](../crooks-fluctuation-theorem/fluctuation-theorem.md)
 
 ## Expansion
 
