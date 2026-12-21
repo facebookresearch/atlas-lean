@@ -40,10 +40,12 @@ $q$. For a real count score with nonnegative forward second differences the expe
 is at most its value under independent common bias $q$. If all second differences are
 strictly positive, equality holds precisely when every bias equals $q$. Endpoints are allowed.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.31(a), p. 239, considers independent bits and count layers.
-The sharp equal-probability maximizer for discretely convex count payoffs at a prescribed total
-bias, with strictness for positive discrete curvature, is proved here. -/
+Source: W. Hoeffding, *On the distribution of the number of successes in independent trials*,
+Ann. Math. Statist. 27(3) (1956), 713–721, doi:10.1214/aoms/1177728178, Theorem 3
+(not read; unverified), for the maximization at a fixed expected count and its strict case; the
+theorem locator is not verified against the paper. Related material: R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+Exercise 8.31(a), p. 239, considers independent bits and count layers. -/
 theorem equal_bias_convex_count_maximum {n : ℕ} (hn : 0 < n) (q : ℝ) (hq : q ∈ Set.Icc (0 : ℝ) 1)
     (f : ℕ → ℝ) (cv : ∀ k, f k + f (k + 2) ≥ 2 * f (k + 1)) :
     let J := fun p : Fin n → ℝ => ∑ S : Finset (Fin n),(∏ i,if i∈S then p i else 1-p i)*f S.card
