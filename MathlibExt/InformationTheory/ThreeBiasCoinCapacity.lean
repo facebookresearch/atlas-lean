@@ -37,10 +37,11 @@ the four output masses are $x+z/4,y+z/4,z/4,z/4$. Subtracting the mean row entro
 output entropy gives the information in nats. Its unique maximizing prior assigns $2/17$
 to the fair coin and $15/34$ to each deterministic coin. Boundary priors are included.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.24, p. 179, studies asymptotic capacity when any Bernoulli bias
-can be used. The exact two-toss calculation here restricts the input to three specified biases.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Exercise I.24 of the cited book studies asymptotic capacity when any Bernoulli bias can be used.
+The exact two-toss calculation here restricts the input to three specified biases.
+
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(Exercise I.24, p. 179)][polyanskiy2024itbook]. -/
 public theorem three_bias_coin_capacity :
     let I := fun x y z : ℝ => negMulLog (x + z/4) + negMulLog (y + z/4) +
       2 * negMulLog (z/4) - z * log 4
