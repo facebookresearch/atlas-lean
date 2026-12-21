@@ -44,8 +44,7 @@ private def join : Trie → Trie → Trie
   | l,r => .ask l r
 
 /-- **Prune both children and remove a query when they return the same constant immediately.**
-Matching nonconstant child tries cannot be skipped: they read a suffix starting at the
-next coordinate, not the current one.
+A query is removed only when both pruned children are the same leaf.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, Definitions 11.1–11.2, pp. 211–212,
