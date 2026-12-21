@@ -66,14 +66,16 @@ theorem matching {I J : Type*} [Fintype I] [Fintype J] (card : Fintype.card I = 
   refine ⟨Equiv.ofBijective f ((Fintype.bijective_iff_injective_and_card f).2 ⟨inj, card⟩), ?_⟩
   intro i; exact (mem_filter.mp (ok i)).2
 
-/-- **Sharpness in every odd dimension.** Split $2k+1$ rows into groups of $k+1,k$ and the
-columns into groups of $k,k+1$. Every row and column in the matrix below has mass one, yet
-every perfect matching uses an entry exactly $1/(k+1)^2$. The lower bound is sharp in every
-odd dimension, including $k=0$.
+/-- **An odd-dimensional doubly stochastic matrix with a small entry on every matching.**
+Split $2k+1$ rows into groups of $k+1$ and $k$, and the columns into groups of $k$ and $k+1$.
+In the first $k+1$ rows put $1/(k+1)$ in the first $k$ columns and $1/(k+1)^2$ in the last
+$k+1$; in the last $k$ rows put $0$ and $1/(k+1)$. The entries are nonnegative, every row and
+column sums to one, and every bijection from rows to columns uses an entry equal to
+$1/(k+1)^2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 3.4, p. 71, concerns doubly stochastic
-assignments. This extremal family for the bottleneck bound is constructed here. -/
+assignments. This matrix is constructed here. -/
 theorem odd_sharp (k : ℕ) : let m := (k : ℝ) + 1
     let A : Fin (k + 1) ⊕ Fin k → Fin k ⊕ Fin (k + 1) → ℝ := fun i j =>
       Sum.elim (fun _ => Sum.elim (fun _ => 1 / m) (fun _ => 1 / m ^ 2) j)
