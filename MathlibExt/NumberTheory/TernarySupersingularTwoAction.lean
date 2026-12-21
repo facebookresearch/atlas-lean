@@ -176,8 +176,7 @@ private lemma minusNe : minusC (k := k) ≠ 1 := by
 /-- **Twelve pointed automorphisms act on the nonzero two-torsion of the ternary cubic.**
 For y²=x³−x over an algebraically closed field of characteristic three, all permutations of
 the three nonzero points of order two occur. The kernel consists of the identity and negation.
-Every lift of a transposition has order four, so the extension is not split. The contrasting
-characteristic-two example and its action on three-torsion are taken as known.
+Every lift of a transposition has order four.
 
 Source: J. S. Milne, *Elliptic Curves*, second edition, IV, Remark 7.14(b), second example,
 p. 140, <https://www.jmilne.org/math/Books/EC2.pdf#page=145>. The lift orders are derived here. -/
