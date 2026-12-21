@@ -1,6 +1,7 @@
 # Hilbert projection theorem
 
 - [Existence and uniqueness of the nearest point](exists-unique-nearest-point-of-complete.md)
+- [Nearest-point criterion on a convex set](nearest-point-criterion-on-a-convex-set.md)
 - [Totalized existence of the convex projection](exists-convex-projection-spec.md)
 - [Nearest-point projection onto a convex set](convex-projection.md)
 - [Defining property of the convex projection](convex-projection-spec.md)
