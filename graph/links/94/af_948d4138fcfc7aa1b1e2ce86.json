@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/parallel-machine-scheduling/weight.md"}], "id": "af_948d4138fcfc7aa1b1e2ce86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTime.weight"}}]}

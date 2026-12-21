@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar/delta-at-pos.md"}], "id": "af_3de9467b3a8f473378f8f1f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.deltaAtPos"}}]}

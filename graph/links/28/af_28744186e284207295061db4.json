@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/bergman-eval-clm-apply.md"}], "id": "af_28744186e284207295061db4", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.bergmanEvalCLM_apply"}}]}

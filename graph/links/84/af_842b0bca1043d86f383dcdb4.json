@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/phase-estimation-coefficient-bound/pe-amp-eq-div.md"}], "id": "af_842b0bca1043d86f383dcdb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PhaseEstimationAnalytic.peAmp_eq_div"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/weighted-multiway-cuts/row.md"}], "id": "af_36385206351b9bd8a74f240b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedMultiwayCut.row"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/denominator-root-stacks/is-deligne-faltings-2.md"}], "id": "af_fd7b7a1bc75b6dc43d5230e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DenominatorRootStacks.isDeligneFaltings"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/norm-emb.md"}], "id": "af_7c616af2dd12649d1821ffc6", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.MembershipMachine.normEmb"}}]}

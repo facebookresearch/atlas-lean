@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/sum-of-squares-lower-bounds-and-pseudocalibration/graph-matrix.md"}], "id": "af_f59f753b71c16ddef6b54f40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.GraphMatricesNormBoundsWanted.graphMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/differential-and-integral-lane-emden-equations/norm-classical-to-sol.md"}], "id": "af_7dc682d35aed314017de7447", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaneEmden3.normClassical_to_sol"}}]}

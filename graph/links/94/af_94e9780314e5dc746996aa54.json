@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/structure-of-the-minimum-enclosing-disk.md"}], "id": "af_94e9780314e5dc746996aa54", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.EnclosingDisk.IsMinimum.boundary_structure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/thinned-poisson-point-process.md"}], "id": "af_9b2ad524c927f9247fba5297", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.thinnedPoissonPointProcess"}}]}

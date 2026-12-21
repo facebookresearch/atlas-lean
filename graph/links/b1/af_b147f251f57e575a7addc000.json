@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/trunc-getransition/trunc-getransition-unique.md"}], "id": "af_b147f251f57e575a7addc000", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.truncGETransition_unique"}}]}

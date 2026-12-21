@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/plotkin-construction/min-dist-plotkin.md"}], "id": "af_42b7e83abd25d30bbced593e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.minDist_plotkin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/associated-graded/is-filtration-lower.md"}], "id": "af_5e16b5714d79eeb36dd682aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredAlgebra.isFiltration_lower"}}]}

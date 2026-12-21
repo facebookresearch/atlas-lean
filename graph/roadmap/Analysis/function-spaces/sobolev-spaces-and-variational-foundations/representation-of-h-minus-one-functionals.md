@@ -8,19 +8,19 @@ $$
 \langle f, v \rangle = \int_U f^0 v\,dx + \sum_{i=1}^n \int_U f^i \partial_i v\,dx.
 $$
 
-Moreover, the dual norm satisfies
+Moreover, with $\|v\|_{H^1(U)} = \bigl(\int_U |v|^2 + |Dv|^2\,dx\bigr)^{1/2}$ in the definition of $\|f\|_{H^{-1}(U)}$, the dual norm satisfies
 
 $$
 \|f\|_{H^{-1}(U)} = \inf \Bigl\{ \Bigl( \sum_{i=0}^n \|f^i\|_{L^2(U)}^2 \Bigr)^{1/2} : f = f^0 - \sum_{i=1}^n \partial_i f^i \text{ in } H^{-1}(U) \Bigr\},
 $$
 
-and the infimum is attained by taking $f^0 = u$ and $f^i = \partial_i u$, where $u \in H^1_0(U)$ is the Riesz representative of $f$ with respect to the $H^1(U)$ inner product, where $\|v\|_{H^1(U)} = \bigl(\int_U |v|^2 + |Dv|^2\,dx\bigr)^{1/2}$.
+and the infimum is attained by taking $f^0 = u$ and $f^i = \partial_i u$, where $u \in H^1_0(U)$ is the Riesz representative of $f$ with respect to the $H^1(U)$ inner product.
 
 ## Depends on
 
 - [Dual Sobolev space H^{-1}(U)](dual-sobolev-space-h-minus-one.md)
-- [Sobolev space $H^1_0(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
-- [Weak partial derivative on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
+- [Sobolev space $H^1_0(U)$](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
+- [Weak partial derivative on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 
 ## Proof depends on
 

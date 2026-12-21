@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/sufficient-input-subsets/find-sis-minimal-of-monotone.md"}], "id": "af_c3048317ce672b7470a2c3d8", "object": [{"location": {"declaration": "Cslib.MachineLearning.SufficientInputSubsets.findSIS_minimal_of_monotone"}}]}

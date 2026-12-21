@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mayer-vietoris/mayer-vietoris-sequence.md"}], "id": "af_ffbe517746a74b9022961543", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.mayerVietorisSequence"}}]}

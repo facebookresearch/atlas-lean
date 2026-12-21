@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/adaptive-therapy-and-tumour-control/colon-cancer-fokker-planck-variation/cost-add-smul.md"}], "id": "af_27d0da337108f879db43ab26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ColonCancerFokkerPlanck.cost_add_smul"}}]}

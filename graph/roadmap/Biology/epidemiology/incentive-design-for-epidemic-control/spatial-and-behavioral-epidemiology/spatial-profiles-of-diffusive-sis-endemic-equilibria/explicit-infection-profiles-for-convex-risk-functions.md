@@ -26,7 +26,7 @@ $$\mu([0, L)) = 0, \qquad \mu(\{L\}) = \frac{\Lambda L - \int_0^L \hat S\,dx}{\e
 
 ## Remarks
 
-The source's claims beyond the statement above. "In sharp contrast, for model (1.6), our result suggests that the disease will occupy a neighborhood of the interior highest-risk locations or even occupy the whole habitat $[0, L]$, or concentrates only at the boundary highest-risk location, depending on the risk function $h$." (Peng, Wang, Zhang and Zhou, *J. Math. Biol.* 87, 81 (2023), p. 11, the paragraph after Theorem 2.3; the contrast is with the conserved model of [infection concentrates at the highest-risk points of the diffusive SIS model with conserved population](infection-concentrates-at-highest-risk-points-in-the-conserved-sis-model.md).)
+The source's claims beyond the statement above. For model (1.6), by sharp contrast, their result indicates that, according to the risk function $h$, the disease fills the surroundings of the interior locations of highest risk, or even the whole habitat $[0, L]$, or sits solely at the boundary location of highest risk (Peng, Wang, Zhang and Zhou, *J. Math. Biol.* 87, 81 (2023), p. 11, the paragraph after Theorem 2.3; the contrast is with the conserved model of [infection concentrates at the highest-risk points of the diffusive SIS model with conserved population](infection-concentrates-at-highest-risk-points-in-the-conserved-sis-model.md).)
 
 ## Sources
 

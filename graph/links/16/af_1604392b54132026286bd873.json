@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/k-dnf-resolution/satisfies-4.md"}], "id": "af_1604392b54132026286bd873", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.ResK.IsProof.satisfies"}}]}

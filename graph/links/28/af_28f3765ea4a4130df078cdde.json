@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/threshold-graph/is-threshold-graph-iff-peel.md"}], "id": "af_28f3765ea4a4130df078cdde", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.isThresholdGraph_iff_peel"}}]}

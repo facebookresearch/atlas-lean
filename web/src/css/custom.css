@@ -1,0 +1,223 @@
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * All rights reserved.
+ *
+ * This source code is licensed under the license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+/* Layout and the shared building blocks of src/components/, one section each; palette and type are in brand.css. */
+@import './brand.css';
+
+/* One content column, shared by every section, the navbar and the footer, and one spacing scale.
+   Two tones, plain and tint, in both themes: a card (or a field) takes the tone opposite to the
+   surface it sits on, and what sits inside a card takes the surface's tone. */
+:root {
+  --atlas-surface: var(--atlas-page);
+  --atlas-card: var(--atlas-tint);
+  --atlas-width: 1080px;
+  --atlas-gutter: 1.25rem;
+  --atlas-space-s: 1.25rem;
+  --atlas-space-m: 2.5rem;
+  --atlas-space-l: 4rem;
+  --atlas-space-band: clamp(3rem, 6vw, 4.5rem);
+}
+
+.navbar,
+.footer { padding-inline: 0; }
+.navbar__inner,
+.footer > .container,
+.atlas-container {
+  max-width: var(--atlas-width);
+  margin-inline: auto;
+  padding-inline: var(--atlas-gutter);
+}
+/* Phones: more room between the menu button and the logo. */
+@media (max-width: 996px) { .navbar__toggle { margin-right: 1.125rem; } }
+
+main [id] { scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem); }
+.atlas-muted { color: var(--atlas-muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Page: the header, then the body or the bands. */
+.atlas-header { padding-block: var(--atlas-space-m); }
+.atlas-header h1 { margin: 0; font-size: 2.6rem; line-height: 1.08; letter-spacing: -0.02em; }
+.atlas-eyebrow { margin: 0 0 1rem; font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ifm-color-primary); }
+.atlas-eyebrow a { color: inherit; }
+.atlas-header__lead { margin: 1.25rem 0 0; font-size: 1.25rem; line-height: 1.6; color: var(--atlas-muted); }
+.atlas-header__more { display: flex; flex-direction: column; gap: .75rem; margin-top: .75rem; }
+@media (max-width: 700px) { .atlas-header h1 { font-size: 2.4rem; } }
+.atlas-body { padding-bottom: var(--atlas-space-l); }
+
+/* Band: a full-width section with a small label for a title and a lead. Bands alternate tinted and
+   plain, each set off from the one above: the first is tinted under the white page header and plain
+   under the dark home cover. */
+.atlas-band { padding-block: var(--atlas-space-band); }
+.atlas-band > .atlas-container > :first-child { margin-top: 0; }
+main .atlas-band { scroll-margin-top: var(--ifm-navbar-height); }
+.atlas-header ~ .atlas-band:nth-child(even),
+.atlas-cover ~ .atlas-band:nth-child(odd),
+.atlas-tinted { background: var(--atlas-tint); --atlas-surface: var(--atlas-tint); --atlas-card: var(--atlas-page); }
+.atlas-band > .atlas-container > h2 { margin: 0 0 1.5rem; font-size: .85rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ifm-color-primary); }
+.atlas-band__lead,
+.atlas-columns p { max-width: 46rem; margin: 0; line-height: 1.65; color: var(--atlas-ink-secondary); }
+.atlas-band__lead + * { margin-top: 2rem; }
+
+/* Section: a titled part of a body or a band. Running text keeps a readable measure. */
+* + .atlas-section { margin-top: var(--atlas-space-m); }
+:where(.atlas-band > .atlas-container, .atlas-section) > :where(p, ul, ol) { max-width: 74ch; }
+.atlas-lead { max-width: 46rem; font-size: 1.15rem; color: var(--atlas-muted); }
+
+/* Cards: framed cards in a grid. */
+.atlas-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.atlas-card { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem; border: 1px solid var(--atlas-border); border-radius: 12px; background: var(--atlas-card); color: var(--atlas-ink); }
+a.atlas-card { transition: border-color .15s ease; }
+a.atlas-card:hover { border-color: var(--ifm-color-primary); color: var(--atlas-ink); text-decoration: none; }
+.atlas-card__title { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.atlas-card__text { margin: 0; font-size: .92rem; line-height: 1.5; color: var(--atlas-ink-secondary); }
+.atlas-card__more { margin-top: auto; align-self: flex-start; font-weight: 600; }
+.atlas-label { font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--atlas-label, var(--atlas-muted)); }
+.atlas-label--accent { --atlas-label: var(--ifm-color-primary); }
+
+/* Columns: titled paragraphs side by side, without frames; their text reads like a band lead (above). */
+.atlas-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem 3rem; }
+.atlas-columns__title { margin: 0 0 .6rem; font-size: 1.35rem; }
+
+/* Buttons: a row of links, the first one primary. */
+.atlas-buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 var(--ifm-paragraph-margin-bottom); }
+
+/* Note: an aside to the text around it. */
+.atlas-note { margin-block: 1.25rem; padding: .7rem 1rem; border-left: 3px solid var(--ifm-color-primary); background: var(--atlas-card); color: var(--atlas-ink-secondary); font-size: .92rem; }
+
+/* Tags: pills that link to, or filter by, a topic. */
+.atlas-tags { display: flex; gap: .4rem; flex-wrap: wrap; }
+.atlas-tag { font-size: .78rem; padding: .1rem .65rem; border-radius: 999px; border: 1px solid var(--atlas-tag, var(--atlas-border)); color: var(--atlas-tag, var(--atlas-muted)); background: transparent; cursor: pointer; font-family: inherit; }
+.atlas-tag:hover { text-decoration: none; border-color: var(--ifm-color-primary); }
+.atlas-tag--on { --atlas-tag: var(--ifm-color-primary); }
+
+/* Papers: the publication list and a paper's page. */
+.atlas-paper-filter { width: 100%; max-width: 30rem; padding: .6rem .9rem; border-radius: 8px; border: 1px solid var(--atlas-border); background: var(--atlas-card); color: inherit; font-size: 1rem; margin: 1rem 0 .75rem; }
+.atlas-paper-list { display: flex; flex-direction: column; gap: .75rem; }
+.atlas-paper-row p { margin: 0; color: var(--atlas-ink-secondary); }
+.atlas-paper-row__type { font-size: .85rem; font-weight: 600; }
+.atlas-paper-row__summary { max-width: 68ch; }
+.atlas-paper-row__credit strong { color: var(--atlas-ink); }
+.atlas-paper { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+@media (max-width: 900px) { .atlas-paper { grid-template-columns: 1fr; } }
+.atlas-paper table { width: 100%; display: table; }
+.atlas-paper__side { align-self: start; font-size: .92rem; }
+.atlas-paper__side h4 { margin: .5rem 0 0; }
+.atlas-paper__side pre { font-size: .72rem; margin: 0; white-space: pre-wrap; }
+.atlas-models { display: inline-flex; gap: .5rem; flex-wrap: wrap; font-size: .82rem; }
+.atlas-model { display: inline-flex; align-items: center; gap: .35rem; padding: .1rem .55rem .1rem .1rem; border-radius: 999px; background: var(--atlas-card); border: 1px solid var(--atlas-border); }
+.atlas-model__k { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: .05rem .45rem; border-radius: 999px; background: var(--atlas-surface); color: var(--ifm-color-primary); }
+.atlas-reader { margin-top: var(--atlas-space-m); }
+.atlas-reader__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.atlas-reader__head h2 { margin: 0; }
+.atlas-reader__frame { width: 100%; height: 85vh; min-height: 600px; border: 1px solid var(--atlas-border); border-radius: 12px; background: #fff; margin-top: .5rem; }
+
+/* Home: the ATLAS logo and two short lines on one picture, then the bands. */
+.atlas-cover {
+  min-height: calc(100vh - var(--ifm-navbar-height));
+  /* The navy of static/img/home-hero.jpg, shown while it loads. */
+  background-color: #0f1a2c;
+  background-size: cover;
+  background-position: right center;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.atlas-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 11, 24, .92) 0%, rgba(5, 11, 24, .7) 40%, rgba(5, 11, 24, 0) 70%);
+}
+/* The extra bottom padding lifts the block 6vh above the middle of the picture. */
+.atlas-cover > .atlas-container { position: relative; width: 100%; padding-block: var(--atlas-space-l) calc(var(--atlas-space-l) + 12vh); }
+.atlas-cover h1 {
+  display: flex; align-items: center; gap: .2em; margin: 0 0 0 -.1rem;
+  color: #fff; font-size: clamp(2.82rem, 6.97vw, 6.25rem); font-weight: 600; letter-spacing: .04em; line-height: 1;
+}
+.atlas-cover h1 img { flex: none; width: auto; height: 1.12em; }
+.atlas-cover__lines { color: #e3ecff; font-size: clamp(1.1rem, 1.8vw, 1.45rem); line-height: 1.5; margin: 2.75rem 0 2.5rem; }
+.atlas-cover__lines span { display: block; }
+.atlas-cover .atlas-buttons { margin: 0; }
+.atlas-cover .button { --ifm-button-size-multiplier: 1.35; }
+.atlas-cover .button--primary { background: #fff; color: #050b18; border: 1px solid #fff; }
+.atlas-cover .button--primary:hover { background: rgba(255, 255, 255, .85); color: #050b18; }
+.atlas-cover .button--secondary { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .7); }
+.atlas-cover .button--secondary:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.atlas-cover__more { position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); color: rgba(255, 255, 255, .7); font-size: 1.6rem; line-height: 1; }
+/* Drawn, not a glyph: the arrow keeps one size whatever the font. */
+.atlas-cover__more svg { display: block; width: .45em; height: .75em; margin-bottom: .3em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.atlas-cover__more:hover { color: #fff; text-decoration: none; }
+@media (max-width: 700px) {
+  .atlas-cover { background-position: 78% center; align-items: flex-end; }
+  .atlas-cover > .atlas-container { padding-bottom: calc(var(--atlas-space-l) + 6vh); }
+  .atlas-cover::before { background: linear-gradient(0deg, rgba(5, 11, 24, .95) 0%, rgba(5, 11, 24, .55) 55%, rgba(5, 11, 24, .1) 100%); }
+}
+
+/* Navbar panels: each section's drop-down spans the bar, one column per page with its description. */
+.atlas-nav__title { display: block; font-weight: 600; color: var(--atlas-ink); }
+.atlas-nav__desc { display: block; margin-top: .2rem; font-size: .85rem; line-height: 1.4; color: var(--atlas-muted); white-space: normal; text-wrap: balance; }
+.navbar-sidebar .atlas-nav__desc { display: none; }
+.navbar-sidebar .atlas-nav__title { font-weight: inherit; color: inherit; }
+/* A section's label is highlighted on its pages, like a plain link: react-router marks a drop-down's label `.active`. */
+.navbar__items .dropdown > .navbar__link.active { color: var(--ifm-navbar-link-hover-color); }
+@media (min-width: 997px) {
+  .navbar__items .dropdown { position: static; align-self: stretch; display: flex; align-items: center; }
+  .navbar .navbar__items .dropdown__menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    min-width: 0;
+    margin: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--atlas-border);
+    border-bottom: 1px solid var(--atlas-border);
+    background: var(--ifm-navbar-background-color);
+    box-shadow: 0 16px 30px rgba(28, 43, 51, .1);
+    padding-block: 1.25rem 1.5rem;
+    padding-inline: max(var(--atlas-gutter), calc((100% - var(--atlas-width)) / 2 + var(--atlas-gutter)));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 15rem));
+    gap: .5rem 1.5rem;
+  }
+  .navbar .navbar__items .dropdown__menu .dropdown__link { white-space: normal; padding: .6rem .75rem; border-radius: 10px; }
+  .navbar .navbar__items .dropdown__menu .dropdown__link--active .atlas-nav__title { color: var(--ifm-color-primary); }
+
+  /* While a section is hovered, its ::after lies under the whole bar, so the strip above its panel and
+     the bar's empty space keep it open; the other sections then take the mouse only on their labels. */
+  .navbar__inner,
+  .navbar__items { pointer-events: none; }
+  .navbar__items > * { pointer-events: auto; }
+  .navbar__items .dropdown--hoverable:hover::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: auto; }
+  .navbar__items:has(> .dropdown--hoverable:hover) > .dropdown:not(:hover) { pointer-events: none; }
+  .navbar__items:has(> .dropdown--hoverable:hover) > .dropdown:not(:hover) > * { pointer-events: auto; }
+
+  /* A panel waits 150ms, then fades out where it is, and takes clicks until it is hidden. */
+  .navbar .navbar__items .dropdown__menu {
+    pointer-events: auto;
+    transition:
+      opacity var(--ifm-transition-fast) var(--ifm-transition-timing-default) 150ms,
+      visibility var(--ifm-transition-fast) var(--ifm-transition-timing-default) 150ms,
+      transform 0s calc(150ms + var(--ifm-transition-fast));
+  }
+  .navbar .navbar__items .dropdown--hoverable:hover > .dropdown__menu,
+  .navbar .navbar__items .dropdown--show > .dropdown__menu {
+    z-index: calc(var(--ifm-z-index-dropdown) + 1);
+    transition:
+      opacity var(--ifm-transition-fast) var(--ifm-transition-timing-default),
+      visibility var(--ifm-transition-fast) var(--ifm-transition-timing-default),
+      transform var(--ifm-transition-fast) var(--ifm-transition-timing-default);
+  }
+
+  /* Moving to another section swaps the panels at once: while one section is hovered, the other
+     panels wait hidden but opaque and in place, so they appear without fading in over the old one. */
+  .navbar__items:has(> .dropdown--hoverable:hover) > .dropdown--hoverable:not(:hover) > .dropdown__menu {
+    opacity: 1;
+    transform: translateY(-1px);
+    transition: none;
+  }
+}

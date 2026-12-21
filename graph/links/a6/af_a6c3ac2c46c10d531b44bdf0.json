@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/char-fun.md"}], "id": "af_a6c3ac2c46c10d531b44bdf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.LotkaCharacteristicRoot.charFun"}}]}

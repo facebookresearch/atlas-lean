@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/new-cov-pos-def.md"}], "id": "af_5be215164e702d0f25a4772a", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.GaussianMixtureFullCov.newCov_posDef"}}]}

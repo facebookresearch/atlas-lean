@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/skyline-plot-estimates-of-population-size/exposure-nonneg.md"}], "id": "af_b51fa4e48c8ed92675837761", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.Skygrid.exposure_nonneg"}}]}

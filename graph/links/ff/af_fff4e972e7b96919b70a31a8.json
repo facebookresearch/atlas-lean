@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/parametrized-hom-extension/hom-equiv-naturality-source.md"}], "id": "af_fff4e972e7b96919b70a31a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Localization.ParametrizedHomExtension.homEquiv_naturality_source"}}]}

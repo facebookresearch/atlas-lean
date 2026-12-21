@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/max-key.md"}], "id": "af_213b247de06805c815362f33", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.maxKey"}}]}

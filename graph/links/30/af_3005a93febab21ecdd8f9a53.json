@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/bin-packing-heuristics-and-online-lower-bounds/online-bin-packing-model.md"}], "id": "af_3005a93febab21ecdd8f9a53", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.BinPacking.deterministicOnlineBinPackingAlgorithm"}}]}

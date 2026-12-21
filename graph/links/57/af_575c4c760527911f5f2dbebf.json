@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/shapley-shubik-voting-power/p-eq-np-of-ss1-dec-mem-p.md"}], "id": "af_575c4c760527911f5f2dbebf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.P_eq_NP_of_ss1Dec_mem_P"}}]}

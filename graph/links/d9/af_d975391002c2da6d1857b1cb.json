@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/oeis-a119591/power-prime-exists-holds.md"}], "id": "af_d975391002c2da6d1857b1cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA119591Wanted.powerPrimeExists_holds"}}]}
