@@ -14,20 +14,20 @@ The authors credit the notion of $F$-pure threshold to Takagi and Watanabe.
 
 ## Depends on
 
-- [Field](../../../../../Algebra/rings-and-fields/field.md) and [Characteristic of a field](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the coefficient field $F$ of characteristic $p$.
-- [Convergence to a real limit](../../../../../Analysis/sequences-and-series/limits-of-real-sequences/limit.md), for the limit defining $\operatorname{fpt}(I_t)$.
-- [Minor Ideal](../../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md) gives the ideal for a fixed minor size; here the matrix entries are variables, not values assigned in $F$.
+- [Field](../../../../../../Algebra/rings-and-fields/field.md) and [Characteristic of a field](../../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the coefficient field $F$ of characteristic $p$.
+- [Convergence to a real limit](../../../../../../Analysis/sequences-and-series/limits-of-real-sequences/limit.md), for the limit defining $\operatorname{fpt}(I_t)$.
+- [Minor Ideal](../../../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md) gives the ideal for a fixed minor size; here the matrix entries are variables, not values assigned in $F$.
 - [Sum, intersection and product of two ideals](../../../operations-on-ideals/sum-intersection-product-of-ideals.md) supplies the ideal multiplication used for $I_t^a$, with $I_t^0=R$.
 - [Frobenius power of an ideal](../bracket-power.md) uses bracket notation in the $F$-finite setting. Here the identity $\mathfrak m^{[q]}=(x_{ij}^q)$ holds over every $F$ of characteristic $p$: the $q$th-power map preserves sums and products.
 
 ## Proof depends on
 
-- Theorem 2.1, recalled from Bruns, places a product of at most $s$ minors of total degree $ts$ in the integral closure of $I_t^s$ for $s\ge 1$, in the sense of [Integral dependence over an ideal](../../../../integral-extensions/integral-closure-and-reductions-of-ideals/integral-over-an-ideal.md).
-- For each $0\le k<t$, localization at $I_{k+1}$ gives a [regular local ring](../../../../local-rings/regular-local-rings/regular-local-ring.md) of dimension $(m-k)(n-k)$, where the containment estimate for ordinary powers yields the upper bound $(m-k)(n-k)/(t-k)$ after passing back to $R$ and taking the limit (pp. 4–5). This step uses:
+- Theorem 2.1, recalled from Bruns, places a product of at most $s$ minors of total degree $ts$ in the integral closure of $I_t^s$ for $s\ge 1$, in the sense of [Integral dependence over an ideal](../../../../../integral-extensions/integral-closure-and-reductions-of-ideals/integral-over-an-ideal.md).
+- For each $0\le k<t$, localization at $I_{k+1}$ gives a [regular local ring](../../../../../local-rings/regular-local-rings/regular-local-ring.md) of dimension $(m-k)(n-k)$, where the containment estimate for ordinary powers yields the upper bound $(m-k)(n-k)/(t-k)$ after passing back to $R$ and taking the limit (pp. 4–5). This step uses:
     - Theorem 2.1 applied to $I_{k+1}$, which puts $\delta_k^{t-k-1}\delta_t$ in the integral closure of $I_{k+1}^{t-k}$, where $\delta_j$ is a $j\times j$ minor of $X$ as in the source;
     - the Briançon–Skoda theorem, cited by the source as Hochster–Huneke, Theorem 5.4 (not read; unverified), which gives an integer $N$ with $(\delta_k^{t-k-1}I_t)^{N+l}\subseteq I_{k+1}^{(t-k)l}$ and so turns integral dependence into an actual containment;
     - flatness of the Frobenius map on $R$, cited by the source as Iyengar et al., *Twenty-four hours of local cohomology*, Corollary 21.11 (not read; unverified), which shows that $I_{k+1}$ is the only associated prime of $I_{k+1}^{[q]}$, so the local containment returns to $R$.
-- Lemma 2.2 and the diagonal construction of Notation 2.3 give, for the $k$ of Lemma 2.2, a product $\Delta$ of minors integral over $I_t^{(m-k)(n-k)}$ whose leading monomial, for a lexicographic [monomial order](../../../../ideals-and-constructions/gr-bner-bases/monomial-order.md), has every exponent at most $t-k$. Integral dependence supplies a nonzero multiplier $f$ with $f\Delta^l\in I_t^{(m-k)(n-k)l}$ for every $l\ge1$, and comparing leading monomials with $\mathfrak m^{[q]}$ yields the matching lower bound.
+- Lemma 2.2 and the diagonal construction of Notation 2.3 give, for the $k$ of Lemma 2.2, a product $\Delta$ of minors integral over $I_t^{(m-k)(n-k)}$ whose leading monomial, for a lexicographic [monomial order](../../../../../ideals-and-constructions/gr-bner-bases/monomial-order.md), has every exponent at most $t-k$. Integral dependence supplies a nonzero multiplier $f$ with $f\Delta^l\in I_t^{(m-k)(n-k)l}$ for every $l\ge1$, and comparing leading monomials with $\mathfrak m^{[q]}$ yields the matching lower bound.
 
 ## Expansion
 
