@@ -15,16 +15,13 @@ In particular a polynomial in $D[X]$ that is divisible by $p$ modulo $d$ after e
 
 ## Proof depends on
 
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../rings-and-fields/domain.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Injectivity of the induced map on quotient rings](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-rings-and-their-universal-property/injectivity-of-the-induced-map-on-quotient-rings.md)
+- [Uniqueness of quotient and remainder for a monic divisor](../../univariate-polynomial-arithmetic/monic-division-uniqueness.md)
 
 ## Expansion
 
-For Peruginelli, Lemma 3.1 (pp. 563–564), the inputs are contraction of the principal coefficient ideal under the stated intersection condition and uniqueness of monic division before and after extending coefficients.
-
-## Related results
-
-- [Uniqueness of quotient and remainder for a monic divisor](https://github.com/facebookresearch/atlas-lean/blob/2927f7ac04e896c75318a8f8ec0f34e4b10d1f75/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/monic-division-uniqueness.md)
+- Contraction of the principal ideal $dD'$ to $dD$ under the intersection hypothesis, and for $d=0$ without that hypothesis.
+- The criterion for membership in $dD[X]+pD[X]$ in terms of divisibility in $(D/dD)[X]$.
 
 ## Sources
 
