@@ -19,11 +19,8 @@ Let $F(z)=z(1-z^2/3)$, $Y(z)=kF(z)$ and $H(z)=F(Y(z))/k$, with $2/3\le k\le3/2$.
 $u\in(0,1]$, let $x_n=H^n(u)$ and $y_n=Y(x_n)$. Then $n x_n^2$ tends to $3/(2(1+k^2))$ and
 $n y_n^2$ tends to $3k^2/(2(1+k^2))$, so $n(x_n^2+y_n^2)$ tends to $3/2$ whatever $k$ is.
 
-Read as a process: if each layer takes the majority of three independent signs of equal mean and
-applies an independent symmetric output error, with small-signal multipliers alternating between
-$k$ and $1/k$, then $x_n$ and $y_n$ are the sign means after $n$ two-layer rounds and one layer
-later, and the limits say that the imbalance moves signal between the two phases; that
-identification with the process is not proved here, and the theorem concerns the maps above.
+The maps are motivated by alternating layers of noisy majority-of-three votes; no process is
+defined here.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §17.2, p. 345, uses majority decoding for binary repetitions.
