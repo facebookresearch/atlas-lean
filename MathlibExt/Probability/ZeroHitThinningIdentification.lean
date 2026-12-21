@@ -30,9 +30,11 @@ and a real $t$, the product of $1-ta$ over all occurrences of $a$ in the multise
 multiplicity; the empty product is $1$. When the trials are independent, each rate and $t$ lie
 in $[0,1]$ and retention is independent, it is the chance of retaining no successes.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§8.1, Definition 8.3, p. 288. Vadhan considers sums of independent Bernoulli trials with
-different means. The displayed product here uses independent thinning at a chosen retention rate.
+Source: [Salil P. Vadhan, *Pseudorandomness* (§8.1, Definition 8.3,
+p. 288)][vadhan2012pseudorandomness].
+
+Vadhan considers sums of independent Bernoulli trials with different means; the product here,
+with independent thinning at a chosen retention rate, is defined here.
 -/
 noncomputable def miss (p : Multiset ℝ) (t : ℝ) := (p.map (fun a ↦ 1-t*a)).prod
 
@@ -44,10 +46,11 @@ of the two rate multisets, even with repeated or zero rates. The probability int
 requires all rates in $[0,1]$; the polynomial identification itself needs no such restriction.
 This is an exact observation statement, not a sample-complexity bound.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§8.1, Definition 8.3, p. 288. Vadhan defines a supremum over gridded Bernoulli rates for a tail
-problem. This inverse result identifies fixed parameters by evaluating no-hit probabilities, not
-by maximizing a tail. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§8.1, Definition 8.3,
+p. 288)][vadhan2012pseudorandomness].
+
+Vadhan defines a supremum over gridded Bernoulli rates for a tail problem; this inverse result,
+which identifies fixed parameters by evaluating no-hit probabilities, is derived here. -/
 theorem identify (p q : Multiset ℝ) (grid : Finset ℝ) (same : p.card = q.card)
     (enough : p.card < grid.card) (valid : ∀ z ∈ grid, 1 ≤ z) :
     (∀ z ∈ grid,miss p (1/z)=miss q (1/z)) ↔ p=q := by
