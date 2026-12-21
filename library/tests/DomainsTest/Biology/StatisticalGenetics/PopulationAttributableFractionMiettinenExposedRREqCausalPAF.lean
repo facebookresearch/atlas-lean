@@ -46,22 +46,13 @@ private theorem applies_on_fixture :
         (exposedStandardizedRR weights exposure unexposed exposed) =
       causalPAF weights exposure unexposed exposed := by
   refine miettinen_exposedRR_eq_causalPAF weights exposure unexposed exposed
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    ?_ ?_ ?_ ?_ ?_
   · intro z
     fin_cases z <;> norm_num [weights]
-  · norm_num [Fin.sum_univ_two, weights]
-  · intro z
-    fin_cases z <;> norm_num [exposure]
   · intro z
     fin_cases z <;> norm_num [exposure]
   · intro z
     fin_cases z <;> norm_num [unexposed]
-  · intro z
-    fin_cases z <;> norm_num [unexposed]
-  · intro z
-    fin_cases z <;> norm_num [exposed]
-  · intro z
-    fin_cases z <;> norm_num [exposed]
   · norm_num [Fin.sum_univ_two, weights, exposure, unexposed]
   · norm_num [Fin.sum_univ_two, weights, exposure, exposed]
 

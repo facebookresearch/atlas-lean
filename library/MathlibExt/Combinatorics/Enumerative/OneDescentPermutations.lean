@@ -80,13 +80,9 @@ namespace MinimalDescentPermutations
 def splitList (N : ℕ) (keep : Fin N → Bool) : List (Fin N) :=
   (List.finRange N).filter keep ++ (List.finRange N).filter fun x => !keep x
 
-theorem splitList_perm {N : ℕ} (keep : Fin N → Bool) :
-    (splitList N keep).Perm (List.finRange N) :=
-  List.filter_append_perm _ _
-
 -- The permutation whose one-line notation is `splitList N keep`.
 def splitPerm (N : ℕ) (keep : Fin N → Bool) : Equiv.Perm (Fin N) :=
-  permOfList (splitList N keep) (splitList_perm keep)
+  permOfList (splitList N keep) (List.filter_append_perm _ _)
 
 theorem ofFn_splitPerm {N : ℕ} (keep : Fin N → Bool) :
     List.ofFn (splitPerm N keep) = splitList N keep :=
@@ -140,7 +136,8 @@ theorem splitPerm_oneDescent_ends_moved {K : ℕ} {keep : Fin (K + 1) → Bool}
     intro h0'
     have hz : listDescents (F ++ G) = 0 := by
       rw [listDescents_append, listDescents_filter_finRange, listDescents_filter_finRange, h0']
-    have heq := eq_finRange_of_isChain (splitList_perm keep) ((listDescents_eq_zero_iff _).1 hz)
+    have heq := eq_finRange_of_isChain (List.filter_append_perm _ _)
+      ((listDescents_eq_zero_iff _).1 hz)
     apply hfirst
     rw [hF0, List.getElem_append_left' hFpos G]
     exact (List.getElem_of_eq heq _).trans (by simp)

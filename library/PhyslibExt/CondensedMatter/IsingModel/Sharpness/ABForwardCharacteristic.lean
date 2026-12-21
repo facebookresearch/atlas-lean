@@ -227,7 +227,7 @@ lemma abfc_abig_forward_characteristic_of_exhaustion
     abigWindowEnvelope G J (S n) ⟨o, ho n⟩ b t
   apply abfc_forward_characteristic_physical_envelope Mn Cn
     (abigMag G J o) J0 beta h hJ0 hbeta hh
-    (abigMag_nonneg G J o beta h)
+    MeasureTheory.measureReal_nonneg
   · intro n b t hb ht
     simpa [Mn, Cn, mul_assoc] using
       (abig_window_aizenmanBarsky_finiteEnvelope

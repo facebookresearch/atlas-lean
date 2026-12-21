@@ -39,7 +39,7 @@ example : (9 : ℕ).choose 6 * (∏ j ∈ Finset.range 2, (j * 3 + 1).ascFactori
 -- For the first derivative of a quadratic term over ℚ₂, the multiplier is two.
 example (x : ℚ_[2]) : ‖x + x‖ ≤ ‖x‖ := by
   simpa only [Nat.choose_one_right, add_nsmul, one_nsmul] using
-    (norm_choose_nsmul_coeff_le (p := 2) (fun _ => x) ‖x‖ (fun _ => le_rfl) 1 1)
+    (norm_choose_nsmul_coeff_le (fun _ => x) ‖x‖ (fun _ => le_rfl) 1 1)
 
 -- The upper index can be zero for any admissible lower index.
 example (p k : ℕ) (hp : 0 < p) (hk : 1 ≤ k) : Ring.choose (0 : ℤ) (k * p) = 0 := by

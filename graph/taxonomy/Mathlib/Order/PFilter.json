@@ -1,1 +1,1 @@
-{"module": "Mathlib/Order/PFilter", "title": "Order ideals and filters", "to": "Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices"}
+{"module": "Mathlib/Order/PFilter", "title": "Inclusion of principal order filters reverses comparison of their generators", "to": "Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices"}
