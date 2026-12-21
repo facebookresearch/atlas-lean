@@ -23,7 +23,7 @@ The two terminal laws are related through the path measures $\mathbf{Q}$ and $\m
 - [Pinsker's inequality for the total variation norm](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-tv-dist-sq-div-two-le-kl-div.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
+- [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
 - [Anderson's reverse-time stochastic differential equation](../flow-matching-and-probability-flow-ode/anderson-reverse-time-sde.md)
 
 ## Proof depends on
@@ -31,7 +31,7 @@ The two terminal laws are related through the path measures $\mathbf{Q}$ and $\m
 - [Pinsker's inequality for the total variation norm](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-tv-dist-sq-div-two-le-kl-div.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
+- [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
 - [Anderson's reverse-time stochastic differential equation](../flow-matching-and-probability-flow-ode/anderson-reverse-time-sde.md)
 
 ## Expansion
