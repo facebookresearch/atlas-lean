@@ -46,11 +46,7 @@ noncomputable def value (P : I → I → ℝ) (g : ℕ → I → ℝ) : ℕ → 
 at each stage and state. The first component evaluates the chosen policy. The second charges
 the difference between the value `value P g (n + 1) i` and the chosen one-step action evaluated
 with the continuation `value P g n`, then propagates future charges only on continuing paths.
-A stopped path pays no later slack.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36. The book evolves finite row laws. The pair
-of recursions for payoff and loss before stopping is local. -/
+A stopped path pays no later slack. -/
 noncomputable def assess (P : I → I → ℝ) (g : ℕ → I → ℝ) (s : ℕ → I → Bool) : ℕ → I → ℝ × ℝ
   | 0,i => (g 0 i,0)
   | n+1,i => if s (n+1) i then (g (n+1) i,value P g (n+1) i-g (n+1) i) else
