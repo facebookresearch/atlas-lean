@@ -89,6 +89,38 @@ theorem swapping_distinguished_variables_fails :
   change (0 : Fin 5) = 3 ∧ (3 : Fin 5) = 0 at he
   exact (by decide : (0 : Fin 5) ≠ 3) he.1
 
+private def selectedMemberFormula : language.Formula (Fin 2) :=
+  .equal (.var (.inl 1)) (.var (.inl 0))
+
+theorem parameterized_separation_holds :
+    (Fin 5) ⊨ separation 1 selectedMemberFormula := by
+  apply (realize_separation _ _).mpr
+  change ∀ params : Fin 1 → Fin 5, ∀ a : Fin 5, ∃ b : Fin 5,
+    ∀ x : Fin 5, member x b ↔ member x a ∧ x = params 0
+  intro params a
+  exact (by decide : ∀ p a : Fin 5, ∃ b : Fin 5,
+    ∀ x : Fin 5, member x b ↔ member x a ∧ x = p) (params 0) a
+
+private def constantImageFormula : language.Formula (Fin 3) :=
+  .equal (.var (.inl 2)) (.var (.inl 0))
+
+theorem parameterized_replacement_fails :
+    ¬(Fin 5) ⊨ replacement 1 constantImageFormula := by
+  intro h
+  have hs := (realize_replacement _ _).mp h (![3] : Fin 1 → Fin 5) 1
+  have hp : ∀ x : Fin 5, Membership x 1 → ∃! y : Fin 5,
+      constantImageFormula.Realize
+        (Fin.lastCases y (Fin.lastCases x (![3] : Fin 1 → Fin 5))) := by
+    intro x _hx
+    refine ⟨3, ?_, ?_⟩
+    · rfl
+    · intro y hy
+      change y = 3 at hy
+      exact hy
+  obtain ⟨b, hb⟩ := hs hp
+  have hm : member 3 b := (hb 3).mpr ⟨0, by change member 0 1; decide, rfl⟩
+  exact (by decide : ∀ b : Fin 5, ¬member 3 b) b hm
+
 end FiveSets
 
 namespace SelfLoop
