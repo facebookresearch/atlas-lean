@@ -70,7 +70,7 @@ integers, not just digits between $0$ and $p-1$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=323),
 online edition, §3.F, Example 3F.7, p. 314, for digit sequences and the relations on arbitrary
-integer sequences. Evaluation before passing to the quotient is derived here. -/
+integer sequences. -/
 public def weightedSum : (ℕ → ℤ) →+ ℤ_[p] := AddMonoidHom.mk' (value p) (by
   intro a b
   apply ext_of_toZModPow.mp; intro n
@@ -82,8 +82,7 @@ For prime $p$, reducing the weighted sum of $(x_i)_{i\ge0}$ modulo $p^n$ gives t
 of the ordinary integer $\sum_{i<n}x_ip^i$ for every $n\ge0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=323),
-online edition, §3.F, p. 314, on finite residues of digit expansions. The signed coefficient
-formula is derived here. -/
+online edition, §3.F, p. 314, on finite residues of digit expansions. -/
 public theorem weightedSum_mod (x : ℕ → ℤ) (n : ℕ) :
     toZModPow n (weightedSum p x) =
       ((∑ i ∈ Finset.range n, x i * (p : ℤ) ^ i : ℤ) : ZMod (p ^ n)) :=
@@ -120,8 +119,7 @@ For prime $p$, if $S(x)$ denotes the weighted sum of an integer sequence $x$, th
 $S(x)=x_0+pS((x_{n+1})_{n\ge0})$ in the $p$-adic integers.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=323),
-online edition, §3.F, Example 3F.7, p. 314, for the signed difference relations in the
-quotient. The identity in the $p$-adic integers is derived here. -/
+online edition, §3.F, Example 3F.7, p. 314, for the signed difference relations. -/
 public theorem weightedSum_tail (x : ℕ → ℤ) :
     weightedSum p x = (x 0 : ℤ_[p]) + p • weightedSum p (fun n ↦ x (n + 1)) := by
   have ht := sum_difference p x
@@ -175,8 +173,7 @@ $(y_n-py_{n+1})$ maps to the coset of its weighted sum $\sum_{n\ge0}x_np^n$ modu
 integers in $\mathbb Z_p$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=323),
-online edition, §3.F, Example 3F.7, p. 314, for the inverse map given by digit representatives.
-The formula for arbitrary signed representatives is derived here. -/
+online edition, §3.F, Example 3F.7, p. 314, for the inverse map given by digit representatives. -/
 public theorem limOneEquiv_mk (x : ℕ → ℤ) :
     limOneEquiv p (QuotientAddGroup.mk' (differenceMap (A := fun _ ↦ ℤ) (steps p)).range x) =
       QuotientAddGroup.mk' (intImage p) (weightedSum p x) := by
