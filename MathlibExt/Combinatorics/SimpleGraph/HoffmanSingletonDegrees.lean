@@ -22,6 +22,11 @@ import Mathlib.Tactic.IntervalCases
 The diameter and girth assumptions force the common-neighbor numbers and regularity. On the
 nonprincipal adjacency spectrum the equation is `x²+x=k−1`. Counting the two roots with
 their multiplicities gives the Hoffman–Singleton restriction, not an existence criterion.
+
+The short credits below refer to: P. Stankovski Wagner, *Less is Moore*, arXiv:2610.04815v1
+(2026); S. Eberhard, V. Taranchuk and C. Timmons, *Examples of diameter-2 graphs with no triangle
+or K₂,ₜ*, arXiv:2508.19646v1 (2025); and A. J. Hoffman and R. R. Singleton, *On Moore graphs with
+diameters 2 and 3*, IBM J. Res. Develop. 4 (1960), 497–504 (not read; unverified).
 -/
 namespace SimpleGraph.MooreDegrees
 open Finset Matrix
@@ -46,7 +51,9 @@ private lemma no_four (h : MetaMathlibExt.IsMooreGraph G 2) {a b c d : V} (ab : 
 common neighbor, while distinct nonadjacent vertices have exactly one. This follows from the
 metric definition, with no regularity assumption.
 
-Source: Hoffman–Singleton (not read; unverified); Stankovski Wagner, [*Less is Moore*, §1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1), local Moore parameters. -/
+Source: A. J. Hoffman and R. R. Singleton, *On Moore graphs with diameters 2 and 3*, IBM J. Res.
+Develop. 4 (1960), 497–504 (not read; unverified); Stankovski Wagner, [*Less is Moore*, §1, p.
+1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026), local Moore parameters. -/
 public theorem local_routes (h : MetaMathlibExt.IsMooreGraph G 2) {a b : V} (ne : a ≠ b) :
     (G.Adj a b → G.commonNeighbors a b = ∅) ∧ (¬G.Adj a b → ∃! c, c ∈ G.commonNeighbors a b) := by
   constructor
@@ -112,7 +119,9 @@ private lemma pentagon (h : MetaMathlibExt.IsMooreGraph G 2) : cycleGraph 5 ⊑ 
 diameter two and girth five is regular of a degree `k≥2`, has `k²+1` vertices, and has
 common-neighbor parameters zero and one. Regularity is a conclusion, not a hypothesis.
 
-Source: Eberhard, Taranchuk and Timmons, [§1, p. 1](https://arxiv.org/pdf/2508.19646v1#page=1); Stankovski Wagner, [§1, p. 1, Eq. (1.1)](https://arxiv.org/pdf/2610.04815v1#page=1); regularity derived here from the metric and girth. -/
+Source: Eberhard, Taranchuk and Timmons, [§1, p. 1](https://arxiv.org/pdf/2508.19646v1#page=1)
+(2025); Stankovski Wagner, [§1, p. 1, Eq. (1.1)](https://arxiv.org/pdf/2610.04815v1#page=1) (2026);
+regularity derived here from the metric and girth. -/
 public theorem parameters [DecidableRel G.Adj] (h : MetaMathlibExt.IsMooreGraph G 2) :
     ∃ k : ℕ, 2 ≤ k ∧ G.IsSRGWith (k ^ 2 + 1) k 0 1 := by
   classical
@@ -161,7 +170,8 @@ public theorem parameters [DecidableRel G.Adj] (h : MetaMathlibExt.IsMooreGraph 
 give the distinct real roots of `x²+x=k−1`. The formula is defined for every natural `k`,
 but at `k=0` the discriminant is negative and it does not give roots of that quadratic.
 
-Source: Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1), strongly regular parameters; the roots are derived from the adjacency equation. -/
+Source: Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026), strongly
+regular parameters; the roots are derived from the adjacency equation. -/
 @[expose] public noncomputable def root (k : ℕ) (plus : Bool) : ℝ :=
   (-1 + (if plus then 1 else -1) * Real.sqrt (4 * (k : ℝ) - 3)) / 2
 private lemma root_quad {k : ℕ} (two : 2 ≤ k) (b : Bool) : (root k b) ^ 2 + root k b =
@@ -194,7 +204,10 @@ the two nonprincipal roots, whose multiplicities `f,g` add to `k²` and satisfy 
 signed square-root equation. All multiplicities come from the graph, not from an assumed
 parameter-feasibility certificate.
 
-Source: A. J. Hoffman and R. R. Singleton, *On Moore graphs with diameters 2 and 3* (not read; unverified); Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1), spectral consequences derived from the parameters. -/
+Source: A. J. Hoffman and R. R. Singleton, *On Moore graphs with diameters 2 and 3*, IBM J. Res.
+Develop. 4 (1960), 497–504 (not read; unverified); Stankovski Wagner, [§1, p.
+1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026), spectral consequences derived from the
+parameters. -/
 public theorem spectrum [DecidableRel G.Adj] [DecidableEq V] {k : ℕ} (two : 2 ≤ k)
     (s : G.IsSRGWith (k ^ 2 + 1) k 0 1) : ∃ f g : ℕ,
     f + g = k ^ 2 ∧ ((f : ℝ) - g) * Real.sqrt (4 * (k : ℝ) - 3) = (k : ℝ) * (k - 2) ∧
@@ -280,7 +293,10 @@ imbalance is nonzero. The trace therefore makes the square root of `4k−3` rati
 integer. The resulting positive integer divides 15; merely being a square discriminant is
 not enough.
 
-Source: Hoffman–Singleton (not read; unverified); Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1), arithmetic obstruction derived from the degree theorem's spectral equations. -/
+Source: A. J. Hoffman and R. R. Singleton, *On Moore graphs with diameters 2 and 3*, IBM J. Res.
+Develop. 4 (1960), 497–504 (not read; unverified); Stankovski Wagner, [§1, p.
+1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026), arithmetic obstruction derived from the degree
+theorem's spectral equations. -/
 public theorem gap_dvd_fifteen {k f g : ℕ} (large : 2 < k)
     (tr : ((f : ℝ) - g) * Real.sqrt (4 * (k : ℝ) - 3) = (k : ℝ) * (k - 2)) :
     ∃ a : ℕ, 0 < a ∧ a ^ 2 + 3 = 4 * k ∧ a ∣ 15 := by
@@ -318,7 +334,9 @@ public theorem gap_dvd_fifteen {k f g : ℕ} (large : 2 < k)
 allows only degrees `2,3,7,57`. At degree two the two irrational roots have equal multiplicity;
 the other cases come from the positive divisors of 15. The sieve is necessary only.
 
-Source: Hoffman–Singleton (not read; unverified); Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1). -/
+Source: A. J. Hoffman and R. R. Singleton, *On Moore graphs with diameters 2 and 3*, IBM J. Res.
+Develop. 4 (1960), 497–504 (not read; unverified); Stankovski Wagner, [§1, p.
+1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026). -/
 public theorem degree_sieve {k f g : ℕ} (two : 2 ≤ k)
     (tr : ((f : ℝ) - g) * Real.sqrt (4 * (k : ℝ) - 3) = (k : ℝ) * (k - 2)) :
     k = 2 ∨ k = 3 ∨ k = 7 ∨ k = 57 := by
@@ -331,7 +349,11 @@ public theorem degree_sieve {k f g : ℕ} (two : 2 ≤ k)
 and girth five has strongly regular parameters `(k²+1,k,0,1)`, and `k` must be one of 2, 3,
 7 or 57. This is an implication from a graph; no realization of the parameter sets is claimed.
 
-Source: A. J. Hoffman and R. R. Singleton, *On Moore graphs with diameters 2 and 3* (not read; unverified); S. Eberhard, V. Taranchuk and C. Timmons, [*Examples of diameter-2 graphs with no triangle or K₂,ₜ*, §1, p. 1](https://arxiv.org/pdf/2508.19646v1#page=1); P. Stankovski Wagner, [*Less is Moore*, §1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1). -/
+Source: A. J. Hoffman and R. R. Singleton, *On Moore graphs with diameters 2 and 3*, IBM J. Res.
+Develop. 4 (1960), 497–504 (not read; unverified); S. Eberhard, V. Taranchuk and C. Timmons,
+[*Examples of diameter-2 graphs with no triangle or K₂,ₜ*, §1, p.
+1](https://arxiv.org/pdf/2508.19646v1#page=1) (2025); P. Stankovski Wagner, [*Less is Moore*, §1, p.
+1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026). -/
 public theorem hoffman_singleton [DecidableRel G.Adj] (h : MetaMathlibExt.IsMooreGraph G 2) :
     ∃ k : ℕ, G.IsSRGWith (k ^ 2 + 1) k 0 1 ∧ (k = 2 ∨ k = 3 ∨ k = 7 ∨ k = 57) := by
   classical
@@ -343,7 +365,8 @@ and the multiplicities of the larger and smaller restricted eigenvalues. In part
 a degree-57 graph met the hypotheses, its two restricted multiplicities would be 1729 and
 1520. No graph is constructed or assumed to exist for that row.
 
-Source: Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1); multiplicities derived from the trace and order for the necessary Hoffman–Singleton degrees. -/
+Source: Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026);
+multiplicities derived from the trace and order for the necessary Hoffman–Singleton degrees. -/
 public theorem profiles {k f g : ℕ} (two : 2 ≤ k) (total : f + g = k ^ 2)
     (tr : ((f : ℝ) - g) * Real.sqrt (4 * (k : ℝ) - 3) = (k : ℝ) * (k - 2)) :
     (k, f, g) ∈ ([(2, 2, 2), (3, 5, 4), (7, 28, 21), (57, 1729, 1520)] : List (ℕ × ℕ × ℕ)) := by
@@ -379,7 +402,8 @@ public theorem profiles {k f g : ℕ} (two : 2 ≤ k) (total : f + g = k ^ 2)
 equation, retaining the sign of the imbalance. A passing row describes spectral arithmetic,
 not a graph. No floating-point eigenvalue or square-root calculation is used.
 
-Source: Eberhard, Taranchuk and Timmons, [§1, p. 1](https://arxiv.org/pdf/2508.19646v1#page=1), necessary-degree theorem; integer certificate derived here. -/
+Source: Eberhard, Taranchuk and Timmons, [§1, p. 1](https://arxiv.org/pdf/2508.19646v1#page=1)
+(2025), necessary-degree theorem; integer certificate derived here. -/
 @[expose] public def check (k f g : ℕ) := decide (2 ≤ k ∧ f + g = k ^ 2 ∧ g ≤ f ∧
   (f - g) ^ 2 * (4 * k - 3) = (k * (k - 2)) ^ 2)
 
@@ -387,7 +411,8 @@ Source: Eberhard, Taranchuk and Timmons, [§1, p. 1](https://arxiv.org/pdf/2508.
 prevents interchanging unequal multiplicities after squaring. This equivalence concerns only
 the numerical equations, never their sufficiency for graph realization.
 
-Source: Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1), arithmetic form of the necessary spectral restrictions. -/
+Source: Stankovski Wagner, [§1, p. 1](https://arxiv.org/pdf/2610.04815v1#page=1) (2026), arithmetic
+form of the necessary spectral restrictions. -/
 public theorem check_iff (k f g : ℕ) : check k f g = true ↔ 2 ≤ k ∧ f + g = k ^ 2 ∧
     ((f : ℝ) - g) * Real.sqrt (4 * (k : ℝ) - 3) = (k : ℝ) * (k - 2) := by
   rw [check, decide_eq_true_eq]; constructor
@@ -413,7 +438,8 @@ metric and girth assumptions, obtain the actual strongly regular parameters and 
 factorization, together with an integer-checkable witness for the multiplicities. The index
 triple only certifies necessary conditions.
 
-Source: Eberhard–Taranchuk–Timmons, [§1, p. 1](https://arxiv.org/pdf/2508.19646v1#page=1); conditional spectral profile derived here. -/
+Source: Eberhard–Taranchuk–Timmons, [§1, p. 1](https://arxiv.org/pdf/2508.19646v1#page=1) (2025);
+conditional spectral profile derived here. -/
 public theorem certified_profile [DecidableRel G.Adj] [DecidableEq V] (h :
     MetaMathlibExt.IsMooreGraph G 2) : ∃ k f g : ℕ,
     G.IsSRGWith (k ^ 2 + 1) k 0 1 ∧ check k f g = true ∧
