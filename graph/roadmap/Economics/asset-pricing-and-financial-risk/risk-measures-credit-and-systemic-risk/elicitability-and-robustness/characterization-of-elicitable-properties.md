@@ -29,7 +29,7 @@ Conversely, for a $\sigma$-finite measure space, a set $\mathcal{P}$ of $\mu$-ab
 
 - Elicitable functionals have convex level sets, linked under Depends on: convex level sets (Theorem 2).
 - [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md): in Lemma 26 of Appendix D, applied in the normed span of Lemma 25 to the relative interior of one convex set, which is non-empty there, and to a convex set disjoint from that interior, followed by the closure step that extends the inequality from the interior to the whole convex set; the resulting separation (Theorem 19) gives the identification function in the proof of Theorem 8. In the space of signed measures itself the level sets have empty interior, so the separation does not apply there directly.
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchanging the order of integration in the proof of Theorem 7, for the integrands $\mathbf{1}_{(t_0, t]} w V$ and $\mathbf{1}_{(t_2, t_1]} V$, which are integrable for $\lambda \otimes P$, respectively $\nu \otimes P$, because they are bounded and vanish outside a set of finite measure.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): exchanging the order of integration in the proof of Theorem 7, for the integrands $\mathbf{1}_{(t_0, t]} w V$ and $\mathbf{1}_{(t_2, t_1]} V$, which are integrable for $\lambda \otimes P$, respectively $\nu \otimes P$, because they are bounded and vanish outside a set of finite measure.
 
 ## Expansion
 

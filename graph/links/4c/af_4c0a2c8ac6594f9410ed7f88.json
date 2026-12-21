@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/cek-machine/step-2.md"}], "id": "af_4c0a2c8ac6594f9410ed7f88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.CEKCorrect.StateTy.step"}}]}

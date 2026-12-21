@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/fargues-fontaine-sheaf-models/ring-sheaf.md"}], "id": "af_a125c593f22f99143533e42a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FarguesFontaineSheafModels.ringSheaf"}}]}

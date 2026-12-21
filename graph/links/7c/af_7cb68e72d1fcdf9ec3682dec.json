@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/real-rooted-extremal/monic-pseudo-jacobi.md"}], "id": "af_7cb68e72d1fcdf9ec3682dec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.monic_pseudoJacobi"}}]}

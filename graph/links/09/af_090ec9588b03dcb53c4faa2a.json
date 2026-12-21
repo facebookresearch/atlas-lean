@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/complete-huber-pair-models/perfectoid-residue.md"}], "id": "af_090ec9588b03dcb53c4faa2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.CompleteHuberPairModels.PerfectoidResidue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/replicator-map-mem-range.md"}], "id": "af_0c62b75fa81574747a4cd084", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CoordinationReplicator.replicatorMap_mem_range"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/eilenberg-mac-lane/eilenberg-mac-lane-one-hom.md"}], "id": "af_bb192b6a5a583df48c702e17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.eilenbergMacLane_one_hom"}}]}

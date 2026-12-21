@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/conditional-granger-causality-network-inference/linear-predictor.md"}], "id": "af_7084ce705baa8db13443b90d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ConditionalGrangerWanted.linearPredictor"}}]}

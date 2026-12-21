@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/constant-sheaves/colim-underlying-presheaf.md"}], "id": "af_5a6a0e75bd791fbadac7ef56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.colimUnderlyingPresheaf"}}]}

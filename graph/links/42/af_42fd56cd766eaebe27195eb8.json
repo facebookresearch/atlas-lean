@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/all-vals-le-iff-forall-mem-le.md"}], "id": "af_42fd56cd766eaebe27195eb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.AllValsLe_iff_forall_mem_le"}}]}

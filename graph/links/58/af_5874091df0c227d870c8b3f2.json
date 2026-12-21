@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/comul-eq-conv-mul-include-left-include-r.md"}], "id": "af_5874091df0c227d870c8b3f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Coalgebra.comul_eq_convMul_includeLeft_includeRight"}}]}

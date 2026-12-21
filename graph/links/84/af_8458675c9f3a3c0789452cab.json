@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rigidity-of-bar-joint-frameworks/is-globally-rigid.md"}], "id": "af_8458675c9f3a3c0789452cab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Rigidity.IsGloballyRigid"}}]}

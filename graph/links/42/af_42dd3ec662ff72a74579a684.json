@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/nonsymmetric-mahler-volume/mahler-volume.md"}], "id": "af_42dd3ec662ff72a74579a684", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.NonsymmetricMahlerVolumeWanted.mahlerVolume"}}]}

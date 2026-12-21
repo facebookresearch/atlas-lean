@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-model-category/is-cofibrant-iff-latching-maps-in.md"}], "id": "af_15f8ed23e6b1a5568ea7f6e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.reedyModelCategory.isCofibrant_iff_latchingMapsIn"}}]}

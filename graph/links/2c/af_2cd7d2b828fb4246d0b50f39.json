@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-accept-fami/clause-run.md"}], "id": "af_2cd7d2b828fb4246d0b50f39", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Accept.clause_run"}}]}

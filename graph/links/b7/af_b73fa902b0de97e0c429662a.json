@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/erdos-problem1036/has-many-non-isomorphic-induced-subgraph.md"}], "id": "af_b73fa902b0de97e0c429662a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1036Wanted.HasManyNonIsomorphicInducedSubgraphs"}}]}

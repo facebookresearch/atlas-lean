@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/quotient-mk-boolean-axiom.md"}], "id": "af_4b2b2b3d0987b9f20382e9e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.quotient_mk_booleanAxiom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-linear-array-size-of-eq-some.md"}], "id": "af_8013361c599ae88a86ad48ae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftLinearArray_size_of_eq_some"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/single-peaked-skew-saddles/saddle-iff-unbeaten.md"}], "id": "af_10eb14a7ae097a563ec16d9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SkewPureSaddles.saddle_iff_unbeaten"}}]}

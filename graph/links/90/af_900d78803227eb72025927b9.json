@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/theories-of-metric-spaces-and-real-functions/fragments-of-the-theories-of-metric-and-normed.md"}], "id": "af_900d78803227eb72025927b9", "object": [{"location": {"declaration": "Cslib.Logic.MetricExistsForall.not_tm2Decidable_validCodes_of_integerLine_mem"}}]}
