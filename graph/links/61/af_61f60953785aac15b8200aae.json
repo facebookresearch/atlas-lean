@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/block-diagonal/block-diagonal-apply-same.md"}], "id": "af_61f60953785aac15b8200aae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.blockDiagonal_apply_same"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/not-is-on-iff.md"}], "id": "af_e0efdf7a4fe63a2d26dd4450", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.NonIdealRelay.not_isOn_iff"}}]}

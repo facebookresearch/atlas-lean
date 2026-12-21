@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/comp-flags.md"}], "id": "af_8760bbe88ee1e9b6a33d4f19", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.compFlags"}}]}

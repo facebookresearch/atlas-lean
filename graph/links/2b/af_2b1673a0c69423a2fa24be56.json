@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/tableau-syntax-and-trees/branch-closed.md"}], "id": "af_2b1673a0c69423a2fa24be56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.Tree.BranchClosed"}}]}

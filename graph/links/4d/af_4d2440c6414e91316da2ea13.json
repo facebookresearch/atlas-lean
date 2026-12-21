@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/moore-penrose-eq-spectral-pseudo-inverse.md"}], "id": "af_4d2440c6414e91316da2ea13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsSymm.moorePenrose_eq_spectralPseudoInverse"}}]}

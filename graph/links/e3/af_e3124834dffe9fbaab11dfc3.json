@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-monoidal-categories-and-internal-homs/pointed-hom-equiv.md"}], "id": "af_e3124834dffe9fbaab11dfc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalClosed.pointedHomEquiv"}}]}

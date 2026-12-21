@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/stability-of-boundary-evolutionarily-stable-stra/add-smul-sub-mem-simplex.md"}], "id": "af_ca833f17e0201950be6a2204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.add_smul_sub_mem_simplex"}}]}

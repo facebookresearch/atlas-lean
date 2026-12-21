@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/cluster-size-tails-for-the-finite-random-cluster/fk-cluster.md"}], "id": "af_b1c0aba48fdf8ce801b3223c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.BeffaraDC.fkCluster"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/total-correctness-of-powerloop/powerloop-input-bounds.md"}], "id": "af_827d1c66277a1a310258b2d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.powerloopInputBounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/quasigeostrophic-energy-and-enstrophy/jacobian-antisymm-self.md"}], "id": "af_d1f8e34520568eb99675e5b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.jacobian_antisymm_self"}}]}

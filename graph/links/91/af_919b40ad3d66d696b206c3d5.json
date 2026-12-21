@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/projective-and-global-dimension/has-global-dimension-le.md"}], "id": "af_919b40ad3d66d696b206c3d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.GlobalDimension.HasGlobalDimensionLE"}}]}

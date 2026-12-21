@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-06/moving-front/inventory-deriv-eq-iff-of-mem.md"}], "id": "af_d1d8927c01061f4d1ec98b41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.MovingFront.inventory_deriv_eq_iff_of_mem"}}]}

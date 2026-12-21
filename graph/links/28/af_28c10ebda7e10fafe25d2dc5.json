@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/advanced-encryption-and-pairings/uniformly-poly-time.md"}], "id": "af_28c10ebda7e10fafe25d2dc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.UniformlyPolyTime₂"}}]}

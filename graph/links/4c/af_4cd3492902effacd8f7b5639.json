@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/refl-trans-gen-of-mem-paths-between.md"}], "id": "af_4cd3492902effacd8f7b5639", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.reflTransGen_of_mem_pathsBetween"}}]}

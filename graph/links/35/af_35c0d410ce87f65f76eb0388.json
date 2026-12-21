@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/square-zero/trivial-scalar-augmentation.md"}], "id": "af_35c0d410ce87f65f76eb0388", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.trivialScalar_augmentation"}}]}

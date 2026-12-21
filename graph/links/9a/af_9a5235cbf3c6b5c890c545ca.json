@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/is-positively-invariant.md"}], "id": "af_9a5235cbf3c6b5c890c545ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ControlAffineAveraging.IsPositivelyInvariant"}}]}

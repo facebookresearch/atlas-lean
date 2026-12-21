@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/append-gates.md"}], "id": "af_8fd38723fe8a8a667dfdf39d", "object": [{"location": {"declaration": "Cslib.Circuits.appendGates"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/reedy-model-structures-and-factorizations/trivial-cofibration-iff-chosen.md"}], "id": "af_4ff743607f8a88cefc2b5853", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ReedyModel.trivialCofibration_iff_chosen"}}]}

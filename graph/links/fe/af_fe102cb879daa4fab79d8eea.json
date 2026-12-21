@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/move-head.md"}], "id": "af_fe102cb879daa4fab79d8eea", "object": [{"location": {"declaration": "Cslib.Language.LBAMove.moveHead"}}]}

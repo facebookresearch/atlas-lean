@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/annihilator-quotient/restrict-scalars-preserves-epimorphisms.md"}], "id": "af_d061ef70ef066cd2bb8143a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictScalars_preservesEpimorphisms"}}]}

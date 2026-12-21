@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-05/mem-fg-risk-set-of-competing.md"}], "id": "af_2f4d86fd2a3638a456b7f685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.mem_fgRiskSet_of_competing"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/binder-transport-of-finite-ownership-maps/lift-singleton.md"}], "id": "af_0d228ab6eeeacbec3eeff653", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.lift_singleton"}}]}

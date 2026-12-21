@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/orbit-finite-nerode-class-of-complementa.md"}], "id": "af_4f8b024e77dcc2535ea0ae75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.orbitFinite_nerodeClass_of_complementary_nras_hierEq"}}]}

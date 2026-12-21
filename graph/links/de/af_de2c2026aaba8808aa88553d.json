@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/total-value.md"}], "id": "af_de2c2026aaba8808aa88553d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.totalValue"}}]}

@@ -16,9 +16,9 @@ On the $i$-th signing query, at most $Q_s + Q_{\mathrm{ro}} + 1$ oracle points h
 
 - [The random oracle model](../../public-key/random-oracle-constructions/the-random-oracle-model.md)
 - [Guessing probability, min-entropy and collision probability](../../randomness-extraction/guessing-probability-min-entropy-and-collision.md)
-- [A Sigma protocol](../../signatures-and-protocols/zero-knowledge-proofs/sigma-protocol.md)
-- [Fiat–Shamir signatures from Sigma protocols are EUF-CMA secure in the random oracle model](../../signatures-and-protocols/sigma-protocols-and-fiat-shamir/identification-and-fiat-shamir/fiat-shamir-signatures.md)
-- [Signature schemes and (strong) unforgeability in the random oracle model](../../signatures-and-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
+- [A Sigma protocol](../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-proofs/sigma-protocol.md)
+- [Fiat–Shamir signatures from Sigma protocols are EUF-CMA secure in the random oracle model](../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/identification-and-fiat-shamir/fiat-shamir-signatures.md)
+- [Signature schemes and (strong) unforgeability in the random oracle model](../../signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)
 - [The difference lemma](../games-and-advantages/advantage-le-win-prob-of-eq-of-not-bad.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/circular-composition-count-mod-generatin.md"}], "id": "af_c291dc290beb9340832eee64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.circularCompositionCountMod_generatingFunction"}}]}

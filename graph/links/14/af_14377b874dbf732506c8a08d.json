@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/step-or-stay.md"}], "id": "af_14377b874dbf732506c8a08d", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.stepOrStay"}}]}
