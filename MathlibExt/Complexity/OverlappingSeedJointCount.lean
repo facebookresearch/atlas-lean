@@ -31,9 +31,10 @@ def profile {S U : Type*} [Fintype U] (f : S → U → Bool) (s : S) : ℚ :=
   ∑ u, ((f s u).toNat : ℚ)
 
 /-- **Count joint successes on the full product seed space.**
-The private assignments are chosen independently for a fixed common input. They are not
-forced to be independent of the other output after forgetting the common input. Counts
-are rational to allow signed differences of the profiles in the criterion below.
+This counts the triples $(s,u,v)$ at which both views accept (zero when a factor is empty).
+Under the uniform product law the two outputs are conditionally independent given the shared
+slice $s$, but they need not be independent unconditionally. Counts are rational to allow
+signed differences of the profiles in the criterion below.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §16.2.2, Definition 16.16 and proof of Lemma 16.19, pp. 290–291,
