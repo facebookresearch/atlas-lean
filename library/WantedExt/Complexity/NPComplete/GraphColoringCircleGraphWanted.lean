@@ -21,18 +21,13 @@ doi:10.1137/0601025.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringCircleGraphMemNP
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.GraphColoringCircleGraph
-
-open MetaMathlibExt.Complexity.NPComplete.DominatingSetCircleGraph (circleGraph)
 
 /-!
 # GRAPH K-COLORABILITY of circle graphs is NP-complete
@@ -49,7 +44,7 @@ coloring problem is NP-complete, and Garey and Johnson record the result for arb
 problems with `K` fixed are different problems and are not stated here.
 
 The chord model and the circle graph are those of
-`WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted`, also used by
+`CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs`, also used by
 `PartitionIntoCliquesCircleGraphWanted`: a chord is given by its two endpoints, natural numbers
 `a < b` naming points in clockwise order on the circle; the endpoints of all chords are
 distinct; `DominatingSetCircleGraph.circleGraph` joins two chords when their endpoints
@@ -62,37 +57,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP membership is proved in `CSLibExt.Complexity.NPComplete.GraphColoringCircleGraphMemNP`.
+The remaining target is the polynomial-time many-one reduction from SAT.
 -/
-
-/-- An instance: the chords, one per vertex, each given by its endpoints `(a, b)`, and the
-number of colors `K`. -/
-abbrev GraphColoringCircleGraphInstance := List (ℕ × ℕ) × ℕ
-
-/-- Well-formedness of an instance: every chord has endpoints `a < b`, all endpoints of all
-chords are distinct, and `0 < K ≤ |V|`. -/
-def WellFormed (i : GraphColoringCircleGraphInstance) : Prop :=
-  (∀ c ∈ i.1, c.1 < c.2) ∧ (i.1.flatMap fun c => [c.1, c.2]).Nodup ∧ 0 < i.2 ∧ i.2 ≤ i.1.length
-
-/-- The circle graph of the chords has a proper coloring with at most `K` colors. -/
-def GraphColoringCircleGraphFeasible (i : GraphColoringCircleGraphInstance) : Prop :=
-  (circleGraph i.1).Colorable i.2
-
-open Classical in
-/-- GRAPH K-COLORABILITY of circle graphs as a decision problem over bitstrings. -/
-noncomputable def graphColoringCircleGraphDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphColoringCircleGraphInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoringCircleGraphFeasible i)
-  | none => false
-
-/-- **GRAPH K-COLORABILITY of circle graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted graphColoringCircleGraph_mem_NP :
-    graphColoringCircleGraphDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to GRAPH K-COLORABILITY of circle graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.
