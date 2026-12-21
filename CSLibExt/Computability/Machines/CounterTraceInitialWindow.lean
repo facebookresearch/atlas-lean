@@ -44,8 +44,8 @@ def replay : List Op → Nat → Option Nat
   | .pos::s,n => if n=0 then none else replay s n
 
 /-- **The summary records net displacement, a lower floor, and all required zero-test equalities.**
-The integer coordinate is relative to the starting counter. The floor is nonnegative;
-a pin $z$ requires the start to equal $z$. Distinct inconsistent pins may occur.
+The integer coordinate is relative to the starting counter. A pin $z$ requires the start to
+equal $z$. Distinct inconsistent pins may occur.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 6, counter machines, p. 18,
@@ -59,8 +59,9 @@ def form : List Op → Int × Int × List Int
             | .dec => (d-1,max 1 (l+1),ps.map (·+1))
             | .nop => (d,l,ps) | .pos => (d,max 1 l,ps) | .zero => (d,l,0::ps)
 
-/-- **Feasible starts form a ray without zero tests, and a singleton or the empty set with one.**
-A replay succeeds exactly above the floor and at every pinned value, and then adds the
+/-- **Feasible starts form a ray when `form s` has no pins, and a singleton or the empty set
+otherwise.** The floor of `form s` is nonnegative. A replay succeeds exactly at or above the
+floor and at every pinned value, and then adds the
 net displacement. Among starts at most $B$, the unpinned ray has its truncated interval
 size. A pinned trace has one start exactly when every pin agrees with the first, which
 must meet the floor and the bound. This covers incompatible tests and illegal decrements.
