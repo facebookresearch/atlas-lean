@@ -93,21 +93,19 @@ example : IsGenMarkovCharNumber 13 217 3 67 := by
   decide
 
 example (u : ℕ) (hu : IsGenMarkovCharNumber 13 217 3 u) : (217 : ℤ) ∣ 13 * u - 3 := by
-  have hp : 0 < (fareyTree [false, true]).2.1.1 := by rw [farey_left_right]; decide
   have hl : (fareyTree [false, true]).2.1.1 < (fareyTree [false, true]).2.1.2 := by
     rw [farey_left_right]
     decide
-  have h := genMarkovCharNumber_dvd_sub 1 [false, true] hp hl u
+  have h := genMarkovCharNumber_dvd_sub 1 [false, true] hl u
   rw [markov_left_right] at h
   exact h hu
 
 -- At the Farey fraction 1/2 with k = 0, the characteristic number 2 gives 2² + 1 = 5.
 example : 5 ∣ (2 : ℕ) ^ 2 + 0 * 2 + 1 := by
-  have hp : 0 < (fareyTree [false]).2.1.1 := by rw [fareyTree_false]; decide
   have hl : (fareyTree [false]).2.1.1 < (fareyTree [false]).2.1.2 := by
     rw [fareyTree_false]
     decide
-  have h := genMarkovCharNumber_sq_add 0 [false] hp hl 2
+  have h := genMarkovCharNumber_sq_add 0 [false] hl 2
   rw [genMarkovTree_zero_false] at h
   exact h isGenMarkovCharNumber_one_five_two
 

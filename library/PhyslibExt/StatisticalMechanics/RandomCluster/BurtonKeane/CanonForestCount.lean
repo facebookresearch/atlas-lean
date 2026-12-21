@@ -155,7 +155,7 @@ lemma cfc_removeSite_walk_to_ambient (ω : ConfigSpace (Sym2 (Site d))) (x : Sit
 lemma cfc_x_reaches_z (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x a z : Site d} (hxbox : x ∈ box d n)
     (hadjxa : (openSubgraph d ω).Adj x a)
-    (w : (openSubgraph d (removeSite x ω)).Walk a z) (hwx : x ∉ w.support)
+    (w : (openSubgraph d (removeSite x ω)).Walk a z)
     (hwbox : ∀ v ∈ w.support, v ∈ box d (n + 1)) :
     (cfc_T ω n).Reachable x z := by
   obtain ⟨w', hw'supp⟩ := cfc_removeSite_walk_to_ambient ω x w
@@ -196,7 +196,7 @@ lemma cfc_per_arm (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     ∃ c : Site d, (cfc_T ω n).Adj x c ∧
       (∃ wt : (cfc_T ω n).Walk c z, x ∉ wt.support) ∧
       Connected d (removeSite x ω) c z := by
-  have hreach : (cfc_T ω n).Reachable x z := cfc_x_reaches_z ω n hxbox hadjxa w hwx hwbox
+  have hreach : (cfc_T ω n).Reachable x z := cfc_x_reaches_z ω n hxbox hadjxa w hwbox
   have hxz : x ≠ z := fun h => hzx h.symm
   obtain ⟨c, rest, hadjxc, hrestx⟩ := cfc_extract_arm hreach hxz
   refine ⟨c, hadjxc, ⟨rest, hrestx⟩, ?_⟩

@@ -426,11 +426,10 @@ theorem isRoot_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
       rw [h]
       simp [isRoot]
 
-/-- For a label `x` and a tree `h` over a linearly ordered `α`,
-if `isRoot h`, then `isRoot (insert x h)`.
-(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
-`Pairing_Heap_Tree.thy`, `is_root_insert`.) -/
-theorem isRoot_insert [LinearOrder α] {x : α} {h : BinaryTree α} (hr : isRoot h) :
+/-- For a label `x` and any binary tree `h` over a linearly ordered `α`, `isRoot (insert x h)`.
+Brinkop and Nipkow ("Pairing Heap", AFP 2016, `Pairing_Heap_Tree.thy`, `is_root_insert`) assume
+`isRoot h`; the unconditional statement for arbitrary `h` is derived here. -/
+theorem isRoot_insert [LinearOrder α] {x : α} {h : BinaryTree α} :
     isRoot (insert x h) := by
   rw [insert_eq]
   cases h with
@@ -785,7 +784,7 @@ theorem priority_queue_merge_locale [LinearOrder α] :
     exact getMin_defined t hne
   · intro x t hinv
     obtain ⟨hr, hp⟩ := hinv
-    exact ⟨isRoot_insert hr, pheap_insert hr hp⟩
+    exact ⟨isRoot_insert, pheap_insert hr hp⟩
   · intro t hinv _
     obtain ⟨hr, hp⟩ := hinv
     exact ⟨isRoot_delMin hr, pheap_delMin hr hp⟩
@@ -824,7 +823,7 @@ theorem priority_queue_merge_book [LinearOrder α] :
     exact add_comm _ _
   · intro x t hinv
     obtain ⟨hr, hp⟩ := hinv
-    exact ⟨isRoot_insert hr, pheap_insert hr hp⟩
+    exact ⟨isRoot_insert, pheap_insert hr hp⟩
   · intro t x hinv _ hx
     obtain ⟨hr, -⟩ := hinv
     exact mset_delMin x hr hx

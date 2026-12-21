@@ -955,9 +955,8 @@ noncomputable def pairingTreeAmortized [LinearOrder α] :
       | cons h ss =>
         cases ss with
         | nil =>
-          have hh : isRoot h := hinv h (by simp)
           change isRoot (insert x h)
-          exact isRoot_insert hh
+          exact isRoot_insert
         | cons _ _ => simp [arityOp] at hlen
     | DelMin =>
       cases ss with
