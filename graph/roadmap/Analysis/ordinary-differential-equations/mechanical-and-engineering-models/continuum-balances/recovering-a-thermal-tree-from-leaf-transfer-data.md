@@ -33,7 +33,8 @@ No bound on the degrees other than finiteness is needed. A common rescaling of a
 A good expansion links pages for:
 
 - The large-frequency transfer asymptotics as a sum over walks between leaves.
-- Tree-metric reconstruction from path lengths and recovery of conductance ratios from leading amplitudes.
+- Reconstruction of the reduced tree and its edge lengths from distances between leaves.
+- Recovery of relative edge cross-sections from the leading amplitudes via edge factors and a positive fixed vector.
 
 ## Sources
 
