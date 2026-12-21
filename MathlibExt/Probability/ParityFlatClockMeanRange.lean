@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Delay range for clocks cancelling an alternating mode to third order
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan considers walk sampling over multiple steps. The delay interval
-for a clock flattening the alternating mode is derived here.
+Source: the delay interval for a clock flattening the alternating mode is derived here.
 -/
 
 @[expose] public section
@@ -30,9 +28,7 @@ At cap $H$ in half-ticks, the possible ages are $2i$ for $0≤i≤H$. The weight
 indexed by the half-tick and may vanish. Reflection about an odd deadline $K=2H+1$
 turns this same grid into all allowed odd ages by replacing $2i$ with $K-2i$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies random-walk sampling at successive times. The clock
-moment constraints are modeled here. -/
+Source: the clock moment constraints are modeled here. -/
 def evenLaw (H : ℕ) (m s : ℝ) := ∃ p : Fin (H+1) → ℝ, (∀ i,0≤p i) ∧ (∑ i,p i)=1 ∧
   (∑ i,p i*(2*(i.val:ℝ)))=m ∧ (∑ i,p i*(2*(i.val:ℝ))^2)=s
 
@@ -73,9 +69,7 @@ reflection $K-K/(K-1)$. In the formalization the odd ages are reflected onto the
 grid: if their first two moments are $m,s$, the reflected ones are $K-m,K^2-2Km+s$.
 No ages outside the deadline or negative probabilities are used to fill the interval.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan uses walks to generate dependent samples. The exact delay range
-for a clock with parity-balanced moments is derived here. -/
+Source: the exact delay range for a clock with parity-balanced moments is derived here. -/
 theorem interval (H : ℕ) (h : 2 ≤ H) (m : ℝ) :
     let K := 2*(H:ℝ)+1; let L := K/(K-1)
     (∃ s,evenLaw H m s ∧ evenLaw H (K-m) (K^2-2*K*m+s)) ↔ L≤m ∧ m≤K-L := by

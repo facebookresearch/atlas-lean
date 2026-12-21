@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Delay range for clocks cancelling an alternating mode to third order
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan considers walk sampling over multiple steps. The delay interval for a clock flattening the alternating mode is derived here. -/
+Source: the delay interval for a clock flattening the alternating mode is derived here. -/
 
 namespace ParityFlatClockMeanRangeTest
 open MathlibExt.Probability.ParityFlatClockMeanRange
