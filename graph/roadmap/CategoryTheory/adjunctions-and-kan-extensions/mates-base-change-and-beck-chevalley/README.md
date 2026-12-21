@@ -13,3 +13,5 @@ Mates and conjugates under adjunctions, their uniqueness and iteration, base-cha
 - [Base-change map of a pullback square as an adjunction mate](canonical-adjunction-base-change/README.md)
 - [Leibniz corner adjunctions induced by conjugate mates](leibniz-mate/README.md)
 - [Mates under adjunctions](mates-under-adjunctions/README.md)
+- [The comparison isomorphism for a composite of left adjoints](left-adjoint-comp-iso.md)
+- [The mate of the inverse comparison of left adjoints](conjugate-equiv-left-adjoint-comp-iso-inv.md)
