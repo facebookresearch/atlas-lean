@@ -16,14 +16,11 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Finset
 
-/-- **Simultaneous coverage of future ranks by a sample order-statistic interval.**
-In an exchangeable tie-free pooled ranking of $n$ training observations and $m$ future
-ones, each set of $m$ future positions is equally likely. Take the interval between
-training ranks $a$ and $a+k$, counting training ranks from one. All future observations
-fit precisely when the first $a$ and the last $n-a-k+1$ pooled positions are training.
-The number of favorable patterns is $\binom{k+m-1}{m}$ out of $\binom{n+m}{m}$, independent
-of $a$. The simultaneous coverage strictly exceeds the $m$th power of marginal coverage
-for $m\ge2$. One must not treat coverage events in the same random interval as independent.
+/-- **Counting $m$-subsets inside a window of positions, and the ratio to all $m$-subsets.**
+Let $0<a$, $0<k$ and $a+k\le n$. Among the $m$-element subsets of $\{0,\dots,n+m-1\}$, those
+contained in the window $[a,a+k-1+m)$ number $\binom{k-1+m}{m}$, out of $\binom{n+m}{m}$. Their
+ratio $P(m)$ satisfies $P(0)=1$ and $P(m+1)=P(m)(k+m)/(n+m+1)$. Moreover
+$(k/(n+1))^m\le P(m)$, with equality exactly when $m\le1$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §28.1, p. 559 (coverage and size of intervals).
