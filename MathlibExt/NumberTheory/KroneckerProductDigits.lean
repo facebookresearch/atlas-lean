@@ -60,8 +60,8 @@ $fg$. No running-time bound is asserted. The source chooses a logarithmic block 
 bound here is a sufficient carry-free condition without logarithms, derived here, and can allow
 fewer bits.
 
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 3,
-§3.6, p. 13, <https://math.mit.edu/classes/18.783/2019/LectureNotes3.pdf#page=13>. -/
+Source: [Andrew V. Sutherland, *Finite fields and integer arithmetic*
+(MIT 18.783, Spring 2019, Lecture 3, §3.6, p. 13)][sutherland2019finitefields]. -/
 public theorem kronecker_substitution_recovers_prime_field_product_coefficients
     {p d m : ℕ} (hp : p.Prime) (f g : (ZMod p)[X]) (hf : f.natDegree ≤ d) (hg : g.natDegree ≤ d)
     (wide : (d + 1) * (p - 1) ^ 2 < 2 ^ m) :
