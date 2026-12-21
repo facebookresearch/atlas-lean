@@ -76,7 +76,7 @@ $1/(k+1)^2$.
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 3.4, p. 71, concerns doubly stochastic
 assignments. This matrix is constructed here. -/
-theorem odd_sharp (k : ℕ) : let m := (k : ℝ) + 1
+theorem odd_block_example (k : ℕ) : let m := (k : ℝ) + 1
     let A : Fin (k + 1) ⊕ Fin k → Fin k ⊕ Fin (k + 1) → ℝ := fun i j =>
       Sum.elim (fun _ => Sum.elim (fun _ => 1 / m) (fun _ => 1 / m ^ 2) j)
         (fun _ => Sum.elim (fun _ => 0) (fun _ => 1 / m) j) i
