@@ -32,7 +32,8 @@ is a nonempty compact set. The hyperspace carries its Hausdorff metric.
 
 Source: Classical Hutchinson operator, formalized here by compact evaluation. See
 A. Arbieto and A. Trilles, [*On the space of iterated function systems and their topological
-stability*](https://arxiv.org/pdf/2009.14317), §1, p. 1 and §2, pp. 2–3. -/
+stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §1, p. 1 and §2, pp. 2–3. -/
 @[expose]
 def step (F : Maps) (S : NonemptyCompacts X) : NonemptyCompacts X :=
   (F ×ˢ S).map (fun p : C(X, X) × X ↦ p.1 p.2) (by fun_prop)
@@ -79,9 +80,9 @@ letter and the tail. For every nonempty compact seed $S$ and $k\ge0$, the Hausdo
 from the $k$th iterate of the union-of-images operator on $S$ to $A$ is at most $D_k$.
 
 Source: Classical weakly hyperbolic attractor context: A. Arbieto and A. Trilles,
-[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, p. 3, attribute the extension of invariant-attractor existence to [2]. The uniform
-finite-depth bound from every compact seed is derived here. -/
+[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, p. 3, attribute the extension of invariant-attractor existence to
+[2]. The uniform finite-depth bound from every compact seed is derived here. -/
 theorem attraction (F : Maps) (h : ∀ f ∈ F, ∀ x y : X, x ≠ y → dist (f x) (f y) < dist x y) :
     ∃ (A : NonemptyCompacts X) (a : C(ℕ → F, X)), range a = (A : Set X) ∧
       (∀ w : ℕ → F, a w = (w 0).val (a (fun i ↦ w (i+1)))) ∧ step F A = A ∧
@@ -109,8 +110,8 @@ union of its images under these maps. No similarities or separation of their ima
 
 Source: Uses the finite-family attractor predicate in ATLAS's Moran dimension theorem. For
 classical existence context see A. Arbieto and A. Trilles,
-[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, pp. 2–3, which attributes the weakly hyperbolic extension to [2]. -/
+[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, pp. 2–3, which attributes the weakly hyperbolic extension to [2]. -/
 theorem finite_family {n : ℕ} [NeZero n] (f : Fin n → C(X, X))
     (h : ∀ i x y, x ≠ y → dist (f i x) (f i y) < dist x y) :
     ∃! S, MathlibExt.Dynamics.MoranDimensionWanted.Dynamics.IsAttractor
@@ -145,9 +146,9 @@ $D_k(F)+k\delta$. In particular the same bound holds between any invariant sets 
 and $B$ for $G$. No nonexpansiveness or distance decrease is required of $G$.
 
 Source: Finite-depth estimate derived here. A. Arbieto and A. Trilles,
-[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, p. 3, use the Hausdorff metric on compact sets of self-maps with the uniform metric.
-Their structural-stability results are not this estimate. -/
+[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, p. 3, use the Hausdorff metric on compact sets of self-maps with the
+uniform metric. Their structural-stability results are not this estimate. -/
 theorem perturbation (F G : Maps) (h : ∀ f ∈ F, ∀ x y : X, dist (f x) (f y) ≤ dist x y)
     (k : ℕ) : (∀ S T : NonemptyCompacts X, dist ((step F)^[k] S) ((step G)^[k] T) ≤
       width F k + k * dist F G) ∧ ∀ A B, step F A = A → step G B = B →

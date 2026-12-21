@@ -29,8 +29,9 @@ For a sequence of self-maps, the prefix of length $k$ is the composition of the 
 letters, with the first letter outermost. The empty prefix is the identity.
 
 Source: The address notation is defined here. A. Arbieto and A. Trilles,
-[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, p. 2, use the stream space; their forward chains compose the letters in the other order. -/
+[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, p. 2, use the stream space; their forward chains compose the letters
+in the other order. -/
 @[expose]
 def word (w : ℕ → X → X) : ℕ → X → X
   | 0 => id
@@ -69,8 +70,8 @@ $D_k$ is the supremum of the distances between two points with the same prefix o
 allowing all addresses in $F$ and both starting points. This is a maximum.
 
 Source: Word-diameter quantity defined here in the compact family setting of A. Arbieto and
-A. Trilles, [*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, pp. 2–3. -/
+A. Trilles, [*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, pp. 2–3. -/
 @[expose]
 def width (F : Maps) (k : ℕ) : ℝ := sSup (range fun p : (ℕ → F) × X × X ↦
   dist (word W(p.1) k p.2.1) (word W(p.1) k p.2.2))
@@ -90,8 +91,8 @@ the distance between the images of any two seeds under the length-$k$ prefix is 
 Some address and two seeds attain equality. No decrease of distances is required here.
 
 Source: Extreme-value application in the compact parameter space of A. Arbieto and A. Trilles,
-[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, pp. 2–3; the word estimate is derived here. -/
+[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, pp. 2–3; the word estimate is derived here. -/
 theorem prefix_bound (F : Maps) (k : ℕ) :
     (∀ (w : ℕ → F) (x y : X), dist (word W(w) k x) (word W(w) k y) ≤ width F k) ∧
     ∃ (w : ℕ → F) (x y : X), dist (word W(w) k x) (word W(w) k y) = width F k := by
@@ -126,9 +127,9 @@ diameter $D_k$ of all length-$k$ word images tends to zero, uniformly over words
 There need not be a Lipschitz constant below one valid even for a single letter.
 
 Source: Derived here in the compact-family framework of A. Arbieto and A. Trilles,
-[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, pp. 2–3. Viro et al., *Elementary Topology: Problem Textbook*, §17, Problem 17.22,
-p. 96, asks only about a fixed point for one map. -/
+[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, pp. 2–3. Viro et al., *Elementary Topology: Problem Textbook*, §17,
+Problem 17.22, p. 96, asks only about a fixed point for one map. -/
 theorem shrinking (F : Maps) (h : ∀ f ∈ F, ∀ x y : X, x ≠ y → dist (f x) (f y) < dist x y) :
     Tendsto (width F) atTop (𝓝 0) := by
   obtain ⟨x⟩ := ‹Nonempty X›
@@ -174,8 +175,9 @@ property. Applying the first letter to the address of the tail gives the origina
 Every seed after a length-$k$ prefix is within $D_k$ of the address.
 
 Source: The compact-parameter stream space is described by A. Arbieto and A. Trilles,
-[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, pp. 2–3. The quantitative seed estimate for outer-first prefixes is derived here. -/
+[*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, pp. 2–3. The quantitative seed estimate for outer-first prefixes is
+derived here. -/
 theorem coding (F : Maps) (h : ∀ f ∈ F, ∀ x y : X, x ≠ y → dist (f x) (f y) < dist x y) :
     ∃ a : C(ℕ → F, X), (∀ (w : ℕ → F) z, (∀ k, z ∈ range (word W(w) k)) ↔ z = a w) ∧
       (∀ w : ℕ → F, a w = (w 0).val (a (fun i ↦ w (i+1)))) ∧

@@ -108,8 +108,9 @@ between distinct points. The union of their images is the whole interval, and th
 diameter among their length-$k$ word images is exactly $1/(k+1)$ for every $k\ge0$.
 
 Source: Sharp example calculated here in the compact-family setting of A. Arbieto and
-A. Trilles, [*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317),
-§2, pp. 2–3. The interval maps and reciprocal width are not attributed to that paper. -/
+A. Trilles, [*On the space of iterated function systems and their topological stability*](https://arxiv.org/pdf/2009.14317v1),
+arXiv:2009.14317v1 (2020), §2, pp. 2–3. The interval maps and reciprocal width are not attributed to
+that paper. -/
 theorem reciprocal_pair : ∃ (L R : C(I, I)) (F : NonemptyCompacts C(I, I)),
     (∀ x : I, (L x : ℝ) = x / (1+x) ∧ (R x : ℝ) = 1 - (1-x)/(2-x)) ∧
     (F : Set C(I, I)) = {L,R} ∧ (∀ f ∈ F, ∀ x y : I, x ≠ y → dist (f x) (f y) < dist x y) ∧
