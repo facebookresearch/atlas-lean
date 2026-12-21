@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/numerical-compactified-jacobians/euler.md"}], "id": "af_5e295155a0ec6492b1d6d82d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NumericalCompactifiedJacobians.euler"}}]}

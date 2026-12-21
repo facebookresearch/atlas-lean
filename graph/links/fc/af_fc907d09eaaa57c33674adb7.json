@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/nat-tail/tail-cocone-2.md"}], "id": "af_fc907d09eaaa57c33674adb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.OriginalNatTailGeometry.tailCocone_ι"}}]}

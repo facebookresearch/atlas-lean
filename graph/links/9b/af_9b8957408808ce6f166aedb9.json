@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-cofree-matching-labels/image-to-factor.md"}], "id": "af_9b8957408808ce6f166aedb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.CofreeMatching.imageToFactor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/voting-games-and-pivotal-power/is-veto-veto-game-iff.md"}], "id": "af_e622a767377bef475e9df8f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.WeightedVotingExamples.isVeto_vetoGame_iff"}}]}

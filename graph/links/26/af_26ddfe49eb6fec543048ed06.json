@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/unscanned-snapshot-correctness/occurrence-input-slice.md"}], "id": "af_26ddfe49eb6fec543048ed06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.occurrenceInputSlice"}}]}

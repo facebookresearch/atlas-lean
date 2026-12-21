@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/primrec-state-counts.md"}], "id": "af_7a429dc651c05717674ed5f6", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.primrec_stateCounts"}}]}

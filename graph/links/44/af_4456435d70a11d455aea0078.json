@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/right-iso-comparison/unit-postcompose.md"}], "id": "af_4456435d70a11d455aea0078", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.RightIsoComparison.unit_postcompose"}}]}

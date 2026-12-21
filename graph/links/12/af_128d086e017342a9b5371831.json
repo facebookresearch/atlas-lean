@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sir-model-with-leaky-vaccine-reinfection/hazard-integral.md"}], "id": "af_128d086e017342a9b5371831", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.WaningImmunityRecurrentVaccination.hazardIntegral"}}]}

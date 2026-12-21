@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/monotonic/is-increasing-open-at.md"}], "id": "af_4a35ca075283de9dc47ed4dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Monotonic.isIncreasing_openAt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/is-dust-solution-dirac-zero.md"}], "id": "af_286c89b2dee1a29b513eaaf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CoagulationTransport.isDustSolution_dirac_zero"}}]}

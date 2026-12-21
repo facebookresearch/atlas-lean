@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/integral-vickrey-revenue-uniform.md"}], "id": "af_21ff09b094e9bdb56cae6cd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.integral_vickrey_revenue_uniform"}}]}

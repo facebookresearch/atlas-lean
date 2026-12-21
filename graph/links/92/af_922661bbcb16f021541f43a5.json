@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/type-soundness/stlc-safe.md"}], "id": "af_922661bbcb16f021541f43a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.TypeSafety.stlc_safe"}}]}

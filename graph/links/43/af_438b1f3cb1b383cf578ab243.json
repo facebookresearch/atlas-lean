@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/generated/generated-by-le-iff.md"}], "id": "af_438b1f3cb1b383cf578ab243", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "VonNeumannAlgebra.generatedBy_le_iff"}}]}

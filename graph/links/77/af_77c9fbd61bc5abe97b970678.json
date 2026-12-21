@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/discounted-cumulative-gain-at-a-cutoff/dcg-at.md"}], "id": "af_77c9fbd61bc5abe97b970678", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.dcgAt"}}]}

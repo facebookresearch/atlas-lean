@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/never-best-reply-iter-eq-rationalizable.md"}], "id": "af_a05c5f10e8aaf22134a097c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.neverBestReplyIter_eq_rationalizableSet"}}]}

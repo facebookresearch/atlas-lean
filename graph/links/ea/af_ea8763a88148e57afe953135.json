@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/divisibility-and-gcd/prime-elements.md"}], "id": "af_ea8763a88148e57afe953135", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Prime", "module": "Mathlib.Algebra.Prime.Defs"}}]}

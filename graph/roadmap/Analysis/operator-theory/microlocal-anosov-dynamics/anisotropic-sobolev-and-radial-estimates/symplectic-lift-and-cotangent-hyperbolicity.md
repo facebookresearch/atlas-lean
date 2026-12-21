@@ -12,10 +12,10 @@ $$
 \Phi_t(x, \xi) := e^{t H_p}(x, \xi) = \bigl(\varphi_t(x),\ (d\varphi_t(x)^{-1})^T \xi\bigr) \qquad (t \in \mathbb{R}).
 $$
 
-- **Exponential fiber rates:** For all $t \ge 0$ and $(x, \xi) \in T^*M \setminus 0$,
+- **Exponential fiber rates:** There exists a constant $C' \ge 1$ such that for all $t \ge 0$ and $(x, \xi) \in T^*M \setminus 0$,
 
 $$
-|(d\varphi_t(x)^{-1})^T \xi|_g \le C e^{-\theta t} |\xi|_g \quad (\xi \in E_s^*(x)), \qquad |(d\varphi_t(x)^{-1})^T \xi|_g \ge C^{-1} e^{\theta t} |\xi|_g \quad (\xi \in E_u^*(x)).
+|(d\varphi_t(x)^{-1})^T \xi|_g \le C' e^{-\theta t} |\xi|_g \quad (\xi \in E_s^*(x)), \qquad |(d\varphi_t(x)^{-1})^T \xi|_g \ge (C')^{-1} e^{\theta t} |\xi|_g \quad (\xi \in E_u^*(x)).
 $$
 
 - **Radial source and sink on $S^*M$:** Because $\Phi_t$ is $1$-homogeneous in $\xi$, it descends to a smooth flow $\widetilde{\Phi}_t$ on $S^*M$ preserving $\kappa(\Sigma_p)$ and the closed subbundles $L_+ := S^*E_s^*$ and $L_- := S^*E_u^*$. Inside $\kappa(\Sigma_p)$, $L_+$ is a **radial source** and $L_-$ is a **radial sink**: every trajectory in $\kappa(\Sigma_p) \setminus (L_+ \cup L_-)$ converges to $L_-$ as $t \to +\infty$ and to $L_+$ as $t \to -\infty$.

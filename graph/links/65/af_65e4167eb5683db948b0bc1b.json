@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/finitely-supported.md"}], "id": "af_65e4167eb5683db948b0bc1b", "object": [{"location": {"declaration": "Cslib.Automata.PDA.FinitelySupported"}}]}

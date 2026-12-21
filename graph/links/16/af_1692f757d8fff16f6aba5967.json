@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/two-stage-private-state/row-strategy.md"}], "id": "af_1692f757d8fff16f6aba5967", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.TwoStagePrivateState.rowStrategy"}}]}

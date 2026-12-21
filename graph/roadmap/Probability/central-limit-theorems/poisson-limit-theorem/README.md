@@ -30,7 +30,7 @@ $n p_n \to \lambda$, follows from it.
 - [Binomial approximation to the Poisson law](binomial-poisson-approx.md): definition used in the main statement
 - [Mean of the binomial approximation tends to the Poisson rate](tendsto-mul-poisson-approx-prob.md): lemma used in the characteristic-function proof
 - [Characteristic function of a binomial law](char-fun-binomial-prob-measure.md): lemma used in the characteristic-function proof
-- [Characteristic function of the Poisson distribution on $\mathbb{R}$](char-fun-poisson-prob-measure.md)
+- [Characteristic function of a Poisson law](char-fun-poisson-prob-measure.md): lemma used in the characteristic-function proof
 - [Convergence of characteristic functions to the Poisson law](tendsto-char-fun-binomial-poisson-approx.md): lemma used in the proof of the main statement
 - [Analytic core of Poisson convergence](elem-symm-poly-tendsto-poisson.md): more general form for triangular arrays with non-identical success probabilities, stated for point masses
 - [Chen–Stein Poisson approximation: two moments suffice](chen-stein-poisson-approximation-two-moments-suffice.md): total-variation bound for Poisson approximation of a sum of dependent indicators, reducing to first- and second-order data when the outside-dependence term vanishes
