@@ -242,7 +242,11 @@ coincide if and only if each closed ball different from the whole space is compa
 whole space can itself be a noncompact closed ball. Thus this criterion on the nonempty
 subspace does not demand properness of the ambient metric.
 
-Source: Classical nice-closed-balls criterion, formalized here. J. Cao and H. J. K. Junnila,
+Source: Ľ. Holá, [*Embeddings in the Fell and Wijsman
+topologies*](https://arxiv.org/pdf/1508.06441v2), arXiv:1508.06441v2 (2015), §3, p. 4, defines nice
+closed balls and gives the direction that nice closed balls make the Fell and Wijsman topologies
+agree, crediting it to G. Beer, *Topologies on Closed and Closed Convex Sets*, Kluwer, 1993 (not
+read; unverified). The converse direction is derived here. J. Cao and H. J. K. Junnila,
 [*Hereditarily normal Wijsman hyperspaces are metrizable*](https://arxiv.org/pdf/1211.0043v1),
 arXiv:1211.0043v1 (2012), §1, p. 1 and §2, p. 2, give the nonempty-set convention and the general
 topology comparison; these passages are not cited as a proof of the equality criterion. -/
