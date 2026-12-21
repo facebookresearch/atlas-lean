@@ -16,11 +16,13 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ConversionBaseFeedback
 
-/-- **Adjusted conversion price using the post-reset count.** The old conversion price is
-$C>0$. There are $b≥0$ ordinary units and preferred face $F>0$, convertible to $F/x$
-units at the new price $x$. A new issue sells $n>0$ units at price $p<C$. The reference
-price for the old base is $C$ and for new units it is $p$. This convention uses the
-adjusted conversion count even for weighting the old base; it is a stipulated contract.
+/-- **Adjusted conversion price using the post-reset count.** For real inputs, `resets C b F n p x`
+means exactly $0<x$ and $x=(C(b+F/x)+pn)/(b+F/x+n)$, where division by zero is zero. In the
+regime of `downRound`, the old conversion price is $C>0$, there are $b≥0$ ordinary units and
+preferred face $F>0$, convertible to $F/x$ units at the new price $x$, and a new issue sells
+$n>0$ units at price $p<C$. The reference price for the old base is then $C$ and for new units
+$p$; this convention uses the adjusted conversion count even for weighting the old base, a
+stipulated contract.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.3.3, p. 208, uses share ownership.
