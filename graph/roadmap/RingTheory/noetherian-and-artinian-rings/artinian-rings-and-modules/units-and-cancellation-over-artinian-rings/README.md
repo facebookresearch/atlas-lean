@@ -10,7 +10,7 @@ In an arbitrary ring, an element that cancels on both sides need not be invertib
 
 - [Units and non-zero-divisors in a left Artinian ring](non-zero-divisors.md): the main statement.
 - [One-sided inverses are two-sided in a left Artinian semiring](one-sided-inverses.md)
-- [Right cancellation detects units in a left Artinian semiring](right-multiplication.md)
+- [Right cancellation detects units in a left Artinian semiring](right-multiplication.md) Right cancellation alone detects units here, even without additive inverses.
 - [Left cancellation detects units in a right Artinian semiring](left-multiplication.md)
 - [An integral element over an Artinian base is a unit exactly when it is a non-zero-divisor](integral-element.md)
 
