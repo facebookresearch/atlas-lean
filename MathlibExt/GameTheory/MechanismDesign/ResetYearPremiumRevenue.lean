@@ -20,13 +20,15 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ResetYearPremiumRevenue
 
-/-- **Surcharge and stationary receipts at a filing threshold.** A loss each year is
-uniform on the unit interval. In the ordinary class the insured pays losses below
-$t$ and reports larger ones for full reimbursement. A report triggers one expensive
-year, in which filing has no effect on future status; then the ordinary class
-resumes. With discount $0<d<1$ the indifference charge is $t/d+t-t²/2$. The second
-entry is charge times the stationary fraction of expensive years, not the cash
-collected on the date of the triggering loss.
+/-- **Surcharge and stationary receipts at a filing threshold.** For a discount $d$ and a
+cutoff $t$, the first entry is the surcharge $H(t)=t/d+t-t^2/2$, taken as a given price
+schedule. The second entry is $H(t)(1-t)/(2-t)$: the charge times the stationary fraction of
+expensive years, not the cash collected on the date of the triggering loss.
+
+Read with a loss each year uniform on the unit interval, an insured in the ordinary class who
+pays losses below $t$ and reports larger ones, and one expensive year after each report, $H(t)$
+is the surcharge at which cutoff $t$ is optimal for the insured; the module does not derive
+this indifference characterization.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
