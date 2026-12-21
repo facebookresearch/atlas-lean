@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.CutRank
-import all MathlibExt.Combinatorics.SimpleGraph.CutRank
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Data.Finset.Max

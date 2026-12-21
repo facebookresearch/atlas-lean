@@ -136,19 +136,20 @@ theorem cutRank_compl (X : Set V) : G.cutRank Xᶜ = G.cutRank X := by
     (Matrix.rank_transpose A) using 2
 
 /-- Row vectors for which both the vector and its product with `A` vanish outside `X`. -/
-private def cutKernel (A : Matrix V V (ZMod 2)) (X : Set V) :
+def cutKernel (A : Matrix V V (ZMod 2)) (X : Set V) :
     Submodule (ZMod 2) (V → ZMod 2) :=
   let S := Submodule.pi Xᶜ (fun _ => (⊥ : Submodule (ZMod 2) (ZMod 2)))
   S ⊓ S.comap A.vecMulLinear
 
-private theorem mem_cutKernel {A : Matrix V V (ZMod 2)} {X : Set V} {v : V → ZMod 2} :
+/-- A vector lies in `cutKernel A X` exactly when it and its product with `A` vanish outside `X`. -/
+theorem mem_cutKernel {A : Matrix V V (ZMod 2)} {X : Set V} {v : V → ZMod 2} :
     v ∈ cutKernel A X ↔ (∀ i ∉ X, v i = 0) ∧ (∀ i ∉ X, A.vecMulLinear v i = 0) := by
   simp only [cutKernel, Submodule.mem_inf, Submodule.mem_comap, Submodule.mem_pi,
     Submodule.mem_bot, Set.mem_compl_iff]
 
 open Classical in
 /-- Restriction to `X` identifies the supported vectors with the left kernel of the cut matrix. -/
-private theorem rank_cut_add_finrank_cutKernel (A : Matrix V V (ZMod 2)) (X : Set V) :
+theorem rank_cut_add_finrank_cutKernel (A : Matrix V V (ZMod 2)) (X : Set V) :
     (A.submatrix (fun i : X => (i : V)) (fun j : ↥Xᶜ => (j : V))).rank +
       Module.finrank (ZMod 2) (cutKernel A X) = X.ncard := by
   classical
