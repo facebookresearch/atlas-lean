@@ -18,8 +18,8 @@ namespace UnaryDivisor
 
 /-- **Cycle once for each input tally.**
 The current remainder increments unless that increment reaches the candidate divisor, in
-which case it resets to zero. The mathematical use of the scan requires a positive divisor
-and an initial remainder below it.
+which case it resets to zero. `residue_eq_mod` gives its value from a remainder below the
+divisor.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 1 exercises, Exercise 17(b), p. 35,
@@ -29,7 +29,9 @@ def residue (d : Nat) : Nat → List Unit → Nat
   | r,[] => r
   | r,_::w => residue d (if r+1=d then 0 else r+1) w
 
-private theorem scan_ok (d r : Nat) (w : List Unit) (hr : r < d) :
+/-- **The tally scan computes a remainder.** Starting from a remainder $r<d$, scanning the
+word $w$ gives $(r+|w|) \bmod d$. -/
+theorem residue_eq_mod (d r : Nat) (w : List Unit) (hr : r < d) :
     residue d r w = (r+w.length)%d := by
   induction w generalizing r with
   | nil => simpa [residue] using (Nat.mod_eq_of_lt hr).symm
@@ -68,7 +70,7 @@ theorem specification (num lo hi : List Unit) :
   let ds := candidates lo.length hi.length
   have mem (d) : d ∈ ds ↔ lo.length < d ∧ d < hi.length := by simp [ds,candidates,and_comm]
   have divides (d) (hd : d ∈ ds) : (residue d 0 num == 0) = true ↔ d ∣ num.length := by
-    rw [scan_ok _ _ _ (by have := (mem d).1 hd; omega)]; simp [Nat.dvd_iff_mod_eq_zero]
+    rw [residue_eq_mod _ _ _ (by have := (mem d).1 hd; omega)]; simp [Nat.dvd_iff_mod_eq_zero]
   constructor
   · change (ds.find? _).isSome = true ↔ _; rw [List.find?_isSome]
     exact ⟨fun ⟨d,hd,h⟩ => ⟨d,(mem d).1 hd |>.1,(mem d).1 hd |>.2,(divides d hd).1 h⟩,
