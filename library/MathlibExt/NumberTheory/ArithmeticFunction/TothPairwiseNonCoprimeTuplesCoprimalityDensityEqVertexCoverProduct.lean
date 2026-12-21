@@ -39,9 +39,15 @@ namespace MetaMathlibExt
 
 open CoprimalityDensityIndependentSet
 
--- Group the independent sets by their intersection with the cover. Within a fiber,
--- the vertices outside the cover that are not adjacent to the intersection are free.
-private theorem sum_indep_eq_sum_vertex_cover {k : ℕ} {R : Type*} [CommRing R]
+/-- **Independent-set sums through a vertex cover.** Let $R$ be a commutative ring,
+$z_0, \dots, z_{k-1} \in R$, $E$ a set of ordered pairs of elements of $\{0, \dots, k-1\}$, and
+$J$ a vertex cover of $E$, that is, every pair of $E$ has an entry in $J$. Call a set independent if
+no pair of $E$ has both entries in it, and let $N(L)$ be the set of $i$ with $(l, i) \in E$ or
+$(i, l) \in E$ for some $l \in L$. Then
+$$\sum_{S \text{ independent}} \prod_{i \in S} z_i \prod_{i \notin S} (1 - z_i) =
+\sum_{\substack{L \subseteq J \\ L \text{ independent}}} \prod_{l \in L} z_l
+\prod_{i \in (J \setminus L) \cup (N(L) \setminus J)} (1 - z_i). $$ -/
+public theorem sum_independent_weight_eq_sum_vertex_cover {k : ℕ} {R : Type*} [CommRing R]
     (E : Finset (Fin k × Fin k)) (J : Finset (Fin k))
     (hJ : ∀ e ∈ E, e.1 ∈ J ∨ e.2 ∈ J) (z : Fin k → R) :
     ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
@@ -133,7 +139,7 @@ public theorem coprimalityDensity_eq_vertex_cover_product {k : ℕ} (hk : 2 ≤ 
   apply tprod_congr
   intro p
   let x := 1 / ((p : ℕ) : ℝ)
-  have h := sum_indep_eq_sum_vertex_cover E J hJ (fun _ => x)
+  have h := sum_independent_weight_eq_sum_vertex_cover E J hJ (fun _ => x)
   simp only [prod_const, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin] at h
   rw [h]
   refine sum_congr rfl fun L _ => ?_
@@ -199,7 +205,7 @@ public theorem coprimality_euler_factor_summable {k : ℕ} (hk : 2 ≤ k)
     summable_sum fun F hF => hsum F hF
   refine hbound.of_nonneg_of_le (fun _ => norm_nonneg _) fun p => ?_
   let z (i : Fin k) := ((p : ℕ) : ℂ) ^ (-s i)
-  rw [← sum_indep_eq_sum_vertex_cover E J hJ z,
+  rw [← sum_independent_weight_eq_sum_vertex_cover E J hJ z,
     ← sum_edges_eq_sum_independent_weighted E z]
   change ‖(∑ F ∈ E.powerset, term F p) - 1‖ ≤ _
   have hzero : term ∅ p = 1 := by simp [term, V]
