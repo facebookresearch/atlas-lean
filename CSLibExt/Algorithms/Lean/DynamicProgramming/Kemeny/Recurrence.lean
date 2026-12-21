@@ -77,9 +77,11 @@ theorem extend_ok {p : ℕ → ℕ → ℕ} {S x r} (m : x ∈ S) (b : Best p (S
   · simp [extend,eq,insert_erase m]
   · rw [extend,snoc_set p nd,eq,sc]
 
-/-- **The subset update is optimal against every permutation of the subset.** Any
-competitor has some last candidate; replacing the preceding order by its optimal row
-can only decrease total disagreement. No assumption about the majority relation is made.
+/-- **The subset update is optimal against every permutation of the subset.** For nonempty
+`S`, if `prev (S.erase x)` is `Best` on `S.erase x` for every `x ∈ S`, then `choose p prev S`
+is `Best` on `S`. The proof: any competitor on `S` has some last candidate, and replacing the
+preceding order by the optimal row for the rest can only decrease total disagreement. No
+assumption about the majority relation is made.
 
 Source: last-candidate decomposition and the exact marginal penalty, proved here. -/
 theorem choose_best (p : ℕ → ℕ → ℕ) {S : Finset ℕ} (ne : S.Nonempty) (prev)
