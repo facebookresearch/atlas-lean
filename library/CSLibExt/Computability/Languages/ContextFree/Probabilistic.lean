@@ -1469,14 +1469,14 @@ theorem cgTotal_succ (p q : ℝ) (h : ℕ) :
   ring
 
 /-- **The Chi–Geman total-weight sequence.**
-For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+For real numbers $p$ and $q$, the Chi–Geman sequence is defined by $S_0 = S_1 = 0$ and
 $S_{n+2} = q + p\, S_{n+1}^2$. -/
 def chiGemanS (p q : ℝ) : ℕ → ℝ
   | 0 => 0
   | (n + 1) => if n = 0 then 0 else q + p * (chiGemanS p q n) ^ 2
 
 /-- **The Chi–Geman sequence starts at zero.**
-For real numbers $p$ and $q$, the Chi\u2013Geman sequence ($S_0 = S_1 = 0$,
+For real numbers $p$ and $q$, the Chi–Geman sequence ($S_0 = S_1 = 0$,
 $S_{n+2} = q + p\, S_{n+1}^2$) satisfies $S_0 = 0$. -/
 theorem chiGemanS_zero (p q : ℝ) : chiGemanS p q 0 = 0 := rfl
 
@@ -1487,7 +1487,7 @@ leaves have depth $1$. -/
 theorem chiGemanS_one (p q : ℝ) : chiGemanS p q 1 = 0 := rfl
 
 /-- **Recurrence of the Chi–Geman sequence.**
-For real numbers $p$ and $q$ and every natural number $n$, the Chi\u2013Geman sequence satisfies
+For real numbers $p$ and $q$ and every natural number $n$, the Chi–Geman sequence satisfies
 $S_{n+2} = q + p\, S_{n+1}^2$. -/
 theorem chiGemanS_succ_succ (p q : ℝ) (n : ℕ) :
     chiGemanS p q (n + 1 + 1) =
@@ -1508,7 +1508,7 @@ theorem chiGemanS_link (p q : ℝ) (h : ℕ) :
       rw [chiGemanS_succ_succ p q h, cgTotal_succ p q h, ih]
 
 /-- **The Chi–Geman sequence is nonnegative.**
-For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+For real numbers $p$ and $q$, the Chi–Geman sequence is defined by $S_0 = S_1 = 0$ and
 $S_{n+2} = q + p\, S_{n+1}^2$. If $p \ge 0$ and $q \ge 0$, then $S_h \ge 0$ for every $h$. -/
 theorem chiGemanS_nonneg (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (h : ℕ) :
     0 ≤ chiGemanS p q h := by
@@ -1529,7 +1529,7 @@ theorem chiGemanS_nonneg (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (h : ℕ) :
   exact (pair h).1
 
 /-- **Post-fixed points bound the Chi–Geman sequence.**
-For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+For real numbers $p$ and $q$, the Chi–Geman sequence is defined by $S_0 = S_1 = 0$ and
 $S_{n+2} = q + p\, S_{n+1}^2$. Let $p \ge 0$ and $q \ge 0$, and let $b$ be a real number with
 $q + p\, b^2 \le b$. Then $S_h \le b$ for every $h$. -/
 theorem chiGemanS_le_bound (p q b : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
@@ -1566,7 +1566,7 @@ theorem chiGemanS_le_bound (p q b : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
   exact (pair h).1
 
 /-- **The Chi–Geman sequence is nondecreasing.**
-For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+For real numbers $p$ and $q$, the Chi–Geman sequence is defined by $S_0 = S_1 = 0$ and
 $S_{n+2} = q + p\, S_{n+1}^2$. If $p \ge 0$ and $q \ge 0$, then $S_n \le S_{n+1}$ for every $n$. -/
 theorem chiGemanS_mono (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (n : ℕ) :
     chiGemanS p q n ≤ chiGemanS p q (n + 1) := by
