@@ -29,8 +29,7 @@ private lemma atom_slack {x u : ℝ} (hx : 0 < x) (hu : 0 < u) :
 Each symbol has its own positive lower probability and a possibly different upper bound.
 If clipping a common positive level to these intervals produces masses summing to one,
 those masses form the unique entropy maximizer. For any other feasible law the deficit
-in nats is its KL divergence to the optimizer plus a nonnegative boundary penalty. The
-penalty is zero when changes are confined to coordinates at the common level.
+in nats is its KL divergence to the optimizer plus a nonnegative boundary penalty.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.7, p. 175 (entropy under a Hamming-weight constraint).
