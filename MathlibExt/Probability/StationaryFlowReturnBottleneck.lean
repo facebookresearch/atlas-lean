@@ -17,13 +17,13 @@ import Mathlib.Tactic
 /-!
 # Return bottlenecks in stationary flows
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, transition rows and stationary laws, pp. 35–37; §4.1.3, edge boundaries, pp. 88–89. Vadhan
-describes stationary walks and edge expansion. This quantitative directed return-path certificate
-is derived from circulation balance, not a spectral expansion hypothesis. For a positive edge
-$u\to v$ on $N$ vertices, the cut condition of `returnPath` holds with $t=F(u,v)/N^2$, since
-$|S|\cdot|S^c|\le N^2$; this example is not stated as a separate theorem.
--/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–37; §4.1.3,
+pp. 88–89)][vadhan2012pseudorandomness].
+
+Vadhan describes stationary walks and edge expansion. This quantitative directed return-path
+certificate is derived from circulation balance, not a spectral expansion hypothesis. For a positive
+edge $u\to v$ on $N$ vertices, the cut condition of `returnPath` holds with $t=F(u,v)/N^2$, since
+$|S|\cdot|S^c|\le N^2$; this example is not stated as a separate theorem. -/
 
 @[expose] public section
 namespace MathlibExt.Probability.StationaryFlowReturnBottleneck
@@ -34,9 +34,10 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 each row total equals the same vertex's column total, the outgoing and incoming flows of
 every cut agree. No symmetry of individual edges is required.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, transition rows and stationary laws, pp. 35–37; §4.1.3, edge boundaries, pp. 88–89. The
-source describes regular digraphs and stationary rows. The weighted cut identity is used here to
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–37; §4.1.3,
+pp. 88–89)][vadhan2012pseudorandomness].
+
+The source describes regular digraphs and stationary rows. The weighted cut identity is used here to
 quantify a return route. -/
 theorem cut (F : V → V → ℝ) (bal : ∀ i, (∑ j, F i j) = ∑ j, F j i) (S : Finset V) :
     cutCapacity F S=cutCapacity F Sᶜ := by
@@ -53,10 +54,11 @@ column totals agree at each vertex, let $u,v$ be any vertices and $t$ any real n
 $|S|\cdot|S^c|\cdot t\le F(u,v)$ for every set $S$ containing $v$ but not $u$, then $v$ reaches
 $u$ by zero or more steps $i\to j$ with $t\le F(i,j)$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, transition rows and stationary laws, pp. 35–37; §4.1.3, edge boundaries, pp. 88–89.
-Vadhan treats stationary walks and directed edge boundaries. The bottleneck certificate is
-derived without a mixing or irreducibility hypothesis. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–37; §4.1.3,
+pp. 88–89)][vadhan2012pseudorandomness].
+
+Vadhan treats stationary walks and directed edge boundaries. The bottleneck certificate is derived
+without a mixing or irreducibility hypothesis. -/
 theorem returnPath (F : V → V → ℝ) (nn : ∀ i j, 0 ≤ F i j)
     (bal : ∀ i, (∑ j, F i j) = ∑ j, F j i) (u v : V) (t : ℝ)
     (cap : ∀ S : Finset V,v ∈ S → u ∉ S → (S.card:ℝ)*Sᶜ.card*t ≤ F u v) :
