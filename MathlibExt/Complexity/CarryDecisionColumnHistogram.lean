@@ -43,13 +43,41 @@ def value : List Bool → Nat
   | [] => 0 | b::w => b.toNat*2^w.length+value w
 
 /-- **Enumerate all pairs of binary words of one fixed width by aligned columns.**
-The four first-column possibilities each admit the same set of remaining blocks. Thus
-the uniform measure on this list represents two independent uniform operands.
+The four first-column possibilities each admit the same set of remaining blocks. By
+`mem_blocks_iff` and `nodup_blocks` the list contains every pair of width-$n$ words exactly
+once; read probabilistically, its uniform measure is the law of two independent uniform
+operands.
 
 This enumeration is defined here. -/
 def blocks : Nat → List (List (Bool × Bool))
   | 0 => [[]] | n+1 => [(false,false),(false,true),(true,false),(true,true)].flatMap
       (fun p => (blocks n).map (p::·))
+
+/-- **`blocks n` contains exactly the blocks of width `n`.** A list of column pairs belongs to
+`blocks n` exactly when it has `n` columns. -/
+theorem mem_blocks_iff (n : Nat) (u : List (Bool × Bool)) : u ∈ blocks n ↔ u.length = n := by
+  induction n generalizing u with
+  | zero => cases u <;> simp [blocks]
+  | succ n ih =>
+    cases u with
+    | nil => simp [blocks]
+    | cons p v => obtain ⟨a, b⟩ := p; cases a <;> cases b <;> simp [blocks, ih]
+
+/-- **`blocks n` has no repeated entries.** -/
+theorem nodup_blocks (n : Nat) : (blocks n).Nodup := by
+  induction n with
+  | zero => simp [blocks]
+  | succ n ih =>
+    rw [blocks, List.nodup_flatMap]
+    refine ⟨fun _ _ => ih.map List.cons_injective, ?_⟩
+    refine List.Nodup.pairwise_of_forall_ne (by decide) fun p _ q _ hpq => ?_
+    rw [Function.onFun, List.disjoint_left]; intro _ h1 h2
+    obtain ⟨v, -, rfl⟩ := List.mem_map.1 h1; obtain ⟨w, -, h⟩ := List.mem_map.1 h2
+    exact hpq (List.cons.inj h).1.symm
+
+/-- **`blocks n` has $4^n$ entries.** -/
+theorem length_blocks (n : Nat) : (blocks n).length = 4 ^ n := by
+  induction n <;> simp_all [blocks, pow_succ]; omega
 
 /-- **The first equal column determines the carry and has an exact position histogram.**
 With $n$ columns and a specified output bit, a decision after skipping $k<n$ columns has
