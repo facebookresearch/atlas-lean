@@ -12,12 +12,9 @@ Let $U\subseteq\mathbb C^n$ be a domain, $n\ge1$, and let $f:U\to\mathbb C$ be h
 
 ## Proof depends on
 
+- [A derivative vanishing on the zero set with a nonzero first partial there](../../regularity-of-holomorphic-functions-of-several-v/choosing-a-derivative-that-vanishes-on-the-zero-set-but-has-a-nonzero-partial.md)
 - [A holomorphic zero set as a graph in prescribed coordinates](../a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md): the auxiliary equation with nonzero $z_n$-derivative has a local holomorphic graph as its zero set.
 - [Rouché's theorem on a disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md): on nearby vertical slices a zero of the original equation persists; it must lie on the local graph of the auxiliary equation.
-
-## Expansion
-
-Attach the choice of a lower-order derivative vanishing on the zero set with nonzero transversal derivative somewhere in Theorem 1.6.2, p. 42.
 
 ## Related topics
 
