@@ -193,8 +193,9 @@ private lemma not_comm (z : K) (hz : IsPrimitiveRoot z 3) (r : G (K := K) ≃+ G
 /-- **Scalar square Frobenius and noncommuting cubic multiplication on $y^2=x^3+1$ over
 $\mathbb F_5$.**
 On $E:y^2=x^3+1$ over $\mathbb F_5$, the $25$-power Frobenius equals $[-5]$.
-Its fixed points are exactly the six-torsion. The fifth-power map, in contrast, conjugates
-the automorphism $(x,y)\mapsto(\zeta x,y)$, $\zeta$ a primitive cube root of unity, to its inverse.
+Its fixed points are exactly the six-torsion. In contrast, with $\pi$ the fifth-power map and $r$
+the automorphism $(x,y)\mapsto(\zeta x,y)$, $\zeta$ a primitive cube root of unity,
+$\pi\circ r=r\circ r\circ\pi$, and $\pi$ and $r$ do not commute.
 
 Source: Andrew Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 7, Remark 7.7,
 p. 3, <https://math.mit.edu/classes/18.783/2017/LectureNotes7.pdf#page=3>; Lecture 14,
