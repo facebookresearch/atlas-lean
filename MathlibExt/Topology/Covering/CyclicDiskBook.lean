@@ -317,9 +317,8 @@ For every positive $n$, the projection from the book of $n$ disks to the circle 
 attached by the $n$th power map is a quotient covering by the cyclic group of order $n$. Its
 total space is simply connected and every fibre has exactly $n$ points.
 
-Source: Follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+the author’s online edition (PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma universal (n : ℕ) [NeZero n] :
     IsQuotientCoveringMap (projection n) (Cyc n) ∧
       SimplyConnectedSpace (Space n 1) ∧ ∀ y, Nat.card ((projection n) ⁻¹' { y }) = n :=
@@ -360,9 +359,8 @@ def upperDeck : Cyc k ≃* deck (upper d k) :=
 The circle with a disk attached by the positive $n$th power map has fundamental group
 isomorphic to the cyclic group of order $n$ at every point.
 
-Source: Follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+the author’s online edition (PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 def fundamental (n : ℕ) [NeZero n] (y : Space 1 n) :
     FundamentalGroup (Space 1 n) y ≃* Cyc n :=
   ((regular n).fundamentalGroupEquiv
@@ -376,8 +374,8 @@ For $d,k>0$, the intermediate space of $d$ disks attached to a single circle wit
 degree $k$ has cyclic fundamental group of order $k$ at every point.
 
 Source: Derived here for the intermediate covers of the disk book in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 def intermediateGroup (y : Space d k) : FundamentalGroup (Space d k) y ≃* Cyc k :=
   ((upper_regular d k).fundamentalGroupEquiv
         ⟨((upper_regular d k).surjective y).choose,
@@ -391,9 +389,8 @@ For the $n$-disk universal book, the deck transformation with index $g$ sends th
 page $j$ to the point obtained by multiplying $z$ by the circle character of $g$ on page
 $g+j$. For $g=1$ this is a positive rotation by $2\pi/n$ on the entire closed disk.
 
-Source: Follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+the author’s online edition (PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma permute (n : ℕ) [NeZero n] (g j : ZMod n) (z : Disk) :
     deckGroup n (Multiplicative.ofAdd g) • disk n 1 j z =
       disk n 1 (g + j) (rotate (ZMod.toCircle g) z) :=
@@ -455,8 +452,8 @@ attached with degree $n/d$. Both factors are coverings: the upper map has $n/d$ 
 the lower map has $d$ sheets.
 
 Source: Derived here for the intermediate covers of the disk book in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma divisor_tower (n d : ℕ) [NeZero n] [NeZero d] (h : d ∣ n) :
     ∃ (U : C(Space n 1, Space d (n / d))) (L : C(Space d (n / d), Space 1 n)),
       L.comp U = projection n ∧
@@ -479,8 +476,8 @@ For $n=dk$, the upper map sends the shared rim coordinate $z$ to $z^k$; the lowe
 its shared rim coordinate $z$ to $z^d$.
 
 Source: Derived here for the intermediate covers of the disk book in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma rim_tower (z : Circle) :
     upper d k (rim (d * k) 1 z) = rim d k (z ^ k) ∧
       lower d k (rim d k z) = rim 1 (d * k) (z ^ d) :=
@@ -492,9 +489,8 @@ Let $n$ be positive. A continuous map on the circle and a continuous map on the 
 extend uniquely to the cyclic presentation space provided that the disk map on its boundary
 equals the circle map after $z\mapsto z^n$. Both given maps are preserved pointwise.
 
-Source: Follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+the author’s online edition (PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma attachment (n : ℕ) [NeZero n] {Y : Type*} [TopologicalSpace Y] (f : C(Circle, Y))
     (g : C(Disk, Y)) (h : ∀ z : Circle, g (edge z) = f (z ^ n)) :
     ∃! F : C(Space 1 n, Y),

@@ -196,8 +196,8 @@ In the model with $d$ disks and boundary degree $k$, the boundary point $z$ of a
 maps to the common rim point $z^k$, independently of the disk label.
 
 Source: Derived here for the intermediate covers of the disk book in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition
+(PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma disk_rim [NeZero k] (i : Idx) (z : Circle) :
     disk d k i (edge z) = rim d k (z ^ k) := by
   change page d k i (edge ((offset d k i)⁻¹ * z)) = _
@@ -573,9 +573,8 @@ Points on pages $i$ and $j$ are equal precisely when their disk coordinates agre
 the labels agree or the common coordinate has norm one. In particular, separate page interiors
 remain distinct.
 
-Source: Follows A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
-Example 1.47, printed p. 78. -/
+Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+the author’s online edition (PDF dated October 2022), §1.3, Example 1.47, printed p. 78. -/
 lemma book_contact (i j : Idx) (z w : Disk) :
     disk d 1 i z = disk d 1 j w ↔ z = w ∧ (i = j ∨ ‖z.val‖ = 1) :=
   book_eq ..
