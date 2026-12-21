@@ -50,12 +50,15 @@ theorem swap_transfer (E P a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
   · intro x c; congr 1; ring
   · simp [T, lt_max_iff, lt_min_iff, sub_pos]
 
-/-- **Reversal exchanges awards and unpaid claims.** In any finite order, fix a creditor
-with nonnegative claim $a$, total earlier claims $P$, and total later claims $S$. Reverse
-the order and replace estate $E$ by the complementary estate $P+a+S-E$. The original and
-reversed awards add up to $a$. Averaging this identity over equally weighted paired orders
-shows that mean awards at complementary estates sum to the full claim; the order law may
-also be nonuniform if the second average uses the reversed law.
+/-- **Reversal exchanges awards and unpaid claims.** Let $a\ge0$ and let $C$ and $E$ be real.
+Take a finite family of real prefix totals $P_i$ and suffix totals $S_i$ with
+$P_i+a+S_i=C$ for every $i$, and real weights $w_i$ with $\sum_i w_i=1$ (signed weights are
+allowed). Then for every $i$,
+$\mathrm{award}(E,P_i,a)+\mathrm{award}(C-E,S_i,a)=a$, and
+$\sum_i w_i\,\mathrm{award}(E,P_i,a)+\sum_i w_i\,\mathrm{award}(C-E,S_i,a)=a$.
+When the $w_i$ are nonnegative weights on arrival orders, with each reversed order inheriting
+its partner's weight, this says that the mean awards at the estates $E$ and $C-E$ sum to the
+full claim.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 11 Notes, p. 203, averages payouts over
