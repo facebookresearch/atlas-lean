@@ -24,9 +24,7 @@ $b$ and the tax ceiling is $c$, also nonnegative integers. If $b>x$ a sale at $x
 compulsory; otherwise the owner keeps the asset with own use value $v$. In either
 case the charge is the smaller of $x$ and $c$. Receipts are net of this charge.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares feasible
-payoffs. The mandatory sale and capped charge are specified here. -/
+Source: derived here; the mandatory sale and capped charge are specified here. -/
 def receipt (v : ℝ) (x b c : ℕ) : ℝ := (if b≤x then v else (x : ℝ)) - (min x c : ℕ)
 
 /-- **Efficient compulsory-sale choices require the tax cap to mirror the outside-value law.**
@@ -38,9 +36,7 @@ and only if the cap and the outside value have identical upper-tail probabilitie
 at every integer threshold. Then the owner's objective and the physical objective
 differ by a report-independent constant, so their complete maximizing sets agree.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, gives the unilateral
-payoff comparison. The identification of the whole cap law is derived here. -/
+Source: derived here. -/
 theorem implement {I : Type*} [Fintype I] (p : I → ℝ) (b c : I → ℕ)
     (nn : ∀ i, 0 ≤ p i) (mass : (∑ i, p i) = 1) :
     let avg := fun f : I → ℝ => ∑ i, p i * f i
