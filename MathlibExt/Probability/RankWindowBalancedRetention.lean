@@ -90,7 +90,7 @@ private theorem bracket (m : ℕ) (f : ℕ → ℝ) (z : ℝ) (low : f 0 ≤ z) 
 
 /-- **One contiguous sliding window reproduces all banks' combined score.**
 Take a finite collection of banks, each with $n$ ordered ranks and nondecreasing real
-scores. Retain exactly $k$ units in each bank, where $0<k<n$, using arbitrary fractions
+scores. Retain exactly $k$ units in each bank, where $k<n$, using arbitrary fractions
 between zero and one at each rank. There exists one shared start and interpolation
 fraction: applying that same sliding window to every bank preserves both the quota and
 the combined score. This does not require preserving each bank's score separately.
@@ -98,7 +98,7 @@ the combined score. This does not require preserving each bank's score separatel
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical distance by event probabilities. The
 equal-mass window representation is proved here. -/
-theorem compress {I : Type*} [Fintype I] (n k : ℕ) (_pos : 0 < k) (lt : k < n)
+theorem compress {I : Type*} [Fintype I] (n k : ℕ) (lt : k < n)
     (a x : I → ℕ → ℝ) (sorted : ∀ j, Monotone (a j))
     (box : ∀ j i, i < n → x j i ∈ Set.Icc 0 1) (quota : ∀ j, ∑ i ∈ Finset.range n, x j i = (k :
         ℝ)) :
