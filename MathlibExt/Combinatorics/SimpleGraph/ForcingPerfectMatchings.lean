@@ -13,8 +13,8 @@ import Mathlib.Data.Finset.Card
 /-!
 # Forcing sets of perfect matchings
 
-Specifying some matching edges forces the remaining edges precisely when it blocks every
-alternating cycle. At the largest possible forcing number, every pair of matching edges
+In a finite graph, specifying some matching edges forces the remaining edges precisely when it
+blocks every alternating cycle. At the largest possible forcing number, every pair of matching edges
 already supports an alternating cycle on its endpoints.
 -/
 
@@ -114,8 +114,9 @@ private lemma matched_on_cycle {u : V} {p : G.Walk u u} (hp : p.IsCycle)
   · exact ⟨a, ha, h⟩
   · exact ⟨b, hb, not_not.mp (fun hn => h ((alt ne ha hb).mpr hn))⟩
 
-/-- **Deleting endpoints of forced edges.** A subset $S$ of a perfect matching $M$ forces
-it precisely when deleting all endpoints of edges of $S$ leaves no $M$-alternating cycle.
+/-- **Deleting endpoints of forced edges.** A subset $S$ of a perfect matching $M$ of a finite
+graph forces it precisely when deleting all endpoints of edges of $S$ leaves no $M$-alternating
+cycle.
 
 Source: Q. Liu and H. Zhang, *Maximizing the Minimum and Maximum Forcing Numbers of Perfect
 Matchings of Graphs*, [§1, Lemma 1.1, p. 2](https://arxiv.org/pdf/2011.10172#page=2),
