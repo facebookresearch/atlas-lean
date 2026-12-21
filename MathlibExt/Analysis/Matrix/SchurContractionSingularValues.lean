@@ -40,11 +40,11 @@ private noncomputable def wrap (X : M n) : Matrix (Fin n × Fin n) (Fin n) ℂ :
   of fun p i ↦ if p.2 = i then X p.1 i else 0
 
 private noncomputable def amp (A : M n) : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ :=
-  of fun p q ↦ if p.1 = q.1 then A p.2 q.2 else 0
+  Matrix.kronecker (1 : M n) A
 
 private lemma amp_wrap (A X : M n) (p : Fin n × Fin n) (j : Fin n) :
     (amp A * wrap X) p j = A p.2 j * X p.1 j := by
-  rw [Matrix.mul_apply, Fintype.sum_prod_type]; simp [amp, wrap, ite_mul, mul_ite]
+  rw [Matrix.mul_apply, Fintype.sum_prod_type]; simp [amp, wrap, ite_mul, mul_ite, Matrix.one_apply]
 
 private lemma compress (A X : M n) : (wrap X)ᴴ * amp A * wrap X = (Xᴴ * X).hadamard A := by
   rw [Matrix.mul_assoc]; ext i j
@@ -75,7 +75,7 @@ private lemma amp_norm (A : M n) (ha : ‖A‖ ≤ 1) : ‖amp A‖ ≤ 1 := by
       ((toEuclideanCLM (n := Fin n × Fin n) (𝕜 := ℂ) (amp A)) x).ofLp (k, i) =
         (A *ᵥ y.ofLp) i := by
     change (amp A *ᵥ x.ofLp) (k, i) = _
-    simp [amp, mulVec, dotProduct, Fintype.sum_prod_type, ite_mul, y]
+    simp [amp, mulVec, dotProduct, Fintype.sum_prod_type, ite_mul, y, Matrix.one_apply]
   simp only [entries]; exact sq
 
 private noncomputable def mask (σ : Equiv.Perm (Fin n)) (t : Fin n) : M n :=
