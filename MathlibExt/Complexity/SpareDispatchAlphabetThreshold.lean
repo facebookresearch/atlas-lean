@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Finset.Range
+public import Mathlib.Order.Bounds.Defs
 import Mathlib.Tactic
 
 @[expose] public section
@@ -41,13 +42,26 @@ private theorem freshBound (f g : ℕ → ℕ) (n a b : ℕ)
          _ = _ := card_range _
   have h := count n le_rfl; have u := bound f a fa; have v := bound g b gb; omega
 
+/-- **The clairvoyant benchmark.** For shortages $x,y\le k$, the largest number of filled
+orders over all splits of the $k$ spare pieces, $\max_{z\le k}(\min(x,z)+\min(y,k-z))$, is
+$\min(k,x+y)$; it is attained at $z=\min(x,k)$.
+
+Source: proved here. -/
+theorem clairvoyant_dispatch (k : ℕ) : ∀ x ≤ k, ∀ y ≤ k,
+    IsGreatest {s | ∃ z ≤ k, s = min x z + min y (k - z)} (min k (x + y)) := by
+  intro x hx y hy
+  refine ⟨⟨min x k, min_le_right _ _, by omega⟩, ?_⟩
+  rintro s ⟨z, hz, rfl⟩
+  omega
+
 /-- **Independent outlet reports pay an additive alphabet price for dispatching spare stock.**
 There are $k$ spare pieces. Each of two outlets privately learns its shortage, an integer
 from zero through $k$. It sends one message, without seeing the other's message. A central
 dispatcher then splits the pieces; a shipment above the local shortage earns nothing.
-Against a dispatcher knowing both shortages, allow a loss of at most $e$ filled orders on
-every pair. With at most $a+1$ and $b+1$ messages respectively, this is possible exactly
-when $\lfloor k/(2e+1)\rfloor\le a+b$. The encoders need not respect the order of
+Against a dispatcher knowing both shortages, whose number of filled orders is $\min(k,x+y)$
+by `clairvoyant_dispatch`, allow a loss of at most $e$ filled orders on every pair. With at
+most $a+1$ and $b+1$ messages respectively, this is possible exactly when
+$\lfloor k/(2e+1)\rfloor\le a+b$. The encoders need not respect the order of
 shortages. In particular the guarantee applies to every supported outcome of independent
 uniform shortage draws, not merely to their average.
 

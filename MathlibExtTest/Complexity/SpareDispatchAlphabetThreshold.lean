@@ -20,3 +20,7 @@ private def route (x y : ℕ) := if x≤2 then 1 else if y≤2 then 7 else 4
 
 example : check 8 route 1=true ∧ check 8 route 0=false ∧
     (List.range 4).all (fun fixed => !(check 3 (fun _ _ => fixed) 1)) := by decide
+
+-- The clairvoyant benchmark at k = 8 with shortages 5 and 6.
+example : IsGreatest {s | ∃ z ≤ 8, s = min 5 z + min 6 (8 - z)} 8 :=
+  MathlibExt.Probability.clairvoyant_dispatch 8 5 (by norm_num) 6 (by norm_num)
