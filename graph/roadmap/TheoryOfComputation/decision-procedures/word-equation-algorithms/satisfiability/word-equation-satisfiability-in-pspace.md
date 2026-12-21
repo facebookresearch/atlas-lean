@@ -20,7 +20,15 @@ Satisfiability does not change if solutions may use further letters, since such 
 
 ## Proof depends on
 
+- [Reduction to nonerasing solutions by deleting variables](../exists-satisfies-iff-erase-vars.md)
+- [Existence of a length-minimal nonerasing solution](../exists-is-length-minimal-iff.md)
 - [Soundness and completeness of recompression](../recompression/recompression-is-sound-and-complete.md)
+- [The block-length system is small](block-length-system-is-small.md)
+- [The unique block-length system coherent with a solution](coherent-block-length-system.md)
+- [Checking small linear Diophantine systems in linear space](small-diophantine-systems-in-linear-space.md)
+- [Improved block compression in linear bit space](improved-block-compression.md)
+- [Space of a successful recompression run](recompression-run-space.md)
+- [The complexity class NPSPACE](../../../complexity-classes/time-and-space-complexity-classes/npspace.md)
 - [Savitch's theorem: NPSPACE = PSPACE](../../../complexity-classes/savitch.md)
 
 ## Expansion
@@ -29,7 +37,7 @@ Guess the set of variables with empty value, delete them, and run the recompress
 
 The first polynomial-space algorithm was given by W. Plandowski (FOCS 1999; Journal of the ACM 51 (2004), 483–496).
 
-This page becomes ready once the improved block compression (Jeż, Lemmas 15, 16 and 18) and the linear-space check of small linear Diophantine systems (Jeż, Lemma 12) are pages of their own.
+The remaining step is to connect the successful-run bound to the bitstring decision problem. Specify a decodable input representation, account for malformed strings, and bound the space on every computation path, including rejected guesses. The precise transfer from the symbol count $n$ to the stated $s(m)$ for this encoding and machine model still needs a source or a checked proof, separately from the application of Savitch's theorem.
 
 ## Sources
 
