@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/econometric-theory/partial-identification/iv-like-estimand-linear-iv.md"}], "id": "af_a5162f5477b9955c5951867f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.WeaklySeparableIVModel.ivLikeEstimand_linearIV"}}]}
