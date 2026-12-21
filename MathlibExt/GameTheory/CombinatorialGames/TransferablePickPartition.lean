@@ -20,14 +20,9 @@ namespace MathlibExt.GameTheory.TransferablePickPartition
 `margin [] = 0`, and `margin (z :: L)` is the absolute difference between $z$ and `margin L`;
 both truncated subtractions are $\max(u-v,0)$ in the indicated argument order.
 
-Read as a draft in which coupons arrive in their listed order, taking the next coupon gives the
-other player the next choice, giving it away keeps that choice, and both players maximize their
-own totals, `margin` is the optimal margin of the player holding the next choice; the module proves
-statements about this recursion, not this game value.
+The recursion is motivated by a take-or-give draft; no game is defined here.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Section 6.1, p. 115, compares continuation
-payoffs. The transferable priority convention is specified here. -/
+Source: defined here. -/
 def margin : List ℕ → ℕ
   | [] => 0
   | z::L => z - margin L + (margin L - z)
@@ -39,9 +34,7 @@ some ordering has margin zero precisely when the whole book can be divided equal
 one, two and three, an equal division does not give margin zero for every ordering: the orders
 $(1,2,3)$ and $(2,1,3)$ have margin zero and the order $(3,2,1)$ has margin two.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Section 6.1, p. 115, supplies backward
-comparison. The equivalence with unrestricted partitions is derived here. -/
+Source: derived here. -/
 theorem agendas (book : List ℕ) : let gap := fun a b : ℕ => a - b + (b - a)
     (∀ t : ℕ, (∃ Q : List ℕ, Q.Perm book ∧ margin Q≤t) ↔
       ∃ A B : List ℕ, (A++B).Perm book ∧ gap A.sum B.sum≤t) ∧
