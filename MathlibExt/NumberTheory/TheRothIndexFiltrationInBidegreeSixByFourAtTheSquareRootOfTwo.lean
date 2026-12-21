@@ -1767,11 +1767,8 @@ rational matrix `cut h`, which records the rational and $s$ parts of each coeffi
 $h=0,\ldots,13$ these kernels have dimensions $35,33,33,31,29,27,25,21,19,15,11,7,3,0$. The
 polynomials whose coefficients vanish for $2i+3j<12$ are exactly the combinations of the three
 columns of `basisP`, and there is a nonzero one; only $P=0$ has all coefficients with
-$2i+3j<13$ vanishing. Thus the largest index of a nonzero polynomial is one. Put
-$A=(X-s)^6(Y+s)^4$ and let $\bar A$ be obtained by replacing $s$ with $-s$. Read by expanding
-these products, the columns of `basisP` are the coefficient vectors of $A+\bar A$, $(A-\bar A)/s$
-and $(X^2-2)^3(Y^2-2)^2$; the theorem uses the columns as given and does not state this
-expansion.
+$2i+3j<13$ vanishing. Thus the largest index of a nonzero polynomial is one. The theorem uses
+the columns of `basisP` as given.
 
 Source: Kannan Soundararajan, [Transcendental Number Theory, notes by Ian Petrow](https://math.stanford.edu/~ksound/TransNotes.pdf#page=56),
 Stanford Math 249A, Fall 2010, notes dated September 19, 2011, §15, Definition 1 and
