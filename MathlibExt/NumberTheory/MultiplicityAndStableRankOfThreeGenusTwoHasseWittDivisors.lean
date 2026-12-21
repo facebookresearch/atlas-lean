@@ -99,6 +99,278 @@ private lemma eqSound {R : Type*} [CommRing R] [DecidableEq R] {u v : List R}
     (e : eqL u v = true) : ofCoeffList u = ofCoeffList v :=
   same (of_decide_eq_true e)
 
+/-
+Certificate tables. Polynomials over $\mathbb F_p$ are coefficient lists, lowest degree first; a
+polynomial of degree at most six with coefficients below 64 is packed as the number
+$\sum_i c_i 64^i$ and unpacked by `read`, so `64` is $X$.
+
+* `item i j` certifies that the `j`-th factor of the statement is irreducible (Rabin's test,
+  checked by `valid`). `deg` is its degree $d$ and `code` the packed factor $f$. A linear factor
+  needs nothing more. Otherwise `seq` lists, for each stage $m<d$ and each step $s$ of the
+  addition chain for $p$ (squarings and multiplications, recorded in `square` and `expAt`), the
+  word $q+2^{36}r$, where $q$ and $r$ are the packed quotient and remainder of the step's product
+  divided by $f$. Stage $m$ starts at $X^{p^m}\bmod f$ (with $X$ at $m=0$) and ends at
+  $X^{p^{m+1}}\bmod f$; the last stage returns $X$. `bez` holds, at each proper divisor $m$ of
+  $d$, packed polynomials $(A,B)$ with $Af+B(X^{p^m}\bmod f-X)=1$, and $(0,0)$ elsewhere; $B$ is
+  the inverse of $X^{p^m}\bmod f-X$ modulo $f$ and $A$ the exact quotient.
+* `cert i j k` concerns the `k`-th entry of `ent`: the four entries of $H$, the four entries of
+  $HH^{(p)}$ and the discriminant $3125+108t^5$. If bit `k` of `mask i j` is set, it is a pair
+  $(a,b)$ with $av+bg=1$, where $v$ is the entry, $g$ the factor, $a$ the inverse of $v$ modulo
+  $g$ and $b$ the exact quotient; otherwise $a=v/g$ exactly and $b$ is empty.
+* `mult i j` is the multiplicity of the factor in $\det H$, and `rank0 i j`, `rankS i j` are the
+  ranks of $H$ and $HH^{(p)}$ at its zeros, read off from `mask`.
+
+The kernel re-checks every entry (`valids`, `facs`, `tested`), so correctness does not depend on
+how the tables were made. The Python 3 program below, saved to a file and run with no arguments,
+prints these tables as Lean terms; run with `--check <this file>` it recomputes them, together with
+`Hs`, compares them with the file and prints `OK`.
+
+#!/usr/bin/env python3
+"""Regenerate the certificate tables `item`, `cert`, `mask`, `mult`, `rank0` and `rankS` of
+MultiplicityAndStableRankOfThreeGenusTwoHasseWittDivisors.lean.
+
+Polynomials over F_p are coefficient lists, lowest degree first, coefficients in 0..p-1.
+A polynomial of degree at most 6 is packed as the base-64 number sum c_i 64^i (`read` in the
+Lean file unpacks it). The irreducible factors are those listed in the theorem statement, in
+that order.
+
+Usage: python3 <this program> [--check FILE]
+Without --check it prints the tables; with --check it compares them with FILE and prints OK.
+"""
+import re
+import sys
+
+PRIMES = [13, 19, 23]
+FACTORS = [[[4, 1], [0, 1], [9, 1, 3, 9, 1]],
+           [[0, 1], [5, 1], [6, 1, 1], [6, 13, 1]],
+           [[0, 1], [18, 6, 1], [2, 10, 5, 19, 1], [2, 20, 5, 21, 1]]]
+
+
+def norm(a):
+    a = list(a)
+    while a and a[-1] == 0:
+        a.pop()
+    return a
+
+
+def add(a, b, p):
+    n = max(len(a), len(b))
+    return norm([((a[i] if i < len(a) else 0) + (b[i] if i < len(b) else 0)) % p
+                 for i in range(n)])
+
+
+def neg(a, p):
+    return [(-c) % p for c in a]
+
+
+def mul(a, b, p):
+    if not a or not b:
+        return []
+    out = [0] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        if x:
+            for j, y in enumerate(b):
+                out[i + j] = (out[i + j] + x * y) % p
+    return norm(out)
+
+
+def divmod_(a, b, p):
+    a = norm(a)
+    b = norm(b)
+    inv = pow(b[-1], p - 2, p)
+    q = [0] * max(len(a) - len(b) + 1, 0)
+    r = list(a)
+    while len(norm(r)) >= len(b):
+        r = norm(r)
+        d = len(r) - len(b)
+        c = r[-1] * inv % p
+        q[d] = c
+        for i, y in enumerate(b):
+            r[d + i] = (r[d + i] - c * y) % p
+    return norm(q), norm(r)
+
+
+def inverse_mod(a, f, p):
+    """The unique b with deg b < deg f and a*b = 1 mod f (extended Euclid)."""
+    r0, r1 = norm(f), divmod_(a, f, p)[1]
+    s0, s1 = [], [1]
+    while r1:
+        q, r = divmod_(r0, r1, p)
+        r0, r1 = r1, r
+        s0, s1 = s1, add(s0, neg(mul(q, s1, p), p), p)
+    assert len(r0) == 1, "not coprime"
+    c = pow(r0[0], p - 2, p)
+    return divmod_(mul(s0, [c], p), f, p)[1]
+
+
+def code(a):
+    assert len(a) <= 7 and all(c < 64 for c in a)
+    return sum(c * 64 ** i for i, c in enumerate(a))
+
+
+def chain(p):
+    """Square (True) / multiply (False) steps reaching exponent p from 1, by binary digits."""
+    steps = []
+    for bit in bin(p)[3:]:
+        steps.append(True)
+        if bit == "1":
+            steps.append(False)
+    return steps
+
+
+def item(f, p):
+    d = len(f) - 1
+    if d == 1:
+        return (1, code(f), [], [])
+    steps = chain(p)
+    seq, res = [], [[0, 1]]
+    for m in range(d):
+        v = res[m]
+        for sq in steps:
+            q, r = divmod_(mul(v, v if sq else res[m], p), f, p)
+            seq.append(code(q) + 2 ** 36 * code(r))
+            v = r
+        res.append(v)
+    assert res[d] == [0, 1]
+    top = max(m for m in range(1, d) if d % m == 0)
+    bez = [(0, 0)]
+    for m in range(1, top + 1):
+        if d % m:
+            bez.append((0, 0))
+            continue
+        g = add(res[m], neg([0, 1], p), p)
+        b = inverse_mod(g, f, p)
+        a, r = divmod_(add([1], neg(mul(b, g, p), p), p), f, p)
+        assert not r
+        bez.append((code(a), code(b)))
+    return (d, code(f), seq, bez)
+
+
+def hasse(p):
+    """Hs i k l: the coefficient of x^(p(l+1)-(k+1)) in (x^5+t x^2+1)^((p-1)/2), in t."""
+    n = (p - 1) // 2
+    from math import comb
+    table = {}
+    for k in range(2):
+        for l in range(2):
+            e = p * (l + 1) - (k + 1)
+            poly = [0] * (n + 1)
+            for a in range(n + 1):
+                for b in range(n + 1 - a):
+                    if 5 * a + 2 * b == e:
+                        c = comb(n, a) * comb(n - a, b)
+                        poly[b] = (poly[b] + c) % p
+            table[(k, l)] = norm(poly)
+    return table
+
+
+def tables(i):
+    p = PRIMES[i]
+    H = hasse(p)
+    det = add(mul(H[(0, 0)], H[(1, 1)], p), neg(mul(H[(0, 1)], H[(1, 0)], p), p), p)
+    stab = {(k, l): add(mul(H[(k, 0)], powp(H[(0, l)], p, p), p),
+                        mul(H[(k, 1)], powp(H[(1, l)], p, p), p), p)
+            for k in range(2) for l in range(2)}
+    ents = [H[(t // 2, t % 2)] for t in range(4)]
+    ents += [stab[((t - 4) // 2, t % 2)] for t in range(4, 8)]
+    ents.append(norm([3125 % p, 0, 0, 0, 0, 108 % p]))
+    items, certs, masks, mults, r0, rS = [], [], [], [], [], []
+    for f in FACTORS[i]:
+        items.append(item(f, p))
+        m, rest = 0, det
+        while True:
+            q, r = divmod_(rest, f, p)
+            if r:
+                break
+            m, rest = m + 1, q
+        mults.append(m)
+        row, mask = [], 0
+        for t, v in enumerate(ents):
+            q, r = divmod_(v, f, p)
+            if r:
+                mask |= 1 << t
+                a = inverse_mod(v, f, p)
+                b, r2 = divmod_(add([1], neg(mul(a, v, p), p), p), f, p)
+                assert not r2
+                row.append((a, b))
+            else:
+                row.append((q, []))
+        certs.append(row)
+        masks.append(mask)
+        r0.append(0 if mask & 15 == 0 else 1)
+        rS.append(0 if mask & 240 == 0 else 1)
+    return H, items, certs, masks, mults, r0, rS
+
+
+def powp(a, n, p):
+    out = [1]
+    for _ in range(n):
+        out = mul(out, a, p)
+    return out
+
+
+def body(text, start, stop):
+    s = text.index("\n" + start)
+    return text[s:text.index(stop, s + 1)]
+
+
+def main():
+    allt = [tables(i) for i in range(3)]
+    if len(sys.argv) == 3 and sys.argv[1] == "--check":
+        text = open(sys.argv[2]).read()
+        bad = 0
+        it = body(text, "private def item ", "private def factor ")
+        pat = r"⟨(\d+), (\d+),\s*#\[([^\]]*)\],\s*#\[([^\]]*)\]⟩"
+        got = [(int(d), int(c), [int(x, 0) for x in re.findall(r"0x[0-9a-f]+|\d+", s)],
+                [tuple(map(int, t)) for t in re.findall(r"\((\d+), (\d+)\)", z)])
+               for d, c, s, z in re.findall(pat, it)]
+        want = [x for t in allt for x in t[1]]
+        if got != want:
+            bad += 1
+            print("mismatch item")
+        print("item records:", len(got))
+        ce = body(text, "private def cert ", "private def mask ")
+        got = [([int(x) for x in re.findall(r"\d+", a)], [int(x) for x in re.findall(r"\d+", b)])
+               for a, b in re.findall(r"⟨\[([^\]]*)\],\s*\[([^\]]*)\]⟩", ce)]
+        want = [x for t in allt for row in t[2] for x in row]
+        if got != want:
+            bad += 1
+            print("mismatch cert")
+        print("cert records:", len(got))
+        for name, idx in (("mask", 3), ("mult", 4), ("rank0", 5), ("rankS", 6)):
+            b = body(text, f"private def {name} ", "\n\n")
+            got = [[int(x) for x in re.findall(r"\d+", g)] for g in re.findall(r"#\[([^\]]*)\]", b)]
+            if got != [t[idx] for t in allt]:
+                bad += 1
+                print("mismatch", name)
+        b = body(text, "private def Hs ", "\n\n")
+        got = [[int(x) for x in re.findall(r"\d+", g)]
+               for g in re.findall(r"\[([0-9][0-9, ]*)\]", b)]
+        want = [t[0][(k, l)] for t in allt for k in range(2) for l in range(2)]
+        if got != want:
+            bad += 1
+            print("mismatch Hs")
+        print("OK" if bad == 0 else f"{bad} mismatches")
+        sys.exit(1 if bad else 0)
+    def lst(a):
+        return "[" + ", ".join(map(str, a)) + "]"
+
+    def rec(t):
+        d, c, seq, bez = t
+        return (f"⟨{d}, {c}, #[{', '.join(hex(x) for x in seq)}], "
+                f"#[{', '.join(f'({a}, {b})' for a, b in bez)}]⟩")
+
+    print("item: (![" + ", ".join("#[" + ", ".join(rec(x) for x in t[1]) + "]" for t in allt)
+          + "] i).getD j.val default")
+    print("cert: ((![" + ", ".join("#[" + ", ".join(
+        "#[" + ", ".join(f"⟨{lst(a)}, {lst(b)}⟩" for a, b in row) + "]" for row in t[2]) + "]"
+        for t in allt) + "] i).getD j.val #[]).getD k.val default")
+    for name, idx in (("mask", 3), ("mult", 4), ("rank0", 5), ("rankS", 6)):
+        print(f"{name}: (![" + ", ".join("#" + lst(t[idx]) for t in allt) + "] i).getD j.val 0")
+
+if __name__ == "__main__":
+    main()
+-/
 private structure Item where
   deg : ℕ
   code : ℕ
