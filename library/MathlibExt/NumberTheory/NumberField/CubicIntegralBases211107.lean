@@ -50,7 +50,7 @@ namespace CubicIntegralBasis
 /-- **Discriminant of a sublattice.** Let `b` be a $\mathbb Z$-basis of `B` and `c` a basis of a
 submodule `N`, indexed by the same type. The discriminant of `c`, read in `B`, is the square of
 the index of `N` times the discriminant of `b`. -/
-public theorem discr_eq_index_sq_mul {B ι : Type*} [CommRing B] [Fintype ι] [DecidableEq ι]
+public theorem lattice_discr {B ι : Type*} [CommRing B] [Fintype ι] [DecidableEq ι]
     (b : Basis ι ℤ B) (N : Submodule ℤ B) (c : Basis ι ℤ N) :
     Algebra.discr ℤ (fun i ↦ (c i : B)) =
       (N.toAddSubgroup.index : ℤ) ^ 2 * Algebra.discr ℤ b := by
@@ -133,7 +133,7 @@ public theorem discr_minpoly_eq_index_sq_mul_discr (α : 𝓞 K) (hα : ℚ⟮(�
     rw [← b.natDegree_minpoly, ← hmin, hm.natDegree_map]; rfl
   let z := Module.finBasisOfFinrankEq ℤ (𝓞 K)
     ((RingOfIntegers.rank K).trans (b.finrank.trans hc.symm))
-  rw [← discr_eq_discr K z, ← discr_eq_index_sq_mul z A.toSubmodule c.basis]
+  rw [← discr_eq_discr K z, ← lattice_discr z A.toSubmodule c.basis]
   apply (Int.cast_injective (α := ℚ))
   change algebraMap ℤ ℚ _ = algebraMap ℤ ℚ _
   rw [map_monic_discr _ hm (minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral α)), hmin,
