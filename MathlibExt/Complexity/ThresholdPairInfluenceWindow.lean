@@ -25,8 +25,9 @@ window; a strict weight ordering alone need not make the influences distinct.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.3, p. 134, asks for ordering influences by coefficient
-magnitude in a linear threshold rule. The exact gap for two nonnegative coefficients, the
-half-open residual-score window for strict ordering and the convention at a tie are proved here. -/
+magnitude in a linear threshold rule. Accepting a tie is the sign convention
+$\operatorname{sgn}(0)=1$ of §5.1, p. 113. The exact gap for two nonnegative coefficients and
+the half-open residual-score window for strict ordering are proved here. -/
 theorem threshold_pair_influence_window {n : ℕ} (s : BoolCube n → ℝ) (a b : ℝ)
     (hb : 0 ≤ b) (ab : b ≤ a) :
     let F := fun x (u v : Bool) => decide (0≤s x+a*cubeVal u+b*cubeVal v)
