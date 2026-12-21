@@ -9,7 +9,6 @@ The lcm is the least common multiple, and the product is one common multiple, so
 ## Statements
 
 - [The finite lcm divides the product](divides-the-product.md)
-- [Testing common multiples of a finite family](common-multiples.md)
 - [The lcm of pairwise relatively prime entries agrees with their product up to a unit](product-up-to-a-unit.md)
 - [The lcm of pairwise coprime natural numbers is their product](coprime-natural-numbers.md)
 - [Factorization exponents of a finite lcm](factorization-exponents.md)
