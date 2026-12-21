@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # An opposite-sign obstruction to balanced return schedules
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2–2.4.3, pp. 36–40. Vadhan analyzes walk eigenvalues. The two marked transitions and universal test over strictly positive pulse kernels are added here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
+§2.4.2–2.4.3, pp. 36–40. Vadhan analyzes walk eigenvalues. The two marked transitions and
+universal test over strictly positive pulse kernels are added here. -/
 
 namespace SignedModeDoublePulseBalanceTest
 open MathlibExt.Probability.SignedModeDoublePulseBalance

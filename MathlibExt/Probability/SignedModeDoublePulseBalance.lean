@@ -15,7 +15,8 @@ import Mathlib.Tactic
 /-!
 # An opposite-sign obstruction to balanced return schedules
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
 §2.4.2–2.4.3, pp. 36–40. Vadhan analyzes walk eigenvalues. The two marked transitions and
 universal test over strictly positive pulse kernels are added here.
 -/
@@ -35,7 +36,8 @@ and $K$ a symmetric stochastic pulse, this sum is the return trace $\mathrm{tr}(
 minus the stationary contribution one. That identity is not proved here; the definition is
 the mode sum itself.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
 §2.4.2–2.4.3, pp. 36–40. Vadhan uses a walk's spectrum to measure its action on modes. The trace
 here records two extra occurrences of the same state-space transition. -/
 noncomputable def trace {X I : Type*} [Fintype X] [Fintype I] (f : I → X → ℝ)
@@ -54,7 +56,8 @@ eigenvalues is assumed, and the algebra needs no bounds on the rates. Read as a 
 supplied modes and rates come from the unpulsed symmetric walk and `trace` is its return
 trace minus one; the theorem proves the statement for the mode sum, not that identity.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3), published December 2012 version,
 §2.4.2–2.4.3, pp. 36–40. Vadhan uses spectral coordinates for graph walks. The universal
 comparison below quantifies over strictly positive pulses on the original states, not arbitrary
 matrices of mode coefficients. -/
