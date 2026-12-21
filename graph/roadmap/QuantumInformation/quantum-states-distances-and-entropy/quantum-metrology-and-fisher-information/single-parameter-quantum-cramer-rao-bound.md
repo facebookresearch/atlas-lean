@@ -18,13 +18,13 @@ The outcome law of any POVM on $\rho_\theta^{\otimes M}$ has classical Fisher in
 
 - [Symmetric logarithmic derivative and quantum Fisher information](symmetric-logarithmic-derivative-and-quantum-fisher-information.md)
 - [Positive-operator-valued measurements and the Born rule](../../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
-- [Cramér–Rao inequality](../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao.md)
+- [Cramér–Rao inequality](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/cramer-rao.md)
 
 ## Proof depends on
 
 - [Braunstein–Caves bound: classical Fisher information is at most quantum Fisher information](braunstein-caves-fisher-information-bound.md)
 - [Additivity of quantum Fisher information on tensor products](convexity-and-additivity-of-quantum-fisher-information.md)
-- [Cramér–Rao inequality](../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao.md)
+- [Cramér–Rao inequality](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/cramer-rao.md)
 
 ## Sources
 

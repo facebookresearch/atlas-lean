@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/queue3-cost.md"}], "id": "af_902046785bcf46d4bf0bdf73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Amortized.queue3Cost"}}]}

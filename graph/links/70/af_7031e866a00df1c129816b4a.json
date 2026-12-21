@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/restriction-of-spectral-sequences-to-later-start/truncation-functor-map.md"}], "id": "af_7031e866a00df1c129816b4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SpectralSequence.truncationFunctor_map"}}]}

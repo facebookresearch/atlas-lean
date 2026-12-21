@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/of-homeomorphism.md"}], "id": "af_0c8286838c433fa86ea7c4cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StableSemialgebraicIsomorphism.IsStablyIsomorphic.of_homeomorphism"}}]}

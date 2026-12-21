@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-graded-pairing-homology/pair-cycles.md"}], "id": "af_2a3533449fd0c7ce3dc915e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.ChainGradedPairing.pairCycles"}}]}

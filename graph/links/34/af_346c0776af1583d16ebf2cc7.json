@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/lp-norm-pairing/lp-norm-eq-s-sup-integral-mul.md"}], "id": "af_346c0776af1583d16ebf2cc7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.MemLp.lpNorm_eq_sSup_integral_mul"}}]}

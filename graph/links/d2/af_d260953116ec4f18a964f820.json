@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/adaptive-minrun-sequence-results/minrun-exponent-lt-64.md"}], "id": "af_d260953116ec4f18a964f820", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunExponent_lt_64"}}]}

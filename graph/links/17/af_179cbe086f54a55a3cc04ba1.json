@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/read-agreement.md"}], "id": "af_179cbe086f54a55a3cc04ba1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.Epoch.ReadAgreement"}}]}

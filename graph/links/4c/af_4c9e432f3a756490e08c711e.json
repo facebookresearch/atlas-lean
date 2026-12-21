@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/grounded-kron-bridge/interior-block.md"}], "id": "af_4c9e432f3a756490e08c711e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.GroundedKronBridge.interiorBlock"}}]}

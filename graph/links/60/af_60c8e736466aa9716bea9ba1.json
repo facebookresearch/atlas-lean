@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/kinetic-theory-of-gases/wall-pressure-mul-volume.md"}], "id": "af_60c8e736466aa9716bea9ba1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.KineticTheory.wallPressure_mul_volume"}}]}

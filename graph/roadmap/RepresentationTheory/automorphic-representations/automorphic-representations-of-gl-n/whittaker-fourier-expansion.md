@@ -51,7 +51,8 @@ $\Lambda_v(\pi_v(u)\xi) = \psi_v(u)\Lambda_v(\xi)$ for $u \in N_n(k_v)$.
 
 - [Whittaker models and the Gelfand–Kazhdan theorems for GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/whittaker-models-for-gl-n.md), for the uniqueness of local Whittaker models at the finite places, which gives the global uniqueness in item 2 and the factorization in item 3
 - [Whittaker models for GLₙ over archimedean fields](archimedean-whittaker-models-for-gl-n.md), for the uniqueness of continuous Whittaker functionals at the infinite places
-- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/additive-duality-of-adeles.md), for Fourier inversion on the compact groups $k \backslash \mathbb{A}$ and their finite powers, applied to the smooth functions of finite level obtained by restricting a cusp form to successive abelian quotients (item 1)
+- [The dual of the additive adele quotient](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/dual-of-adele-quotient.md), for the indexing characters.
+- [Fourier inversion for absolutely summable coefficients](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/compact-fourier-inversion.md), for the finite powers of $k\backslash\mathbb A$ in item 1: the functions to which the criterion is applied come from a cusp form on successive abelian quotients and are smooth of finite level.
 
 ## Sources
 

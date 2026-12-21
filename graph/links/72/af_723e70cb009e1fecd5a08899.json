@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/module-lattice-encryption/centered-binomial-noise-tails.md"}], "id": "af_723e70cb009e1fecd5a08899", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Lattice.centeredBinomial_polynomial_noise_tail"}}]}

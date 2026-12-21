@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/tree-regularized-log-determinant-objectives/objective.md"}], "id": "af_be40adc7f5be49b49bfa9b56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.TreeLogDet.objective"}}]}

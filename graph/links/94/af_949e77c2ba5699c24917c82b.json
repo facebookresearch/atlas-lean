@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/zermelo-not-semantically-tight.md"}], "id": "af_949e77c2ba5699c24917c82b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.zermelo_not_semanticallyTight"}}]}

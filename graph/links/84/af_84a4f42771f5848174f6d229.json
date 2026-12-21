@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/partial-bridge/computed-double-adjoint-eq.md"}], "id": "af_84a4f42771f5848174f6d229", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.RegularOperator.computedDoubleAdjoint_eq"}}]}

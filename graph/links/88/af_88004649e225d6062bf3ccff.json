@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/mem-ker-to-gns.md"}], "id": "af_88004649e225d6062bf3ccff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.mem_ker_toGNS"}}]}

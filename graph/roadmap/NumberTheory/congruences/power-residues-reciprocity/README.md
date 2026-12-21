@@ -18,3 +18,7 @@ Quadratic and cubic residues, Legendre, Jacobi and Kronecker symbols, quadratic 
 - [Sum of the quadratic residues](four-mul-sum-val-quadratic-residues.md)
 - [Oeis A3625 Wanted](is-prime-three-five-six-mod-seven.md)
 - [Quadratic character sum of a quadratic polynomial](sum-quadratic-char-quadratic.md)
+
+- [The quadratic character counts square roots](the-quadratic-character-counts-square-roots/README.md)
+- [Quadratic reciprocity for distinct odd primes](quadratic-reciprocity-for-distinct-odd-primes/README.md)
+- [When the Jacobi symbol vanishes](when-the-jacobi-symbol-vanishes/README.md)

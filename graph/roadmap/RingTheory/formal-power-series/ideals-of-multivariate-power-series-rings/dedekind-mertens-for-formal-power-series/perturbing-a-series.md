@@ -12,7 +12,7 @@ The implication transfers the comparison for the modified series back to the ori
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [The coefficient content of a formal power series](coefficient-content.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md), in the multiplicative monoid of the series ring.
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

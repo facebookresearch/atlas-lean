@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/process-streams-amount-flow-rates-and-compositio/mass-composition.md"}], "id": "af_93fb615513a583952d728c36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Streams.StreamFlow.massComposition"}}]}

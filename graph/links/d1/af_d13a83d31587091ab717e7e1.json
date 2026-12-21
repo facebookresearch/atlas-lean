@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/slice-sites-and-their-categories-of-sheaves/pullback-obj-ext.md"}], "id": "af_d13a83d31587091ab717e7e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.pullbackObj_ext"}}]}

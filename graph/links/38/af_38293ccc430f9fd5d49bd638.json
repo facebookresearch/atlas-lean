@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-balance/tree-balance-indices/colless-index-node-of-le.md"}], "id": "af_38293ccc430f9fd5d49bd638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.collessIndex_node_of_le"}}]}

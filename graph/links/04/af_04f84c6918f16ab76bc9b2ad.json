@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/consistency-of-the-gtr-maximum-likelihood-estima/log-lik.md"}], "id": "af_04f84c6918f16ab76bc9b2ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRMLE.logLik"}}]}

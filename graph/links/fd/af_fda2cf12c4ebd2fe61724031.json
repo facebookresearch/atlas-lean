@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/fixed-subalgebra-galois-alg-hom.md"}], "id": "af_fda2cf12c4ebd2fe61724031", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplex.fixedSubalgebra_galoisAlgHom"}}]}

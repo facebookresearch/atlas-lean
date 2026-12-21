@@ -572,11 +572,6 @@ $b(\varphi)$ is one more than the largest natural number occurring as a free var
 $\varphi$, or $1$ when there is none; it is a strict upper bound on these free variables. -/
 def varBound {n : ℕ} (φ : L.BoundedFormula ℕ n) : ℕ := φ.freeVarFinset.sup id + 1
 
-omit [Countable L.Symbols] in
-theorem lt_varBound {n : ℕ} {φ : L.BoundedFormula ℕ n} {x : ℕ} (hx : x ∈ φ.freeVarFinset) :
-    x < varBound φ :=
-  Nat.lt_succ_of_le (Finset.le_sup (f := id) hx)
-
 /-- **Witness bases.** Let $L$ be a first-order language with countably many symbols, let
 $\varphi_0, \varphi_1, \dots$ be the fixed surjective enumeration of the $L$-formulas with free
 variables in $\mathbb{N}$ and one variable reserved for a quantifier, and let $b(\varphi)$ be one
@@ -668,9 +663,13 @@ theorem consistent_henkinStage {S : Set (L.Formula ℕ)} (hS : Consistent S)
         have := witness_odd (L := L) k
         omega
       · rcases Finset.mem_union.mp (freeVarFinset_henkinAxiom_subset _ _ hc) with h | h
-        · exact absurd (lt_trans (lt_varBound h) (varBound_lt_witness hi.le)) (lt_irrefl _)
+        · exact absurd
+            (lt_trans (Nat.lt_succ_of_le (Finset.le_sup (f := id) h))
+              (varBound_lt_witness hi.le)) (lt_irrefl _)
         · exact absurd (Finset.mem_singleton.mp h) (witness_strictMono hi).ne'
-    · exact absurd (lt_trans (lt_varBound hc) (varBound_lt_witness le_rfl)) (lt_irrefl _)
+    · exact absurd
+        (lt_trans (Nat.lt_succ_of_le (Finset.le_sup (f := id) hc))
+          (varBound_lt_witness le_rfl)) (lt_irrefl _)
 
 theorem consistent_henkinSet {S : Set (L.Formula ℕ)} (hS : Consistent S)
     (hEven : ∀ ψ ∈ S, ∀ x ∈ ψ.freeVarFinset, x % 2 = 0) : Consistent (henkinSet S) := by

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/replication-and-consistency/fair-inspection.md"}], "id": "af_81d89dbfe3709a7ddf24ec12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.VectorTimestampBroadcast.FairInspection"}}]}

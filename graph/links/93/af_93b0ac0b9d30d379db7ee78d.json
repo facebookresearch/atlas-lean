@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/ranked-kruskal-path.md"}], "id": "af_93b0ac0b9d30d379db7ee78d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.rankedKruskalPath"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-03/isosceles-trapezoids-of-area-one-in-sets-of-infi/isosceles-triangle-holds.md"}], "id": "af_a758a233539ad4aecdabb21a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.ErdosProblem353Wanted.isoscelesTriangle_holds"}}]}

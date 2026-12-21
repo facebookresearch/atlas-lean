@@ -26,7 +26,7 @@ Let $(S_t)_{t \in \mathbb{Z}}$ be a stationary stochastic process with values in
     C_\mu = H[\mathcal{S}_0] = -\sum_{\sigma \in \mathcal{S}} \mathbb{P}(\mathcal{S}_0 = \sigma) \log_2 \mathbb{P}(\mathcal{S}_0 = \sigma).
     $$
 
-Compare [strong lumpability](../../../Probability/markov-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md) for finite-state Markov coarse-grainings.
+Compare [strong lumpability](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md) for finite-state Markov coarse-grainings.
 
 ## Sources
 

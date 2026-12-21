@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/molecular-descriptors-and-similarity/ring-penalty-zero.md"}], "id": "af_bdbb569e4f19e7f7416e1d98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.PenalizedLogP.ringPenalty_zero"}}]}

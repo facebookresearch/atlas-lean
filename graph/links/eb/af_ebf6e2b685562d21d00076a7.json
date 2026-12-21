@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/sheafification-and-its-left-exactness/act-hom.md"}], "id": "af_ebf6e2b685562d21d00076a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.PresheafPseudoTorsor.actHom"}}]}

@@ -37,7 +37,7 @@ private theorem gadget_wellFormed (as : List ℕ) (b : ℕ) : WellFormed (gadget
   simp [WellFormed, gadget]
 
 -- Disjoint half-open intervals contained in [lo, hi) have total length at most hi - lo.
-private theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
+theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
     (hlo : ∀ j ∈ idx, lo ≤ t j) (hhi : ∀ j ∈ idx, t j + a j ≤ hi)
     (hsep : ∀ j ∈ idx, ∀ k ∈ idx, j < k →
       t j + a j ≤ t k ∨ t k + a k ≤ t j) :
@@ -82,6 +82,49 @@ private theorem gadget_job_getD (as : List ℕ) (b : ℕ) {j : ℕ} (hj : j < as
     (gadget as b).1.getD (j + 1) [] = [0, as.getD j 0, 0] := by
   simp [gadget, hj]
 
+/-- Let `as` list processing times with total `2 * b`. For every two distinct entries,
+suppose one finishes no later than the other starts. If each finishes by `r + b` and
+either finishes by `b` or starts at or after `r`, a sublist sums to `b`. -/
+theorem sublist_of_two_windows {as : List ℕ} {b r : ℕ} (hsum : as.sum = 2 * b)
+    (t : ℕ → ℕ) (hsplit : ∀ j < as.length, t j + as.getD j 0 ≤ b ∨ r ≤ t j)
+    (hdeadline : ∀ j < as.length, t j + as.getD j 0 ≤ r + b)
+    (hsep : ∀ j < as.length, ∀ k < as.length, j < k →
+      t j + as.getD j 0 ≤ t k ∨ t k + as.getD k 0 ≤ t j) :
+    ∃ s : List ℕ, s.Sublist as ∧ s.sum = b := by
+  let a (j : ℕ) := as.getD j 0
+  let before (j : ℕ) := t j + a j ≤ b
+  let all := Finset.range as.length
+  let left := all.filter before
+  let right := all.filter (fun j => ¬before j)
+  have hl j (hj : j ∈ left) : j < as.length ∧ before j := by
+    simpa [left, all] using hj
+  have hr j (hj : j ∈ right) : j < as.length ∧ ¬before j := by
+    simpa [right, all] using hj
+  have hls : left.sum a ≤ b := by
+    simpa using capacity (idx := left) (lo := 0) (hi := b)
+      (fun _ _ => Nat.zero_le _) (fun j hj => (hl j hj).2)
+      (fun j hj k hk => hsep j (hl j hj).1 k (hl k hk).1)
+  have hrs : right.sum a ≤ b := by
+    have hcap := capacity (idx := right) (a := a) (lo := r) (hi := r + b)
+      (fun j hj => (hsplit j (hr j hj).1).resolve_left (hr j hj).2)
+      (fun j hj => hdeadline j (hr j hj).1)
+      (fun j hj k hk => hsep j (hr j hj).1 k (hr k hk).1)
+    omega
+  have he : left.sum a + right.sum a = 2 * b := by
+    rw [Finset.sum_filter_add_sum_filter_not all before a]
+    exact (sum_range_getD as).trans hsum
+  let picked := (List.range as.length).filter (fun j => decide (before j))
+  have hset : picked.toFinset = left := by
+    ext j
+    simp [picked, left, all]
+  have hnodup : picked.Nodup := List.nodup_range.filter _
+  have hsub := (List.filter_sublist (p := fun j => decide (before j))
+    (l := List.range as.length)).map a
+  rw [map_range_getD as] at hsub
+  refine ⟨picked.map a, hsub, ?_⟩
+  rw [← List.sum_toFinset a hnodup, hset]
+  omega
+
 private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     (h : FlowShopFeasible (gadget as b)) :
     ∃ s : List ℕ, s.Sublist as ∧ s.sum = b := by
@@ -114,40 +157,12 @@ private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b
     have hh := hmachine 1 (by decide) (j + 1) (by omega) (k + 1) (by omega) (by omega)
     rw [gadget_job_getD as b hj, gadget_job_getD as b hk] at hh
     exact hh
-  let before (j : ℕ) := t j + a j ≤ b
-  let all := Finset.range as.length
-  let left := all.filter before
-  let right := all.filter (fun j => ¬before j)
-  have hl j (hj : j ∈ left) : j < as.length ∧ before j := by
-    simpa [left, all] using hj
-  have hr j (hj : j ∈ right) : j < as.length ∧ ¬before j := by
-    simpa [right, all] using hj
-  have hls : left.sum a ≤ b := by
-    simpa using capacity (idx := left) (lo := 0) (hi := b)
-      (fun _ _ => Nat.zero_le _) (fun j hj => (hl j hj).2)
-      (fun j hj k hk => hsep j (hl j hj).1 k (hl k hk).1)
-  have hrs : right.sum a ≤ b := by
-    have hcap := capacity (idx := right) (lo := b) (hi := 2 * b)
-      (fun j hj => (hsplit j (hr j hj).1).resolve_left (hr j hj).2)
-      (fun j hj => hdeadline j (hr j hj).1)
-      (fun j hj k hk => hsep j (hr j hj).1 k (hr k hk).1)
-    omega
-  have he : left.sum a + right.sum a = 2 * b := by
-    rw [Finset.sum_filter_add_sum_filter_not all before a]
-    exact (sum_range_getD as).trans hsum
-  let picked := (List.range as.length).filter (fun j => decide (before j))
-  have hset : picked.toFinset = left := by
-    ext j
-    simp [picked, left, all]
-  have hnodup : picked.Nodup := List.nodup_range.filter _
-  have hsub := (List.filter_sublist (p := fun j => decide (before j))
-    (l := List.range as.length)).map a
-  rw [map_range_getD as] at hsub
-  refine ⟨picked.map a, hsub, ?_⟩
-  rw [← List.sum_toFinset a hnodup, hset]
-  omega
+  exact sublist_of_two_windows hsum t hsplit (by simpa only [two_mul] using hdeadline) hsep
 
-private theorem placeSublist {s as : List ℕ} (hs : s.Sublist as) {l r b d : ℕ}
+/-- If a sublist fits in `[l, b)` and the remaining entries fit in `[r, d)` with `b ≤ r`,
+there is one start time per entry such that each processing interval lies in one window
+and for every two entries one finishes no later than the other starts. -/
+theorem placeSublist {s as : List ℕ} (hs : s.Sublist as) {l r b d : ℕ}
     (hr : b ≤ r) (hl : l + s.sum ≤ b) (hrest : r + (as.sum - s.sum) ≤ d) :
     ∃ t : List ℕ, t.length = as.length ∧
       (∀ j < as.length, (l ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ b) ∨
@@ -356,11 +371,11 @@ private theorem items_encode (as : List ℕ) :
     rw [widen_append]
     rfl
 
-private def doubleBits : List Bool → List Bool
+def doubleBits : List Bool → List Bool
   | [] => []
   | b :: bs => false :: b :: bs
 
-private theorem doubleBits_encodeNat (n : ℕ) : doubleBits (encodeNat n) = encodeNat (2 * n) := by
+theorem doubleBits_encodeNat (n : ℕ) : doubleBits (encodeNat n) = encodeNat (2 * n) := by
   by_cases hn : n = 0
   · subst n
     rfl

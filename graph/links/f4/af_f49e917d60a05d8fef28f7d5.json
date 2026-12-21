@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/forward-sampling-and-rejection-conditioning-for/cond-pmf.md"}], "id": "af_f49e917d60a05d8fef28f7d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.Chain.condPMF"}}]}

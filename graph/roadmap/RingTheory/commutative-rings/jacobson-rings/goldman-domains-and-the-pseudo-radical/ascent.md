@@ -11,14 +11,14 @@ In particular, $P^*(D)\ne(0)$ implies $P^*(E)\ne(0)$.
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Ideal of a ring](../../ideal.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 
 ## Proof depends on
 
-- [The preimage of a prime ideal under a ring homomorphism is prime](../../prime-ideals-and-radicals/preimage-of-prime-ideal.md)
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [The preimage of a prime ideal under a ring homomorphism is prime](../../ideals-and-ideal-operations/prime-ideals-and-radicals/preimage-of-prime-ideal.md)
+- [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 
 ## Sources

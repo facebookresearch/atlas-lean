@@ -22,7 +22,7 @@ over real $v\in W^{1,p}(\mathbb R^n)$ with $v\ge1$ Lebesgue-almost everywhere on
 ## Depends on
 
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): defines the real powers appearing in the statement.
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../../Analysis/function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)

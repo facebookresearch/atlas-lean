@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/quasi-pfister-successor-decomposition/pfister-succ-index-equiv.md"}], "id": "af_0daafb3f296cac3d65868392", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticForm.pfisterSuccIndexEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/median-of-means-amplification/sample-median-mem-icc.md"}], "id": "af_2f17e465ba7682b2bde38d45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MedianOfMeans.sampleMedian_mem_Icc"}}]}

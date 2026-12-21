@@ -19,3 +19,7 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Communication-efficient surrogate likelihood (CSL) for multi-site M-estimation](one-shot-and-surrogate-likelihood-multi-site-estimation.md)
 - [Differentially private federated optimization on heterogeneous data (DP-FedAvg vs DP-SCAFFOLD)](differentially-private-federated-optimization-tradeoff.md)
 - [Communication-efficient multi-center federated Cox survival inference (ODAC)](multi-center-biomedical-federated-survival-inference.md)
+- [Rényi privacy of a client's adaptive local releases](local-subsampled-renyi-composition.md)
+- [Conditional moments of a Gaussian-perturbed minibatch gradient](noisy-local-gradient-moments.md)
+- [Control lag in warm-started SCAFFOLD](warm-scaffold-control-lag.md)
+- [Bounded gradient dissimilarity across clients](bounded-federated-gradient-dissimilarity.md)

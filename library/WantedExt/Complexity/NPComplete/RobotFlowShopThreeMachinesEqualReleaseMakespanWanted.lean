@@ -73,16 +73,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the remaining NP-hardness target: a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`). Membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesEqualReleaseMakespanMemNP`.
 -/
-
-/-- **ROBOT FLOW SHOP, EQUAL PROCESSING TIMES, MAKESPAN WITH RELEASE DATES
-`F3;R1|p_ij=p;t_ik;r_i|C_max` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted robotFlowShopThreeMachinesEqualReleaseMakespan_mem_NP :
-    robotFlowShopThreeMachinesEqualReleaseMakespanDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ROBOT FLOW SHOP, EQUAL PROCESSING TIMES, MAKESPAN WITH RELEASE DATES
 `F3;R1|p_ij=p;t_ik;r_i|C_max`.** The reduction is polynomial-time and preserves the decision on

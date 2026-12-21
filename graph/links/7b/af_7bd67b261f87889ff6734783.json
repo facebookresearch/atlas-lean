@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/tilings-of-grids-cylinders-and-tori-up-to-symmet/torus-shift-sum-eq-sum-card-filter.md"}], "id": "af_7bd67b261f87889ff6734783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.torusShiftSum_eq_sum_card_filter"}}]}

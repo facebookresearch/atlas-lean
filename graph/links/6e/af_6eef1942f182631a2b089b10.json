@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/eval-apply.md"}], "id": "af_6eef1942f182631a2b089b10", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.eval_apply"}}]}

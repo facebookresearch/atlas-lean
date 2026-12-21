@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/universal-at-iff-const-le.md"}], "id": "af_10f009df667bbb90ad071497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MeanPayoff.QuantitativeLanguage.universalAt_iff_const_le"}}]}

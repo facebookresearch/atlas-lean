@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/cofibrations-under-changes-of-model-structure/is-cofibrant-iff-of-cofibrations-eq.md"}], "id": "af_68885775b960bc14b44e7fa0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ModelCategory.isCofibrant_iff_of_cofibrations_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/localization-unit/localized-module-functor-unit-naturality.md"}], "id": "af_29e8273ae7e8ec9f79d79332", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.localizedModuleFunctorUnit_naturality"}}]}

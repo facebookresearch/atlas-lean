@@ -8,7 +8,7 @@ The countable core is what makes this possible: the martingale identities for th
 
 - [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
 - [Martingale problems](martingale-problems-generic-definition.md)
-- [Regular conditional distributions](../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distributions](../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 

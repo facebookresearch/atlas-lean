@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/has-deriv-at-wheel-total-momentum.md"}], "id": "af_ba9bec571f70b86782934c4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.AttitudePorts.hasDerivAt_wheel_totalMomentum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/sum-vtx-num-add-sum-edge-num.md"}], "id": "af_a20cf6534bbd2d88c0f5c46b", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.sum_vtxNum_add_sum_edgeNum"}}]}

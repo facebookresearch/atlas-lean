@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/a-relational-sorting-contract/sorted-prop.md"}], "id": "af_7e74bb1132f32a555ead77bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Specs.Sorting.SortedProp"}}]}

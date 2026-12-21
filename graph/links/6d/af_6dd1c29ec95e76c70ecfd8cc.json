@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-not-mem-s-union-diff-chain.md"}], "id": "af_6dd1c29ec95e76c70ecfd8cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.FiniteSets.exists_notMem_sUnion_diff_chain"}}]}

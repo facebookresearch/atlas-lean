@@ -20,11 +20,11 @@ $$
 
 ## Depends on
 
-- [Independence of sigma-fields](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
-- [Independence of sigma-fields](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Sources
 

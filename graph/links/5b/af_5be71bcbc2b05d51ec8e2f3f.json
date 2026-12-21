@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/stein-method-approximations-in-population-genetics/moran-beta-const.md"}], "id": "af_5be71bcbc2b05d51ec8e2f3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MoranBetaApproximationWanted.moranBetaConst"}}]}

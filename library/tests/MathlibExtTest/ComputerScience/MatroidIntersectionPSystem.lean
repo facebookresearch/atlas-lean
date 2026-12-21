@@ -48,7 +48,7 @@ theorem k1_mem_iff (I : Finset (Fin 3)) :
 /-- The `k = 1` intersection is a `1`-system. -/
 theorem k1_sys : E1.IsPSystem {I | I ⊆ E1 ∧ ∀ i, (M1 i).Indep (I : Set (Fin 3))} 1 :=
   (MathlibExt.ComputerScience.MatroidIntersectionPSystemWanted.isPSystem_matroidIntersection
-    E1 1 le_rfl M1 (fun _ => rfl)).1
+    E1 1 le_rfl M1).1
 
 /-- `{0, 1}` is blocked in `univ` for the `k = 1` family. -/
 theorem k1_blocked01 : ∀ e ∈ Finset.univ \ {0, 1},
@@ -158,7 +158,7 @@ theorem k2_mem_iff (I : Finset (Fin 3)) :
 /-- The `k = 2` intersection is a `2`-system. -/
 theorem k2_sys : E2.IsPSystem {I | I ⊆ E2 ∧ ∀ i, (M2 i).Indep (I : Set (Fin 3))} 2 :=
   (MathlibExt.ComputerScience.MatroidIntersectionPSystemWanted.isPSystem_matroidIntersection
-    E2 2 (by decide) M2 k2_ground).1
+    E2 2 (by decide) M2).1
 
 /-- `{0}` is blocked in `univ` for the `k = 2` family. -/
 theorem k2_blocked0 : ∀ e ∈ Finset.univ \ {0},
@@ -279,7 +279,7 @@ theorem k4_enum : ∀ I : Finset (Fin 3),
 /-- The `k = 2` partition intersection is a `2`-system. -/
 theorem k4_sys : E4.IsPSystem {I | I ⊆ E4 ∧ ∀ i, (M4 i).Indep (I : Set (Fin 3))} 2 :=
   (MathlibExt.ComputerScience.MatroidIntersectionPSystemWanted.isPSystem_matroidIntersection
-    E4 2 (by decide) M4 k4_ground).1
+    E4 2 (by decide) M4).1
 
 /-- `{1}` is blocked in `univ` for the `k = 2` partition family. -/
 theorem k4_blocked1 : ∀ e ∈ Finset.univ \ {1},
@@ -409,7 +409,7 @@ theorem c3_sys_via_repo : E3.IsPSystem 𝓘3 2 :=
 theorem c3_fwd_bound :
     ({1, 2} : Finset (Fin 3)).card ≤ 2 * ({0} : Finset (Fin 3)).card := by
   have hchar := (MathlibExt.ComputerScience.MatroidIntersectionPSystemWanted.isPSystem_matroidIntersection
-    E3 1 le_rfl (fun _ => Matroid.freeOn ↑E3) (fun _ => rfl)).2
+    E3 1 le_rfl (fun _ => Matroid.freeOn ↑E3)).2
     𝓘3 2 c3_empty c3_down c3_sub (by decide)
   have hrhs := hchar.mp c3_sys_via_repo
   exact hrhs E3 (by decide) {0} {1, 2} ⟨by decide, by decide, c3_blocked0⟩
@@ -421,7 +421,7 @@ theorem c3_fwd_num : (2 : ℕ) ≤ 2 * 1 := c3_fwd_bound
 /-- The test family is a `2`-system, via the characterization. -/
 theorem c3_bwd_sys : E3.IsPSystem 𝓘3 2 := by
   have hchar := (MathlibExt.ComputerScience.MatroidIntersectionPSystemWanted.isPSystem_matroidIntersection
-    E3 1 le_rfl (fun _ => Matroid.freeOn ↑E3) (fun _ => rfl)).2
+    E3 1 le_rfl (fun _ => Matroid.freeOn ↑E3)).2
     𝓘3 2 c3_empty c3_down c3_sub (by decide)
   exact hchar.mpr c3_rhs
 

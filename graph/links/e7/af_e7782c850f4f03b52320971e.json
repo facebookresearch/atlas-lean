@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/blood-brain-barrier-transport-kinetics/free-fraction.md"}], "id": "af_e7782c850f4f03b52320971e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.BloodBrainBarrier.freeFraction"}}]}

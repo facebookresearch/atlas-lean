@@ -76,7 +76,7 @@ lemma sct_expectation_spin_lt_one (β h : ℝ) (x : V) :
     isingExpectation G β h (fun s => spin s x) < 1 := by
   let sminus : ConfigSpace V := fun _ => false
   have hterm : 0 < isingProb G β h sminus * (1 - spin sminus x) := by
-    have hp := isingProb_pos G β h sminus
+    have hp : 0 < isingProb G β h sminus := div_pos (Real.exp_pos _) (isingZ_pos G β h)
     simpa [sminus, spin] using mul_pos hp (show (0 : ℝ) < 2 by norm_num)
   have hnonneg : ∀ s : ConfigSpace V, 0 ≤ isingProb G β h s * (1 - spin s x) := by
     intro s

@@ -7,7 +7,7 @@ Let $U$ be a plane region. A *generalized analytic function* on $U$ is an equiva
 - [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Holomorphic function element](holomorphic-function-element.md)
 - [Analytic continuation by a chain of discs](continuation-by-a-chain-of-discs.md)
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 - [Quotient set: the set of equivalence classes](../../../../SetTheory/sets-functions-relations/quotient-set.md)
 
 ## Sources

@@ -19,9 +19,9 @@ import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Integrals.Log
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import MathlibExt.Analysis.Ramanujan.SinSinc
 import MathlibExt.Analysis.SpecialFunctions.ArcsinSquareSeries
 import MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 
@@ -52,6 +52,9 @@ open MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 
 open scoped Nat Real BigOperators Interval
 open Filter Finset Complex Topology MeasureTheory
+
+open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_lt_one_and_ne_zero_of_mem_Ioo
+  mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem continuousOn_mulLogSin)
 
 noncomputable section
 
@@ -364,66 +367,6 @@ private lemma e22F_cos_eq_tsum (x : ℝ) :
   unfold centralBinomialCoeff
   ring
 
-private lemma e22_sin_cos_mem_Ioo {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
-    Real.sin θ ∈ Set.Ioo 0 1 ∧ Real.cos θ ∈ Set.Ioo 0 1 := by
-  have hpi := Real.pi_pos
-  rw [Set.mem_Ioo] at hθ
-  have hsin_pos : 0 < Real.sin θ :=
-    Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith)
-  have hcos_pos : 0 < Real.cos θ :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
-  have hsin_ne : Real.sin θ ≠ 1 := by
-    intro h
-    have hsq : Real.sin θ ^ 2 + Real.cos θ ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
-    rw [h] at hsq
-    nlinarith [hsq, hcos_pos, sq_nonneg (Real.cos θ)]
-  have hcos_ne : Real.cos θ ≠ 1 := by
-    intro h
-    have hsq : Real.sin θ ^ 2 + Real.cos θ ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
-    rw [h] at hsq
-    nlinarith [hsq, hsin_pos, sq_nonneg (Real.sin θ)]
-  refine ⟨⟨hsin_pos, lt_of_le_of_ne (Real.sin_le_one θ) hsin_ne⟩,
-    ⟨hcos_pos, lt_of_le_of_ne (Real.cos_le_one θ) hcos_ne⟩⟩
-
-private lemma e22_norm_ne_of_mem_Ioo {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
-    ‖Real.sin θ‖ < 1 ∧ ‖Real.cos θ‖ < 1 ∧ Real.sin θ ≠ 0 ∧ Real.cos θ ≠ 0 := by
-  have hmem := e22_sin_cos_mem_Ioo hθ
-  simp only [Set.mem_Ioo] at hmem
-  have hsin_norm : ‖Real.sin θ‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_lt]
-    constructor <;> linarith [hmem.1.1, hmem.1.2]
-  have hcos_norm : ‖Real.cos θ‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_lt]
-    constructor <;> linarith [hmem.2.1, hmem.2.2]
-  exact ⟨hsin_norm, hcos_norm, ne_of_gt hmem.1.1, ne_of_gt hmem.2.1⟩
-
-private lemma e22_mem_pi_div_two_of_pi_div_four {x : ℝ}
-    (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
-    x ∈ Set.Ioo 0 (Real.pi / 2) ∧ 2 * x ∈ Set.Ioo 0 (Real.pi / 2) := by
-  have hpi := Real.pi_pos
-  rw [Set.mem_Ioo] at hx ⊢
-  constructor
-  · constructor <;> linarith [hx.1, hx.2]
-  · constructor <;> linarith [hx.1, hx.2]
-
-private lemma e22_arcsin_sin_of_mem {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
-    Real.arcsin (Real.sin θ) = θ := by
-  have hpi := Real.pi_pos
-  rw [Set.mem_Ioo] at hθ
-  exact Real.arcsin_sin (by linarith) (by linarith)
-
-private lemma e22_arcsin_cos_of_mem {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
-    Real.arcsin (Real.cos x) = Real.pi / 2 - x := by
-  have hpi := Real.pi_pos
-  rw [Set.mem_Ioo] at hx
-  have hmem : Real.pi / 2 - x ∈ Set.Ioo 0 (Real.pi / 2) := by
-    rw [Set.mem_Ioo]
-    constructor <;> linarith [hx.1, hx.2]
-  have hsin : Real.sin (Real.pi / 2 - x) = Real.cos x := Real.sin_pi_div_two_sub x
-  have harcsin := e22_arcsin_sin_of_mem hmem
-  rw [hsin] at harcsin
-  exact harcsin
-
 private def e22H (x : ℝ) : ℝ :=
   (e22S (Real.sin x) + e22S (Real.cos x))
     - (-(Real.pi ^ 2 / 8) * Real.log (2 * Real.cos x)
@@ -442,24 +385,24 @@ private lemma e22_sin_two_mul_hasDerivAt (x : ℝ) :
 private lemma e22_Ssin_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => e22S (Real.sin x))
       ((Real.arcsin (Real.sin x) ^ 2 / (2 * Real.sin x)) * Real.cos x) x := by
-  have hmem := e22_mem_pi_div_two_of_pi_div_four hx
-  have hnorm := e22_norm_ne_of_mem_Ioo hmem.1
+  have hmem := mem_pi_div_two_of_pi_div_four hx
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.1 hnorm.2.2.1
   exact houter.comp x (Real.hasDerivAt_sin x)
 
 private lemma e22_Scos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => e22S (Real.cos x))
       ((Real.arcsin (Real.cos x) ^ 2 / (2 * Real.cos x)) * (-Real.sin x)) x := by
-  have hmem := e22_mem_pi_div_two_of_pi_div_four hx
-  have hnorm := e22_norm_ne_of_mem_Ioo hmem.1
+  have hmem := mem_pi_div_two_of_pi_div_four hx
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.2.1 hnorm.2.2.2
   exact houter.comp x (Real.hasDerivAt_cos x)
 
 private lemma e22_Fcos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
       ((Real.arcsin (Real.cos x) / Real.cos x) * (-Real.sin x)) x := by
-  have hmem := e22_mem_pi_div_two_of_pi_div_four hx
-  have hnorm := e22_norm_ne_of_mem_Ioo hmem.1
+  have hmem := mem_pi_div_two_of_pi_div_four hx
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have houter := hasDerivAt_arcsinIntegralSeries hnorm.2.1 hnorm.2.2.2
   exact houter.comp x (Real.hasDerivAt_cos x)
 
@@ -467,16 +410,16 @@ private lemma e22_Ssin2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
     HasDerivAt (fun x : ℝ => e22S (Real.sin (2 * x)))
       ((Real.arcsin (Real.sin (2 * x)) ^ 2 / (2 * Real.sin (2 * x))) *
         (Real.cos (2 * x) * 2)) x := by
-  have hmem := e22_mem_pi_div_two_of_pi_div_four hx
-  have hnorm := e22_norm_ne_of_mem_Ioo hmem.2
+  have hmem := mem_pi_div_two_of_pi_div_four hx
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.2
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.1 hnorm.2.2.1
   exact houter.comp x (e22_sin_two_mul_hasDerivAt x)
 
 private lemma e22_log_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => Real.log (2 * Real.cos x))
       ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x))) x := by
-  have hmem := e22_mem_pi_div_two_of_pi_div_four hx
-  have hcos_pos : 0 < Real.cos x := (e22_sin_cos_mem_Ioo hmem.1).2.1
+  have hmem := mem_pi_div_two_of_pi_div_four hx
+  have hcos_pos : 0 < Real.cos x := (sin_cos_mem_Ioo hmem.1).2.1
   have hne : 2 * Real.cos x ≠ 0 := ne_of_gt (by linarith)
   have houter := Real.hasDerivAt_log hne
   have hinner : HasDerivAt (fun x : ℝ => 2 * Real.cos x) (2 * (-Real.sin x)) x :=
@@ -485,16 +428,16 @@ private lemma e22_log_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) 
 
 private lemma e22H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt e22H 0 x := by
-  have hmem := e22_mem_pi_div_two_of_pi_div_four hx
-  have hnorm := e22_norm_ne_of_mem_Ioo hmem.1
-  have hnorm2 := e22_norm_ne_of_mem_Ioo hmem.2
+  have hmem := mem_pi_div_two_of_pi_div_four hx
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
+  have hnorm2 := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.2
   have hsin_ne : Real.sin x ≠ 0 := hnorm.2.2.1
   have hcos_ne : Real.cos x ≠ 0 := hnorm.2.2.2
   have hsin2_ne : Real.sin (2 * x) ≠ 0 := hnorm2.2.2.1
-  have harcsin_sin := e22_arcsin_sin_of_mem hmem.1
-  have harcsin_cos := e22_arcsin_cos_of_mem hx
+  have harcsin_sin := Real.arcsin_sin (by linarith [hmem.1.1, Real.pi_pos]) hmem.1.2.le
+  have harcsin_cos := arcsin_cos_of_mem hx
   have harcsin_sin2 : Real.arcsin (Real.sin (2 * x)) = 2 * x :=
-    e22_arcsin_sin_of_mem hmem.2
+    Real.arcsin_sin (by linarith [hmem.2.1, Real.pi_pos]) hmem.2.2.le
   have hSsin := e22_Ssin_hasDerivAt hx
   have hScos := e22_Scos_hasDerivAt hx
   have hFcos := e22_Fcos_hasDerivAt hx
@@ -528,17 +471,6 @@ private lemma e22H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
   field_simp
   ring
 
-private lemma e22_cos_pos_of_mem_Icc {x : ℝ} (hx : x ∈ Set.Icc 0 (Real.pi / 4)) :
-    0 < Real.cos x := by
-  have hpi := Real.pi_pos
-  rw [Set.mem_Icc] at hx
-  exact Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
-
-private lemma e22_sin_cos_mem_Icc (t : ℝ) : Real.sin t ∈ Set.Icc (-1 : ℝ) 1 ∧
-    Real.cos t ∈ Set.Icc (-1 : ℝ) 1 := by
-  refine ⟨⟨Real.neg_one_le_sin t, Real.sin_le_one t⟩,
-    ⟨Real.neg_one_le_cos t, Real.cos_le_one t⟩⟩
-
 private lemma e22H_continuousOn : ContinuousOn e22H (Set.Icc 0 (Real.pi / 4)) := by
   have hF := continuousOn_arcsinIntegralSeries
   have hS := e22S_continuousOn
@@ -551,16 +483,16 @@ private lemma e22H_continuousOn : ContinuousOn e22H (Set.Icc 0 (Real.pi / 4)) :=
     (Real.continuous_sin.comp (continuous_const.mul continuous_id)).continuousOn
   have hSsin : ContinuousOn (fun x : ℝ => e22S (Real.sin x))
       (Set.Icc 0 (Real.pi / 4)) :=
-    hS.comp hsin_on (fun x _ => (e22_sin_cos_mem_Icc x).1)
+    hS.comp hsin_on (fun x _ => Real.sin_mem_Icc x)
   have hScos : ContinuousOn (fun x : ℝ => e22S (Real.cos x))
       (Set.Icc 0 (Real.pi / 4)) :=
-    hS.comp hcos_on (fun x _ => (e22_sin_cos_mem_Icc x).2)
+    hS.comp hcos_on (fun x _ => Real.cos_mem_Icc x)
   have hFcos : ContinuousOn (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
       (Set.Icc 0 (Real.pi / 4)) :=
-    hF.comp hcos_on (fun x _ => (e22_sin_cos_mem_Icc x).2)
+    hF.comp hcos_on (fun x _ => Real.cos_mem_Icc x)
   have hSsin2 : ContinuousOn (fun x : ℝ => e22S (Real.sin (2 * x)))
       (Set.Icc 0 (Real.pi / 4)) :=
-    hS.comp hsin2_on (fun x _ => (e22_sin_cos_mem_Icc (2 * x)).1)
+    hS.comp hsin2_on (fun x _ => Real.sin_mem_Icc (2 * x))
   have h2cos_on : ContinuousOn (fun x : ℝ => 2 * Real.cos x)
       (Set.Icc 0 (Real.pi / 4)) :=
     continuousOn_const.mul hcos_on
@@ -569,7 +501,8 @@ private lemma e22H_continuousOn : ContinuousOn e22H (Set.Icc 0 (Real.pi / 4)) :=
     have hlog := Real.continuousOn_log
     refine hlog.comp h2cos_on (fun x hx => ?_)
     simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-    have hpos := e22_cos_pos_of_mem_Icc hx
+    have hpos : 0 < Real.cos x := Real.cos_pos_of_mem_Ioo
+      ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, Real.pi_pos]⟩
     linarith
   have hLHS : ContinuousOn (fun x : ℝ => e22S (Real.sin x) + e22S (Real.cos x))
       (Set.Icc 0 (Real.pi / 4)) :=
@@ -597,65 +530,10 @@ private lemma e22H_continuousOn : ContinuousOn e22H (Set.Icc 0 (Real.pi / 4)) :=
   unfold e22H
   exact h
 
-private lemma e22_sinc_pos_of_mem_Icc {θ : ℝ}
-    (hθ : θ ∈ Set.Icc 0 (Real.pi / 2)) : 0 < Real.sinc θ := by
-  by_cases h0 : θ = 0
-  · subst h0
-    rw [Real.sinc_zero]
-    norm_num
-  · rw [Real.sinc_of_ne_zero h0]
-    have hpi := Real.pi_pos
-    rw [Set.mem_Icc] at hθ
-    have hpos : 0 < θ := lt_of_le_of_ne hθ.1 (Ne.symm h0)
-    have hsin : 0 < Real.sin θ :=
-      Real.sin_pos_of_pos_of_lt_pi hpos (by linarith)
-    exact div_pos hsin hpos
-
-private lemma e22_sin_eq_mul_sinc (θ : ℝ) :
-    Real.sin θ = θ * Real.sinc θ := by
-  by_cases h0 : θ = 0
-  · subst h0
-    simp only [Real.sin_zero, Real.sinc_zero, zero_mul]
-  · rw [Real.sinc_of_ne_zero h0]
-    field_simp
-
 private lemma e22_ulogsin_continuousOn :
     ContinuousOn (fun θ : ℝ => θ * Real.log (Real.sin θ))
-      (Set.Icc 0 (Real.pi / 2)) := by
-  have hB : ContinuousOn (fun θ : ℝ => θ * Real.log θ)
       (Set.Icc 0 (Real.pi / 2)) :=
-    Real.continuous_mul_log.continuousOn
-  have hsinc_on : ContinuousOn Real.sinc (Set.Icc 0 (Real.pi / 2)) :=
-    Real.continuous_sinc.continuousOn
-  have hlog_sinc_on : ContinuousOn (fun θ : ℝ => Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) :=
-    Real.continuousOn_log.comp hsinc_on (fun θ hθ => by
-      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-      exact ne_of_gt (e22_sinc_pos_of_mem_Icc hθ))
-  have hC : ContinuousOn (fun θ : ℝ => θ * Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) :=
-    continuousOn_id.mul hlog_sinc_on
-  have hBC : ContinuousOn
-      (fun θ : ℝ => θ * Real.log θ + θ * Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) :=
-    hB.add hC
-  have hEq : Set.EqOn (fun θ : ℝ => θ * Real.log (Real.sin θ))
-      (fun θ : ℝ => θ * Real.log θ + θ * Real.log (Real.sinc θ))
-      (Set.Icc 0 (Real.pi / 2)) := by
-    intro θ hθ
-    by_cases h0 : θ = 0
-    · subst h0
-      simp only [Real.sin_zero, Real.log_zero, Real.sinc_zero, Real.log_one,
-        zero_mul, add_zero]
-    · have hsinc_ne : Real.sinc θ ≠ 0 :=
-        ne_of_gt (e22_sinc_pos_of_mem_Icc hθ)
-      have hsin_eq := e22_sin_eq_mul_sinc θ
-      have hlog : Real.log (Real.sin θ)
-          = Real.log θ + Real.log (Real.sinc θ) := by
-        rw [hsin_eq, Real.log_mul h0 hsinc_ne]
-      change θ * Real.log (Real.sin θ) = θ * Real.log θ + θ * Real.log (Real.sinc θ)
-      rw [hlog, mul_add]
-  exact hBC.congr hEq
+  continuousOn_mulLogSin
 
 private def e22Q (u : ℝ) : ℝ := u * Real.cos u / (2 * Real.sinc u)
 
@@ -669,7 +547,8 @@ private lemma e22Q_continuousOn :
     continuousOn_const.mul Real.continuous_sinc.continuousOn
   have hne : ∀ u ∈ Set.Icc 0 (Real.pi / 2), (2 : ℝ) * Real.sinc u ≠ 0 := by
     intro u hu
-    have hsinc : Real.sinc u ≠ 0 := ne_of_gt (e22_sinc_pos_of_mem_Icc hu)
+    have hsinc : Real.sinc u ≠ 0 :=
+      ne_of_gt (Real.sinc_pos (by rw [abs_of_nonneg hu.1]; linarith [hu.2, Real.pi_pos]))
     exact mul_ne_zero (by norm_num) hsinc
   have h := hnum.div hden hne
   unfold e22Q
@@ -677,12 +556,12 @@ private lemma e22Q_continuousOn :
 
 private lemma e22P_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt (fun u : ℝ => e22S (Real.sin u)) (e22Q u) u := by
-  have hnorm := e22_norm_ne_of_mem_Ioo hu
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hu
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.1 hnorm.2.2.1
   have hcomp : HasDerivAt (fun u : ℝ => e22S (Real.sin u))
       ((Real.arcsin (Real.sin u) ^ 2 / (2 * Real.sin u)) * Real.cos u) u :=
     houter.comp u (Real.hasDerivAt_sin u)
-  have harcsin := e22_arcsin_sin_of_mem hu
+  have harcsin := Real.arcsin_sin (by linarith [hu.1, Real.pi_pos]) hu.2.le
   rw [harcsin] at hcomp
   have hne : u ≠ 0 := ne_of_gt (Set.mem_Ioo.mp hu).1
   have hsin_ne : Real.sin u ≠ 0 := hnorm.2.2.1
@@ -696,7 +575,7 @@ private lemma e22P_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
 private lemma e22P_continuousOn :
     ContinuousOn (fun u : ℝ => e22S (Real.sin u)) (Set.Icc 0 (Real.pi / 2)) := by
   exact e22S_continuousOn.comp Real.continuous_sin.continuousOn
-    (fun u _ => (e22_sin_cos_mem_Icc u).1)
+    (fun u _ => Real.sin_mem_Icc u)
 
 private lemma e22S_one_eq_integral_Q :
     e22S 1 = ∫ u in (0 : ℝ)..(Real.pi / 2), e22Q u := by
@@ -734,7 +613,7 @@ private lemma e22K_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt e22K
       ((u * Real.log (Real.sin u)) + e22Q u) u := by
   have hne : u ≠ 0 := ne_of_gt (Set.mem_Ioo.mp hu).1
-  have hnorm := e22_norm_ne_of_mem_Ioo hu
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hu
   have hsin_ne : Real.sin u ≠ 0 := hnorm.2.2.1
   have hsq : HasDerivAt (fun u : ℝ => u ^ 2 / 2) u u := by
     have h := (hasDerivAt_pow 2 u).div_const (2 : ℝ)
@@ -1547,10 +1426,10 @@ private def e22M (u : ℝ) : ℝ :=
 
 private lemma e22M_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt e22M (-Real.log (Real.sin u)) u := by
-  have hnorm := e22_norm_ne_of_mem_Ioo hu
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hu
   have hF := (hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1).comp u
     (Real.hasDerivAt_sin u)
-  rw [e22_arcsin_sin_of_mem hu] at hF
+  rw [Real.arcsin_sin (by linarith [hu.1, Real.pi_pos]) hu.2.le] at hF
   have hlog : HasDerivAt (fun u : ℝ => Real.log (Real.sin u))
       ((Real.sin u)⁻¹ * Real.cos u) u :=
     (Real.hasDerivAt_log hnorm.2.2.1).comp u (Real.hasDerivAt_sin u)
@@ -1564,7 +1443,7 @@ private lemma e22M_continuousOn :
   have hFsin : ContinuousOn (fun u : ℝ => arcsinIntegralSeries (Real.sin u))
       (Set.Icc 0 (Real.pi / 2)) :=
     continuousOn_arcsinIntegralSeries.comp Real.continuous_sin.continuousOn
-      (fun u _ => (e22_sin_cos_mem_Icc u).1)
+      (fun u _ => Real.sin_mem_Icc u)
   unfold e22M
   exact hFsin.sub e22_ulogsin_continuousOn
 

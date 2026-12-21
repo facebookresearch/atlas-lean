@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/with-premise-codes-code-sentence.md"}], "id": "af_30092a54c4cb404f81e7cfc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FiniteAlphabet.withPremiseCodes_codeSentence"}}]}

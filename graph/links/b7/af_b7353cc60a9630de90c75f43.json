@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/waldhausen-categories-and-cofibration-sequences/exists-cofiber-sequence-of-cofibration.md"}], "id": "af_b7353cc60a9630de90c75f43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.exists_cofiberSequence_of_cofibration"}}]}

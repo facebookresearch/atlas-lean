@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-on-single-tape-machines/decider-tm-outputs-within-time.md"}], "id": "af_a7630e583c1c2e31714eff07", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.deciderTM_outputsWithinTime"}}]}

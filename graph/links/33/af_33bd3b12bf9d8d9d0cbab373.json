@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/syndrome-decode-add-of-hamming-norm-le.md"}], "id": "af_33bd3b12bf9d8d9d0cbab373", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.syndromeDecode_add_of_hammingNorm_le"}}]}
