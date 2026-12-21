@@ -25,14 +25,14 @@ On the sphere of radius $r(z)$, the allowed conditional laws are precisely the p
 ## Depends on
 
 - [Fundamental solution of the heat equation](../heat-kernel.md)
-- [Radon–Nikodym theorem for finite signed measures](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md)
-- [Existence of regular conditional distributions (kernel form)](../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Radon–Nikodym theorem for finite signed measures](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 
 ## Proof depends on
 
-- [Hausdorff positivity criterion](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/hausdorff-positivity.md)
-- [Hausdorff moment determinacy on [0, 1]](../../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md)
-- [Spectral Pseudo Inverse](../../../operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-pseudo-inverse.md)
+- [Hausdorff positivity criterion](../../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/hausdorff-positivity.md)
+- [Hausdorff moment determinacy on [0, 1]](../../../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md)
+- [Spectral Pseudo Inverse](../../../../operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-pseudo-inverse.md)
 
 ## Expansion
 
