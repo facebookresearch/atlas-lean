@@ -55,7 +55,8 @@ N. Netsvetaev and V. Kharlamov,
 §16, Problem 16.5, p. 88; it does not prescribe this construction. The classical binary
 prefix family is that of V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
-§1, p. 1 (the space), and Definition 2.1, p. 3 (the branches), taking all binary sequences. -/
+(2021), §1, p. 1 (the space), and Definition 2.1, p. 3 (the branches), taking all binary
+sequences. -/
 theorem binary_example : let _ := topology branches
     SeparableSpace (List Bool ⊕ Stream' Bool) ∧ T2Space (List Bool ⊕ Stream' Bool) ∧
       LocallyCompactSpace (List Bool ⊕ Stream' Bool) ∧ IsClosed (range R) ∧

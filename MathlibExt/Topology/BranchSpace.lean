@@ -37,8 +37,8 @@ defined even when the branches are finite, fail to cover $D$, or have infinite i
 Source: Classical Isbell–Mrówka construction.
 V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
-§1, p. 1, gives the topology for an almost-disjoint family on a countably infinite core. The
-same formula is used here without those restrictions. -/
+(2021), §1, p. 1, gives the topology for an almost-disjoint family on a countably infinite
+core. The same formula is used here without those restrictions. -/
 @[expose, instance_reducible]
 def topology (A : I → Set D) : TopologicalSpace (D ⊕ I) where
   IsOpen U := ∀ i, R i ∈ U → (A i \ (L ⁻¹' U)).Finite
@@ -114,7 +114,7 @@ outside the union of the branches of $J$. No covering or almost-disjointness ass
 Source: Derived here for the branch construction described by
 V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
-§1, p. 1, in the classical countable-core, almost-disjoint case. -/
+(2021), §1, p. 1, in the classical countable-core, almost-disjoint case. -/
 theorem compact_iff (A : I → Set D) (S : Set (D ⊕ I)) : let _ := topology A
     IsCompact S ↔ (R ⁻¹' S).Finite ∧ (L ⁻¹' S \ ⋃ i ∈ R ⁻¹' S, A i).Finite := by
   let := topology A
@@ -138,7 +138,7 @@ branches may overlap or leave points uncovered.
 Source: Derived here for the branch construction described by
 V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
-§1, p. 1, in the classical countable-core, almost-disjoint case. -/
+(2021), §1, p. 1, in the classical countable-core, almost-disjoint case. -/
 theorem lindelof_iff (A : I → Set D) (S : Set (D ⊕ I)) : let _ := topology A
     IsLindelof S ↔ (R ⁻¹' S).Countable ∧ (L ⁻¹' S \ ⋃ i ∈ R ⁻¹' S, A i).Countable := by
   let := topology A
@@ -197,7 +197,7 @@ needed.
 Source: Derived here for the classical Isbell–Mrówka construction in
 V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
-§1, p. 1. An example of the phenomenon is requested in O. Viro,
+(2021), §1, p. 1. An example of the phenomenon is requested in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §16, Problem 16.5, p. 88, which asks only for an example of nonhereditary separability. -/
@@ -244,8 +244,9 @@ neighborhood base of compact neighborhoods.
 
 Source: V. de Oliveira Rodrigues, V. dos Santos Ronchim and P. Szeptycki,
 [*Special sets of reals and weak forms of normality on Isbell–Mrówka spaces*](https://arxiv.org/pdf/2112.09830v1),
-§1, p. 1, records Hausdorffness and local compactness for the classical almost-disjoint family
-on a countably infinite core. The arbitrary-family criterion is derived here. -/
+(2021), §1, p. 1, records Hausdorffness and local compactness for the classical
+almost-disjoint family on a countably infinite core. The arbitrary-family criterion is derived
+here. -/
 theorem hausdorff_iff (A : I → Set D) : let _ := topology A
     (T2Space (D ⊕ I) ↔ Pairwise fun i j ↦ (A i ∩ A j).Finite) ∧
     LocallyCompactSpace (D ⊕ I) := by
