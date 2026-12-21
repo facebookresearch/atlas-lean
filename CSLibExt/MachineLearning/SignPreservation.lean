@@ -380,10 +380,6 @@ With both original-game restrictions (no cell selected twice, and every eligible
 a plus placement survives exactly when every later placement is strictly to its right; a minus
 placement survives exactly when every later placement is strictly to its left.
 
-Upper bounds on `opt n n` give forecasters with small ℓ₁ calibration error, and lower bounds
-on `opt n (n^α)` give minimax calibration lower bounds. These qualitative applications motivate
-the definition; no quantitative calibration theorem is asserted here.
-
 Sources: M. Qiao and G. Valiant, *Stronger Calibration Lower Bounds via Sidestepping*,
 STOC 2021, arXiv:2012.03454; Y. Dagan, C. Daskalakis, M. Fishelson, N. Golowich,
 R. Kleinberg and P. Okoroafor, *Breaking the T^{2/3} Barrier for Sequential Calibration*,
