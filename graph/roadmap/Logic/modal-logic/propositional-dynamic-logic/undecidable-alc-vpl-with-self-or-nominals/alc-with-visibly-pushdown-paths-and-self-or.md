@@ -2,7 +2,7 @@
 
 Concept satisfiability, decidable for ALC with visibly pushdown path expressions, becomes undecidable when the Self operator is added, and also when nominals are added; with nominals, already with the single non-regular language {rⁿsⁿ}.
 
-**Theorem (Bednarczyk).** For the logics of the page on [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md):
+**Theorem (Bednarczyk).** For the logics of the page on [ALC with visibly pushdown path expressions](../alc-with-visibly-pushdown-path-expressions.md):
 
 1. the concept satisfiability problem for $\mathcal{ALC}^{\mathsf{Self}}_{vpl}$ is undecidable, even if only visibly pushdown languages that are encodings of languages of deterministic one-counter automata are allowed in concepts (Theorem 3.5 of the source);
 2. the concept satisfiability problem for $\mathcal{ALCO}_{vpl}$ is undecidable, even if the languages allowed in concepts are restricted to $r, s, r^+, s^+, r^*, s^*, (r + s)^*, (r + s)^+$ and $r^\# s^\#$ (Theorem 4.15).
@@ -11,8 +11,8 @@ Without Self and nominals, concept satisfiability for $\mathcal{ALC}_{vpl}$ is 2
 
 ## Depends on
 
-- [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [ALC with visibly pushdown path expressions](../alc-with-visibly-pushdown-path-expressions.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

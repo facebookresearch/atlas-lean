@@ -10,7 +10,7 @@ is satisfiable if and only if $L(\mathcal A_1)\cap L(\mathcal A_2)\cap\Sigma^+\n
 
 ## Depends on
 
-- [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
+- [ALC with visibly pushdown path expressions](../alc-with-visibly-pushdown-path-expressions.md)
 - [The acceptance concept for a one-counter language](one-counter-acceptance-concept.md)
 
 ## Proof depends on
