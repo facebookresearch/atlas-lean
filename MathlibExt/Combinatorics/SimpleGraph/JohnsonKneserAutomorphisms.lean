@@ -53,7 +53,8 @@ private def action (p : Equiv.Perm (Fin n)) (k : ℕ) : Level n k ≃ Level n k 
 /-- **Ground permutations act on Johnson vertices.** Apply one permutation to every label of
 a subset. This preserves intersection size, and hence adjacency, on the existing Johnson graph.
 
-Source: Ganesan, [*On the automorphism group of a Johnson graph*, pp. 1–2](https://arxiv.org/pdf/1412.5055v1#page=2). -/
+Source: Ganesan, [*On the automorphism group of a Johnson graph*, pp. 1–2](https://arxiv.org/pdf/1412.5055v1#page=2)
+(2014). -/
 public def relabel (p : Equiv.Perm (Fin n)) (k : ℕ) : johnsonGraph n k ≃g johnsonGraph n k where
   toEquiv := action p k
   map_rel_iff' := by
@@ -64,7 +65,7 @@ public def relabel (p : Equiv.Perm (Fin n)) (k : ℕ) : johnsonGraph n k ≃g jo
 /-- **Evaluate the induced permutation.** This formula connects the graph automorphism to
 an actual image of a finite subset, not merely to a permutation of the right order.
 
-Source: Ganesan, [pp. 1–2](https://arxiv.org/pdf/1412.5055v1#page=2). -/
+Source: Ganesan, [pp. 1–2](https://arxiv.org/pdf/1412.5055v1#page=2) (2014). -/
 public theorem relabel_apply (p : Equiv.Perm (Fin n)) (x : {s : Finset (Fin n) // s.card = k}) :
     (relabel p k x).val = x.val.map p.toEmbedding := by
   rfl
@@ -91,7 +92,8 @@ private lemma box_size {a b : Finset (Fin n)} (ab : a ⊆ b) (small : a.card ≤
 /-- **Star clique.** On the next subset level, take all vertices containing a specified
 lower-level center. Its size is the number of possible extra labels.
 
-Source: Ganesan, [Johnson cliques through adjacent vertices, proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3). -/
+Source: Ganesan, [Johnson cliques through adjacent vertices, proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3)
+(2014). -/
 public def star (a : {s : Finset (Fin n) // s.card = k}) : Finset {s : Finset
     (Fin n) // s.card = k + 1} := box n (k + 1) a.val univ
 
@@ -99,7 +101,7 @@ public def star (a : {s : Finset (Fin n) // s.card = k}) : Finset {s : Finset
 the middle level these cliques have the same size as the stars. The two families are
 distinct for subset size at least two; in `J(2,1)` the full star and full top coincide.
 
-Source: Ganesan, [proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3). -/
+Source: Ganesan, [proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3) (2014). -/
 public def top (n k : ℕ) (a : {s : Finset (Fin n) // s.card = k + 2}) : Finset {s : Finset
     (Fin n) // s.card = k + 1} := box n (k + 1) ∅ a.val
 private lemma ms {a : Level n k} {x : Level n (k + 1)} : x ∈ star a ↔ a.val ⊆ x.val := by
@@ -109,13 +111,15 @@ private lemma mtp {a : Level n (k + 2)} {x : Level n (k + 1)} : x ∈ top n k a 
 /-- **Size of a Johnson star.** Each ground label outside the center supplies exactly one
 larger vertex in the family.
 
-Source: Ganesan, [proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3); full star count. -/
+Source: Ganesan, [proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3)
+(2014); full star count. -/
 public theorem star_card (a : {s : Finset (Fin n) // s.card = k}) : (star a).card = n - k := by
   rw [star, box_size (subset_univ _) (by omega : a.val.card ≤ k + 1)]; simp [a.prop]
 /-- **Size of a Johnson top.** A vertex in the top omits exactly one label from its container.
 This family has equal size to a star at the middle level.
 
-Source: Ganesan, [proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3); full top count. -/
+Source: Ganesan, [proof of Prop. 4, p. 3](https://arxiv.org/pdf/1412.5055v1#page=3)
+(2014); full top count. -/
 public theorem top_card (a : {s : Finset (Fin n) // s.card = k + 2}) : (top n k a).card = k + 2 :=
     by
   rw [top, box_size (empty_subset _) (by simp)]; simp [a.prop, Nat.choose_succ_self_right]
@@ -322,7 +326,9 @@ private lemma faithful (pos : 0 < k) (room : k < n) : Injective (fun σ : Equiv.
 automorphism is induced by exactly one permutation of the ground labels. The proof descends
 through the larger, intrinsically recognizable star cliques down to singletons.
 
-Source: Mirafzal, [*A note on the automorphism groups of Johnson graphs*, Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6) for `k ≥ 2`; Ganesan, [singleton case, p. 2](https://arxiv.org/pdf/1412.5055v1#page=2). -/
+Source: Mirafzal, [*A note on the automorphism groups of Johnson graphs*, Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6)
+(2017) for `k ≥ 2`; Ganesan, [singleton case, p. 2](https://arxiv.org/pdf/1412.5055v1#page=2)
+(2014). -/
 public theorem johnson_unique (pos : 0 < k) (strict : 2 * k < n) (f :
     johnsonGraph n k ≃g johnsonGraph n k) : ∃! σ : Equiv.Perm (Fin n), f = relabel σ k := by
   obtain ⟨σ, eq⟩ := strict_exists n k pos strict f
@@ -334,7 +340,7 @@ private def dual (balanced : n = 2 * k) (x : Level n k) : Level n k :=
 /-- **Complementation at the middle level.** When the ground set has size `2k`, taking the
 set complement is an involutory Johnson graph automorphism on the same vertex set.
 
-Source: Ganesan, [Lemma 2, p. 2](https://arxiv.org/pdf/1412.5055v1#page=2). -/
+Source: Ganesan, [Lemma 2, p. 2](https://arxiv.org/pdf/1412.5055v1#page=2) (2014). -/
 public def complement (balanced : n = 2 * k) : johnsonGraph n k ≃g johnsonGraph n k where
   toEquiv := {toFun := dual balanced, invFun := dual balanced, left_inv :=
     fun x => Subtype.ext (compl_compl x.val), right_inv := fun x => Subtype.ext (compl_compl x.val)}
@@ -346,7 +352,7 @@ public def complement (balanced : n = 2 * k) : johnsonGraph n k ≃g johnsonGrap
 /-- **Underlying set of the complement automorphism.** This formula works through an
 ordinary import and fixes the meaning of the extra involution in the balanced classification.
 
-Source: Ganesan, [Lemma 2, p. 2](https://arxiv.org/pdf/1412.5055v1#page=2). -/
+Source: Ganesan, [Lemma 2, p. 2](https://arxiv.org/pdf/1412.5055v1#page=2) (2014). -/
 public theorem complement_apply (bal : n = 2 * k) (x : {s : Finset (Fin n) // s.card = k}) :
     (complement bal x).val = x.valᶜ := by rfl
 private lemma flip_twice (bal : n = 2 * k) (x : Level n k) : complement bal
@@ -401,14 +407,15 @@ private lemma middle_cases (f : Aut n (k + 1)) (bal : n = 2 * (k + 1)) :
 /-- **Normal form at the middle level.** Relabel the ground set, and optionally take a
 complement. The complement is central because relabeling commutes with set complement.
 
-Source: Ganesan, [Thm. 1 and Lemmas 2–3, pp. 2–3](https://arxiv.org/pdf/1412.5055v1#page=2). -/
+Source: Ganesan, [Thm. 1 and Lemmas 2–3, pp. 2–3](https://arxiv.org/pdf/1412.5055v1#page=2)
+(2014). -/
 public def middleForm (bal : n = 2 * k) (p : Equiv.Perm (Fin n) × Bool) :
     johnsonGraph n k ≃g johnsonGraph n k := if p.2 then (relabel p.1 k).trans
       (complement bal) else relabel p.1 k
 /-- **Action of a middle-level normal form.** On underlying subsets the optional bit takes
 the complement of the ground permutation's image, not the complement of a graph edge set.
 
-Source: Ganesan, [Thm. 1 and Lemma 3, pp. 2–3](https://arxiv.org/pdf/1412.5055v1#page=2). -/
+Source: Ganesan, [Thm. 1 and Lemma 3, pp. 2–3](https://arxiv.org/pdf/1412.5055v1#page=2) (2014). -/
 public theorem middleForm_apply (bal : n = 2 * k) (p : Equiv.Perm (Fin n) × Bool) (x : {s :
     Finset (Fin n) // s.card = k}) :
     (middleForm bal p x).val =
@@ -462,7 +469,8 @@ automorphism has a unique pair of coordinates: a ground-label permutation and on
 complementation. Thus the extra symmetry really is additional; `k=1,n=2` is excluded because
 there the complement is itself the ground transposition.
 
-Source: Ganesan, [Thm. 1, pp. 2–4](https://arxiv.org/pdf/1412.5055v1#page=2); Mirafzal, [Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6). -/
+Source: Ganesan, [Thm. 1, pp. 2–4](https://arxiv.org/pdf/1412.5055v1#page=2)
+(2014); Mirafzal, [Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6) (2017). -/
 public theorem middle_unique (hk : 2 ≤ k) (balanced : n = 2 * k) (f :
     johnsonGraph n k ≃g johnsonGraph n k) : ∃! z : Equiv.Perm (Fin n) × Bool, f =
       middleForm balanced z := by
@@ -483,7 +491,8 @@ private lemma k_adj {x y : Level n k} (pos : 0 < k) : (K n k).Adj x y ↔ Disjoi
 exactly the `k`-sets outside the union of the two inputs. Their number is a binomial coefficient;
 the count also applies to equal input vertices.
 
-Source: Crnković, Hawtin, Mostarac and Švob, [*Neighbour-transitive codes in Kneser graphs*, §2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5); common-neighbor formula derived from disjointness. -/
+Source: Crnković, Hawtin, Mostarac and Švob, [*Neighbour-transitive codes in Kneser graphs*, §2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5)
+(2023); common-neighbor formula derived from disjointness. -/
 public theorem kneser_common (pos : 0 < k) (x y : {s : Finset (Fin n) // s.card = k}) :
     ((MetaMathlibExt.kneserGraph n k).commonNeighbors x y).ncard =
       (n - (x.val ∪ y.val).card).choose k := by
@@ -513,7 +522,8 @@ private lemma strict_last {a b k : ℕ} (pos : 0 < k) (ab : a < b) (bk : k ≤ b
 vertices exchanging one label have `choose (n−k−1) k` common neighbors. Every other distinct
 pair has strictly fewer, including at the limiting value `n=2k+1` where the threshold is one.
 
-Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5), Kneser symmetries; common-neighbor reconstruction derived here. -/
+Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5)
+(2023), Kneser symmetries; common-neighbor reconstruction derived here. -/
 public theorem johnson_from_kneser (pos : 0 < k) (strict : 2 * k < n) (x y : {s : Finset
     (Fin n) // s.card = k}) :
     (johnsonGraph n k).Adj x y ↔ x ≠ y ∧
@@ -538,7 +548,7 @@ private lemma common_preserved {V : Type*} {G : SimpleGraph V} (f : G ≃g G) (x
 /-- **The induced Kneser automorphism.** Permuting the ground labels preserves disjointness
 and therefore acts on the actual Kneser graph.
 
-Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5). -/
+Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5) (2023). -/
 public def kneserRelabel (p : Equiv.Perm (Fin n)) (k : ℕ) :
     MetaMathlibExt.kneserGraph n k ≃g MetaMathlibExt.kneserGraph n k where
   toEquiv := action p k
@@ -552,7 +562,7 @@ public def kneserRelabel (p : Equiv.Perm (Fin n)) (k : ℕ) :
 /-- **Action of a Kneser relabeling on the ground subset.** The Kneser and Johnson actions
 have exactly the same vertex map, although their adjacency relations differ.
 
-Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5). -/
+Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5) (2023). -/
 public theorem kneserRelabel_apply (p : Equiv.Perm (Fin n)) (x : {s : Finset
     (Fin n) // s.card = k}) :
     (kneserRelabel p k x).val = x.val.map p.toEmbedding := by rfl
@@ -561,7 +571,8 @@ public theorem kneserRelabel_apply (p : Equiv.Perm (Fin n)) (x : {s : Finset
 automorphism of the disjointness graph comes from a unique ground permutation. Transporting
 the action to the Johnson graph uses only its intrinsic common-neighbor counts.
 
-Source: Crnković et al., [§2, p. 5, citing Godsil–Royle Cor. 7.8.2](https://arxiv.org/pdf/2307.09752v1#page=5) for `k ≥ 2` in the strict range; the singleton case is the complete graph. -/
+Source: Crnković et al., [§2, p. 5, citing Godsil–Royle Cor. 7.8.2](https://arxiv.org/pdf/2307.09752v1#page=5)
+(2023) for `k ≥ 2` in the strict range; the singleton case is the complete graph. -/
 public theorem kneser_unique (pos : 0 < k) (strict : 2 * k < n) (f :
     MetaMathlibExt.kneserGraph n k ≃g MetaMathlibExt.kneserGraph n k) : ∃! σ : Equiv.Perm (Fin n),
       f = kneserRelabel σ k := by
@@ -580,7 +591,8 @@ public theorem kneser_unique (pos : 0 < k) (strict : 2 * k < n) (f :
 `k>0`, the unique neighbor of a vertex is its complementary set. Permutations preserving
 these matched pairs need not come from permutations of the original labels.
 
-Source: Crnković et al., [Kneser adjacency, §2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5); boundary case follows directly by counting disjoint labels. -/
+Source: Crnković et al., [Kneser adjacency, §2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5)
+(2023); boundary case follows directly by counting disjoint labels. -/
 public theorem kneser_middle_adj (pos : 0 < k) (bal : n = 2 * k) (x y : {s : Finset
     (Fin n) // s.card = k}) : (MetaMathlibExt.kneserGraph n k).Adj x y ↔ y = complement bal x := by
   rw [k_adj pos]; constructor
@@ -596,7 +608,8 @@ public theorem kneser_middle_adj (pos : 0 < k) (bal : n = 2 * k) (x y : {s : Fin
 A clique of at least `n−k` vertices on level `k+1` must be a full star, or, only at
 `n=2(k+1)`, a full top. No larger clique exists. These families recover the subset levels.
 
-Source: Ganesan, [cliques around a Johnson vertex, proof of Prop. 4, pp. 3–4](https://arxiv.org/pdf/1412.5055v1#page=3); global large-clique form derived here. -/
+Source: Ganesan, [cliques around a Johnson vertex, proof of Prop. 4, pp. 3–4](https://arxiv.org/pdf/1412.5055v1#page=3)
+(2014); global large-clique form derived here. -/
 public theorem large_cliques (room : 2 * (k + 1) ≤ n) (C : Finset {s : Finset
     (Fin n) // s.card = k + 1}) (cl : (johnsonGraph n (k + 1)).IsClique (C : Set _))
       (large : n - k ≤ C.card) :
@@ -625,7 +638,9 @@ private lemma commute (bal : n = 2 * k) (p : Equiv.Perm (Fin n)) (x : Level n k)
 from the full symmetric group of the ground labels to the graph automorphism group when
 `0 < k` and `2k < n`. At `k = 1` this is the action on the complete graph of singletons.
 
-Source: Mirafzal, [Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6) for `k ≥ 2`; Ganesan [p. 2](https://arxiv.org/pdf/1412.5055v1#page=2) notes the singleton case. -/
+Source: Mirafzal, [Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6)
+(2017) for `k ≥ 2`; Ganesan [p. 2](https://arxiv.org/pdf/1412.5055v1#page=2)
+(2014) notes the singleton case. -/
 public noncomputable def johnsonGroup (pos : 0 < k) (strict : 2 * k < n) :
     Equiv.Perm (Fin n) ≃* (johnsonGraph n k ≃g johnsonGraph n k) := by
   let h : Equiv.Perm (Fin n) →* Aut n k :=
@@ -640,7 +655,7 @@ multiplicative equivalence for `n>2k`, `k≥1`. In particular all these automorp
 the same ground group as those of the corresponding Johnson graph. The cited classification
 uses `k ≥ 2`; at `k = 1` the graph is complete.
 
-Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5). -/
+Source: Crnković et al., [§2, p. 5](https://arxiv.org/pdf/2307.09752v1#page=5) (2023). -/
 public noncomputable def kneserGroup (pos : 0 < k) (strict : 2 * k < n) :
     Equiv.Perm (Fin n) ≃* (MetaMathlibExt.kneserGraph n k ≃g MetaMathlibExt.kneserGraph n k) := by
   let hom : Equiv.Perm (Fin n) →* (K n k ≃g K n k) :=
@@ -675,7 +690,8 @@ private lemma bit_inj : Injective (fun p : Equiv.Perm Bool => p false) := by
 the labels and the symmetric group on two elements act by relabeling and by optional
 complementation. These two actions commute and their intersection is trivial when `k≥2`.
 
-Source: Ganesan, [Thm. 1 and Lemma 3, pp. 2–3](https://arxiv.org/pdf/1412.5055v1#page=2); Mirafzal, [Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6). -/
+Source: Ganesan, [Thm. 1 and Lemma 3, pp. 2–3](https://arxiv.org/pdf/1412.5055v1#page=2)
+(2014); Mirafzal, [Thm. 3.5, p. 6](https://arxiv.org/pdf/1702.02568v4#page=6) (2017). -/
 public noncomputable def middleGroup (hk : 2 ≤ k) (bal : n = 2 * k) :
     (Equiv.Perm (Fin n) × Equiv.Perm Bool) ≃* (johnsonGraph n k ≃g johnsonGraph n k) := by
   let h : (Equiv.Perm (Fin n) × Equiv.Perm Bool) →* Aut n k :=
