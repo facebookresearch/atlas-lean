@@ -16,6 +16,7 @@ Condition 1 is called *hereditary atomicity* (Definition 2.1). Both invertibilit
 
 ## Proof depends on
 
+- [Every finite integral domain is a field](../../../FieldTheory/finite-fields/finite-integral-domain-field.md), for the field conclusion in the implication from 1 to 2.
 - [Fraction classes of an integral domain form a field](../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md): for the implication from 2 to 1, with Corollary 4.6, p. 8.
 - [The polynomial ring over a unique factorization domain is a unique factorization domain](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md): for the implication from 1 to 2, with the proof of Theorem 5.10, pp. 11–12, and its subrings $\mathbb Z[x^n,2x^{-n}:n\ge1]$ in characteristic $0$ and $\mathbb F_p[x,wx^{-n}:n\ge0]$ in characteristic $p$, for an element $w\in R$ transcendental over $\mathbb F_p$.
 
