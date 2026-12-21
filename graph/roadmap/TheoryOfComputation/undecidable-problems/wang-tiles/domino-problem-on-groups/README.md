@@ -7,6 +7,7 @@ Wang tiles placed on the Cayley graph of a finitely generated group define the d
 - [Domino snake problems on finitely generated groups](domino-snake-problems-on-groups.md)
 - [Snake embeddings between finitely generated groups](snake-embeddings.md)
 - [Snake embeddings reduce the infinite snake problem](snake-embeddings-reduce-the-infinite-snake.md)
+- [Snake embeddings reduce the ouroboros problem](snake-embeddings-reduce-the-ouroboros-problem.md)
 - [Snake problems on a subgroup reduce to the whole group](snake-problems-reduce-from-subgroups.md)
 - [Wang tiles give tileset graphs with the same snakes](wang-tiles-give-tileset-graphs-with-the-same-snakes.md)
 - [The infinite snake problem on ℤ² is undecidable](infinite-snake-problem-on-z2-is-undecidable.md)

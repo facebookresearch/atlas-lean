@@ -12,6 +12,7 @@ For every $d\ge2$ and every finite generating set of $\mathbb Z^d$, the infinite
 ## Proof depends on
 
 - [Snake embeddings reduce the infinite snake problem](snake-embeddings-reduce-the-infinite-snake.md)
+- [Snake embeddings reduce the ouroboros problem](snake-embeddings-reduce-the-ouroboros-problem.md)
 - [Snake problems on a subgroup reduce to the whole group](snake-problems-reduce-from-subgroups.md)
 - [The infinite snake problem on ℤ² is undecidable](infinite-snake-problem-on-z2-is-undecidable.md)
 - [The ouroboros problem on ℤ² is undecidable](ouroboros-problem-on-z2-is-undecidable.md)
@@ -19,12 +20,6 @@ For every $d\ge2$ and every finite generating set of $\mathbb Z^d$, the infinite
 ## Proof outline
 
 As $S$ generates $\mathbb Z^d$ with $d\ge2$, it contains two generators $u$ and $v$ with $u\mathbb Z\cap v\mathbb Z=\{0\}$; the subgroup $H$ they generate is isomorphic to $\mathbb Z^2$, and there is a snake embedding of $\mathbb Z^2$ with its standard generators $\{a,b\}$ into $(H,\{u,v\})$. By the reduction along snake embeddings (Proposition 7), the problems for $(\mathbb Z^2,\{a,b\})$ reduce to those for $(H,\{u,v\})$, and since $\{u,v\}\subseteq S$, Lemma 1 reduces these in turn to the problems for $(\mathbb Z^d,S)$. The undecidability of both problems on $\mathbb Z^2$ with its standard generators (Theorem 1) carries over.
-
-## Expansion
-
-This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under "Proof depends on".
-
-- The ouroboros case of Proposition 7 for the snake embedding of $(\mathbb Z^2,\{a,b\})$ into $(H,\{u,v\})$ used in the proof of Proposition 8, which needs a page.
 
 ## Sources
 
