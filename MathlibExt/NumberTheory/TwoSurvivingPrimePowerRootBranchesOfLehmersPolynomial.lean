@@ -482,8 +482,9 @@ and to 17604044600337 and 43454064439634 modulo $p^3$. These are all the roots a
 two precisions. The two surviving residues are reciprocal at each precision.
 
 Source: Andrew Granville, [Computation at the Heart of Mathematics: Celebrating the Work of David Boyd](https://dms.umontreal.ca/~andrew/PDF/boyd.pdf#page=1),
-p. 1, the polynomial in the paragraph on Lehmer’s conjecture. The factorization and the
-prime-power root classifications are derived here. -/
+PIMS Magazine 9.1 (Summer 2005), preprint version, p. 1, the polynomial in the paragraph on
+Lehmer’s conjecture. The factorization and the prime-power root classifications are derived here.
+-/
 public theorem two_surviving_prime_power_root_branches_of_lehmers_polynomial :
     let f (x : ℤ) : ℤ := x ^ 10 + x ^ 9 - x ^ 7 - x ^ 6 - x ^ 5 - x ^ 4 - x ^ 3 + x + 1
     let quadr (b : ZMod 36497) : Polynomial (ZMod 36497) :=
