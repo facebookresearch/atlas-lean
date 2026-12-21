@@ -18,8 +18,7 @@ open Real
 A distribution on counts zero, one and two has mean $2m$. Order the two unknown coin
 biases as $m-h,m+h$ and keep the count mean fixed. Their closest count law in total
 variation has $h=\sqrt{\max(0,m^2-P(2))}$, uniquely. The minimum distance is
-$2\max(0,P(2)-m^2)$. Thus counts have an exact independent-coin explanation precisely
-when $P(2)\le m^2$. Otherwise the two fitted biases coincide.
+$2\max(0,P(2)-m^2)$. When $P(2)>m^2$ the two fitted biases coincide.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §7.1 (total variation).
