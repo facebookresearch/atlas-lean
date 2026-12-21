@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/dp-problem.md"}], "id": "af_ca263ca11ee2a63ea5bb90e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.dpProblem"}}]}

@@ -12,11 +12,11 @@ $$\dim\mathfrak L^{+}\le\dim_{\mathbb C}\mathfrak L,$$
 
 with equality if and only if $\mathfrak L$ has a stochastic generating set (equivalently, a stochastic basis).
 
-Consequently the dimension of a Lie Markov model (Definition 2.3) is both its complex dimension and the dimension of its set of stochastic rate matrices. If a Lie algebra $\mathfrak L$ has no stochastic basis, the complex span $\mathfrak L'=\mathbb C\mathfrak L^{+}$ is a strictly smaller Lie algebra with a stochastic basis and the same stochastic cone (Remark 2), so requiring a stochastic basis picks the smallest Lie algebra carrying a given set of stochastic rate matrices.
+Consequently the dimension of a Lie Markov model (Definition 2.3) is both its complex dimension and the dimension of its set of stochastic rate matrices. If a Lie algebra $\mathfrak L$ has no stochastic basis, the source (Remark 2) takes the complex span $\mathfrak L'=\mathbb C\mathfrak L^{+}$ to be a strictly smaller Lie algebra with a stochastic basis and the same stochastic cone; it is a strictly smaller subspace with these two properties, but in general not a Lie algebra, since $\mathbb C\mathfrak L^{+}$ need not be closed under the bracket.
 
 ## Expansion
 
-$\mathfrak L^{+}$ is the intersection of two polyhedral cones (a linear subspace is one), hence polyhedral by Farkas's theorem, and it contains no line because $\mathfrak L_{GM}^{+}$ has non-negative coordinates. Since $\mathfrak L^{+}$ consists of real matrices, the complex span of $\mathfrak L^{+}$ has complex dimension equal to the real dimension of its real span, and it sits inside $\mathfrak L$. A stochastic generating set lies in $\mathfrak L^{+}$ and spans $\mathfrak L$, giving equality; conversely, a real basis of $\mathbb R\mathfrak L^{+}$ chosen inside $\mathfrak L^{+}$ spans a complex subspace of full dimension, hence all of $\mathfrak L$. Real brackets of real matrices are real, so $\mathbb C\mathfrak L^{+}$ inherits bracket closure.
+$\mathfrak L^{+}$ is the intersection of two polyhedral cones (a linear subspace is one), hence polyhedral by Farkas's theorem, and it contains no line because $\mathfrak L_{GM}^{+}$ has non-negative coordinates. Since $\mathfrak L^{+}$ consists of real matrices, the complex span of $\mathfrak L^{+}$ has complex dimension equal to the real dimension of its real span, and it sits inside $\mathfrak L$. A stochastic generating set lies in $\mathfrak L^{+}$ and spans $\mathfrak L$, giving equality; conversely, a real basis of $\mathbb R\mathfrak L^{+}$ chosen inside $\mathfrak L^{+}$ spans a complex subspace of full dimension, hence all of $\mathfrak L$.
 
 ## Sources
 

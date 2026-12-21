@@ -5,3 +5,4 @@
 - [Derivative of the Fourier–Laplace transform](has-deriv-at-fourier-laplace.md)
 - [Sharp evaluation of a one-sided Laplace transform with prescribed zeros](sharp-laplace-evaluation-with-prescribed-zeros.md)
 - [The Fourier–Laplace transform of an integrable compactly supported function is entire](differentiable-fourier-laplace.md)
+- [Exponential tails and holomorphic strips](exponential-tails-and-holomorphic-strips/README.md)

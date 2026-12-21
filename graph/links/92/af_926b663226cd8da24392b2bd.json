@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-ownership-algebra-for-typing-transport/bind-erase.md"}], "id": "af_926b663226cd8da24392b2bd", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.bind_erase"}}]}

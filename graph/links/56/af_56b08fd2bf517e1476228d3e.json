@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/weighted-coends-and-ends/coend-characteristic-equation-transport/target-type-eq.md"}], "id": "af_56b08fd2bf517e1476228d3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Enriched.CoendEquationTransport.target_type_eq"}}]}

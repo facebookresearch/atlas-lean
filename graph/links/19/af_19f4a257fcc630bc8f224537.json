@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hmac/hmac-eq-nested-cont-hash.md"}], "id": "af_19f4a257fcc630bc8f224537", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HMAC.hmac_eq_nestedContHash"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/normal-shock-total-pressure-selection.md"}], "id": "af_b04e925583a7a08dfd5375f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.normalShock_totalPressure_selection"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/physisorption-surface-area-and-porosity/kelvin-effective-radius-pos.md"}], "id": "af_73df334639b3203aa8f19360", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Physisorption.ModifiedKelvinEquation.kelvinEffectiveRadius_pos"}}]}

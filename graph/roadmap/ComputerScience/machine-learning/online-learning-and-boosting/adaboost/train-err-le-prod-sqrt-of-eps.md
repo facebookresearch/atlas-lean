@@ -8,7 +8,7 @@ No edge is assumed: rounds with $\varepsilon_t \ge 1/2$ are allowed, as Freund a
 
 ## Informally uses
 
-- [The Hedge loss bound](../hedge-algorithm/alg-loss-le.md): Freund and Schapire's proof adapts the weight-decay argument of their Lemma 1 and Theorem 2 (the Hedge bound), with the step size now chosen per round.
+- [The Hedge loss bound](../prediction-with-expert-advice/hedge-algorithm/alg-loss-le.md): Freund and Schapire's proof adapts the weight-decay argument of their Lemma 1 and Theorem 2 (the Hedge bound), with the step size now chosen per round.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-sequence-map/map-homology-functor-iso-inv-comp-natura.md"}], "id": "af_03e70183f16b09f4dbaf0d47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.mapHomologyFunctorIso_inv_comp_δ_naturality"}}]}
