@@ -22,7 +22,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.MaxCutUnitDiskGraphsWanted
-public import WantedExt.Complexity.NPComplete.MinBisectionWanted
+public import CSLibExt.Complexity.NPComplete.MinBisectionDefs
 
 @[expose] public section
 
