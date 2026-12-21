@@ -20,9 +20,13 @@ Even with uniformly distributed query indices, scanning $r$ positions only sees 
 positions on average. Count the output atom at the all-zero string to turn this into an explicit
 test distinguishing the output from uniform, without giving the test access to the seed.
 
-Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, joint author draft
-of 8 January 2007, §16.6.5, p. 308, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This is the counterexample preceding the encoded construction, not the extractor theorem.
+This is the counterexample of the source preceding the encoded construction, not the extractor
+theorem.
+
+## References
+
+* [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+  (8 January 2007 draft, §16.6.5, p. 308)][arora2007complexity]
 -/
 
 public section
@@ -38,9 +42,11 @@ A word on the positions in $A$ specifies their bits independently; every other b
 word is false. Uniform labels therefore specify a uniform distribution on exactly $2^{|A|}$
 full words, with no collisions in the encoding.
 
-Source: Arora and Barak, 8 January 2007 draft, §16.6.5, p. 308,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the source with entropy localized
-on $k$ positions and all other bits fixed to zero. -/
+This is the cited text's source, with entropy localized on $k$ positions and all other bits fixed
+to zero.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §16.6.5, p. 308)][arora2007complexity]. -/
 @[expose] def embed (A : Finset I) (bits : A → Bool) (i : I) : Bool :=
   if h : i ∈ A then bits ⟨i, h⟩ else false
 
@@ -49,9 +55,10 @@ Two different free-bit assignments give different full words. Hence even under a
 free positions the source has exactly one seed for each supported word, including the single
 all-zero word when that set is empty.
 
-Source: Arora and Barak, 8 January 2007 draft, §16.6.5, p. 308,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This verifies the bit-fixing source
-hypothesis by counting its support. -/
+This verifies the bit-fixing source hypothesis by counting its support.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §16.6.5, p. 308)][arora2007complexity]. -/
 theorem support_size [Fintype I] (A : Finset I) :
     Function.Injective (embed A) ∧ (univ.image (embed A)).card = 2 ^ A.card := by
   have hi : Function.Injective (embed A) := by
@@ -63,9 +70,10 @@ For seed $s$, count each read whose index lies in the free set $A$. Repeated rea
 free position count repeatedly; the number of independent source bits revealed is at most this
 count. The indices may be correlated with one another, but do not depend on the source word.
 
-Source: Arora and Barak, 8 January 2007 draft, §16.6.5, p. 308,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the count used to analyze the
-source's direct coordinate sampler. -/
+This is the count used to analyze the source's direct coordinate sampler.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §16.6.5, p. 308)][arora2007complexity]. -/
 @[expose] def hits {r : ℕ} (A : Finset I) (read : S → Fin r → I) (s : S) : ℕ :=
   (univ.filter (fun j ↦ read s j ∈ A)).card
 
@@ -75,9 +83,10 @@ marginally uniform over the positions, the sum of hit counts times $N$ is exactl
 of seeds times $r|A|$. Thus for nonempty populations the expected count is $r|A|/N$. Taking
 $r=|A|=k$ gives $k^2/N$, strictly below one when $k^2<N$. No independence between reads is needed.
 
-Source: Arora and Barak, 8 January 2007 draft, §16.6.5, p. 308,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The text uses pairwise-independent
-uniform indices; the expectation only uses their marginal laws. -/
+The text uses pairwise-independent uniform indices; the expectation only uses their marginal laws.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §16.6.5, p. 308)][arora2007complexity]. -/
 theorem hit_total [Fintype I] [Fintype S] {r : ℕ} (A : Finset I) (read : S → Fin r → I)
     (uniform : ∀ j i, Fintype.card I * (univ.filter (fun s ↦ read s j = i)).card =
       Fintype.card S) :
@@ -96,9 +105,11 @@ The probability of an all-zero $r$-bit output, minus its probability $2^{-r}$ fo
 word, is at least $1-r|A|/N-2^{-r}$. The distinguishing event examines only the output. This
 lower bound is useful when $r|A|$ is small compared to $N$, and need not be positive otherwise.
 
-Source: Arora and Barak, 8 January 2007 draft, §16.6.5, p. 308,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source counts sampled free positions
-to explain why the naive extractor fails. The explicit output-only test and bound are local. -/
+The source counts sampled free positions to explain why the naive extractor fails. The explicit
+output-only test and bound are local.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §16.6.5, p. 308)][arora2007complexity]. -/
 theorem zero_gap [Fintype I] [Fintype S] [Nonempty I] [Nonempty S] {r : ℕ}
     (A : Finset I) (read : S → Fin r → I)
     (uniform : ∀ j i, Fintype.card I * (univ.filter (fun s ↦ read s j = i)).card =
@@ -152,9 +163,11 @@ bits, that output bit is true with probability $k/(2N)$. The displayed count is 
 cleared of all denominators: every seed and every assignment to the free positions is counted.
 No other output bit or seed is revealed to the test. For $k<N$ this marginal is not fair.
 
-Source: Arora and Barak, 8 January 2007 draft, §16.6.5, p. 308,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The localized source and uniform read are
-from the counterexample; the exact output bias is the single-bit form of the counting argument. -/
+The localized source and uniform read are from the counterexample; the exact output bias is the
+single-bit form of the counting argument.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(8 January 2007 draft, §16.6.5, p. 308)][arora2007complexity]. -/
 theorem true_count [Fintype I] [Fintype S] (A : Finset I) (query : S → I)
     (uniform : ∀ i, Fintype.card I * (univ.filter (fun s ↦ query s = i)).card = Fintype.card S) :
     2 * Fintype.card I * (univ.filter (fun sb : S × (A → Bool) ↦ embed A sb.2 (query sb.1))).card =
