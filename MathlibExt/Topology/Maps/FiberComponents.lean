@@ -31,7 +31,7 @@ with its quotient topology. The components are connected components, not path co
 
 Source: Classical monotone–light construction of Eilenberg and Whyburn, described for compact
 metric spaces in M. Brooks, [*Varilets: Additive Decomposition, Topological Total Variation,
-and Filtering of Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4. -/
+and Filtering of Scalar Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1, pp. 3–4. -/
 @[expose]
 def relation : Setoid X := Setoid.ker (fun x ↦ connectedComponentIn (f ⁻¹' {f x}) x)
 
@@ -44,7 +44,7 @@ The class of $z$ equals that of $x$ exactly when $z$ belongs to the connected co
 of $x$ within the fiber over $f(x)$, viewed as a subset of the source.
 
 Source: The relation described by M. Brooks, [*Varilets: Additive Decomposition, Topological
-Total Variation, and Filtering of Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1,
+Total Variation, and Filtering of Scalar Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1,
 pp. 3–4, stated here for arbitrary functions. -/
 theorem same_class {x z : X} : q(f) z = q(f) x ↔ z ∈ connectedComponentIn (f ⁻¹' {f x}) x := by
   rw [Quotient.eq]; change _ = _ ↔ _
@@ -59,7 +59,7 @@ The value map sends the class of $x$ to $f(x)$. Its definition uses no topology 
 
 Source: The light factor in the compact-metric monotone–light construction is described in
 M. Brooks, [*Varilets: Additive Decomposition, Topological Total Variation, and Filtering of
-Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4. -/
+Scalar Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1, pp. 3–4. -/
 @[expose]
 def value : M(f) → Y := Quotient.lift f fun a b h ↦
   by
@@ -147,7 +147,8 @@ separation hypothesis on the source, or properness is required. Empty fibers are
 
 Source: Closed-fiber identification derived here from the component construction described
 in M. Brooks, [*Varilets: Additive Decomposition, Topological Total Variation, and Filtering
-of Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4, for compact metric spaces. -/
+of Scalar Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1, pp. 3–4, for compact metric
+spaces. -/
 theorem fiber_model (y : Y) (hF : IsClosed (f ⁻¹' {y})) :
     ∃ e : ConnectedComponents (f ⁻¹' {y}) ≃ₜ (value f ⁻¹' {y}),
       ∀ a : f ⁻¹' {y}, (e (ConnectedComponents.mk a)).val = q(f) a.val := by
@@ -187,7 +188,7 @@ compactness, local connectedness, or surjectivity onto the given base is require
 
 Source: The compact-metric factorization is classical (Eilenberg–Whyburn), as stated in
 M. Brooks, [*Varilets: Additive Decomposition, Topological Total Variation, and Filtering of
-Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4. The proper Hausdorff
+Scalar Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1, pp. 3–4. The proper Hausdorff
 formulation here is derived, not attributed to that passage. -/
 theorem factorization [TopologicalSpace Y] [T2Space X] [T2Space Y] (hf : IsProperMap f) :
     T2Space M(f) ∧ IsQuotientMap q(f) ∧ IsProperMap q(f) ∧ IsProperMap (value f) ∧
@@ -209,7 +210,7 @@ nor continuity of the map out of $Z$ is needed for this descent.
 
 Source: Relative descent derived here from the component construction in M. Brooks,
 [*Varilets: Additive Decomposition, Topological Total Variation, and Filtering of Scalar
-Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4. -/
+Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1, pp. 3–4. -/
 theorem universal [TopologicalSpace Z] (u : C(X, Z)) (g : Z → Y)
     (light : ∀ y, TotallyDisconnectedSpace (g ⁻¹' {y})) (comm : g ∘ u = f) :
     ∃! h : C(M(f), Z), h ∘ q(f) = u ∧ g ∘ h = value f := by
@@ -238,7 +239,7 @@ to the target of $u$ that agrees with $u$ on representatives and intertwines the
 
 Source: The classical compact-metric uniqueness belongs to the Eilenberg–Whyburn theorem
 as stated in M. Brooks, [*Varilets: Additive Decomposition, Topological Total Variation, and
-Filtering of Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4. The stated
+Filtering of Scalar Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1, pp. 3–4. The stated
 quotient-map comparison, without compactness, is derived here. -/
 theorem comparison [TopologicalSpace Z] (u : X → Z) (g : Z → Y) (hu : IsQuotientMap u)
     (mon : ∀ z, IsConnected (u ⁻¹' {z})) (light : ∀ y, TotallyDisconnectedSpace (g ⁻¹' {y}))

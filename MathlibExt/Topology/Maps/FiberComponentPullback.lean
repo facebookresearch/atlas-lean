@@ -50,7 +50,7 @@ $g$ when both equalizer subsets are given their subspace topologies.
 
 Source: Base-change statement derived here. For the classical compact metric middle space see
 M. Brooks, [*Varilets: Additive Decomposition, Topological Total Variation, and Filtering of
-Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4. -/
+Scalar Fields*](https://arxiv.org/pdf/1503.04867v3) (2016), §1.1, pp. 3–4. -/
 theorem base_change (f : X → Y) [T2Space X] [T2Space Y] (hf : IsProperMap f) (g : Z → Y) :
     ∃ e : M(sndB(f,g)) ≃ₜ PB(value f,g),
       (∀ a : PB(f,g), (e (q(sndB(f,g)) a)).val = (q(f) a.val.1,a.val.2)) ∧
