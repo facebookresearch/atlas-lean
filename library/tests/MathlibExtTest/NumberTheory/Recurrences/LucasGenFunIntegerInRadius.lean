@@ -95,4 +95,4 @@ example : ∃ i : ℕ, (1 / 3 : ℚ) = atOne(F (2 * i)) / atOne(F (2 * i + 1)) �
     norm_num
     exact third_lt_radius
   exact (lucasGenFun_eval_isInt_iff_of_abs_lt_radius (a := 2) (b := 2)
-    (by decide) (by decide) (by decide) (by decide) hq).mp ⟨12, by norm_num⟩
+    (by decide) (by decide) (by decide) hq).mp ⟨12, by norm_num⟩
