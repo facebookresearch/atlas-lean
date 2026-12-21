@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/pipe-flow-networks/series-drop.md"}], "id": "af_d74af3971b8204acc1a427f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PoiseuilleSeries.seriesDrop"}}]}

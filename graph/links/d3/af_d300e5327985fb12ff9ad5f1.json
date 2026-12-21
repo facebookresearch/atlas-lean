@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/eventually.md"}], "id": "af_d300e5327985fb12ff9ad5f1", "object": [{"location": {"declaration": "Cslib.LTL.Formula.eventually"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/exists-mate-of-mem-layers.md"}], "id": "af_9bf7ab01bfb586cf14b4174f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.exists_mate_of_mem_layers"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/hausdorff-moment-problem/hausdorff-bounded-iff.md"}], "id": "af_f587cbfd6850028f28cfccb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HausdorffMomentsWanted.Analysis.hausdorffBounded_iff"}}]}

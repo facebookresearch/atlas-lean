@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-mul-vec-eq-iff-inv-mul-vec.md"}], "id": "af_25ad051d2d3e08dc6376e00d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_mulVec_eq_iff_inv_mulVec"}}]}

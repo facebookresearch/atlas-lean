@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/compatible-dmc-histories/cross-join.md"}], "id": "af_96806f9b86860cc42ab19b0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.DMC.cross_join"}}]}

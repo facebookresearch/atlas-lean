@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/bounded-diameter-augmentation/well-formed.md"}], "id": "af_d0582af737ca47021d96bf41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BoundedDiameterAugmentation.WellFormed"}}]}

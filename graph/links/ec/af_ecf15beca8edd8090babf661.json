@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/six-cycle-source/entropy-rate.md"}], "id": "af_ecf15beca8edd8090babf661", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.SixCycle.entropy_rate"}}]}

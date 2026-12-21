@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/diophantine-recurrences/fib-eq-five-mul-sq-iff.md"}], "id": "af_cda16e5b5e81e20e822de979", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.fib_eq_five_mul_sq_iff"}}]}

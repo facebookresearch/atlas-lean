@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/exists-memory-set-one-mem.md"}], "id": "af_252a0fef88569529048b52c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.SymbolicDynamics.IsCellularAutomaton.exists_memorySet_one_mem"}}]}

@@ -20,8 +20,8 @@ The source shows that synthesis of a computable uniformizer becomes decidable fo
 ## Proof depends on
 
 - [The Post correspondence problem is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Halting is undecidable](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [The halting problem is undecidable by multi-stack machines](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Halting is undecidable](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The halting problem is undecidable by multi-stack machines](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 
 ## Expansion
 

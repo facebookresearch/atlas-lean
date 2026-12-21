@@ -15,7 +15,7 @@ $IM=(I+(x))M$. Here faithful means that the annihilator of $M$ is zero.
 ## Depends on
 
 - [Integral dependence over an ideal](integral-over-an-ideal.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 
 ## Proof depends on

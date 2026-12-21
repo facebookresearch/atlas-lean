@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/well-formed.md"}], "id": "af_73df3857c33bec944ac1354a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.LambekCalculusDerivability.WellFormed"}}]}

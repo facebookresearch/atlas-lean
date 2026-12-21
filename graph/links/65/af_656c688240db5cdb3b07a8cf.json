@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/full-reduction-and-subject-reduction-for-pure-sy/preservation.md"}], "id": "af_656c688240db5cdb3b07a8cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.FullStep.preservation"}}]}

@@ -1,0 +1,80 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# A note on Sylvester's sequence
+
+Statements from Abderrahim Makki Naciri, "A Note on Sylvester's
+Sequence", *INTEGERS* 24 (2024), Article A117
+(<https://math.colgate.edu/~integers/y117/y117.pdf>).
+
+The classical Sylvester sequence starts with `S₀ = 2` and satisfies
+`Sₙ₊₁ = Sₙ(Sₙ - 1) + 1`.  This is exactly
+`Nat.generalizedSylvester 1` from MathlibExt, whose parameter gives
+initial value `1 + 1 = 2` and the same recurrence.
+
+Proposition 1, Proposition 2, and Corollary 1 are split into their
+atomic congruence, divisibility, and classification claims; the claim
+`mersenne_sylvester_values_eq` is proved in
+`MathlibExt.NumberTheory.Recurrences.SylvesterSequenceMersenneSylvesterValuesEq`,
+and the claim `sylvester_not_perfect` in
+`MathlibExt.NumberTheory.Recurrences.SylvesterSequenceSylvesterNotPerfect`.
+Proposition 3 is split into its perfect-power and `a^m ± 1` claims.
+The quoted Theorem 1 is F. Luca, Sz. Tengely, and A. Togbé,
+"On the Diophantine equation `x² + C = 4yⁿ`", *Annales des Sciences
+Mathématiques du Québec* 33(2) (2009), 171--184, Theorem 1.1, for
+`C = 3` and `C = 7`, as quoted by Naciri.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.Recurrences.SylvesterPerfectPowers
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.NumberTheory.Divisors
+public import MathlibExt.NumberTheory.Recurrences.SylvesterModuloFour
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceAlternatingDivisibility
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequence
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceMersenneSylvesterValuesEq
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceModTen
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceSylvesterNotPerfect
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted
+
+/-- **Coprime solutions of $x^2 + 3 = 4y^n$.** For natural numbers $n$, $x$ and $y$, the
+conditions $n \ge 3$, $x \ge 1$, $y \ge 1$, $\gcd(x, y) = 1$ and $x^2 + 3 = 4y^n$ hold if and only
+if $n \ge 3$ and either $x = y = 1$ or $(n, x, y) = (3, 37, 7)$ (Luca–Tengely–Togbé).
+
+Source: F. Luca, Sz. Tengely, and A. Togbé, "On the Diophantine equation x² + C = 4yⁿ",
+Theorem 1.1, as quoted in Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Theorem 1,
+equation with C = 3. -/
+theorem_wanted lebesgue_nagell_three_solutions_iff
+    (n x y : ℕ) :
+    (3 ≤ n ∧ 1 ≤ x ∧ 1 ≤ y ∧ Nat.Coprime x y ∧
+        x ^ 2 + 3 = 4 * y ^ n) ↔
+      (3 ≤ n ∧ ((x = 1 ∧ y = 1) ∨ (n = 3 ∧ x = 37 ∧ y = 7)))
+
+/-- **Coprime solutions of $x^2 + 7 = 4y^n$.** For natural numbers $n$, $x$ and $y$, the
+conditions $n \ge 3$, $x \ge 1$, $y \ge 1$, $\gcd(x, y) = 1$ and $x^2 + 7 = 4y^n$ hold if and only
+if $(n, x, y)$ is $(3, 5, 2)$, $(5, 11, 2)$ or $(13, 181, 2)$ (Luca–Tengely–Togbé).
+
+Source: F. Luca, Sz. Tengely, and A. Togbé, "On the Diophantine equation x² + C = 4yⁿ",
+Theorem 1.1, as quoted in Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Theorem 1,
+equation with C = 7. -/
+theorem_wanted lebesgue_nagell_seven_solutions_iff
+    (n x y : ℕ) :
+    (3 ≤ n ∧ 1 ≤ x ∧ 1 ≤ y ∧ Nat.Coprime x y ∧
+        x ^ 2 + 7 = 4 * y ^ n) ↔
+      ((n = 3 ∧ x = 5 ∧ y = 2) ∨ (n = 5 ∧ x = 11 ∧ y = 2) ∨
+        (n = 13 ∧ x = 181 ∧ y = 2))
+
+end MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/linkage-separator/mfm-is-abseparator-empty-iff.md"}], "id": "af_993d64d088881e8f098a1b70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Combinatorics.mfm_isABSeparator_empty_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/sheafification-and-its-left-exactness/forget-presheaf.md"}], "id": "af_5b779eaf34e3fc24b67a6a47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.PresheafPseudoTorsor.forgetPresheaf"}}]}

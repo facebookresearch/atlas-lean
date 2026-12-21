@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/hom-from-a-zero-differential-source/hom-zero-source-rows.md"}], "id": "af_4b09db15f26ed1152629379e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.homZeroSourceRows"}}]}

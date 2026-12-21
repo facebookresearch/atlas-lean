@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/soluble-finite-groups/solvable-group.md"}], "id": "af_3fed1721432f4958965cf7bd", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Group.IsSolvable", "module": "Mathlib.GroupTheory.Solvable"}}]}
