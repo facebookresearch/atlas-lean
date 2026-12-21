@@ -4,7 +4,7 @@
 
 $$d_{\mathrm{MP}}(T_1, T_2) = \max_\chi \bigl|\ell(T_1, \chi) - \ell(T_2, \chi)\bigr| .$$
 
-A character is *convex* on $T$ if $\ell(T, \chi) = |\chi(X)| - 1$, i.e. each state class induces a connected subtree; the maximum is always attained by a character convex on one of the trees (an *optimal convex character*).
+A character is *convex* on $T$ if $\ell(T, \chi) = |\chi(X)| - 1$, equivalently if $\chi$ extends to a labelling of all vertices of $T$ in which each state class induces a connected subtree. The maximum is always attained by a character convex on one of the trees (an *optimal convex character*).
 
 **Theorem.**
 1. *(Improved bounded states theorem.)* Every pair with $d_{\mathrm{MP}}(T_1, T_2) \ge 1$ admits an optimal convex character with at most $2\, d_{\mathrm{MP}}(T_1, T_2)$ states, improving the earlier bound $7\, d_{\mathrm{MP}}(T_1, T_2) - 5$.
