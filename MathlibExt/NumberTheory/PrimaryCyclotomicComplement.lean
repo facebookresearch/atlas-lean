@@ -31,10 +31,12 @@ $C_{p^r}$ ($r\ge0$) and $T$ the join of the $C_m$ over all $m\ne0$ prime to $p$.
 coprime nonzero $a,b$ the fields $C_a$ and $C_b$ are linearly disjoint over $\mathbb{Q}$;
 moreover $P\cap T=\mathbb{Q}$, and $P$ and $T$ together generate the join of all $C_n$, $n\ge1$.
 
-Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
-v4.03, Chapter I, Appendix, Example A.5(c), p. 54. Both the linear disjointness of $C_a$ and
-$C_b$ for coprime conductors and the assertion for one prime against all the other conductors
-together are derived from the printed primary decomposition. -/
+Source: K. Conrad, [*Cyclotomic extensions*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf),
+Theorem 3.4 and its proof, pp. 6-7, for the linear disjointness of $C_a$ and $C_b$ for coprime
+$a$ and $b$. J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
+v4.03, Chapter I, Appendix, Example A.5(c), p. 54, for the decomposition of the full tower into
+its primary parts. The assertion for one prime against all the other conductors together is
+derived from Milne's printed primary decomposition. -/
 public theorem prime_primary_cyclotomic_tower_disjoint_from_complement {E : Type*} [Field E]
     [CharZero E] (C : ℕ → IntermediateField ℚ E)
     (hc : ∀ n, n ≠ 0 → IsCyclotomicExtension {n} ℚ (C n)) {p : ℕ} (hp : p.Prime) :
