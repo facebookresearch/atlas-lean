@@ -25,8 +25,8 @@ that size. In particular the arithmetic-code interval length
 is independent of the order in which the selected positions occur. For the empty word it is
 one, without taking any conditional step.
 
-Source: D. J. C. MacKay, [*Information Theory, Inference, and Learning
-Algorithms*](https://www.inference.org.uk/itprnn/book.pdf), online version 7.2 (March 28,
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning
+Algorithms*, online version 7.2 (March 28,
 2005), §6.9, solution to Exercise 6.8, p. 128, which gives the branch rule above in other
 notation: for a word of length $N$ with $K$ ones, after a prefix of length $n$ containing $k$
 ones the next symbol is a one with probability $(K-k)/(N-n)$. That the product of the branch
