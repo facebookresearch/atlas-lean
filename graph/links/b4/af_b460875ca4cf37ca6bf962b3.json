@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/is-optimal-xstar.md"}], "id": "af_b460875ca4cf37ca6bf962b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.EpidemicPopulationGameEDM.Data.isOptimal_xstar"}}]}

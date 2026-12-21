@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/span-algebra-norm-eq-of-ker-eq-span-of-i.md"}], "id": "af_9f7b96e4b856285bc09f09c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.span_algebraNorm_eq_of_ker_eq_span_of_isDiscreteValuationRing"}}]}

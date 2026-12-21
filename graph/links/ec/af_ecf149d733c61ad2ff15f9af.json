@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/braun-tree-priority-queues/part-06/t-insert-le.md"}], "id": "af_ecf149d733c61ad2ff15f9af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BraunTree.T_insert_le"}}]}

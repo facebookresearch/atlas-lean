@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/shadowing/finite-pseudo-orbit-tracing-of-topologic-2.md"}], "id": "af_8b8b0f6665ca971cc1df6e9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SymbolicDynamics.FullShift.MulSubshift.finitePseudoOrbitTracing_of_topologicallyStable"}}]}

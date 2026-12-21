@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/vanishing-ideal/mem-vanishing-ideal-iff.md"}], "id": "af_443002084417a72035cba308", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.mem_vanishingIdeal_iff"}}]}

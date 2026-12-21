@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/prefix-observation-congruent-congr.md"}], "id": "af_608238515a69f70b1a4626b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.prefix_observationCongruent_congr"}}]}

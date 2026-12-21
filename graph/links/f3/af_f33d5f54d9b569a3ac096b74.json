@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/states-add-eq-of-deadlocked.md"}], "id": "af_f33d5f54d9b569a3ac096b74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.VASSMarkov.Model.Outcome.states_add_eq_of_deadlocked"}}]}

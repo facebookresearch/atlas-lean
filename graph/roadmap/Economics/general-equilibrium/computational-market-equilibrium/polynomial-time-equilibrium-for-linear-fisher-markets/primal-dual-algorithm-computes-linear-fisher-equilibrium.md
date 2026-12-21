@@ -2,17 +2,17 @@
 
 Consider a [linear Fisher market](../../fisher-markets/linear-fisher-markets.md) with a set $A$ of $n$ goods, each in unit supply, and a set $B$ of buyers, in which every utility rate $u_{ij}$ and every budget $e_i$ is a nonnegative integer, every budget is positive, and every good has a buyer with $u_{ij} > 0$. Prices $p$ are *market clearing* when each buyer can be given a bundle that maximizes her utility among the bundles she can afford at $p$ so that no good is in surplus or in deficiency. Let $U = \max_{i,j} u_{ij}$ and $M = \sum_i e_i$.
 
-**Theorem.** There is an algorithm that, on every such market, finds market clearing prices using $O\bigl(n^4 (\log n + n \log U + \log M)\bigr)$ [maximum-flow](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md) computations, each on a network with the goods and buyers as nodes; in particular it runs in time polynomial in the size of the market.
+**Theorem.** There is an algorithm that, on every such market, finds market clearing prices using $O\bigl(n^4 (\log n + n \log U + \log M)\bigr)$ [maximum-flow](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md) computations, each on a network with the goods and buyers as nodes; in particular it runs in time polynomial in the size of the market.
 
 ## Depends on
 
 - [Linear Fisher markets](../../fisher-markets/linear-fisher-markets.md)
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 
 ## Proof depends on
 
 - [Eisenberg–Gale convex program for linear Fisher markets](../../fisher-markets/eisenberggale-convex-program-for-linear-fisher-markets.md)
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 - [The Invariant is a Hall condition](the-invariant-is-a-hall-condition.md)
 - [Goods outside a tight set keep an equality edge](goods-outside-a-tight-set-keep-an-equality-edge.md)
 

@@ -1,0 +1,6 @@
+# Optimal strategy sets of a finite zero-sum matrix game
+
+Let $A$ be a real $m \times n$ matrix with $m, n \ge 1$, read as the zero-sum game in which the row player receives $p^{\mathsf T} A q$ from the column player. With $v$ the value of the game and $e_j$ the $j$-th unit vector, the maximin strategies of the row player are the $p$ in the simplex $\Delta_m$ with $p^{\mathsf T} A e_j \ge v$ for every column $j$, by [Maximin strategies are those guaranteeing the value](../is-maximin-strategy-iff.md), and the minimax strategies of the column player are described in the same way by [Minimax strategies are those conceding at most the value](../is-minimax-strategy-iff.md). The pages state that both sets are convex and that each is a convex polytope, the convex hull of its finitely many extreme points. They follow M. Dresher, *Games of Strategy: Theory and Applications* (Prentice-Hall, 1961), Chapter 3, and D. Blackwell and M. A. Girshick, *Theory of Games and Statistical Decisions* (Wiley, 1954), §2.7.
+
+- [Optimal strategy sets of a finite zero-sum game are convex polytopes](optimal-strategy-sets-are-convex-polytopes.md)
+- [The optimal strategy sets of a finite zero-sum matrix game are convex](optimal-strategy-sets-are-convex.md)

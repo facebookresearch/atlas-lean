@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/calculus-of-variations/newton-minimal-resistance/is-unit-support-normal-iff.md"}], "id": "af_4cfbd11b0a644a26f5d66735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.isUnitSupportNormal_iff"}}]}

@@ -6,6 +6,8 @@ No algorithm decides, given a finite set of colorings of a 2×2 box of ℤ², wh
 
 **Theorem (Goldstein, Kuna, Lebowitz and Speer).** There is no algorithm that, given a set of tiles $Y$, decides whether there exists an extendible measure on $X_\Lambda$ whose support is exactly $Y$ (Corollary 21 of the source).
 
+Indeed, if such a decider existed, then on input $Y$ one could run it on every nonempty subset $S\subseteq Y$ and answer that $Y$ tiles exactly when one run accepts. An accepted $S$ supports an extendible marginal and hence gives a tiling by patterns in $Y$. Conversely, if $Y$ tiles, the local-pattern support criterion gives an extendible marginal whose nonempty support is some $S\subseteq Y$, so that run accepts. This would decide the $2\times2$ local-pattern tiling problem.
+
 The source adds an equivalent form for a given LTI measure on $X_\Lambda$ in place of $Y$; it is not stated here, since an input measure needs a finite representation, and a set of tiles need not be the support of any LTI measure. As the source notes, most measures $\mu_\Lambda$ are not computable and so cannot be given to an algorithm, and it leaves whether a given LTI measure is itself extendible without a precise undecidability statement. For $\Lambda$ an interval of $\mathbb Z$, every LTI measure on $\Omega^\Lambda$ extends to a translation-invariant measure on $\Omega^{\mathbb Z}$ (Theorem 1 of the source); in $\mathbb Z^d$ with $d \ge 2$ the LTI condition is not sufficient in general: Example 16 of the source is an LTI measure on a $2 \times 2$ box with no extension.
 
 ## Depends on
@@ -16,11 +18,8 @@ The source adds an equivalent form for a given LTI measure on $X_\Lambda$ in pla
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-
-## Expansion
-
-The proof combines two results. First, Berger's theorem that the tiling problem is undecidable, stated for Wang tiles, implies the same for sets of $2 \times 2$ tiles in the sense above (an observation of Schlijper, not detailed in the source; Theorem 18 of the source). Second, a set of tiles $Y$ tiles the plane if and only if some extendible measure on $X_\Lambda$ has its support contained in $Y$ (Theorem 1 of Pivato; the source's Theorem 20, attributed to Schlijper, prints "with support $Y$", which fails: for the two tiles with rows $00/00$ and $01/01$ the all-zero configuration tiles, but under a translation-invariant measure whose $2 \times 2$ marginal charges only these two tiles, both positively, the upper left spin is never $1$ while the upper right spin is $1$ with positive probability). A decider for exact support would then decide tiling, by running it on each nonempty subset of the finite set $Y$. A good expansion links pages for the passage from Wang tiles to $2 \times 2$ tiles and for Pivato's theorem.
+- [Tiling by finite sets of 2×2 local patterns is undecidable](two-by-two-local-pattern-tiling-is-undecidable.md)
+- [A local pattern set tiles iff an extendible marginal is supported on it](local-pattern-tiles-iff-extendible-marginal-supported.md)
 
 ## Sources
 

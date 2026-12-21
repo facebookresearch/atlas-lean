@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/suspension/cone-to-suspension-is-pushout.md"}], "id": "af_6595769db1b4409bea44578f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneToSuspension_isPushout"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/special-integer-classes/smooth-numbers/is-smooth-over.md"}], "id": "af_160576365b66a6c53ca12708", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.SmoothNumberGapsInfinitePrimesErdosProblem240Wanted.IsSmoothOver"}}]}

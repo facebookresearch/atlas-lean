@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/augmentation/augment-right-comp-include-left.md"}], "id": "af_50f41833f3f71ddbdd35e5b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.augmentRight_comp_includeLeft"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/sum-mul-dirichlet-multinomial-real.md"}], "id": "af_55dc1b5bd8e725d61d0b0e7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_mul_dirichletMultinomialReal"}}]}

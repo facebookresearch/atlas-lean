@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/vertex-disjoint-paths-in-digraphs/dadj.md"}], "id": "af_f1f4c7da1de223c99d60b642", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DirectedDisjointPaths.DAdj"}}]}

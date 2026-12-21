@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/two-phase-commit/atomic-commitment-and-blocking-of-two-phase.md"}], "id": "af_40ca6eaec22da0e3619711cb", "object": [{"location": {"declaration": "Cslib.Distributed.TwoPhaseCommit.atomic_commitment_and_blocking"}}]}

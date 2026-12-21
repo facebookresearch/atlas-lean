@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/generic-string-kernel-for-peptides/generic-string-kernel.md"}], "id": "af_2a80c2d3ebc86cf2d9a297e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.StringKernels.genericStringKernel"}}]}
