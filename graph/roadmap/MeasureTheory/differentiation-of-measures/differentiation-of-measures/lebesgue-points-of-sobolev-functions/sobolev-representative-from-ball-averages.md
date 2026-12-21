@@ -39,7 +39,7 @@ over real $v\in W^{1,p}(\mathbb R^n)$ with $v\ge1$ Lebesgue-almost everywhere on
 - [Capacitary weak bound for the centered maximal function](capacitary-weak-bound-for-the-centered-maximal-function.md): controls the capacity of the exceptional maximal superlevel sets of the approximation errors.
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): the uniform limit of the smooth approximants is continuous off an open tail of exceptional sets.
 - [Lebesgue differentiation theorem for doubling measures](../lebesgue-differentiation-theorem/ae-tendsto-average.md): identifies the ball-average limit with $u$ Lebesgue-almost everywhere.
-- [Zero capacity of an exceptional set for scaled local averages](zero-capacity-exceptional-set-for-scaled-local-averages.md): applied to the length of the weak gradient to bound the scaled gradient averages outside another set of zero capacity.
+- [Zero capacity of an exceptional set for scaled local averages](vanishing-capacity-for-positive-scaled-limsup.md): applied to the length of the weak gradient to bound the scaled gradient averages outside another set of zero capacity.
 - [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): the ball estimate after scaling controls the mean oscillation about the ball average.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): bounds the first mean absolute deviation by the root of its $p$-th mean.
 

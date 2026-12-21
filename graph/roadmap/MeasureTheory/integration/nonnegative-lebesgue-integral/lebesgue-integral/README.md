@@ -40,6 +40,7 @@ lemma and the dominated convergence theorem.
 - [Integral against a point mass](dirac-point-evaluation.md): for a measurable function, integration against a point mass reduces to evaluation.
 - [Integral against counting measure](counting-integral.md): for a measurable function, counting measure turns integration into summation.
 - [Integrating a countable sum of nonnegative functions](nonnegative-series.md)
+- [Lower integral on a countable disjoint union](lower-integral-on-a-countable-disjoint-union.md)
 - [Lower integral on sets of small measure](small-set-integral.md)
 - [Concentration of a finite lower integral](finite-measure-concentration.md)
 
