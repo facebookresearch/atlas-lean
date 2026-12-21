@@ -339,9 +339,9 @@ The quarter-turn quotient of the cube admits a CW structure on its whole underly
 two zero-cells, four one-cells, three two-cells and one three-cell. There are no cells of
 dimension four or higher.
 
-Source: This computation is posed as an exercise in A. Hatcher, [*Algebraic
+Source: Derived here; this computation is posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 theorem cell_counts :
     letI := decomposition
     Nat.card (Topology.CWComplex.cell (univ : Set Space) 0) = 2 ∧
@@ -379,7 +379,7 @@ between $-1$ and $1$.
 
 Source: Derived here for the screw cube posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 lemma skeleton_iff (n : ℕ) (u : Cube) : point u ∈ skeleton n ↔ dimension u ≤ n := by
   rw [dimension_mark]
   change point u ∈ Topology.CWComplex.skeleton (univ : Set Space) (n : ℕ∞) ↔ _
@@ -551,7 +551,7 @@ entire based fundamental group.
 
 Source: Derived here for the screw cube posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 lemma geometric_generators :
     (∀ i : Fin 3, ∀ t : unitInterval, edgeLoop i t ∈ skeleton 1) ∧
       Subgroup.closure
@@ -601,7 +601,7 @@ side $e$ has label $e\bmod 2$ and its terminal vertex has label $(e+1)\bmod 2$.
 
 Source: Derived here for the screw cube posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 theorem face_boundary :
     rimEdges = ![![1, 3, 2, 0], ![0, 1, 2, 3], ![3, 0, 2, 1]] ∧
       ∀ i : Fin 3,

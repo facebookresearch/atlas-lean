@@ -496,7 +496,7 @@ quaternion three-sphere under left multiplication by $Q_8=\{\pm1,\pm i,\pm j,\pm
 
 Source: Derived here for the screw cube posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 def chamberHomeo : Space ≃ₜ Spherical := by
   let f :=
     Quot.lift (r := Screw) out
@@ -528,7 +528,7 @@ group of order eight, and its total space is simply connected.
 
 Source: Derived here for the screw cube posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 lemma universal : IsQuotientCoveringMap projection G ∧ SimplyConnectedSpace S3 :=
   ⟨spherical_cover.homeomorph_comp _, sphereSC⟩
 
@@ -547,9 +547,9 @@ At every point of the quotient of the cube by the three right-handed quarter-tur
 identifications of opposite faces, the fundamental group is isomorphic to the quaternion group
 $Q_8$ of order eight.
 
-Source: This computation is posed as an exercise in A. Hatcher, [*Algebraic
+Source: Derived here; this computation is posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 def fundamental (v : Space) : FundamentalGroup Space v ≃* G :=
   (universal.1.fundamentalGroupEquiv
         (⟨(universal.1.surjective v).choose, (universal.1.surjective v).choose_spec⟩ :
@@ -564,7 +564,7 @@ face, or the same holds with the representatives exchanged.
 
 Source: Derived here for the screw cube posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 lemma point_rel (u v : Cube) : point u = point v ↔ u = v ∨ Screw u v ∨ Screw v u := by
   rw [same]; constructor
   · rintro ⟨g, eq⟩; rcases casesG g with rfl | rfl | ⟨i, rfl | rfl⟩
@@ -686,7 +686,7 @@ have labels $-j$ and $i$, respectively.
 
 Source: Derived here for the screw cube posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.2,
-Exercise 14, printed p. 54 (not read; unverified). -/
+Exercise 14 (not read; unverified). -/
 lemma edge_labels :
     markGroup (FundamentalGroup.fromPath (.mk (edgeLoop 1))) = xa 2 ∧
       markGroup (FundamentalGroup.fromPath (.mk (edgeLoop 2))) = a 1 :=
