@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/fibered-comma/structured-fiber-hom-forward-fac.md"}], "id": "af_643d1a62940772a685da984c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsPreFibered.structuredFiberHomForward_fac"}}]}

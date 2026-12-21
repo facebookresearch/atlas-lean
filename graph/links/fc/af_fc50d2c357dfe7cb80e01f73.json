@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistence-modules-and-barcodes/wasserstein-dist.md"}], "id": "af_fc50d2c357dfe7cb80e01f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.wassersteinDist"}}]}

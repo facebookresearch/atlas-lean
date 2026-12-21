@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/one-time-signature-encodings/forger-2.md"}], "id": "af_9fe25c6e63cbfbd717abcabb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.AggregateSignatureBinding.Forger"}}]}

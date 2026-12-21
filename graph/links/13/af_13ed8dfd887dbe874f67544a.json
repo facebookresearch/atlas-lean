@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/gram/finite-column-adjoint-apply.md"}], "id": "af_13ed8dfd887dbe874f67544a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.finiteColumn_adjoint_apply"}}]}

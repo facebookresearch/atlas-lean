@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/not-won-by-and-won-by-opponent.md"}], "id": "af_e4409e691b1887d544ee63f9", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.not_wonBy_and_wonBy_opponent"}}]}

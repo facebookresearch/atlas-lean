@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/leontief-input-output-model/gross-output-mono-of-row-sum-lt-one.md"}], "id": "af_4a761f3bb5e250f899f94076", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.InputOutput.grossOutput_mono_of_rowSum_lt_one"}}]}

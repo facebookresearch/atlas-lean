@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/isodiametric-inequality.md"}], "id": "af_f35fa1a2808c544c3f6d7387", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.EuclideanSpace.isodiametric_inequality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphisms/mem-etale-locus-spec-map-iff.md"}], "id": "af_d9e24011b1319a586df43e4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Spec.mem_etaleLocus_specMap_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/mirsky-s-theorem/min-antichain-cover-size.md"}], "id": "af_0ec8ca52479d47733d8062fd", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.FinitePosets.minAntichainCoverSize"}}]}

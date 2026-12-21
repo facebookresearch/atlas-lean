@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/two-phase-relabel-iff.md"}], "id": "af_7d340525432cd0552c8a97cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.twoPhase_relabel_iff"}}]}

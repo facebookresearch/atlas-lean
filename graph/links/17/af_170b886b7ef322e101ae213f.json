@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/convolution/of-conv-one-eq-counit.md"}], "id": "af_170b886b7ef322e101ae213f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.ofConv_one_eq_counit"}}]}

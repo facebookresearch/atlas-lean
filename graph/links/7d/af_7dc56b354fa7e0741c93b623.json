@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/feedback-plans-and-navigation-functions/feasible.md"}], "id": "af_7dc56b354fa7e0741c93b623", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Navigation.Feasible"}}]}

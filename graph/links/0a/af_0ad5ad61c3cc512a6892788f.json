@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/godsil-mckay-switching/charpoly-eq.md"}], "id": "af_0ad5ad61c3cc512a6892788f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsGodsilMcKayPartition.charpoly_eq"}}]}

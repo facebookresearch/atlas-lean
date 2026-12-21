@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-06/subset-sum-dec-mem-np.md"}], "id": "af_daa9e298cbfd2c9fec7e5898", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.subsetSumDec_mem_NP"}}]}

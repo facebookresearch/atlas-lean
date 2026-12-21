@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/asymptotic-expansions-of-series-and-integrals/bender-s-lemma/bender-product-coefficient-asymptotic.md"}], "id": "af_ad65bc1e25afb433fa3ae7b4", "object": [{"location": {"declaration": "MathlibExt.Analysis.Asymptotics.BenderProductCoefficient.bender_product_coefficient_asymptotic"}}]}
