@@ -22,10 +22,7 @@ probability $s$ and otherwise switches. The register gives the two remaining
 masses after $n$ consecutive failures. Probabilities lie in the unit interval;
 the same recursion is defined for arbitrary real weights.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite random
-trials. The switching rule is local. Defined here. -/
+Source: the switching rule is defined here. -/
 def live (p q s w : ℝ) : ℕ → ℝ × ℝ
   | 0 => (w,1-w)
   | n+1 => let a:=live p q s w n
@@ -36,10 +33,7 @@ The first phase has initial mass $w$, the failure rates are $p,q$, and after
 a failure the chance of staying in its phase is $s$. Sum the remaining masses
 in the two phases at the specified natural time. The time-zero reading is one.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies random trials. The
-survival readout is local. Defined here. -/
+Source: the survival readout is defined here. -/
 def serial (p q s w : ℝ) (n : ℕ) : ℝ := (live p q s w n).1+(live p q s w n).2
 
 /-- **A shared initial phase gives a separate all-failure reading for simultaneous copies.**
@@ -47,10 +41,7 @@ All $n$ first trials share one phase drawn with weights $w$ and $1-w$. Their
 outcomes are independent within that phase, using the respective failure
 rates $p$ and $q$. There is no serial phase transition between these copies.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies independent trials.
-The shared-phase register is local. Defined here. -/
+Source: the shared-phase register is defined here. -/
 def copies (p q w : ℝ) (n : ℕ) : ℝ := w*p^n+(1-w)*q^n
 
 private theorem zero (p q s w : ℝ) : serial p q s w 0=1 := by simp [serial,live]
@@ -97,10 +88,7 @@ paired replica agree, the rival sum of its two failure rates is either the
 reference sum or $2su/m$, where $s$ is the reference stay probability.
 These alternatives apply before enforcing all probability bounds.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies random trials. The
-companion-sum ambiguity is local. Proved here. -/
+Source: the companion-sum ambiguity is proved here. -/
 theorem companion (p q s w P Q S W : ℝ)
     (mean : 0 < copies p q w 1) (distinct : serial p q s w 2 ≠ (serial p q s w 1) ^ 2)
     (obs : ∀ i ≤ 3, serial p q s w i = serial P Q S W i)
@@ -128,10 +116,7 @@ expressions $s(p+q)$ and $(2s-1)pq$ agree between the models. For physical fits
 the candidate rates, stay probability and phase weight must additionally be
 probabilities. No extrapolation assumption is made about later lengths.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies finite trials. The
-all-length fit criterion is local. Proved here. -/
+Source: the all-length fit criterion is proved here. -/
 theorem fits (p q s w P Q S W : ℝ) (distinct : serial p q s w 2 ≠ (serial p q s w 1) ^ 2) :
     ((∀ n,serial p q s w n=serial P Q S W n) ∧ copies p q w 2=copies P Q W 2) ↔
       copies p q w 1=copies P Q W 1 ∧ P*Q=copies p q w 1*(P+Q)-copies p q w 2 ∧
@@ -153,10 +138,7 @@ rates agree, both sorted rate pairs, both initial mixtures and both stay
 probabilities coincide. The stay-weighted sums are available from the short
 serial survey when its two-step reading is not the squared one-step reading.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies repeated trials. The
-three-copy separation is local. Proved here. -/
+Source: the three-copy separation is proved here. -/
 theorem resolve (p q s w P Q S W : ℝ) (pq : p < q) (PQ : P < Q) (pos : 0 < p + q)
     (wp : 0 < w) (wl : w < 1) (one : copies p q w 1 = copies P Q W 1)
     (two : copies p q w 2 = copies P Q W 2) (three : copies p q w 3 = copies P Q W 3)
@@ -191,10 +173,7 @@ third and three quarters, eleven fourteenths and three fifths. Their serial
 laws and paired readings coincide with a nonzero serial Hankel determinant;
 the three-copy readings differ.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §7.1, finite random computations, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies random trials. The
-distinct physical fits are exhibited here. Proved here. -/
+Source: the two distinct physical fits are exhibited and checked here. -/
 theorem twin :
     (∀ n,serial (1/4) (2/3) (13/14) (2/5) n=serial (1/3) (3/4) (11/14) (3/5) n) ∧
       copies (1/4) (2/3) (2/5) 2=copies (1/3) (3/4) (3/5) 2 ∧
