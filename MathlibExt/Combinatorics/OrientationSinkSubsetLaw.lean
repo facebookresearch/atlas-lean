@@ -50,8 +50,7 @@ edges and degree-zero vertices need no modification.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Algorithm 2.39, pp. 31–32, is related background only: the book
 averages edge contributions under independent colors. The count of orientations with a given
-sink set and the binomial-moment identity are derived here. The joint constraints here are vertex
-sink events under independent edge orientations; they need not be independent themselves. -/
+sink set and the binomial-moment identity are derived here. -/
 theorem joint [DecidableEq E] (a b : E → V) :
     let ways := fun S : Finset V ↦ if ∃ e,a e ∈ S ∧ b e ∈ S then 0 else
       2^(#{e : E | a e ∉ S ∧ b e ∉ S})
