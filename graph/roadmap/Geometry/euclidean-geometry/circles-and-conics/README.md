@@ -14,6 +14,7 @@ Configurations of circles and conics, tangency, Descartes configurations and Apo
 - [Smooth choices of contact for every enclosing circle](oriented-tangent-contacts.md)
 - [The two tangent choices on a Poncelet circle](poncelet-map-on-concentric-levels.md)
 - [The Jacobian multiplier for the Poncelet map](poncelet-jacobian-multiplier.md)
+- [The Jacobian of a chord map with moving contact](jacobian-of-a-chord-map-with-moving-contact.md)
 - [Rotation on circular levels](rotation-on-circular-levels/README.md)
 - [A rotation coordinate for Poncelet chords](rotation-coordinate-for-poncelet-chords.md)
 - [Poncelet's porism for two circles](closure-of-poncelet-paths.md)
