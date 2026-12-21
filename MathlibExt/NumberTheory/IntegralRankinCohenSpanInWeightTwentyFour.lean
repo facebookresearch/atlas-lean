@@ -173,7 +173,8 @@ $(u,v-696u)$ generate exactly $24\mathbb Z\times576\mathbb Z$, of index 13824. B
 axis generators are integral combinations of brackets. These are coordinates in the
 weight-24 cusp basis $\Delta E_4^3,\Delta^2$ recalled by Zagier.
 
-Source: Don Zagier, *Elliptic Modular Forms and Their Applications*,
+Source: Don Zagier, *Elliptic Modular Forms and Their Applications*, in *The 1-2-3 of Modular
+Forms*, Springer (2008), pp. 1–103:
 [§5.2, eq. (59) and Proposition 18, pp. 53–54; cusp basis on p. 39](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf#page=53). -/
 public theorem the_integral_rankin_cohen_coefficient_lattice_in_weight_twenty_four :
     Function.Injective inputs ∧ (∀ t:P, allowed t ↔ ∃ i,inputs i=t) ∧
