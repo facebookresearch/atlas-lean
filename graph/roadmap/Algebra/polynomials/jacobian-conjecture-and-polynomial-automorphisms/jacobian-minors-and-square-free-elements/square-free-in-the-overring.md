@@ -12,6 +12,7 @@ An element of a ring is **square-free** if no square of a nonunit divides it, as
 
 ## Depends on
 
+- [Squarefree elements](../../../divisibility-and-gcd/squarefree-elements/statement.md)
 - [Algebraically independent family](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md), for the independence of the generators.
 - [Multivariate polynomials over a commutative semiring](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the ambient polynomial ring.
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the characteristic-zero hypothesis.
@@ -28,7 +29,7 @@ An element of a ring is **square-free** if no square of a nonunit divides it, as
 
 ## Expansion
 
-Give the differential gcd its own definition page: take the gcd of the maximal Jacobian minors in $A$ (§1, p. 3). A second definition page should specify square-freeness in the ring being tested, using divisibility by squares of nonunits. A theorem page for Theorem 2.3 (pp. 6–7) should give the irreducible-factor test for the differential gcd and serve as a proof prerequisite here.
+Give the differential gcd its own definition page: take the gcd of the maximal Jacobian minors in $A$ (§1, p. 3). A theorem page for Theorem 2.3 (pp. 6–7) should give the irreducible-factor test for the differential gcd and serve as a proof prerequisite here.
 
 ## Sources
 
