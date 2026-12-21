@@ -213,42 +213,6 @@ public theorem mem_zeckendorfSmoothSet_iff {L L' : List ℕ} {Q' : ℕ → ℝ} 
   · rintro ⟨ε, h1, h2, h3⟩
     exact ⟨ε, ⟨h1, h2⟩, h3⟩
 
-open Classical in
-/-- **Lemma 10: $\mathrm{rev}_n$ of the bar of $\mathrm{rev}_n(\varepsilon)$.** Let
-$(L, \tilde L)$ be a periodic Zeckendorf pair, $E$ the periodic Zeckendorf collection of $L$, and
-$E^*$ and $\tilde E^*$ the $L^*$- and $\tilde L^*$-collections. Indices start at $0$. Write $<_d$
-for the descending lexicographic order, $\bar\beta^{s+1}$ for the maximal $L^*$-block starting at
-index $s$, $\mathrm{rev}_n$ for the reversal of the first $n$ entries, $\bar\mu$ for the bar of a
-finitely supported $\mu$ relative to $E$, and $\mathrm{res}_n(\varepsilon)$ for $\varepsilon$
-with every entry at an index $\ge n$ replaced by $0$. Let $\varepsilon \in \tilde E^*$ with
-$\varepsilon <_d \bar\beta^1$. If $\varepsilon \in E^*$, then
-$\mathrm{rev}_n(\overline{\mathrm{rev}_n(\varepsilon)}) = \mathrm{res}_n(\varepsilon)$ for every
-$n \ge 1$. Moreover, let $b \ge 1$ be such that $\mathrm{res}_b(\varepsilon)$ is a sum of
-disjoint proper $L^*$-blocks whose support intervals consist of indices below $b$, and such that
-the coefficient function $\mu$ obtained from $\varepsilon$ by replacing every entry at an index
-below $b$ by $0$ satisfies $\mu = \bar\beta^{b+1}$ or $\bar\beta^{b+1} <_d \mu$. Then for all
-sufficiently large $n$, $\mathrm{rev}_n(\overline{\mathrm{rev}_n(\varepsilon)})$ equals
-$\mathrm{res}_b(\varepsilon) + \beta^b$ if $\bar\beta^{b+1} <_d \mu$, where $\beta^b$ has entry
-$1$ at index $b - 1$ and $0$ elsewhere, and equals $\mathrm{res}_n(\varepsilon)$ otherwise.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 10 (`integers-2025-A25-lem-10`). -/
-public theorem_wanted zeckendorfRev_bar_zeckendorfRev_eq {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L')
-    (hlt : DescLexLT ε (maxLStarBlock L 0)) :
-    (ε ∈ lStarCollection L → ∀ n, 1 ≤ n →
-      ⇑(zeckendorfRev n (zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n ε))) =
-        fun i => if i < n then ε i else 0) ∧
-    ∀ b I, 1 ≤ b → IsLStarBlockSum L I (fun i => if i < b then ε i else 0) →
-      (∀ p ∈ I, p.2 < b) →
-      (maxLStarBlock L b = (fun i => if i < b then 0 else ε i) ∨
-        DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i)) →
-      ∀ᶠ n in Filter.atTop,
-        ⇑(zeckendorfRev n (zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n ε))) =
-          if DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i) then
-            (fun i => if i < b then ε i else 0) + ⇑(Finsupp.single (b - 1) 1)
-          else fun i => if i < n then ε i else 0
-
 /-- **Transition from the subcollection count to $\delta^\ast$.** Let $L$ and $\tilde L$ form a
 periodic Zeckendorf pair, with periodic Zeckendorf collections $E \subsetneq \tilde E$, and let
 $Q$ and $\tilde Q$ be fundamental sequences of the $L^*$-collection $E^*$ and the
