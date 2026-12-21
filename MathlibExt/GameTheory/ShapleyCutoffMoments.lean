@@ -28,7 +28,8 @@ Source: Karlin and Peres,
 December 2016 edition, Example 12.3.1, p. 206, and Theorem 12.3.5, p. 208, give veto games and
 random-arrival credit. The polynomial is the derivative along the diagonal in Owen's
 multilinear-extension formula for the Shapley value: G. Owen, *Multilinear extensions of games*,
-Management Science 18 (1972), no. 5, part 2, P64–P79 (not read; unverified). -/
+Management Science 18, no. 5, part 2 (January 1972), pp. 64–79, DOI 10.1287/mnsc.18.5.64
+(not read; unverified). -/
 def credit {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) (p : ℝ) := ∑ k, c k * p ^ (d k)
 
 private theorem moment {K : Type*} [Fintype K] (c : K → ℝ) (d : K → ℕ) :
@@ -48,7 +49,8 @@ Source: Karlin and Peres,
 December 2016 edition, Theorem 12.3.5 and Remark 12.3.6, p. 208, express Shapley value through
 marginal contributions. The integral representation is Owen's multilinear-extension formula,
 specialised to sums of unanimity games: G. Owen, *Multilinear extensions of games*, Management
-Science 18 (1972), no. 5, part 2, P64–P79 (not read; unverified). -/
+Science 18, no. 5, part 2 (January 1972), pp. 64–79, DOI 10.1287/mnsc.18.5.64
+(not read; unverified). -/
 theorem shapley_mean {I K : Type*} [Fintype I] [DecidableEq I] [Fintype K] (i : I)
     (T : K → Finset I) (c : K → ℝ) (member : ∀ k, i ∈ T k) :
     (∫ p : ℝ in 0..1, credit c (fun k => (T k).card - 1) p) =
