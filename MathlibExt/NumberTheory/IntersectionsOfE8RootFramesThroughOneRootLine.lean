@@ -825,6 +825,173 @@ private theorem two (i : Fin 135) (v : Fin 9) : tally i v = cell i v := by
 
 set_option maxHeartbeats 1600000 in
 -- Relate the finite root and frame counts to their quantified incidence statements.
+private def basisB : Fin 8 → Fin 8 → ℤ :=
+  ![![0, 0, 0, 0, 0, -2, 2, 0], ![0, 0, 0, 0, -2, 2, 0, 0], ![0, 0, 0, -2, 2, 0, 0, 0],
+    ![0, 0, -2, 2, 0, 0, 0, 0], ![0, -2, 2, 0, 0, 0, 0, 0], ![-2, 2, 0, 0, 0, 0, 0, 0],
+    ![1, -1, -1, -1, -1, -1, -1, 1], ![2, 2, 0, 0, 0, 0, 0, 0]]
+
+private def gramE8 : Fin 8 → Fin 8 → ℤ :=
+  ![![2, -1, 0, 0, 0, 0, 0, 0], ![-1, 2, -1, 0, 0, 0, 0, 0], ![0, -1, 2, -1, 0, 0, 0, 0],
+    ![0, 0, -1, 2, -1, 0, 0, 0], ![0, 0, 0, -1, 2, -1, 0, -1], ![0, 0, 0, 0, -1, 2, -1, 0],
+    ![0, 0, 0, 0, 0, -1, 2, 0], ![0, 0, 0, 0, -1, 0, 0, 2]]
+
+private def coef : Fin 8 → Fin 8 → ℤ :=
+  ![![0, 0, 0, 0, 0, 0, 2, 2], ![0, 0, 0, 0, 0, 2, 2, 4], ![0, 0, 0, 0, 2, 2, 2, 6],
+    ![0, 0, 0, 2, 2, 2, 2, 8], ![0, 0, 2, 2, 2, 2, 2, 10], ![-1, 1, 1, 1, 1, 1, 1, 7],
+    ![0, 0, 0, 0, 0, 0, 0, 4], ![1, 1, 1, 1, 1, 1, 1, 5]]
+
+private theorem gramOK : ∀ i j : Fin 8, ∑ k : Fin 8, basisB i k * basisB j k = 4 * gramE8 i j := by
+  decide +kernel
+
+private theorem normOK : ∀ i : Fin 8, ∑ k : Fin 8, basisB i k ^ 2 = 8 := by
+  decide +kernel
+
+private theorem latticeFwd (v c : Fin 8 → ℤ)
+    (hc : ∀ k : Fin 8, ∑ i : Fin 8, c i * basisB i k = v k) :
+    (∀ k : Fin 8, v k % 2 = v 0 % 2) ∧ (∑ k : Fin 8, v k) % 4 = 0 := by
+  have h0 := hc 0; have h1 := hc 1; have h2 := hc 2; have h3 := hc 3
+  have h4 := hc 4; have h5 := hc 5; have h6 := hc 6; have h7 := hc 7
+  simp only [basisB, Fin.sum_univ_eight, Matrix.cons_val, Fin.isValue] at h0 h1 h2 h3 h4 h5 h6 h7
+  have e1 : v 1 = v 0 + 2 * (-c 4 + 2 * c 5 - c 6) := by linarith
+  have e2 : v 2 = v 0 + 2 * (-c 3 + c 4 + c 5 - c 6 - c 7) := by linarith
+  have e3 : v 3 = v 0 + 2 * (-c 2 + c 3 + c 5 - c 6 - c 7) := by linarith
+  have e4 : v 4 = v 0 + 2 * (-c 1 + c 2 + c 5 - c 6 - c 7) := by linarith
+  have e5 : v 5 = v 0 + 2 * (-c 0 + c 1 + c 5 - c 6 - c 7) := by linarith
+  have e6 : v 6 = v 0 + 2 * (c 0 + c 5 - c 6 - c 7) := by linarith
+  have e7 : v 7 = v 0 + 2 * (c 5 - c 7) := by linarith
+  have es : v 0 + v 1 + v 2 + v 3 + v 4 + v 5 + v 6 + v 7 = 4 * (c 7 - c 6) := by linarith
+  refine ⟨fun k ↦ ?_, ?_⟩
+  · have r (x L : ℤ) (e : x = v 0 + 2 * L) : x % 2 = v 0 % 2 :=
+      (congrArg (· % 2) e).trans (Int.add_mul_emod_self_left _ _ _)
+    fin_cases k
+    exacts [rfl, r _ _ e1, r _ _ e2, r _ _ e3, r _ _ e4, r _ _ e5, r _ _ e6, r _ _ e7]
+  · rw [Fin.sum_univ_eight, es]; exact Int.mul_emod_right _ _
+
+private theorem latticeBwd (v : Fin 8 → ℤ) (hp : ∀ k : Fin 8, v k % 2 = v 0 % 2)
+    (hs : (∑ k : Fin 8, v k) % 4 = 0) :
+    ∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ i : Fin 8, c i * basisB i k = v k := by
+  have w (k : Fin 8) : ∃ m, v k - v 0 = 2 * m :=
+    Int.dvd_of_emod_eq_zero (Int.emod_emod_of_dvd _ (dvd_refl _) ▸
+      Int.emod_eq_emod_iff_emod_sub_eq_zero.mp (hp k))
+  obtain ⟨m1, hm1⟩ := w 1; obtain ⟨m2, hm2⟩ := w 2; obtain ⟨m3, hm3⟩ := w 3
+  obtain ⟨m4, hm4⟩ := w 4; obtain ⟨m5, hm5⟩ := w 5; obtain ⟨m6, hm6⟩ := w 6
+  obtain ⟨m7, hm7⟩ := w 7
+  obtain ⟨t, ht⟩ := Int.dvd_of_emod_eq_zero hs
+  rw [Fin.sum_univ_eight] at ht
+  refine ⟨![v 0 + m6 + m7, 2 * v 0 + m5 + m6 + 2 * m7, 3 * v 0 + m4 + m5 + m6 + 3 * m7,
+    4 * v 0 + m3 + m4 + m5 + m6 + 4 * m7, 5 * v 0 + m2 + m3 + m4 + m5 + m6 + 5 * m7,
+    3 * v 0 - (t - 2 * v 0) + m1 + m2 + m3 + m4 + m5 + m6 + 4 * m7, v 0 + 2 * m7,
+    3 * v 0 + (t - 2 * v 0) + 2 * m7], fun k ↦ ?_⟩
+  fin_cases k <;> simp [basisB, Fin.sum_univ_eight] <;> linarith
+
+
+private theorem latticeNeg (v : Fin 8 → ℤ)
+    (h : ∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ i : Fin 8, c i * basisB i k = v k) :
+    ∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ i : Fin 8, c i * basisB i k = -v k := by
+  obtain ⟨c, hc⟩ := h
+  refine ⟨fun i ↦ -c i, fun k ↦ ?_⟩
+  rw [← hc k, ← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl (fun i _ ↦ by ring)
+
+private theorem coordLattice (i : A) :
+    ∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ j : Fin 8, c j * basisB j k = coord i k :=
+  latticeBwd (coord i)
+    ((by decide +kernel : ∀ i : A, ∀ k : Fin 8, coord i k % 2 = coord i 0 % 2) i)
+    ((by decide +kernel : ∀ i : A, (∑ k : Fin 8, coord i k) % 4 = 0) i)
+
+private theorem signChoice : ∀ l ∈ words [-2, 0, 2] 8 8 ++ words [-1, 1] 8 8,
+    l.sum % 4 = 0 → l ∈ cand ∨ l.map (fun a ↦ -a) ∈ cand := by
+  decide +kernel
+
+private theorem rootsOfLattice (v : Fin 8 → ℤ)
+    (hv : ∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ i : Fin 8, c i * basisB i k = v k)
+    (hn : ∑ k : Fin 8, v k ^ 2 = 8) : ∃ i : A, v = coord i ∨ v = fun k ↦ -coord i k := by
+  obtain ⟨c, hc⟩ := hv
+  obtain ⟨hp, hs⟩ := latticeFwd v c hc
+  have bd (k : Fin 8) : -2 ≤ v k ∧ v k ≤ 2 := by
+    have le : v k ^ 2 ≤ 8 := by
+      rw [← hn]
+      exact Finset.single_le_sum (f := fun k ↦ v k ^ 2) (fun j _ ↦ sq_nonneg (v j))
+        (Finset.mem_univ k)
+    constructor <;> nlinarith
+  have sq : sqs (List.ofFn v) = 8 := by
+    have e : ((sqs (List.ofFn v) : ℕ) : ℤ) = ∑ k : Fin 8, v k ^ 2 := by
+      simp only [sqs, List.map_ofFn, List.sum_ofFn, Function.comp_def, Nat.cast_sum,
+        Nat.cast_pow, Int.natCast_natAbs, sq_abs]
+    omega
+  have inW : List.ofFn v ∈ words [-2, 0, 2] 8 8 ++ words [-1, 1] 8 8 := by
+    rw [List.mem_append, wordOK, wordOK]
+    rcases Int.emod_two_eq_zero_or_one (v 0) with h0 | h0
+    · left; refine ⟨List.length_ofFn, sq, fun a ha ↦ ?_⟩
+      obtain ⟨k, rfl⟩ := List.mem_ofFn.mp ha
+      have := hp k; have := bd k; simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
+    · right; refine ⟨List.length_ofFn, sq, fun a ha ↦ ?_⟩
+      obtain ⟨k, rfl⟩ := List.mem_ofFn.mp ha
+      have := hp k; have := bd k; simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
+  have sm : (List.ofFn v).sum % 4 = 0 := by rw [List.sum_ofFn]; exact hs
+  rcases signChoice _ inW sm with h | h
+  · obtain ⟨i, hi⟩ := (corresponds _).mp ((allModel _).mp h)
+    exact ⟨i, Or.inl (List.ofFn_injective hi).symm⟩
+  · rw [List.map_ofFn] at h
+    obtain ⟨i, hi⟩ := (corresponds _).mp ((allModel _).mp h)
+    refine ⟨i, Or.inr ?_⟩
+    funext k; have := congrFun (List.ofFn_injective hi) k; simp only [Function.comp_apply] at this
+    omega
+
+/-- **The doubled-coordinate model is the $E_8$ lattice of Cohn's (3.1), with these roots.**
+The eight rows `b i` are integer vectors in doubled coordinates. After halving, their Gram
+matrix is `gram`, the Gram matrix of Cohn's basis of $E_8$ in (3.1): a chain of seven nodes with
+an eighth node attached to the fifth. In doubled coordinates the lattice they span consists of
+exactly the integer vectors whose entries all have one parity and whose sum is divisible by four.
+Its vectors of squared length eight in doubled coordinates, that is of norm two after halving,
+are exactly the 120 vectors `coord i` of `intersections_of_e8_root_frames_through_one_root_line`
+and their negatives.
+
+Source: Henry Cohn, *A conceptual breakthrough in sphere packing*,
+[arXiv:1611.01685v1](https://arxiv.org/pdf/1611.01685v1#page=8) (2016), §3, (3.1) and the
+minimal squared length on pp. 8–9, for the definition of $E_8$ by its Gram matrix and for its
+roots as the vectors of norm two. The identification with the coordinate model is proved here. -/
+public theorem e8_doubled_coordinate_model :
+    let pairAB : Fin 28 → Fin 8 × Fin 8 :=
+      ![(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 2), (1, 3), (1, 4),
+        (1, 5), (1, 6), (1, 7), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (3, 4), (3, 5),
+        (3, 6), (3, 7), (4, 5), (4, 6), (4, 7), (5, 6), (5, 7), (6, 7)]
+    let coord (i : Fin 120) (j : Fin 8) : ℤ :=
+      if i.val < 56 then
+        let ab := pairAB (Fin.ofNat 28 (i.val / 2));
+        if j = ab.1 then 2 else if j = ab.2 then (if i.val % 2 = 0 then -2 else 2) else 0
+      else
+        let n := i.val - 56;
+        if j.val = 0 then 1
+        else
+          if j.val = 7 then (-1 : ℤ) ^ (∑ k : Fin 6, (n.testBit k.val).toNat)
+          else if n.testBit (j.val - 1) then -1 else 1
+    let b : Fin 8 → Fin 8 → ℤ :=
+      ![![0, 0, 0, 0, 0, -2, 2, 0], ![0, 0, 0, 0, -2, 2, 0, 0], ![0, 0, 0, -2, 2, 0, 0, 0],
+        ![0, 0, -2, 2, 0, 0, 0, 0], ![0, -2, 2, 0, 0, 0, 0, 0], ![-2, 2, 0, 0, 0, 0, 0, 0],
+        ![1, -1, -1, -1, -1, -1, -1, 1], ![2, 2, 0, 0, 0, 0, 0, 0]]
+    let gram : Fin 8 → Fin 8 → ℤ :=
+      ![![2, -1, 0, 0, 0, 0, 0, 0], ![-1, 2, -1, 0, 0, 0, 0, 0], ![0, -1, 2, -1, 0, 0, 0, 0],
+        ![0, 0, -1, 2, -1, 0, 0, 0], ![0, 0, 0, -1, 2, -1, 0, -1], ![0, 0, 0, 0, -1, 2, -1, 0],
+        ![0, 0, 0, 0, 0, -1, 2, 0], ![0, 0, 0, 0, -1, 0, 0, 2]]
+    (∀ i j : Fin 8, ∑ k : Fin 8, b i k * b j k = 4 * gram i j) ∧
+      (∀ v : Fin 8 → ℤ,
+        (∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ i : Fin 8, c i * b i k = v k) ↔
+          (∀ k : Fin 8, v k % 2 = v 0 % 2) ∧ (∑ k : Fin 8, v k) % 4 = 0) ∧
+      ∀ v : Fin 8 → ℤ,
+        ((∃ c : Fin 8 → ℤ, ∀ k : Fin 8, ∑ i : Fin 8, c i * b i k = v k) ∧
+            ∑ k : Fin 8, v k ^ 2 = 8) ↔
+          ∃ i : Fin 120, v = coord i ∨ v = fun k ↦ -coord i k := by
+  intro pairAB coord b gram
+  refine ⟨gramOK, fun v ↦ ⟨fun ⟨c, hc⟩ ↦ latticeFwd v c hc, fun ⟨hp, hs⟩ ↦ latticeBwd v hp hs⟩,
+    fun v ↦ ⟨fun ⟨hv, hn⟩ ↦ rootsOfLattice v hv hn, ?_⟩⟩
+  rintro ⟨i, rfl | rfl⟩
+  · exact ⟨coordLattice i,
+      (by decide +kernel : ∀ i : A, (∑ j : Fin 8, MetaMathlibExt.coord i j ^ 2) = 8) i⟩
+  · refine ⟨latticeNeg _ (coordLattice i), ?_⟩
+    simp only [neg_sq]
+    exact (by decide +kernel : ∀ i : A, (∑ j : Fin 8, MetaMathlibExt.coord i j ^ 2) = 8) i
+
 /-- **Intersections of E8 root frames through one root line**
 
 In doubled coordinates an $E_8$ root has squared length eight. Up to sign, either its only
@@ -841,8 +1008,8 @@ frame once; the fixed line has index zero.
 
 Source: Henry Cohn, *A conceptual breakthrough in sphere packing*,
 [arXiv:1611.01685v1](https://arxiv.org/pdf/1611.01685v1#page=8) (2016), §3, (3.1) and the
-minimal squared length on pp. 8–9. The coordinate realization and all frame counts are derived
-here. -/
+minimal squared length on pp. 8–9. That these vectors and their negatives are the roots of the
+lattice of (3.1) is `e8_doubled_coordinate_model`; the frame counts are derived here. -/
 public theorem intersections_of_e8_root_frames_through_one_root_line :
     let pairAB : Fin 28 → Fin 8 × Fin 8 :=
       ![(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7), (1, 2), (1, 3), (1, 4),
