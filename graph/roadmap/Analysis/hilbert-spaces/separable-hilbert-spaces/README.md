@@ -7,6 +7,7 @@
 - [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](exists-hilbert-basis-nat.md)
 - [Bounded operators on an infinite-dimensional separable Hilbert space are not norm separable](nonseparability-of-bounded-operators-in-operator-norm.md)
 - [An infinite-dimensional separable Hilbert space is isometrically isomorphic to $\ell^2$](separable-hilbert-iso-l2.md)
-- [Uniform coefficient tails of precompact Hilbert-space sets](uniform-coefficient-tails-of-precompact-hilbert-space-sets.md)
+- [Uniform coefficient tails along every orthonormal sequence](uniform-tails-along-orthonormal-sequences.md)
+- [Precompactness from uniform coefficient tails in one orthonormal basis](precompactness-from-one-basis.md)
 - [Norm compactness of the reciprocal-coordinate Hilbert cube](norm-compactness-of-the-reciprocal-coordinate-hilbert-cube.md)
 - [Product and sum models for Hilbert tensors](product-and-sum-models-for-hilbert-tensors/README.md)
