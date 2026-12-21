@@ -56,7 +56,7 @@ Draw the reference symbol from a positive finite law $p$. Observe fresh independ
 until it reappears, or until $k$ draws have missed it. Report the harmonic number of the
 miss count. Its expected value is below the entropy in nats by at most
 $\sum_i(1-p_i)^{k+1}/(k+1)$. Increasing the cap by one adds exactly
-$\sum_i p_i(1-p_i)^{k+1}/(k+1)$ to the mean. The observation rule uses no symbol probabilities.
+$\sum_i p_i(1-p_i)^{k+1}/(k+1)$ to the mean.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §29.4, p. 584 (estimating discrete entropy).
