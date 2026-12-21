@@ -1,0 +1,16 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import MathlibExt.InformationTheory.DirichletLogitVolume
+
+open InformationTheory Real Matrix
+
+-- Two free logits and one reference category, with unequal non-unit shapes.
+example := (dirichlet_logit_volume (fun _ : Fin 2 => (0 : ℝ))
+  (fun i => (i.val : ℝ) + 1) 3).2
