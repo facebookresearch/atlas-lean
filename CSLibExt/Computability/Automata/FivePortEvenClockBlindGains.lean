@@ -17,11 +17,10 @@ namespace PortClock
 
 /-- **Pair readout formula.** For real $g,h,x,y$ the readout is $gh(x+y)/(1+xy)$.
 
-Read probabilistically: if the two directed arcs have independent sign products with means
-$x,y$, one conditions on their product being positive, and each port has an independent read
-gain $g$ or $h$, then the off-diagonal readout is this value; the module proves statements about
-the formula, not this model. In that reading, arc means lie strictly between zero and one, and
-a zero-length arc has product one.
+The formula is motivated by readouts between two ports of a closed sign clock, with $x,y$ the
+means of the two arcs between them and $g,h$ the port gains; no probabilistic model is defined
+here, and the theorems below concern only this formula. They take arc means strictly between
+zero and one, and an empty arc is given mean one.
 
 Source: defined here. -/
 noncomputable def probe (g h x y : ℝ) := g*h*(x+y)/(1+x*y)
@@ -216,7 +215,7 @@ pair measurements alone, two distinct names are neighbors exactly when
 they never form a matched pair in such a strict minimum. Thus two listings
 explaining the same measurements have the same undirected cycle, with no
 choice of origin or orientation required. The strict inequalities are the
-ones satisfied by the positive-gain transport model.
+ones that `crossing` proves for `probe` with positive gains.
 
 Source: proved here. -/
 theorem neighbors {I : Type*} (ord : I ≃ Fin 5) (m : I → I → ℝ)
