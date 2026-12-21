@@ -236,8 +236,9 @@ private lemma descend_eval (f) (e : E) : descend (F := F) hp f (p e) = point G e
   DFunLike.congr_fun
     (hp.toIsQuotientMap.lift_comp (f := ⟨p, hp.continuous⟩) _ (graph_factors hp f)) e
 
-/-- **Sections of the associated bundle are equivariant maps.** Continuous sections of
-$(E\times F)/G\to B$ correspond bijectively to continuous maps $f:E\to F$ satisfying
+/-- **Sections of the associated bundle are equivariant maps.** Let $p:E\to B$ be a principal
+quotient covering for $G$, and let $G$ act on the left on $F$ by homeomorphisms. Continuous
+sections of $(E\times F)/G\to B$ correspond bijectively to continuous maps $f:E\to F$ satisfying
 $f(ge)=g f(e)$. The section associated to $f$ sends $p(e)$ to $[e,f(e)]$. No assumption
 that $F$ is discrete, contractible or acted on freely is needed.
 
@@ -265,8 +266,9 @@ theorem sectionsEquiv_apply (f : {f : C(E, F) // ∀ g : G, ∀ e, f (g • e) =
     (e : E) : (sectionsEquiv hp f).val (p e) = point G e (f.val e) :=
   descend_eval hp f e
 
-/-- **Coordinates on a fiber of an associated bundle.** A lift $e$ of a base point
-identifies $F$ homeomorphically with the fiber there by $y\mapsto[e,y]$. Replacing $e$
+/-- **Coordinates on a fiber of an associated bundle.** Let $p:E\to B$ be a principal quotient
+covering for $G$, and let $G$ act on the left on $F$ by homeomorphisms. A lift $e$ of a base
+point identifies $F$ homeomorphically with the fiber there by $y\mapsto[e,y]$. Replacing $e$
 by $ge$ changes the point represented by $y$ to the one represented at $e$ by $g^{-1}y$.
 
 Source: Derived here from the diagonal action in A. Hatcher,
