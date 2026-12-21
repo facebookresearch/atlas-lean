@@ -23,8 +23,9 @@ variable {ι : Type*} (X : ι → Type*) [∀ i, TopologicalSpace (X i)] (b : �
 Take all tuples equal to the base tuple except at finitely many coordinates, now with the
 subspace topology of the ordinary product, rather than the final topology of finite subproducts.
 
-Source: J. P. May, *A Concise Course in Algebraic Topology*, author's revised online edition,
-Ch. 22 §1, p. 176, defines the weak product as this subspace of the product, topology included
+Source: J. P. May, *A Concise Course in Algebraic Topology*, University of Chicago Press (1999);
+page numbers of the author's undated revised online edition, Ch. 22 §1, p. 176, defines the weak
+product as this subspace of the product, topology included
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 @[expose]
 public def ordinary : Set (∀ i, X i) := {z | {i | z i ≠ b i}.Finite}
@@ -175,8 +176,8 @@ coordinate projection identifies every positive homotopy group with the full pro
 coordinate groups. No finite-support condition remains on the tuple of homotopy classes.
 
 Source: Derived here as a comparison with J. P. May, *A Concise Course in Algebraic Topology*,
-author's revised online edition, Ch. 22 §1, pp. 176–177; these are the ordinary subspace
-topology and its coordinate projections
+University of Chicago Press (1999); page numbers of the author's undated revised online edition,
+Ch. 22 §1, pp. 176–177; these are the ordinary subspace topology and its coordinate projections
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem ordinary_coordinates [Countable ι] (k : ℕ) :
     ∃ E : π_ (k + 1) (ordinary X b) (base X b) ≃* (∀ i, π_ (k + 1) (X i) (b i)),

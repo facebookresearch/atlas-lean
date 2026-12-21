@@ -26,9 +26,10 @@ For a family of pointed $T_1$ spaces with any index set, give the finite-support
 the final topology of their finite subproducts. All points of a compact set differ from
 the base tuple within one common finite set of coordinates.
 
-Source: Derived here for the finite-subproduct colimit argument in J. P. May,
-*A Concise Course in Algebraic Topology*, author's revised online edition, Ch. 22, §1,
-p. 177 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
+Source: Derived here for the finite-subproduct colimit argument in J. P. May, *A Concise Course in
+Algebraic Topology*, University of Chicago Press (1999); page numbers of the author's undated
+revised online edition, Ch. 22, §1, p. 177
+([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem compact_support [∀ i, T1Space (X i)] (K : Set W) (hK : IsCompact K) :
     {i | ∃ x ∈ K, x i ≠ b i}.Finite := by
   classical
@@ -68,9 +69,10 @@ public theorem compact_support [∀ i, T1Space (X i)] (K : Set W) (hK : IsCompac
 A family of finite-support tuples supported in one fixed finite set of coordinates is
 continuous into the finite-subproduct final topology exactly when each coordinate is continuous.
 
-Source: Derived here for the finite-subproduct colimit argument in J. P. May,
-*A Concise Course in Algebraic Topology*, author's revised online edition, Ch. 22, §1,
-p. 177 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
+Source: Derived here for the finite-subproduct colimit argument in J. P. May, *A Concise Course in
+Algebraic Topology*, University of Chicago Press (1999); page numbers of the author's undated
+revised online edition, Ch. 22, §1, p. 177
+([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem continuous_bounded {P : Type*} [TopologicalSpace P] (f : P → W) (s : Finset ι)
     (bound : ∀ p i, i ∉ s → f p i = b i) : Continuous f ↔ ∀ i, Continuous (fun p ↦ f p i) := by
   classical

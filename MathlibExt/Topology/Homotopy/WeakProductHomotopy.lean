@@ -119,11 +119,12 @@ For pointed $T_1$ spaces, the actual coordinate projections identify each positi
 group of the weak product with the group of finitely supported tuples of coordinate classes.
 The group operation is coordinatewise, including in degree one when factors can be nonabelian.
 
-Source: J. P. May, *A Concise Course in Algebraic Topology*, author's revised online edition,
-Ch. 22 §1, Lemma on p. 177, states this isomorphism for the subspace of the product (`ordinary`).
-Its one-line proof, that the homotopy groups are the colimits of those of the finite subproducts,
-is the argument this theorem proves for the finite-subproduct topology; for the subspace topology
-with countably many factors, `ordinary_coordinates` and `image` show the full product instead
+Source: J. P. May, *A Concise Course in Algebraic Topology*, University of Chicago Press (1999);
+page numbers of the author's undated revised online edition, Ch. 22 §1, Lemma on p. 177, states this
+isomorphism for the subspace of the product (`ordinary`). Its one-line proof, that the homotopy
+groups are the colimits of those of the finite subproducts, is the argument this theorem proves for
+the finite-subproduct topology; for the subspace topology with countably many factors,
+`ordinary_coordinates` and `image` show the full product instead
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem coordinates [∀ i, T1Space (X i)] (k : ℕ) :
     ∃ e : π_ (k + 1) W (origin X b) ≃* RestrictedProduct (fun i ↦ π_ (k + 1) (X i) (b i))

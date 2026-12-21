@@ -26,7 +26,8 @@ The identity on finitely supported tuples is continuous from the finite-subprodu
 to the ordinary product subspace.
 
 Source: Derived here to compare the topologies for J. P. May, *A Concise Course in Algebraic
-Topology*, author's revised online edition, Ch. 22 §1, pp. 176–177
+Topology*, University of Chicago Press (1999); page numbers of the author's undated revised online
+edition, Ch. 22 §1, pp. 176–177
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public def forgetTopology : C(W, ordinary X b) :=
   ⟨fun z ↦ ⟨(z : ∀ i, X i), eventually_cofinite.mp z.2⟩,
@@ -67,8 +68,9 @@ the final topology to the ordinary product subspace induces an injection in each
 degree. Its image is exactly the classes for which only finitely many coordinate classes
 are nonidentity.
 
-Source: Derived here from the coordinate comparisons for J. P. May, *A Concise Course in
-Algebraic Topology*, author's revised online edition, Ch. 22 §1, pp. 176–177
+Source: Derived here from the coordinate comparisons for J. P. May, *A Concise Course in Algebraic
+Topology*, University of Chicago Press (1999); page numbers of the author's undated revised online
+edition, Ch. 22 §1, pp. 176–177
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem image [Countable ι] [∀ i, T1Space (X i)] (k : ℕ) :
     let f := mapOfEqMonoidHom (N := Fin (k + 1)) (forgetTopology X b) (forget_base X b)
@@ -96,7 +98,8 @@ class comes from the finite-subproduct final topology exactly when its winding s
 has finite support. In particular the all-ones class does not come from it.
 
 Source: Derived here to compare the topologies for J. P. May, *A Concise Course in Algebraic
-Topology*, author's revised online edition, Ch. 22 §1, pp. 176–177
+Topology*, University of Chicago Press (1999); page numbers of the author's undated revised online
+edition, Ch. 22 §1, pp. 176–177
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem circle_windings :
     let T := fun _ : ℕ ↦ UnitAddCircle
