@@ -20,10 +20,12 @@ namespace WeakProduct
 variable {ι : Type*} (X : ι → Type*) [∀ i, TopologicalSpace (X i)] (b : ∀ i, X i)
 local notation "W" => RestrictedProduct X (fun i ↦ {b i}) cofinite
 
+/-- **The base tuple as a point of the weak product.** -/
 public def origin : W := ⟨b, .of_forall fun _ ↦ rfl⟩
 omit [∀ i, TopologicalSpace (X i)] in
 public theorem origin_apply (i : ι) : origin X b i = b i := by rfl
 
+/-- **Evaluation at coordinate `i` on the weak product**, as a continuous map. -/
 public def projection (i : ι) : C(W, X i) := ⟨fun x ↦ x i, RestrictedProduct.continuous_eval i⟩
 
 public theorem projection_apply (i : ι) (z : W) : projection X b i z = z i := by rfl

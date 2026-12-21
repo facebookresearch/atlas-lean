@@ -29,10 +29,12 @@ author's revised online edition, Ch. 22 §1, p. 176; the topology is specified h
 @[expose]
 public def ordinary : Set (∀ i, X i) := {z | {i | z i ≠ b i}.Finite}
 
+/-- **The base tuple as a point of the ordinary finite-support subspace.** -/
 public def base : ordinary X b := ⟨b, by change {i | b i ≠ b i}.Finite; simp⟩
 omit [∀ i, TopologicalSpace (X i)] in
 public theorem base_val : (base X b).val = b := by rfl
 
+/-- **Evaluation at coordinate `i` on the ordinary finite-support subspace.** -/
 public def read (i : ι) : C(ordinary X b, X i) := (ContinuousMap.eval i).comp (subtypeVal _)
 
 public theorem read_apply (i : ι) (z : ordinary X b) : read X b i z = z.val i := by rfl
