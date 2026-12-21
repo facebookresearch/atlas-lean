@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/p-adic-de-rham-comparison-and-period-sheaves/affinoid-period-rings/de-rham-plus.md"}], "id": "af_a809eedae9ffd24d71de87f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffinoidPeriodRings.DeRhamPlus"}}]}

@@ -8,14 +8,14 @@ $$|S| \ge c(\delta) \log_2 n.$$
 
 ## Depends on
 
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-- [Uniform vertex expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-uniform-vertex-expander.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Uniform vertex expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-uniform-vertex-expander.md)
 - [Abelian group](../../group-basics/abelian-group.md)
 
 ## Proof depends on
 
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-- [Uniform vertex expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-uniform-vertex-expander.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Uniform vertex expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-uniform-vertex-expander.md)
 - [Diameter and uniform eccentricity of a finite Cayley graph](../finite-cayley-and-schreier-graphs/cayley-graph-distance-and-word-length.md)
 
 ## Sources

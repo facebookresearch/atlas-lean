@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/avl-height-and-operation-counts/balance-t.md"}], "id": "af_8494d62b5f241fa65d7c0966", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.balanceT"}}]}

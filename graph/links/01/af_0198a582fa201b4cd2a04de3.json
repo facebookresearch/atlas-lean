@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/boundary-adj.md"}], "id": "af_0198a582fa201b4cd2a04de3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LeftRightCayleyComplex.RootedSquare.boundary_adj"}}]}

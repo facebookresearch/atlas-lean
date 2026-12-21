@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/involutive-dual/duality-equivalence.md"}], "id": "af_1a5c26879f86e145e8b1b092", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.dualityEquivalence"}}]}

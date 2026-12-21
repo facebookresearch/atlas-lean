@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/cell-symbol.md"}], "id": "af_5e344aa27b8efd4d972c281a", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.cellSymbol"}}]}

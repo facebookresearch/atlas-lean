@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/drift-and-hitting-bounds-for-iterated-random-map/breach-set.md"}], "id": "af_9401dfe4da9abdaf17da153c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IteratedRandomMap.breachSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes/smul-eq-snd-of-connected-space.md"}], "id": "af_2439dc8048ec4bcf95bcb30a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.smul_eq_snd_of_connectedSpace"}}]}

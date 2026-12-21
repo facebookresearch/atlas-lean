@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/num-spanning-trees.md"}], "id": "af_6326c1dd3e1bd58c5f2dd693", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted.numSpanningTrees"}}]}

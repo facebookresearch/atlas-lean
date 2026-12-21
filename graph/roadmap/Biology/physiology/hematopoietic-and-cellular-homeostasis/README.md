@@ -8,3 +8,7 @@ positivity and characteristic-root results.
 - [Age-structured maturation and distributed delay](age-structured-maturation-and-distributed-delay/README.md)
 - [Lymphocyte clonal selection and memory](lymphocyte-clonal-selection-and-memory/README.md): effector–memory T-cell expansion, Nowak–Bangham CTL control, and germinal-center affinity competition.
 - [Within-host drug resistance and mutation–selection](within-host-drug-resistance-and-mutation-selection/README.md): two-strain viral competition, pre-treatment mutant frequency, strain replacement thresholds, and combination genetic barriers.
+
+## Further mathematical reading
+
+- [From age-structured populations to delay and renewal equations](hematopoietic-and-cellular-homeostasis-reading-guide.md)

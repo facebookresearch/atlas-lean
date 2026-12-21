@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/result-eq-apply-of-applicable.md"}], "id": "af_952d5015430e680ed2c3077c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Operator.result_eq_apply_of_applicable"}}]}

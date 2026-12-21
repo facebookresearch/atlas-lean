@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/competing-risks/events-le-at-risk.md"}], "id": "af_e9a6405cf8f7cd2e120b6e8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CompetingRisks.CompetingRiskData.events_le_atRisk"}}]}

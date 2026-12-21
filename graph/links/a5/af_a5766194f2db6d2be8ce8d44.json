@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/mem-dtime-iff-exists-code.md"}], "id": "af_a5766194f2db6d2be8ce8d44", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.mem_DTIME_iff_exists_code"}}]}

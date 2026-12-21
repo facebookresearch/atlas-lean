@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/emits-skip-terminated-iff.md"}], "id": "af_9be133f7245e49d6d3e9eb3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.emits_skip_terminated_iff"}}]}

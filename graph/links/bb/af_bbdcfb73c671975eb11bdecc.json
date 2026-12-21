@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/epsilon-nets-and-epsilon-samples/vc-dim-eq-i-sup-card.md"}], "id": "af_bbdcfb73c671975eb11bdecc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Hypergraph.vcDim_eq_iSup_card"}}]}

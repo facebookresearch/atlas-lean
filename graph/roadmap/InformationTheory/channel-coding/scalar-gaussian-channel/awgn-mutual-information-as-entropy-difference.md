@@ -23,9 +23,9 @@ This identity is a step of the classical proof of the
 ## Depends on
 
 - [Mutual information of a joint probability measure](../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Differential entropy](../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/differential-entropy.md)
+- [Differential entropy](../../../Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/differential-entropy.md)
 - [Differential entropy of a centred normal law](../../entropy-and-mutual-information/gaussian-entropy/gauss-entropy-eq.md)
-- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Sources
 

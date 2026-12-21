@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/gain-add-gain-nonneg.md"}], "id": "af_8e59bf39e82db02e3f1448f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RochetLottery.IsCyclicallyMonotone.gain_add_gain_nonneg"}}]}

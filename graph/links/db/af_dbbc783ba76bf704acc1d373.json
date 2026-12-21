@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/eval-steps-eq-some-iff-output.md"}], "id": "af_dbbc783ba76bf704acc1d373", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.evalSteps_eq_some_iff_output"}}]}

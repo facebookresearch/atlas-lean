@@ -42,13 +42,13 @@ is the set of places above $p$.
 
 ## Depends on
 
-- [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for the cohomology of $G_S$ and of the decomposition groups
+- [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for the cohomology of $G_S$ and of the decomposition groups
 - [Unramified classes under local duality](../galois-cohomology-of-local-fields/unramified-classes-under-local-duality.md), for the unramified subgroups
 
 ## Proof depends on
 
 - [Cyclotomic fields are unramified at primes not dividing $m$](../../cyclotomic-fields/ramification-and-inertia-in-cyclotomic-fields/is-unramified-in-of-not-dvd.md), applied to $\mathbb{Q}(\mu_n)$, so that $F(\mu_n) = F \cdot \mathbb{Q}(\mu_n)$ is unramified outside $S$ for $n \in \mathbb{N}(S)$
-- [Cohomology as a direct limit over finite quotients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-as-a-direct-limit-over-finite-quotients.md), for the description of $H^i(G_S, M)$ as a direct limit of the cohomology of finite quotients, through which every class is inflated from a finite Galois extension unramified at almost all places
+- [Cohomology as a direct limit over finite quotients](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-as-a-direct-limit-over-finite-quotients.md), for the description of $H^i(G_S, M)$ as a direct limit of the cohomology of finite quotients, through which every class is inflated from a finite Galois extension unramified at almost all places
 
 ## Sources
 
@@ -64,7 +64,9 @@ is the set of places above $p$.
   $M = A'$), pp. 480–481; Chapter VII, (7.2.14) Definition (unramified cohomology).
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, §4 (the groups $G_S$, $P^r_S(K, M)$ and the maps $\beta^r_S$ before Theorem 4.10).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   defines $G_S$ as `ReciprocityTheory.Gal.GS` and the restriction to decomposition groups as
   `ReciprocityTheory.Gal.locFam`.

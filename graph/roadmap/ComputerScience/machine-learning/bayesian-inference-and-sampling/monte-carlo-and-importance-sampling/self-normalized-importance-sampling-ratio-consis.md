@@ -80,7 +80,7 @@ bounds.
 
 ## Background
 
-- [Strong law via the ergodic theorem](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): applying it to $wf$ and $w$ under the iid product law gives the same two limits.
+- [Strong law via the ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): applying it to $wf$ and $w$ under the iid product law gives the same two limits.
 
 ## Sources
 

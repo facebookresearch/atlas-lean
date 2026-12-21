@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/satisfies-ldp-empirical-mean-measure-vec.md"}], "id": "af_62fd954142af137fe2a1db47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPLowerBound.satisfiesLDP_empiricalMeanMeasureVec"}}]}

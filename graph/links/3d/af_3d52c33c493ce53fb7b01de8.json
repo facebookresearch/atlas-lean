@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/backdoor-adjustment.md"}], "id": "af_3d52c33c493ce53fb7b01de8", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.backdoor_adjustment"}}]}

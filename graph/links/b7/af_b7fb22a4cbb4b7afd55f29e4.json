@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/hospital-tie-stability/refinements.md"}], "id": "af_b7fb22a4cbb4b7afd55f29e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.HospitalTieStability.refinements"}}]}

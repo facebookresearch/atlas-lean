@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/par-swap-rate/swap-floating-leg.md"}], "id": "af_a3c8ca631bfed1310ac73a59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.swapFloatingLeg"}}]}

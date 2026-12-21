@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/sunflower-lemma/is-delta-system.md"}], "id": "af_54fe3e4ee48e7b8dbd90799e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SetFamily.SunflowerLemma.IsDeltaSystem"}}]}

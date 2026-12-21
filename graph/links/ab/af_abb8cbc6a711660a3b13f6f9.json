@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-coordinate-exactness/comparison.md"}], "id": "af_abb8cbc6a711660a3b13f6f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.SplitCoordinateExactness.comparison"}}]}

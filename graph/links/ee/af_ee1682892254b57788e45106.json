@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/stabilizer-state-count.md"}], "id": "af_ee1682892254b57788e45106", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.QuantumInformation.StabilizerStateCountWanted.stabilizerStateCount"}}]}

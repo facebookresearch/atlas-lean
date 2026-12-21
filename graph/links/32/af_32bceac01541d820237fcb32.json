@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/determinants-and-deligne-pairings/canonical-koszul-determinants/sum-terms.md"}], "id": "af_32bceac01541d820237fcb32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminants.sumTerms"}}]}
