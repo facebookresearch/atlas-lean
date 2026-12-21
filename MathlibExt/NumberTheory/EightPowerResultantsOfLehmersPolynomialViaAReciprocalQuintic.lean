@@ -569,7 +569,8 @@ The signed resultants $\mathrm{Res}(h,g_p)$ are $-1,-1,3,3,-9,-9,3,3$.
 One has $\mathrm{Res}(f,f_p)=p^{10}\mathrm{Res}(h,g_p)^2$ and each valuation at $p$ is ten.
 
 Source: Kannan Soundararajan, [Transcendental Number Theory, notes by Ian Petrow](https://math.stanford.edu/~ksound/TransNotes.pdf#page=77),
-Stanford Math 249A, §§19–20, pp. 72–73 and the proof of Lemma 7 on p. 77. The normalized
+Stanford Math 249A, Fall 2010, notes dated 19 September 2011, §§19–20, pp. 72–73 and the proof
+of Lemma 7 on p. 77. The normalized
 quartics and the eight exact resultants are derived here. -/
 public theorem eight_power_resultants_of_lehmers_polynomial_via_a_reciprocal_quintic :
     let fc : Fin 11 → ℚ := ![1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1]
