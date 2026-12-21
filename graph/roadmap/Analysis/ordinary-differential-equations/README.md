@@ -15,6 +15,7 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 - [Linear systems and fundamental matrices](linear-systems-and-fundamental-matrices/README.md)
 - [One-parameter groups of matrices](one-parameter-groups-of-matrices/README.md)
 - [Periodic linear systems and Floquet theory](periodic-linear-systems-and-floquet-theory/README.md)
+- [Perturbation methods for oscillators](perturbation-methods-for-oscillators/README.md)
 - [Decay rate of solutions of $y' = -y^3$](cubic-decay-asymptotic.md)
 - [Duhamel's formula (variation of constants)](duhamel-variation-of-constants.md)
 - [Perturbation formula for a nonlinear differential equation](perturbation-formula-for-a-nonlinear-equation.md)
