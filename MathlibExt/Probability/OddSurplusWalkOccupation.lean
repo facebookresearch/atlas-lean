@@ -22,13 +22,14 @@ Source: the fixed-range tour is defined here, and its integer occupation optimum
 
 namespace MathlibExt.Probability.OddSurplusWalkOccupation
 
-/-- **Scaled spatial variance of a path tour with extra edge traversals.**
+/-- **Occupation spread of a path tour with extra edge traversals.**
 Number the path edges from zero through $h$. Each edge is crossed once in each direction,
 plus one crossing each way for every occurrence among the $t$ surplus indices $a_i$.
-Write $N=h+1+t$. At a uniform visit, the location is an equiprobable endpoint of a sampled
-edge, weighted by its traversal count. This integer is $4N^2$ times the location variance:
-the edge midpoint has doubled centered coordinate $2j-h$, and the endpoint choice adds one
-to the variance of the doubled coordinate. The mandatory midpoints have centered sum zero.
+Write $N=h+1+t$. The spread is the integer
+$N\bigl(N+\sum_{j=0}^{h}(2j-h)^2+\sum_{i<t}(2a_i-h)^2\bigr)-\bigl(\sum_{i<t}(2a_i-h)\bigr)^2$.
+Read probabilistically, if a uniform visit is located at an equiprobable endpoint of an edge
+sampled with weight its traversal count, this integer is $4N^2$ times the variance of that
+location; the declarations prove the integer statements, not this model.
 
 Source: this finite occupation statistic is defined here. -/
 def spread (h t : ℕ) (a : ℕ → ℕ) : ℤ :=
@@ -75,7 +76,7 @@ private theorem endpoint (h k : ℕ) (hh : 2 ≤ h) (a : ℕ → ℕ)
 
 /-- **An odd surplus maximizes spread only at the two extreme edges.**
 Assume $h≥2$ and $t=2k+1$ extra traversals in each direction, each assigned an edge
-between zero and $h$. The greatest scaled spatial variance is obtained by putting all
+between zero and $h$. The greatest value of `spread` is obtained by putting all
 extras on the extreme edges, with $k$ at one end and $k+1$ at the other. Precisely those
 inventories attain the displayed bound, including when $k=0$. Edge order is unrestricted.
 
