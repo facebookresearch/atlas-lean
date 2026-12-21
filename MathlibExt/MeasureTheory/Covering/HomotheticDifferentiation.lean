@@ -39,7 +39,7 @@ open set and let $f$ be locally integrable. For $\mu$-almost every $x$, the aver
 $x+rA=\{x+ra: a\in A\}$ tends to $f(x)$ as $r\to0^+$.
 
 Source: R. F. Bass, *Real Analysis for Graduate Students*, Version 5.0, §24.7, Exercise 24.2,
-p. 366. The exercise is stated for Lebesgue measure on $\mathbb R^n$ and integrable $f$. -/
+p. 366 (not read; unverified). -/
 theorem ae_tendsto_setAverage_vadd_smul {A : Set E} (hA : IsOpen A)
     (hAb : Bornology.IsBounded A) (hAne : A.Nonempty) {f : E → ℝ}
     (hf : LocallyIntegrable f μ) :
