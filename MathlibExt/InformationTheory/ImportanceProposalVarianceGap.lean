@@ -21,12 +21,12 @@ namespace InformationTheory
 open Finset
 
 /-- **The exact variance penalty for a nonoptimal importance proposal.**
-For a finite target law $p$ and a signed integrand $f$, assume at least one weighted value
-$p_i f_i$ is nonzero. A proposal must give positive mass wherever that value is nonzero.
-The optimal proposal is unique and proportional to $|p_i f_i|$. The minimum variance of
-one importance draw is $Z^2-\mu^2$, where $Z=\sum_i|p_i f_i|$ and $\mu=\sum_i p_i f_i$.
-The excess is $Z^2$ times the Pearson divergence from the optimal proposal to the chosen
-one. Cells outside both supports contribute zero.
+Let $p$ and $f$ be real vectors on a finite set with $Z=\sum_i|p_i f_i|>0$, and put
+$\mu=\sum_i p_i f_i$. For every probability vector $q$ that is positive wherever $p_i f_i\ne0$,
+the draw $p_i f_i/q_i$ under $q$ has mean $\mu$. Among these $q$, the variance of the draw is
+least exactly at the proposal proportional to $|p_i f_i|$, with minimum $Z^2-\mu^2$, and the
+excess is $Z^2$ times the Pearson divergence from that proposal to $q$. Cells outside both
+supports contribute zero. The target-law reading is the special case $p\ge0$, $\sum_i p_i=1$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise III.28, p. 337, studies a likelihood-weighted estimator
