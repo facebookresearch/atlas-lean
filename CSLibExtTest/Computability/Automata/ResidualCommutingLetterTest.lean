@@ -13,5 +13,6 @@ public meta import CSLibExt.Computability.Automata.ResidualCommutingLetterTest
 
 open LetterDiamonds
 private def last : DFA Bool Bool := ⟨fun _ b => b,false,{true}⟩
-example : ¬Agree last (last.eval [true,false]) (last.eval [false,true]) := by
+example : ¬Cslib.Language.StateEquivalent last (last.eval [true,false])
+    (last.eval [false,true]) := by
   intro h; have eq := Set.ext_iff.mp h []; change (false=true ↔ true=true) at eq; simp at eq

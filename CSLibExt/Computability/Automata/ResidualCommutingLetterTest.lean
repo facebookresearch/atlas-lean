@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.Languages.Congruences.Minimality
 public import Mathlib.Computability.DFA
 import Mathlib.Tactic
 
@@ -15,16 +16,6 @@ import Mathlib.Tactic
 
 @[expose] public section
 namespace LetterDiamonds
-
-/-- **Two states agree observationally when every suffix gives the same acceptance verdict.**
-The states need not be identical. Unreachable states do not constrain a language property
-of the machine's designated start state.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-§§3.2–3.3 and §3.8, pp. 3–5 and 13–14,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the suffix
-test in the text's discussion of distinguishability. -/
-def Agree {A Q : Type*} (M : DFA A Q) (p q : Q) := M.acceptsFrom p=M.acceptsFrom q
 
 /-- **A language ignores letter order exactly when reachable two-letter diamonds agree.**
 For each reachable state and each ordered pair of letters, traverse the pair in either
@@ -40,15 +31,15 @@ qualification below are additional results. -/
 theorem criterion {A Q : Type*} (M : DFA A Q) :
     let inv := ∀ x y : List A, x.Perm y → (x ∈ M.accepts ↔ y ∈ M.accepts)
     let state := fun (w : List A) a b => M.step (M.step (M.eval w) a) b
-    (inv ↔ ∀ w a b, Agree M (state w a b) (state w b a)) ∧
-    ((∀ x y, Agree M (M.eval x) (M.eval y) → M.eval x=M.eval y) →
+    (inv ↔ ∀ w a b, Cslib.Language.StateEquivalent M (state w a b) (state w b a)) ∧
+    ((∀ x y, Cslib.Language.StateEquivalent M (M.eval x) (M.eval y) → M.eval x=M.eval y) →
       (inv ↔ ∀ w a b, state w a b=state w b a)) := by
   intro inv state
-  have right (p q : Q) : Agree M p q ↔
+  have right (p q : Q) : Cslib.Language.StateEquivalent M p q ↔
       ∀ z, (M.evalFrom p z ∈ M.accept ↔ M.evalFrom q z ∈ M.accept) :=
-    Set.ext_iff
+    Cslib.Language.stateEquivalent_iff
   have join (u v : List A) : M.eval (u++v)=M.evalFrom (M.eval u) v := M.evalFrom_of_append ..
-  have equiv : inv ↔ ∀ w a b, Agree M (state w a b) (state w b a) := by
+  have equiv : inv ↔ ∀ w a b, Cslib.Language.StateEquivalent M (state w a b) (state w b a) := by
     constructor
     · intro h w a b; apply (right ..).2; intro z
       have f := h (w++a::b::z) (w++b::a::z) ((List.Perm.swap b a z).append_left w)
