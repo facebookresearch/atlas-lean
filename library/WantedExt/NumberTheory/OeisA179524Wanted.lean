@@ -46,6 +46,7 @@ Upstream mathematical credits:
 OEIS entry credits: _Zhi-Wei Sun_, Jul 17 2010
 -/
 
+public import MathlibExt.NumberTheory.OeisA179524Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Int.ModEq
@@ -57,11 +58,6 @@ public import Batteries.Util.ProofWanted
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisA179524Wanted
-
-/-- a(n) = ∑_{k=0}^{n} (−4)^k C(n,k)² C(n−k,k)², the sequence OEIS A179524. -/
-def a (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1),
-    (-4 : ℤ) ^ k * (n.choose k : ℤ) ^ 2 * ((n - k).choose k : ℤ) ^ 2
 
 /-- Zhi-Wei Sun, July 1, 2010. Source clause 1: for every prime p ≡ 1 or 9 (mod 20) and all integers
 x, y with p = x² + 5y², ∑_{k<p} a(k) ≡ 4x² − 2p (mod p²). -/
@@ -104,18 +100,6 @@ def inertResidueCongruence : Prop :=
 
 Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
 public theorem_wanted inertResidueCongruence_holds : inertResidueCongruence
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 4: for every n ≥ 1, n divides ∑_{k<n} (20k + 17)
-a(k). -/
-def weightedSumDivisibility : Prop :=
-  ∀ (n : ℕ) (_hn : 1 ≤ n),
-    (n : ℤ) ∣ ∑ k ∈ Finset.range n, ((20 * (k : ℤ) + 17) * a k)
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 4: for every n ≥ 1, n divides ∑_{k<n} (20k + 17)
-a(k).
-
-Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
-public theorem_wanted weightedSumDivisibility_holds : weightedSumDivisibility
 
 /-- Zhi-Wei Sun, July 1, 2010. Source clause 5: for every odd prime p, ∑_{k<p} (20k + 17) a(k) ≡
 p(10(−1/p) + 7) (mod p²), with (−1/p) the Legendre symbol. -/
