@@ -263,7 +263,8 @@ Sources:
   urn scheme for occupancy counts and the missing mass, with applications* (§5.2, after (5.2),
   and §5.2.1, (5.3), pp. 21–22)][benhamou2014concentration] state Poisson unbiasedness for all
   frequencies and the exact error variance for $r=0$.
-- [J. Chang, M. Grabchak and J. Zhang, arXiv:2503.14313v2 (§3, (2) and the display after it,
+- [J. Chang, M. Grabchak and J. Zhang, *Confidence Intervals Using Turing’s Estimator: Simulations
+  and Applications*, arXiv:2503.14313v2 (§3, (2) and the display after it,
   p. 5)][chang2025arxiv250314313] give the same count statistic for the fixed-sample asymptotic
   variance, citing Chang and Grabchak. Its exact mean-risk interpretation at positive
   frequencies under Poisson sampling and the bound at known exposure are derived here. -/
