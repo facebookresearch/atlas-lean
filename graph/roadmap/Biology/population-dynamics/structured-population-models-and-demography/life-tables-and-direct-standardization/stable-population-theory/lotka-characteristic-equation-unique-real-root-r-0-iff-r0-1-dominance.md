@@ -5,16 +5,23 @@ Let $\varphi \ge 0$ be the net maternity function, measurable on $[0, \infty)$ a
 ## Depends on
 
 - [Euler–Lotka equation for the reproductive number](../../../../epidemiology/reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/renewal-exp-iff-reproduction-number.md)
+- [Exponential integrability of net maternity](net-maternity-exponential-moments.md)
+- [Real Lotka transform](../../matrix-population-models/char-fun.md)
+- [Complex Lotka transform](../../matrix-population-models/char-fun-complex.md)
 
-## Expansion
+## Proof depends on
 
-1. The Laplace transform of the net maternity function and its finiteness hypothesis.
-2. Continuity, strict monotonicity and the limits of $f$ on the real line, by monotone and dominated convergence.
-3. The unique real root and its sign in terms of $R_0$.
-4. Strict dominance of $r$ over the real parts of the complex roots; the discrete-age (lattice) case, where dominance can fail for periodic fertility schedules, as a separate statement.
+- [Shape of the Lotka transform without an age cutoff](lotka-transform-on-the-real-line.md)
+- [The real Lotka root and the replacement threshold](lotka-real-root-and-replacement.md)
+- [Strict dominance of the real Lotka root for a density](lotka-dominance-for-densities.md)
+
+## Related topics
+
+- [Periodic fertility and tied Lotka roots in discrete time](periodic-fertility-and-lotka-roots.md)
 
 ## Sources
 
-- Original result: A. J. Lotka, Relation between birth rates and death rates, Science 26 (1907), 21–22. <https://doi.org/10.1126/science.26.653.21.b>
-- W. Feller, On the integral equation of renewal theory, Ann. Math. Statist. 12 (1941), 243–267.
-- H. Inaba, *Age-Structured Population Dynamics in Demography and Epidemiology*, Springer, 2017, Chapter 1. <https://doi.org/10.1007/978-981-10-0188-8>
+- ATLAS, `library/Domains/Biology/Ecology/LotkaCharacteristicRoot.lean`, `charFun`, `existsUnique_charFun_eq_one` and `sign_of_charFun_eq_one`, and `library/Domains/Biology/Ecology/LotkaCharacteristicEquation.lean`, `charFunComplex` and `re_lt_of_charFunComplex_eq_one`. These root theorems cover the special case of a bounded reproductive span.
+- Original result: A. J. Lotka, Relation between birth rates and death rates, Science 26 (1907), 21–22 (not read; unverified). <https://doi.org/10.1126/science.26.653.21.b>
+- W. Feller, On the integral equation of renewal theory, Ann. Math. Statist. 12 (1941), 243–267 (not read; unverified).
+- H. Inaba, *Age-Structured Population Dynamics in Demography and Epidemiology*, Springer, 2017, Chapter 1 (not read; unverified). <https://doi.org/10.1007/978-981-10-0188-8>

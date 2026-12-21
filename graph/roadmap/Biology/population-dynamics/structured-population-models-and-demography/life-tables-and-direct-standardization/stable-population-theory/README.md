@@ -2,6 +2,11 @@
 
 - [Sharpe–Lotka–Feller renewal theorem for births](sharpe-lotka-feller-renewal-theorem-births-grow-like-q-e-rt.md)
 - [Lotka's characteristic equation](lotka-characteristic-equation-unique-real-root-r-0-iff-r0-1-dominance.md)
+- [Exponential integrability of net maternity](net-maternity-exponential-moments.md)
+- [Shape of the Lotka transform without an age cutoff](lotka-transform-on-the-real-line.md)
+- [The real Lotka root and the replacement threshold](lotka-real-root-and-replacement.md)
+- [Strict dominance of the real Lotka root for a density](lotka-dominance-for-densities.md)
+- [Periodic fertility and tied Lotka roots in discrete time](periodic-fertility-and-lotka-roots.md)
 - [Hamilton's force of selection on age-specific survival](hamiltons-force-of-selection-sensitivity-of-r-to-age-specific-survival.md)
 - [Sensitivity of the Lotka root to survival and fertility at one age](sensitivity-of-the-lotka-root-to-survival-and-fertility-at-one-age.md)
 - [Keyfitz's life-table entropy and proportional changes in mortality](keyfitz-entropy-d-e0-d-h-e0-for-proportional-mortality-change.md)
