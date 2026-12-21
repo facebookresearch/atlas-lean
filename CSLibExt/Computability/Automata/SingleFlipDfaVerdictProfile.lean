@@ -20,9 +20,7 @@ namespace FlipProfile
 The final entry is the accepting set itself. The table for a prepended letter is its
 inverse image of the next suffix test; the other entries can be reused unchanged.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-extended transitions and their recursion, pp. 3–5,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the
+Source: [J. Erickson, *Models of Computation* (Lecture 3, pp. 3–5)][erickson2018models]. This is the
 backwards form of an extended deterministic transition. -/
 def suffixes {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] :
     List Bool → (Q → Bool) × List (Q → Bool)
@@ -33,10 +31,8 @@ def suffixes {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] :
 At a position apply the stored suffix test to the opposite successor; then advance the
 actual state on the original bit. The suffix list is obtained from the backward pass.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-extended transitions and their recursion, pp. 3–5,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This pairs ordinary
-prefix states with backward continuation predicates. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 3, pp. 3–5)][erickson2018models]. This pairs
+ordinary prefix states with backward continuation predicates. -/
 def scan {Q : Type*} (M : DFA Bool Q) : Q → List Bool → List (Q → Bool) → List Bool
   | q,b::w,f::fs => f (M.step q (!b)) :: scan M (M.step q b) w fs
   | _,_,_ => []
@@ -47,11 +43,9 @@ edited word. Hence its true entries count accepting edits by position. The empty
 gives no edits. This is a correctness statement, not a unit-time claim for closures used
 to represent predicates on large state spaces.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
-extended transitions and their recursion, pp. 3–5,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture defines
-extended runs. The per-position counterfactual profile and its suffix-sharing construction are
-developed here. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 3, pp. 3–5)][erickson2018models]. The lecture
+defines extended runs. The per-position counterfactual profile and its suffix-sharing construction
+are developed here. -/
 theorem profile {Q : Type*} (M : DFA Bool Q) [DecidablePred (· ∈ M.accept)] (w : List Bool)
     (q : Q) :
     let out := scan M q w (suffixes M w).2
