@@ -39,8 +39,7 @@ def rest (w : I → ℝ) (c : I → Bool) := ∑ i,if c i then w i else -w i
 
 /-- **Batched last-center gain given the other neighbors.** With all other signs
 fixed at signed load $r$, average over the two signs of a distinguished neighbor of
-weight $a$. For each choice the better center improves over an independent fair center
-by half the absolute signed load. This function already includes the two averaging factors.
+weight $a$. This function already includes the two averaging factors.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. The source's random cut does not optimize its
