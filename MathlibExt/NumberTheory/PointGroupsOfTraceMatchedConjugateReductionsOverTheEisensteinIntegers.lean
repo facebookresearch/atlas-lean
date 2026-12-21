@@ -755,7 +755,9 @@ C_{36}$ and $C_{108}$, and at 181 they are $C_{180}$ and $C_3\oplus C_{60}$. Thu
 conjugate reductions with equal local polynomials have isomorphic rational point groups at
 just one prime in this range.
 
-Source: Dinakar Ramakrishnan, [Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=2), §2, p. 2, explicit curve over $\mathbf Q(\sqrt{-3})$. The equation is from the course; the finite conjugate-reduction and group-type comparison is derived here.
+Source: Dinakar Ramakrishnan, [Modular forms over CM fields](https://swc-math.github.io/aws/2001/01RamakrishnanPD.pdf#page=2),
+course description (2001), §2, p. 2, explicit curve over $\mathbf Q(\sqrt{-3})$. The equation
+is from the course; the finite conjugate-reduction and group-type comparison is derived here.
 -/
 public theorem
   point_groups_of_trace_matched_conjugate_reductions_over_the_eisenstein_integers (p : ℕ)
