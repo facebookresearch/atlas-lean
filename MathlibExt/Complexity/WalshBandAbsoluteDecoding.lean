@@ -24,11 +24,13 @@ supported in $A$ is the absolute mass of $h$ off $A$ minus its absolute mass on 
 decoding for every corruption holds exactly when that gap is positive for every nonzero band
 increment $h$. The numerical condition $2|A||B|<2^n$ suffices for band $B$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 5.15(a), p. 135, asks about the normalized point kernel of a
-Walsh band. The sharp absolute-loss change under arbitrary corruption on prescribed sites, the
-necessary and sufficient condition for unique recovery, and a band-size certificate for that
-condition are proved here. -/
+Exercise 5.15(a) of the source asks about the normalized point kernel of a Walsh band. The sharp
+absolute-loss change under arbitrary corruption on prescribed sites, the necessary and
+sufficient condition for unique recovery, and a band-size certificate for that condition are
+proved here.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Exercise 5.15(a),
+p. 135)][odonnell2021boolean]. -/
 theorem walsh_band_absolute_decoding {n : ℕ} (A : Finset (BoolCube n))
     (B : Finset (Finset (Fin n))) :
     let band := fun (h : BoolCube n → ℝ) => ∀ S,S∉B → boolFourierCoeff n h S=0
