@@ -30,7 +30,9 @@ A60, Theorem 10. -/
 @[expose] public noncomputable def reflexiveStabilizationAt (q : List ℕ) (m : ℕ) : List ℕ :=
   List.replicate (reflexiveStabilizationNumber q + (m - 1) * weightLcm q) 1 ++ q
 
-private theorem stabilization_weights_pos {q : List ℕ} (hq : ∀ a ∈ q, 0 < a) (k : ℕ) :
+/-- **Positive weights after padding with ones.** If every weight in $q$ is positive, then every
+entry of $q$ with $k$ ones prepended is at least $1$. -/
+public theorem stabilization_weights_pos {q : List ℕ} (hq : ∀ a ∈ q, 0 < a) (k : ℕ) :
     ∀ a ∈ List.replicate k 1 ++ q, 1 ≤ a := by
   intro a ha
   rcases List.mem_append.mp ha with h | h
@@ -38,7 +40,9 @@ private theorem stabilization_weights_pos {q : List ℕ} (hq : ∀ a ∈ q, 0 < 
     decide
   · exact hq _ h
 
-private theorem stabilization_reflexive {q : List ℕ} (hq : ∀ a ∈ q, 0 < a) (m : ℕ) :
+/-- **Reflexive stabilizations.** If every weight in $q$ is positive, then for every $m$ the
+weighted projective space simplex of the $m$th reflexive stabilization of $q$ is reflexive. -/
+public theorem stabilization_reflexive {q : List ℕ} (hq : ∀ a ∈ q, 0 < a) (m : ℕ) :
     IsReflexive (weightedSimplexList (reflexiveStabilizationAt q m)) := by
   have hd (a : ℕ) (ha : a ∈ q) : a ∣ weightLcm q := by
     rw [weightLcm_eq_multiset_lcm]
