@@ -8,8 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Asymptotic
+
+/-!
+# Plaintext integrity for symmetric encryption
+
+`ptxtGame` tests freshness of the decrypted message against the encryption queries.
+`plaintextIntegrity` packages the resulting asymptotic predicate with its characterization.
+-/
 
 @[expose] public section
 
@@ -42,12 +48,14 @@ existing scheme, forger and oracle evaluator.
 Sources: M. Bellare and C. Namprempre, "Authenticated Encryption: Relations among Notions and
 Analysis of the Generic Composition Paradigm", ASIACRYPT 2000, LNCS 1976 (2000);
 J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd ed., CRC Press (2020). -/
-def_wanted plaintextIntegrity {M K C : ℕ → Type} [∀ n, DecidableEq (M n)]
+def plaintextIntegrity {M K C : ℕ → Type} [∀ n, DecidableEq (M n)]
     (Efficient : (R : ℕ → Type) → ((n : ℕ) → CtxtForger (M n) (C n) (R n)) → Prop) :
     { Integrity : ((n : ℕ) → SymmEncScheme (M n) (K n) (C n)) → Prop //
       ∀ S, Integrity S ↔
         ∀ (R : ℕ → Type) (A : (n : ℕ) → CtxtForger (M n) (C n) (R n)),
-          Efficient R A → NegligibleAdv (fun n => winProb (ptxtGame (S n) (A n))) }
+          Efficient R A → NegligibleAdv (fun n => winProb (ptxtGame (S n) (A n))) } :=
+  ⟨fun S => ∀ (R : ℕ → Type) (A : (n : ℕ) → CtxtForger (M n) (C n) (R n)),
+    Efficient R A → NegligibleAdv (fun n => winProb (ptxtGame (S n) (A n))), fun _ => Iff.rfl⟩
 
 end Cslib.Crypto.Framework
 
