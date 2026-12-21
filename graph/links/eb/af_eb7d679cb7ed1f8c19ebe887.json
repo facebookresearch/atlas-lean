@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/row-lpmatrix.md"}], "id": "af_eb7d679cb7ed1f8c19ebe887", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumLP.rowLPMatrix"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/graded-mixed-cochain-models/graded-mixed.md"}], "id": "af_91d23fd18d334513ad5bdb08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.GradedMixedCochainModels.GradedMixed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/wolstenholme-s-theorem/prod-ico-pair.md"}], "id": "af_25d4ac9123ab8909e0910b5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Wolstenholme.prod_Ico_pair"}}]}

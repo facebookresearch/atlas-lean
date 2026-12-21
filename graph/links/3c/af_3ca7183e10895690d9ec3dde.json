@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/generalised-spheres/sphere-equation.md"}], "id": "af_3ca7183e10895690d9ec3dde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Mobius.sphereEquation"}}]}

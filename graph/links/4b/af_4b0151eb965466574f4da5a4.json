@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/markov-equivalence-and-bayesian-network-scores/is-acyclic.md"}], "id": "af_4b0151eb965466574f4da5a4", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesianDirichlet.IsAcyclic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/move-binomial-mem-toric-ideal-iff.md"}], "id": "af_73ad370886da22301be87777", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MarkovBasis.moveBinomial_mem_toricIdeal_iff"}}]}

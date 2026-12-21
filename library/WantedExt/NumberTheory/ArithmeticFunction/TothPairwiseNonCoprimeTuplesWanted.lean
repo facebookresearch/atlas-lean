@@ -1,0 +1,120 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import MathlibExt.NumberTheory.ArithmeticFunction.CoprimalityDensityIndependentSet
+public import MathlibExt.NumberTheory.ArithmeticFunction.CoprimalityIndicatorMultiplicativity
+public import MathlibExt.NumberTheory.ArithmeticFunction.PairwiseNonCoprimeDensity
+public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuples
+public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct
+public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp
+
+/-!
+# Tóth, k-tuples with pairwise non-coprime components — wishlist
+
+Statement-only records for László Tóth's JIS 27 (2024) paper. A coprimality
+graph on the vertex set `Fin k` is encoded by its edge set
+`E : Finset (Fin k × Fin k)` with `e.1 < e.2` for every `e ∈ E`, matching the
+paper's `E ⊆ V^{(2)} = {{i, j} : 1 ≤ i < j ≤ k}`. Sums over
+`n₁, …, n_k ≤ x` are taken over `Fintype.piFinset (fun _ => Finset.Icc 1 N)`
+for natural `N ≥ 2`; since `⌊x⌋^k = x^k + O(x^{k-1})`, this is equivalent to
+the real-`x` statements.
+
+Theorem 2 of the paper (Ushiroya's mean-value theorem) is already in
+`MathlibExt/NumberTheory/ArithmeticFunction/WintnerMeanValueMultivariable.lean`.
+The following results are proved in `MathlibExt/NumberTheory/ArithmeticFunction/`:
+
+* `coprimalityDensity_eq_vertex_cover_product` in
+  `TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct.lean`;
+* `exactly_coprime_pairs_count_asymp` in
+  `TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp.lean`;
+* `coprimalityDensity_eq_tsum_moebius_conv` in
+  `TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv.lean`;
+* `pairwise_non_coprime_density_eq_tsum_moebius_conv` in `PairwiseNonCoprimeDensity.lean`.
+
+`MathlibExt/NumberTheory/ArithmeticFunction/EulerProductMeanValue.lean` assumes coordinatewise
+multiplicativity. The Euler product under coprimality of coordinate products,
+`euler_product_mean_value_of_coprime_prod`, is proved in
+`MathlibExt/NumberTheory/ArithmeticFunction/CoprimeProductMeanValue.lean`.
+-/
+
+open Finset
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Asymptotic count of tuples coprime along the edges of a graph.** Let $k \ge 2$ and let $E$
+be a set of pairs $(i, j)$ with $0 \le i < j < k$, the edge set of a graph $G$ on the vertices
+$0, \dots, k-1$. Let $d_G$ be the maximum degree of $G$, that is, the largest number of pairs in
+$E$ that contain a single vertex; let $\delta_G$ be the coprimality indicator and $A_G$ the
+coprimality density of $G$. Then there is a real constant $C$ such that for every integer
+$N \ge 2$,
+$$\Bigl|\sum_{n \in \{1, \dots, N\}^k} \delta_G(n) - A_G N^k\Bigr| \le C N^{k-1} (\log N)^{d_G}.$$
+
+Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
+Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
+(2024), Article 24.8.5, Theorem 1 (`jis-2024-24.8.5-thm-1`). -/
+public theorem_wanted coprimality_graph_count_asymp {k : ℕ} (hk : 2 ≤ k)
+    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
+    ∃ C : ℝ, ∀ N : ℕ, 2 ≤ N →
+      |(∑ n ∈ Fintype.piFinset (fun _ : Fin k => Icc 1 N),
+          (coprimalityIndicator E n : ℝ)) - coprimalityDensity E * (N : ℝ) ^ k|
+        ≤ C * (N : ℝ) ^ (k - 1) *
+          Real.log N ^ (univ.sup fun i : Fin k => (E.filter fun e => e.1 = i ∨ e.2 = i).card)
+
+/-- **Inclusion–exclusion for at least $r$ coprime pairs.** Let $k \ge 2$ and $r \ge 1$, and let
+$n = (n_1, \dots, n_k)$ be a tuple of natural numbers (zero allowed). Let $\beta'_r(n)$ be $1$ if
+$\gcd(n_a, n_b) = 1$ for at least $r$ pairs $a < b$, and $0$ otherwise. For a set $E$ of pairs
+$(a, b)$ with $1 \le a < b \le k$, let $\delta_E(n)$ be $1$ if $\gcd(n_a, n_b) = 1$ for every
+$(a, b) \in E$, and $0$ otherwise. Then
+$$\beta'_r(n) = \sum_{j=r}^{k(k-1)/2} (-1)^{j-r} \binom{j-1}{r-1} \sum_{|E| = j} \delta_E(n),$$
+where the inner sum runs over all sets $E$ of exactly $j$ such pairs.
+
+Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
+Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
+(2024), Article 24.8.5, Lemma 6 (`jis-2024-24.8.5-lem-6`). -/
+public theorem_wanted at_least_coprime_pairs_inclusion_exclusion {k : ℕ} (hk : 2 ≤ k)
+    (r : ℕ) (hr : 1 ≤ r) (n : Fin k → ℕ) :
+    (if r ≤ coprimePairCount n then 1 else 0 : ℤ) =
+      ∑ j ∈ Icc r (k * (k - 1) / 2), (-1 : ℤ) ^ (j - r) * ((j - 1).choose (r - 1) : ℤ) *
+        ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
+          (coprimalityIndicator E n : ℤ)
+
+/-- **Asymptotic count of $k$-tuples with at least $r$ coprime pairs.** Let $k \ge 2$ and
+$r \ge 1$. For a set $E$ of pairs $(a, b)$ with $1 \le a < b \le k$, let $A_E$ be the coprimality
+density of the graph on $\{1, \dots, k\}$ with edge set $E$, and put
+$$C'_{k,r} = \sum_{j=r}^{k(k-1)/2} (-1)^{j-r} \binom{j-1}{r-1} \sum_{|E| = j} A_E,$$
+where the inner sum runs over all sets $E$ of exactly $j$ such pairs. Then there is a real
+constant $C$ such that for every integer $N \ge 2$, the number of tuples
+$(n_1, \dots, n_k) \in \{1, \dots, N\}^k$ with $\gcd(n_a, n_b) = 1$ for at least $r$ pairs
+$a < b$ differs from $C'_{k,r} N^k$ by at most $C N^{k-1} (\log N)^{k-1}$.
+
+Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
+Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
+(2024), Article 24.8.5, Theorem 11 (`jis-2024-24.8.5-thm-11`). -/
+public theorem_wanted at_least_coprime_pairs_count_asymp {k : ℕ} (hk : 2 ≤ k) (r : ℕ)
+    (hr : 1 ≤ r) :
+    ∃ C : ℝ, ∀ N : ℕ, 2 ≤ N →
+      |((Fintype.piFinset (fun _ : Fin k => Icc 1 N)).filter
+            fun n => r ≤ coprimePairCount n).card -
+          (∑ j ∈ Icc r (k * (k - 1) / 2), (-1 : ℝ) ^ (j - r) * ((j - 1).choose (r - 1) : ℝ) *
+            ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
+              coprimalityDensity E) * (N : ℝ) ^ k|
+        ≤ C * (N : ℝ) ^ (k - 1) * Real.log N ^ (k - 1)
+
+end
+
+end MetaMathlibExt

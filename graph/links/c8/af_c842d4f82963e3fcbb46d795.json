@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/marker.md"}], "id": "af_c842d4f82963e3fcbb46d795", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.GapMerge.marker"}}]}

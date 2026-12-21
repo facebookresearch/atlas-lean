@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/kripke-semantics/satisfies-subst.md"}], "id": "af_6ffae94c340723e5e7bbab9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.KripkeModel.satisfies_subst"}}]}

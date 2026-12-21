@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-double-complexes/aug-tot-single-eq-aug-cech-cup-zero.md"}], "id": "af_83cf116fa832c6fce2948c01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.OModulePresheaf.IterCech.augTot_single_eq_augCech_cup_zero"}}]}

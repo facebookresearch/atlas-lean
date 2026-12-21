@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sliding-window-rna-folding/split-min.md"}], "id": "af_4d32347e13c07bf87d284c59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.ConsecutiveWindows.splitMin"}}]}

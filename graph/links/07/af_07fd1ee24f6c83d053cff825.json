@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/completeness/target-limit-functor.md"}], "id": "af_07fd1ee24f6c83d053cff825", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.Completeness.targetLimitFunctor"}}]}

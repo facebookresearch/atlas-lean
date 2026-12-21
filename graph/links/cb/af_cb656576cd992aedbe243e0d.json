@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-recognizable-disjoint.md"}], "id": "af_cb656576cd992aedbe243e0d", "object": [{"location": {"declaration": "Cslib.Decidability.exists_not_tm2Recognizable_disjoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-ring-inverse-images/constant-push-raw.md"}], "id": "af_bedc70237382c1a2e9ab28cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeRingInverseImages.constantPushRaw"}}]}

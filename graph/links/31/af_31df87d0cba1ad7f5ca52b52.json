@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/mcleish-s-martingale-central-limit-theorem/sum-range-cut-le.md"}], "id": "af_31df87d0cba1ad7f5ca52b52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.sum_range_cut_le"}}]}

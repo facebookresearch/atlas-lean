@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-derived-spectrum-models/derived-loop-power.md"}], "id": "af_25a5af5865664d610d482f93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeDerivedSpectrumModels.derivedLoopPower"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-sufficient-decrease.md"}], "id": "af_9cded81c30e260a24a7c6ab4", "object": [{"location": {"declaration": "MetaMathlibExt.gradientDescent_sufficient_decrease"}}]}

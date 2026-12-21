@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/is-equality-free-clause.md"}], "id": "af_6609f5581795dc490fb4a29f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.HerbrandModelsWanted.IsEqualityFreeClause"}}]}

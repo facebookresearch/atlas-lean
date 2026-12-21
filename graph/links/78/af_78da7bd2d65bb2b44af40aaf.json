@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/real-arithmetic-machines/structured-programs-for-the-unit-cost-real-ram/bv.md"}], "id": "af_78da7bd2d65bb2b44af40aaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.RealExpRAM.Prog.bv"}}]}

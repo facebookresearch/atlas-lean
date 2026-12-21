@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/run-length-encoding/compress-from.md"}], "id": "af_20168372f53073d80a8ad335", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RunLength.compressFrom"}}]}

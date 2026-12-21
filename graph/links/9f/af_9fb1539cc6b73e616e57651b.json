@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/is-dirichlet-weak-solution.md"}], "id": "af_9fb1539cc6b73e616e57651b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcySolute.Data.IsDirichletWeakSolution"}}]}

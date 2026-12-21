@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/max-window-pvalue-mem-icc.md"}], "id": "af_ac7d1ee1056a30b53dbdf489", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberMaxStatistic.maxWindowPValue_mem_Icc"}}]}

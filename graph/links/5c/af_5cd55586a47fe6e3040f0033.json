@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/regular-safety-properties.md"}], "id": "af_5cd55586a47fe6e3040f0033", "object": [{"location": {"declaration": "Cslib.Probabilistic.RegularSafetyPropertyWanted.regular_safety_property"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/essential-representation/norm-essential-representation.md"}], "id": "af_1ccb2827e09dfaff4563a045", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.norm_essentialRepresentation"}}]}

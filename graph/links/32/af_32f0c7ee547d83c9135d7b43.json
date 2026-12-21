@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/integral-vickrey-price-three-uniform.md"}], "id": "af_32f0c7ee547d83c9135d7b43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.integral_vickreyPrice_three_uniform"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/pending-stack-power-invariants/split-of-nonempty.md"}], "id": "af_3255fd8e4c4a56e21959ba90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PoweredPrefix.split_of_nonempty"}}]}

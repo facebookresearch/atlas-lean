@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/regular-total-variation-of-vector-signed-and-com/neg.md"}], "id": "af_c7f7721cb76b5c72a82ad8ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.VectorMeasure.HasRegularVariation.neg"}}]}

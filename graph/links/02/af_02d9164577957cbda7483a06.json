@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/zhang-four-sides/zhg-cor-lower-bound-hypotheses-false.md"}], "id": "af_02d9164577957cbda7483a06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zhg_corLowerBound_hypotheses_false"}}]}

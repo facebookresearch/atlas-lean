@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/aho-corasick-semantic-specification-of-the-state/state-spec-maximal.md"}], "id": "af_0bf30bae6a05e97c710f1d31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.AhoCorasick.stateSpec_maximal"}}]}

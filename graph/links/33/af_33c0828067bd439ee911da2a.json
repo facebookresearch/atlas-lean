@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/instantiate-weaken.md"}], "id": "af_33c0828067bd439ee911da2a", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Tm.instantiate_weaken"}}]}

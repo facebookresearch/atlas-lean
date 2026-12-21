@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/min-cost-flow-transcript-expression-cover/walk-vars.md"}], "id": "af_5cda736b62e2ba9ffbbca43b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.EdgeMultisetWalk.WalkVars"}}]}

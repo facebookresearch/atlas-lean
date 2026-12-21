@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/bilinear-groups-and-pairing-based-assumptions/toy-bdh-advantage-eq-one.md"}], "id": "af_1f3785a85c27c32ba5f4964e", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.BilinearGroupData.toy_bdhAdvantage_eq_one"}}]}

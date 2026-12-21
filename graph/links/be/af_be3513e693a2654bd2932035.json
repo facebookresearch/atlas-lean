@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/outermost-contour/not-forall-pc-far-exit-heads-far.md"}], "id": "af_be3513e693a2654bd2932035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.not_forall_pcFar_ExitHeadsFar"}}]}

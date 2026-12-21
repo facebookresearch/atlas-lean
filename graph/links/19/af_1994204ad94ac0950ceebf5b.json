@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/noisy-parity-error-reduction/can-flip.md"}], "id": "af_1994204ad94ac0950ceebf5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.NoisyParity.CanFlip"}}]}

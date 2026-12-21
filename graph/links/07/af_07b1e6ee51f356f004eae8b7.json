@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/continuous-stirred-tank-reactor/solution-has-deriv-at.md"}], "id": "af_07b1e6ee51f356f004eae8b7", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["EarthScience.cstr_hasDerivAt"]}}, "object": [{"location": {"declaration": "Engineering.Process.CSTR.solution_hasDerivAt"}}]}

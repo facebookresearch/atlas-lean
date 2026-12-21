@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/tractable-conjunctive-queries/join-processing-proof-ingredients/semijoin-recurrence-along-a-join-tree.md"}], "id": "af_243ee27848fb2cce2023bf90", "object": [{"location": {"declaration": "Cslib.Databases.AcyclicSchema.semijoin_recurrence_along_join_tree"}}]}

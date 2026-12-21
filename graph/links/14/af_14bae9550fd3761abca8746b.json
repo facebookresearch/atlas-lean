@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/partition-entropy-iterate-join-time-zero.md"}], "id": "af_14bae9550fd3761abca8746b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliEntropy.partitionEntropy_iterateJoin_timeZero"}}]}

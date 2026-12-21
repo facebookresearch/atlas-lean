@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/is-iidfactor-map.md"}], "id": "af_4a84af7d839d12d4c2823887", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.IsIIDFactorMap"}}]}

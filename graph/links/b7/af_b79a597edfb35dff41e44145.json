@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/encode-lit-two-pow.md"}], "id": "af_b79a597edfb35dff41e44145", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.ToBinary.encodeLit_two_pow"}}]}
