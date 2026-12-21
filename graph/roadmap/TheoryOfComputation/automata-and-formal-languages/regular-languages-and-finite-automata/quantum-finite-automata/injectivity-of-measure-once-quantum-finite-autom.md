@@ -5,7 +5,7 @@ that is, whether distinct words always have distinct acceptance probabilities; t
 over a $17$-letter alphabet.
 
 A *measure-once quantum finite automaton* (MO-QFA) with $n$ states over a $k$-letter alphabet $\Sigma$, in the Moore–Crutchfield
-model of [one-way quantum finite automata](one-way-quantum-finite-automata.md), is a triple $\mathcal{Q} = (P, \{X_a : a \in \Sigma\}, u)$
+model of [one-way quantum finite automata](dynamics.md), is a triple $\mathcal{Q} = (P, \{X_a : a \in \Sigma\}, u)$
 of a projection matrix $P \in \mathbb{C}^{n \times n}$, unitary matrices $X_a \in \mathbb{C}^{n \times n}$ and a unit vector
 $u \in \mathbb{C}^n$. With $X_{a_1 \cdots a_t} = X_{a_1} \cdots X_{a_t}$, the acceptance probability of a word $w$ is
 
@@ -24,7 +24,7 @@ automata with only rational entries, at the price of a much larger number of sta
 
 ## Depends on
 
-- [One-way quantum finite automata](one-way-quantum-finite-automata.md)
+- [Measure-once dynamics](dynamics.md)
 - [Orthogonal projection](../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
