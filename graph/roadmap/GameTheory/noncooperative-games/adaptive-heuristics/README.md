@@ -94,10 +94,23 @@ Adaptive heuristics are simple, myopic rules of behaviour for repeated games tha
 - [Joint Count eq zero of outcome eq C](joint-count-eq-zero-of-outcome-eq-c.md)
 - [Uniform mul uniform](uniform-mul-uniform.md)
 
+## The RVU property of optimistic follow the regularized leader and optimistic Hedge
+
+- [Online learning algorithm on the simplex](simplex-algorithm.md)
+- [The RVU property](has-rvuproperty.md)
+
+## Higher-order smoothness of Optimistic Hedge in games
+
+- [Joint strategy and loss recursion for Optimistic Hedge](optimistic-hedge-run.md)
+
+## Last-iterate convergence of optimistic multiplicative weights
+
+- [Last-iterate convergence for optimistic Hedge with zero previous loss](optimistic-hedge-tendsto-of-unique.md)
+
 ## Related topics
 
 - [Correlated equilibria](../correlated-equilibria/README.md): the limit of regret matching, characterised by vanishing conditional regrets.
 - [Blackwell approachability](../blackwell-approachability/README.md): the theory behind regret-based strategies.
 - [No-regret dynamics](../no-regret-dynamics/README.md): unconditional regrets, Hannan consistency and coarse correlated equilibria.
-- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md): a Hannan-consistent (no external regret) algorithm, an alternative to unconditional regret matching.
+- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/hedge-algorithm/README.md): a Hannan-consistent (no external regret) algorithm, an alternative to unconditional regret matching.
 - [Nash's theorem](../nash-s-theorem/README.md): the equilibria that uncoupled dynamics cannot guarantee to reach.

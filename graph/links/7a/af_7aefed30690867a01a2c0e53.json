@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/markov-decision-processes/expected-reward-neg.md"}], "id": "af_7aefed30690867a01a2c0e53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.expectedReward_neg"}}]}

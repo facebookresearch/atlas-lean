@@ -23,7 +23,7 @@ fast spiking currents are omitted.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** "$E_L$ was uniformly distributed across the 3 neurons in the range [-54.5, -63.5] mV to produce one neuron that was intrinsically quiescent and two that were intrinsically oscillating at different frequencies (Figure 5B1)" (Materials and methods, "Reduced model formalization"); its Table 2 gives the synaptic connections as "$w_{ji}=w \in [0.0, 5.0]$".
+**The source's claims beyond the statement above.** The three neurons' $E_L$ values were spread uniformly over the range [-54.5, -63.5] mV, so that one neuron is quiescent on its own and two oscillate on their own, at frequencies that differ (Figure 5B1) (Materials and methods, "Reduced model formalization"); its Table 2 gives the synaptic connections as $w_{ji}=w \in [0.0, 5.0]$.
 
 ## Sources
 

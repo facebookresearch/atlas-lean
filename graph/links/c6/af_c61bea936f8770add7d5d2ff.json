@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/upward-closed-sets-of-markings.md"}], "id": "af_c61bea936f8770add7d5d2ff", "object": [{"location": {"declaration": "Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal"}}]}

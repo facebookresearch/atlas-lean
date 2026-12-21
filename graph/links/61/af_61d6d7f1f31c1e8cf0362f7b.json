@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/solving-linear-congruences/modular-linear-equation-solver.md"}], "id": "af_61d6d7f1f31c1e8cf0362f7b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ModularLinearEquation.modularLinearEquationSolver"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-structures-on-ringed-grothendieck-sites/hom.md"}], "id": "af_a409a41059244ae2913abcb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogStructures.ZariskiLogScheme.Hom"}}]}

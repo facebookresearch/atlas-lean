@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/repetitions-in-words/repeats-and-reconstruction-from-reads/is-identifiable.md"}], "id": "af_4807c7f51d4c5950731b9c6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShotgunReads.IsIdentifiable"}}]}

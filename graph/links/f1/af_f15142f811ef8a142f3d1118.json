@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-modes-of-operation/correct.md"}], "id": "af_f15142f811ef8a142f3d1118", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.NonceEncScheme.Correct"}}]}

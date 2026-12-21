@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/support-ideal-eq-bot-iff-subsingleton.md"}], "id": "af_e1727b35643aff0ec1965fc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.supportIdeal_eq_bot_iff_subsingleton"}}]}

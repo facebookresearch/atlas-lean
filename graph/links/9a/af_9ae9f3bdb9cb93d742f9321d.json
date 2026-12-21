@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/l-zero-commutator.md"}], "id": "af_9ae9f3bdb9cb93d742f9321d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Chemistry.AngularMomentumRotorHydrogen.lZero_commutator"}}]}

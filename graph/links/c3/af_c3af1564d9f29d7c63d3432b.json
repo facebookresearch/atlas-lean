@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/created-limit-functor/image-iso.md"}], "id": "af_c3af1564d9f29d7c63d3432b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.CreatedLimitFunctor.imageIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-survival-chi-square-critical.md"}], "id": "af_6743c199327b4ea2f4bd9b1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.chiSquareSurvival_chiSquareCriticalValue"}}]}

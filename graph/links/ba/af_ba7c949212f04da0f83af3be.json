@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/is-normal-3.md"}], "id": "af_ba7c949212f04da0f83af3be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Universal.Ku.isNormal"}}]}

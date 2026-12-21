@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/is-bayes-correlated-equilibrium-iff-exis.md"}], "id": "af_c1a9f51c23000c0479ad2621", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesCorrelatedEquilibrium.isBayesCorrelatedEquilibrium_iff_exists_expansion"}}]}

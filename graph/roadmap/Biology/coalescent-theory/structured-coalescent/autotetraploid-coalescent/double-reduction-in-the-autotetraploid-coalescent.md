@@ -20,11 +20,11 @@ After this instantaneous adjustment the $n - X - Y - Z_1 - 2Z_2$ surviving linea
 
 - [Pairwise ancestral process of an autotetraploid Wright–Fisher population](pairwise-ancestral-process-of-an-autotetraploid-population.md)
 - [Rate matrix of Kingman's partition-valued coalescent](../../partition-valued-kingman-coalescent/partition-rate.md)
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
 
 ## Proof depends on
 
-- [Möhle's lemma on Markov chains with two time scales](../../../../Probability/markov-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
+- [Möhle's lemma on Markov chains with two time scales](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
 
 ## Expansion
 

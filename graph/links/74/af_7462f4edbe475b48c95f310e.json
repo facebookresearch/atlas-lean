@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/free-presentations-and-path-categories/relative-free-presentation/relative.md"}], "id": "af_7462f4edbe475b48c95f310e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeWords.FreePresentation.relative"}}]}

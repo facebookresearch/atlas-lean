@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/refinement/to-refinement-mapping.md"}], "id": "af_2ac829ca612b18420d3bca6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.ForwardRefinement.toRefinementMapping"}}]}

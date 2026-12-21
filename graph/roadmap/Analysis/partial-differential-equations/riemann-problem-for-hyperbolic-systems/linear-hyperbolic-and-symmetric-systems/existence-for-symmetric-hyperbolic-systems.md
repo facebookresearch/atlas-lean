@@ -18,7 +18,7 @@ If furthermore $s > n / 2 + 1$ and $f \in C([0, T]; H^{s-1}(\mathbb{R}^n; \mathb
 ## Proof depends on
 
 - [L² energy estimate and uniqueness for symmetric hyperbolic systems](energy-estimate-for-symmetric-hyperbolic-systems.md)
-- [Gronwall inequality in integral form](../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 

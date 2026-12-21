@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/map-path-prefix-eq-path-law.md"}], "id": "af_cc06707d2d46fa56108346fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChain.RewardPathLaw.map_pathPrefix_eq_pathLaw"}}]}

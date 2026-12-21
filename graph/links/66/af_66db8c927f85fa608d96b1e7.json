@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-cylinder-eq-cone-point-of-snd-eq-on.md"}], "id": "af_66db8c927f85fa608d96b1e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneCylinder_eq_conePoint_of_snd_eq_one"}}]}

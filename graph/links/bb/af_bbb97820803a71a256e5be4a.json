@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/knuth-morris-pratt-algorithm/kmp-search.md"}], "id": "af_bbb97820803a71a256e5be4a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.kmpSearch"}}]}

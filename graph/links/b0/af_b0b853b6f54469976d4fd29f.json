@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/arrows-squares-and-graded-objects/opposites-of-composable-arrows/unop.md"}], "id": "af_b0b853b6f54469976d4fd29f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.unop"}}]}

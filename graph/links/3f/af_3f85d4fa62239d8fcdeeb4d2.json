@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/universe/right-unitor-tmul.md"}], "id": "af_3f85d4fa62239d8fcdeeb4d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.UniverseTensor.rightUnitor_tmul"}}]}

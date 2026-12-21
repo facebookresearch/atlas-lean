@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/vehicle-and-routing-scheduling/depots.md"}], "id": "af_b8c0b692e4f9289c8453442e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MultipleDepotVehicleScheduling.depots"}}]}

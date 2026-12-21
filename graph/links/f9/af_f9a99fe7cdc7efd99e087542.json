@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/elliptic-cyclic-nine-mod-five/affine-points.md"}], "id": "af_f9a99fe7cdc7efd99e087542", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SteinCurveFive.affine_points"}}]}

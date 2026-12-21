@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/graph-ramsey-three-is-theta.md"}], "id": "af_717ee091b5c0da1214b367bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RamseyThreeTWanted.graphRamsey_three_isTheta"}}]}

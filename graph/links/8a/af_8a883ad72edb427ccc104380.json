@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tm2-recognizable-implies-multi-tape-reco.md"}], "id": "af_8a883ad72edb427ccc104380", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MultiTapeRecognizableBridgeWanted.tm2Recognizable_implies_multiTapeRecognizable"}}]}

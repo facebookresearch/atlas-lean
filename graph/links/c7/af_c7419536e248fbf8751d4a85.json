@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution/satisfies.md"}], "id": "af_c7419536e248fbf8751d4a85", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.ResolutionDerivable.satisfies"}}]}

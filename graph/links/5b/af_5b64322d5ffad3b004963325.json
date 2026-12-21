@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/sum.md"}], "id": "af_5b64322d5ffad3b004963325", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.IsRegexDenoted.sum"}}]}

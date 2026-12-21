@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/hypoexp-occupancy-armitage-doll.md"}], "id": "af_5384512bac2c9a7cc164a41c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hypoexpOccupancy_armitageDoll"}}]}

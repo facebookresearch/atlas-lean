@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/exists-semilinear-equiv-of-base-change.md"}], "id": "af_f79118bd00d346c6c3e2259f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSimpleModule.exists_semilinearEquiv_of_baseChange"}}]}

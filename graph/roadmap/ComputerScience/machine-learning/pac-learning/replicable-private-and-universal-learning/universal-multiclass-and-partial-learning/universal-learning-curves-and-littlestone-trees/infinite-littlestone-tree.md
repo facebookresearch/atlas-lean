@@ -9,9 +9,7 @@ entire infinite branch is required. No finiteness or measurability assumptions a
 
 ## Remarks
 
-The source's claims beyond the statement above.
-
-“The Littlestone dimension is the supremum of the depths of finite Littlestone trees; an infinite Littlestone tree forces infinite Littlestone dimension, but the converse fails in general (a class may have Littlestone trees of every finite depth and no infinite one).” — ATLAS, “Infinite Littlestone trees”, `ecdb4691`, line 9, citing Bousquet et al., *A Theory of Universal Learning*, §1.4.
+The source's claims beyond the statement above. An earlier ATLAS page ("Infinite Littlestone trees", `ecdb4691`, line 9), citing Bousquet et al., *A Theory of Universal Learning*, §1.4, explains that the Littlestone dimension is the least upper bound on the depth of finite Littlestone trees, so an infinite Littlestone tree gives infinite Littlestone dimension. The converse fails in general: a class can have Littlestone trees of every finite depth but no infinite one.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-reflection/map-is-iso-iff-fixed-homtests.md"}], "id": "af_23d75707f9b5b252713d77e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedReflection.map_isIso_iff_fixed_homtests"}}]}

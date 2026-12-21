@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/election-control/plurality-rule.md"}], "id": "af_12774c1a31050f80fcdaea54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ElectionControl.pluralityRule"}}]}

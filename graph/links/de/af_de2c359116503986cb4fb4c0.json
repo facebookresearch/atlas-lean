@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-deontic-logic/valid-box-axiom-t-of-secondary-serial.md"}], "id": "af_de2c359116503986cb4fb4c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.KripkeModel.valid_box_axiomT_of_secondarySerial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/branch-model.md"}], "id": "af_d03f20c786c6d8e4dc4fd58b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HurwitzBranchModels.BranchModel"}}]}

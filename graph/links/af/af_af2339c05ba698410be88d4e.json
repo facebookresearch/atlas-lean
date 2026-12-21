@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/units-of-a-lattice-in-square-and-hexagonal-latti/mul-mem-of-smul-lattice-eq.md"}], "id": "af_af2339c05ba698410be88d4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.mul_mem_of_smul_lattice_eq"}}]}

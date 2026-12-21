@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/complex-geometry/nonsingular-complex-plane-curves/polynomial-fun.md"}], "id": "af_7640cdff4394772b411ff698", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexPlaneCurve.polynomialFun"}}]}

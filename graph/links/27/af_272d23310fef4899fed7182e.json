@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pseudofunctors-and-their-coherence/iso-level-pseudofunctor-constraint-laws/map-iso-associator.md"}], "id": "af_272d23310fef4899fed7182e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pseudofunctor.map₂Iso_associator"}}]}
