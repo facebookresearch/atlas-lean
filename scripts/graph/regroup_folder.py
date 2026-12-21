@@ -29,9 +29,12 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/graph/
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
   BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
   for every remote the checkout knows, whatever BASE says (a pull request's own pushed topic branch is no
-  publication); a remote without a main branch makes adding to a fragment refuse. One fragment holds a pull request's rows (docs/graph/rules.md), so a run
-  without --fragment refuses while the branch already has a fragment BASE lacks (one that a main branch or an
-  operation in progress brought in excepted); the choice is made again just before the fragment is written;
+  publication); a remote without a main branch makes adding to a fragment refuse, and so does a fragment that a line
+  of history the branch merged in has: main's, merged while origin/main lags (fetch origin/main first), or one that
+  `git pull` merged from the branch's pushed copy or a co-author's branch (rebase onto it instead, `git pull
+  --rebase`). One fragment holds a pull request's rows (docs/graph/rules.md), so a run without --fragment refuses
+  while the branch already has a fragment BASE lacks (one that a main branch or an operation in progress brought in
+  excepted); the choice is made again just before the fragment is written;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
   list comes after them, by name, titled by its page's heading; a section of FOLDER's page that this leaves empty
@@ -151,16 +154,21 @@ Refusals write nothing: a FOLDER split into parts already, or that is a card, a 
 whose folder page is not simple (sync_wiki.simple_page); an entry that does not exist, a page or folder without an
 article id, or G or a new address that exists or that the move ledger records as left (sync_wiki.retired_addresses);
 for nest, a FOLDER that is the not-yet-classified field, where the taxonomy has no level for G, and at a field or
-subfield, an entry that is a subfield, a G named as a topic the taxonomy places there, or a nest that would split a
-placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
-whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
-by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; an empty or multi-line
---title; a file of the taxonomy (graph/taxonomy.json, graph/taxonomy/) or of the links (graph/links/) that is not a
-regular file or folder (a symbolic link, say), which a regroup would read or write through, or the legacy layout of
-either (scripts/graph/fragments.py), which it no longer writes; a BASE the branch does not contain (merge it first,
-or pass a --base the branch contains), one against which card_moves.py new-moves would refuse to start the fragment,
-a branch that already has a fragment beside it and no --fragment, a --fragment that is published or not the branch's,
-or a commit or tree of the ledger Git cannot read (an origin/main or other main branch that exists but cannot be read
+subfield, an entry that is a subfield, a G named as a topic the taxonomy places there, a nest that would split a
+placement, or a taxonomy core that is not UTF-8 with line feeds alone (fragments.decode: a carriage return in it,
+say), which the graph's data check refuses too; for parts, a folder of at most 20 entries, or a module folder of at
+most 120, which generate_wiki leaves whole, or a folder page whose own list holds other lines among its items, which
+the part sections would drop; for by-module, a FOLDER that is no topic folder, whose pages come from fewer than two
+modules, or whose pages give no module two of them; an empty or multi-line --title; a file of the taxonomy
+(graph/taxonomy.json, graph/taxonomy/) or of the links (graph/links/) that is not a regular file or folder (a
+symbolic link, say), which a regroup would read or write through, or the legacy layout of either
+(scripts/graph/fragments.py), which it no longer writes; for the runs that make the narrowed copy (a dry run, and an
+apply without --whole-vault), a file or folder the copy takes that is a symbolic link or is reached through one (a
+linked folder of implementation notes, say, an empty one included), which the copy never follows; a BASE the branch
+does not contain (merge it first, or pass a --base the branch contains), one against which card_moves.py new-moves
+would refuse to start the fragment, a branch that already has a fragment beside it and no --fragment, a --fragment
+that is published, that is not the branch's, or that a line of history the branch merged in has (merged_in), or a
+commit or tree of the ledger Git cannot read (an origin/main or other main branch that exists but cannot be read
 included); and a merge, cherry-pick, revert or rebase in progress in the checkout. A folder that still holds more
 than 24 entries once regrouped, or more than 120 for a folder whose navigation is `module`, is warned about.
 """
@@ -1546,7 +1554,8 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
     *field_path*, and the placements placed there (placement_writes): every placement of *field_path* that places a
     page it receives (by the module of the declaration the page's row credits) or names a topic folder it receives (by
     the slug of its title, as generate_wiki names a topic folder), with every placement of *field_path* that shares
-    one of their titles; refused when one of those also places a page *field_path* keeps."""
+    one of their titles; refused when one of those also places a page *field_path* keeps, or when the core is not UTF-8
+    with line feeds alone (fragments.decode)."""
     subject, slug = field_path.split("/", 1)
     spec = dict(wiki.taxonomy_folders(taxonomy["subjects"][subject]["fields"]))[slug]
     subfields = {sub["slug"] for sub in spec.get("subfields", [])}
@@ -1593,7 +1602,13 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
         raise Refused(f"{group.path}: the placements this nest moves to the new subfield ({', '.join(named)}) also "
                       f"place pages it leaves in the field: {', '.join(left[:8])}" + (" ..." if len(left) > 8 else "")
                       + "; nest them too, or regroup inside a topic instead")
-    text = wiki.TAXONOMY.read_text(encoding="utf-8")
+    # Read as bytes: read_text would turn a carriage return into a line feed, so that the write, made only over the
+    # bytes read (Journal.write), would find the file changed at the end of the run and undo it.
+    try:
+        text = fragments.decode(wiki.TAXONOMY.read_bytes())
+    except ValueError as error:
+        raise Refused(f"graph/taxonomy.json: {error}; the graph's data files are UTF-8 with line feeds alone, one at "
+                      "the end (scripts/graph/fragments.py): fix it first") from None
     moved = placement_writes({key: {**placements[key], "to": group.path} for key in keys})
     if (json.loads(text) != {key: value for key, value in taxonomy.items() if key != "placements"}
             or any(read is None or fragments.placement_value(read) != placements[key]
@@ -1885,6 +1900,11 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
             parent = parent.parent
 
     def take_tree(relative: str) -> None:
+        """Copy a file of the vault, or a folder whole but for the symbolic links in it, with take. A root that is a
+        symbolic link or is reached through one (move._linked) is refused before anything there is read, an empty
+        linked folder and a missing path behind a linked folder included: is_dir and rglob would follow the link."""
+        if move._linked(real, real / relative):
+            raise Refused(f"{relative}: a symbolic link or reached through one, which the copy will not follow")
         if (real / relative).is_file():
             take(relative)
         elif (real / relative).is_dir():
@@ -2601,6 +2621,28 @@ def new_fragments(base: str, fragments: int | None) -> list[str]:
     return sorted(name for name in os.listdir(fragments) if name not in at_base)
 
 
+def merged_in(name: str, base: str) -> tuple[str, str] | None:
+    """The newest merge on HEAD's first-parent line since the commit *base* that has the fragment *name* in one of its
+    other parents, and that parent; None when there is none. The fragment is then on a line of history the branch
+    merged in, whichever commit added it: main's, when the branch merges a newer main while origin/main lags (main
+    takes in each pull request's fragment by such a merge), the branch's own once main has merged it and the branch
+    merges that main back, or one that `git pull` merged from the branch's pushed copy or a co-author's branch.
+    Rebasing onto such a line instead (`git pull --rebase`) leaves no such merge, so the fragment can be named. This
+    reads the local history alone, not what main has published since origin/main was fetched. A commit or tree Git
+    cannot read raises Unreadable."""
+    try:
+        merges = git("rev-list", "--first-parent", "--min-parents=2", "--parents", "HEAD", f"^{base}").splitlines()
+    except subprocess.CalledProcessError as error:
+        reason = (error.stderr or "").strip().splitlines()
+        raise Unreadable(f"HEAD ({base[:12]}..HEAD): its merges cannot be read from Git"
+                         + (f" ({reason[-1]})" if reason else "")) from None
+    for merge, _, *others in (line.split() for line in merges):
+        for parent in others:
+            if name in fragment_names(parent, f"a parent of the merge {merge[:12]}"):
+                return merge, parent
+    return None
+
+
 def ledger_target(base: str, published: Sources, named: str | None = None,
                   shown: str | None = None) -> tuple[str | None, str | None]:
     """Where this run's ledger rows go, and why they can go nowhere, or None. Read without writing anything.
@@ -2612,9 +2654,9 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
     fragments a main branch or an operation brought in, and never pick a fragment to write to. While a remote has no
     main branch, whether such a fragment is published cannot be told, and the refusal says so. A named fragment must
     be one of the checkout's that *base* lacks, that origin/main (which must exist) and every other published commit
-    lack, and the branch's only such fragment, with no remote lacking a main branch. A
-    commit or tree this needs that Git cannot read refuses, naming it. *shown* names BASE in a refusal (--base as
-    given)."""
+    lack, that no line of history the branch merged in has (merged_in: main's, merged while origin/main lags, say),
+    and the branch's only such fragment, with no remote lacking a main branch. A commit or tree this needs that Git
+    cannot read refuses, naming it. *shown* names BASE in a refusal (--base as given)."""
     shown = shown or base
     if problem := card_moves.checkout_problem():
         return None, f"the ledger fragment cannot be made: {problem}"
@@ -2637,7 +2679,7 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
                 return None, (f"the branch already has fragments that {shown} lacks: {listed(own)}. One fragment holds "
                               "a pull request's rows (docs/graph/rules.md), and a run writes a new one only while there "
                               "is none: pass --fragment NAME to add the rows to the branch's own, or, if they came "
-                              "from main, pass a --base that has them")
+                              "from main, fetch origin/main first, or pass a --base that has them")
             return None, None
         if problem := card_moves.name_problem(named):
             return None, f"--fragment {named}: {problem}"
@@ -2651,6 +2693,12 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
                           f"({'its base has it' if named in fragment_names(base, '--base') else 'no such fragment'})")
         if holders := [label for label, commit in published.commits if named in fragment_names(commit, label)]:
             return None, f"--fragment {named}: a fragment {', '.join(holders)} has, published, which is never edited"
+        if came := merged_in(named, base):
+            return None, (f"--fragment {named}: the merge {came[0][:12]} merged in {came[1][:12]}, which has it: "
+                          "it may be a fragment main has published since origin/main was last fetched, which is never "
+                          "edited: fetch origin/main first; or, if `git pull` made that merge from the branch's pushed "
+                          "copy or a co-author's branch, rebase onto that line instead (git pull --rebase), which "
+                          "leaves no such merge")
         if others := [name for name in own if name != named]:
             return None, (f"--fragment {named}: the branch also has fragments that {shown} lacks ({listed(others)}); "
                           "one fragment holds a pull request's rows")
@@ -2953,8 +3001,9 @@ def main(argv: list[str]) -> int:
                         help="the commit the ledger and its check compare with (default origin/main, as new-moves)")
     common.add_argument("--fragment", metavar="NAME",
                         help="add the rows to this fragment of the branch (a name in scripts/card-moves.d that --base "
-                             "and every remote's main branch lack); without it, the run writes a new fragment, and "
-                             "refuses while the branch already has one")
+                             "and every remote's main branch lack, and that no line of history the branch merged in "
+                             "has: fetch origin/main first, and pull with --rebase); without it, the run writes a new "
+                             "fragment, and refuses while the branch already has one")
     common.add_argument("--skip-checks", action="store_true")
     common.add_argument("--whole-vault", action="store_true", help="run autoform move on the checkout itself")
     common.add_argument("--claims", metavar="DIR_OR_URL",
