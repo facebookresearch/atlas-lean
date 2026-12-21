@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister/crc-reg-cons.md"}], "id": "af_62c163e50e66774b335723ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.crcReg_cons"}}]}

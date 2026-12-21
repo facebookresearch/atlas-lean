@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/subtree-collapse-in-rooted-tree-orders/collapse-eq-self-or-eq.md"}], "id": "af_a052454799e4c21ffd82fa61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SubtreeCollapse.collapse_eq_self_or_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/is-distribution-of-mem-coarse-correlated.md"}], "id": "af_d36dcc5e6f5404abd51061dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PriceOfAnarchy.isDistribution_of_mem_coarseCorrelatedEquilibria"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-cotensor-unit/naturality.md"}], "id": "af_f77bb3d95b8dd2cef59e054e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.ScalarCotensorUnit.naturality"}}]}

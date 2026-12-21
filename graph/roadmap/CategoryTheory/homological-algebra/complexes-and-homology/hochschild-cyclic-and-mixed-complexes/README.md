@@ -1,0 +1,25 @@
+# Hochschild, cyclic and mixed complexes
+
+Hochschild chain complexes with unital and nonunital coefficients, mixed complexes, Connes bicomplexes and SBI sequences, cyclic homology, and derived Hochschild homology with Morita invariance, excision and Hodge decompositions.
+
+- [Canonical generators of mixed-complex Connes tails](canonical-generators-of-mixed-complex-connes-tai/README.md)
+- [Canonical SBI morphisms of the actual Connes construction](canonical-sbi-morphisms-of-the-actual-connes-con/README.md)
+- [Chain-level presentations of connective SBI sequences](chain-level-presentations-of-connective-sbi-sequ/README.md)
+- [Coefficient and algebra maps of the actual Hochschild complex](coefficient-and-algebra-maps-of-the-actual-hochs/README.md)
+- [Connes bicomplexes and SBI data for mixed complexes](connes-bicomplexes-and-sbi-data-for-mixed-comple/README.md)
+- [Constructing the actual Connes bicomplex of a mixed complex](constructing-the-actual-connes-bicomplex-of-a-mi/README.md)
+- [Contracted chain-map bridges through the native boundary-homotopy API](contracted-chain-map-bridges-through-the-native/README.md)
+- [Degree-zero Hochschild homology of a genuine bimodule](degree-zero-hochschild-homology-of-a-genuine-bim/README.md)
+- [Functorial comparison for cyclic homology of mixed complexes](functorial-comparison-for-cyclic-homology-of-mix/README.md)
+- [Local diagonal tensor homology and Kähler forms](local-diagonal-tensor-homology-and-k-hler-forms/README.md)
+- [Mixed complexes](mixed-complexes/README.md)
+- [Mixed complexes from their original degree-one zero homotopy](mixed-complexes-from-their-original-degree-one-z/README.md)
+- [Natural-number indexed SBI diagrams](natural-number-indexed-sbi-diagrams/README.md)
+- [Nonunital coefficient representations and unitization](nonunital-coefficient-representations-and-unitiz/README.md)
+- [Nonunital Hochschild coefficient maps](nonunital-hochschild-coefficient-maps/README.md)
+- [The actual two-degree tail of a mixed Connes complex](the-actual-two-degree-tail-of-a-mixed-connes-com/README.md)
+- [The canonical coefficient Hochschild bar](the-canonical-coefficient-hochschild-bar/README.md)
+- [Derived Hochschild homology, Morita invariance, and excision](derived-hochschild-morita-excision.md)
+- [Shuffle operations, Hodge pieces, and Harrison comparison](shuffle-hodge-harrison-methods.md)
+- [Hochschild chains with nonunital coefficient actions](hochschild-chains-with-nonunital-coefficient-act/README.md)
+- [Comparing nonunital and unital coefficient Hochschild chains](complex-iso-unital.md)

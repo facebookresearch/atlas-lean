@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/graph-cotangent-lines/cotangent-pullback-iso.md"}], "id": "af_534708f2ce96478708f7ce26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GraphCotangentLines.cotangentPullbackIso"}}]}

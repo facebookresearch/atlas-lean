@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/is-robdd-restrict.md"}], "id": "af_31d90a3d7f3e5430d5c77b52", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.isROBDD_restrict"}}]}

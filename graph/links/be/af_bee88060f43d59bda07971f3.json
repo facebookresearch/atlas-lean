@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/take-while-append-cons-tail-drop-while.md"}], "id": "af_bee88060f43d59bda07971f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.takeWhile_append_cons_tail_dropWhile"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/irrational-rotation-averages/tendsto-average-periodic.md"}], "id": "af_d533f141485a5d472e347678", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IrrationalRotationAverages.tendsto_average_periodic"}}]}

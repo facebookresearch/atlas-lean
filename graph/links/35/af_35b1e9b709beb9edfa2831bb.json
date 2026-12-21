@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/finite-support/exists-bound-of-has-finite-support.md"}], "id": "af_35b1e9b709beb9edfa2831bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.LocallyFinite.exists_bound_of_hasFiniteSupport"}}]}

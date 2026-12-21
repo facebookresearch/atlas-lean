@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/fourier-series-of-periodic-distributions/fourier-series-of-the-dirac-comb.md"}], "id": "af_f17c3d9b51f816c600863887", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "SchwartzMap.tsum_eq_tsum_fourier", "relation": "variant"}]}}}

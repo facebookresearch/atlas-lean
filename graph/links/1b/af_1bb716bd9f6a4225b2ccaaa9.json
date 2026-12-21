@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/single-edge-birth/triangle-boundary-ne-zero-iff.md"}], "id": "af_1bb716bd9f6a4225b2ccaaa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.triangle_boundary_ne_zero_iff"}}]}

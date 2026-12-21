@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-permutations/prp-real-eq-prf-real.md"}], "id": "af_c010e08f396013c9be85ee31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRP.prpReal_eq_prfReal"}}]}

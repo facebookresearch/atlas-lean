@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/final-size-of-a-stochastic-epidemic-in-a-large-p/trunc-dev.md"}], "id": "af_bcc68afb244549d4bd3571cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.EarlyEpidemicFinalSize.truncDev"}}]}

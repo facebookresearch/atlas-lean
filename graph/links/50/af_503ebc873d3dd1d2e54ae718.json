@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/palindromes-lcp-arrays-and-multipattern-matching/borders-and-periods.md"}], "id": "af_503ebc873d3dd1d2e54ae718", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.borders_and_periods"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/sum-eq-zero-filter-cube-of-two-values.md"}], "id": "af_b28a439b09a0d357e7f12cc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.sum_eq_zero_filter_cube_of_two_values"}}]}
