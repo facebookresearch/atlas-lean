@@ -31,18 +31,16 @@ private theorem propagate {q : ℝ} {f : ℕ → ℝ} (hq : 0 ≤ q) (h0 : 0 ≤
   | zero => exact h0
   | succ n ih => have h := hp n; unfold stepFilter at h; linarith [mul_nonneg hq ih]
 
-/-- **A double-straddle discrepancy grows at every larger sample size.**
-A batch of independent draws must contain a point on each side of a fixed middle interval.
-The left and right tail probabilities $x,y$ are positive and sum to at most one. A detector
-with a fixed offset and positive gain reports an affine function of the double-straddle
-probability. Allow the second model its own offset and gain. Agreement at sizes one, two and
-three fixes the offset, total tail mass and gain times tail product. If the first model has
-the smaller tail product, its excess reading at size four is twice that common scaled product
-times the difference of the tail products. Its excess then grows strictly at every size.
+/-- **A calibrated gap between two closed-form tail readouts grows at every larger size.**
+For $x,y,z,w>0$ with $x+y\le1$ and $z+w\le1$, offsets $a,c$ and gains $b,d>0$, let
+$R(n)=a+b\,(1-(1-x)^n-(1-y)^n+(1-x-y)^n)$ and $R'(n)=c+d\,(1-(1-z)^n-(1-w)^n+(1-z-w)^n)$,
+and let the gap be $R(n)-R'(n)$. If the gap vanishes at $n=1,2,3$, then $a=c$, $x+y=z+w$ and
+$b\,xy=d\,zw$. If moreover $xy<zw$, the gap at $n=4$ is $2\,b\,xy\,(zw-xy)$, and the gap
+increases strictly from every size $n+3$ to $n+4$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.19, p. 178, for the ordered observations from independent draws.
-Proved here: increasing separation after three calibrated matches for a two-tail detector.
+Proved here: the increasing separation after three matches of the closed forms.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem growing_double_straddle_contrast {x y z w a b c d : ℝ}
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hw : 0 < w) (hs : x + y ≤ 1) (ht : z + w ≤ 1)
