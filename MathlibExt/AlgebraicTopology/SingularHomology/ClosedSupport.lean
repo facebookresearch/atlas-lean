@@ -160,8 +160,12 @@ inclusion of the excised pair into the ambient pair.
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, p. 152 (not read; unverified), relative Mayer–Vietoris sequence, taking
 the whole space for both pieces and the complements of $A$ and $B$ as subspaces; used in §3.3,
-proof of Lemma 3.27, step (1), p. 237. This construction of the connecting map (triple
-boundary, inverse excision, inclusion of pairs) is derived here. -/
+proof of Lemma 3.27, step (1), p. 237. The connecting map has the form of the one in §2.2,
+Exercise 38, p. 159, for the long exact sequences of the triples
+$(X,X\setminus(A\cap B),X\setminus B)$ and $(X,X\setminus A,X\setminus(A\cup B))$, whose terms
+$H_i(X\setminus A,X\setminus(A\cup B))$ and $H_i(X\setminus(A\cap B),X\setminus B)$ are
+identified by excision; Exercise 39 derives relative Mayer–Vietoris sequences this way for CW
+pairs whose two pieces coincide. -/
 def boundary (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
     group G q (A ∩ B) ⟶ group G (q - 1) (A ∪ B) :=
   δ G q (S A B) ≫ back A B G hA hB (q - 1) ≫ α G (q - 1) (T A B)
