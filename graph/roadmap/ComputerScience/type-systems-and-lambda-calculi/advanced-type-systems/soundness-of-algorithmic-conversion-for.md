@@ -11,12 +11,13 @@ For Martin-Löf type theory with dependent function types with $\eta$, natural n
 ## Proof depends on
 
 - [Π-injectivity and syntactic validity for λΠUN](martin-lof-type-theory-with-one-universe/pi-injectivity-and-syntactic-validity-for-lambda-pi-u-n.md)
+- [Neutral type equality for λΠUN](martin-lof-type-theory-with-one-universe/neutral-type-equality.md)
 
 ## Expansion
 
 This page becomes ready once:
 
-- Neutral type equality and universe membership for λΠUN (Theorems 3.33 and 3.34 of the source) (proof prerequisite; not yet stated)
+- Universe membership for λΠUN (Theorem 3.34 of the source) (proof prerequisite; not yet stated)
 
 ## Sources
 
