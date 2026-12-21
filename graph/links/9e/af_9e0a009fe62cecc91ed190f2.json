@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/condorcet-domains/restrict-succ-above-extend-last.md"}], "id": "af_9e0a009fe62cecc91ed190f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.restrictSuccAbove_extendLast"}}]}

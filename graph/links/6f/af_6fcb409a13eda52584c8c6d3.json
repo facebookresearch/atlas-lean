@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/hermitian-objects-and-specified-adjoints/dagger-functor.md"}], "id": "af_6fcb409a13eda52584c8c6d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.HermitianDuality.HermitianObject.daggerFunctor"}}]}

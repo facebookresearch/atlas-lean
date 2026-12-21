@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/semigroup-intersection-iff-products.md"}], "id": "af_2cdd7f669510d7907538d79b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.semigroupIntersection_iff_products"}}]}

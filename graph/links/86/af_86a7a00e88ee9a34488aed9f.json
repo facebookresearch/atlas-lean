@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/weighted-resolution-modularity/score-singletons.md"}], "id": "af_86a7a00e88ee9a34488aed9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ResolutionModularity.Network.score_singletons"}}]}

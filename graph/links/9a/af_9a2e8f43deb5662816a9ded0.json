@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionarily-stable-strategies-in-asymmetric-g/is-ess-symmetrize-iff.md"}], "id": "af_9a2e8f43deb5662816a9ded0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.AsymmetricESS.isESS_symmetrize_iff"}}]}

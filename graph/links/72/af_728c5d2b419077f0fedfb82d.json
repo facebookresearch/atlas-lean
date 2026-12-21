@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-image-quasi-iso/quasi-iso-map-homological-complex-iff-of.md"}], "id": "af_728c5d2b419077f0fedfb82d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.quasiIso_mapHomologicalComplex_iff_of_projective"}}]}

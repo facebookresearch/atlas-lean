@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/spectral-order-opposite/is-self-adjoint-op-iff.md"}], "id": "af_5da713b0b72e16301a34175d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulOpposite.isSelfAdjoint_op_iff"}}]}

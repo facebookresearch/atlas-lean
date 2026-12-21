@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/top-mul-interim-alloc-eq-integral.md"}], "id": "af_518d7e3ccc39a55a05bdbf28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.top_mul_interimAlloc_eq_integral"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/pasting-and-interchange/unit-word-frame/left-unit-word-heq-of-full-receiver.md"}], "id": "af_d7580c3899e8e0952871085e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.leftUnitWord_heq_of_full_receiver"}}]}

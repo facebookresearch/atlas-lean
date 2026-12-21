@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/covariant-representations-and-haar-crossed-produ/crossed-star-coefficient-left.md"}], "id": "af_e7c7c61f934963611c0750b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HaarTwistedCore.crossedStar_coefficientLeft"}}]}

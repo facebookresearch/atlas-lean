@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/binary-reed-solomon-image/image-code.md"}], "id": "af_0b149615ebaf8ba42a620d15", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BinaryReedSolomon.imageCode"}}]}

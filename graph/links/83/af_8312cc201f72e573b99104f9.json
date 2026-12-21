@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/fair-bit-sampling-with-a-running-time-tail/hit-eq-cylinders.md"}], "id": "af_8312cc201f72e573b99104f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.FairSampler.hit_eq_cylinders"}}]}

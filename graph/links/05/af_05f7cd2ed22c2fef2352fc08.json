@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/has-expected-utility-pure-iff.md"}], "id": "af_05f7cd2ed22c2fef2352fc08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.hasExpectedUtility_pure_iff"}}]}

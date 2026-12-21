@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bimod/tensor-bimod-act-right-eq.md"}], "id": "af_e59cd3ea9e4da2ede045943b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Bimod.tensorBimod_actRight_eq"}}]}

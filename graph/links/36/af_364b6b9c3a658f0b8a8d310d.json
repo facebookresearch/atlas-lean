@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/conormal-modules-and-cotangent-complexes/resolution-cotangent/resolution-cotangent-push-adjoint.md"}], "id": "af_364b6b9c3a658f0b8a8d310d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.resolutionCotangentPushAdjoint"}}]}

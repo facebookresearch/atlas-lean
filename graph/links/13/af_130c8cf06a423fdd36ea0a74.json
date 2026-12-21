@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/rectangles-in-the-boolean-cube/corners.md"}], "id": "af_130c8cf06a423fdd36ea0a74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubeRectangle.corners"}}]}
