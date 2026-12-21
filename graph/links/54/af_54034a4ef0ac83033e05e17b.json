@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/prefix-codes/delimited-encode.md"}], "id": "af_54034a4ef0ac83033e05e17b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.delimitedEncode"}}]}

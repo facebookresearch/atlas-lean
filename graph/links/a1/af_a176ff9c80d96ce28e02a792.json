@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/mass-action-field.md"}], "id": "af_a176ff9c80d96ce28e02a792", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RealExponentNetwork.massActionField"}}]}

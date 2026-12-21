@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/shapley-shubik-voting-power/positive-power-at.md"}], "id": "af_d3837ac90d54d14339ff77fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.positivePowerAt"}}]}

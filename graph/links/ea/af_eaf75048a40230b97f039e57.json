@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/selection-principles/has-monotonic-ssp-of-compact-space.md"}], "id": "af_eaf75048a40230b97f039e57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.MonotonicNotWeakSSPAMR134Problem0041Wanted.hasMonotonicSSP_of_compactSpace"}}]}

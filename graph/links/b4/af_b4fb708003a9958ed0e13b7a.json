@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/parabolic-cylinder-function-u-a-z/parabolic-cylinder-u-zero.md"}], "id": "af_b4fb708003a9958ed0e13b7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.parabolicCylinderU_zero"}}]}

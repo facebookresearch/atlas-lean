@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/shift-fun-iterate-apply.md"}], "id": "af_6ac3d1f646fdd26f0b51618e", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftFredholmIndex.shiftFun_iterate_apply"}}]}

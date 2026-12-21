@@ -15,7 +15,7 @@ The pushforward of $p$ under $\omega \mapsto (f(\omega), g(\omega))$ is a coupli
 ## Depends on
 
 - [Approximate coupling of discrete distributions](approximate-coupling.md)
-- [Total variation distance between finite measures](../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

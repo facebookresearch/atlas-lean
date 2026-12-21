@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-noise-op-nonneg.md"}], "id": "af_184d70dd51fbb31a99c88b9c", "object": [{"location": {"declaration": "BooleanCube.boolNoiseOp_nonneg"}}]}

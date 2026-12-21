@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/classical-loop-coefficient-tests/loop-map.md"}], "id": "af_c44704d4b052f6048f10748f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ClassicalLoopCoefficientTests.loopMap"}}]}

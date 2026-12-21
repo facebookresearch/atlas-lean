@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/probing-data-soft-constraints-in-rna-folding/pair-prob-mem-icc.md"}], "id": "af_6e9610f874af91686c39e3e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Probing.pairProb_mem_Icc"}}]}

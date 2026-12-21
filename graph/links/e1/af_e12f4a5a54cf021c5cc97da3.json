@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/braided/map-braiding-hom.md"}], "id": "af_e12f4a5a54cf021c5cc97da3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.ι_map_braiding_hom"}}]}

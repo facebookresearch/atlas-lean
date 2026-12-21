@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/star-hull-umlaufsatz/shu-star-hull-mpl-is-cycle.md"}], "id": "af_494ba2c7081ddd460be09258", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.shu_starHull_mpl_isCycle"}}]}

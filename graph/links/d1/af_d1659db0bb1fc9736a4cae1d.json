@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/stochastic-heat-equation-and-kpz/uc.md"}], "id": "af_d1659db0bb1fc9736a4cae1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.KPZFixedPointWanted.UC"}}]}

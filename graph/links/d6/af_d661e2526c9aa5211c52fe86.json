@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/projective-scheme.md"}], "id": "af_d661e2526c9aa5211c52fe86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.ProjectiveScheme"}}]}

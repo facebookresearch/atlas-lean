@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/ulam-method-and-doubling-map/measurable-doubling-map.md"}], "id": "af_feb1ed40cc73282b602cbbe6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UlamDiscretization.measurable_doublingMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/aalen-johansen-estimator-and-multi-state-models/part-04/increment-cov.md"}], "id": "af_7a02e400dc8c704ccb881bb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.AalenJohansenClosedForm.incrementCov"}}]}

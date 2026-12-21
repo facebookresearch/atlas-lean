@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/chord-diagram-models-of-rna-pseudoknots/chord.md"}], "id": "af_57caddaace86cb4c286b5bda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearChordDiagram.chord"}}]}

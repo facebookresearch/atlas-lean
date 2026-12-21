@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/frobenius-and-perfection/frobenius-perfection-models/perfection-ring.md"}], "id": "af_d83adbf3d99fc40340d781aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FrobeniusPerfectionModels.perfectionRing"}}]}

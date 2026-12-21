@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus-of-communicating-systems/relabelling-empty.md"}], "id": "af_a6fe714a225f4a4ff7e41419", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.relabelling_empty"}}]}

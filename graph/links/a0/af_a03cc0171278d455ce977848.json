@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/powersort-policy-and-cost-bridge/valid-within.md"}], "id": "af_a03cc0171278d455ce977848", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.RunSpan.ValidWithin"}}]}

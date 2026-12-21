@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/universal-representation/universal-state-cyclic-vector.md"}], "id": "af_194dc8d633add8fbd9aa0646", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.universalStateCyclicVector"}}]}

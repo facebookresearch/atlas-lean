@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/gray-net-power-eq-emitted-sub-absorbed.md"}], "id": "af_ae9ca7958f8a85ca3b471aaa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.grayNetPower_eq_emitted_sub_absorbed"}}]}

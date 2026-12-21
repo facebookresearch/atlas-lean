@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative/simplex-subspace.md"}], "id": "af_6dc2b602ee35d7a82ee3525b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "LocalCoefficientSystem.Relative.simplex_subspace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/strict/exists-strict-seminorm-ne-zero.md"}], "id": "af_b0cc1b07ac2fb2e901610d75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.exists_strictSeminorm_ne_zero"}}]}

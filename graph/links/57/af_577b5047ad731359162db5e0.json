@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/rank-two-seq-one-two-laurent.md"}], "id": "af_577b5047ad731359162db5e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.rankTwoSeq_one_two_laurent"}}]}

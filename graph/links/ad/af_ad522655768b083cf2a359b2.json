@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/of-is-iso.md"}], "id": "af_ad522655768b083cf2a359b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.IsAdmissibleMono.of_isIso"}}]}

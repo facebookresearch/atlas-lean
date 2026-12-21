@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/exists-unique-eq-add-mul-affine-y.md"}], "id": "af_d0d6d387524da5241ef01812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.existsUnique_eq_add_mul_affineY"}}]}

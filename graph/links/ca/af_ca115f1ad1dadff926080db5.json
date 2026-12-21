@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/derived-quiver-stability/derived-charge.md"}], "id": "af_ca115f1ad1dadff926080db5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.DerivedQuiverStability.derivedCharge"}}]}

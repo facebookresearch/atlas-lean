@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/dequeue-eq-none-iff.md"}], "id": "af_b1c3856363ba4a909abf9b19", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.dequeue?_eq_none_iff"}}]}

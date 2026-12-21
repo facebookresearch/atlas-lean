@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/hutchinson-delayed-logistic-equation/abs-le-step.md"}], "id": "af_47992773972fbb5fa16ec36f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.DelayedLogistic.IsWrightSolution.abs_le_step"}}]}

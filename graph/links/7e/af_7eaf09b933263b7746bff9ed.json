@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/identity-comparisons-between-two-explicit-model/trivial-fibrations-iff.md"}], "id": "af_7eaf09b933263b7746bff9ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ExplicitModelIdentity.trivialFibrations_iff"}}]}

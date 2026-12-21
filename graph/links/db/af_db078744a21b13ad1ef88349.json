@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversions.md"}], "id": "af_db078744a21b13ad1ef88349", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.permInversions"}}]}

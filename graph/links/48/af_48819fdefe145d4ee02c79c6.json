@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/witness-encryption-and-evasive-lwe/efficient.md"}], "id": "af_48819fdefe145d4ee02c79c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.WitnessEncryption.Efficient"}}]}

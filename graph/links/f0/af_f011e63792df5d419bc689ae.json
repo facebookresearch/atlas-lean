@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/embeddings-truncations-and-shapes/homology-monoidal-trunc-le/trunc-le-unit.md"}], "id": "af_f011e63792df5d419bc689ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.truncLE'Unit"}}]}

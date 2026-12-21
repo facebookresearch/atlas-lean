@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-matching-map-arrow-functor.md"}], "id": "af_936ac7f15e527132e3b76f62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.relativeMatchingMapArrowFunctor"}}]}

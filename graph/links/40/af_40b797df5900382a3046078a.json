@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/eventually-nonnegative-powers/one-sided-positive-coeff-cover.md"}], "id": "af_40b797df5900382a3046078a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.OneSidedPositiveCoeffCover"}}]}

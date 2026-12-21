@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/expansion-law-and-head-normal-forms-in-ccs/parallel-sum-bisimilar-expansion.md"}], "id": "af_cfdef16b9a84e0dad0e6b2dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.parallel_sum_bisimilar_expansion"}}]}

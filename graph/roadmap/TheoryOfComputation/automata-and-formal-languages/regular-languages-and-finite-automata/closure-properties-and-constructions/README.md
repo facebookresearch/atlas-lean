@@ -1,0 +1,28 @@
+# Closure properties and automaton constructions
+
+Closure of regular languages under swaps, insertions, shuffles, projections and arithmetic on numerals, regularity of specific languages of binary words, and explicit automata and subset constructions with their state counts.
+
+- [Closure properties of regular languages](closure-properties-of-regular-languages/README.md)
+- [Regular languages are closed under one adjacent swap](adjacent-swaps/README.md)
+- [Binary words with an interior square](binary-interior-square/README.md)
+- [Automata for binary multiples of a fixed number](binary-multiples/README.md)
+- [Regularity of binary sums](binary-sum.md)
+- [Words transferable across the boundary of a concatenation](boundary-transfer/README.md)
+- [Determinizing nondeterministic automata with capped run counts](capped-nfa-run-vector/README.md)
+- [Block languages with coprime or divisible run lengths](coprime-divisible-blocks/README.md)
+- [Extremal words of regular languages](extremal-words/README.md)
+- [Inserting and deleting one letter in regular languages](factor-replacement/README.md)
+- [The subset construction for a three-state automaton with silent moves](four-reachable-subsets/README.md)
+- [Prefixes with extensions of prescribed lengths](length-indexed-extensions/README.md)
+- [Languages defined by Mealy machines](mealy-languages/README.md)
+- [The greatest safe nonblocking region of a finite automaton](nonblocking-dfa-safety-menu-census/README.md)
+- [Residues of occurrence counts are regular](occurrence-count-residues/README.md)
+- [Runs of an automaton for two ones separated by at most one zero](optional-gap-runs/README.md)
+- [Avoiding palindromic factors of given lengths](palindrome-factor-avoidance/README.md)
+- [Even-position projections of regular languages](perfect-shuffle/README.md)
+- [Bounded prefix imbalance is regular](prefix-imbalance/README.md)
+- [Final-set pairs for product automata](product-final-factor-inventory/README.md)
+- [Tests on the reachable state set of a nondeterministic automaton](reachable-set-tests/README.md)
+- [Affine maps of binary numerals preserve regularity](regular-binary-arithmetic/README.md)
+- [Conditions on powers of words preserve regularity](regular-power-profiles/README.md)
+- [Kleene stars of unary languages are regular](unary-kleene-star/README.md)

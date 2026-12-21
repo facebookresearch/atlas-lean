@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/character-sums-of-linear-and-affine-forms-over-z/std-add-char-mul-star.md"}], "id": "af_d4a8128f19ae0cfa79dc1196", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.stdAddChar_mul_star"}}]}

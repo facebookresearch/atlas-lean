@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/resp-eq-soft-assign.md"}], "id": "af_f2b56d05a8449f622c7e6b15", "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.HardEM.resp_eq_softAssign"}}]}

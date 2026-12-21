@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/random-reshuffling/random-reshuffling-law-apply.md"}], "id": "af_586650129ae93c168af4d0a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.randomReshuffling_law_apply"}}]}

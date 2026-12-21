@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/international-economics/small-country-tariff/integral-supply.md"}], "id": "af_6f88d36657448bd5b888da8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Tariff.integral_supply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/scoped-pure-system-f/lift-sub.md"}], "id": "af_fcbfc564a37c021fc1f987bd", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Ty.liftSub"}}]}

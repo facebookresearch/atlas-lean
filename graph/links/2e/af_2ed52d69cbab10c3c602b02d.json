@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/ulam-method-and-doubling-map/transition-matrix-doubling-map-apply.md"}], "id": "af_2ed52d69cbab10c3c602b02d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UlamDiscretization.transitionMatrix_doublingMap_apply"}}]}

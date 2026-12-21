@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/final-amplitudes-append-steps.md"}], "id": "af_9e468e46d1bb744ad37d2e05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.QueryAlgorithm.finalAmplitudes_appendSteps"}}]}

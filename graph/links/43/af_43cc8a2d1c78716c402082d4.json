@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/sum-mu-top-of-inf-eq-bot.md"}], "id": "af_43cc8a2d1c78716c402082d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.Lattice.sum_mu_top_of_inf_eq_bot"}}]}

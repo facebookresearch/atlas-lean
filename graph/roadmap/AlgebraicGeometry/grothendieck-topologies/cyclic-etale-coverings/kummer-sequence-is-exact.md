@@ -2,13 +2,13 @@
 
 Let $X$ be a scheme and $n \ge 1$ an integer that is not divisible by the characteristic of any
 residue field of $X$. Then the Kummer sequence of sheaves on the small étale site of $X$
-([Kummer Sequence](../../not-yet-classified/small-etale-torsion-coefficients/kummer-sequence.md))
+([Kummer Sequence](../etale-cohomology/small-etale-torsion-coefficients/kummer-sequence.md))
 
 $$0 \to \mu_n \to \mathbb{G}_m \xrightarrow{\ t \mapsto t^n\ } \mathbb{G}_m \to 0,$$
 
 where $\mathbb{G}_m(U) = \Gamma(U, \mathcal{O}_U)^\times$ and $\mu_n$ is the kernel of the $n$-th
 power map, is short exact
-([Kummer Exactness](../../not-yet-classified/small-etale-torsion-coefficients/kummer-exactness.md)):
+([Kummer Exactness](../etale-cohomology/small-etale-torsion-coefficients/kummer-exactness.md)):
 the $n$-th power map is an epimorphism of sheaves on $X_{\mathrm{et}}$. Moreover $\mu_n$ is
 represented by a finite étale group scheme over $X$.
 

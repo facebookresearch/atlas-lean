@@ -14,7 +14,7 @@ $$
 \sigma_\pm(R) = \frac{R - \varepsilon_h}{2} \pm \sqrt{\left(\frac{R + \varepsilon_h}{2}\right)^2 - F_1 F_2}.
 $$
 
-By [asymptotic stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md), the origin $(0, 0)$ is asymptotically stable ($\operatorname{Re}\sigma_\pm < 0$) if and only if $R < \varepsilon_h$ and $R\varepsilon_h < F_1 F_2$.
+By [asymptotic stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md), the origin $(0, 0)$ is asymptotically stable ($\operatorname{Re}\sigma_\pm < 0$) if and only if $R < \varepsilon_h$ and $R\varepsilon_h < F_1 F_2$.
 
 **Hopf bifurcation, period, and phase lead.** Assume $F_1 F_2 > \varepsilon_h^2$. Then at $R = R_c := \varepsilon_h$, $\operatorname{tr}(A) = 0$ and $\det(A) = F_1 F_2 - \varepsilon_h^2 > 0$, so $A$ has a simple pure-imaginary eigenvalue pair $\sigma_\pm(R_c) = \pm i\omega_0$ crossing the imaginary axis transversely,
 
@@ -33,12 +33,12 @@ so $h_W$ leads $T_E$ by phase angle $\pi/2 + \arctan(\varepsilon_h/\omega_0) \in
 ## Depends on
 
 - [Jin recharge-oscillator model for ENSO](jin-recharge-oscillator-enso-model.md)
-- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
+- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
 
 ## Proof depends on
 
 - [Jin recharge-oscillator model for ENSO](jin-recharge-oscillator-enso-model.md)
-- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
+- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
 
 ## Sources
 

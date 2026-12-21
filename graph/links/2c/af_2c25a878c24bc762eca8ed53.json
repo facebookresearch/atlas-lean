@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-sbi/exact-to-hochschild-connes-b.md"}], "id": "af_2c25a878c24bc762eca8ed53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicCohomology.exact_toHochschild_connesB"}}]}

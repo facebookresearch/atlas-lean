@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units-one-eq-ker-map-residue.md"}], "id": "af_b6f46a0969c40643ed34ec85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalRing.principalUnits_one_eq_ker_map_residue"}}]}

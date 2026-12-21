@@ -27,6 +27,7 @@ inequality and Parseval's formula.
 - [Bost's bound by integrals of theta functions](bost-bound-by-theta-integrals.md)
 - [The Néron–Tate height and the normalized theta function at a point](neron-tate-height-and-normalized-theta-at-a-point.md)
 - [Number of torsion points on a symmetric theta divisor](torsion-points-on-a-symmetric-theta-divisor.md)
+- [Proof of the bound for the torsion points on a symmetric theta divisor](torsion-points-on-a-theta-divisor-proof/README.md)
 - [The exponential and the lattice of periods of a complex abelian variety](exponential-and-lattice-of-periods.md)
 - [The Riemann form of an invertible sheaf on a complex abelian variety](riemann-form-of-an-invertible-sheaf.md)
 - [The Riemann form is positive definite exactly for ample sheaves](riemann-form-positive-definite-iff-ample.md)

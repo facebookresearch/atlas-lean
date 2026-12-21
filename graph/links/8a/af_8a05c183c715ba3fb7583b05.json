@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md"}], "id": "af_8a05c183c715ba3fb7583b05", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.map_snd_rewardStackLaw"}}]}

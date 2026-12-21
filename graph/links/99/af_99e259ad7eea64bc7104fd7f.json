@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cost-function/nonneg-subset-cost-domain.md"}], "id": "af_99e259ad7eea64bc7104fd7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.nonneg_subset_costDomain"}}]}
