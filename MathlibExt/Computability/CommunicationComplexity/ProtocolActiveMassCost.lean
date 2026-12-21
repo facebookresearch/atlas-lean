@@ -18,9 +18,11 @@ import Mathlib.Tactic
 namespace ActiveMass
 open MathlibExt.Computability.CommunicationComplexity
 
-/-- **Aggregate an input-dependent charge with arbitrary integer sample weights.**
-Each entry records an input pair, with both components possibly correlated, and its mass.
-Repeated entries add their weights. Dividing by positive total mass gives an expectation.
+/-- **Aggregate an input-dependent charge with nonnegative integer sample weights.**
+Each entry records an input pair, with both components possibly correlated, and its mass, a
+natural number; the charge is natural-number valued too. Repeated entries add their weights.
+When the total mass is positive, dividing by it over the rationals or reals gives an
+expectation.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §12.1, pp. 221–222 and §12.5, average-case protocols, p. 230,
@@ -30,8 +32,9 @@ def sumCost {X Y : Type*} (s : List ((X × Y) × Nat)) (f : X × Y → Nat) :=
   (s.map (fun p => p.2*f p.1)).sum
 
 /-- **Charge each internal node the weight still active there, up to a chosen depth.**
-A leaf costs nothing. At each speaking node partition the surviving sample list by the
-announced bit and recurse on the corresponding child. The partition uses the row for a
+The sample is a list of input pairs with nonnegative integer weights. A leaf costs nothing. At
+each speaking node partition the surviving sample list by the announced bit and recurse on the
+corresponding child. The partition uses the row for a
 row-speaker node and the column for a column-speaker node; empty branches contribute zero.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
@@ -46,11 +49,12 @@ def debit {X Y : Type*} : Nat → Protocol X Y → List ((X × Y) × Nat) → Na
       debit k r (s.filter (fun p => g p.1.2))
 
 /-- **Active-node charges reproduce the full cost and split it at any stopping depth.**
-For a binary deterministic protocol and any finite weighted list of input pairs, charging
-only the first $k$ levels sums each transcript's length truncated to $k$. Charging up to
-the full depth gives total communication. The remaining contribution is exactly the sum
-of positive excess lengths beyond $k$. No independence of the two parties' inputs or
-optimality of this protocol is assumed.
+For a binary deterministic protocol and any finite list of input pairs with nonnegative integer
+weights, charging only the first $k$ levels gives the weighted sum of the transcript lengths
+truncated to $k$. Charging up to the full depth gives the weighted total communication. The
+remaining contribution is exactly the weighted sum of the positive excess lengths beyond $k$.
+These are equalities of natural numbers and need no positivity assumption. No independence of
+the two parties' inputs or optimality of this protocol is assumed.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §12.1, pp. 221–222 and §12.5, average-case protocols, p. 230,
