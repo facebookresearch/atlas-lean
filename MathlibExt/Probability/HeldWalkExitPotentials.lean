@@ -42,7 +42,7 @@ finite transient system has a two-sided Green matrix $G$ for $1-P$. At state $j$
 progress probability $0<s_j\le1$ and otherwise wait. The new two-sided Green matrix
 has column $j$ divided by $s_j$. Multiply the original exit rows by their local progress
 rates: the resulting total mass at every exit label is unchanged. For nonnegative $G$,
-the extra row-sum time is nonnegative, and is zero exactly when every positive occupation
+the increase of each row sum is nonnegative, and is zero exactly when every positive occupation
 in that starting row falls on an unslowed state. The inverse certificate is assumed;
 no transience or probability conclusion for arbitrary signed matrices is claimed.
 
@@ -50,9 +50,7 @@ Source: C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd ed.,
 Project version of 4 July 2006, Chapter 11, §11.2: Theorem 11.4, p. 418, Definition 11.3, p. 419,
 Theorem 11.5, p. 419, and Theorem 11.6, p. 420, introduce the fundamental matrix $N=(I-Q)^{-1}$
 of an absorbing chain, $t=Nc$ and $B=NR$. Here $G$ is a two-sided inverse of $1-P$ as $N$ is of
-$I-Q$, and $GE$ has the form of $NR$. The identities for the held kernel are derived here.
-Here the time quantity is the mean number of pre-exit
-visits represented by a supplied fundamental matrix, not that threshold. -/
+$I-Q$, and $GE$ has the form of $NR$. The identities for the held kernel are derived here. -/
 theorem transfer {B : Type*} (P G : Matrix I I ℝ) (E : Matrix I B ℝ) (s : I → ℝ)
     (hs : ∀ i, 0 < s i ∧ s i ≤ 1) (nn : ∀ i j, 0 ≤ G i j)
     (left : (1 - P) * G = 1) (right : G * (1 - P) = 1) :
