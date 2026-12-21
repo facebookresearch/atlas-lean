@@ -217,7 +217,7 @@ with the stabilizer of the singled-out root. Each is nonnormal and the residue d
 Source: posed as an exercise in William Stein, *Algebraic Number Theory, a Computational
 Approach*, November 14, 2012, Exercise 38(c,d), p. 207, with §§9.3–9.4, pp. 104–107,
 <https://wstein.org/books/ant/ant.pdf#page=207>. The field, prime and solution are derived
-here. The factorization of $23$ in $\mathbb Z[x]/(x^3-x-1)$ is taken as known. -/
+here. -/
 public theorem selmer_closure_inertia_at_twenty_three {K : Type*} [Field K] [NumberField K]
     [IsGalois ℚ K] (r : Fin 3 → 𝓞 K) (su : r 0 + r 1 + r 2 = 0)
     (pa : r 0 * r 1 + r 0 * r 2 + r 1 * r 2 = -1) (pr : r 0 * r 1 * r 2 = 1)
