@@ -22,15 +22,13 @@ to the final gap; the equivalence theorem below uses legal indices only.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Deleting this one
-chosen occurrence recovers the original word. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
 def put {A : Type*} (a : A) : List A → Nat → List A
   | [],_ => [a] | b::w,0 => a::b::w | b::w,i+1 => b::put a w i
 
 /-- **Enumerate distinct insertion outputs without generating duplicate positions.**
 Keep an initial insertion or move it past the current letter. If the letter matches,
-the initial insertion already occurs in the moved list. Retaining the last gap of every
-such run gives each possible word once.
+the initial insertion is dropped, since it already occurs in the moved list.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
@@ -43,8 +41,7 @@ def images {A : Type*} [DecidableEq A] (a : A) : List A → List (List A)
 /-- **Two insertion gaps coincide in output exactly across an uninterrupted run of the letter.**
 For ordered legal gaps $i,j$, equality requires every symbol in the intervening slice
 to equal the inserted symbol. The duplicate-free enumeration contains exactly the legal
-outputs, and its length is one plus the number of nonmatching letters. In particular,
-choosing either end of each equality class gives one representative per distinct word.
+outputs, and its length is one plus the number of nonmatching letters.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §2.10, subsequence by deletion, p. 77,
