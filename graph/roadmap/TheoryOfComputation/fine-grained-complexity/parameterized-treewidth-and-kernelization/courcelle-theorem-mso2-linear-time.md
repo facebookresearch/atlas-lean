@@ -14,27 +14,34 @@ In particular, $3$-Coloring, Hamiltonian Cycle, connectivity, and $H$-minor cont
 
 ## Expansion
 
-Factor Courcelle's metatheorem into four modular steps:
+The remaining prerequisites are:
 
-1. *Parse-tree encoding of graphs of treewidth $\le k$*: compute a width-$k$ tree decomposition via Bodlaender's algorithm and translate it into a labeled binary tree over a finite alphabet $\Sigma_k$ of size $2^{O(k^2)}$ encoding introduce-vertex, introduce-edge, forget, and join operations on $(k+1)$-boundaried graphs.
-2. *MSO interpretation from graphs to parse trees*: translate any $\mathrm{MSO}_2$ sentence $\varphi$ over $\mathcal{I}(G)$ into an $\mathrm{MSO}$ sentence $\hat{\varphi}$ over $\Sigma_k$-labeled binary trees.
-3. *Thatcher–Wright / Doner tree-automaton equivalence*: compile $\hat{\varphi}$ inductively on formula structure into a deterministic bottom-up finite tree automaton $\mathcal{A}_{\varphi, k}$ of size depending only on $|\varphi|$ and $k$.
-4. *Linear-time evaluation*: evaluate $\mathcal{A}_{\varphi, k}$ bottom-up in $O(|V(T)|) = O(k |V|)$ steps.
+1. **Graph encoding.** For fixed $k$, an encoding of a graph $G$ with a given decomposition of width at most $k$ as a ranked binary parse tree $T$, computable in time linear in the combined input size. The alphabet $\Sigma_k$ of size $2^{O(k^2)}$ must cover leaves, vertex and edge introductions, forgets and joins with at most $k+1$ boundary labels. The decoded graph must be isomorphic to $G$, with each edge introduced exactly once. The required size bound is $O(1+(k+1)|V|)$ nodes, including width zero and the empty graph.
+2. **Incidence and counting.** An effective $\mathrm{WS}2\mathrm{S}$ definition of the tuples of position and label sets coding valid parse trees whose decoded incidence structures satisfy $\varphi$. This includes vertex and edge identity across joins, quantification over both sorts and their subsets, and the predicates $|X| \equiv p \pmod q$ for vertex or edge sets $X$, integers $q>0$ and $0\le p<q$.
+3. **Parameter dependence.** Computable bounds in $|\varphi|$ and $k$ on the construction time and size of the deterministic tree automaton, including the dependence of the tower height on quantifier alternation depth.
+4. **Time bound.** Compatible input representations and a deterministic cost model for the graph, decomposition and tree, with linear total cost for fixed parameters, including the cost of obtaining the decomposition. The bound needs an explicit convention for the empty input.
+5. **Applications.** Fixed $\mathrm{MSO}_2$ sentences characterizing $3$-colorability, Hamiltonian Cycle, connectivity and, for each fixed $H$, containment of $H$ as a minor.
 
 ## Depends on
 
+- [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
 - [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
-- [Monadic second-order logic $\mathrm{MSO}_2$ on graphs](monadic-second-order-logic-mso2-on-graphs.md)
+- [Monadic second-order logic $\mathrm{MSO}_2$ on graphs](monadic-second-order-logic-mso2-on-graphs.md): incidence structures and the counting extension $\mathrm{CMSO}_2$.
 - [Fixed-parameter tractable problems](../../complexity-classes/parameterized-complexity/fpt.md)
+- [Feasible GRAPH COLORING instances](../../np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-coloring/graph-coloring-feasible.md): proper colorings with three colors.
+- [Feasible HAMILTONIAN CYCLE (UNDIRECTED) instances](../../np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/undirected-hamiltonian-cycle/hamiltonian-cycle-undirected-feasible.md): spanning cycles on at least three vertices.
+- [Vertices reachable from a vertex](../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/reachable-finset.md): reachability in finite graphs.
+- [Graph minor relation](../../../GraphTheory/planar-graphs-and-minors/graph-minors/is-minor.md)
 
 ## Proof depends on
 
-- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
-- [Monadic second-order logic $\mathrm{MSO}_2$ on graphs](monadic-second-order-logic-mso2-on-graphs.md)
-- [Bodlaender's linear-time FPT algorithm for treewidth](bodlaender-linear-time-treewidth.md)
-- [Fixed-parameter tractable problems](../../complexity-classes/parameterized-complexity/fpt.md)
+- [Bodlaender's linear-time FPT algorithm for treewidth](bodlaender-linear-time-treewidth.md): a decomposition of width at most $k$ under the treewidth promise.
+- [Nice tree decompositions](../../../ComputerScience/dynamic-programming/tree-decomposition-dynamic-programming/nice-tree-decomposition.md): leaf, introduce-vertex, forget and join nodes, with empty root and leaf bags.
+- [Bottom-up finite tree automata](../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md): ranked trees, runs and acceptance.
+- [Weak monadic second-order logic of $k$ successors](../../omega-automata-and-games/logic-and-tree-automata/weak-monadic-second-order-logic-of-k-successors.md): the two-successor language and its finite-set semantics.
+- [The WS$k$S-definable tree languages are the recognizable ones](../../omega-automata-and-games/logic-and-tree-automata/wsks-definable-tree-languages-are-the-recognizable-ones.md): effective recognition of $\mathrm{WS}2\mathrm{S}$-definable tree languages (Thatcher–Wright and Doner).
+- [Determinization, closure and decision properties of regular tree languages](../../omega-automata-and-games/logic-and-tree-automata/determinization-closure-and-decision-properties.md): determinization and linear-time membership for deterministic automata.
 
 ## Background
 
@@ -42,5 +49,5 @@ Factor Courcelle's metatheorem into four modular steps:
 
 ## Sources
 
-- B. Courcelle, "The monadic second-order logic of graphs. I. Recognizable sets of finite graphs", *Information and Computation* 85(1):12–75, 1990, Theorem 4.4, [https://doi.org/10.1016/0890-5401(90)90043-H](https://doi.org/10.1016/0890-5401(90)90043-H).
-- M. Cygan et al., *Parameterized Algorithms*, Springer, 2015, Section 7.4, [https://doi.org/10.1007/978-3-319-21275-3](https://doi.org/10.1007/978-3-319-21275-3).
+- B. Courcelle, "The monadic second-order logic of graphs. I. Recognizable sets of finite graphs", *Information and Computation* 85(1):12–75, 1990, Theorem 4.4 (not read; unverified), [https://doi.org/10.1016/0890-5401(90)90043-H](https://doi.org/10.1016/0890-5401(90)90043-H).
+- M. Cygan et al., *Parameterized Algorithms*, Springer, 2015, Section 7.4 (not read; unverified), [https://doi.org/10.1007/978-3-319-21275-3](https://doi.org/10.1007/978-3-319-21275-3).
