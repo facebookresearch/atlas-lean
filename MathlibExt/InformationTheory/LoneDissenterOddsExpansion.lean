@@ -46,12 +46,16 @@ private theorem tail_certificate {I : Type*} [Fintype I]
     linarith only [zero,val]
 
 /-- **A lone dissenter expands extreme odds, strictly beyond a binary alphabet.**
-Retain an independent panel of $n+3$ labels only when one draw differs from all the others and
-those others agree; report the repeated label. Compare two strictly positive laws on the same
-finite alphabet. Let $i,j$ attain distinct largest and smallest input mass ratios. The ratio
-of their reported odds across the laws is at least the input odds ratio raised to $n+1$.
-Equality occurs exactly when $i,j$ exhaust the alphabet. Unknown positive overall retention
-factors, one for each law, cancel.
+Let $p,q$ be strictly positive laws on the same finite alphabet, and let $i,j$ attain distinct
+largest and smallest ratios $p_k/q_k$. For positive constants $a,b$ and $n\ge0$ put
+$c_g(t)_k=g\,(n+3)\,t_k^{n+2}(1-t_k)$. The odds ratio
+$\bigl(c_a(p)_i/c_b(q)_i\bigr)/\bigl(c_a(p)_j/c_b(q)_j\bigr)$ is at least
+$\bigl((p_i/q_i)/(p_j/q_j)\bigr)^{n+1}$, with equality exactly when $i,j$ exhaust the
+alphabet. The constants $a,b$ cancel.
+
+Reading, not proved here: $c_g(t)_k$ is read as $g$ times the probability, for an independent
+panel of $n+3$ labels drawn from $t$, that one draw differs from all the others, the others
+agree, and the repeated label is $k$; $a,b$ are read as unknown retention factors.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.19, p. 178, for batches of independent observations from two laws.
