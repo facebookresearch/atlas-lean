@@ -18,6 +18,8 @@ is **absolutely irreducible in $\operatorname{Int}(R)$**. Here this means that $
 
 ## Depends on
 
+- [Discrete valuation rings](../../../valuation-rings/discrete-valuation-rings/discrete-valuation-ring.md)
+- [Rank-one discrete valuations and normalization](../../../valuation-rings/discrete-valuation-rings/discrete-valuations.md)
 - [Principal ideal ring and principal ideal domain](../../../factorization-domains/principal-ideal-ring.md) explains the generator notation $cR$ for this local principal ideal domain, and [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) identifies the finite field $R/M$.
 - [Bhargava p-ordering](../is-pordering.md) gives the sequence condition for the set $R$, and [Prefix-product valuation](../p-ordering-valuation.md) gives the valuation minimized at each step.
 - [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md) gives the product iterated in $M^{\alpha_M(j)}$, with $M^0=R$.
