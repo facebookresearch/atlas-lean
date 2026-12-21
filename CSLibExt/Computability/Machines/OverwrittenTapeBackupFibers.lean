@@ -38,10 +38,12 @@ describes tape writes. Proved here. -/
 def touched {I A : Type*} [DecidableEq I] (w : List (I × A)) := (w.map Prod.fst).toFinset
 
 /-- **The observable information after a write trace is exactly the original untouched tape.**
-With at least two symbols, the final tape together with a snapshot of a set of original
-cells determines the initial tape precisely when the snapshot covers all touched cells.
-For a finite alphabet of size $q$, each attained final tape has $q^k$ antecedents, where
-$k$ is the number of touched addresses. Addresses may still range over an infinite type.
+The alphabet is assumed finite with at least two symbols, for the whole statement. Then two initial
+tapes give the same final tape exactly when they agree at every untouched address. The final tape
+together with a snapshot of a set of original cells determines the initial tape exactly when the
+snapshot contains every touched address. If the alphabet has $q$ symbols, each attained final tape
+has $q^k$ antecedents, where $k$ is the number of touched addresses. Addresses may still range over
+an infinite type.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, tape updates, pp. 3–4,
