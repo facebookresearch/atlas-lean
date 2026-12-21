@@ -570,11 +570,8 @@ For each square-divisible base there are eleven and five choices of the other ba
 respective full moduli. The pair counts are $11^{12}$ and $5^{24}$. No integral solution is
 asserted by these finite local conditions.
 
-Source: Andrew Granville,
-[The latest on Catalan’s conjecture](https://dms.umontreal.ca/~andrew/PDF/catalan.pdf#page=3),
-undated preprint on the author's Université de Montréal page (no date stated), equation (1′) on
-p. 1 and the strengthening of Cassels’s divisibility on p. 3. The local fiber criteria and
-multiplicities for the selected exponents are derived here. -/
+Source: the finite local count, with its fiber criteria and multiplicities for the selected
+exponents, is derived here. -/
 public theorem asymmetric_local_fibers_for_the_catalan_signature_eleven_five :
     let m : Fin 2 → ℤ := ![11 ^ 13, 5 ^ 25]
     let p : Fin 2 → ℕ := ![11, 5]
