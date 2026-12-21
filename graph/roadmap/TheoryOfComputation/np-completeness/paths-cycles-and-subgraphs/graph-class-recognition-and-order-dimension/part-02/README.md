@@ -17,6 +17,6 @@
 - [SAT reduces to UNIT d-TRACK INTERVAL GRAPH RECOGNITION for every fixed `d ≥ 2`](sat-dec-poly-many-one-red-unit-multi-tra.md)
 - [UNIT d-TRACK INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d ≥ 2`](unit-multi-track-interval-recognition-me.md)
 - [SAT reduces to UNIT d-INTERVAL GRAPH RECOGNITION for every fixed `d ≥ 2`](sat-dec-poly-many-one-red-unit-multiple.md)
-- [UNIT d-INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d ≥ 2`](unit-multiple-interval-recognition-mem-n.md)
+- [UNIT d-INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d`](unit-multiple-interval-recognition-mem-n.md)
 - [SAT reduces to RECOGNITION OF WEAK RECTANGLE VISIBILITY GRAPHS](sat-dec-poly-many-one-red-weak-rectangle.md)
 - [RECOGNITION OF WEAK RECTANGLE VISIBILITY GRAPHS belongs to NP](weak-rectangle-visibility-recognition-me.md)

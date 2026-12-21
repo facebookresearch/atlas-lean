@@ -549,10 +549,10 @@ private theorem membership (d : ℕ) :
         obtain ⟨hf, hv⟩ := (verify_iff d hx h).mp hw
         exact ⟨hf, sound hf hv⟩
 
--- The lower bound belongs to the recognition statement; membership works for every fixed d.
-/-- **UNIT d-INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d ≥ 2`.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem unitMultipleIntervalRecognition_mem_NP (d : ℕ) (_hd : 2 ≤ d) :
+/-- **UNIT d-INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d : ℕ`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time (extending NP membership to
+arbitrary `d : ℕ`, not only `d ≥ 2`, is derived here). -/
+public theorem unitMultipleIntervalRecognition_mem_NP (d : ℕ) :
     unitMultipleIntervalRecognitionDec d ∈ Cslib.Complexity.NP := membership d
 
 end MetaMathlibExt.Complexity.NPComplete.UnitMultipleIntervalRecognition
