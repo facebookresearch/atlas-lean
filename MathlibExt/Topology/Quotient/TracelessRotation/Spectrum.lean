@@ -25,6 +25,8 @@ namespace Topology.TracelessRotation
 local notation "M" => Matrix (Fin 3) (Fin 3) ℝ
 local notation "G" => specialOrthogonalGroup (Fin 3) ℝ
 
+/-- **Traceless symmetric matrices.** The set of real $3\times3$ matrices $A$ that are
+symmetric (Hermitian over $\mathbb R$) and have trace zero. -/
 @[expose]
 def space : Set M := {A | A.IsHermitian ∧ A.trace = 0}
 
@@ -34,11 +36,15 @@ lemma orthoL {n : Type*} [DecidableEq n] [Fintype n] (Q : specialOrthogonalGroup
 lemma orthoR {n : Type*} [DecidableEq n] [Fintype n] (Q : specialOrthogonalGroup n ℝ) :
     Q.val * Q.valᵀ = 1 := (mem_orthogonalGroup_iff n ℝ).mp Q.property.1
 
+/-- **Conjugation by a rotation.** A proper rotation $Q$ sends $A$ to $QAQ^{\mathsf T}$, which is
+again symmetric and traceless. -/
 @[expose]
 def rotate (Q : G) (A : space) : space :=
   ⟨Q.val * A.val * Q.valᵀ, isHermitian_mul_mul_conjTranspose _ A.property.1,by
     rw [trace_mul_cycle,orthoL,one_mul]; exact A.property.2⟩
 
+/-- **The rotation action.** Proper rotations act on traceless symmetric matrices by
+`rotate`, that is $Q\cdot A=QAQ^{\mathsf T}$. -/
 scoped instance rotations : MulAction G space where
   smul := rotate
   one_smul A := Subtype.ext (by change (1 : M)*A.val*(1 : M)ᵀ = A.val; simp)

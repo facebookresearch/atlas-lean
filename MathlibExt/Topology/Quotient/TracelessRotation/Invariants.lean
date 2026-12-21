@@ -23,6 +23,7 @@ namespace Topology.TracelessRotation
 
 local notation "G" => specialOrthogonalGroup (Fin 3) ℝ
 
+/-- **Half the trace of the square.** The invariant $p=\operatorname{tr}(A^2)/2$. -/
 @[expose]
 def powerSum (A : space) := (A.val * A.val).trace / 2
 

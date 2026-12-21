@@ -45,6 +45,7 @@ private lemma simple_levels (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2)
   apply StrictAnti.injective; rw [Fin.strictAnti_iff_succ_lt]; intro i; fin_cases i <;>
     simp [levels] <;> linarith [show 0 < (u.1 : ℝ) from a,show 0 < (u.2 : ℝ) from b]
 
+/-- **Diagonal sign matrix.** The diagonal matrix with entries $a$, $b$ and $ab$. -/
 @[expose]
 def signs (a b : ℝ) : M := diagonal ![a,b,a*b]
 

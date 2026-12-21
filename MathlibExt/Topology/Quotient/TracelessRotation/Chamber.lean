@@ -22,6 +22,9 @@ namespace Topology.TracelessRotation
 
 local notation "G" => specialOrthogonalGroup (Fin 3) ℝ
 
+/-- **Marked diagonal of a gap pair.** For $u=(u_1,u_2)$ the three entries
+$\tfrac13(2u_1+u_2)$, $\tfrac13(u_2-u_1)$ and $\tfrac13(-u_1-2u_2)$, which sum to zero and
+have consecutive differences $u_1$ and $u_2$. -/
 @[expose]
 def levels (u : ℝ≥0 × ℝ≥0) : Fin 3 → ℝ :=
   ![(2*u.1+u.2)/3,((u.2 : ℝ)-u.1)/3,(-(u.1 : ℝ)-2*u.2)/3]
@@ -32,11 +35,16 @@ lemma levels_order (u : ℝ≥0 × ℝ≥0) : Antitone (levels u) := by
   rw [Fin.antitone_iff_succ_le]; intro i; fin_cases i <;>
     simp [levels] <;> linarith [u.1.property,u.2.property]
 
+/-- **Section of the gap quadrant.** The diagonal traceless symmetric matrix with entries
+`levels u`. -/
 @[expose]
 def sectionMatrix (u : ℝ≥0 × ℝ≥0) : space :=
   ⟨diagonal (levels u),isHermitian_diagonal_iff.mpr (by simp [IsSelfAdjoint]),by
     rw [trace_diagonal,levels_sum]⟩
 
+/-- **Diagonal gap readout.** The differences $A_{00}-A_{11}$ and $A_{11}-A_{22}$ of diagonal
+entries, each truncated below at zero. It is a left inverse of `sectionMatrix`, not a spectral
+readout of a nondiagonal matrix. -/
 @[expose]
 def readDiag (A : space) : ℝ≥0 × ℝ≥0 :=
   ((A.val 0 0 - A.val 1 1).toNNReal,(A.val 1 1 - A.val 2 2).toNNReal)

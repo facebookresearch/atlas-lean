@@ -25,6 +25,7 @@ local notation "M" => Matrix (Fin 3) (Fin 3) ℝ
 local notation "G" => specialOrthogonalGroup (Fin 3) ℝ
 local notation "Q" => Quotient (MulAction.orbitRel G space)
 
+/-- **Orbit of a section point.** The rotation orbit of `sectionMatrix u` in the orbit space. -/
 @[expose]
 def orbitSection (u : ℝ≥0 × ℝ≥0) : Q := Quotient.mk _ (sectionMatrix u)
 

@@ -25,11 +25,14 @@ local notation "B" => Matrix (Fin 2) (Fin 2) ℝ
 local notation "G" => specialOrthogonalGroup (Fin 3) ℝ
 local notation "O₂" => orthogonalGroup (Fin 2) ℝ
 
+/-- **Block matrix.** The $3\times3$ matrix with the $2\times2$ block $U$ on the first two
+coordinates, $z$ in the last diagonal entry, and zeros elsewhere. -/
 @[expose]
 def block (U : B) (z : ℝ) : M :=
   let e : Fin 2 ⊕ Fin 1 ≃ Fin 3 := finSumFinEquiv
   (fromBlocks U 0 0 (diagonal (fun _ : Fin 1 => z))).submatrix e.symm e.symm
 
+/-- **Upper-left block.** The $2\times2$ submatrix of $A$ on the first two coordinates. -/
 @[expose]
 def plane (A : M) : B := A.submatrix Fin.castSucc Fin.castSucc
 
@@ -72,6 +75,8 @@ lemma reindex_so (e : Equiv.Perm (Fin 3)) {A : M} (hA : A ∈ G) : A.submatrix e
       submatrix_one_equiv]
   · rw [det_submatrix_equiv_self]; exact hA.2
 
+/-- **Plane rotation inserted along a permutation.** For an orthogonal $2\times2$ matrix $U$, the
+proper rotation `block U (det U)`, with coordinates reindexed by the permutation $e$. -/
 @[expose]
 def insertPlane (e : Equiv.Perm (Fin 3)) (U : O₂) : G :=
   ⟨(block U.val U.val.det).submatrix e.symm e.symm,reindex_so _ (lift_ortho U)⟩
