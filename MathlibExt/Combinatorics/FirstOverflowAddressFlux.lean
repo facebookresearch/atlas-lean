@@ -14,12 +14,12 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# First overflow at a named address
+# Capacity-boundary identities for safe masses
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static hashing, pp. 66–67. Vadhan defines pairwise
 independent hashing and discusses static collisions. Full independence is assumed for the
-successive keys here; the named overflow law is proved here.
+successive keys here; the identities for the safe masses are proved here.
 -/
 
 @[expose] public section
@@ -29,7 +29,7 @@ variable {B : Type*} [Fintype B] [DecidableEq B]
 
 /-- **Safe mass at a finite occupancy boundary.** Give each address an integer
 capacity and draw $n$ fresh independent addresses. This is the total mass of words whose
-per-address counts never exceed their limits. A negative capacity makes survival impossible.
+per-address counts never exceed their limits.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static hashing, pp. 66–67. Vadhan discusses finite hash
@@ -38,19 +38,17 @@ here. -/
 noncomputable def safe (p : B → ℝ) (c : B → ℤ) (n : ℕ) := ∑ x : Fin n → B,
   if ∀ j,(#{i | x i=j}:ℤ) ≤ c j then ∏ i,p (x i) else 0
 
-/-- **First overflow is the weighted backward capacity difference.** Give the
-buckets any nonnegative integer capacities and use an iid address law. At the next key,
-a named address overflows for the first time precisely on safe prefixes saturated there.
-Its mass is its address probability times the difference of safe masses with and without
-one unit of its capacity. The masses over all addresses add to the entire loss of
-survival from $n$ to $n+1$. A zero-capacity address is included by comparing to capacity
-minus one, not by truncating at zero. Raising a capacity by one admits exactly the
-prefixes at that new boundary.
+/-- **Boundary identities for the safe mass.** Let the real weights $p$ have total one and
+let the capacities be any integers. Lowering one capacity by one decreases `safe` by the weight
+of the prefixes that fit the capacities and fill that address exactly. The decrease of `safe`
+from $n$ to $n+1$ keys is the sum over addresses $a$ of $p(a)$ times that boundary weight.
+Raising one capacity by one increases `safe` by the weight of the prefixes that fit the raised
+capacities and fill that address exactly.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static hashing, pp. 66–67. Vadhan defines pairwise
-independent hashing and discusses a collision in a dictionary. The named first-overflow
-identities under independent placement are proved here. -/
+independent hashing and discusses a collision in a dictionary. These identities are proved
+here. -/
 theorem flux (p : B → ℝ) (c : B → ℤ) (n : ℕ) (norm : ∑ j, p j = 1) :
     let lower := fun (a : B) (d : B → ℤ) j ↦ d j-if j=a then 1 else 0
     let edge := fun (a : B) (d : B → ℤ) ↦ ∑ x : Fin n → B,
