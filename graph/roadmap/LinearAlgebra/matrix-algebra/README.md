@@ -27,3 +27,4 @@ Matrices over rings and their algebra: matrix multiplication, transposes and con
 - [The matrix action on module-valued columns](the-matrix-action-on-module-valued-columns/README.md)
 - [Matrix units as a basis](matrix-units-as-a-basis/README.md)
 - [The coordinate matrix of a vector family](the-coordinate-matrix-of-a-vector-family/README.md)
+- [Matrices of bilinear and sesquilinear forms](matrices-of-bilinear-and-sesquilinear-forms/README.md)
