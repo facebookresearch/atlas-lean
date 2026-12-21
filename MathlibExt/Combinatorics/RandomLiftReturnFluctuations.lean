@@ -34,8 +34,9 @@ sheets) and `false` contributes $+1$ (stay). The sign of a support is the produc
 labels, so a label used an even number of times drops out. The empty support always has sign
 one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walks on graphs, pp. 35–36; §3.5.1, Construction 3.18 and Proposition 3.19, pp. 62–63.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–36; §3.5.1, Construction 3.18 and
+Proposition 3.19, pp. 62–63)][vadhan2012pseudorandomness].
+
 Vadhan constructs XOR bits of independent bits, proves their pairwise independence, and
 discusses walks on graphs. The sign encoding of edge bits and the two-sheet lift calculation are
 introduced here. -/
@@ -66,11 +67,12 @@ variance sums the squares of the total weights in the nonempty support classes. 
 such class totals vanish: with signed weights this allows cancellation between different walks. The
 moments below are multiplied by the number of sign assignments to avoid a division.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walks on graphs, pp. 35–36; §3.5.1, parity labels, pp. 62–63. The source uses parity
-labels and finite walks. Here the variance groups walks by identical nonempty support: after
-centring, the cross term of two walks survives only when their supports are equal and nonempty.
--/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–36; §3.5.1, Construction 3.18 and
+Proposition 3.19, pp. 62–63)][vadhan2012pseudorandomness].
+
+The source uses parity labels and finite walks. Here the variance groups walks by identical nonempty
+support: after centring, the cross term of two walks survives only when their supports are equal and
+nonempty. -/
 theorem trace (odd : W → Finset E) (w : W → ℝ) :
     let H : ℝ := Fintype.card (E → Bool)
     let G := fun T : Finset E ↦ ∑ j,if odd j=T then w j else 0
