@@ -332,7 +332,7 @@ lemma gv_spin_glue_add (S : Finset (Site d)) (η η' : ConfigSpace (Site d)) (hl
   · simp only [min_eq_left h, max_eq_right h]
   · simp only [min_eq_right h, max_eq_left h]; ring
 
-lemma gv_fvEnergy_supermod (S : Finset (Site d)) (h : ℝ) (_hh : 0 ≤ h)
+lemma gv_fvEnergy_supermod (S : Finset (Site d)) (h : ℝ)
     (η η' : ConfigSpace (Site d)) (hle : η ≤ η') (a b : {x // x ∈ S} → Bool) :
     gvEnergy η S h (a ⊓ b) + gvEnergy η' S h (a ⊔ b)
       ≤ gvEnergy η S h a + gvEnergy η' S h b := by
@@ -352,17 +352,17 @@ lemma gv_fvEnergy_supermod (S : Finset (Site d)) (h : ℝ) (_hh : 0 ≤ h)
         + h * (∑ x ∈ S, spin (gvGlue η' S (a ⊔ b)) x) := by rw [← mul_add, ← mul_add, hfield]
   linarith [hbond, hfieldh]
 
-lemma gv_fvWeight_cross (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ) (hh : 0 ≤ h)
+lemma gv_fvWeight_cross (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ)
     (η η' : ConfigSpace (Site d)) (hle : η ≤ η') (a b : {x // x ∈ S} → Bool) :
     gvWeight η S β h a * gvWeight η' S β h b
       ≤ gvWeight η S β h (a ⊓ b) * gvWeight η' S β h (a ⊔ b) := by
   unfold gvWeight
   rw [← Real.exp_add, ← Real.exp_add]
   apply Real.exp_le_exp.mpr
-  have hc := gv_fvEnergy_supermod S h hh η η' hle a b
+  have hc := gv_fvEnergy_supermod S h η η' hle a b
   nlinarith [mul_nonneg hβ (sub_nonneg.mpr hc)]
 
-lemma gv_fvProb_cross (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ) (hh : 0 ≤ h)
+lemma gv_fvProb_cross (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ)
     (η η' : ConfigSpace (Site d)) (hle : η ≤ η') (a b : {x // x ∈ S} → Bool) :
     gvProb η S β h a * gvProb η' S β h b
       ≤ gvProb η S β h (a ⊓ b) * gvProb η' S β h (a ⊔ b) := by
@@ -371,18 +371,18 @@ lemma gv_fvProb_cross (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ
   simp only [gvProb]
   rw [div_mul_div_comm, div_mul_div_comm]
   exact (div_le_div_iff_of_pos_right (mul_pos hZ1 hZ2)).mpr
-    (gv_fvWeight_cross S hβ h hh η η' hle a b)
+    (gv_fvWeight_cross S hβ h η η' hle a b)
 
-lemma gv_fvProb_dominates (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ) (hh : 0 ≤ h)
+lemma gv_fvProb_dominates (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ)
     (η η' : ConfigSpace (Site d)) (hle : η ≤ η')
     {A : Set (ConfigSpace {x // x ∈ S})} (hA : IsIncreasing A) :
     ∑ τ, A.indicator (fun _ => (1 : ℝ)) τ * gvProb η S β h τ
       ≤ ∑ τ, A.indicator (fun _ => (1 : ℝ)) τ * gvProb η' S β h τ :=
   holley_dominates (fun τ => gvProb_nonneg η S β h τ) (fun τ => gvProb_nonneg η' S β h τ)
     (by rw [gvProb_sum_eq_one, gvProb_sum_eq_one])
-    (fun a b => gv_fvProb_cross S hβ h hh η η' hle a b) hA
+    (fun a b => gv_fvProb_cross S hβ h η η' hle a b) hA
 
-lemma gvMeasure_dominated (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
+lemma gvMeasure_dominated (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) {h : ℝ}
     (η η' : ConfigSpace (Site d)) (hle : η ≤ η')
     {A : Set (ConfigSpace (Site d))} (hA : MeasurableSet A) (hAinc : IsIncreasing A) :
     (gvMeasure η S β h).real A ≤ (gvMeasure η' S β h).real A := by
@@ -406,7 +406,7 @@ lemma gvMeasure_dominated (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) {h :
       = ∑ τ, Set.indicator A₁ (fun _ => (1 : ℝ)) τ * gvProb η S β h τ := by
         apply Finset.sum_congr rfl; intro τ _; ring
     _ ≤ ∑ τ, Set.indicator A₁ (fun _ => (1 : ℝ)) τ * gvProb η' S β h τ :=
-        gv_fvProb_dominates S hβ h hh η η' hle hA1inc
+        gv_fvProb_dominates S hβ h η η' hle hA1inc
     _ ≤ ∑ τ, Set.indicator A₂ (fun _ => (1 : ℝ)) τ * gvProb η' S β h τ := by
         apply Finset.sum_le_sum; intro τ _
         apply mul_le_mul_of_nonneg_right _ (gvProb_nonneg η' S β h τ)
@@ -419,11 +419,11 @@ lemma gvMeasure_dominated (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) {h :
     _ = ∑ τ, gvProb η' S β h τ * Set.indicator A₂ (fun _ => (1 : ℝ)) τ := by
         apply Finset.sum_congr rfl; intro τ _; ring
 
-lemma gvMeasure_le_plusField (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) {h : ℝ} (hh : 0 ≤ h)
+lemma gvMeasure_le_plusField (S : Finset (Site d)) {β : ℝ} (hβ : 0 ≤ β) {h : ℝ}
     (η : ConfigSpace (Site d)) {A : Set (ConfigSpace (Site d))} (hA : MeasurableSet A)
     (hAinc : IsIncreasing A) :
     (gvMeasure η S β h).real A ≤ (gvMeasure (plusField d) S β h).real A :=
-  gvMeasure_dominated S hβ hh η (plusField d) (le_plusField η) hA hAinc
+  gvMeasure_dominated S hβ η (plusField d) (le_plusField η) hA hAinc
 
 /-! ## C. Consistency on nested sets -/
 
@@ -649,7 +649,7 @@ lemma iptp_gv_crossbox_dom {Sin Sout : Finset (Site d)} (hsub : Sin ⊆ Sout)
         = (gvMeasure (gvGlue (plusField d) Sout σ) Sin β h).real A :=
       (gvMeasure_real_eq (gvGlue (plusField d) Sout σ) Sin β h hAmeas).symm
     rw [hinner]
-    exact gvMeasure_le_plusField Sin hβ hh (gvGlue (plusField d) Sout σ) hAmeas hAinc
+    exact gvMeasure_le_plusField Sin hβ (gvGlue (plusField d) Sout σ) hAmeas hAinc
   calc ∑ σ : {x // x ∈ Sout} → Bool,
           gvProb (plusField d) Sout β h σ
             * ∑ τ : {x // x ∈ Sin} → Bool,
