@@ -30,6 +30,13 @@ These are positive finite bounds, not claimed optimal. In particular $n_V\in H^1
 
 - [Hohenberg–Kohn theorem](../../../Chemistry/quantum-chemistry-and-spectroscopy/density-functional-theory/hohenberg-kohn-theorem.md): a ground-state one-particle density identifies an external potential under different hypotheses; the observable and the quantitative stability norms above are different.
 
+## Expansion
+
+A good expansion links pages for:
+
+- The free-loop covariance multiplier and its Fourier bounds.
+- Comparison of loop variances along a line of potentials and the resulting two-sided Sobolev estimate.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=111), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.1.2, (3.1.9), printed p. 101, and [(3.1.14)–(3.1.15)](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=113), printed p. 103, for the normalized free Gaussian on the line and its convolution action. The main result is derived here.
