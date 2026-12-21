@@ -40,4 +40,8 @@ A good expansion links:
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.2, Theorem 6.6 and (6.6), printed p. 160, for the setting: the spectral decomposition of a compact self-adjoint operator, with finite multiplicities away from zero, from which the two eigenvalue lists are formed. The main result is derived here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.2, Theorem 6.6 and (6.6), printed p. 160, for the setting: the spectral decomposition of a compact self-adjoint operator, with finite multiplicities away from zero, from which the two eigenvalue lists are formed.
+
+- E. A. Azoff and C. Davis, *On distances between unitary orbits of self-adjoint operators*, Acta Sci. Math. (Szeged) 47 (1984), 419–439, Theorem 1.3, Proposition 2.3 and §4 (not read; unverified). The distance and orbit-closure criteria specialize to compact self-adjoint operators. For the eigenvalue lower bound see H. Weyl, Math. Ann. 71 (1912), Satz I (not read; unverified). O. Post and S. Zimmer, arXiv:2412.13165v2, §§1.3 and 3.1–3.2 (especially Proposition 3.1), provide the secondary account of these results.
+
+The reduction to positive and negative eigenvalue sequences is worked out here. Exact unitary conjugacy also requires matching kernel multiplicities; the orbit-distance theorem is not claimed as a new result.
