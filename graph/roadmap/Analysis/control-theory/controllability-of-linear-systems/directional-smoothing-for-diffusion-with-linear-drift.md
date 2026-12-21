@@ -48,7 +48,8 @@ The inverse is of the **whole** graded matrix $M$ on $E$, not just its diagonal 
 A good expansion links pages for:
 
 - Minimum steering energy for a possibly singular controllability Gramian.
-- The Fourier multiplier norm in a reachable direction and the small-time limit of the Gramian on its graded layers.
+- The exact Fourier multiplier norm in a reachable direction.
+- The small-time limit of the controllability Gramian on its graded layers.
 
 ## Sources
 
