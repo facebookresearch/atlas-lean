@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/umlaufsatz-base-cases/um-base-total-turn-angle-eq.md"}], "id": "af_22120d14aba927387651696f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.umBase_totalTurnAngle_eq"}}]}

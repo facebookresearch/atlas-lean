@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/global-stability-of-the-seir-model/endemic-lyapunov-stable.md"}], "id": "af_392bfcf07ffce4202a7783fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SEIRVital.endemic_lyapunovStable"}}]}

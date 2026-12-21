@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/exists-dsic.md"}], "id": "af_71268e592246d272772512e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.IsCyclicallyMonotone.exists_dsic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/computing-clarke-payments-with-two-outcomes/groves-payment-clarke-bool.md"}], "id": "af_fde40b0ce7c8c50652fd9bc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.VCG.grovesPayment_clarke_bool"}}]}

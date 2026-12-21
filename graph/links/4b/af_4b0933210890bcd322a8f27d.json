@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-accept-fami/acc-bound-uni.md"}], "id": "af_4b0933210890bcd322a8f27d", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Accept.accBound_uni"}}]}

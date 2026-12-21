@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/cutwidth-and-impedance-of-vertex-orderings/width-order-le-logb.md"}], "id": "af_65e421e755c7ae12c6e7c6d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.Impedance.width_order_le_logb"}}]}

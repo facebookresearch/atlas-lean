@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/stochastic/stosoo.md"}], "id": "af_4a8fa03997079a10055778e4", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.StoSOO.IsRun"}}]}

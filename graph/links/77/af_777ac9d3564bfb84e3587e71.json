@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/eqv-gen-swap-node.md"}], "id": "af_777ac9d3564bfb84e3587e71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.eqvGen_swap_node"}}]}

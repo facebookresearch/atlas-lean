@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/brownian-dyadic-control/brownian-dyadic-denominator.md"}], "id": "af_5b745bd92ea802a5cdd818d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.brownianDyadicDenominator"}}]}

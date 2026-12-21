@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/pure-iff-forall-exists-eq-mul.md"}], "id": "af_8b202ce9f460a8d76b1a1a0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.pure_iff_forall_exists_eq_mul"}}]}

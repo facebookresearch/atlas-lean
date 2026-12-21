@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/hydrostatic-reduction-for-degenerate-stars/is-sol.md"}], "id": "af_08da3568302679a9946d083c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.IsHydrostaticStar.isSol"}}]}

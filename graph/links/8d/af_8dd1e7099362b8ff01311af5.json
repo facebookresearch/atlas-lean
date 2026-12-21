@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/bondy-chvatal/bondy-chvatal-step.md"}], "id": "af_8dd1e7099362b8ff01311af5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.BondyChvatalStep"}}]}

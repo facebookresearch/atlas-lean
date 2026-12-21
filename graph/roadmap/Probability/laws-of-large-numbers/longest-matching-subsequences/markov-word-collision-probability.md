@@ -8,12 +8,12 @@ where $\mathbb P_{i,i}$ means the law of the independent chains both started at 
 
 ## Depends on
 
-- [Finite-state Markov chain with a given transition matrix](../../markov-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Irreducible stochastic matrix](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
+- [Finite-state Markov chain with a given transition matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Irreducible stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 
 ## Proof depends on
 
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 - [Powers of the entrywise squared transition matrix applied to the all-ones vector](squared-transition-pow-mul-vec-one-bound.md)
 
 ## Proof

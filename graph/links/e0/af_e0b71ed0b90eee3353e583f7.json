@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-derived-models/is-weak-homotopy-equivalence.md"}], "id": "af_e0b71ed0b90eee3353e583f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialDerivedModels.IsWeakHomotopyEquivalence"}}]}

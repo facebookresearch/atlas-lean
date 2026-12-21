@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/interval-gluing/glue-apply.md"}], "id": "af_c5829e4459023ce812cea688", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.IntervalGluing.glue_apply"}}]}

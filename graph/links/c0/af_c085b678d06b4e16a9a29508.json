@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/coherence-of-extension-and-restriction-of-scalar/restrict-scalars-id.md"}], "id": "af_c085b678d06b4e16a9a29508", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.restrictScalarsId"}}]}

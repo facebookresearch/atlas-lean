@@ -19,4 +19,6 @@ Constraints on sequences of variables defined by context-free grammars, automata
 - [The SLIDE meta-constraint](slide-meta-constraint.md)
 - [MDD consistency](mdd-consistency.md)
 - [MDD consistency for SEQUENCE is NP-hard](sequence-mdd-consistency-np-hard.md)
-- [MDD consistency by intersection with an exact MDD](mdd-consistency-by-intersection.md)
+- [An exact Boolean-status MDD for SEQUENCE](exact-sequence-mdd.md)
+- [MDD intersection and support pruning](mdd-intersection-support-pruning.md)
+- [Fixed-parameter MDD consistency for SEQUENCE](sequence-mdd-consistency-fpt.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/heegner-isogeny-is-add-cyclic-ker.md"}], "id": "af_a8dcb4cce18f023133081e74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.FractionalIdeal.heegner_isogeny_isAddCyclic_ker"}}]}

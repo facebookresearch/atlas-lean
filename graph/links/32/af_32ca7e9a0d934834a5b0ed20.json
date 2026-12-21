@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/two-neighbor-exceptional-shells/neighbor-residue.md"}], "id": "af_32ca7e9a0d934834a5b0ed20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuaternaryTwoNeighbors.neighborResidue"}}]}

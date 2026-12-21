@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cost-function/concave-on-cost-fn-nonneg.md"}], "id": "af_74b880c9f33ea8c7e0eb977a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.concaveOn_costFn_nonneg"}}]}

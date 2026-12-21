@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/de-bruijn-sequences/exists-option-extension.md"}], "id": "af_274ac4ec3a42a7ab3516079b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.DeBruijnExtension.IsDeBruijn.exists_option_extension"}}]}
