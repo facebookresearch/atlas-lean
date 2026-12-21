@@ -30,6 +30,9 @@ private def orders := enumerate 6
 
 example : orders.length = 720 := by decide +kernel
 
+-- Sign changes in a selected-edge word.
+example : changes [true, true, false, true] = 2 ∧ changes [] = 0 := by decide
+
 private theorem all_orders : orders.toFinset.card = 720 ∧
     orders.all (fun w ↦ w.length == 6 && (List.range 6).all w.contains) = true := by
   decide +kernel
