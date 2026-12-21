@@ -50,8 +50,10 @@ noncomputable def refine (P : V → V → ℝ) (R : Finset (V × V)) := R.filter
 /-- **Finite stabilization gives the coarsest stable refinement.** Start with any
 equivalence table, for instance equality of initial labels. Iterating the row test preserves
 equivalence and stabilizes after at most the initial number of ordered pairs. Its stable
-table contains every other stable relation refining the input. Thus it forgets as much
-as possible while permitting a state-independent transition law inside each final class.
+table contains every other stable relation refining the input, so it forgets as much as
+possible. For arbitrary real weights, related states have equal row sums into every final
+class. If rows are nonnegative and sum to one, the distribution of the next class depends
+only on the current class.
 This is a pair-count termination bound, not a complexity claim about an implementation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
