@@ -20,19 +20,19 @@ open Finset
 
 /-- **A binary parse carries a mass at each leaf and a shared parameter name at each fork.**
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse shapes, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source supplies
-the ordered parse shape. Masses and parameter names are local. Defined here. -/
+The source supplies the ordered parse shape. Masses and parameter names are local. Defined here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.2, p. 3; §5.8,
+p. 15)][erickson2018models]. -/
 inductive Tree (I : Type*) where
   | leaf (w : Rat) | fork (i : I) (l r : Tree I)
 
 /-- **Subtree mass adds the terminal observations below the current node.**
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse shapes, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source supplies
-terminal occurrences. The mass tally is local. Defined here. -/
+The source supplies terminal occurrences. The mass tally is local. Defined here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.2, p. 3; §5.8,
+p. 15)][erickson2018models]. -/
 def mass {I : Type*} : Tree I → Rat
   | .leaf w => w | .fork _ l r => mass l+mass r
 
@@ -42,10 +42,10 @@ resulting terminal mass must equal its recorded target. The masses and coefficie
 rationals; reading this as sampling, with $p_i$ the probability of the left branch, requires a
 nonnegative incoming mass and a table with values in $[0,1]$.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse shapes, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture gives
-binary branching. This sampling semantics is local. Defined here. -/
+The lecture gives binary branching. This matching predicate is local. Defined here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.2, p. 3; §5.8,
+p. 15)][erickson2018models]. -/
 def Matches {I : Type*} (p : I → Rat) (v : Rat) : Tree I → Prop
   | .leaf w => v=w | .fork i l r => Matches p (v*p i) l ∧ Matches p (v*(1-p i)) r
 
@@ -54,10 +54,10 @@ The pairs in the inventory retain their parameter names. A subtree of total mass
 constraint at its own root. Under the nonnegativity assumption of `fit`, nonzero total mass is
 the same as positive total mass.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse shapes, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The text gives
-parse forks. This conditional inventory is local. Defined here. -/
+The text gives parse forks. This conditional inventory is local. Defined here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.2, p. 3; §5.8,
+p. 15)][erickson2018models]. -/
 def evidence {I : Type*} [DecidableEq I] : Tree I → Finset (I × Rat)
   | .leaf _ => ∅ | .fork i l r =>
     let E := evidence l ∪ evidence r
@@ -69,10 +69,10 @@ visited parameter uniquely; every unused parameter is free throughout the unit
 interval. This includes forks under a zero-mass branch even if their labels occur
 elsewhere: only their positive occurrences constrain the common parameter.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse shapes, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source gives
-the parse shape. The tied-parameter characterization is local. Proved here. -/
+The source gives the parse shape. The tied-parameter characterization is local. Proved here.
+
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.2, p. 3; §5.8,
+p. 15)][erickson2018models]. -/
 theorem fit {I : Type*} [DecidableEq I] (T : Tree I) :
     let nonneg : Tree I → Prop := Tree.rec (fun w => 0 ≤ w) (fun _ _ _ a b => a ∧ b)
     let valid := fun p : I → Rat => ∀ i,0 ≤ p i ∧ p i ≤ 1
