@@ -21,3 +21,6 @@ Quantum fields, gauge charges, their symmetries and explicitly specified models 
 - [Module categories and Morita equivalence](module-categories-and-morita-equivalence/README.md)
 - [State-sum TQFTs and higher gauge theory](state-sum-tqfts-and-higher-gauge-theory/README.md)
 - [Lattice models of topological order](lattice-models-of-topological-order/README.md)
+- [Poincaré representations and relativistic particles](poincare-representations-and-particles/README.md)
+- [Electroweak symmetry breaking and topological defects](electroweak-breaking-and-topological-defects/README.md)
+- [Bogoliubov vacua and perturbative renormalization](bogoliubov-vacua-and-renormalization/README.md)
