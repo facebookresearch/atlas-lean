@@ -18,15 +18,15 @@ integer matrices the decidability of mortality was open when the source below wa
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Undecidability of Post correspondence over a finite alphabet](../../post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The computable reduction from Post correspondence to 3 × 3 mortality](pcp-to-matrix-mortality.md)
+- [Closure of decidability under many-one reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-The proof reduces the Post correspondence problem. A direct product of two free monoids has a faithful representation in the
-multiplicative semigroup $\mathbb{N}^{3 \times 3}$, so a pair of words can be stored in one $3 \times 3$ matrix in such a way
-that products of matrices concatenate the stored words componentwise. Paterson (1970), as recalled by the source, builds from an instance of the Post
-correspondence problem a finite set of $3 \times 3$ integer matrices that generates the zero matrix exactly when the instance
-has a solution.
+The [word-pair representation](word-pair-matrices.md) requires the injectivity and concatenation law of its digit code.
+[Paterson's reduction](pcp-to-matrix-mortality.md), as recalled by Choffrut and Karhumäki, requires computability on
+encodings and the equivalence between a nonempty match and a nonempty zero product.
 
 ## Sources
 
