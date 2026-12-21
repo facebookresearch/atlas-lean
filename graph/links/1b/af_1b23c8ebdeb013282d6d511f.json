@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/langevin-monte-carlo/lmc-step-dirac.md"}], "id": "af_1b23c8ebdeb013282d6d511f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LangevinMonteCarlo.lmcStep_dirac"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-module-homology/exact-subtype-range-restrict.md"}], "id": "af_ec6d753fbba919fc41313f83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.exact_subtype_rangeRestrict"}}]}

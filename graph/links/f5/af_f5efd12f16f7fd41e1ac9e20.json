@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/supported-unit-load-identity-of-kernel.md"}], "id": "af_f5efd12f16f7fd41e1ac9e20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.supported_unitLoad_identity_of_kernel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/probabilistic-databases/encode.md"}], "id": "af_51d2d71ca3065d4807fcc94b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.PositivePartitionedCNF.encode"}}]}

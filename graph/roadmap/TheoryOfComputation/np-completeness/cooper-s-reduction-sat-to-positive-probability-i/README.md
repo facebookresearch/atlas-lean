@@ -29,7 +29,7 @@
 
 ## Cooper's construction and the reduction map
 
-- [Satisfaction of a clause](../../../Logic/propositional-logic/conjunctive-normal-form/satisfies-2.md)
+- [Satisfaction of a clause](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies-2.md)
 - [Root node](root-node.md)
 - [Constant node](const-node.md)
 - [Deterministic gate](gate-node.md)
@@ -58,7 +58,7 @@
 - [The value of a node](eval.md)
 - [The built network evaluates the formula](eval-coop-st-acc.md)
 - [Shape of reachable construction states](well-shaped.md)
-- [Lookup in a list of pairs with distinct keys](../graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-03/lookup-of-mem.md)
+- [Lookup in a list of pairs with distinct keys](../graph-covering-and-domination/cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-03/lookup-of-mem.md)
 - [Finding the entry for a registered node](coop-find-of-mem-snd-nodup.md)
 - [A clause with a true literal is true](clause-val-true-of-mem.md)
 - [A true clause has a true literal](exists-mem-of-clause-val-true.md)

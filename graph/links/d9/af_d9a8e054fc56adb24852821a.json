@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/resolution-proof-size-and-width/ex-dag-valid.md"}], "id": "af_d9a8e054fc56adb24852821a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.exDag_valid"}}]}

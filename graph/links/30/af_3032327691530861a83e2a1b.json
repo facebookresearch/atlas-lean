@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/identifiability-of-the-gtr-model/gtr-pair-law-eq-iff.md"}], "id": "af_3032327691530861a83e2a1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRIdentifiability.gtrPairLaw_eq_iff"}}]}

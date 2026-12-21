@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/tur-n-numbers-of-bipartite-graphs/pair-layer-graph-is-bipartite.md"}], "id": "af_2387b2656c8f2121edefd136", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.pairLayerGraph_isBipartite"}}]}

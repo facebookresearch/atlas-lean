@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/iterated-deriv-of-real-cpow-neg.md"}], "id": "af_68e987ea98a762feb71cba8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.iteratedDeriv_ofReal_cpow_neg"}}]}

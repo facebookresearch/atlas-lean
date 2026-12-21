@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/classifying-bundle/universal-bar-d-last.md"}], "id": "af_7cf9d9ea73f3c80654f900be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.universalBar_dLast"}}]}

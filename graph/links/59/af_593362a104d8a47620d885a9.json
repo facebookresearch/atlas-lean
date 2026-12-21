@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/goodman-multiplicity/goodman-monochromatic-triangle-min.md"}], "id": "af_593362a104d8a47620d885a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.goodman_monochromaticTriangle_min"}}]}

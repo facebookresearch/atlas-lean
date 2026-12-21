@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/hardy-weinberg-law/gamete-iid-genotype.md"}], "id": "af_2d714b821a771a0acfc148aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete_iidGenotype"}}]}

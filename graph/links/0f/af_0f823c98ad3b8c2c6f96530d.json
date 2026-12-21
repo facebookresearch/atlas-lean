@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/neg.md"}], "id": "af_0f823c98ad3b8c2c6f96530d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.HasSubexponentialMGF.neg"}}]}

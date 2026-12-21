@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/hold-rate-mul-jump-pmf.md"}], "id": "af_61702ac764444ffd2e95353c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.holdRate_mul_jumpPMF"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/ordered-from-apply.md"}], "id": "af_d41d195b17b614fb4503e0c4", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.orderedFrom_apply"}}]}

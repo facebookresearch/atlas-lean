@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/is-topological-order.md"}], "id": "af_08acaca0b5a92395e2a5ec89", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.IsTopologicalOrder"}}]}

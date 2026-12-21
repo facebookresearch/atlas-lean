@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/original-attach-cells-finite-colimit/finite-is-colimit.md"}], "id": "af_671cd8b70e0141d5a15ed2c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.AttachCells.finiteIsColimit"}}]}

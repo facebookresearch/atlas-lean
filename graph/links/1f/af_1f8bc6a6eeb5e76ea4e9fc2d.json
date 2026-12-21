@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/normalization/insert-generator-basis.md"}], "id": "af_1f8bc6a6eeb5e76ea4e9fc2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.PBW.insertGenerator_basis"}}]}

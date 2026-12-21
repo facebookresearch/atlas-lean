@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/distributional-reinforcement-learning/deterministic.md"}], "id": "af_b6d02ec5bb14db1e907c4f8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution.deterministic"}}]}

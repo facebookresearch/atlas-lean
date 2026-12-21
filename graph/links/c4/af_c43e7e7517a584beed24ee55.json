@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/short-complexes-and-their-homology/pull-shear-iso.md"}], "id": "af_c43e7e7517a584beed24ee55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.pullShearIso"}}]}

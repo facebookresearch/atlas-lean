@@ -59,13 +59,8 @@ other than those the graph was built from, and a symlinked roadmap entry.
 ### Searching a library the project depends on
 
 `--library NAME` (repeatable) also searches the index a locked Lake package
-publishes, and needs `--lean-root` naming the Lake project.
-`autoform library list ROOT` says, for each package in `lake-manifest.json`,
-whether search would accept it and if not why; its `--json` emits
-`autoform-library-list/v1`: `schema` and `packages`, each with `name`, `type`,
-`revision`, `index` (whether the checkout holds an index file), `usable`, and
-`reason` (`null` when usable). Neither command starts a process or writes a
-file. A search without `--library`, in a project that locks a package with an
+publishes, and needs `--lean-root` naming the Lake project. It starts no process
+and writes no file. A search without `--library`, in a project that locks a package with an
 index file, adds one `note:` line on stderr naming the package and the flags
 that search it; the note only checks that the file exists.
 
@@ -106,49 +101,6 @@ or `dependency`), `name` (`null` for the toolchain), `library` and `project`
 (`null` for a side that is a path dependency, and `project` also when the
 project lacks it); it does not say the library fails to build. Without
 `--library` the output stays `autoform-search/v1`, byte for byte.
-
-#### Publishing an index
-
-`autoform library index ROOT` writes `autoform-library-index.jsonl` at the
-package root of a built library, from the modules every `lean_lib` of the
-package can build, or those of the `--lib` names and the package's libraries
-they import, each named in a note. It imports the library's modules, so run it
-on a trusted checkout or in a sandbox. It does not build: a missing or stale
-build exits 2 with the `lake build` command that would fix it. The freshness
-check, which `--check` also runs, rewrites Lake's `.hash` files, so `.lake` must
-be writable. `--timeout` takes a positive number of seconds (default 600). It
-exits 2 from an Autoform that is not installed. The index is written whole or
-not at all; a failed write says why and whether the previous index is unchanged.
-
-`library/declarations.py` says which declarations are indexed (those a user
-wrote with a declaration keyword), their `line`, and where a `statement` is cut
-(in two rare cases, inside the body). One that rests on `sorry` or on an axiom
-other than `propext`, `Quot.sound` and `Classical.choice` is left out, with a
-count on standard error. A `theorem_wanted`, `proof_wanted`, `def_wanted` or
-`instance_wanted` result is indexed with status `wanted`. A range the probe
-reports that is not in the source file exits 2 and names the declaration and its
-module: the source is not the one the library was built from.
-
-`--check` writes no index. It exits 0 when the index at the root is current,
-even if another Autoform version wrote it, 1 when it is stale (as when there is
-no index, it is not a regular file, or another probe revision made it), and 2
-when it cannot tell: the package root does not exist or cannot be read, the
-index exists but cannot be read, a source file is refused, or the build is
-missing or stale. Run it in the library's CI after building what the index
-covers, with the same `--lib` flags, and pin the Autoform revision.
-
-The generator is not supported on Windows; CI runs its real tests on Lean 4.35.0
-only. It exits 2, before it runs Lean, unless the package's `lean-toolchain` is
-`leanprover/lean4:v4.34.1`, `leanprover/lean4:v4.35.0`, or a spelling elan
-resolves to one of them, such as `v4.35.0`. The index's `package` is the name in
-the package's `lake-manifest.json`, else in its `lakefile.toml`, never the
-folder's; the command exits 2 when neither gives one. Module names must be ASCII
-identifiers. A Lean file under an indexed directory that no indexed library
-builds is refused, and so are two modules that declare the same public name in
-two ways, which Lean cannot import together. A theorem two modules state the
-same way is indexed once, under the first of its modules in name order, with a
-warning on standard error naming the modules; each module's copy of a wanted
-name is indexed, and a record is identified by its name and module together.
 
 ### Citing declarations
 
