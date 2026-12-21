@@ -26,7 +26,7 @@ $$
 U = \Phi - \int_{s_0}^s F(\sigma)\,\sigma\,d\sigma,
 $$
 
-and wherever $\nabla{p}\ne0$ the level surfaces of $U$, $p$ and $\rho$ coincide locally. In particular, a rigidly rotating fluid planet is barotropic in this sense, and a barotropic fluid planet in steady rotation rotates on cylinders.
+and wherever $\nabla{p}\ne0$ the level surfaces of $U$ and $p$ coincide locally and $\rho$ is constant along each local level surface of $p$ (and wherever $\nabla\rho\ne0$ as well, the level surfaces of $U$, $p$ and $\rho$ coincide locally). In particular, a rigidly rotating fluid planet is barotropic in this sense, and a barotropic fluid planet in steady rotation rotates on cylinders.
 
 ## Expansion
 
