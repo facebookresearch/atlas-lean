@@ -1,5 +1,6 @@
 # Multivariate polynomials and their coefficients
 
+- [Algebra maps from a polynomial algebra are determined by the variables](algebra-maps-determined-by-the-variables.md)
 - [Symmetric polynomials](symmetric-polynomials/README.md)
 - [A finite quotient of a two-variable integer polynomial ring](a-finite-quotient-of-a-two-variable-integer-poly/README.md)
 - [Weighted homogeneous components](weighted-homogeneous-components/README.md)
