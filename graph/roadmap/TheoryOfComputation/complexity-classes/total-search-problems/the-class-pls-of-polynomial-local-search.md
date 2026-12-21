@@ -12,7 +12,7 @@ The problem fixes either minimization or maximization and supplies three polynom
 
 On a valid instance $x$, the relation accepts exactly the local optima: all $s \in F(x)$ at which $C(x,s)$ stops, whether or not they are reachable from $A(x)$. On an invalid input, the only accepted answer is the empty string.
 
-Starting at $A(x)$ on any valid instance $x$, each move strictly improves the cost within the finite set $F(x)$. The search reaches a local optimum after finitely many moves, possibly zero. With the empty answer on invalid inputs, these relations are total, polynomially balanced and decidable in polynomial time, so $\mathsf{PLS} \subseteq \mathsf{TFNP}$ (see [the class TFNP](tfnp.md)).
+For the existence of a local optimum reachable from $A(x)$ on every valid instance $x$, see `PLSProblem.exists_reachable_optimum`. For $\mathsf{PLS} \subseteq \mathsf{TFNP}$, see `pls_subset_tfnp` (see also [the class TFNP](tfnp.md)).
 
 A PLS-reduction from a problem $P$ to a problem $Q$ consists of polynomial-time maps $f$ and $g$. For every valid instance $x$ of $P$, $f(x)$ is a valid instance of $Q$, and for every local optimum $s$ of $f(x)$, $g(x,s)$ is a local optimum of $x$. There is no condition on the images of nonoptimal points.
 
