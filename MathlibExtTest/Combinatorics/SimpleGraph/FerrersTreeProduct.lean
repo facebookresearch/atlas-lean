@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.Combinatorics.Graph.FerrersTreeProduct
+import MathlibExt.Combinatorics.SimpleGraph.FerrersTreeProduct
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.NormNum
@@ -15,12 +15,12 @@ import Mathlib.Tactic.Ring
 
 open SimpleGraph Finset Polynomial
 open MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted (IsSpanningTree numSpanningTrees)
-open MetaMathlibExt.Complexity.NPComplete.ChainGraphCompletion (IsChainGraph)
 
 -- Row lengths 4, 3, 2. The four column heights are 3, 3, 2, 1.
 private def board : Finset (Fin 3 × Fin 4) := univ.filter (fun e => e.1.val + e.2.val < 4)
 private abbrev G := edgeBoardGraph board
-private lemma nested : IsChainGraph board := by unfold IsChainGraph; decide +kernel
+private lemma nested : ∀ u v : Fin 3, (∀ w, (u, w) ∈ board → (v, w) ∈ board) ∨
+    (∀ w, (v, w) ∈ board → (u, w) ∈ board) := by decide +kernel
 private lemma topRow : ∀ j, (0, j) ∈ board := by decide +kernel
 private lemma firstCol : ∀ i, (i, 0) ∈ board := by decide +kernel
 
@@ -79,10 +79,11 @@ example : let count (k : ℕ) := Nat.card {T : {T : G.Subgraph // IsSpanningTree
 private def isolated : Finset (Fin 4 × Fin 4) :=
   univ.filter (fun e => e.1.val < 3 ∧ e.1.val + e.2.val < 4)
 private def six : Finset (Fin 3 × Fin 3) := univ.filter (fun e => e.1 ≠ e.2)
-example : numSpanningTrees (edgeBoardGraph isolated) = 0 ∧ ¬IsChainGraph six ∧
+example : numSpanningTrees (edgeBoardGraph isolated) = 0 ∧
+    ¬(∀ u v : Fin 3, (∀ w, (u, w) ∈ six → (v, w) ∈ six) ∨ (∀ w, (v, w) ∈ six → (u, w) ∈ six)) ∧
     3 * 3 * numSpanningTrees (edgeBoardGraph six) ≠ (2 : ℕ)^6 := by
-  refine ⟨?_, by unfold IsChainGraph; decide +kernel, by omega⟩
-  have eq := ferrers_numSpanningTrees isolated (by unfold IsChainGraph; decide +kernel)
+  refine ⟨?_, by decide +kernel, by omega⟩
+  have eq := ferrers_numSpanningTrees isolated (by decide +kernel)
   have value : (∏ i : Fin 4, (univ.filter (fun j : Fin 4 => (i, j) ∈ isolated)).card) = 0 := by
     decide
   rw [value, zero_mul] at eq; simpa using eq

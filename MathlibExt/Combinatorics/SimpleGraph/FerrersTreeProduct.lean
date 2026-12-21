@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Complexity.NPComplete.ChainGraphCompletionDefs
 public import MathlibExt.Combinatorics.SimpleGraph.SpanningTreeVertexWeights
 import MathlibExt.Combinatorics.EndpointMapMultigraph.WeightedDartLaplacian
 import Mathlib.Algebra.MvPolynomial.Funext
@@ -18,14 +17,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Spanning trees of chain graphs
 
-Use the existing nested-neighborhood predicate on labeled edge pairs. A rank-one update of
+Assume nested row neighborhoods on labeled edge pairs. A rank-one update of
 the weighted Laplacian becomes triangular when rows are ordered by neighborhood size and
 columns are inserted just before the smallest row using them.
 -/
 
 open Matrix Finset
 open MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted (IsSpanningTree numSpanningTrees)
-open MetaMathlibExt.Complexity.NPComplete.ChainGraphCompletion (IsChainGraph)
 
 namespace SimpleGraph
 
@@ -60,7 +58,9 @@ private def level : P ⊕ Q → ℕ
   | .inl i => 2 * (univ.filter (fun k => rowN F k ⊆ rowN F i)).card
   | .inr j => 2 * (univ.filter (fun k : P => (k, j) ∉ F)).card + 1
 
-private lemma compare_level (chain : IsChainGraph F) (i : P) (j : Q) :
+private lemma compare_level
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F))
+    (i : P) (j : Q) :
     ((i, j) ∈ F → level F (.inr j) < level F (.inl i)) ∧
       ((i, j) ∉ F → level F (.inl i) < level F (.inr j)) := by
   let low := univ.filter (fun k => rowN F k ⊆ rowN F i)
@@ -93,7 +93,9 @@ private abbrev a : P ⊕ Q → ℝ := Sum.elim x (fun _ => 0)
 private abbrev b : P ⊕ Q → ℝ := Sum.elim (fun _ => 0) y
 private noncomputable abbrev M := net F x y + vecMulVec (a (Q := Q) x) (b (P := P) y)
 
-private lemma triangular (chain : IsChainGraph F) {i j : P ⊕ Q} (ne : i ≠ j)
+private lemma triangular
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F))
+    {i j : P ⊕ Q} (ne : i ≠ j)
     (back : level F j ≤ level F i) : M F x y i j = 0 := by
   have entry := EndpointMapMultigraph.laplacian_dart_apply (board F) (cost x y) i j
   change net F x y i j + a x i * b y j = 0
@@ -138,7 +140,8 @@ degrees. This identity needs no division, connectivity or positivity.
 Source: R. Ehrenborg and S. van Willigenburg, *Enumerative properties of Ferrers graphs*,
 [Theorem 2.1, pp. 2–3](https://arxiv.org/pdf/0706.2918#page=3), for the factored tree
 enumerator without isolates. The cross-multiplied form here also covers isolates. -/
-public theorem ferrers_weighted_tree_product [Nonempty (P ⊕ Q)] (chain : IsChainGraph F) :
+public theorem ferrers_weighted_tree_product [Nonempty (P ⊕ Q)]
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F)) :
     (∑ i, x i) * (∑ j, y j) *
       (∑ᶠ T : {T : (edgeBoardGraph F).Subgraph // IsSpanningTree T},
         ∏ᶠ e ∈ T.val.edgeSet, (e.map (Sum.elim x y)).mul) =
@@ -185,7 +188,9 @@ private lemma map_form {K : Type*} [CommSemiring K] (f : R →+* K) (i₀ : P) (
 
 end Enumerator
 
-private lemma positive_product (chain : IsChainGraph F) (i₀ : P) (j₀ : Q)
+private lemma positive_product
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F))
+    (i₀ : P) (j₀ : Q)
     (hr : ∀ j, (i₀, j) ∈ F) (hc : ∀ i, (i, j₀) ∈ F) (z : P ⊕ Q → ℝ) (pos : ∀ v, 0 < z v) :
     (board F).vertexTreeEnumerator z = productForm F i₀ j₀ z := by
   classical
@@ -208,7 +213,9 @@ private lemma positive_product (chain : IsChainGraph F) (i₀ : P) (j₀ : Q)
 
 -- The identity has integer coefficients. Proving it on a Cartesian product of
 -- infinite positive integer sets avoids dividing by a specialized zero part sum.
-private lemma polynomial_product (chain : IsChainGraph F) (i₀ : P) (j₀ : Q)
+private lemma polynomial_product
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F))
+    (i₀ : P) (j₀ : Q)
     (hr : ∀ j, (i₀, j) ∈ F) (hc : ∀ i, (i, j₀) ∈ F) :
     (board F).vertexTreeEnumerator (MvPolynomial.X (σ := P ⊕ Q) (R := ℤ)) =
       productForm F i₀ j₀ MvPolynomial.X := by
@@ -231,7 +238,8 @@ Source: R. Ehrenborg and S. van Willigenburg, *Enumerative properties of Ferrers
 [Theorem 2.1, pp. 2–3](https://arxiv.org/pdf/0706.2918#page=3), stated in vertex indeterminates.
 The identity over an arbitrary commutative semiring is not stated there and is derived here by
 specializing the same natural-coefficient polynomial. -/
-public theorem ferrers_tree_factorization {R : Type*} [CommSemiring R] (chain : IsChainGraph F)
+public theorem ferrers_tree_factorization {R : Type*} [CommSemiring R]
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F))
     (i₀ : P) (j₀ : Q) (hr : ∀ j, (i₀, j) ∈ F) (hc : ∀ i, (i, j₀) ∈ F) (z : P ⊕ Q → R) :
     (edgeBoardGraph F).vertexTreeEnumerator z = (∏ v, z v) *
       (∏ i ∈ univ.erase i₀, ∑ j ∈ univ.filter (fun j => (i, j) ∈ F), z (.inr j)) *
@@ -262,7 +270,8 @@ Sources:
   all degrees divided by the product of the part sizes, on Ferrers graphs.
 
 The identity with isolated vertices is not stated there and is proved here. -/
-public theorem ferrers_numSpanningTrees [Nonempty (P ⊕ Q)] (chain : IsChainGraph F) :
+public theorem ferrers_numSpanningTrees [Nonempty (P ⊕ Q)]
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F)) :
     Fintype.card P * Fintype.card Q * numSpanningTrees (edgeBoardGraph F) =
       (∏ i : P, (univ.filter (fun j : Q => (i, j) ∈ F)).card) *
         ∏ j : Q, (univ.filter (fun i : P => (i, j) ∈ F)).card := by
@@ -284,7 +293,9 @@ Source: R. Ehrenborg and S. van Willigenburg, *Enumerative properties of Ferrers
 [Theorem 2.1, pp. 2–3](https://arxiv.org/pdf/0706.2918#page=3), for the multivariate
 factorization. The one-row degree distribution is not stated there and is derived here as a
 specialization. -/
-public theorem ferrers_row_degree_count (chain : IsChainGraph F) (i₀ r : P) (j₀ : Q)
+public theorem ferrers_row_degree_count
+    (chain : ∀ u v : P, (∀ w, (u, w) ∈ F → (v, w) ∈ F) ∨ (∀ w, (v, w) ∈ F → (u, w) ∈ F))
+    (i₀ r : P) (j₀ : Q)
     (hr : ∀ j, (i₀, j) ∈ F) (hc : ∀ i, (i, j₀) ∈ F) (k : ℕ) :
     let d (j : Q) := (univ.filter (fun i : P => (i, j) ∈ F)).card
     let p : Polynomial ℕ := Polynomial.X *
