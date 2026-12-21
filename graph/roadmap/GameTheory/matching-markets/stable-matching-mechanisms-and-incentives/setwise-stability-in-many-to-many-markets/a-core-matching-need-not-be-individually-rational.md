@@ -1,6 +1,6 @@
 # A core matching need not be individually rational
 
-Consider the [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market with workers $w_1, w_2, w_3$ and firms $f_1, f_2, f_3$, in which each agent ranks the following sets from best to worst and finds every other set worse than $\emptyset$:
+Consider the [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) with workers $w_1, w_2, w_3$ and firms $f_1, f_2, f_3$, in which each agent ranks the following sets from best to worst and finds every other set worse than $\emptyset$:
 
 | agent | ranking |
 |---|---|
@@ -18,7 +18,10 @@ Let $\hat\mu$ match $w_1$ with $\{f_2, f_3\}$, $w_2$ with $\{f_1, f_3\}$ and $w_
 
 ## Depends on
 
-- [Many-to-many matching, pairwise and setwise stability](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md)
+- [Individual rationality of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/individual-rationality.md)
+- [Pairwise stability of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/pairwise-stability.md)
+- [Core of a many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/core.md)
+- [Setwise stability of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/setwise-stability.md)
 
 ## Proof depends on
 

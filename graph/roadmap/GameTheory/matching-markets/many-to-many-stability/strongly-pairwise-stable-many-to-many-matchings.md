@@ -1,6 +1,6 @@
 # Strongly pairwise stable many-to-many matchings
 
-In a [many-to-many matching](many-to-many-matching-pairwise-and-setwise-stability.md) market with preferences $P$, a pair $(D, f)$ of a nonempty set $D \subseteq W$ of workers and a firm $f$ *blocks\** a matching $\mu$ if
+In a [finite many-to-many matching market](many-to-many-matching/definitions/market.md) with preferences $P$, a pair $(D, f)$ of a nonempty set $D \subseteq W$ of workers and a firm $f$ *blocks\** a matching $\mu$ if
 
 - $D \cap \mu(f) = \emptyset$;
 - $D \subseteq \mathrm{Ch}(\mu(f) \cup D, P(f))$; and
@@ -10,7 +10,11 @@ So $f$ would hire all of $D$, possibly dropping some of its workers, and each wo
 
 ## Depends on
 
-- [Many-to-many matching, pairwise and setwise stability](many-to-many-matching-pairwise-and-setwise-stability.md)
+- [Many-to-many matching market](many-to-many-matching/definitions/market.md)
+- [Many-to-many matching](many-to-many-matching/definitions/matching.md)
+- [Choice of a partner set](many-to-many-matching/definitions/choice.md)
+- [Individual rationality of a many-to-many matching](many-to-many-matching/definitions/individual-rationality.md)
+- [Pairwise stability of a many-to-many matching](many-to-many-matching/definitions/pairwise-stability.md)
 
 ## Proof depends on
 
