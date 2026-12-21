@@ -219,10 +219,7 @@ contains the apex, but no sequence of leaves converges to it.
 
 Source: The classical order-two example for the topology specified in F. Lin and R. Shen,
 [*On rectifiable spaces and paratopological groups*](https://arxiv.org/pdf/1110.0082v2) (2012),
-Definition 2.3(2), p. 2. O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-the authors' undated copy (the copy prints no edition or year), §16, 16.R–S, p. 90, discuss
-ordinary and sequential closure, not Arens' space. -/
+Definition 2.3(2), p. 2. The proof that the leaves need two rounds is derived here. -/
 theorem leaves_require_two_rounds :
     let L := range (fun z : ℕ × ℕ ↦ leaf z.1 z.2); apex ∈ closure L ∧ apex ∉ seqClosure L := by
   let L := range (fun z : ℕ × ℕ ↦ leaf z.1 z.2)
