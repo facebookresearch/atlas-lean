@@ -25,3 +25,7 @@ Assigning machine registers to the temporaries of a program. Graph-coloring allo
 - [Linear-scan register allocation](linear-scan-register-allocation.md)
 - [Criterion by positions for a perfect elimination order](is-perfect-elimination-order-iff.md)
 - [Chordality via a finite listing](is-chordal-iff-exists-perfect-eliminatio.md)
+- [Subtree intersection graph](subtree-intersection-graph.md) — represents each indexed subtree by a vertex.
+- [Clique number equals maximum subtree load](clique-number-equals-maximum-subtree-load.md) — turns a graph clique bound into a bound at each point of the tree.
+- [Chordal graphs are subtree intersection graphs](chordal-graphs-are-subtree-intersection-graphs.md) — states Gavril's characterization in both directions.
+- [A padded star encodes exact cover by triples](a-padded-star-encodes-exact-cover-by-triples.md) — isolates the reduction to lowering the clique number by one.
