@@ -694,8 +694,9 @@ evaluation at the finitely many points of the complement.
 
 Source: Richard Hain,
 [Lectures on the Hodge-de Rham Theory of the Fundamental Group of the Thrice-Punctured Projective Line](https://swc-math.github.io/aws/2005/05HainNotes.pdf#page=23),
-§2.5, p. 23. The five logarithmic forms and a wedge cancellation occur in the
-polylogarithm example. The full finite-field classification is derived here. -/
+notes dated 10 March 2005, §2.5, p. 23. The five logarithmic forms and a wedge
+cancellation occur in the polylogarithm example. The full finite-field classification is
+derived here. -/
 public theorem
   five_resonant_pencils_of_logarithmic_forms_on_the_two_variable_polylogarithm_locus
     (p : ℕ) [Fact p.Prime] :
