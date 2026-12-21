@@ -36,8 +36,7 @@ open scoped ENNReal
 variable {F : Type*} [Field F] {m n d : ℕ}
 
 /-- **Embed an address in the field cube.**
-Each false coordinate becomes zero and each true coordinate becomes one. At these points
-the server polynomial must return the original bit as a field element.
+Each false coordinate becomes zero and each true coordinate becomes one.
 
 Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
 §7.5.2, p. 248, which takes the Boolean hypercube as the evaluation points. -/
@@ -112,8 +111,8 @@ Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
 
 /-- **Exact decoding from distinct server parameters.**
 If $m\le d$ and the $d+1$ parameters are distinct, the reconstructed field element is the
-requested database bit for every direction. Nonzero parameters are needed later for privacy,
-not for this correctness statement.
+requested database bit for every direction. This statement does not assume the parameters are
+nonzero.
 
 Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
 §7.5.1, Algorithm 7.43 and the proof of Claim 7.44, p. 246. -/
