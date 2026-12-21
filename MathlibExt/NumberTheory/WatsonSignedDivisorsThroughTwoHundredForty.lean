@@ -1382,8 +1382,8 @@ The signed sums $-3,-2,-1,0,1,2,3,4$ occur respectively $4,24,59,83,32,31,4,3$ t
 The minimum occurs at $70,110,190,230$ and the maximum at $155,215,235$.
 The coefficients of $f$ at 99 and 240 are 17503 and $-13715603$.
 
-Source: Ken Ono, *The Last Words of a Genius*,
-[The Early Years, eqs. (1.1) and (1.3), p. 1411](https://uva.theopenscholar.com/files/ken-ono/files/127_7.pdf#page=2). -/
+Source: K. Ono, *The Last Words of a Genius*, Notices of the AMS 57(11) (December 2010),
+1410–1419, [The Early Years, eqs. (1.1) and (1.3), p. 1411](https://uva.theopenscholar.com/files/ken-ono/files/127_7.pdf#page=2). -/
 public theorem signed_divisor_frequencies_in_watsons_third_order_mock_theta_identity :
     (∀ n:Fin 241,coeff n.val (pentagonalSeries ℤ*mock)=if n.val=0 then 1 else 4*signedSum n.val) ∧
     (∀ j:Fin 8,(Finset.univ.filter (fun n:Fin 240 => signedSum
