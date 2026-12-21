@@ -19,7 +19,7 @@ example : 0 < directionalIlluminationNumber K ∧ directionalIlluminationNumber 
   have hK : IsConvexBody K :=
     ⟨isCompact_closedBall _ _, convex_closedBall _ _,
       0, Metric.ball_subset_interior_closedBall (Metric.mem_ball_self zero_lt_one)⟩
-  obtain ⟨q, hq⟩ := illuminationFiniteMinimum 1 Nat.zero_lt_one K hK
+  obtain ⟨q, hq⟩ := illuminationFiniteMinimum 1 K hK
   have hvalue : directionalIlluminationNumber K = (q : WithTop ℕ) :=
     (WithTop.coe_mono.map_isLeast hq).csInf_eq
   obtain ⟨_, _, hcover⟩ := hq.1
