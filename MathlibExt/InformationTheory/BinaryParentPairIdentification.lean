@@ -83,10 +83,10 @@ nonzero coordinate if and only if, whenever codewords `a`, `b` and `u` satisfy `
 `u = a` or `u = b`. Neither a dimension hypothesis nor a minimum-distance estimate is needed.
 
 Sources: H. G. Schaathun and T. Helleseth, *Separating and Intersecting Properties of BCH and
-Kasami Codes* (2003), §3, Proposition 3(1) (not read; unverified): a binary linear code is
-2-wise intersecting if and only if it is (2,1)-separating. Adaptations here: `Desc a b u` is the
-negation of the (2,1)-separation condition for `u` and the pair `a`, `b` (the case `a = b` is
-trivial), and the index type is arbitrary instead of a finite block length. Salil P. Vadhan,
+Kasami Codes* (2003), §3, Proposition 3(1) (not read; unverified). Adaptations here:
+`Desc a b u` is the negation of the (2,1)-separation condition for `u` and the pair `a`, `b`
+(the case `a = b` is trivial), and the index type is arbitrary instead of a finite block length.
+Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161, gives the linear-code setting.
 -/
